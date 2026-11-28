@@ -342,6 +342,10 @@ const PAGE_META = {
 function syncPageChrome(next) {
   document.body.dataset.page = next;
   document.body.classList.toggle('chat-mode', next === 'chat');
+  // 窄屏离开对话时收起会话抽屉；抽屉只服务会话选择，不应覆盖设置/工具页。
+  if (next !== 'chat' && window.matchMedia('(max-width: 760px)').matches) {
+    setDrawer(false);
+  }
   for (const button of document.querySelectorAll('[data-page]')) {
     if (button.dataset.page === next) {
       button.setAttribute('aria-current', 'page');

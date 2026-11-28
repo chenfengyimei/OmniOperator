@@ -960,3 +960,22 @@ def test_operational_metrics_and_diagnostic_download(ui_browser, v2_server, widt
         assert errors == []
     finally:
         context.close()
+
+
+def test_narrow_settings_navigation_closes_sessions_drawer(ui_browser, v2_server):
+    url, token = v2_server
+    context = ui_browser.new_context(viewport={"width": 760, "height": 1000})
+    try:
+        page = context.new_page()
+        page.goto(url)
+        page.locator("#token").fill(token)
+        page.get_by_role("button", name="连接实例").click()
+        expect(page.locator("#agents option")).to_have_count(1)
+        panel = page.locator("#sessions-panel")
+        expect(panel).to_have_attribute("data-open", "true")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(panel).to_have_attribute("data-open", "false")
+        page.get_by_role("button", name="对话", exact=True).click()
+        expect(panel).to_have_attribute("data-open", "false")
+    finally:
+        context.close()
