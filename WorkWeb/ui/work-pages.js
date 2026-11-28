@@ -170,11 +170,23 @@ function activityRecord(row, current, api, active) {
   return item;
 }
 
+const profileLabels = {
+  research: "资料",
+  coding: "实现",
+  verification: "核验",
+  documentation: "文档",
+};
+
+function workerLabel(worker) {
+  const raw = typeof worker.profile === "string" && worker.profile ? worker.profile : worker.label;
+  return Object.hasOwn(profileLabels, raw) ? profileLabels[raw] : raw || "协作角色";
+}
+
 function workerRecord(row, open) {
   const item = node("li", "");
   const status = node("span", stateLabel(row.state), "state-pill");
   if (Object.hasOwn(labels, row.state)) status.dataset.state = row.state;
-  item.append(node("strong", row.label || "协作角色"), status);
+  item.append(node("strong", workerLabel(row)), status);
   if (row.detail) item.append(node("p", row.detail, "work-detail"));
   const actions = node("div", "", "work-actions");
   const control = button("查看详情", () => open(control));
@@ -201,8 +213,10 @@ function workerMeta(worker) {
     const key = worker.id || worker.detail;
     if (key) parts.push("任务键 " + key);
   }
-  if (worker.profile) parts.push("角色 " + worker.profile);
-  if (Number.isInteger(worker.profileVersion)) parts.push("角色 v" + worker.profileVersion);
+  if (worker.profile) {
+    parts.push("角色 " + (Object.hasOwn(profileLabels, worker.profile) ? profileLabels[worker.profile] : worker.profile) +
+      (Number.isInteger(worker.profileVersion) ? " v" + worker.profileVersion : ""));
+  }
   if (Number.isInteger(worker.goalVersion)) parts.push("目标 v" + worker.goalVersion);
   if (Number.isInteger(worker.reusedFromVersion)) parts.push("复用 v" + worker.reusedFromVersion);
   if (worker.errorCode) parts.push("错误码 " + worker.errorCode);
@@ -320,7 +334,7 @@ function renderDetailBody() {
   if (detail.status === "restricted") {
     const target = tab === "conversation" ? "Worker 对话" : tab === "events" ? "执行记录" : "工具调用";
     body.replaceChildren(detailNote(detail.reason === "ticket" ?
-      "Ticket 的安全投影不包含" + target + "。" :
+      "Ticket 的安全投影不包含 " + target + "。" :
       "这次委派只提供安全投影，" + target + "没有开放。"));
     return;
   }
@@ -430,7 +444,7 @@ function openWorkerDetail(worker, trigger, current, api, active) {
   };
 
   const name = element("worker-detail-name");
-  name.textContent = worker.label || "协作 Worker";
+  name.textContent = workerLabel(worker);
   const status = element("worker-detail-state");
   const known = Object.hasOwn(labels, worker.state);
   status.textContent = stateLabel(worker.state);
@@ -479,7 +493,7 @@ function approvalRow(request, api, active, finish, onApprovalDecided, confirm) {
     details.append(node("summary", "查看请求详情"), node("pre", JSON.stringify(request.arguments, null, 2)));
     item.append(details);
   }
-  const actions = node("div", "", "work-actions");
+  const actions = node("div", "", "work-actions approval-actions");
   const feedback = node("p", "", "work-detail");
   feedback.setAttribute("role", "status");
   const decide = async (allowed) => {

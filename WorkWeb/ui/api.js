@@ -130,11 +130,11 @@ export class WorkbenchClient {
     this.#token = token;
   }
 
-  async #request(path, signal, body) {
+  async #request(path, signal, body, method) {
     const headers = { Authorization: "Bearer " + this.#token, Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
     const response = await reachable(root + path, {
-      method: body === undefined ? "GET" : "POST",
+      method: method || (body === undefined ? "GET" : "POST"),
       body: body === undefined ? undefined : JSON.stringify(body),
       headers,
       signal,
@@ -466,6 +466,18 @@ export class WorkbenchClient {
     const path = "/runs/" + encodeURIComponent(runId) + "/cancel";
     const response = await this.#request(this.#scope(path), signal, {});
     if ((await json(response)).accepted !== true) throw new ProtocolError("cancel");
+  }
+
+  async bindMainSession(sessionId, signal) {
+    const response = await this.#request(
+      this.#scope("/omniweave/main-session"), signal, { session_id: sessionId || null }, "PUT",
+    );
+    const payload = await json(response);
+    const bound = text(payload.session_id);
+    if (payload.enabled !== true || !bound) throw new ProtocolError("main_session");
+    this.#mainId = bound;
+    this.#workflow = true;
+    return bound;
   }
 
   async events(runId, signal) {

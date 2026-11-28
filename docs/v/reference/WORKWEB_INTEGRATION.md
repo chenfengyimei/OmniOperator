@@ -25,16 +25,16 @@
 | --- | --- | --- |
 | 本机启动认证 | 全局 `GET /owner-token/local`（V2 页面使用，WorkWeb 当前仅接受手动令牌） | 复用后端本机引导及回环、禁止代理、同源闸门。后续仅在真实入口引导。凭据留页面内存，失败提供受支持的连接方式 |
 | 实例与 Agent | 全局 `GET /agents`、`GET /capabilities`（已读）；`GET /version`（需要时用于诊断） | 当前选择第一可见 Agent。后续多个实例内角色时显式选择 Agent。实例能力报告和 Worker 工具快照分开显示 |
-| 主会话 | `GET /omniweave/main-session`（已读）；`PUT /omniweave/main-session`（待接） | 读 `enabled`、`session_id`。确实开启且未绑定时，引导明确绑定。写入带 `session_id` 或 `null`，按现有合同新建，冲突回读。已绑定的主会话作为协作发令入口 |
+| 主会话 | `GET /omniweave/main-session`（已读）；`PUT /omniweave/main-session`（已接） | 读 `enabled`、`session_id`。确实开启且未绑定时，从当前会话或新建会话绑定并回读。写入带 `session_id` 或 `null`，按现有合同新建，409/404 保持未绑定并给出下一步。已绑定的主会话作为协作发令入口 |
 | 历史会话与消息 | `GET /sessions`、`GET /sessions/{session_id}/messages`（已读） | 使用服务端 ID、名称、时间和公开消息。普通模式空历史允许首次发送；已绑定协作模式的可见历史用于回看 |
 | 发送 | `POST /turns`（已写），body 为 `session_id`、`key`、`message` | `202` 表示受理，使用 `session_id` 与 `run_id` 关联后续状态。需要图片、技能或目标变更时，按现行 `TurnInput` 单独接入和验证 |
 | 执行进度 | `GET /runs`、`GET /runs/{run_id}`（已读）；`GET /runs/{run_id}/events`（工作页按 Run 已读）；`GET /runs/{run_id}/live-output`、`GET /events/stream`（待扩展） | 当前对已受理 Run 轮询，工作进展按需展开公开执行事件。后续采用事件流时使用当前认证、事件游标和补读语义，去重并处理断流。确认推送中间产物和最终落库的关系 |
 | 停止和待澄清 | `POST /runs/{run_id}/cancel`（已接），`GET /clarifications`、`POST /clarifications/{id}/respond`、`POST /clarifications/{id}/cancel`（已接） | 操作绑定公开对象。回答带 `answers`、`revision`、`policy_revision`，跳过带 `revision`、`notice`；提交后按服务端状态确认终态并回读。取消提交后按服务端状态确认终态，保留草稿与阅读位置。内核自动接续与用户手动「恢复」分别核对合同和适用范围 |
 | 进展与任务 | `GET /sessions/{session_id}/todos`（真实待办已验）、`GET /omniweave/sessions/{session_id}/tickets`（已读） | 会话待办与 Ticket 任务保留独立归属，带 Ticket 目标版本。主会话未绑定、功能关闭、没有 Ticket、拒绝访问均有各自状态 |
 | 普通 Worker | 父 Run 的 `GET /runs/{parent_run_id}/delegations`，核对子 Run 后读其公开详情、消息、events、routing（真实父／子 Run 已验） | 必须由公开委派 ID 进入详情。读回子 Run 校验 `id`、`parent_id` 后才能用授权的 `session_id`，`summary_redacted` 时只读公开摘要 |
-| OmniWeave Worker | 同一会话的 Ticket 公开任务投影（已读） | 投影提供任务 key／状态／角色／版本及公开错误信息。任务 key 是业务标识。保留其与普通委派的类型差异，额外详情以将来受控公开投影为入口 |
+| OmniWeave Worker | 同一会话的 Ticket 公开任务投影（真实 dispatch 已验） | 投影提供任务 key／状态／角色／版本及公开错误信息。任务 key 是业务标识。WorkWeb 显示角色、任务键与状态，详情只给公开安全投影。保留其与普通委派的类型差异 |
 | 审批 | `GET /approvals`、`POST /approvals/{approval_id}`（会话内与审批页已接） | POST 带 `allowed` 和 `policy_revision`。允许经原生确认对话框并默认聚焦安全动作，提交期间锁定同项，成功后回读服务端结果；409 策略变更和 404 已处理都重新读取。主会话过滤到属于该会话且可见的 Run，审批页承载当前 Agent 授权列表 |
-| 产物 | 消息投影 `omniweave_delivery.artifacts`，`GET /omniweave/sessions/{session_id}/artifacts/{artifact_id}/content`（已读） | 当前以交付消息发现产物，以现行版本和会话授权读取。产物归属、版本更新、撤回和内容类型遵循后端。通用文件走自身受权渠道 |
+| 产物 | 消息投影 `omniweave_delivery.artifacts`，`GET /omniweave/sessions/{session_id}/artifacts/{artifact_id}/content`（真实交付 v1 已验） | 当前以交付消息发现产物，以现行版本和会话授权读取。产物归属、版本更新、撤回和内容类型遵循后端。版本更新或撤权后旧正文退出仍待专项。通用文件走自身受权渠道 |
 | 工作区文件、配置与扩展管理 | 已有 V2 能力各有对应路由、Web 入口和授权流程（WorkWeb 当前已接能力摘要） | 按 [功能地图](../index/FEATURES.md) 逐项接入。优先复用现有业务入口、配置修订和对象管理合同 |
 
 可在 [HTTP 主路由](../../../agent/src/omni/adapters/http.py)、[OmniWeave 路由](../../../agent/src/omni/adapters/http_routes/omniweave.py) 和 [功能登记](../../../agent/src/omni/composition/features/catalog.py) 查找实际所有者。错误处理首先判断 HTTP 与业务错误类别。UI 使用可安全展示的文案，保留必要的无敏感诊断标识。
@@ -44,6 +44,7 @@
 | 对象 | 键与有效范围 | 数据变化与并发 |
 | --- | --- | --- |
 | 工作区、Agent | 当前同源实例和显式 Agent，用户显示名为可选 | 身份变更时终止旧读取并清理旧授权数据。恢复连接时重新读取可见性 |
+| 主会话绑定 | 当前 Agent 的 main session id；写入当前会话或新建会话 | 绑定后只从该会话发令；未绑定可回看其他会话但不可发令。切换 Agent 清空绑定状态；409/404 保持未绑定并重新读取 |
 | 会话、消息与 Run | `agent_id` 下的 `session_id`、权威消息 ID、`run_id` | 发送临时行以原请求键关联。与审定消息和回执合并去重，服务端时间和排序规则为准 |
 | 提交 | 原始会话、正文和可选附件随同一 `key` 保存该次意图 | 网络断开或结果未知时核验原回执，安全重试复用同键同请求；明确新意图才产生新键。服务端拒绝同键异载荷 |
 | Worker | 普通委派带父／子 Run ID。OmniWeave 任务带 Ticket、目标版本和 task key | 详情按选中对象取回，`null` 表示没有可见投影，空数组表示成功返回但无可列数据。Auth、网络错误与加载状态独立表达 |

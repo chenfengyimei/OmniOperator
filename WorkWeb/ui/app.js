@@ -5,8 +5,8 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=11";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=9";
+} from "./api.js?v=12";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=10";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
 const element = (id) => document.getElementById(id);
@@ -53,6 +53,9 @@ let approvalConfirm = null;
 let clarificationBusy = false;
 let renderedClarification = "";
 let renderedClarificationRequest = null;
+let bindingBusy = false;
+let ticketTimer;
+let ticketPollUntil = 0;
 let stoppingRun = null;
 let demoApprovalResolved = false;
 let openedPane;
@@ -318,6 +321,7 @@ function setPhase(phase, problem = null) {
 function clearSessionSurface() {
   workspace = blankWorkspace;
   selection = undefined;
+  stopTicketPoll();
   approvalDecision = null;
   clarificationBusy = false;
   renderedClarification = "";
@@ -671,7 +675,8 @@ function renderSessions(keepFocus = false) {
     empty.hidden = true;
   } else if (!workspace.sessions.length) {
     empty.hidden = false;
-    empty.textContent = "还没有会话。发送第一条消息即可创建。";
+    empty.textContent = workspace.workflow?.enabled === true && !workspace.mainId ?
+      "绑定主会话后即可开始。" : "还没有会话。发送第一条消息即可创建。";
   } else {
     empty.hidden = filtered.length > 0;
     empty.textContent = "没有找到相符的会话，换一个词试试。";
@@ -1228,6 +1233,43 @@ function renderCoordination(snapshot) {
   element("session-work-meta").hidden = workers.hidden && tasks.hidden;
 }
 
+function stopTicketPoll() {
+  clearTimeout(ticketTimer);
+  ticketTimer = undefined;
+  ticketPollUntil = 0;
+}
+
+function scheduleTicketPoll(current, coordination) {
+  if (!client || !coordination || !workspace.workflow?.enabled || current.id !== workspace.mainId) {
+    stopTicketPoll();
+    return;
+  }
+  if (ticketPollUntil === -1) return;
+  const tasks = Array.isArray(coordination.workers) ?
+    coordination.workers.filter((worker) => worker.kind === "ticket") : [];
+  const active = tasks.some((task) =>
+    ["queued", "running", "waiting_peer", "waiting_approval", "cancelling"].includes(task.state)) ||
+    (Boolean(coordination.ticket) && tasks.length === 0);
+  if (!active) {
+    // A pending poll still fires once so the delivery message that follows the
+    // final task transition is read; after that the loop stops.
+    if (ticketTimer) return;
+    ticketPollUntil = 0;
+    return;
+  }
+  if (ticketTimer) return;
+  if (!ticketPollUntil) ticketPollUntil = performance.now() + 120000;
+  if (performance.now() >= ticketPollUntil) {
+    ticketPollUntil = -1;
+    return;
+  }
+  ticketTimer = setTimeout(() => {
+    ticketTimer = undefined;
+    if (client && current === selection) void loadConversation(current);
+    else stopTicketPoll();
+  }, 2000);
+}
+
 async function refreshActivitySummary(current) {
   if (!current) return;
   const revision = ++current.activityRevision;
@@ -1257,7 +1299,10 @@ async function refreshActivitySummary(current) {
   } else if (isExample) {
     coordination = demoWork;
   }
-  if (current === selection && revision === current.activityRevision) renderCoordination(coordination);
+  if (current === selection && revision === current.activityRevision) {
+    renderCoordination(coordination);
+    scheduleTicketPoll(current, coordination);
+  }
 }
 
 function renderArtifactChoices(current) {
@@ -1386,10 +1431,75 @@ async function loadConversation(current, follow = false) {
   }
 }
 
+function renderWorkflowBanner() {
+  const enabled = isReady() && Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
+  element("workflow-banner").hidden = !enabled;
+  if (!enabled) return;
+  const button = element("bind-main-session");
+  button.textContent = selection?.id ? "把当前会话设为主会话" : "新建主会话并绑定";
+  button.disabled = bindingBusy;
+}
+
+async function bindCurrentSession() {
+  const api = client;
+  if (!api || bindingBusy) return;
+  const current = selection;
+  const requested = current?.id || null;
+  const button = element("bind-main-session");
+  const previousLabel = button.textContent;
+  bindingBusy = true;
+  button.textContent = "正在绑定…";
+  renderWorkflowBanner();
+  try {
+    const bound = await api.bindMainSession(requested, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    workspace = { ...workspace, mainId: bound, canStart: false, workflow: { enabled: true, bound: true } };
+    if (current?.id === bound) {
+      renderSessions();
+      renderSessionState(current);
+      void loadConversation(current);
+      setSendState();
+    } else {
+      let sessions = workspace.sessions;
+      try {
+        const fresh = await api.sessions(AbortSignal.timeout(8000));
+        if (api === client) sessions = fresh;
+      } catch {
+        // The binding response is authoritative; the list catches up on the next read.
+      }
+      if (api !== client) return;
+      if (!sessions.some((session) => session.id === bound)) {
+        sessions = [{ id: bound, title: "主会话", at: "" }, ...sessions];
+      }
+      workspace = { ...workspace, sessions };
+      openSession(sessions.find((session) => session.id === bound));
+    }
+    notifySession("已绑定主会话。");
+    renderWorkflowBanner();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      notifySession("实例没有开启协作模式，暂时不能绑定主会话。");
+    } else if (error instanceof RequestError && (error.status === 403 || error.status === 404)) {
+      notifySession("这个会话不能作为主会话。可以换一个会话再试。");
+    } else {
+      notifySession("主会话没有绑定。可以再试一次。");
+    }
+  } finally {
+    bindingBusy = false;
+    button.textContent = previousLabel;
+    renderWorkflowBanner();
+  }
+}
+
 function renderModelBanner() {
   const ready = isReady() && Boolean(client);
   element("model-banner").hidden = !(ready && connection.model?.ready === false);
-  element("workflow-banner").hidden = !(ready && workspace.workflow?.enabled && !workspace.workflow?.bound);
+  renderWorkflowBanner();
 }
 
 function setSendState(status) {
@@ -1425,6 +1535,7 @@ function setSendState(status) {
 
 function openSession(session) {
   if (!isReady()) return;
+  stopTicketPoll();
   notifySession("");
   demoApprovalResolved = false;
   clarificationBusy = false;
@@ -1459,8 +1570,9 @@ function openSession(session) {
     loadRevision: 0,
   };
   element("session-title").textContent = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
+  const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
   const context = !requested.id ?
-    (client ? "发送第一条消息后由实例创建" : "演示会话 · " + workspace.name) :
+    (client ? (unbound ? "先绑定主会话，才能在这里发令" : "发送第一条消息后由实例创建") : "演示会话 · " + workspace.name) :
     requested.id === workspace.mainId ? workspace.name + " · 主会话" : "会话记录";
   element("session-context").textContent = client ? context : "演示会话 · " + workspace.name;
   renderSessionState(requested);
@@ -1733,6 +1845,7 @@ element("approval-deny").addEventListener("click", () => {
   if (request) void decideApproval(request, false);
 });
 element("stop").addEventListener("click", () => void stopRun());
+element("bind-main-session").addEventListener("click", () => void bindCurrentSession());
 element("clarification-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void submitClarification();

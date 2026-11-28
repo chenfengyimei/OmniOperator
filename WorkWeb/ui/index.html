@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=18">
+  <link rel="stylesheet" href="workspace.css?v=19">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=19"></script>
+  <script type="module" src="app.js?v=21"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -154,7 +154,9 @@
               还没有可用的模型。<a id="model-settings-link" href="/" target="_blank" rel="noopener">打开实例设置</a>启用模型后就能发送。
             </p>
             <p id="workflow-banner" class="workflow-banner" hidden>
-              协作模式已开启，还没有绑定主会话。<a href="/" target="_blank" rel="noopener">打开实例设置</a>完成绑定后就能在这里发令；当前仍可回看已有会话。
+              <span>协作模式已开启，还没有绑定主会话。</span>
+              <button id="bind-main-session" class="inline-button" type="button">把当前会话设为主会话</button>
+              <a href="/" target="_blank" rel="noopener">到实例设置</a>
             </p>
             <p id="session-notice" class="session-notice" role="status" hidden></p>
           </div>

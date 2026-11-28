@@ -147,6 +147,77 @@ class TwoSessionClarifyModel:
         return ModelReply("已经收到你的选择。", cost_micro=0)
 
 
+def _worker_goal(messages):
+    text = str(next(message["content"] for message in reversed(messages) if message["role"] == "user"))
+    if text.startswith("OmniWeave Worker."):
+        return json.loads(text.split("\n", 1)[1]).get("goal")
+    return None
+
+
+class DispatchArtifactModel:
+    """Plan two tasks; one publishes an artifact, the other verifies the report."""
+
+    async def complete(self, messages, tools, settings):
+        goal = _worker_goal(messages)
+        if goal == "write report":
+            results = [message for message in messages if message["role"] == "tool"]
+            if not results:
+                return ModelReply(
+                    "Publish",
+                    (
+                        Invocation(
+                            "publish",
+                            "publish_artifact",
+                            {
+                                "name": "report",
+                                "key": "report",
+                                "expected_version": 0,
+                                "readers": ["check"],
+                                "text": "交付正文：明天的安排已经整理好。",
+                            },
+                        ),
+                    ),
+                    cost_micro=0,
+                    completion_reason="tool_calls",
+                )
+            return ModelReply("报告已发布。", cost_micro=0)
+        if goal:
+            return ModelReply("已核对报告。", cost_micro=0)
+        if "owa_plan" in {tool.name for tool in tools}:
+            if any(message["role"] == "tool" for message in messages):
+                return ModelReply("已安排。", cost_micro=0)
+            return ModelReply(
+                "Plan",
+                (
+                    Invocation(
+                        "plan",
+                        "owa_plan",
+                        {
+                            "tasks": [
+                                {
+                                    "key": "report",
+                                    "goal": "write report",
+                                    "profile": "documentation",
+                                    "artifact_readers": ["check"],
+                                    "max_calls": 8,
+                                },
+                                {
+                                    "key": "check",
+                                    "goal": "review report",
+                                    "profile": "verification",
+                                    "depends_on": ["report"],
+                                    "max_calls": 8,
+                                },
+                            ]
+                        },
+                    ),
+                ),
+                cost_micro=0,
+                completion_reason="tool_calls",
+            )
+        return ModelReply("好的。", cost_micro=0)
+
+
 class SlowModel:
     """Keep the run alive long enough for the view to stop it."""
 
@@ -177,8 +248,8 @@ def workweb_preview():
 
 
 @contextmanager
-def _serve_workweb(tmp_path, model):
-    app = http_app(tmp_path, model=model)
+def _serve_workweb(tmp_path, model, omniweave_mode="off"):
+    app = http_app(tmp_path, model=model, omniweave_mode=omniweave_mode)
     dev = runpy.run_path(str(REPOSITORY_ROOT / "WorkWeb/dev.py"))
     dev["mount_workweb"](app)
     with socket.socket() as listener:
@@ -246,6 +317,12 @@ def workweb_todo_server(tmp_path):
 @pytest.fixture
 def workweb_two_session_server(tmp_path):
     with _serve_workweb(tmp_path, TwoSessionClarifyModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_dispatch_server(tmp_path):
+    with _serve_workweb(tmp_path, DispatchArtifactModel(), omniweave_mode="dispatch") as value:
         yield value
 
 
@@ -1561,5 +1638,116 @@ def test_clarifications_stay_scoped_to_the_selected_session(ui_browser, workweb_
         expect(page.locator("#clarification-questions")).not_to_contain_text(first_question)
         expect(page.locator("#session-state")).to_have_text("等待你的回答")
         assert page.request.get(base + "/clarifications", headers=headers).json()["items"]
+    finally:
+        context.close()
+
+
+def wait_dispatch_delivery(page, base, headers, session_id, timeout=30):
+    deadline = time.monotonic() + timeout
+    last = None
+    while time.monotonic() < deadline:
+        messages = page.request.get(base + f"/sessions/{session_id}/messages", headers=headers).json()["items"]
+        for message in messages:
+            if message.get("omniweave_delivery"):
+                return message
+        ticket = page.request.get(base + f"/omniweave/sessions/{session_id}/tickets", headers=headers)
+        if ticket.ok:
+            last = ticket.json()
+        time.sleep(0.1)
+    raise AssertionError(last)
+
+
+def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatch_server):
+    origin, token = workweb_dispatch_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#workflow-banner")).to_be_visible()
+        expect(page.locator("#bind-main-session")).to_have_text("新建主会话并绑定")
+        expect(page.locator("#send")).to_be_disabled()
+        page.locator("#bind-main-session").click()
+        expect(page.locator("#session-notice")).to_contain_text("已绑定主会话")
+        expect(page.locator("#workflow-banner")).to_be_hidden()
+
+        binding = page.request.get(base + "/omniweave/main-session", headers=headers).json()
+        assert binding["enabled"] is True and binding["session_id"]
+        session_id = binding["session_id"]
+
+        page.locator("#draft").fill("整理一份交付")
+        expect(page.locator("#send")).to_be_enabled()
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log")).to_contain_text("已安排")
+        expect(page.locator("#session-ticket")).to_contain_text("Ticket", timeout=30000)
+        expect(page.locator("#thread-log")).to_contain_text("OmniWeave 交付", timeout=30000)
+        expect(page.locator("#artifact-title")).to_have_text("report", timeout=30000)
+        expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=30000)
+        delivery = wait_dispatch_delivery(page, base, headers, session_id)
+        artifacts = delivery["omniweave_delivery"]["artifacts"]
+        assert len(artifacts) == 1 and artifacts[0]["name"] == "report"
+
+        page.get_by_role("button", name="Worker 协作", exact=True).click()
+        expect(page.locator("#work-list")).to_contain_text("文档")
+        expect(page.locator("#work-list")).to_contain_text("核验")
+        page.get_by_role("button", name="查看详情", exact=True).first.click()
+        expect(page.locator("#worker-detail")).to_contain_text("安全投影")
+
+        page.get_by_role("button", name="任务", exact=True).click()
+        expect(page.locator("#work-list")).to_contain_text("report")
+        expect(page.locator("#work-list")).to_contain_text("check")
+    finally:
+        context.close()
+
+
+def test_main_session_binding_failures_stay_in_real_state(ui_browser, workweb_server):
+    origin, _ = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        base = "/api/v1/agents/local-agent"
+        state = {"status": 409}
+        responses = {
+            "/api/v1/version": {"api_version": 1},
+            "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
+            f"{base}/sessions": {"items": []},
+            f"{base}/omniweave/main-session": {"enabled": True, "session_id": None},
+            f"{base}/approvals": {"items": []},
+            f"{base}/runs": {"items": []},
+            f"{base}/settings": {"revision": 1, "value": {"model_profile_id": ""}},
+        }
+
+        def respond(route):
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
+            if path == f"{base}/omniweave/main-session" and route.request.method == "PUT":
+                route.fulfill(
+                    status=state["status"],
+                    json={"error": {"code": "owa_dispatch_disabled", "message": "binding refused"}},
+                )
+                return
+            route.fulfill(status=200 if path in responses else 404, json=responses.get(path, {}))
+
+        page.route("**/api/v1/**", respond)
+        page.goto(f"{origin}/workweb/")
+        page.get_by_role("button", name="连接实例", exact=True).click()
+        page.locator("#owner-token").fill("local-fixture-token")
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#workflow-banner")).to_be_visible()
+        expect(page.locator("#bind-main-session")).to_have_text("新建主会话并绑定")
+
+        page.locator("#bind-main-session").click()
+        expect(page.locator("#session-notice")).to_contain_text("没有开启协作模式")
+        expect(page.locator("#workflow-banner")).to_be_visible()
+        expect(page.locator("#send")).to_be_disabled()
+
+        state["status"] = 404
+        page.locator("#bind-main-session").click()
+        expect(page.locator("#session-notice")).to_contain_text("不能作为主会话")
+        expect(page.locator("#workflow-banner")).to_be_visible()
     finally:
         context.close()
