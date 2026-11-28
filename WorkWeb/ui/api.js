@@ -220,6 +220,16 @@ export class WorkbenchClient {
     return json(await this.#request(this.#scope("/settings"), signal));
   }
 
+  async saveSettings(patch, signal) {
+    const settings = await this.settings(signal);
+    if (!record(settings.value)) throw new ProtocolError("settings");
+    const value = { ...settings.value, ...patch };
+    const response = await this.#request(
+      this.#scope("/settings"), signal, { revision: settings.revision, value }, "PUT",
+    );
+    return json(response);
+  }
+
   async models(signal) {
     const response = await this.#request(this.#scope("/configurations"), signal);
     return items(await json(response)).filter((row) => record(row) &&
@@ -232,13 +242,7 @@ export class WorkbenchClient {
   }
 
   async switchModel(profileId, signal) {
-    const settings = await this.settings(signal);
-    if (!record(settings.value)) throw new ProtocolError("settings");
-    const value = { ...settings.value, model_profile_id: profileId };
-    const response = await this.#request(
-      this.#scope("/settings"), signal, { revision: settings.revision, value }, "PUT",
-    );
-    const saved = await json(response);
+    const saved = await this.saveSettings({ model_profile_id: profileId }, signal);
     const model = await this.#model(signal);
     return { model, revision: saved.revision, value: saved.value };
   }

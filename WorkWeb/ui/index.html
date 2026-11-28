@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=28">
+  <link rel="stylesheet" href="workspace.css?v=29">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=31"></script>
+  <script type="module" src="app.js?v=32"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -342,6 +342,17 @@
             <button id="switch-model" class="quiet-button" type="button">切换</button>
           </div>
           <p id="model-status" class="form-message" role="status"></p>
+        </section>
+        <section id="persona-section" class="persona-section" aria-labelledby="persona-title" hidden>
+          <h3 id="persona-title">人物设定</h3>
+          <p class="dialog-note">会成为角色持续的语气与边界；保存后影响之后的新回合。</p>
+          <label class="sr-only" for="persona-draft">人物设定</label>
+          <textarea id="persona-draft" rows="4" maxlength="4000"
+            placeholder="例如：你是一个温柔、话少的朋友，记得用户喜欢傍晚散步。"></textarea>
+          <div class="persona-actions">
+            <p id="persona-status" class="form-message" role="status"></p>
+            <button id="save-persona" class="quiet-button" type="button">保存人物设定</button>
+          </div>
         </section>
         <div id="token-field" class="token-field">
           <label for="owner-token">所有者令牌</label>

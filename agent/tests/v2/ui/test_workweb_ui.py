@@ -2160,3 +2160,36 @@ def test_settings_switches_the_real_model_profile(ui_browser, workweb_server):
         assert restored["value"]["model_profile_id"] != standby_id
     finally:
         context.close()
+
+
+def test_settings_saves_the_agent_persona(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#persona-section")).to_be_visible()
+        draft = page.locator("#persona-draft")
+        expect(draft).not_to_have_value("")
+        persona = "你是一个温柔、话少的朋友，记得用户喜欢傍晚散步。"
+        draft.fill(persona)
+        page.locator("#save-persona").click()
+        expect(page.locator("#persona-status")).to_contain_text("人物设定已保存")
+        saved = page.request.get(base + "/settings", headers=headers).json()
+        assert saved["value"]["persona"] == persona
+        page.keyboard.press("Escape")
+
+        page.locator("#draft").fill("记得我喜欢散步吗？")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#persona-draft")).to_have_value(persona)
+    finally:
+        context.close()

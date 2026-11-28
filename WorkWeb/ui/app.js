@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=21";
+} from "./api.js?v=22";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -409,6 +409,10 @@ function adoptWorkspace(api, nextWorkspace, { keepDrafts = false } = {}) {
   const preferred = workspace.workflow?.enabled && !workspace.mainId ? undefined :
     workspace.sessions.find((session) => session.id === workspace.mainId) ?? workspace.sessions[0];
   openSession(preferred);
+  if (settings.open && client) {
+    void loadModelChoices();
+    void loadPersona();
+  }
 }
 
 function preserveDraft() {
@@ -603,6 +607,7 @@ function renderSettings() {
   element("disconnect").hidden = preview || !connected;
   element("connection-summary").hidden = preview || !client;
   element("model-section").hidden = preview || !connected;
+  element("persona-section").hidden = preview || !connected;
   element("owner-token").placeholder = connected ?
     "输入新令牌以重新连接" : "输入令牌以连接真实空间";
   const title = element("settings-title");
@@ -638,7 +643,10 @@ function openConnectionDialog({ focusToken = false, trigger } = {}) {
   element("owner-name-status").textContent = "";
   delete element("owner-name-status").dataset.tone;
   showDialog(settings, trigger || element("open-settings"));
-  if (client && isReady() && mode !== "preview") void loadModelChoices();
+  if (client && isReady() && mode !== "preview") {
+    void loadModelChoices();
+    void loadPersona();
+  }
   if (focusToken && mode !== "preview") element("owner-token").focus();
   else element("settings-title").focus();
 }
@@ -674,7 +682,7 @@ async function loadModelChoices() {
   const status = element("model-status");
   const select = element("model-select");
   const switchButton = element("switch-model");
-  delete status.dataset.tone;
+  status.dataset.tone = "muted";
   status.textContent = "正在读取模型…";
   select.disabled = true;
   switchButton.disabled = true;
@@ -699,6 +707,8 @@ async function loadModelChoices() {
     switchButton.disabled = !canSwitch;
     status.textContent = models.length === 0 ? "还没有可用模型。" :
       canSwitch ? "" : "当前只有一个可用模型。";
+    status.dataset.tone = canSwitch ? "" : "muted";
+    if (canSwitch) delete status.dataset.tone;
   } catch (error) {
     if (api !== client) return;
     if (error instanceof RequestError && error.status === 401) {
@@ -708,7 +718,78 @@ async function loadModelChoices() {
     select.replaceChildren();
     select.disabled = true;
     switchButton.disabled = true;
+    delete status.dataset.tone;
     status.textContent = "暂时无法读取模型列表。";
+  }
+}
+
+async function loadPersona() {
+  const api = client;
+  const section = element("persona-section");
+  if (!api || !isReady()) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const status = element("persona-status");
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取人物设定…";
+  try {
+    const settings = await api.settings(AbortSignal.timeout(10000));
+    if (api !== client) return;
+    const persona = settings.value && typeof settings.value === "object" ?
+      String(settings.value.persona || "") : "";
+    element("persona-draft").value = persona;
+    status.textContent = "";
+    delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取人物设定。";
+  }
+}
+
+async function savePersona() {
+  const api = client;
+  if (!api || !isReady()) return;
+  const text = element("persona-draft").value.trim();
+  const status = element("persona-status");
+  const button = element("save-persona");
+  if (text.length > 4000) {
+    status.textContent = "人物设定太长了。";
+    return;
+  }
+  status.dataset.tone = "muted";
+  button.disabled = true;
+  status.textContent = "正在保存人物设定…";
+  try {
+    await api.saveSettings({ persona: text }, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    status.textContent = "人物设定已保存。";
+    status.dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      await loadPersona();
+      element("persona-status").textContent = "设置已经变化，已重新读取。";
+      element("persona-status").dataset.tone = "muted";
+    } else if (error instanceof RequestError && (error.status === 403 || error.status === 422)) {
+      delete status.dataset.tone;
+      status.textContent = "人物设定不符合要求。";
+    } else {
+      delete status.dataset.tone;
+      status.textContent = "暂时无法保存人物设定。可以再试一次。";
+    }
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -725,7 +806,7 @@ async function switchSelectedModel() {
   const targetName = modelChoices.find((model) => model.id === target)?.name || "新模型";
   select.disabled = true;
   element("switch-model").disabled = true;
-  delete status.dataset.tone;
+  status.dataset.tone = "muted";
   status.textContent = "正在切换到「" + targetName + "」…";
   try {
     const result = await api.switchModel(target, AbortSignal.timeout(15000));
@@ -747,12 +828,14 @@ async function switchSelectedModel() {
     if (error instanceof RequestError && error.status === 409) {
       await loadModelChoices();
       element("model-status").textContent = "设置已经变化，已重新读取。";
-      delete element("model-status").dataset.tone;
+      element("model-status").dataset.tone = "muted";
       return;
     }
     if (error instanceof RequestError && (error.status === 403 || error.status === 422)) {
+      delete status.dataset.tone;
       status.textContent = "这个模型不能切换。可以到实例设置核对。";
     } else {
+      delete status.dataset.tone;
       status.textContent = "暂时无法切换模型。可以再试一次。";
     }
   } finally {
@@ -2543,6 +2626,7 @@ connectionForm.addEventListener("submit", async (event) => {
 });
 
 element("save-owner-name").addEventListener("click", saveOwnerName);
+element("save-persona").addEventListener("click", () => void savePersona());
 element("switch-model").addEventListener("click", () => void switchSelectedModel());
 element("model-select").addEventListener("change", () => {
   if (!modelChoices.length) return;
