@@ -340,8 +340,37 @@ export class WorkbenchClient {
   }
 
   /** @returns {Promise<Memory[]>} */
-  async memories(signal) {
-    const response = await this.#request(this.#scope("/memory"), signal);
+  async extensions(signal) {
+    const response = await this.#request(this.#scope("/extensions"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || text(row.title) || "未命名扩展",
+      version: text(row.version),
+      enabled: row.enabled !== false,
+    })).filter((row) => row.id);
+  }
+
+  async mcpServers(signal) {
+    const response = await this.#request(this.#scope("/mcp/servers"), signal);
+    const payload = await json(response);
+    const runtime = record(payload.runtime) ? payload.runtime : {};
+    return {
+      items: items(payload).filter(record).map((row) => ({
+        id: text(row.id) || text(row.config_id),
+        name: text(row.name) || text(row.config_name) || "未命名服务器",
+        state: text(row.state) || "unknown",
+        tools: Number.isInteger(row.tool_count) ? row.tool_count : null,
+        error: text(row.error_code),
+      })).filter((row) => row.id || row.name),
+      runtime: {
+        resident: Number.isInteger(runtime.resident) ? runtime.resident : null,
+        pending: Number.isInteger(runtime.pending) ? runtime.pending : null,
+        maxSessions: Number.isInteger(runtime.max_sessions) ? runtime.max_sessions : null,
+      },
+    };
+  }
+
+  async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),
       content: text(row.content),

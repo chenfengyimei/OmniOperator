@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=26";
+} from "./api.js?v=27";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1092,6 +1092,57 @@ function renderMemoryRows(rows) {
   element("memory-list").replaceChildren(...rows.map(memoryRecord));
 }
 
+function integrationStateLabel(value) {
+  return { ready: "已连接", starting: "连接中", idle: "未连接", failed: "连接失败", unknown: "状态未知" }[
+    String(value || "")
+  ] || "状态未知";
+}
+
+async function loadIntegration() {
+  const api = client;
+  if (!api) return;
+  const extensionsNode = element("extensions-state");
+  const mcpNode = element("mcp-state");
+  const runtimeNode = element("mcp-runtime");
+  extensionsNode.textContent = "正在读取…";
+  mcpNode.textContent = "正在读取…";
+  runtimeNode.textContent = "";
+  const [extensionsResult, mcpResult] = await Promise.allSettled([
+    api.extensions(AbortSignal.timeout(10000)),
+    api.mcpServers(AbortSignal.timeout(10000)),
+  ]);
+  if (api !== client) return;
+  for (const result of [extensionsResult, mcpResult]) {
+    if (result.status === "rejected" && result.reason instanceof RequestError && result.reason.status === 401) {
+      expireConnection();
+      return;
+    }
+  }
+  if (extensionsResult.status === "fulfilled") {
+    const rows = extensionsResult.value;
+    extensionsNode.textContent = rows.length ?
+      rows.map((row) => row.name + (row.version ? " · " + row.version : "") +
+        (row.enabled ? "" : " · 已停用")).join("；") :
+      "没有安装扩展。扩展由实例设置管理。";
+  } else {
+    extensionsNode.textContent = "暂时无法读取扩展。可以稍后刷新。";
+  }
+  if (mcpResult.status === "fulfilled") {
+    const data = mcpResult.value;
+    mcpNode.textContent = data.items.length ?
+      data.items.map((row) => row.name + " · " + integrationStateLabel(row.state) +
+        (row.tools != null ? " · " + row.tools + " 个工具" : "")).join("；") :
+      "没有配置 MCP 服务器。在实例设置添加后，这里会显示连接状态。";
+    const parts = [];
+    if (data.runtime.resident != null) parts.push("运行时 " + data.runtime.resident + " 个会话");
+    if (data.runtime.pending != null) parts.push(data.runtime.pending + " 个等待");
+    if (data.runtime.maxSessions != null) parts.push("上限 " + data.runtime.maxSessions);
+    runtimeNode.textContent = parts.length ? parts.join(" · ") : "";
+  } else {
+    mcpNode.textContent = "暂时无法读取 MCP 服务器。可以稍后刷新。";
+  }
+}
+
 async function loadMemory() {
   const api = client;
   if (!api || page !== "files") return false;
@@ -1754,11 +1805,13 @@ function refreshWork(name) {
   const files = name === "files" && Boolean(client);
   element("memory-section").hidden = !files;
   element("document-section").hidden = !files;
+  element("integration-section").hidden = !files;
   if (files) {
     clearDocumentSearch();
     clearMemorySearch();
     void loadMemory();
     void loadDocuments();
+    void loadIntegration();
   }
   void showWorkPage(name, current, client, active, async (artifact, trigger) => {
     const loaded = await showArtifact(current, artifact, false, true);

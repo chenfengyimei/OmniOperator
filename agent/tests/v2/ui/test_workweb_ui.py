@@ -2361,3 +2361,21 @@ def test_settings_edits_a_model_name(ui_browser, workweb_server):
         assert settings["value"]["model_profile_id"] == current_id
     finally:
         context.close()
+
+
+def test_tools_page_reports_extension_and_mcp_availability(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#integration-section")).to_be_visible()
+        expect(page.locator("#extensions-state")).to_contain_text("没有安装扩展")
+        expect(page.locator("#mcp-state")).to_contain_text("没有配置 MCP 服务器")
+        expect(page.locator("#mcp-runtime")).to_contain_text("运行时 0 个会话")
+        expect(page.locator("#mcp-runtime")).to_contain_text("上限 8")
+    finally:
+        context.close()
