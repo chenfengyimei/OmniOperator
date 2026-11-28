@@ -567,6 +567,18 @@ button.connection:focus-visible { outline-offset: 1px; }
 .owner-name-row input:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
 #owner-name-status:empty { display: none; }
 #owner-name-status { margin-top: 2px; }
+.model-section { margin-block-start: 14px; margin-block-end: 14px; padding-block-start: 12px; border-top: 1px solid var(--line); }
+.model-section h3 { color: var(--ink-strong); font-size: var(--text-14); font-weight: 650; }
+.model-section .dialog-note { margin-block: 4px 8px; }
+.model-row { display: flex; align-items: center; gap: var(--space-2); }
+.model-row select {
+  flex: 1; min-width: 0; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-14);
+}
+.model-row select:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
+#model-status:empty { display: none; }
+#model-status { margin-top: 2px; }
 #document-dialog .dialog-body { display: grid; gap: 10px; }
 .memory-meta { margin-block-start: 3px; color: var(--muted); font-size: var(--text-10); }
 .primary-button.danger { border-color: var(--danger); background: var(--danger); color: var(--paper); }
@@ -861,6 +873,7 @@ dialog::backdrop { background: var(--overlay); }
   font-size: var(--text-15);
 }
 .form-message { min-height: 22px; margin-top: 7px; color: var(--danger); font-size: var(--text-12); line-height: 1.55; }
+.form-message[data-tone="success"] { color: var(--moss-ink); }
 .form-message:empty { min-height: 0; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 13px 20px 18px; border-top: 1px solid var(--line); }
 .primary-button, .quiet-button {

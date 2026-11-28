@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=20";
+} from "./api.js?v=21";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -42,6 +42,8 @@ function readOwnerName() {
   }
 }
 let ownerDisplayName = readOwnerName();
+let modelChoices = [];
+let currentModelId = "";
 const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
 
 let client;
@@ -600,6 +602,7 @@ function renderSettings() {
   element("connect").textContent = connected ? "重新连接" : "连接";
   element("disconnect").hidden = preview || !connected;
   element("connection-summary").hidden = preview || !client;
+  element("model-section").hidden = preview || !connected;
   element("owner-token").placeholder = connected ?
     "输入新令牌以重新连接" : "输入令牌以连接真实空间";
   const title = element("settings-title");
@@ -633,7 +636,9 @@ function openConnectionDialog({ focusToken = false, trigger } = {}) {
   renderSettings();
   element("owner-name").value = ownerDisplayName;
   element("owner-name-status").textContent = "";
+  delete element("owner-name-status").dataset.tone;
   showDialog(settings, trigger || element("open-settings"));
+  if (client && isReady() && mode !== "preview") void loadModelChoices();
   if (focusToken && mode !== "preview") element("owner-token").focus();
   else element("settings-title").focus();
 }
@@ -655,6 +660,106 @@ function saveOwnerName() {
   }
   element("owner-name-status").textContent = value ?
     "已保存为「" + value + "」。" : "已恢复默认署名「你」。";
+  element("owner-name-status").dataset.tone = "success";
+}
+
+async function loadModelChoices() {
+  const api = client;
+  const section = element("model-section");
+  if (!api || !isReady()) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const status = element("model-status");
+  const select = element("model-select");
+  const switchButton = element("switch-model");
+  delete status.dataset.tone;
+  status.textContent = "正在读取模型…";
+  select.disabled = true;
+  switchButton.disabled = true;
+  try {
+    const [models, settings] = await Promise.all([
+      api.models(AbortSignal.timeout(10000)),
+      api.settings(AbortSignal.timeout(10000)),
+    ]);
+    if (api !== client) return;
+    modelChoices = models;
+    currentModelId = settings.value && typeof settings.value === "object" ?
+      String(settings.value.model_profile_id || "") : "";
+    select.replaceChildren(...models.map((model) => {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = model.name;
+      return option;
+    }));
+    if (models.some((model) => model.id === currentModelId)) select.value = currentModelId;
+    const canSwitch = models.length > 1;
+    select.disabled = !canSwitch;
+    switchButton.disabled = !canSwitch;
+    status.textContent = models.length === 0 ? "还没有可用模型。" :
+      canSwitch ? "" : "当前只有一个可用模型。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    select.replaceChildren();
+    select.disabled = true;
+    switchButton.disabled = true;
+    status.textContent = "暂时无法读取模型列表。";
+  }
+}
+
+async function switchSelectedModel() {
+  const api = client;
+  const select = element("model-select");
+  const target = select.value;
+  const status = element("model-status");
+  if (!api || !isReady() || !target) return;
+  if (target === currentModelId) {
+    status.textContent = "已经是当前模型。";
+    return;
+  }
+  const targetName = modelChoices.find((model) => model.id === target)?.name || "新模型";
+  select.disabled = true;
+  element("switch-model").disabled = true;
+  delete status.dataset.tone;
+  status.textContent = "正在切换到「" + targetName + "」…";
+  try {
+    const result = await api.switchModel(target, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    currentModelId = target;
+    connection.model = result.model;
+    if (workspace) workspace = { ...workspace, model: result.model };
+    renderSettings();
+    renderModelBanner();
+    setSendState();
+    status.textContent = "已切换到「" + targetName + "」。";
+    status.dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      await loadModelChoices();
+      element("model-status").textContent = "设置已经变化，已重新读取。";
+      delete element("model-status").dataset.tone;
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 403 || error.status === 422)) {
+      status.textContent = "这个模型不能切换。可以到实例设置核对。";
+    } else {
+      status.textContent = "暂时无法切换模型。可以再试一次。";
+    }
+  } finally {
+    const canSwitch = modelChoices.length > 1;
+    select.disabled = !canSwitch;
+    element("switch-model").disabled = !canSwitch;
+  }
 }
 
 async function loadMemory() {
@@ -2438,6 +2543,11 @@ connectionForm.addEventListener("submit", async (event) => {
 });
 
 element("save-owner-name").addEventListener("click", saveOwnerName);
+element("switch-model").addEventListener("click", () => void switchSelectedModel());
+element("model-select").addEventListener("change", () => {
+  if (!modelChoices.length) return;
+  element("model-status").textContent = "";
+});
 element("owner-name").addEventListener("keydown", (event) => {
   if (event.key !== "Enter") return;
   event.preventDefault();

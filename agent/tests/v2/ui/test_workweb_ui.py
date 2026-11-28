@@ -2106,3 +2106,57 @@ def test_documents_imports_a_text_file(ui_browser, workweb_server, tmp_path):
         expect(page.locator("#document-read-content")).to_contain_text("这是从文件导入的正文")
     finally:
         context.close()
+
+
+def test_settings_switches_the_real_model_profile(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        settings = page.request.get(base + "/settings", headers=headers).json()
+        profile = page.request.get(
+            base + "/configurations/" + settings["value"]["model_profile_id"], headers=headers
+        ).json()
+        created = page.request.post(
+            base + "/configurations",
+            headers=headers,
+            data={
+                "kind": "model",
+                "name": "备用模型",
+                "enabled": True,
+                "value": {**profile["value"], "model": "fixture"},
+            },
+        )
+        assert created.status == 201, created.text()
+        standby_id = created.json()["id"]
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#model-section")).to_be_visible()
+        select = page.locator("#model-select")
+        expect(select.locator("option")).to_have_count(2)
+        select.select_option(label="备用模型")
+        page.locator("#switch-model").click()
+        expect(page.locator("#model-status")).to_contain_text("已切换到「备用模型」")
+        switched = page.request.get(base + "/settings", headers=headers).json()
+        assert switched["value"]["model_profile_id"] == standby_id
+        page.keyboard.press("Escape")
+
+        page.locator("#draft").fill("切换后的回合")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(select.locator("option")).to_have_count(2)
+        expect(select).to_have_value(standby_id)
+        select.select_option(label="Default model")
+        page.locator("#switch-model").click()
+        expect(page.locator("#model-status")).to_contain_text("已切换到「Default model」")
+        restored = page.request.get(base + "/settings", headers=headers).json()
+        assert restored["value"]["model_profile_id"] != standby_id
+    finally:
+        context.close()

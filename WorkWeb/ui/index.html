@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=27">
+  <link rel="stylesheet" href="workspace.css?v=28">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=30"></script>
+  <script type="module" src="app.js?v=31"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -332,6 +332,16 @@
             <label for="agent-select">切换 Agent</label>
             <select id="agent-select" name="agent"></select>
           </div>
+        </section>
+        <section id="model-section" class="model-section" aria-labelledby="model-title" hidden>
+          <h3 id="model-title">切换模型</h3>
+          <p class="dialog-note">只影响之后的新回合；当前运行继续使用原模型。</p>
+          <div class="model-row">
+            <label class="sr-only" for="model-select">选择模型</label>
+            <select id="model-select"></select>
+            <button id="switch-model" class="quiet-button" type="button">切换</button>
+          </div>
+          <p id="model-status" class="form-message" role="status"></p>
         </section>
         <div id="token-field" class="token-field">
           <label for="owner-token">所有者令牌</label>
