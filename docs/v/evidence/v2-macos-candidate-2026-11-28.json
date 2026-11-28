@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "batch": "macos.candidate.helper_tcc_wheel_service",
+  "date": "2026-11-28",
+  "baseline": "19683d98794e71373784fd766fb4cabd149b0f4e",
+  "branch": "macos-helper-tcc",
+  "environment": {
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "session": "Aqua (launchctl managername, uid 501)",
+    "python": "3.12.16 (uv venv)",
+    "swift": "Apple Swift 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1), target arm64-apple-macosx27.2.0",
+    "sdk": "27.2 (CommandLineTools /Library/Developer/CommandLineTools)",
+    "uv": "0.13.9"
+  },
+  "helper": {
+    "path": "~/Applications/OmniOperator Desktop Helper.app",
+    "executable_sha256": "463599d1b06d77fdb28179333463e757371534ce8d2cd5094ed4c33f53dacb2b",
+    "manifest_sha256": "dd99c7deeda82a16d2d6560a6926d6a8246514bae11f7d6da1238c64ab4d91cf",
+    "bundle_id": "org.omnioperator.desktophelper",
+    "protocol": "omni-desktop-ipc-6",
+    "signing": "ad_hoc (CodeDirectory flags 0x10002 adhoc,runtime; TeamIdentifier not set)",
+    "signature_verified": true,
+    "foreground_core_tests": {"passed": 9, "sha256": "051ff14dad711bfe4ed74d8ac5d7fa5a7f0ad4b0c85a30dd9ca96cdfa448b997"},
+    "registration_path_tests": {"passed": 8, "sha256": "d7cd5217ea2d3d98f4caeada6349397b88c46205973023031eb1a9ced4ee57fb"},
+    "installed_to_applications": true,
+    "source_files": "build manifest omni-macos-helper-build-1 records 21 Swift/C source hashes; dependency_lock_sha256 3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321",
+    "old_helper_archive": {
+      "executable_sha256": "9360128b0c3c2f29d878bf808dbaecdc744e138d284781006722e67d5c47c261",
+      "location": "temp/build/omni-mac-archive-2026-11-28/ (recoverable copy of the 2026-11-23 authorized helper)"
+    }
+  },
+  "wheel": {
+    "path": "temp/build/omni-mac-accept.sqgigF/wheels/omnioperator-0.1.0-py3-none-any.whl",
+    "sha256": "41f0bd88789d7fdd83c0ab3be10c96e52ddaceab10c476c0a00248d99cb99b1c",
+    "bytes": 3000218,
+    "built": "uv build --offline --package omnioperator --wheel"
+  },
+  "dependency_bundle": {
+    "path": "temp/build/omni-mac-accept.sqgigF/deps",
+    "manifest_sha256": "6bd0eb9433a5fa622d0f24f4858ac40d8b875a7931be051c57a77c7ce6349ea2",
+    "wheels": 104,
+    "bytes": 144606951,
+    "integrity": "全部 104 个下载 wheel 的 SHA-256 与 uv.lock 内哈希逐一比对一致（镜像为字节一致的 PyPI 原件）；闭包由安装后冒烟验证"
+  },
+  "isolated_install": {
+    "tool": "agent/scripts/install_v2.py (omni-candidate-install-1)",
+    "manager": "~/omni-mac-20261128/manager",
+    "home": "~/omni-mac-20261128/home",
+    "instance_id": "ee562df1-f6be-403f-94fb-c04f43832caa",
+    "boot_id": "ce440ecb-f293-4172-9ed8-475dd848f4e1",
+    "build_id": "77d3e48650bcfbb615cc635bfb90a19f53c671b75403012e0ab0cbb1de3b5adb",
+    "schema": "v2_0064",
+    "venv_mode": "isolated-wheelhouse (updates/41f0bd88789d7fdd/venv, non-editable)",
+    "smoke": "verified (omni-candidate-smoke-1, import path inside candidate venv)"
+  },
+  "first_use": {
+    "workbench_http": 200,
+    "health_ready": true,
+    "static_asset": 200,
+    "owner_auth": "unauthenticated /api/v1/agents -> 401; Bearer owner token -> 200 (1 initial agent)",
+    "restart": "stop + start on same home: ready=true, same agent retained",
+    "port": "8890 (local loopback only)"
+  },
+  "upgrade_rollback": {
+    "backup": "omni-v2-backup-1 complete (integrity ok, foreign_key_errors 0, schema v2_0064, 179 tables), destination ~/omni-mac-20261128/home-backup-41f0bd88789d7fdd, manifest_sha256 0cb4e891e5d9ccfed4af0292af84617e972806890113b778a64c3dfb5ae30bdc",
+    "rollback_check": "omni-rollback-check-1 verified: restore to ~/omni-mac-20261128/home-rollback-41f0bd88789d7fdd, schema v2_0064",
+    "restored_boot": "restored copy booted on port 8891: /health/ready true, workbench 200, then stopped",
+    "migrate": "no-op (already at v2_0064), resealed false",
+    "switch": "runtime pointer switched to candidate venv (mode venv), omni-runtime-1 written"
+  },
+  "native_acceptance": {
+    "runtime": "macOS 27.2.1 arm64, Aqua GUI session, uid 501",
+    "helper": "candidate executable 463599d1… installed at fixed path, codesign --verify --strict pass, resolve() manifest cross-check pass",
+    "desktop_read": "accept_macos_desktop.py --build --output desktop-read: passed; probe 4/4 capabilities available; AX observation 9 nodes, password redacted (assertion in script), ScreenCaptureKit capture 1040x556",
+    "semantic": "desktop-mutate: passed; set_text ok/applied + invoke unknown/unknown, independent fixture state verified, replayed=false",
+    "foreground": "desktop-fg: passed; type_text ok/applied, press_key/click unknown/unknown (posting cannot prove postcondition), independent state verified, replayed=false",
+    "keychain": "accept_macos_keychain.py --write-owned-item: passed, readback_verified=true, cleanup_verified=true, cleanup_required=false (zero residue)"
+  },
+  "helper_tcc": {
+    "pre_grant_baseline": "fresh candidate probe: all 4 capabilities desktop_permission_denied (new cdhash has no grants)",
+    "granted": "owner enabled Accessibility + Screen Capture + Input Monitoring in System Settings for the candidate; probe 4/4 available",
+    "revocation": "tccutil reset ScreenCapture/Accessibility org.omnioperator.desktophelper -> fresh helper instance reports all denied immediately (helper is its own responsible process, confirmed on candidate binary)",
+    "recovery_lesson": "re-grant in System Settings did NOT take effect until tccd restart (sudo killall tccd); after restart probe 4/4 available again. Recorded as re-authorization pitfall for rebuilt helpers",
+    "reaping": "every acceptance asserts backend.health() resident==0; LaunchedHelper identity-based termination + 20s fuse verified by suite 216 tests",
+    "lock_sleep_recovery": "not exercised this round (owner-dependent; recorded as pending)"
+  },
+  "service_acceptance": {
+    "runtime_sha256": "06998ea6dbbc883c78ad0ffe7d7822c9e23bb853128f1670923eb5a3aa0c5486 (omni-service-runtime-2, darwin arm64, editable=false, schema v2_0064)",
+    "instance_id": "304945d4-e03d-4e39-bc02-3699431ab399 (init first, then request uses actual instance id)",
+    "plan_sha256": "a115ab4e45134b4b (plan_id 1ed04da1-dae7-45e3-9bfd-d264e284c3b2, omni-service-plan-2)",
+    "bundle": "~/omni-mac-20261128/bundle (agent.plist/deployment.json/startup.json/README.txt)",
+    "absent": "accept_macos_services.py --expect absent passed (read-only, twice: pre-plan and post-materialize)",
+    "install": "service operation-plan install -> apply-operation --approve f445c625…7b27: succeeded/applied; plist published without overwrite, launchctl enable, activation=next_login",
+    "registered": "expect registered passed (installed/definition_matches/enabled true)",
+    "activate": "service control-plan start -> apply-control --approve 39b3243f…5cb40: succeeded/applied",
+    "loaded": "expect loaded passed",
+    "ready": "expect ready passed; launchd label com.omnioperator.v2.304945d4-e03d-4e39-bc02-3699431ab399 with PID, HTTP 200 on 127.0.0.1:8892",
+    "drain": "control-plan stop -> apply-control --approve de17e5fe…4d94e: succeeded/applied (graceful drain)",
+    "uninstall": "operation-plan uninstall -> apply-operation --approve cb36fc36…5df: succeeded/applied; installed/definition_present/enabled all false",
+    "absent_final": "expect absent passed",
+    "residue": "launchctl list: no omni jobs; ~/Library/LaunchAgents: no omni plist; port 8892 free; service-home instance data retained (data/omni.db sha 82cf7990…)",
+    "lesson": "service request 的 instance_id 必须取自独立 home 的 init 输出（先 init 后写 request）；materialize 目的地必须等于 request.bundle_dir 且不存在；operation-plan 在实例身份变化后必须重新生成"
+  },
+  "soak_harness": {
+    "sampler": "scripts/v2_soak.py run (native_v2_hmac_http, native_monotonic_wall)",
+    "limits_file": "docs/v/reference/v2-soak-limits.example.json (new 8-key V2 example; the existing soak-limits.example.json belongs to the V1 soak_monitor schema and is rejected by v2_soak validation — exact-key contract)",
+    "smoke": "7 samples / 180s continuous, 0 failed samples, maxima: main RSS 139,247,616 B, 11 threads, 12 descriptors, 0 children, cleanup_pending 0, new_failed_runs 0, new_unknown_model_calls 0",
+    "blockers": ["duration_below_72h (expected: smoke never claims 72h)"],
+    "next": "正式候选 72 小时按预热校准的阈值另行安排"
+  },
+  "phase5_readiness": {
+    "ports_verified": "owa_jobs（job_id/fence/cancel/receipt 终态幂等）、claim 链（claim_token/lease_fence/boot_id）、Watchdog、关闭序、桌面 helper TCC 闭环、可控窗体 fixture（OmniDesktopFixture 独立状态）均在候选上实测可用",
+    "mapping": "T07 同资源单写持有人：前台动作已绑定 grant_id/run_id/operation_id + observation TTL + helper 每请求新实例；跨 Worker 物理资源互斥需规格 §13 的 (agent_id, resource) 唯一租约与单调 fence（未实现）。T08 取消/未知：作业取消合同与 unknown 回执语义已实测闭环。T12 Watchdog/关闭：已实现并有验收证据；helper 断线恢复 = 每请求新实例 + 20s fuse + 身份终止回收（resident=0 实测）",
+    "gaps_for_shared_batch": [
+      "application/body_runtime.py 与 owa_body_endpoints 表（规格 §14 P5）无代码载体",
+      "规格 §13 BodyEndpoint 六端口（capabilities/health/execute/observe/cancel/quiescent）缺统一端口与跨 Worker 资源租约锁域",
+      "执行器静默（quiescent）判定无共享端口",
+      "Windows T09 派发前撤权/预算注入与 T12 短时故障/重连/关闭超时注入未收口前，macOS 数字身体不启用生产派发"
+    ]
+  },
+  "validation": {
+    "macos_suite": "uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/macos: 216 passed, 0 failed, 5.16s",
+    "helper_build_gate": "swift test Core foreground suite 9 passed + RegistrationPathTests 8 passed (xunit reports retained in temp/build/omni-mac-accept.sqgigF/helper/)",
+    "full_suite": false,
+    "full_suite_note": "本批为原生与真实环境验收专项；无 Python 业务源码改动，未触发集成收尾全量条件"
+  },
+  "distribution": {
+    "codesign_identity": "ad hoc（开发签名；Developer ID/公证/干净机 Gatekeeper 属公开分发范围，本版延期，见 SCOPE 行）",
+    "gatekeeper_spctl": "not applicable for ad-hoc (spctl assess would reject; self-built local distribution only)"
+  },
+  "gaps": [
+    "锁屏/睡眠恢复、GUI 会话切换未实测（需所有者在对应会话状态配合）",
+    "helper 对发事件（PostEvent）权限的系统设置面板未单独复核（前台样例已通过，说明输入投递链路可用）",
+    "正式 72 小时采样、干净机 Gatekeeper、公开公证按发布范围另行安排"
+  ],
+  "next": "登记 MAC 行并把 phase5_readiness.gaps 交共享集成批次；等 Windows T09/T12 收口后接续 T07/T08/T12 的双 Worker 流验收"
+}

@@ -1,0 +1,10 @@
+{
+  "main_rss_bytes": 2147483648,
+  "descendant_rss_sum_bytes": 2147483648,
+  "threads": 512,
+  "descriptors": 4096,
+  "children": 64,
+  "cleanup_pending": 0,
+  "new_failed_runs": 0,
+  "new_unknown_model_calls": 0
+}
