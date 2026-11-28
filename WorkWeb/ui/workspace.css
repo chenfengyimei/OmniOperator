@@ -598,6 +598,11 @@ button.connection:focus-visible { outline-offset: 1px; }
 .schedule-row:last-child { border-bottom: 0; }
 .schedule-row strong { font-size: var(--text-13); font-weight: 550; color: var(--ink); }
 .schedule-row .work-detail { margin: 0; text-align: right; }
+.schedule-side { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.schedule-side .inline-button { min-height: 26px; }
+@media (max-width: 520px) {
+  .schedule-side { justify-content: flex-start; }
+}
 .schedule-form { display: grid; gap: 10px; }
 #schedule-name, #schedule-time, #schedule-prompt {
   width: 100%; min-height: 38px; padding: 7px 10px;

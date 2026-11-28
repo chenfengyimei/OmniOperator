@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=34">
+  <link rel="stylesheet" href="workspace.css?v=35">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=40"></script>
+  <script type="module" src="app.js?v=41"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -307,8 +307,7 @@
             <ul id="schedule-list" class="activity-list"></ul>
             <p id="schedule-empty" class="work-detail" hidden>还没有计划。可以新建一条，或到实例设置添加。</p>
             <p id="schedule-status" class="work-detail" role="status"></p>
-          </section>
-          <section id="channel-section" class="work-memory" aria-labelledby="channel-title" hidden>
+          </section>          <section id="channel-section" class="work-memory" aria-labelledby="channel-title" hidden>
             <div class="work-memory-head">
               <div>
                 <h3 id="channel-title">渠道</h3>
@@ -430,6 +429,24 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="schedule-toggle-dialog" aria-labelledby="schedule-toggle-title" aria-describedby="schedule-toggle-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="schedule-toggle-title" tabindex="-1">启用计划？</h2>
+        <p id="schedule-toggle-copy">启用后，角色会在设定时间自动运行这条例行提醒。</p>
+      </div>
+      <button id="close-schedule-toggle" class="close-button" type="button" aria-label="关闭计划状态确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="schedule-toggle-name" class="memory-quote"></p>
+      <p id="schedule-toggle-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="schedule-toggle-cancel" class="quiet-button" type="button">取消</button>
+      <button id="schedule-toggle-confirm" class="primary-button" type="button">启用</button>
+    </footer>
   </dialog>
 
   <dialog id="schedule-dialog" aria-labelledby="schedule-dialog-title" aria-describedby="schedule-dialog-copy">

@@ -406,6 +406,15 @@ export class WorkbenchClient {
     return { id, name: text(row.name) || name, expression };
   }
 
+  async saveSchedule(row, enabled, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(row.id)), signal,
+      { name: row.name, enabled, revision: row.revision, value: row.value },
+      "PUT",
+    );
+    return json(response);
+  }
+
   async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),

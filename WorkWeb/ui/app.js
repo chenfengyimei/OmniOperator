@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=30";
+} from "./api.js?v=31";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -75,6 +75,9 @@ let memoryBusy = false;
 let memoryForget = null;
 let memorySearchToken = 0;
 let scheduleBusy = false;
+let scheduleRows = [];
+let scheduleToggleBusy = false;
+let scheduleToggleTarget = null;
 let documentBusy = false;
 let documentEdit = null;
 let documentReading = null;
@@ -1225,15 +1228,24 @@ async function loadSchedules() {
   try {
     const rows = await api.schedules(AbortSignal.timeout(10000));
     if (api !== client) return;
+    scheduleRows = rows;
     element("schedule-list").replaceChildren(...rows.map((row) => {
       const item = document.createElement("li");
       item.className = "schedule-row";
       const name = document.createElement("strong");
       name.textContent = row.name;
+      const side = document.createElement("div");
+      side.className = "schedule-side";
       const detail = document.createElement("span");
       detail.className = "work-detail";
       detail.textContent = (row.enabled ? "已启用" : "未启用") + " · " + schedulePattern(row.value);
-      item.append(name, detail);
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "inline-button";
+      toggle.textContent = row.enabled ? "停用" : "启用";
+      toggle.addEventListener("click", () => openScheduleToggle(row));
+      side.append(detail, toggle);
+      item.append(name, side);
       return item;
     }));
     element("schedule-empty").hidden = rows.length > 0;
@@ -1245,6 +1257,74 @@ async function loadSchedules() {
       return;
     }
     status.textContent = "暂时无法读取计划。可以稍后刷新。";
+  }
+}
+
+function updateScheduleToggleControls() {
+  for (const id of ["schedule-toggle-confirm", "schedule-toggle-cancel", "close-schedule-toggle"]) {
+    element(id).disabled = scheduleToggleBusy;
+  }
+}
+
+function openScheduleToggle(row) {
+  if (!client || !row || !Number.isInteger(row.revision)) return;
+  scheduleToggleTarget = row;
+  const enable = !row.enabled;
+  element("schedule-toggle-title").textContent = enable ? "启用计划？" : "停用计划？";
+  element("schedule-toggle-copy").textContent = enable ?
+    "启用后，角色会在设定时间自动运行这条例行提醒。" :
+    "停用后，这条计划不再自动运行；已发生的运行保持。";
+  element("schedule-toggle-name").textContent =
+    "「" + row.name + "」 · " + schedulePattern(row.value);
+  element("schedule-toggle-confirm").textContent = enable ? "启用" : "停用";
+  element("schedule-toggle-confirm").dataset.enable = enable ? "true" : "false";
+  element("schedule-toggle-status").textContent = "";
+  scheduleToggleBusy = false;
+  updateScheduleToggleControls();
+  element("schedule-toggle-dialog").showModal();
+  element("schedule-toggle-cancel").focus();
+}
+
+function closeScheduleToggle() {
+  if (scheduleToggleBusy) return;
+  if (element("schedule-toggle-dialog").open) element("schedule-toggle-dialog").close();
+}
+
+async function confirmScheduleToggle() {
+  const api = client;
+  const target = scheduleToggleTarget;
+  if (!api || !target || scheduleToggleBusy) return;
+  const enable = !target.enabled;
+  const status = element("schedule-toggle-status");
+  scheduleToggleBusy = true;
+  updateScheduleToggleControls();
+  status.dataset.tone = "muted";
+  status.textContent = enable ? "正在启用…" : "正在停用…";
+  try {
+    await api.saveSchedule(target, enable, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("schedule-toggle-dialog").close();
+    await loadSchedules();
+    element("schedule-status").textContent = (enable ? "已启用「" : "已停用「") + target.name + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-toggle-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("schedule-toggle-dialog").close();
+      await loadSchedules();
+      element("schedule-status").textContent = "计划已经变化，已重新读取。";
+      return;
+    }
+    status.textContent = "暂时无法更新计划。可以再试一次。";
+  } finally {
+    scheduleToggleBusy = false;
+    scheduleToggleTarget = null;
+    updateScheduleToggleControls();
   }
 }
 
@@ -3405,6 +3485,18 @@ element("schedule-dialog").addEventListener("cancel", (event) => {
 });
 element("schedule-dialog").addEventListener("close", () => {
   if (!scheduleBusy) element("schedule-dialog-status").textContent = "";
+});
+element("schedule-toggle-confirm").addEventListener("click", () => void confirmScheduleToggle());
+element("schedule-toggle-cancel").addEventListener("click", closeScheduleToggle);
+element("close-schedule-toggle").addEventListener("click", closeScheduleToggle);
+element("schedule-toggle-dialog").addEventListener("cancel", (event) => {
+  if (scheduleToggleBusy) event.preventDefault();
+});
+element("schedule-toggle-dialog").addEventListener("close", () => {
+  if (!scheduleToggleBusy) {
+    element("schedule-toggle-status").textContent = "";
+    scheduleToggleTarget = null;
+  }
 });
 element("memory-add-submit").addEventListener("click", () => void submitMemory());
 element("memory-add-cancel").addEventListener("click", closeMemoryAdd);

@@ -2465,3 +2465,54 @@ def test_tools_page_creates_a_disabled_schedule(ui_browser, workweb_server):
         assert created["value"]["prompt"] == "提醒我出门走走"
     finally:
         context.close()
+
+
+def test_tools_page_toggles_a_schedule(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        created = page.request.post(
+            base + "/schedules",
+            headers=headers,
+            data={
+                "name": "午后散步",
+                "enabled": False,
+                "value": {
+                    "kind": "cron",
+                    "expression": "30 16 * * *",
+                    "timezone": "Asia/Shanghai",
+                    "prompt": "提醒我出门走走",
+                },
+            },
+        )
+        assert created.status == 201
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        row = page.locator("#schedule-list .schedule-row", has_text="午后散步")
+        expect(row).to_contain_text("未启用")
+        row.get_by_role("button", name="启用", exact=True).click()
+        expect(page.locator("#schedule-toggle-dialog")).to_be_visible()
+        page.locator("#schedule-toggle-confirm").click()
+        expect(page.locator("#schedule-status")).to_contain_text("已启用「午后散步」")
+        expect(row).to_contain_text("已启用")
+
+        schedules = page.request.get(base + "/schedules", headers=headers).json()["items"]
+        enabled = next(item for item in schedules if item["name"] == "午后散步")
+        assert enabled["enabled"] is True
+
+        row.get_by_role("button", name="停用", exact=True).click()
+        expect(page.locator("#schedule-toggle-dialog")).to_be_visible()
+        page.locator("#schedule-toggle-confirm").click()
+        expect(page.locator("#schedule-status")).to_contain_text("已停用「午后散步」")
+        expect(row).to_contain_text("未启用")
+        schedules = page.request.get(base + "/schedules", headers=headers).json()["items"]
+        disabled = next(item for item in schedules if item["name"] == "午后散步")
+        assert disabled["enabled"] is False
+    finally:
+        context.close()
