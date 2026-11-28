@@ -34,6 +34,10 @@
   color: var(--ink);
 }
 .work-rail button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.work-rail button:disabled {
+  color: var(--muted); cursor: not-allowed; opacity: .42;
+}
+.work-rail button:disabled:hover { background: transparent; color: var(--muted); }
 .work-rail button[aria-current="page"] {
   background: var(--surface); color: var(--moss);
   box-shadow: inset 2px 0 0 var(--moss), 0 1px 3px rgba(30, 36, 29, .05);
@@ -92,6 +96,7 @@
 }
 .session-browser #session-search::placeholder { color: var(--muted); }
 .session-browser #session-search:focus-visible { outline: 0; }
+.session-browser #session-search:disabled { cursor: not-allowed; }
 
 .session-browser .session-list {
   display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px;

@@ -369,6 +369,90 @@ button.state-pill { min-height: 28px; }
 .session-approval h2 { font-size: var(--text-12); }
 .session-approval p { color: var(--ink); font-size: var(--text-12); overflow-wrap: anywhere; }
 
+/* Connection entry and real-state gate. A rule on the reading edge, no card. */
+button.connection { cursor: pointer; text-align: start; }
+button.connection:hover { border-color: var(--topbar-line-strong); background: var(--topbar-control-hover); }
+button.connection:focus-visible { outline-offset: 1px; }
+.connection[data-state="connecting"]::before,
+.connection[data-state="attention"]::before { background: var(--warning); }
+.connection[data-state="offline"] {
+  border-color: color-mix(in srgb, var(--danger) 42%, var(--topbar-line));
+  background: color-mix(in srgb, var(--danger-soft) 62%, transparent);
+  color: var(--danger);
+}
+.connection[data-state="offline"]::before { background: var(--danger); }
+.connection[data-state="attention"] {
+  border-color: color-mix(in srgb, var(--warning) 42%, var(--topbar-line));
+  background: color-mix(in srgb, var(--warning-soft) 70%, transparent);
+  color: var(--warning);
+}
+@keyframes connection-pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+.connection[data-state="connecting"]::before { animation: connection-pulse 1.6s var(--ease) infinite; }
+
+.connection-view {
+  display: flex; flex: 1 1 auto; align-items: flex-start; min-height: 0;
+  padding: 56px 24px 48px; overflow-y: auto; overscroll-behavior: contain;
+}
+.connection-view .reading-column { width: 100%; }
+.connection-panel {
+  max-width: 560px;
+}
+#connection-title {
+  margin-top: 6px; color: var(--ink-strong); font-family: var(--font-ui);
+  font-size: clamp(22px, 2.4vw, 28px); font-weight: 650; letter-spacing: -.014em;
+  line-height: 1.25; overflow-wrap: anywhere;
+}
+.connection-description {
+  max-width: 48ch; margin-top: 10px; color: var(--muted);
+  font-size: var(--text-14); line-height: 1.75; overflow-wrap: anywhere;
+}
+.connection-detail { min-height: 17px; margin-top: 8px; color: var(--faint); font-size: 11px; line-height: 1.5; }
+.connection-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+.connection-actions .primary-button, .connection-actions .quiet-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 38px; text-decoration: none;
+}
+.connection-actions .quiet-button { background: transparent; }
+
+.model-banner {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px;
+  margin-top: 10px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--warning) 48%, var(--line));
+  border-radius: 5px; background: var(--warning-soft); color: var(--warning);
+  font-size: var(--text-12); line-height: 1.6;
+}
+.model-banner a { color: var(--warning); font-weight: 650; text-underline-offset: 2px; }
+.workflow-banner {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px;
+  margin-top: 10px; padding: 7px 10px; border: 1px solid color-mix(in srgb, var(--running) 40%, var(--line));
+  border-radius: 5px; background: var(--running-soft); color: var(--running);
+  font-size: var(--text-12); line-height: 1.6;
+}
+.workflow-banner a { color: var(--running); font-weight: 650; text-underline-offset: 2px; }
+
+/* Connection settings: facts first, then the token fallback. */
+.connection-summary { margin-bottom: 14px; }
+.connection-summary h3 {
+  color: var(--muted); font-size: 11px; font-weight: 600;
+  letter-spacing: .06em; line-height: 1.4; text-transform: uppercase;
+}
+.connection-facts { display: grid; gap: 6px; margin-top: 8px; }
+.connection-facts div { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 8px; font-size: var(--text-13); line-height: 1.6; }
+.connection-facts dt { color: var(--muted); }
+.connection-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.field-row { display: grid; gap: 4px; margin-top: 12px; }
+.field-row label { margin: 0; }
+#agent-select {
+  width: 100%; min-height: 40px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink); font-size: var(--text-14);
+}
+#agent-select:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
+.dialog-note { color: var(--muted); font-size: var(--text-13); line-height: 1.7; overflow-wrap: anywhere; }
+.dialog-note code {
+  padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px;
+  background: var(--surface-muted); color: var(--ink); font-size: var(--text-12);
+}
+
 /* Composer: a clear, bounded end to the reading column. */
 .composer {
   flex: 0 0 auto; padding: 5px 24px max(18px, env(safe-area-inset-bottom));
@@ -639,11 +723,13 @@ dialog::backdrop { background: var(--overlay); }
   }
   .topbar { gap: 10px; padding-inline: 16px; }
   .topbar .top-button { min-width: 36px; min-height: 36px; }
+  .connection { height: 36px; padding-inline: 12px; }
   .theme-option { width: 36px; height: 36px; }
   .brand-description { max-width: 18ch; }
   #open-artifacts, .session-work-meta button, button.state-pill { min-height: 36px; }
   #jump-latest { min-height: 36px; padding-inline: 11px; }
   .session-head, .messages, .composer { padding-inline: 20px; }
+  .connection-view { padding: 40px 20px 40px; }
   .artifacts-pane > .pane-head { min-height: 44px; }
   .artifact-list button, .artifact-list a { min-height: 40px; padding-block: 9px 8px; }
 }
@@ -668,7 +754,7 @@ dialog::backdrop { background: var(--overlay); }
   .brand { flex: 1 1 auto; gap: 8px; }
   .brand-mark { width: 30px; height: 30px; }
   .brand-description { display: block; max-width: none; font-size: 11px; }
-  .connection { margin-left: auto; height: 24px; padding: 0 9px; font-size: 11px; }
+  .connection { margin-left: auto; height: 36px; padding: 0 11px; font-size: 11px; }
   .top-actions {
     flex: 1 1 100%; width: 100%; gap: 6px;
     margin-left: 0; justify-content: flex-end;
@@ -696,6 +782,10 @@ dialog::backdrop { background: var(--overlay); }
   .artifact-preview { padding: 16px; }
   .artifacts-pane .empty-state { padding: 16px; }
   .activity-view { padding: 16px 16px 28px; }
+  .connection-view { padding: 28px 16px 32px; }
+  #connection-title { font-size: 22px; }
+  .connection-actions { gap: 6px; }
+  .connection-actions .primary-button, .connection-actions .quiet-button { flex: 1 1 auto; }
   dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: var(--radius-md); }
   #artifact-dialog { width: calc(100vw - 20px); }
   .dialog-head { padding: 15px 16px 12px; }

@@ -7,11 +7,11 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=14">
-  <link rel="stylesheet" href="workspace-nav.css?v=4">
-  <script type="module" src="app.js?v=15"></script>
+  <link rel="stylesheet" href="workspace.css?v=15">
+  <link rel="stylesheet" href="workspace-nav.css?v=5">
+  <script type="module" src="app.js?v=16"></script>
 </head>
-<body>
+<body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5.5h14v10H9l-4 3.2v-3.2H5Zm3.5 3.5h7m-7 3h4.5"/></symbol>
     <symbol id="i-activity" viewBox="0 0 24 24"><path d="M4 12h3.5l3-6 3.5 12 2.5-6H20"/></symbol>
@@ -43,7 +43,7 @@
         <span class="brand-description">常驻本地、具有自主能动性的数字具身智能体</span>
       </div>
     </div>
-    <span id="connection-status" class="connection" data-state="demo" aria-live="polite">本地演示</span>
+    <button id="connection-status" class="connection" type="button" data-state="connecting" aria-live="polite" aria-haspopup="dialog">正在连接…</button>
     <div class="top-actions">
       <button id="open-sessions" class="top-button mobile-switch" type="button" aria-controls="sessions-pane" aria-expanded="false" aria-label="会话与工作">
         <svg class="pane-icon" aria-hidden="true"><use href="#i-chat"/></svg><span>会话与工作</span>
@@ -121,8 +121,21 @@
           <svg class="pane-icon" aria-hidden="true"><use href="#i-files"/></svg><span>产物</span>
         </button>
       </div>
-      <main id="workspace" class="workspace" tabindex="-1">
-        <header class="session-head">
+      <main id="workspace" class="workspace" tabindex="-1" data-ready="false">
+        <section id="connection-view" class="connection-view" aria-labelledby="connection-title">
+          <div class="reading-column connection-panel">
+            <h1 id="connection-title" tabindex="-1"></h1>
+            <p id="connection-description" class="connection-description"></p>
+            <p id="connection-detail" class="connection-detail" role="status"></p>
+            <div class="connection-actions">
+              <button id="connection-action" class="primary-button" type="button" hidden></button>
+              <button id="connection-retry" class="quiet-button" type="button" hidden>重新检查</button>
+              <a id="connection-admin" class="quiet-button" href="/" target="_blank" rel="noopener" hidden>打开实例管理</a>
+            </div>
+          </div>
+        </section>
+
+        <header id="session-head" class="session-head" hidden>
           <div class="reading-column">
             <div class="session-kicker">
               <span id="session-state" class="state-pill"></span>
@@ -137,10 +150,16 @@
                 <button id="task-total" type="button" data-open-page="tasks" hidden></button>
               </div>
             </div>
+            <p id="model-banner" class="model-banner" hidden>
+              还没有可用的模型。<a id="model-settings-link" href="/" target="_blank" rel="noopener">打开实例设置</a>启用模型后就能发送。
+            </p>
+            <p id="workflow-banner" class="workflow-banner" hidden>
+              协作模式已开启，还没有绑定主会话。<a href="/" target="_blank" rel="noopener">打开实例设置</a>完成绑定后就能在这里发令；当前仍可回看已有会话。
+            </p>
           </div>
         </header>
 
-        <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title">
+        <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title" hidden>
           <div id="messages" class="messages" tabindex="-1">
             <div class="reading-column thread">
               <div id="thread-log" role="log" aria-label="会话消息">
@@ -229,19 +248,39 @@
     <form id="connection-form">
       <header class="dialog-head">
         <div>
-          <h2 id="settings-title">连接你的空间</h2>
-          <p>令牌只留在当前页面的内存里，关闭后不会保存。</p>
+          <h2 id="settings-title" tabindex="-1">连接你的空间</h2>
+          <p id="settings-description">令牌只留在当前页面的内存里，关闭后不会保存。</p>
         </div>
         <button id="close-settings" class="close-button" type="button" aria-label="关闭设置">关闭</button>
       </header>
       <div class="dialog-body">
-        <label for="owner-token">所有者令牌</label>
-        <input id="owner-token" name="owner-token" type="password" autocomplete="off" spellcheck="false" placeholder="输入令牌以连接真实空间">
+        <p id="preview-note" class="dialog-note" hidden>静态预览用于核对布局与状态；真实数据只在实例同源的 <code>/workweb/</code> 入口出现。</p>
+        <dl id="preview-facts" class="connection-facts preview-facts" hidden>
+          <div><dt>数据</dt><dd>本地演示（<code>demo.js</code>）</dd></div>
+          <div><dt>网络</dt><dd>不发起实例请求</dd></div>
+          <div><dt>真实入口</dt><dd>实例同源的 <code>/workweb/</code></dd></div>
+        </dl>
+        <section id="connection-summary" class="connection-summary" aria-labelledby="connection-summary-title" hidden>
+          <h3 id="connection-summary-title">当前实例</h3>
+          <dl class="connection-facts">
+            <div><dt>Agent</dt><dd id="connection-agent">未连接</dd></div>
+            <div><dt>模型</dt><dd id="connection-model">未读取</dd></div>
+          </dl>
+          <div id="agent-field" class="field-row" hidden>
+            <label for="agent-select">切换 Agent</label>
+            <select id="agent-select" name="agent"></select>
+          </div>
+        </section>
+        <div id="token-field" class="token-field">
+          <label for="owner-token">所有者令牌</label>
+          <input id="owner-token" name="owner-token" type="password" autocomplete="off" spellcheck="false" placeholder="输入令牌以连接真实空间">
+        </div>
         <p id="connection-error" class="form-message" role="status"></p>
       </div>
       <footer class="dialog-actions">
+        <button id="preview-close" class="quiet-button" type="button" hidden>关闭</button>
         <button id="disconnect" class="quiet-button" type="button" hidden>断开连接</button>
-        <button type="submit" class="primary-button">连接</button>
+        <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
   </dialog>

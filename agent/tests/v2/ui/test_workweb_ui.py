@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import functools
+import http.server
+import json
 import runpy
 import socket
 import threading
 import time
+import uuid
 
 import pytest
 import uvicorn
@@ -14,6 +18,27 @@ from omni_test_support.v2.http import LocalModel
 from playwright.sync_api import expect
 
 from omni.composition.http import http_app
+
+
+class _QuietStaticHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format, *args):  # noqa: A002 - signature from stdlib
+        pass
+
+
+@pytest.fixture
+def workweb_preview():
+    """Serve WorkWeb as a plain static directory: the demo-only entry."""
+    handler = functools.partial(_QuietStaticHandler, directory=str(REPOSITORY_ROOT / "WorkWeb"))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}"
+    finally:
+        server.shutdown()
+        thread.join(5)
+        server.server_close()
+        assert not thread.is_alive(), "WorkWeb preview server leaked its thread"
 
 
 @pytest.fixture
@@ -47,6 +72,29 @@ def workweb_server(tmp_path):
             assert not thread.is_alive(), "WorkWeb server leaked its runtime"
 
 
+def configure_fixture_model(page, origin, token, agent_id=None):
+    """Point the isolated instance's model profile at the offline fixture model."""
+    headers = {"Authorization": f"Bearer {token}"}
+    agents = page.request.get(f"{origin}/api/v1/agents", headers=headers).json()["items"]
+    for aid in [agent_id] if agent_id else [agent["id"] for agent in agents]:
+        base = f"{origin}/api/v1/agents/{aid}"
+        settings = page.request.get(base + "/settings", headers=headers).json()
+        url = base + "/configurations/" + settings["value"]["model_profile_id"]
+        profile = page.request.get(url, headers=headers).json()
+        response = page.request.put(
+            url,
+            headers=headers,
+            data={
+                "name": profile["name"],
+                "enabled": True,
+                "revision": profile["revision"],
+                "value": {**profile["value"], "model": "fixture"},
+            },
+        )
+        assert response.ok, response.text()
+    return agents
+
+
 @pytest.mark.parametrize(
     "viewport,theme",
     [
@@ -58,8 +106,8 @@ def workweb_server(tmp_path):
         ((390, 844), "dark"),
     ],
 )
-def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_server, viewport, theme):
-    origin, _ = workweb_server
+def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_preview, viewport, theme):
+    origin = workweb_preview
     width, height = viewport
     context = ui_browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
     try:
@@ -68,7 +116,8 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_ser
         requests = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("request", lambda request: requests.append(request.url))
-        page.goto(f"{origin}/workweb/?theme={theme}")
+        page.goto(f"{origin}/ui/?theme={theme}")
+        expect(page.locator("body")).to_have_attribute("data-runtime", "preview")
         expect(page.get_by_role("heading", name="整理明天的待办")).to_be_visible()
         expect(page.locator("html")).to_have_attribute("data-theme", theme)
         expect(page.locator(".brand-name")).to_have_text("OmniOperator")
@@ -148,7 +197,8 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_ser
         expect(right.locator("#artifact-title")).to_have_text("待确认事项")
         expect(right.get_by_role("button", name="待确认事项")).to_have_attribute("aria-pressed", "true")
         assert not errors
-        assert all(url.startswith(origin) and "/api/" not in url for url in requests)
+        assert all(url.startswith(origin) for url in requests)
+        assert not any("/api/" in url or url.endswith("/openapi.json") for url in requests)
     finally:
         context.close()
 
@@ -179,11 +229,11 @@ def test_connect_and_send_through_the_v2_api(ui_browser, workweb_server):
         page.get_by_role("button", name="设置", exact=True).click()
         password = page.locator("#owner-token")
         password.fill("invalid-owner-token")
-        page.get_by_role("button", name="连接", exact=True).click()
+        page.locator("#connect").click()
         expect(page.locator("#connection-error")).to_contain_text("凭据未通过验证")
         expect(password).to_have_value("")
         password.fill(token)
-        page.get_by_role("button", name="连接", exact=True).click()
+        page.locator("#connect").click()
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(password).to_have_value("")
         assert not page.evaluate(
@@ -200,9 +250,7 @@ def test_connect_and_send_through_the_v2_api(ui_browser, workweb_server):
         expect(page.locator("#messages b")).to_have_count(0)
         expect(page.locator("#thread-log time").first).to_be_visible()
         expect(page.locator("#activity-summary-list")).to_contain_text("已完成")
-        expect(page.locator("#activity-summary-list .activity-label").first).to_have_text(
-            "明天先做哪些事？ <b>样例</b>"
-        )
+        expect(page.locator("#activity-summary-list .activity-label").first).to_have_text("明天先做哪些事？ <b>样例</b>")
         expect(page.locator("#artifact-empty")).to_be_visible()
         page.get_by_role("button", name="工作进展").click()
         expect(page.locator("#work-list")).to_contain_text("已完成")
@@ -227,6 +275,7 @@ def test_work_summary_reads_the_selected_ticket_and_approval_scope(ui_browser, w
         base = "/api/v1/agents/local-agent"
         requests = []
         responses = {
+            "/api/v1/version": {"api_version": 1},
             "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
             f"{base}/sessions": {"items": [{"id": "main", "title": "今日整理"}, {"id": "past", "title": "过往会话"}]},
             f"{base}/omniweave/main-session": {"session_id": "main", "enabled": True},
@@ -242,20 +291,10 @@ def test_work_summary_reads_the_selected_ticket_and_approval_scope(ui_browser, w
             },
             f"{base}/approvals": {
                 "items": [
-                    {
-                        "id": "other",
-                        "run_id": "other-run",
-                        "tool": "files_write",
-                        "policy_revision": 1,
-                        "arguments": {"path": "另一会话的文件.md"},
-                    },
-                    {
-                        "id": "main",
-                        "run_id": "main-run",
-                        "tool": "files_write",
-                        "policy_revision": 1,
-                        "arguments": {"path": "行动清单.md"},
-                    },
+                    {"id": "other", "run_id": "other-run", "tool": "files_write", "policy_revision": 1,
+                     "arguments": {"path": "另一会话的文件.md"}},
+                    {"id": "main", "run_id": "main-run", "tool": "files_write", "policy_revision": 1,
+                     "arguments": {"path": "行动清单.md"}},
                 ],
             },
         }
@@ -272,7 +311,7 @@ def test_work_summary_reads_the_selected_ticket_and_approval_scope(ui_browser, w
         page.goto(f"{origin}/workweb/")
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#owner-token").fill("local-fixture-token")
-        page.get_by_role("button", name="连接", exact=True).click()
+        page.locator("#connect").click()
         expect(page.locator("#session-ticket")).to_have_text("Ticket test-tic · 目标 v2")
         expect(page.locator("#session-state")).to_have_text("等待确认")
         expect(page.locator("#worker-total")).to_have_text("1 个 Worker")
@@ -306,6 +345,7 @@ def test_worker_detail_reads_authorized_dialogue_activity_and_tools(ui_browser, 
         base = "/api/v1/agents/local-agent"
         requests = []
         responses = {
+            "/api/v1/version": {"api_version": 1},
             "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
             f"{base}/sessions": {"items": [{"id": "main", "title": "委派资料梳理"}]},
             f"{base}/omniweave/main-session": {"session_id": "main", "enabled": False},
@@ -313,33 +353,22 @@ def test_worker_detail_reads_authorized_dialogue_activity_and_tools(ui_browser, 
             f"{base}/sessions/main/todos": {"todos": []},
             f"{base}/approvals": {"items": []},
             f"{base}/runs": {"items": [{"id": "parent-run", "session_id": "main", "state": "succeeded"}]},
-            f"{base}/runs/parent-run/delegations": {
-                "items": [
-                    {"child_run_id": "child-run", "state": "succeeded", "summary": "资料已分类"},
-                    {"child_run_id": "redacted-run", "state": "succeeded", "summary_redacted": True},
-                ]
-            },
-            f"{base}/runs/child-run": {
-                "id": "child-run",
-                "parent_id": "parent-run",
-                "session_id": "worker-session",
-                "state": "succeeded",
-            },
-            f"{base}/sessions/worker-session/messages": {
-                "items": [
-                    {"id": "worker-in", "role": "user", "content": "整理授权文件"},
-                    {"id": "worker-out", "role": "assistant", "content": "已列出 <b>分类建议</b>"},
-                ]
-            },
+            f"{base}/runs/parent-run/delegations": {"items": [
+                {"child_run_id": "child-run", "state": "succeeded", "summary": "资料已分类"},
+                {"child_run_id": "redacted-run", "state": "succeeded", "summary_redacted": True},
+            ]},
+            f"{base}/runs/child-run": {"id": "child-run", "parent_id": "parent-run", "session_id": "worker-session",
+                                      "state": "succeeded"},
+            f"{base}/sessions/worker-session/messages": {"items": [
+                {"id": "worker-in", "role": "user", "content": "整理授权文件"},
+                {"id": "worker-out", "role": "assistant", "content": "已列出 <b>分类建议</b>"},
+            ]},
             f"{base}/runs/child-run/events": {
                 "items": [{"kind": "action.completed", "created_at": "2026-11-28T02:15:00+08:00"}],
             },
-            f"{base}/runs/child-run/routing": {
-                "calls": [
-                    {"tools": [{"name": "files_read"}]},
-                    {"tools": [{"name": "files_read"}]},
-                ]
-            },
+            f"{base}/runs/child-run/routing": {"calls": [
+                {"tools": [{"name": "files_read"}]}, {"tools": [{"name": "files_read"}]},
+            ]},
         }
 
         def respond(route):
@@ -351,7 +380,7 @@ def test_worker_detail_reads_authorized_dialogue_activity_and_tools(ui_browser, 
         page.goto(f"{origin}/workweb/")
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#owner-token").fill("local-fixture-token")
-        page.get_by_role("button", name="连接", exact=True).click()
+        page.locator("#connect").click()
         page.get_by_role("button", name="Worker 协作", exact=True).click()
         choices = page.locator("#work-list").get_by_role("button", name="查看详情", exact=True)
         choices.first.click()
@@ -387,17 +416,15 @@ def test_conversation_restores_reading_position_and_can_jump_to_latest(ui_browse
         at = "2026-11-27T21:14:00+08:00"
         threads = {
             session["id"]: [
-                {
-                    "id": f"{session['id']}-{index}",
-                    "role": "user" if index % 2 == 0 else "assistant",
-                    "content": f"{session['title']}第 {index} 条。 " + "这是一段可以滚动阅读的较长历史消息。" * 4,
-                    "created_at": at,
-                }
+                {"id": f"{session['id']}-{index}", "role": "user" if index % 2 == 0 else "assistant",
+                 "content": f"{session['title']}第 {index} 条。 " + "这是一段可以滚动阅读的较长历史消息。" * 4,
+                 "created_at": at}
                 for index in range(28)
             ]
             for session in sessions
         }
         responses = {
+            "/api/v1/version": {"api_version": 1},
             "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
             f"{base}/sessions": {"items": sessions},
             f"{base}/omniweave/main-session": {"session_id": "main", "enabled": False},
@@ -412,12 +439,10 @@ def test_conversation_restores_reading_position_and_can_jump_to_latest(ui_browse
             if path.endswith("/messages"):
                 route.fulfill(json={"items": threads[path.split("/")[-2]]})
             elif path == f"{base}/turns":
-                threads["main"].extend(
-                    [
-                        {"id": "next-user", "role": "user", "content": "核对一下最新一条记录", "created_at": at},
-                        {"id": "next-reply", "role": "assistant", "content": "最新回复已到达", "created_at": at},
-                    ]
-                )
+                threads["main"].extend([
+                    {"id": "next-user", "role": "user", "content": "核对一下最新一条记录", "created_at": at},
+                    {"id": "next-reply", "role": "assistant", "content": "最新回复已到达", "created_at": at},
+                ])
                 route.fulfill(json={"session_id": "main", "run_id": "run-one"})
             elif path == f"{base}/runs/run-one":
                 route.fulfill(json={"state": "succeeded"})
@@ -433,7 +458,7 @@ def test_conversation_restores_reading_position_and_can_jump_to_latest(ui_browse
         page.goto(f"{origin}/workweb/")
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#owner-token").fill("local-fixture-token")
-        page.get_by_role("button", name="连接", exact=True).click()
+        page.locator("#connect").click()
         messages = page.locator("#messages")
         jump = page.locator("#jump-latest")
         at_end = "() => { const m = document.querySelector('#messages'); return m.scrollHeight - m.clientHeight - m.scrollTop < 2; }"
@@ -487,6 +512,7 @@ def test_artifact_preview_coalesces_pending_reads_and_refreshes_new_versions(ui_
         polls = 0
         pending = []
         responses = {
+            "/api/v1/version": {"api_version": 1},
             "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
             f"{base}/sessions": {"items": [{"id": "main", "title": "产物版本验收"}]},
             f"{base}/omniweave/main-session": {"session_id": "main", "enabled": False},
@@ -499,22 +525,12 @@ def test_artifact_preview_coalesces_pending_reads_and_refreshes_new_versions(ui_
             nonlocal polls, turns, version
             path = route.request.url.removeprefix(origin)
             if path == f"{base}/sessions/main/messages":
-                route.fulfill(
-                    json={
-                        "items": [
-                            {
-                                "id": "report-message",
-                                "role": "assistant",
-                                "content": f"产物回执 {turns}-{polls}",
-                                "omniweave_delivery": {
-                                    "artifacts": [
-                                        {"artifact_id": "report", "name": "行动清单", "version": version},
-                                    ]
-                                },
-                            }
-                        ]
-                    }
-                )
+                route.fulfill(json={"items": [{
+                    "id": "report-message", "role": "assistant", "content": f"产物回执 {turns}-{polls}",
+                    "omniweave_delivery": {"artifacts": [
+                        {"artifact_id": "report", "name": "行动清单", "version": version},
+                    ]},
+                }]})
             elif path == f"{base}/omniweave/sessions/main/artifacts/report/content":
                 pending.append(route)
             elif path == f"{base}/turns":
@@ -532,7 +548,7 @@ def test_artifact_preview_coalesces_pending_reads_and_refreshes_new_versions(ui_
         page.goto(f"{origin}/workweb/")
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#owner-token").fill("local-fixture-token")
-        page.get_by_role("button", name="连接", exact=True).click()
+        page.locator("#connect").click()
         expect(page.locator("#artifacts-status")).to_have_text("正在打开产物…")
 
         page.locator("#draft").fill("保留当前产物")
@@ -555,15 +571,15 @@ def test_artifact_preview_coalesces_pending_reads_and_refreshes_new_versions(ui_
 
 
 @pytest.mark.parametrize("width", [1440, 760, 390])
-def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_server, width):
-    origin, _ = workweb_server
+def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_preview, width):
+    origin = workweb_preview
     context = ui_browser.new_context(
         viewport={"width": width, "height": 844}, color_scheme="dark", reduced_motion="reduce"
     )
     try:
         page = context.new_page()
         page.add_init_script("localStorage.setItem('omni_theme', 'dark')")
-        page.goto(f"{origin}/workweb/?theme=dark&fixture=kept")
+        page.goto(f"{origin}/ui/?theme=dark&fixture=kept")
         header = page.locator(".topbar")
         group = header.get_by_role("radiogroup", name="主题")
         radios = group.get_by_role("radio")
@@ -591,7 +607,7 @@ def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_server,
         expect(light).to_have_attribute("aria-checked", "true")
         expect(html).to_have_attribute("data-theme", "light")
         assert page.evaluate("localStorage.getItem('omni_theme')") == "dark"
-        page.goto(f"{origin}/workweb/?fixture=kept")
+        page.goto(f"{origin}/ui/?fixture=kept")
         expect(light).to_have_attribute("aria-checked", "true")
         expect(html).to_have_attribute("data-theme", "light")
         assert header.evaluate("header => header.scrollWidth <= header.clientWidth")
@@ -605,7 +621,11 @@ def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_server,
         expect(page.locator("#work-title")).to_be_focused()
         settings = header.get_by_role("button", name="设置", exact=True)
         settings.click()
-        expect(page.get_by_role("dialog", name="连接你的空间")).to_be_visible()
+        expect(page.get_by_role("dialog", name="静态预览")).to_be_visible()
+        expect(page.locator("#preview-note")).to_contain_text("真实数据只在实例同源")
+        expect(page.locator("#preview-facts")).to_contain_text("/workweb/")
+        expect(page.locator("#owner-token")).to_be_hidden()
+        expect(page.locator("#connect")).to_be_hidden()
         page.keyboard.press("Escape")
         expect(settings).to_be_focused()
     finally:
@@ -613,14 +633,14 @@ def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_server,
 
 
 @pytest.mark.parametrize("width", [1440, 390])
-def test_work_navigation_keeps_deliverables_separate(ui_browser, workweb_server, width):
-    origin, _ = workweb_server
+def test_work_navigation_keeps_deliverables_separate(ui_browser, workweb_preview, width):
+    origin = workweb_preview
     context = ui_browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     try:
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(f"{origin}/workweb/")
+        page.goto(f"{origin}/ui/")
         navigation = page.get_by_role("navigation", name="工作区")
         page.get_by_role("button", name="查看进展").click()
         expect(page.locator("#work-title")).to_have_text("工作进展")
@@ -657,5 +677,402 @@ def test_work_navigation_keeps_deliverables_separate(ui_browser, workweb_server,
         expect(page.locator("#activity-total")).to_have_text("2 项")
         expect(page.locator("#artifacts-pane")).not_to_contain_text("写入文件")
         assert not errors
+    finally:
+        context.close()
+
+
+def test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, timezone_id="Asia/Shanghai")
+    try:
+        page = context.new_page()
+        errors = []
+        posts = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.on("request", lambda request: posts.append(request) if request.method == "POST" else None)
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        headers = {"Authorization": f"Bearer {token}"}
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-head")).to_be_visible()
+        expect(page.locator("body")).not_to_contain_text("整理明天的待办")
+        expect(page.locator("#thread-log .message")).to_have_count(0)
+        expect(page.locator("#messages-empty")).to_be_visible()
+        expect(page.locator("#session-context")).to_contain_text("由实例创建")
+
+        draft = page.locator("#draft")
+        draft.fill("把今天的三件事理出来")
+        send = page.get_by_role("button", name="发送", exact=True)
+        expect(send).to_be_enabled()
+        send.click()
+        expect(page.locator("#thread-log .message-user")).to_contain_text("把今天的三件事理出来")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        expect(page.locator("#activity-summary-list")).to_contain_text("已完成")
+
+        assert len(posts) == 1
+        body = json.loads(posts[0].post_data)
+        assert uuid.UUID(body["key"])
+        assert body["session_id"] is None
+        assert body["message"] == "把今天的三件事理出来"
+
+        sessions = page.request.get(base + "/sessions", headers=headers).json()["items"]
+        assert len(sessions) == 1
+        session_id = sessions[0]["id"]
+        transcript = page.request.get(f"{base}/sessions/{session_id}/messages", headers=headers).json()["items"]
+        assert [row["role"] for row in transcript] == ["user", "assistant"]
+        assert transcript[1]["content"] == "verified reply"
+        runs = page.request.get(base + "/runs", headers=headers).json()["items"]
+        assert len(runs) == 1 and runs[0]["session_id"] == session_id and runs[0]["state"] == "succeeded"
+
+        page.reload()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#thread-log .message-user")).to_contain_text("把今天的三件事理出来")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        expect(page.locator("#session-list")).to_contain_text(sessions[0].get("title") or "未命名会话")
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_instance_entry_falls_back_to_a_manual_owner_token(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context()
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.route(
+            "**/api/v1/owner-token/local",
+            lambda route: route.fulfill(status=403, json={"error": {"code": "local_only"}}),
+        )
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("未连接")
+        expect(page.locator("#connection-title")).to_have_text("需要手动连接")
+        expect(page.locator("#session-head")).to_be_hidden()
+        expect(page.locator("body")).not_to_contain_text("整理明天的待办")
+
+        page.get_by_role("button", name="连接实例", exact=True).click()
+        dialog = page.get_by_role("dialog", name="连接你的空间")
+        expect(dialog).to_be_visible()
+        page.locator("#owner-token").fill("invalid-owner-token")
+        page.locator("#connect").click()
+        expect(page.locator("#connection-error")).to_contain_text("凭据未通过验证")
+        expect(page.locator("#connection-title")).to_have_text("凭据未通过验证")
+        expect(page.locator("#connection-status")).to_have_text("未连接")
+        page.locator("#owner-token").fill(token)
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-head")).to_be_visible()
+        expect(page.locator("#session-context")).to_contain_text("由实例创建")
+        expect(dialog).to_be_hidden()
+    finally:
+        context.close()
+
+
+def test_instance_entry_retries_after_a_failed_bootstrap(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context()
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        blocked = {"value": True}
+
+        def schema(route):
+            if blocked["value"]:
+                route.abort()
+            else:
+                route.continue_()
+
+        page.route("**/openapi.json", schema)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("未连接")
+        expect(page.locator("#connection-title")).to_have_text("暂时连不上实例")
+        expect(page.locator("#session-head")).to_be_hidden()
+
+        blocked["value"] = False
+        page.get_by_role("button", name="重试连接", exact=True).click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-head")).to_be_visible()
+    finally:
+        context.close()
+
+
+def test_disconnect_clears_the_workspace_and_reconnects(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+
+        page.locator("#draft").fill("断开前的这句话")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.get_by_role("button", name="断开连接", exact=True).click()
+        expect(page.locator("#connection-status")).to_have_text("未连接")
+        expect(page.locator("#connection-title")).to_have_text("还没有连接实例")
+        expect(page.locator("#thread-log .message")).to_have_count(0)
+        expect(page.locator("#session-list li")).to_have_count(0)
+        expect(page.locator("#draft")).to_have_value("")
+        expect(page.locator("body")).not_to_contain_text("断开前的这句话")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#owner-token").fill(token)
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#thread-log .message-user")).to_contain_text("断开前的这句话")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+    finally:
+        context.close()
+
+
+def test_agent_switch_isolates_sessions_and_drafts(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        created = page.request.post(
+            f"{origin}/api/v1/agents", headers=headers, data={"name": "第二空间"}
+        )
+        assert created.ok
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#workspace-persona")).to_have_text("Default")
+
+        page.locator("#draft").fill("只在第一个空间说的话")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        page.locator("#draft").fill("这份草稿不应跟到另一个空间")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        select = page.locator("#agent-select")
+        expect(select).to_be_visible()
+        expect(select.locator("option")).to_have_count(2)
+        select.select_option(label="第二空间")
+        expect(page.locator("#workspace-persona")).to_have_text("第二空间")
+        expect(page.locator("#thread-log .message")).to_have_count(0)
+        expect(page.locator("#session-list li")).to_have_count(0)
+        expect(page.locator("#draft")).to_have_value("")
+        expect(page.locator("body")).not_to_contain_text("只在第一个空间说的话")
+        page.keyboard.press("Escape")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#agent-select").select_option(label="Default")
+        expect(page.locator("#workspace-persona")).to_have_text("Default")
+        expect(page.locator("#thread-log .message-user")).to_contain_text("只在第一个空间说的话")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        expect(page.locator("#draft")).to_have_value("")
+    finally:
+        context.close()
+
+
+def test_collaboration_binding_missing_explains_the_next_step(ui_browser, workweb_server):
+    origin, _ = workweb_server
+    context = ui_browser.new_context()
+    try:
+        page = context.new_page()
+        base = "/api/v1/agents/local-agent"
+        responses = {
+            "/api/v1/version": {"api_version": 1},
+            "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
+            f"{base}/sessions": {"items": [{"id": "past", "title": "过去的协作"}]},
+            f"{base}/omniweave/main-session": {"session_id": None, "enabled": True},
+            f"{base}/sessions/past/messages": {
+                "items": [{"id": "m1", "role": "assistant", "content": "旧记录"}]
+            },
+            f"{base}/sessions/past/todos": {"todos": []},
+            f"{base}/approvals": {"items": []},
+            f"{base}/runs": {"items": []},
+            f"{base}/settings": {"revision": 1, "value": {"model_profile_id": ""}},
+        }
+
+        def respond(route):
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
+            route.fulfill(status=200 if path in responses else 404, json=responses.get(path, {}))
+
+        page.route("**/api/v1/**", respond)
+        page.goto(f"{origin}/workweb/")
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#owner-token").fill("local-fixture-token")
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#workflow-banner")).to_be_visible()
+        expect(page.locator("#workflow-banner")).to_contain_text("还没有绑定主会话")
+        expect(page.locator("#composer-status")).to_have_text("协作模式已开启，但还没有绑定主会话。")
+        expect(page.locator("#send")).to_be_disabled()
+        expect(page.locator("#messages")).not_to_contain_text("旧记录")
+        page.get_by_role("button", name="过去的协作", exact=True).click()
+        expect(page.locator("#messages")).to_contain_text("旧记录")
+        expect(page.locator("#send")).to_be_disabled()
+        expect(page.locator("#session-context")).to_have_text("会话记录")
+    finally:
+        context.close()
+
+
+def test_model_missing_state_offers_the_settings_action(ui_browser, workweb_server):
+    origin, _ = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        base = "/api/v1/agents/local-agent"
+        responses = {
+            "/api/v1/version": {"api_version": 1},
+            "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
+            f"{base}/sessions": {"items": []},
+            f"{base}/omniweave/main-session": {"session_id": None, "enabled": False},
+            f"{base}/approvals": {"items": []},
+            f"{base}/runs": {"items": []},
+            f"{base}/settings": {"revision": 1, "value": {"model_profile_id": "default-model"}},
+            f"{base}/configurations/default-model": {
+                "name": "Default model",
+                "enabled": True,
+                "value": {"model": ""},
+            },
+        }
+
+        def respond(route):
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
+            route.fulfill(status=200 if path in responses else 404, json=responses.get(path, {}))
+
+        page.route("**/api/v1/**", respond)
+        page.goto(f"{origin}/workweb/")
+        page.get_by_role("button", name="连接实例", exact=True).click()
+        page.locator("#owner-token").fill("local-fixture-token")
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#model-banner")).to_be_visible()
+        expect(page.locator("#model-banner")).to_contain_text("还没有可用的模型")
+        expect(page.locator("#model-banner a")).to_have_attribute("href", "/")
+        expect(page.locator("#draft")).to_be_enabled()
+        page.locator("#draft").fill("先记下这句话")
+        expect(page.locator("#send")).to_be_disabled()
+        expect(page.locator("#composer-status")).to_have_text("")
+    finally:
+        context.close()
+
+
+def test_no_agent_state_offers_instance_admin_and_retry(ui_browser, workweb_server):
+    origin, _ = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        base = "/api/v1/agents/local-agent"
+        state = {"agents": []}
+        responses = {
+            "/api/v1/version": {"api_version": 1},
+            f"{base}/sessions": {"items": []},
+            f"{base}/omniweave/main-session": {"session_id": None, "enabled": False},
+            f"{base}/approvals": {"items": []},
+            f"{base}/runs": {"items": []},
+            f"{base}/settings": {"revision": 1, "value": {"model_profile_id": ""}},
+        }
+
+        def respond(route):
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
+            if path == "/api/v1/agents":
+                route.fulfill(json={"items": state["agents"]})
+                return
+            route.fulfill(status=200 if path in responses else 404, json=responses.get(path, {}))
+
+        page.route("**/api/v1/**", respond)
+        # Let the real local bootstrap through so the gate reaches the workspace.
+        page.route("**/api/v1/owner-token/local", lambda route: route.continue_())
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-title")).to_have_text("实例里还没有 Agent 空间")
+        expect(page.locator("#connection-status")).to_have_text("等待创建 Agent")
+        expect(page.locator("#connection-admin")).to_be_visible()
+        expect(page.locator("#connection-admin")).to_have_attribute("href", "/")
+        expect(page.locator("#connection-retry")).to_be_visible()
+        expect(page.locator("#session-head")).to_be_hidden()
+
+        state["agents"] = [{"id": "local-agent", "name": "小鱼"}]
+        page.get_by_role("button", name="重新检查", exact=True).click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#workspace-persona")).to_have_text("小鱼")
+        expect(page.locator("#session-head")).to_be_visible()
+    finally:
+        context.close()
+
+
+def test_unconfirmed_send_keeps_its_key_across_a_session_switch(ui_browser, workweb_server):
+    origin, _ = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        base = "/api/v1/agents/local-agent"
+        state = {"fail": True, "posts": []}
+        threads = {"main": [], "past": []}
+        responses = {
+            "/api/v1/version": {"api_version": 1},
+            "/api/v1/agents": {"items": [{"id": "local-agent", "name": "小鱼"}]},
+            f"{base}/sessions": {"items": [{"id": "main", "title": "今日整理"}, {"id": "past", "title": "过去的会话"}]},
+            f"{base}/omniweave/main-session": {"session_id": "main", "enabled": False},
+            f"{base}/sessions/main/todos": {"todos": []},
+            f"{base}/sessions/past/todos": {"todos": []},
+            f"{base}/approvals": {"items": []},
+            f"{base}/runs": {"items": []},
+            f"{base}/settings": {"revision": 1, "value": {"model_profile_id": "model"}},
+            f"{base}/configurations/model": {
+                "name": "Default model",
+                "enabled": True,
+                "value": {"model": "fixture"},
+            },
+        }
+
+        def respond(route):
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
+            if path == f"{base}/turns":
+                body = json.loads(route.request.post_data)
+                state["posts"].append(body)
+                if state["fail"]:
+                    route.abort()
+                    return
+                threads[body["session_id"]].extend(
+                    [
+                        {"id": "turn-user", "role": "user", "content": body["message"]},
+                        {"id": "turn-reply", "role": "assistant", "content": "这次已经收到"},
+                    ]
+                )
+                route.fulfill(json={"session_id": body["session_id"], "run_id": "run-retry"})
+                return
+            if path.endswith("/messages"):
+                route.fulfill(json={"items": threads[path.split("/")[-2]]})
+                return
+            if path == f"{base}/runs/run-retry":
+                route.fulfill(json={"state": "succeeded"})
+                return
+            route.fulfill(status=200 if path in responses else 404, json=responses.get(path, {}))
+
+        page.route("**/api/v1/**", respond)
+        page.goto(f"{origin}/workweb/")
+        page.get_by_role("button", name="连接实例", exact=True).click()
+        page.locator("#owner-token").fill("local-fixture-token")
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+
+        page.locator("#draft").fill("还没确认的那句话")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#composer-status")).to_have_text("发送结果待确认。可以用原内容再试一次。")
+        expect(page.locator("#draft")).to_have_value("还没确认的那句话")
+
+        page.get_by_role("button", name="过去的会话", exact=True).click()
+        expect(page.locator("#session-title")).to_have_text("过去的会话")
+        expect(page.locator("#draft")).to_have_value("")
+        page.get_by_role("button", name="今日整理", exact=True).click()
+        expect(page.locator("#draft")).to_have_value("还没确认的那句话")
+
+        state["fail"] = False
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("这次已经收到")
+        assert len(state["posts"]) == 2
+        assert state["posts"][0]["key"] == state["posts"][1]["key"]
+        assert state["posts"][0]["message"] == "还没确认的那句话"
+        assert state["posts"][0]["session_id"] == "main"
     finally:
         context.close()

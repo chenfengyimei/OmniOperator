@@ -2,8 +2,11 @@
 /** @typedef {{ id: string, name: string, version: number | null }} Artifact */
 /** @typedef {{ id: string, role: "user" | "assistant", text: string, at: string, artifacts: Artifact[] }} Message */
 /** @typedef {{ id: string, inputId: string, label: string, state: string, at: string }} Run */
+/** @typedef {{ id: string, name: string }} Agent */
+/** @typedef {{ ready: boolean | null, name: string }} Model */
 
 const root = "/api/v1";
+const API_VERSION = 1;
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const text = (value) => typeof value === "string" ? value : "";
 const items = (value) => record(value) && Array.isArray(value.items) ? value.items.filter(record) : [];
@@ -20,6 +23,7 @@ function artifacts(value) {
   });
 }
 
+/** The request reached the instance but was refused. */
 export class RequestError extends Error {
   constructor(status) {
     super("请求未完成");
@@ -27,9 +31,98 @@ export class RequestError extends Error {
   }
 }
 
+/** The browser could not reach the instance at all. */
+export class TransportError extends Error {
+  constructor() {
+    super("无法连接实例");
+  }
+}
+
+/** The instance answered with a shape this build does not understand. */
+export class ProtocolError extends Error {
+  constructor(reason) {
+    super("实例响应不符合预期");
+    this.reason = reason;
+  }
+}
+
+/** Local owner-token bootstrap is unavailable; the UI falls back to a manual token. */
+export class BootstrapError extends Error {
+  constructor(reason) {
+    super("本机自动连接不可用");
+    this.reason = reason;
+  }
+}
+
+async function json(response) {
+  try {
+    return await response.json();
+  } catch {
+    throw new ProtocolError("json");
+  }
+}
+
+async function reachable(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (error) {
+    if (options?.signal?.aborted) throw error;
+    throw new TransportError();
+  }
+}
+
+const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+
+/**
+ * Ask the same-origin instance for its local owner token.
+ *
+ * Mirrors the V2 entry: probe the public OpenAPI document first so an older
+ * instance produces no failing request, then use the existing three-gate
+ * bootstrap endpoint. The token is returned to the caller and never stored.
+ */
+export async function bootstrapLocalToken() {
+  if (!loopback.has(location.hostname)) throw new BootstrapError("remote");
+  const options = { signal: AbortSignal.timeout(15000) };
+  let schema;
+  try {
+    schema = await reachable("/openapi.json", {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      ...options,
+    });
+  } catch {
+    throw new BootstrapError("unreachable");
+  }
+  if (!schema.ok) throw new BootstrapError("unavailable");
+  const spec = await json(schema).catch(() => null);
+  if (!record(spec) || !record(spec.paths) || !spec.paths["/api/v1/owner-token/local"]) {
+    throw new BootstrapError("absent");
+  }
+  let response;
+  try {
+    response = await reachable(root + "/owner-token/local", {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      redirect: "error",
+      ...options,
+    });
+  } catch {
+    throw new BootstrapError("unreachable");
+  }
+  if (response.status === 403) throw new BootstrapError("remote");
+  if (!response.ok) throw new BootstrapError("unavailable");
+  const payload = await json(response);
+  const token = text(payload.token);
+  if (!token) throw new BootstrapError("empty");
+  return token;
+}
+
 export class WorkbenchClient {
   #token;
   #agent;
+  #agentName;
   #mainId;
   #workflow;
 
@@ -38,14 +131,15 @@ export class WorkbenchClient {
   }
 
   async #request(path, signal, body) {
-    const headers = { Authorization: "Bearer " + this.#token };
+    const headers = { Authorization: "Bearer " + this.#token, Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    const response = await fetch(root + path, {
+    const response = await reachable(root + path, {
       method: body === undefined ? "GET" : "POST",
       body: body === undefined ? undefined : JSON.stringify(body),
       headers,
       signal,
       cache: "no-store",
+      credentials: "same-origin",
       redirect: "error",
     });
     if (!response.ok) throw new RequestError(response.status);
@@ -56,29 +150,76 @@ export class WorkbenchClient {
     return "/agents/" + encodeURIComponent(this.#agent) + path;
   }
 
+  async version(signal) {
+    const payload = await json(await this.#request("/version", signal));
+    if (!record(payload) || payload.api_version !== API_VERSION) throw new ProtocolError("api_version");
+    return { apiVersion: payload.api_version, build: text(payload.build_id) };
+  }
+
+  /** @returns {Promise<Agent[]>} */
+  async agents(signal) {
+    const payload = await json(await this.#request("/agents", signal));
+    return items(payload).filter((row) => text(row.id)).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || "未命名 Agent",
+    }));
+  }
+
+  select(agent) {
+    this.#agent = text(agent?.id);
+    this.#agentName = text(agent?.name) || "我的 Agent";
+    this.#mainId = "";
+    this.#workflow = false;
+  }
+
+  /** Read one model profile to decide whether a turn can run. */
+  async #model(signal) {
+    try {
+      const settings = await json(await this.#request(this.#scope("/settings"), signal));
+      const profileId = record(settings.value) ? text(settings.value.model_profile_id) : "";
+      if (!profileId) return { ready: false, name: "" };
+      const profile = await json(await this.#request(
+        this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
+      ));
+      const name = text(profile.name);
+      const model = record(profile.value) ? text(profile.value.model) : "";
+      return { ready: profile.enabled === true && Boolean(model), name };
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (error instanceof RequestError && (error.status === 401 || error.status === 403)) throw error;
+      // Older instances may not expose settings here. Keep the state unknown
+      // instead of blocking a workspace that can still run a turn.
+      return { ready: null, name: "" };
+    }
+  }
+
   async workspace(signal) {
-    const agents = items(await (await this.#request("/agents", signal)).json());
-    const agent = agents.find((entry) => text(entry.id));
-    if (!agent) throw new RequestError(404);
-    this.#agent = text(agent.id);
-    const [sessions, binding] = await Promise.all([
+    const [sessions, binding, model] = await Promise.all([
       this.sessions(signal),
-      this.#request(this.#scope("/omniweave/main-session"), signal).then((response) => response.json()),
+      this.#request(this.#scope("/omniweave/main-session"), signal).then(json).catch((error) => {
+        if (signal?.aborted || error instanceof TransportError) throw error;
+        if (error instanceof RequestError && error.status === 401) throw error;
+        return {};
+      }),
+      this.#model(signal),
     ]);
-    const mainId = this.#mainId = text(binding.session_id);
-    this.#workflow = binding.enabled === true;
+    const bound = record(binding) ? binding : {};
+    const mainId = this.#mainId = text(bound.session_id);
+    this.#workflow = bound.enabled === true;
     return {
-      name: text(agent.name) || "我的 Agent",
+      name: this.#agentName,
       sessions,
-      mainId: mainId || (binding.enabled === true ? "" : sessions[0]?.id || ""),
-      canStart: binding.enabled !== true,
+      mainId: mainId || (bound.enabled === true ? "" : sessions[0]?.id || ""),
+      canStart: bound.enabled !== true,
+      workflow: { enabled: bound.enabled === true, bound: Boolean(mainId) },
+      model,
     };
   }
 
   /** @returns {Promise<Session[]>} */
   async sessions(signal) {
     const response = await this.#request(this.#scope("/sessions"), signal);
-    return items(await response.json()).filter((row) => text(row.id))
+    return items(await json(response)).filter((row) => text(row.id))
       .map((row) => ({ id: row.id, title: text(row.title) || "未命名会话", at: text(row.updated_at) || text(row.created_at) }));
   }
 
@@ -86,7 +227,7 @@ export class WorkbenchClient {
   async messages(session, signal) {
     if (!session) return [];
     const response = await this.#request(this.#scope("/sessions/" + encodeURIComponent(session) + "/messages"), signal);
-    return items(await response.json()).filter((row) => row.role === "user" || row.role === "assistant")
+    return items(await json(response)).filter((row) => row.role === "user" || row.role === "assistant")
       .map((row) => ({
         id: text(row.id),
         role: row.role,
@@ -105,7 +246,7 @@ export class WorkbenchClient {
   async runs(session, signal) {
     if (!session) return [];
     const response = await this.#request(this.#scope("/runs"), signal);
-    return items(await response.json()).filter((row) => row.session_id === session && text(row.id))
+    return items(await json(response)).filter((row) => row.session_id === session && text(row.id))
       .map((row) => ({
         id: row.id, inputId: text(row.input_message_id), label: text(row.title), state: text(row.state),
         at: text(row.ended_at) || text(row.created_at),
@@ -114,14 +255,14 @@ export class WorkbenchClient {
 
   async send(session, message, key, signal) {
     const response = await this.#request(this.#scope("/turns"), signal, { session_id: session || null, key, message });
-    const receipt = await response.json();
-    if (!text(receipt.session_id) || !text(receipt.run_id)) throw new RequestError(502);
+    const receipt = await json(response);
+    if (!text(receipt.session_id) || !text(receipt.run_id)) throw new ProtocolError("receipt");
     return { sessionId: receipt.session_id, runId: receipt.run_id };
   }
 
   async run(runId, signal) {
     const response = await this.#request(this.#scope("/runs/" + encodeURIComponent(runId)), signal);
-    return text((await response.json()).state);
+    return text((await json(response)).state);
   }
 
   async #ticket(session, signal) {
@@ -129,7 +270,7 @@ export class WorkbenchClient {
     const path = "/omniweave/sessions/" + encodeURIComponent(session) + "/tickets";
     try {
       const response = await this.#request(this.#scope(path), signal);
-      return await response.json();
+      return await json(response);
     } catch (error) {
       if (error instanceof RequestError && error.status === 404) return null;
       throw error;
@@ -161,7 +302,7 @@ export class WorkbenchClient {
     if (!parent) return [];
     const path = "/runs/" + encodeURIComponent(parent.id) + "/delegations";
     const response = await this.#request(this.#scope(path), signal);
-    return items(await response.json()).map((row, index) => ({
+    return items(await json(response)).map((row, index) => ({
       label: "协作 Worker " + (index + 1),
       state: text(row.state),
       detail: row.summary_redacted === true ? "" : text(row.summary),
@@ -203,7 +344,7 @@ export class WorkbenchClient {
     if (!childId || !parentId) return empty();
     let child;
     try {
-      child = await (await this.#request(this.#scope("/runs/" + encodeURIComponent(childId)), signal)).json();
+      child = await json(await this.#request(this.#scope("/runs/" + encodeURIComponent(childId)), signal));
     } catch (error) {
       if (signal?.aborted) throw error;
       return empty();
@@ -214,13 +355,13 @@ export class WorkbenchClient {
       session
         ? this.#detail(async () => (await this.messages(session, signal)).map(({ role, text: body, at }) => ({ role, text: body, at })), signal)
         : Promise.resolve(null),
-      this.#detail(async () => items(await (await this.#request(
+      this.#detail(async () => items(await json(await this.#request(
         this.#scope("/runs/" + encodeURIComponent(childId) + "/events?limit=100"), signal,
-      )).json()).map((event) => ({ kind: text(event.kind), at: text(event.created_at) })), signal),
+      ))).map((event) => ({ kind: text(event.kind), at: text(event.created_at) })), signal),
       this.#detail(async () => {
-        const report = await (await this.#request(
+        const report = await json(await this.#request(
           this.#scope("/runs/" + encodeURIComponent(childId) + "/routing"), signal,
-        )).json();
+        ));
         const names = new Set();
         for (const call of Array.isArray(report?.calls) ? report.calls.filter(record) : []) {
           for (const tool of Array.isArray(call.tools) ? call.tools.filter(record) : []) {
@@ -236,7 +377,7 @@ export class WorkbenchClient {
 
   async #tasks(session, ticket, signal) {
     const response = await this.#request(this.#scope("/sessions/" + encodeURIComponent(session) + "/todos"), signal);
-    const snapshot = await response.json();
+    const snapshot = await json(response);
     const todos = Array.isArray(snapshot.todos) ? snapshot.todos.filter(record) : [];
     const ticketTasks = Array.isArray(ticket?.tasks) ? ticket.tasks.filter(record) : [];
     return [
@@ -266,7 +407,7 @@ export class WorkbenchClient {
 
   async approvals(signal) {
     const response = await this.#request(this.#scope("/approvals"), signal);
-    return items(await response.json()).filter((row) => text(row.id) && Number.isInteger(row.policy_revision))
+    return items(await json(response)).filter((row) => text(row.id) && Number.isInteger(row.policy_revision))
       .map((row) => ({
         id: row.id,
         runId: text(row.run_id),
@@ -281,13 +422,14 @@ export class WorkbenchClient {
     const response = await this.#request(this.#scope(path), signal, {
       allowed, policy_revision: request.version,
     });
-    if (!(await response.json()).resolved) throw new RequestError(502);
+    if (!(await json(response)).resolved) throw new ProtocolError("approval");
   }
 
   async capabilities(signal) {
     const response = await this.#request("/capabilities", signal);
-    const value = await response.json();
+    const value = await json(response);
     if (!Array.isArray(value.areas)) return [];
     return value.areas.filter(record).filter((area) => text(area.name))
       .map((area) => ({ label: area.name, state: text(area.state) }));
-  }}
+  }
+}

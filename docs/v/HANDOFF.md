@@ -18,6 +18,8 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 接手 OmniWeave 时先读同步后的正式策划、技术规格和主设备交接提示词，再查询 `--feature OWA` 定位生产路径与回归。每批对照当前阶段的验收编号，已验证范围和剩余工作记入开发台账。[路线图](OMNIWEAVE-ROADMAP.md) · [技术规格 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md) · [主设备交接提示词](OMNIWEAVE-HANDOFF-PROMPT.md) · [现行实现和验证](reference/OMNIWEAVE.md)
 
+接手 UI V3 WorkWeb 时在 `ui-v3-workweb` 分支上按开发计划定位最新 A 方案。第一批已把同源 `/workweb/` 接成本机真实入口并补齐隔离 V2 回归；下一步从真实工作过程、Worker、审批与 OmniWeave 交付继续。界面布局、Worker 公开详情、内核与插件接入均有专项合同。[开发计划](WORKWEB_IMPLEMENTATION.md) · [界面标准](design/WORKWEB_UI_STANDARD.md) · [内核与扩展接口](reference/WORKWEB_INTEGRATION.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md)
+
 添加产品工具时查询 `--feature 能力注册`。接入传输或后端时分别查询「模型提供者」「渠道提供者」「平台提供者」。挂载、授权和关闭规则见 [V2 能力插件与组装](reference/CAPABILITY_PLUGINS.md)。
 
 迁移完整业务功能时，从 Android 或媒体的安装器和路由工厂读起。后台功能参考调度与 QQ 的启动和回滚，共享传输参考投递的排空与租约释放，跨平台资源参考桌面与终端。跨功能依赖参考动作核查对调度服务的读取，按回合工具参考可执行插件和 MCP 的授权与宿主静默回调。[功能迁移说明](reference/CAPABILITY_PLUGINS.md#业务功能登记与启动顺序)

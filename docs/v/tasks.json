@@ -120,8 +120,13 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "WorkWeb 恢复初版 A 的布局和信息密度，采用左右对话气泡与 V1、V2 毛玻璃顶栏。用户消息保留左侧名称列，Worker 详情呈现已公开的对话、执行和能力。会话切换记住阅读位置和产物选择。f7e41be2 保留独立联调入口并集成 V2 工作台改造。工作台、WorkWeb、静态界面守卫与介绍文档共 70 项专项通过，Edge 复核四档视口的深浅主题。继续真实多 Worker 交付、其余产品功能与发布验收。",
+      "next": "第一批已完成：同源 `/workweb/` 默认经 V2 本机引导进入真实实例，静态预览固定在 `/ui/` 且零 API 请求；设置保留手动令牌、断开与重新连接，多 Agent 单选并隔离请求、草稿、滚动和产物选择；无会话、无 Agent、无模型、未绑定协作、401、服务不可达各有真实状态和下一步。隔离 V2 浏览器回归覆盖首次发送、202 回执、服务端会话与 Run、回复、刷新回读、失败重连、断开和 Agent 切换。下一批进入真实工作过程：用同一 Run 串起主会话活动、任务、普通 Worker、待审批与取消，并补真实服务端的审批回读。",
+      "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
+        "docs/v/WORKWEB_IMPLEMENTATION.md",
+        "docs/v/design/WORKWEB_UI_STANDARD.md",
+        "docs/v/WORKWEB_HANDOFF_PROMPT.md",
+        "agent/tests/v2/ui/test_workweb_ui.py",
         "docs/v/design/workweb/PRODUCT_SPEC.md",
         "docs/v/design/workweb/UI_ARCHITECTURE.md"
       ]

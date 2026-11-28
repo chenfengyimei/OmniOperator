@@ -1,5 +1,12 @@
-import { RequestError, WorkbenchClient } from "./api.js?v=7";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=6";
+import {
+  BootstrapError,
+  ProtocolError,
+  RequestError,
+  TransportError,
+  WorkbenchClient,
+  bootstrapLocalToken,
+} from "./api.js?v=8";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=7";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
 const element = (id) => document.getElementById(id);
@@ -16,22 +23,43 @@ const narrow = matchMedia("(max-width: 900px)");
 const drafts = new Map();
 const positions = new Map();
 const artifactSelections = new Map();
+const uncertainSends = new Map();
 
 const terminalRuns = new Set(["succeeded", "failed", "cancelled", "interrupted"]);
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "short", day: "numeric" });
 const timeFormat = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-let workspace = demoWorkspace;
+// The same-origin development entry is mounted under /workweb/. Any other
+// location is the static preview: it serves demo.js only and never calls the API.
+const runtime = /^\/workweb(?:\/|$)/.test(location.pathname) ? "instance" : "preview";
+const mode = runtime;
+const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null };
+
 let client;
+let workspace = blankWorkspace;
 let selection;
 let artifactRequest;
 let receiptCheck;
 let connectionAttempt;
-let uncertain;
+let manualStarted = false;
+let restoreDrafts = false;
+let lastToken = "";
 let sending = false;
+let sendingSelection;
 let page = "conversation";
 let workRevision = 0;
 let openedPane;
 let paneTrigger;
+let connection = {
+  phase: runtime === "instance" ? "boot" : "preview",
+  problem: null,
+  agents: [],
+  agentId: "",
+  model: null,
+};
+
+function isReady() {
+  return connection.phase === "ready" || connection.phase === "preview";
+}
 
 function child(tag, content, className) {
   const node = document.createElement(tag);
@@ -124,12 +152,447 @@ function openPane(name, trigger) {
 function showDialog(dialog, trigger) {
   if (dialog.open) return;
   dialog.addEventListener("close", () => {
-    if (trigger.isConnected) trigger.focus();
+    if (trigger?.isConnected) trigger.focus();
   }, { once: true });
   dialog.showModal();
 }
 
+/* ── Connection lifecycle ───────────────────────────────────────────────
+ * One phase drives the capsule, the center gate, the settings summary and
+ * the composer. `preview` is a runtime mode, not a connection state. */
+
+const failures = {
+  manual: {
+    title: "需要手动连接",
+    description: "这个实例没有提供本机自动连接，或自动连接被关闭了。用所有者令牌连接；令牌只留在当前页面的内存里。",
+    detail: "本机自动连接不可用。",
+    action: "连接实例",
+  },
+  auth: {
+    title: "凭据未通过验证",
+    description: "令牌可能已经轮换。重新填入所有者令牌后再连接；已读取的内容已经撤下。",
+    detail: "服务端拒绝了这次认证。",
+    action: "重新填写令牌",
+  },
+  unreachable: {
+    title: "暂时连不上实例",
+    description: "实例可能没有启动，或这个页面不是从它的同源入口打开的。确认实例可用后可以重试。",
+    detail: "没有收到实例的响应。",
+    action: "重试连接",
+  },
+  expired: {
+    title: "连接已失效",
+    description: "服务端没有接受当前令牌。重新连接后可以继续；旧内容不会再显示。",
+    detail: "这次请求需要重新认证。",
+    action: "重新连接",
+  },
+  startup: {
+    title: "实例没有完成启动",
+    description: "服务端返回了无法读取的状态。可以重试；如果持续出现，查看实例日志确认启动情况。",
+    detail: "读取实例信息时失败。",
+    action: "重试连接",
+  },
+};
+
+function connectionPanel() {
+  switch (connection.phase) {
+    case "preview":
+    case "ready":
+      return null;
+    case "boot":
+    case "connecting":
+      return {
+        title: "正在连接本机实例",
+        description: "打开的是同源联调入口，只读取这个实例里的会话与产物，不会载入演示内容。",
+        detail: "正在读取实例信息…",
+      };
+    case "disconnected":
+      return {
+        title: "还没有连接实例",
+        description: "这是同源联调入口。连接后会读取真实会话、运行和产物；演示内容只在静态预览出现。",
+        detail: "",
+        action: "连接实例",
+      };
+    case "needs_agent":
+      return {
+        title: "实例里还没有 Agent 空间",
+        description: "先在实例管理里创建一个 Agent 空间，再回来继续。这个页面不会替你创建空间。",
+        detail: "",
+        retry: "重新检查",
+        admin: true,
+      };
+    case "failed":
+      return {
+        ...(failures[connection.problem] || failures.startup),
+        admin: false,
+      };
+    default:
+      return null;
+  }
+}
+
+function connectionLabel() {
+  if (connection.phase === "preview") return "本地演示";
+  if (connection.phase === "ready") return "已连接实例";
+  if (connection.phase === "needs_agent") return "等待创建 Agent";
+  if (connection.phase === "failed") return "未连接";
+  if (connection.phase === "disconnected") return "未连接";
+  return "正在连接…";
+}
+
+function connectionTone() {
+  if (connection.phase === "preview") return "demo";
+  if (connection.phase === "ready") return "connected";
+  if (connection.phase === "connecting" || connection.phase === "boot") return "connecting";
+  if (connection.phase === "needs_agent") return "attention";
+  return "offline";
+}
+
+function renderConnection() {
+  const ready = isReady();
+  document.body.dataset.runtime = runtime;
+  document.body.dataset.connection = connection.phase;
+  element("workspace").dataset.ready = String(ready);
+  const capsule = element("connection-status");
+  capsule.textContent = connectionLabel();
+  capsule.dataset.state = connectionTone();
+  element("connection-view").hidden = ready;
+  element("session-head").hidden = !ready;
+  element("conversation-view").hidden = !ready || page !== "conversation";
+  element("work-view").hidden = !ready || page === "conversation";
+  for (const control of document.querySelectorAll("[data-page]")) control.disabled = !ready;
+  element("session-search").disabled = !ready;
+  element("workspace-persona").textContent = ready ? workspace.name : "本机实例";
+  element("session-footer").textContent = ready ? "草稿仅保留在当前页面" : "连接后可读取会话";
+  const empty = element("artifact-empty");
+  empty.querySelector("p").textContent = ready ? "这段会话还没有产物。" : "还没有连接实例。";
+  empty.querySelector("span").textContent = ready ?
+    "完成的清单、文档或其他交付物会显示在这里。" : "连接后可以读取这个实例的产物。";
+  if (!ready) {
+    page = "conversation";
+    element("view-location").textContent = "主会话";
+    element("artifacts-status").textContent = "";
+  }
+  renderConnectionPanel();
+  renderSettings();
+  setSendState();
+}
+
+function renderConnectionPanel() {
+  const copy = connectionPanel();
+  const panel = element("connection-view");
+  if (!copy) return;
+  element("connection-title").textContent = copy.title || "";
+  element("connection-description").textContent = copy.description || "";
+  element("connection-detail").textContent = copy.detail || "";
+  const primary = element("connection-action");
+  primary.hidden = !copy.action;
+  primary.textContent = copy.action || "";
+  const retry = element("connection-retry");
+  retry.hidden = !copy.retry;
+  retry.textContent = copy.retry || "重新检查";
+  element("connection-admin").hidden = !copy.admin;
+  panel.hidden = false;
+}
+
+function setPhase(phase, problem = null) {
+  connection.phase = phase;
+  connection.problem = problem;
+  renderConnection();
+  if (phase === "failed" || phase === "disconnected" || phase === "needs_agent") {
+    // Put keyboard focus on the one action that can move the gate forward.
+    const primary = element("connection-action");
+    const target = primary.hidden ? element("connection-retry") : primary;
+    if (!settings.open) target.focus({ preventScroll: true });
+  }
+}
+
+function clearSessionSurface() {
+  workspace = blankWorkspace;
+  selection = undefined;
+  element("session-title").textContent = "主会话";
+  element("session-context").textContent = "";
+  element("session-state").textContent = "";
+  element("session-state").removeAttribute("data-state");
+  element("session-ticket").textContent = "";
+  element("session-work-meta").hidden = true;
+  element("worker-total").hidden = true;
+  element("task-total").hidden = true;
+  element("session-activity").hidden = true;
+  activitySummaryList.replaceChildren();
+  element("session-approval").hidden = true;
+  element("approval-count").hidden = true;
+  element("session-approval-link").hidden = true;
+  element("artifact-list").replaceChildren();
+  element("artifact-preview").hidden = true;
+  element("artifact-empty").hidden = false;
+  element("artifacts-status").textContent = "";
+  element("artifacts-status").hidden = true;
+  sessionActivity.hidden = true;
+  messageEmpty.hidden = false;
+  messageEmpty.textContent = "让人物在数字具身中真实地生活。";
+  renderMessages([], false);
+  renderSessions();
+}
+
+function adoptWorkspace(api, nextWorkspace, { keepDrafts = false } = {}) {
+  receiptCheck?.abort();
+  receiptCheck = undefined;
+  selection?.controller.abort();
+  artifactRequest?.controller.abort();
+  artifactRequest = undefined;
+  selection = undefined;
+  sending = false;
+  sendingSelection = undefined;
+  if (!keepDrafts) {
+    drafts.clear();
+    uncertainSends.clear();
+  }
+  positions.clear();
+  artifactSelections.clear();
+  client = api;
+  workspace = nextWorkspace;
+  element("workspace-persona").textContent = workspace.name || "";
+  element("session-search").value = "";
+  element("session-empty").hidden = true;
+  element("artifacts-status").hidden = false;
+  page = "conversation";
+  element("view-location").textContent = "主会话";
+  setPhase(api ? "ready" : "preview");
+  const preferred = workspace.workflow?.enabled && !workspace.mainId ? undefined :
+    workspace.sessions.find((session) => session.id === workspace.mainId) ?? workspace.sessions[0];
+  openSession(preferred);
+}
+
+function preserveDraft() {
+  if (selection && draft.value.trim()) drafts.set(selection.id, draft.value);
+}
+
+function expireConnection() {
+  if (mode !== "instance" || !isReady()) return;
+  preserveDraft();
+  restoreDrafts = true;
+  receiptCheck?.abort();
+  receiptCheck = undefined;
+  selection?.controller.abort();
+  artifactRequest?.controller.abort();
+  artifactRequest = undefined;
+  client = undefined;
+  connection.agents = [];
+  connection.model = null;
+  connection.agentId = "";
+  sending = false;
+  sendingSelection = undefined;
+  clearSessionSurface();
+  setPhase("failed", "expired");
+}
+
+function retryConnection() {
+  if (connectionAttempt) return;
+  manualStarted = false;
+  if (lastToken) void connectWith(lastToken);
+  else void bootInstance();
+}
+
+function runConnectionPrimary() {
+  if (connection.phase === "failed" &&
+      (connection.problem === "unreachable" || connection.problem === "startup")) {
+    retryConnection();
+    return;
+  }
+  openConnectionDialog({ focusToken: mode === "instance" && !isReady() });
+}
+
+async function bootInstance() {
+  if (manualStarted) return;
+  setPhase("connecting");
+  let token;
+  try {
+    token = await bootstrapLocalToken();
+  } catch (error) {
+    if (manualStarted) return;
+    if (error instanceof BootstrapError) {
+      setPhase("failed", error.reason === "unreachable" ? "unreachable" : "manual");
+    } else {
+      setPhase("failed", "startup");
+    }
+    return;
+  }
+  if (manualStarted) return;
+  lastToken = token;
+  await connectWith(token);
+}
+
+function connectionMessage(error) {
+  if (error instanceof RequestError && error.status === 401) return "凭据未通过验证。请检查后再试。";
+  if (error instanceof RequestError && error.status === 403) return "这个令牌没有访问该实例的权限。";
+  if (error instanceof TransportError) return "暂时无法连接实例。确认实例已启动后再试。";
+  if (error?.name === "TimeoutError") return "实例响应超时。确认实例已启动后再试。";
+  if (error instanceof ProtocolError) return "实例返回了无法读取的响应。刷新或重试后再看。";
+  return "暂时无法连接实例。";
+}
+
+async function connectWith(token) {
+  if (connectionAttempt) return false;
+  const attempt = connectionAttempt = new AbortController();
+  const hadWorkspace = isReady();
+  const api = new WorkbenchClient(token);
+  if (!hadWorkspace) setPhase("connecting");
+  const signal = () => AbortSignal.any([attempt.signal, AbortSignal.timeout(15000)]);
+  try {
+    await api.version(signal());
+    const agents = await api.agents(signal());
+    if (attempt.signal.aborted) return false;
+    lastToken = token;
+    if (!agents.length) {
+      connection.agents = [];
+      connection.agentId = "";
+      connection.model = null;
+      setPhase("needs_agent");
+      return false;
+    }
+    const chosen = agents.find((agent) => agent.id === connection.agentId) ?? agents[0];
+    api.select(chosen);
+    const meta = await api.workspace(signal());
+    if (attempt.signal.aborted) return false;
+    connection.agents = agents;
+    connection.agentId = chosen.id;
+    connection.model = meta.model;
+    adoptWorkspace(api, meta, { keepDrafts: hadWorkspace || restoreDrafts });
+    restoreDrafts = false;
+    return true;
+  } catch (error) {
+    if (attempt.signal.aborted) return false;
+    element("connection-error").textContent = connectionMessage(error);
+    if (hadWorkspace) return false;
+    if (error instanceof RequestError && error.status === 401) {
+      lastToken = "";
+      setPhase("failed", "auth");
+    } else if (error instanceof TransportError || error?.name === "TimeoutError") {
+      setPhase("failed", "unreachable");
+    } else {
+      setPhase("failed", "startup");
+    }
+    return false;
+  } finally {
+    if (connectionAttempt === attempt) connectionAttempt = undefined;
+    element("connect").disabled = false;
+  }
+}
+
+function disconnect() {
+  connectionAttempt?.abort();
+  connectionAttempt = undefined;
+  manualStarted = false;
+  restoreDrafts = false;
+  lastToken = "";
+  receiptCheck?.abort();
+  receiptCheck = undefined;
+  selection?.controller.abort();
+  artifactRequest?.controller.abort();
+  artifactRequest = undefined;
+  client = undefined;
+  selection = undefined;
+  connection.agents = [];
+  connection.agentId = "";
+  connection.model = null;
+  drafts.clear();
+  positions.clear();
+  artifactSelections.clear();
+  uncertainSends.clear();
+  sending = false;
+  sendingSelection = undefined;
+  clearSessionSurface();
+  element("workspace-persona").textContent = "";
+  element("session-search").value = "";
+  settings.close();
+  setPhase("disconnected");
+}
+
+async function switchAgent(id) {
+  const agent = connection.agents.find((item) => item.id === id);
+  if (!agent || !client || connectionAttempt) {
+    renderSettings();
+    return;
+  }
+  element("agent-select").disabled = true;
+  element("connection-error").textContent = "正在切换到 " + agent.name + "…";
+  // Read the new agent on a separate client so a failed switch cannot leave the
+  // live client pointing at another agent than the workspace on screen.
+  const candidate = new WorkbenchClient(lastToken);
+  candidate.select(agent);
+  const live = client;
+  try {
+    const meta = await candidate.workspace(AbortSignal.timeout(15000));
+    if (client !== live) return;
+    connection.agentId = agent.id;
+    connection.model = meta.model;
+    // Switching agents drops drafts, positions, artifacts and in-flight reads
+    // so nothing from the previous agent can be written back.
+    adoptWorkspace(candidate, meta);
+    restoreDrafts = false;
+    element("connection-error").textContent = "";
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    element("connection-error").textContent = "切换 Agent 没有完成。可以再选一次。";
+  } finally {
+    element("agent-select").disabled = false;
+    renderSettings();
+  }
+}
+
+function renderSettings() {
+  const preview = mode === "preview";
+  const connected = Boolean(client) && isReady();
+  element("preview-note").hidden = !preview;
+  element("preview-facts").hidden = !preview;
+  element("preview-close").hidden = !preview;
+  element("token-field").hidden = preview;
+  element("connect").hidden = preview;
+  element("connect").textContent = connected ? "重新连接" : "连接";
+  element("disconnect").hidden = preview || !connected;
+  element("connection-summary").hidden = preview || !client;
+  element("owner-token").placeholder = connected ?
+    "输入新令牌以重新连接" : "输入令牌以连接真实空间";
+  const title = element("settings-title");
+  const description = element("settings-description");
+  if (preview) {
+    title.textContent = "静态预览";
+    description.textContent = "这里只展示演示数据，不连接任何实例。";
+  } else if (connected) {
+    title.textContent = "实例连接";
+    description.textContent = "当前页面已连接这个实例。令牌只留在内存里，关闭页面后需要重新连接。";
+  } else {
+    title.textContent = "连接你的空间";
+    description.textContent = "令牌只留在当前页面的内存里，关闭后不会保存。";
+  }
+  if (!client) return;
+  const agent = connection.agents.find((item) => item.id === connection.agentId);
+  element("connection-agent").textContent = agent?.name || workspace.name || "未命名 Agent";
+  const model = connection.model;
+  element("connection-model").textContent =
+    model?.ready === false ? "未配置可用模型" : model?.ready === true ? (model.name || "可用") : "未能读取";
+  const field = element("agent-field");
+  const select = element("agent-select");
+  field.hidden = connection.agents.length < 2;
+  if (!field.hidden) {
+    select.replaceChildren(...connection.agents.map((item) => new Option(item.name, item.id)));
+    select.value = connection.agentId;
+  }
+}
+
+function openConnectionDialog({ focusToken = false, trigger } = {}) {
+  renderSettings();
+  showDialog(settings, trigger || element("open-settings"));
+  if (focusToken && mode !== "preview") element("owner-token").focus();
+  else element("settings-title").focus();
+}
+
 function refreshWork(name) {
+  if (!isReady()) return;
   const current = selection;
   const api = client;
   const revision = ++workRevision;
@@ -143,6 +606,7 @@ function refreshWork(name) {
 }
 
 function showPage(name) {
+  if (!isReady()) return;
   if (page === "conversation" && name !== "conversation") rememberReadingPosition();
   if (page === "workers" && name === "conversation") clearWorkerDetail();
   page = name;
@@ -167,11 +631,11 @@ function renderSessions(keepFocus = false) {
   const list = element("session-list");
   const query = element("session-search").value.trim().toLowerCase();
   const filtered = workspace.sessions.filter(({ title }) => title.toLowerCase().includes(query));
-  list.replaceChildren(...filtered.map((session) => {
+  list.replaceChildren(...(isReady() ? filtered : []).map((session) => {
     const item = buttonRow(session.title, () => {
       openSession(session);
       if (!narrow.matches) renderSessions(true);
-    }, session.id === selection.id);
+    }, session.id === selection?.id);
     const control = item.firstElementChild;
     control.setAttribute("aria-label", session.title);
     const heading = child("span", "", "session-top");
@@ -184,7 +648,16 @@ function renderSessions(keepFocus = false) {
     control.append(child("span", meta, "session-meta"));
     return item;
   }));
-  element("session-empty").hidden = filtered.length > 0;
+  const empty = element("session-empty");
+  if (!isReady()) {
+    empty.hidden = true;
+  } else if (!workspace.sessions.length) {
+    empty.hidden = false;
+    empty.textContent = "还没有会话。发送第一条消息即可创建。";
+  } else {
+    empty.hidden = filtered.length > 0;
+    empty.textContent = "没有找到相符的会话，换一个词试试。";
+  }
   if (keepFocus) list.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 
@@ -240,7 +713,7 @@ function renderMessages(rows, follow, position) {
       sender.dir = "auto";
       article.append(sender);
     } else {
-      metadata.append(child("strong", workspace.name, "message-author"), child("span", "主 Agent", "message-role"));
+      metadata.append(child("strong", workspace.name || "OmniOperator", "message-author"), child("span", "主 Agent", "message-role"));
     }
     const formatted = client ? formatDate(row.at, timeFormat) : row.at;
     if (formatted) {
@@ -298,7 +771,7 @@ function renderSessionState(current) {
   const state = element("session-state");
   state.dataset.state = Object.hasOwn(runLabels, latest) ? latest : "";
   state.textContent = Object.hasOwn(runLabels, latest) ? runLabels[latest] :
-    current.id && current.id === workspace.mainId ? "主会话已选定" : "会话记录";
+    !current.id ? "新会话" : current.id === workspace.mainId ? "主会话已选定" : "会话记录";
 }
 
 function renderApprovalSummary(current) {
@@ -328,6 +801,7 @@ function renderApprovalSummary(current) {
 }
 
 async function refreshApprovalSummary(current) {
+  if (!current) return;
   const revision = ++current.approvalRevision;
   try {
     const approvals = await readApprovals(current, client);
@@ -335,11 +809,14 @@ async function refreshApprovalSummary(current) {
     current.approvals = approvals;
     renderApprovalSummary(current);
     if (!client) renderActivitySummary(current);
-  } catch {
-    if (current === selection && revision === current.approvalRevision) {
-      current.approvals = null;
-      renderApprovalSummary(current);
+  } catch (error) {
+    if (current !== selection || revision !== current.approvalRevision) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
     }
+    current.approvals = null;
+    renderApprovalSummary(current);
   }
 }
 
@@ -358,17 +835,33 @@ function renderCoordination(snapshot) {
 }
 
 async function refreshActivitySummary(current) {
+  if (!current) return;
   const revision = ++current.activityRevision;
   const api = client;
   const isExample = current.id === demoWorkspace.mainId;
-  const rows = api ? await api.runs(current.id, current.controller.signal) : isExample ? demoWork.activity : [];
+  let rows;
+  try {
+    rows = api ? await api.runs(current.id, current.controller.signal) : isExample ? demoWork.activity : [];
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) expireConnection();
+    throw error;
+  }
   if (current !== selection || revision !== current.activityRevision) return;
   current.runs = rows;
   renderSessionState(current);
   renderApprovalSummary(current);
   renderActivitySummary(current);
-  const coordination = api ? await api.coordination(current.id, rows.at(-1), current.controller.signal) :
-    isExample ? demoWork : null;
+  let coordination = null;
+  if (api) {
+    try {
+      coordination = await api.coordination(current.id, rows.at(-1), current.controller.signal);
+    } catch (error) {
+      if (error instanceof RequestError && error.status === 401) expireConnection();
+      coordination = null;
+    }
+  } else if (isExample) {
+    coordination = demoWork;
+  }
   if (current === selection && revision === current.activityRevision) renderCoordination(coordination);
 }
 
@@ -427,8 +920,12 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
       element("artifact-preview").hidden = false;
       element("artifacts-status").textContent = "";
       return true;
-    } catch {
+    } catch (error) {
       if (current === selection && request === artifactRequest && !request.controller.signal.aborted) {
+        if (error instanceof RequestError && error.status === 401) {
+          expireConnection();
+          return false;
+        }
         current.artifactFailure = key;
         element("artifacts-status").textContent = "暂时打不开这份产物。可以再选一次试试。";
       }
@@ -441,8 +938,9 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
 }
 
 async function loadConversation(current, follow = false) {
+  const revision = ++current.loadRevision;
   const rows = client ? await client.messages(current.id, current.controller.signal) : demoThreads[current.id] ?? [];
-  if (current !== selection) return;
+  if (current !== selection || revision !== current.loadRevision) return;
   messages.removeAttribute("aria-busy");
   const firstLoad = !current.loaded;
   const visible = conversationVisible();
@@ -493,17 +991,37 @@ async function loadConversation(current, follow = false) {
   }
 }
 
+function renderModelBanner() {
+  const ready = isReady() && Boolean(client);
+  element("model-banner").hidden = !(ready && connection.model?.ready === false);
+  element("workflow-banner").hidden = !(ready && workspace.workflow?.enabled && !workspace.workflow?.bound);
+}
+
 function setSendState(status) {
-  const historical = selection.id !== workspace.mainId || (!selection.id && !workspace.canStart);
-  draft.disabled = historical || sending;
-  send.disabled = historical || sending || !draft.value.trim();
+  const current = selection;
+  const ready = isReady();
+  const model = Boolean(client) && connection.model?.ready === false;
+  const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
+  const historical = Boolean(current) &&
+    (current.id !== workspace.mainId || (!current.id && !workspace.canStart));
+  const busy = Boolean(current) && sending && sendingSelection === current;
+  draft.disabled = !ready || !current || historical || busy || unbound;
+  send.disabled = !ready || !current || historical || busy || !draft.value.trim() || model || unbound;
   element("send-label").textContent = client ? "发送" : "保存草稿";
-  element("composer-status").textContent = status ?? (historical ?
-    (workspace.mainId ? "你可以在主会话里继续交谈。" : "请先在实例中选定主会话。") :
-    client ? "" : "草稿保留在此页");
+  let message = status ?? "";
+  if (!message) {
+    if (!ready) message = "";
+    else if (unbound) message = "协作模式已开启，但还没有绑定主会话。";
+    else if (model) message = "";
+    else if (historical) message = workspace.mainId ? "你可以在主会话里继续交谈。" : "请先在实例中选定主会话。";
+    else if (!client) message = "草稿保留在此页";
+  }
+  element("composer-status").textContent = message;
+  renderModelBanner();
 }
 
 function openSession(session) {
+  if (!isReady()) return;
   if (selection) {
     drafts.set(selection.id, draft.value);
     rememberReadingPosition();
@@ -526,9 +1044,12 @@ function openSession(session) {
     approvalRevision: 0,
     runs: [],
     approvals: null,
+    loadRevision: 0,
   };
-  element("session-title").textContent = session?.title || "和 " + workspace.name + " 聊聊";
-  const context = requested.id === workspace.mainId ? workspace.name + " · 主会话" : "会话记录";
+  element("session-title").textContent = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
+  const context = !requested.id ?
+    (client ? "发送第一条消息后由实例创建" : "演示会话 · " + workspace.name) :
+    requested.id === workspace.mainId ? workspace.name + " · 主会话" : "会话记录";
   element("session-context").textContent = client ? context : "演示会话 · " + workspace.name;
   renderSessionState(requested);
   renderApprovalSummary(requested);
@@ -552,17 +1073,21 @@ function openSession(session) {
     closePane(false);
     element("workspace").focus();
   }
-  void loadConversation(requested, true).catch(() => {
-    if (requested === selection) {
-      messages.removeAttribute("aria-busy");
-      messageEmpty.hidden = false;
-      messageEmpty.textContent = "会话暂时无法读取。可以重新选择会话。";
-      element("artifacts-status").textContent = "暂时无法查看这段会话的产物。";
+  void loadConversation(requested, true).catch((error) => {
+    if (requested !== selection) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
     }
+    messages.removeAttribute("aria-busy");
+    messageEmpty.hidden = false;
+    messageEmpty.textContent = "会话暂时无法读取。可以重新选择会话。";
+    element("artifacts-status").textContent = "暂时无法查看这段会话的产物。";
   });
 }
 
 function openWorkPage(name) {
+  if (!isReady()) return;
   showPage(name);
   element("work-title").focus();
 }
@@ -573,133 +1098,188 @@ for (const shortcut of document.querySelectorAll("[data-open-page]")) {
   shortcut.addEventListener("click", () => openWorkPage(shortcut.dataset.openPage));
 }
 
-function useWorkspace(api, nextWorkspace) {
-  receiptCheck?.abort();
-  selection?.controller.abort();
-  selection = undefined;
-  artifactRequest?.controller.abort();
-  artifactRequest = undefined;
-  uncertain = undefined;
-  sending = false;
-  drafts.clear();
-  positions.clear();
-  artifactSelections.clear();
-  client = api;
-  workspace = nextWorkspace;
-  element("workspace-persona").textContent = workspace.name;
-  const connection = element("connection-status");
-  connection.textContent = api ? "已连接实例" : "本地演示";
-  connection.dataset.state = api ? "connected" : "demo";
-  element("disconnect").hidden = !api;
-  element("session-search").value = "";
-  openSession(workspace.sessions.find((session) => session.id === workspace.mainId) ?? workspace.sessions[0]);
-}
-
 async function watchReply(api, receipt, check) {
   let state = "queued";
   while (!terminalRuns.has(state) && !check.signal.aborted) {
     const previous = state;
     state = await api.run(receipt.runId, check.signal);
     if (check.signal.aborted || api !== client) return;
-    if (selection.id === receipt.sessionId && previous !== state) {
-      setSendState(runLabels[state] || "正在确认处理进度");
+    if (selection?.id === receipt.sessionId && previous !== state) {
+      if (!terminalRuns.has(state)) setSendState(runLabels[state] || "正在确认处理进度");
       await loadConversation(selection);
+      if (terminalRuns.has(state) && selection?.id === receipt.sessionId) setSendState();
     }
     if (terminalRuns.has(state) || !Object.hasOwn(runLabels, state)) return;
     await new Promise((resolve) => setTimeout(resolve, state === "waiting_approval" ? 2000 : 900));
   }
 }
 
+async function acceptReceipt(api, sender, receipt, pending) {
+  const targetId = receipt.sessionId;
+  let sessions = workspace.sessions;
+  try {
+    const fresh = await api.sessions(AbortSignal.timeout(8000));
+    if (api === client) sessions = fresh;
+  } catch {
+    // The receipt is authoritative; the session list catches up on the next read.
+  }
+  if (api !== client) return;
+  if (!sessions.some((session) => session.id === targetId)) {
+    sessions = [{
+      id: targetId,
+      title: pending.text.split("\n", 1)[0].slice(0, 56) || "新会话",
+      at: "",
+    }, ...sessions];
+  }
+  workspace = { ...workspace, sessions, mainId: workspace.mainId || targetId };
+  const server = sessions.find((session) => session.id === targetId);
+  const sameConversation = selection === sender || selection?.id === targetId;
+  if (!sameConversation) {
+    renderSessions();
+    return;
+  }
+  draft.value = "";
+  drafts.delete(targetId);
+  if (sender.id !== targetId && selection === sender) {
+    openSession(server);
+  } else if (selection?.id === targetId) {
+    renderSessions();
+    void loadConversation(selection);
+    setSendState("消息已送出。");
+  }
+}
+
 const connectionForm = element("connection-form");
-const connectButton = connectionForm.querySelector('button[type="submit"]');
+const connectButton = element("connect");
 const password = element("owner-token");
+
+function beginManualConnect() {
+  if (mode !== "instance") return;
+  manualStarted = true;
+  if (connectionAttempt) {
+    connectionAttempt.abort();
+    connectionAttempt = undefined;
+  }
+}
+
+for (const type of ["input", "pointerdown"]) {
+  password.addEventListener(type, beginManualConnect);
+}
 
 connectionForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (mode === "preview") return;
   const token = password.value.trim();
-  if (connectionAttempt || !token) return;
-  const attempt = connectionAttempt = new AbortController();
+  if (!token) {
+    element("connection-error").textContent = "请填入所有者令牌。";
+    password.focus();
+    return;
+  }
+  beginManualConnect();
+  const hadWorkspace = isReady();
   connectButton.disabled = true;
   element("connection-error").textContent = "正在连接…";
-  const api = new WorkbenchClient(token);
-  try {
-    const signal = AbortSignal.any([attempt.signal, AbortSignal.timeout(12000)]);
-    const metadata = await api.workspace(signal);
-    if (attempt.signal.aborted) return;
-    useWorkspace(api, metadata);
+  const connected = await connectWith(token);
+  if (connected) {
+    element("connection-error").textContent = "";
     settings.close();
-  } catch (error) {
-    if (!attempt.signal.aborted) {
-      element("connection-error").textContent = error instanceof RequestError && error.status === 401 ?
-        "凭据未通过验证。请检查后再试。" : "暂时无法连接实例。你仍可查看本地演示。";
-    }
-  } finally {
-    if (connectionAttempt === attempt) {
-      connectionAttempt = undefined;
-      connectButton.disabled = false;
-      password.value = "";
+    element("workspace").focus({ preventScroll: true });
+  } else if (!isReady() || hadWorkspace) {
+    if (!element("connection-error").textContent) {
+      element("connection-error").textContent = "暂时无法连接实例。";
     }
   }
+  password.value = "";
 });
 
+element("connection-status").addEventListener("click", (event) => {
+  openConnectionDialog({ focusToken: mode === "instance" && !isReady(), trigger: event.currentTarget });
+});
+element("open-settings").addEventListener("click", (event) => {
+  openConnectionDialog({ focusToken: mode === "instance" && !isReady(), trigger: event.currentTarget });
+});
+element("connection-action").addEventListener("click", runConnectionPrimary);
+element("connection-retry").addEventListener("click", retryConnection);
+element("close-settings").addEventListener("click", () => settings.close());
+element("preview-close").addEventListener("click", () => settings.close());
+element("agent-select").addEventListener("change", () => void switchAgent(element("agent-select").value));
+element("disconnect").addEventListener("click", disconnect);
+
 settings.addEventListener("close", () => {
-  connectionAttempt?.abort();
-  connectionAttempt = undefined;
+  const interrupted = Boolean(connectionAttempt);
+  if (interrupted && mode !== "preview") {
+    connectionAttempt.abort();
+    connectionAttempt = undefined;
+  }
   connectButton.disabled = false;
   password.value = "";
   element("connection-error").textContent = "";
+  if (interrupted && !isReady() && connection.phase === "connecting") {
+    setPhase("disconnected");
+  }
 });
+
 element("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (send.disabled) return;
+  if (send.disabled || !isReady()) return;
   if (!client) {
     drafts.set(selection.id, draft.value);
     setSendState("草稿已保留在当前体验中。");
     return;
   }
-  const text = draft.value.trim();
-  if (uncertain && (uncertain.id !== selection.id || uncertain.text !== text)) {
+  const body = draft.value.trim();
+  if (!body) return;
+  const api = client;
+  const sender = selection;
+  const previous = uncertainSends.get(sender.id);
+  if (previous && previous.text !== body) {
     setSendState("上一条发送仍待确认，请用原内容再试一次。");
     return;
   }
-  const api = client;
-  const sender = selection;
-  const pending = uncertain ?? { id: sender.id, text, key: crypto.randomUUID() };
+  const pending = previous ?? { id: sender.id, text: body, key: crypto.randomUUID() };
   sending = true;
+  sendingSelection = sender;
   setSendState("正在发送…");
   try {
-    const receipt = await api.send(pending.id, pending.text, pending.key, AbortSignal.timeout(12000));
+    const receipt = await api.send(pending.id, pending.text, pending.key, AbortSignal.timeout(15000));
     if (api !== client) return;
-    uncertain = undefined;
+    uncertainSends.delete(sender.id);
     sending = false;
+    sendingSelection = undefined;
     drafts.delete(sender.id);
-    if (!workspace.mainId) {
-      const created = { id: receipt.sessionId, title: text.slice(0, 56) };
-      workspace = { ...workspace, mainId: created.id, sessions: [created, ...workspace.sessions] };
-      if (selection === sender) {
-        draft.value = "";
-        openSession(created);
-      }
-    } else if (selection === sender) {
-      draft.value = "";
-      setSendState("消息已送出。");
-    }
+    await acceptReceipt(api, sender, receipt, pending);
     receiptCheck?.abort();
     const check = receiptCheck = new AbortController();
-    void watchReply(api, receipt, check).catch(() => {
-      if (!check.signal.aborted && client === api && selection.id === receipt.sessionId) setSendState("消息已送出，暂时无法读取进度。");
+    void watchReply(api, receipt, check).catch((error) => {
+      if (check.signal.aborted) return;
+      if (error instanceof RequestError && error.status === 401) {
+        expireConnection();
+        return;
+      }
+      if (client === api && selection?.id === receipt.sessionId) {
+        setSendState("消息已送出，暂时无法读取进度。");
+      }
     });
   } catch (error) {
     if (api !== client) return;
     sending = false;
+    sendingSelection = undefined;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
     const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
-    if (!rejected) uncertain = pending;
-    setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
+    if (rejected) uncertainSends.delete(sender.id);
+    else uncertainSends.set(sender.id, pending);
+    if (selection === sender) {
+      setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
+    }
   }
 });
 
 for (const action of document.querySelectorAll("[data-page]")) {
   action.addEventListener("click", () => {
+    if (!isReady()) return;
     showPage(action.dataset.page);
     if (openedPane) {
       closePane(false);
@@ -720,12 +1300,6 @@ for (const name of ["sessions", "artifacts"]) {
   });
 }
 element("session-search").addEventListener("input", () => renderSessions());
-element("open-settings").addEventListener("click", (event) => showDialog(settings, event.currentTarget));
-element("close-settings").addEventListener("click", () => settings.close());
-element("disconnect").addEventListener("click", () => {
-  useWorkspace(undefined, demoWorkspace);
-  settings.close();
-});
 function openReport(trigger, artifact) {
   if (selection.content === null) return;
   if (artifact && (selection.artifactId !== artifact.id ||
@@ -756,7 +1330,7 @@ document.addEventListener("keydown", (event) => {
       .filter((control) => !control.closest("[hidden]"));
     const first = choices[0];
     const last = choices.at(-1);
-    if (!pane.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+    if (!pane.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
       event.preventDefault();
       (event.shiftKey ? last : first)?.focus();
     }
@@ -768,4 +1342,9 @@ narrow.addEventListener("change", () => {
 });
 syncPaneVisibility();
 bindThemeControls();
-useWorkspace(undefined, demoWorkspace);
+renderConnection();
+if (mode === "preview") {
+  adoptWorkspace(undefined, demoWorkspace);
+} else {
+  void bootInstance();
+}
