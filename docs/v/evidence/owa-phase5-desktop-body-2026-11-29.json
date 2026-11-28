@@ -1,0 +1,108 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "source_sha": "ec0d5d9764bbe51ab8c5b801d30d8c96c645cdd9",
+  "v2_base_sha": "79023e22e5871da308f898b89542363d3f2381bd",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "alembic_head": "v2_0065",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "BodyRuntime 专项（挂载互斥/代次门/健康观测/双写者租约争用）+ 桌面动作套件回归",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 49.44,
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
+        "agent/tests/v2/platforms/common/test_v2_desktop_actions.py"
+      ]
+    },
+    {
+      "scope": "桌面合同/桌面视图 + 动作审批执行 + 架构分层守卫 + 导航守卫（228 项）",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 50.75,
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_desktop_contracts.py",
+        "agent/tests/v2/platforms/common/test_v2_desktop.py",
+        "agent/tests/v2/core/test_v2_action_review_execution.py",
+        "agent/tests/v2/core/test_v2_architecture.py",
+        "agent/tests/test_feature_navigation.py"
+      ]
+    },
+    {
+      "scope": "OWA 作业与 Watchdog 套件（装配变更后回归）",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 196.3,
+      "modules": [
+        "agent/tests/v2/http/test_v2_omniweave_jobs.py",
+        "agent/tests/v2/http/test_v2_omniweave_watchdog.py"
+      ]
+    },
+    {
+      "scope": "OWA HTTP 全套（装配变更后回归）",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 387.07,
+      "modules": ["agent/tests/v2/http/test_v2_omniweave_http.py"]
+    },
+    {
+      "scope": "迁移守卫（v2_0065 头、65 个迁移、168 张声明表、owa_body_endpoints 集合断言及既有表数守卫）",
+      "passed": 128,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 175.77,
+      "modules": [
+        "agent/tests/v2/core/test_v2_omniweave_migration.py",
+        "agent/tests/v2/core/test_v2_schedule_bindings.py",
+        "agent/tests/v2/integrations/test_v2_skills_migration.py",
+        "其余 17 个被 bump 的守卫/支撑文件所在套件"
+      ]
+    }
+  ],
+  "static_checks": {
+    "ruff": "全部改动源文件与测试文件 check + format 通过",
+    "pyright": "改动源文件 0 错误；其余 7 处为 agent/src/omni/tools/mcp/remote.py 的 mcp 扩展依赖解析（基线既有）"
+  },
+  "full_suite": false,
+  "full_suite_note": "专项驱动（-n 0 指定文件），全量 pytest 留待多模块集成收尾执行一次",
+  "github_ci_dispatched": false,
+  "commits": [
+    "5ec805a5 OWA：迁移 v2_0065——owa_body_endpoints 身份/能力版本/物理范围/body_epoch 与实例级单可写挂载，迁移守卫同步 168 表",
+    "ec0d5d97 OWA：BodyRuntime 六能力首条桌面闭环——规范资源键 desktop/semantic、派发代次门、可写挂载登记与双写者租约争用用例"
+  ],
+  "acceptance": {
+    "T07 Body 与资源": {
+      "evidence": [
+        "test_body_registration_is_idempotent_and_rejects_a_second_writable_mount：同一 Agent 重复登记返回 duplicate 且代次不变；第二个控制 Agent 对同一物理范围的可写挂载被 owa_body_mount_conflict 拒绝（部分唯一索引 uq_owa_body_writable 兜底），首个 Agent 保持唯一可写登记",
+        "test_two_writers_contend_on_one_body_lease：两个独立会话的写命令同时获批，持租者停在原生清理边界时后来者以 desktop_cleanup_pending 被拒（零原生派发）；释放后租约归零、资源可复用，cancel 能力返回静默回执"
+      ],
+      "note": "互斥沿用现有 (agent_id,resource)=desktop/semantic 租约链；登记表强制实例级单可写挂载，跨 Agent 冲突在登记入口即拒"
+    },
+    "T12 Watchdog 与关闭": {
+      "evidence": [
+        "test_body_execute_gates_dispatch_on_the_body_epoch：提交时把当前 body_epoch 写入不可变动作参数，审批与派发之间 revoke 使代次前进，派发闸门（desktop_dispatch）以 owa_body_epoch_stale 拒绝，原生 body 零副作用"
+      ],
+      "note": "旧代次关闭派发门的语义由登记行 body_epoch 单调触发器（owa_body_epoch_monotone）保证"
+    },
+    "T08 取消与未知副作用": {
+      "note": "沿用既有桌面 unknown 语义与租约保留证据（test_dispatched_unknown_retains_lease_and_blocks_review_until_reclaimed 等，本批未改动、继续通过）；本批未新增 T08 用例"
+    }
+  },
+  "design_notes": [
+    "规范资源键单源：domain.desktop_actions.DESKTOP_BODY_SCOPE='desktop/semantic'，租约（DesktopActions._invoke）、登记行 physical_scope 与派发代次门共用同一键",
+    "body_epoch 在 DesktopActions._submit 同一写事务内按作用域读取并盖章进动作参数；无登记行的 Agent 行为不变（旧桌面流全部回归通过）",
+    "BodyRuntime 六能力（capabilities/health/observe/execute/cancel/quiescent）包装现有桌面管线：authority、动作账本、审批与租约链未复制；登记为按 Agent 懒注册（首个 body 调用触发），composition 经 features/body.py 装配并纳入 lifetime",
+    "桌面观察合同一代理一视图、一视图一活跃观察：并发写者提案共享同一观察身份，由租约而非观察绑定仲裁写者"
+  ],
+  "pending_real_machine": [
+    "Windows 真机（真实 Win32 helper 路径）下的 body 登记/代次门/争用取证；离线证据基于注入的 FixtureDesktopBackend",
+    "macOS 数字身体待 Mac 侧产物对齐同一可验证资源合同（T07/T08/T12 签核）后启用派发"
+  ]
+}

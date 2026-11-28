@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "b56fc28cb879eda0de8819a6626cdcde6632db5980042a347107fa1c1fffd068",
+  "source_sha256": "5d69c948686a2908f3916b196a5061b5e6010c1fda6456cf848436ecde46ede1",
   "modules": [
     {
       "id": "v2-domain",
@@ -101,7 +101,7 @@
         "agent/src/omni/domain/verification_stop.py",
         "agent/src/omni/domain/visual_subagent.py"
       ],
-      "lines": 15543,
+      "lines": 15547,
       "dependencies": []
     },
     {
@@ -124,6 +124,7 @@
         "agent/src/omni/application/android.py",
         "agent/src/omni/application/background_review.py",
         "agent/src/omni/application/bilibili.py",
+        "agent/src/omni/application/body_runtime.py",
         "agent/src/omni/application/capabilities.py",
         "agent/src/omni/application/clarify.py",
         "agent/src/omni/application/configuration.py",
@@ -182,7 +183,7 @@
         "agent/src/omni/application/visual_subagent.py",
         "agent/src/omni/application/watchdog.py"
       ],
-      "lines": 15794,
+      "lines": 15905,
       "dependencies": [
         "v2-domain"
       ]
@@ -366,6 +367,7 @@
         "agent/src/omni/adapters/persistence/migrations/versions/v0062.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0063.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0064.py",
+        "agent/src/omni/adapters/persistence/migrations/versions/v0065.py",
         "agent/src/omni/adapters/persistence/object_gc.py",
         "agent/src/omni/adapters/persistence/object_inventory.py",
         "agent/src/omni/adapters/persistence/object_repository.py",
@@ -373,6 +375,7 @@
         "agent/src/omni/adapters/persistence/omniweave_artifacts.py",
         "agent/src/omni/adapters/persistence/omniweave_attempts.py",
         "agent/src/omni/adapters/persistence/omniweave_authority.py",
+        "agent/src/omni/adapters/persistence/omniweave_bodies.py",
         "agent/src/omni/adapters/persistence/omniweave_delivery.py",
         "agent/src/omni/adapters/persistence/omniweave_goals.py",
         "agent/src/omni/adapters/persistence/omniweave_jobs.py",
@@ -575,7 +578,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 78340,
+      "lines": 78556,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -612,6 +615,7 @@
         "agent/src/omni/composition/features/action_reviews.py",
         "agent/src/omni/composition/features/android.py",
         "agent/src/omni/composition/features/bilibili.py",
+        "agent/src/omni/composition/features/body.py",
         "agent/src/omni/composition/features/catalog.py",
         "agent/src/omni/composition/features/configurations.py",
         "agent/src/omni/composition/features/credentials.py",
@@ -645,7 +649,7 @@
         "agent/src/omni/composition/service_runner.py",
         "agent/src/omni/composition/serving.py"
       ],
-      "lines": 4535,
+      "lines": 4565,
       "dependencies": [
         "v2-adapters",
         "v2-application",
@@ -22958,6 +22962,31 @@
       "summary": "Managed long jobs with stable ids, fenced receipts and immutable cancellation."
     },
     {
+      "path": "agent/src/omni/adapters/persistence/migrations/versions/v0065.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.migrations.versions.v0065",
+      "lines": 43,
+      "imports": [],
+      "symbols": [
+        {
+          "name": "upgrade",
+          "line": 37,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        },
+        {
+          "name": "downgrade",
+          "line": 42,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        }
+      ],
+      "summary": "OmniWeave digital body endpoints: registered identity, capabilities, epochs and mount exclusivity."
+    },
+    {
       "path": "agent/src/omni/adapters/persistence/object_gc.py",
       "module": "v2-adapters",
       "version": "V2",
@@ -23873,6 +23902,135 @@
         }
       ],
       "summary": "Check immutable OmniWeave authority against the live V2 execution fences."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/omniweave_bodies.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.omniweave_bodies",
+      "lines": 133,
+      "imports": [
+        "omni.adapters.persistence",
+        "omni.adapters.persistence.repository_base",
+        "omni.application.ports",
+        "omni.domain.contracts"
+      ],
+      "symbols": [
+        {
+          "name": "OmniWeaveBodyRepositories",
+          "line": 17,
+          "kind": "class"
+        },
+        {
+          "name": "OmniWeaveBodyRepositories._body_by_id",
+          "line": 18,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "body_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "body_id": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveBodyRepositories._body_view",
+          "line": 28,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "row"
+          ],
+          "annotations": {
+            "row": "Record"
+          }
+        },
+        {
+          "name": "OmniWeaveBodyRepositories.omniweave_body_register",
+          "line": 41,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "body_id",
+            "kind",
+            "capability_version",
+            "capabilities",
+            "physical_scope",
+            "writable"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "body_id": "str",
+            "kind": "str",
+            "capability_version": "int",
+            "capabilities": "Record",
+            "physical_scope": "str",
+            "writable": "bool"
+          }
+        },
+        {
+          "name": "OmniWeaveBodyRepositories.omniweave_body_public",
+          "line": 92,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "body_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "body_id": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveBodyRepositories.omniweave_body_epoch_by_scope",
+          "line": 98,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "physical_scope"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "physical_scope": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveBodyRepositories.omniweave_body_observe",
+          "line": 109,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "body_id",
+            "online_state"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "body_id": "str",
+            "online_state": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveBodyRepositories.omniweave_body_epoch_advance",
+          "line": 122,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "body_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "body_id": "str"
+          }
+        }
+      ],
+      "summary": "Register OmniWeave body endpoints: identity, capabilities, epoch and mount exclusivity."
     },
     {
       "path": "agent/src/omni/adapters/persistence/omniweave_delivery.py",
@@ -26355,7 +26513,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.repository",
-      "lines": 1323,
+      "lines": 1337,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.action_review_repository",
@@ -26377,6 +26535,7 @@
         "omni.adapters.persistence.memory_organization_repository",
         "omni.adapters.persistence.memory_semantic_repository",
         "omni.adapters.persistence.object_repository",
+        "omni.adapters.persistence.omniweave_bodies",
         "omni.adapters.persistence.omniweave_jobs",
         "omni.adapters.persistence.omniweave_repository",
         "omni.adapters.persistence.operations_repository",
@@ -26394,6 +26553,7 @@
         "omni.application.ports",
         "omni.domain.agents",
         "omni.domain.contracts",
+        "omni.domain.desktop_actions",
         "omni.domain.images",
         "omni.domain.omniweave",
         "omni.domain.routing",
@@ -26404,7 +26564,7 @@
       "symbols": [
         {
           "name": "_json_excerpt",
-          "line": 62,
+          "line": 64,
           "kind": "function",
           "parameters": [
             "arguments"
@@ -26415,7 +26575,7 @@
         },
         {
           "name": "_text_excerpt",
-          "line": 68,
+          "line": 70,
           "kind": "function",
           "parameters": [
             "text"
@@ -26426,12 +26586,12 @@
         },
         {
           "name": "Repositories",
-          "line": 77,
+          "line": 79,
           "kind": "class"
         },
         {
           "name": "Repositories.instance_identity",
-          "line": 111,
+          "line": 114,
           "kind": "function",
           "parameters": [
             "self"
@@ -26440,7 +26600,7 @@
         },
         {
           "name": "Repositories.initialize",
-          "line": 117,
+          "line": 120,
           "kind": "function",
           "parameters": [
             "self"
@@ -26449,7 +26609,7 @@
         },
         {
           "name": "Repositories.probe_write",
-          "line": 126,
+          "line": 129,
           "kind": "function",
           "parameters": [
             "self"
@@ -26458,7 +26618,7 @@
         },
         {
           "name": "Repositories.create_agent",
-          "line": 129,
+          "line": 132,
           "kind": "function",
           "parameters": [
             "self",
@@ -26470,7 +26630,7 @@
         },
         {
           "name": "Repositories.get_agent",
-          "line": 156,
+          "line": 159,
           "kind": "function",
           "parameters": [
             "self",
@@ -26482,7 +26642,7 @@
         },
         {
           "name": "Repositories.rename_agent",
-          "line": 162,
+          "line": 165,
           "kind": "function",
           "parameters": [
             "self",
@@ -26498,7 +26658,7 @@
         },
         {
           "name": "Repositories.issue_token",
-          "line": 186,
+          "line": 189,
           "kind": "function",
           "parameters": [
             "self",
@@ -26512,7 +26672,7 @@
         },
         {
           "name": "Repositories.token_valid",
-          "line": 191,
+          "line": 194,
           "kind": "function",
           "parameters": [
             "self",
@@ -26524,7 +26684,7 @@
         },
         {
           "name": "Repositories.token_sessions",
-          "line": 203,
+          "line": 206,
           "kind": "function",
           "parameters": [
             "self",
@@ -26536,7 +26696,7 @@
         },
         {
           "name": "Repositories.revoke_other_tokens",
-          "line": 213,
+          "line": 216,
           "kind": "function",
           "parameters": [
             "self",
@@ -26548,7 +26708,7 @@
         },
         {
           "name": "Repositories._message",
-          "line": 220,
+          "line": 223,
           "kind": "function",
           "parameters": [
             "self",
@@ -26566,7 +26726,7 @@
         },
         {
           "name": "Repositories.accept_turn",
-          "line": 228,
+          "line": 231,
           "kind": "function",
           "parameters": [
             "self",
@@ -26600,7 +26760,7 @@
         },
         {
           "name": "Repositories.owner_command",
-          "line": 374,
+          "line": 377,
           "kind": "function",
           "parameters": [
             "self",
@@ -26614,7 +26774,7 @@
         },
         {
           "name": "Repositories.owner_command_replay",
-          "line": 386,
+          "line": 389,
           "kind": "function",
           "parameters": [
             "self",
@@ -26630,7 +26790,7 @@
         },
         {
           "name": "Repositories.accept_owner_command",
-          "line": 403,
+          "line": 406,
           "kind": "function",
           "parameters": [
             "self",
@@ -26652,7 +26812,7 @@
         },
         {
           "name": "Repositories.assert_run_authorized",
-          "line": 450,
+          "line": 453,
           "kind": "function",
           "parameters": [
             "self",
@@ -26666,7 +26826,7 @@
         },
         {
           "name": "Repositories.desktop_dispatch",
-          "line": 455,
+          "line": 458,
           "kind": "function",
           "parameters": [
             "self",
@@ -26684,7 +26844,7 @@
         },
         {
           "name": "Repositories.owner_dispatch",
-          "line": 458,
+          "line": 472,
           "kind": "function",
           "parameters": [
             "self",
@@ -26704,7 +26864,7 @@
         },
         {
           "name": "Repositories.approved_dispatch",
-          "line": 464,
+          "line": 478,
           "kind": "function",
           "parameters": [
             "self",
@@ -26724,7 +26884,7 @@
         },
         {
           "name": "Repositories.get_run",
-          "line": 487,
+          "line": 501,
           "kind": "function",
           "parameters": [
             "self",
@@ -26738,7 +26898,7 @@
         },
         {
           "name": "Repositories.transition",
-          "line": 490,
+          "line": 504,
           "kind": "function",
           "parameters": [
             "self",
@@ -26756,7 +26916,7 @@
         },
         {
           "name": "Repositories.event",
-          "line": 540,
+          "line": 554,
           "kind": "function",
           "parameters": [
             "self",
@@ -26774,7 +26934,7 @@
         },
         {
           "name": "Repositories.messages",
-          "line": 557,
+          "line": 571,
           "kind": "function",
           "parameters": [
             "self",
@@ -26790,7 +26950,7 @@
         },
         {
           "name": "Repositories.run_context",
-          "line": 575,
+          "line": 589,
           "kind": "function",
           "parameters": [
             "self",
@@ -26804,7 +26964,7 @@
         },
         {
           "name": "Repositories.finish",
-          "line": 584,
+          "line": 598,
           "kind": "function",
           "parameters": [
             "self",
@@ -26822,7 +26982,7 @@
         },
         {
           "name": "Repositories.reserve_call",
-          "line": 614,
+          "line": 628,
           "kind": "function",
           "parameters": [
             "self",
@@ -26844,7 +27004,7 @@
         },
         {
           "name": "Repositories._call_route",
-          "line": 660,
+          "line": 674,
           "kind": "function",
           "parameters": [
             "self",
@@ -26858,7 +27018,7 @@
         },
         {
           "name": "Repositories.begin_call",
-          "line": 673,
+          "line": 687,
           "kind": "function",
           "parameters": [
             "self",
@@ -26872,7 +27032,7 @@
         },
         {
           "name": "Repositories.settle_call",
-          "line": 693,
+          "line": 707,
           "kind": "function",
           "parameters": [
             "self",
@@ -26890,7 +27050,7 @@
         },
         {
           "name": "Repositories.prepare_action",
-          "line": 749,
+          "line": 763,
           "kind": "function",
           "parameters": [
             "self",
@@ -26910,7 +27070,7 @@
         },
         {
           "name": "Repositories.pending_approvals",
-          "line": 814,
+          "line": 828,
           "kind": "function",
           "parameters": [
             "self",
@@ -26922,7 +27082,7 @@
         },
         {
           "name": "Repositories.resolve_approval",
-          "line": 829,
+          "line": 843,
           "kind": "function",
           "parameters": [
             "self",
@@ -26940,7 +27100,7 @@
         },
         {
           "name": "Repositories.authorize_action",
-          "line": 853,
+          "line": 867,
           "kind": "function",
           "parameters": [
             "self",
@@ -26954,7 +27114,7 @@
         },
         {
           "name": "Repositories.extension_dispatch",
-          "line": 884,
+          "line": 898,
           "kind": "function",
           "parameters": [
             "self",
@@ -26972,7 +27132,7 @@
         },
         {
           "name": "Repositories._extension_revoke",
-          "line": 914,
+          "line": 928,
           "kind": "function",
           "parameters": [
             "self",
@@ -26984,7 +27144,7 @@
         },
         {
           "name": "Repositories.settle_action",
-          "line": 954,
+          "line": 968,
           "kind": "function",
           "parameters": [
             "self",
@@ -27000,7 +27160,7 @@
         },
         {
           "name": "Repositories.action",
-          "line": 1005,
+          "line": 1019,
           "kind": "function",
           "parameters": [
             "self",
@@ -27014,7 +27174,7 @@
         },
         {
           "name": "Repositories.run_applied_writes",
-          "line": 1023,
+          "line": 1037,
           "kind": "function",
           "parameters": [
             "self",
@@ -27028,7 +27188,7 @@
         },
         {
           "name": "Repositories.run_completion",
-          "line": 1049,
+          "line": 1063,
           "kind": "function",
           "parameters": [
             "self",
@@ -27042,7 +27202,7 @@
         },
         {
           "name": "Repositories.cancel",
-          "line": 1081,
+          "line": 1095,
           "kind": "function",
           "parameters": [
             "self",
@@ -27056,7 +27216,7 @@
         },
         {
           "name": "Repositories.cancel_approvals",
-          "line": 1110,
+          "line": 1124,
           "kind": "function",
           "parameters": [
             "self"
@@ -27065,7 +27225,7 @@
         },
         {
           "name": "Repositories.close_run_actions",
-          "line": 1127,
+          "line": 1141,
           "kind": "function",
           "parameters": [
             "self",
@@ -27079,7 +27239,7 @@
         },
         {
           "name": "Repositories.recover",
-          "line": 1174,
+          "line": 1188,
           "kind": "function",
           "parameters": [
             "self"
@@ -27088,7 +27248,7 @@
         },
         {
           "name": "Repositories.query",
-          "line": 1281,
+          "line": 1295,
           "kind": "function",
           "parameters": [
             "self",
@@ -28011,7 +28171,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.schema",
-      "lines": 3913,
+      "lines": 3939,
       "imports": [],
       "symbols": [
         {
@@ -28080,7 +28240,7 @@
         },
         {
           "name": "history_retention_batches",
-          "line": 2182,
+          "line": 2208,
           "kind": "function",
           "parameters": [
             "name",
@@ -52577,6 +52737,176 @@
       "summary": "Owner Bilibili queries and publication preparation; all sending remains in shared approvals/outbox."
     },
     {
+      "path": "agent/src/omni/application/body_runtime.py",
+      "module": "v2-application",
+      "version": "V2",
+      "python_module": "omni.application.body_runtime",
+      "lines": 106,
+      "imports": [
+        "omni.application.desktop_services",
+        "omni.application.ports",
+        "omni.domain.contracts",
+        "omni.domain.desktop_actions"
+      ],
+      "symbols": [
+        {
+          "name": "BodyRuntime",
+          "line": 31,
+          "kind": "class"
+        },
+        {
+          "name": "BodyRuntime.__init__",
+          "line": 32,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "db",
+            "backend",
+            "desktop",
+            "clock",
+            "accepting"
+          ],
+          "annotations": {
+            "db": "DatabasePort",
+            "backend": "DesktopBackendPort",
+            "desktop": "DesktopServices",
+            "clock": "Clock",
+            "accepting": "Callable[[], bool]"
+          }
+        },
+        {
+          "name": "BodyRuntime.ensure",
+          "line": 45,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id"
+          ],
+          "annotations": {
+            "agent_id": "str"
+          }
+        },
+        {
+          "name": "BodyRuntime.capabilities",
+          "line": 55,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id"
+          ],
+          "annotations": {
+            "agent_id": "str"
+          }
+        },
+        {
+          "name": "BodyRuntime.health",
+          "line": 58,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id"
+          ],
+          "annotations": {
+            "agent_id": "str"
+          }
+        },
+        {
+          "name": "BodyRuntime.observe",
+          "line": 69,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "request": "object"
+          }
+        },
+        {
+          "name": "BodyRuntime.execute",
+          "line": 74,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "request": "object"
+          }
+        },
+        {
+          "name": "BodyRuntime.cancel",
+          "line": 84,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "timeout_s"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "timeout_s": "float"
+          }
+        },
+        {
+          "name": "BodyRuntime.revoke",
+          "line": 89,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id"
+          ],
+          "annotations": {
+            "agent_id": "str"
+          }
+        },
+        {
+          "name": "BodyRuntime.quiescent",
+          "line": 94,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "BodyRuntime.summary",
+          "line": 97,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "BodyRuntime.stop_accepting",
+          "line": 101,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "BodyRuntime.close",
+          "line": 104,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "timeout_s"
+          ],
+          "annotations": {
+            "timeout_s": "float"
+          }
+        }
+      ],
+      "summary": "OmniWeave digital body runtime: typed capabilities over the registered desktop body."
+    },
+    {
       "path": "agent/src/omni/application/capabilities.py",
       "module": "v2-application",
       "version": "V2",
@@ -54661,7 +54991,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.desktop_actions",
-      "lines": 224,
+      "lines": 229,
       "imports": [
         "omni.application.desktop",
         "omni.application.ports",
@@ -54750,7 +55080,7 @@
         },
         {
           "name": "DesktopActions.invoke",
-          "line": 111,
+          "line": 116,
           "kind": "function",
           "parameters": [
             "self",
@@ -54768,7 +55098,7 @@
         },
         {
           "name": "DesktopActions._invoke",
-          "line": 118,
+          "line": 123,
           "kind": "function",
           "parameters": [
             "self",
@@ -54786,14 +55116,14 @@
         },
         {
           "name": "DesktopActions._invoke.guard",
-          "line": 129,
+          "line": 134,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "DesktopActions._release",
-          "line": 190,
+          "line": 195,
           "kind": "function",
           "parameters": [
             "self",
@@ -54805,7 +55135,7 @@
         },
         {
           "name": "DesktopActions.health",
-          "line": 203,
+          "line": 208,
           "kind": "function",
           "parameters": [
             "self"
@@ -54814,7 +55144,7 @@
         },
         {
           "name": "DesktopActions.quiescent",
-          "line": 211,
+          "line": 216,
           "kind": "function",
           "parameters": [
             "self"
@@ -54823,7 +55153,7 @@
         },
         {
           "name": "DesktopActions.stop_accepting",
-          "line": 214,
+          "line": 219,
           "kind": "function",
           "parameters": [
             "self"
@@ -54832,7 +55162,7 @@
         },
         {
           "name": "DesktopActions.close",
-          "line": 218,
+          "line": 223,
           "kind": "function",
           "parameters": [
             "self",
@@ -82040,11 +82370,37 @@
       "summary": "Bind Bilibili reads and publication drafts to the shared channel provider."
     },
     {
+      "path": "agent/src/omni/composition/features/body.py",
+      "module": "v2-composition",
+      "version": "V2",
+      "python_module": "omni.composition.features.body",
+      "lines": 23,
+      "imports": [
+        "omni.application.body_runtime",
+        "omni.application.desktop_services",
+        "omni.composition.features"
+      ],
+      "symbols": [
+        {
+          "name": "install_body",
+          "line": 10,
+          "kind": "function",
+          "parameters": [
+            "context"
+          ],
+          "annotations": {
+            "context": "FeatureContext"
+          }
+        }
+      ],
+      "summary": "Bind the OmniWeave body runtime to the registered local desktop body."
+    },
+    {
       "path": "agent/src/omni/composition/features/catalog.py",
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.features.catalog",
-      "lines": 156,
+      "lines": 158,
       "imports": [
         "omni.adapters.http_routes.action_reviews",
         "omni.adapters.http_routes.android",
@@ -82072,6 +82428,7 @@
         "omni.composition.features.action_reviews",
         "omni.composition.features.android",
         "omni.composition.features.bilibili",
+        "omni.composition.features.body",
         "omni.composition.features.configurations",
         "omni.composition.features.credentials",
         "omni.composition.features.deliveries",
@@ -82767,7 +83124,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.instance",
-      "lines": 692,
+      "lines": 697,
       "imports": [
         "omni.adapters.build_identity",
         "omni.adapters.credentials",
@@ -82791,6 +83148,7 @@
         "omni.application.android",
         "omni.application.background_review",
         "omni.application.bilibili",
+        "omni.application.body_runtime",
         "omni.application.capabilities",
         "omni.application.clarify",
         "omni.application.configuration",
@@ -82846,12 +83204,12 @@
       "symbols": [
         {
           "name": "SpanMeasurement",
-          "line": 112,
+          "line": 113,
           "kind": "class"
         },
         {
           "name": "SpanMeasurement.result",
-          "line": 117,
+          "line": 118,
           "kind": "function",
           "parameters": [
             "self",
@@ -82863,12 +83221,12 @@
         },
         {
           "name": "Observation",
-          "line": 122,
+          "line": 123,
           "kind": "class"
         },
         {
           "name": "Observation.__init__",
-          "line": 123,
+          "line": 124,
           "kind": "function",
           "parameters": [
             "self",
@@ -82882,7 +83240,7 @@
         },
         {
           "name": "Observation.context",
-          "line": 129,
+          "line": 130,
           "kind": "function",
           "parameters": [
             "self",
@@ -82892,7 +83250,7 @@
         },
         {
           "name": "Observation.span",
-          "line": 134,
+          "line": 135,
           "kind": "function",
           "parameters": [
             "self",
@@ -82904,7 +83262,7 @@
         },
         {
           "name": "_record",
-          "line": 176,
+          "line": 177,
           "kind": "function",
           "parameters": [
             "value"
@@ -82915,12 +83273,12 @@
         },
         {
           "name": "Instance",
-          "line": 182,
+          "line": 183,
           "kind": "class"
         },
         {
           "name": "Instance.database",
-          "line": 187,
+          "line": 188,
           "kind": "function",
           "parameters": [
             "self"
@@ -82929,7 +83287,7 @@
         },
         {
           "name": "Instance.logging",
-          "line": 192,
+          "line": 193,
           "kind": "function",
           "parameters": [
             "self"
@@ -82938,7 +83296,7 @@
         },
         {
           "name": "Instance.identity_files",
-          "line": 197,
+          "line": 198,
           "kind": "function",
           "parameters": [
             "self"
@@ -82947,7 +83305,7 @@
         },
         {
           "name": "Instance.lifetime",
-          "line": 202,
+          "line": 203,
           "kind": "function",
           "parameters": [
             "self"
@@ -82956,7 +83314,7 @@
         },
         {
           "name": "Instance.identity_proof",
-          "line": 253,
+          "line": 255,
           "kind": "function",
           "parameters": [
             "self",
@@ -82968,7 +83326,7 @@
         },
         {
           "name": "Instance.health",
-          "line": 256,
+          "line": 258,
           "kind": "function",
           "parameters": [
             "self"
@@ -82977,7 +83335,7 @@
         },
         {
           "name": "Instance.close",
-          "line": 311,
+          "line": 314,
           "kind": "function",
           "parameters": [
             "self",
@@ -82989,7 +83347,7 @@
         },
         {
           "name": "open_instance",
-          "line": 317,
+          "line": 320,
           "kind": "function",
           "parameters": [
             "home",
@@ -90026,7 +90384,7 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.desktop_actions",
-      "lines": 233,
+      "lines": 237,
       "imports": [
         "omni.domain.contracts",
         "omni.domain.desktop",
@@ -90035,7 +90393,7 @@
       "symbols": [
         {
           "name": "runtime_id",
-          "line": 18,
+          "line": 21,
           "kind": "function",
           "parameters": [
             "value"
@@ -90046,7 +90404,7 @@
         },
         {
           "name": "node_proof",
-          "line": 27,
+          "line": 30,
           "kind": "function",
           "parameters": [
             "value"
@@ -90057,7 +90415,7 @@
         },
         {
           "name": "semantic",
-          "line": 76,
+          "line": 79,
           "kind": "function",
           "parameters": [
             "value"
@@ -90068,7 +90426,7 @@
         },
         {
           "name": "linux_ready",
-          "line": 92,
+          "line": 95,
           "kind": "function",
           "parameters": [
             "request",
@@ -90081,7 +90439,7 @@
         },
         {
           "name": "owner_action",
-          "line": 108,
+          "line": 111,
           "kind": "function",
           "parameters": [
             "value"
@@ -90092,7 +90450,7 @@
         },
         {
           "name": "action_result",
-          "line": 156,
+          "line": 159,
           "kind": "function",
           "parameters": [
             "value",
