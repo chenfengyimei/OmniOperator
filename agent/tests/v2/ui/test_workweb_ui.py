@@ -1969,3 +1969,54 @@ def test_documents_section_creates_opens_edits_and_deletes(ui_browser, workweb_s
         expect(page.locator("#document-empty")).to_be_visible()
     finally:
         context.close()
+
+
+def test_documents_search_reads_real_full_text_results(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        assert page.request.post(
+            base + "/documents",
+            headers=headers,
+            data={"title": "散步手记", "content": "傍晚沿河走一圈，旧书店还亮着灯。", "revision": 0},
+        ).ok
+        assert page.request.post(
+            base + "/documents",
+            headers=headers,
+            data={"title": "会议备忘", "content": "周三下午讨论下一版界面。", "revision": 0},
+        ).ok
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#document-list")).to_contain_text("散步手记")
+        expect(page.locator("#document-list")).to_contain_text("会议备忘")
+
+        page.locator("#document-search").fill("旧书店")
+        page.locator("#document-search-submit").click()
+        expect(page.locator("#document-results")).to_be_visible()
+        expect(page.locator("#document-results")).to_contain_text("散步手记")
+        expect(page.locator("#document-results")).to_contain_text("旧书店")
+        expect(page.locator("#document-results")).not_to_contain_text("会议备忘")
+        expect(page.locator("#document-search-status")).to_contain_text("找到 1 条")
+        expect(page.locator("#document-list")).to_be_hidden()
+
+        page.locator("#document-results").get_by_role("button", name="打开").click()
+        expect(page.locator("#document-read-content")).to_contain_text("旧书店")
+        page.locator("#document-read-close").click()
+
+        page.locator("#document-search-clear").click()
+        expect(page.locator("#document-results")).to_be_hidden()
+        expect(page.locator("#document-list")).to_be_visible()
+        expect(page.locator("#document-list")).to_contain_text("散步手记")
+        expect(page.locator("#document-list")).to_contain_text("会议备忘")
+
+        page.locator("#document-search").fill("不存在的词")
+        page.locator("#document-search-submit").click()
+        expect(page.locator("#document-search-status")).to_contain_text("没有找到")
+    finally:
+        context.close()

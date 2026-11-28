@@ -285,6 +285,21 @@ export class WorkbenchClient {
     })).filter((row) => row.id && row.title);
   }
 
+  async searchDocuments(query, signal) {
+    const path = "/documents/search?q=" + encodeURIComponent(query);
+    const payload = await json(await this.#request(this.#scope(path), signal));
+    return {
+      items: items(payload).filter(record).map((row) => ({
+        documentId: text(row.document_id),
+        title: text(row.title),
+        content: text(row.content),
+        revision: Number.isInteger(row.revision) ? row.revision : null,
+      })).filter((row) => row.documentId && row.title),
+      mode: text(payload.mode),
+      degradedReason: text(payload.degraded_reason),
+    };
+  }
+
   async document(documentId, signal) {
     const response = await this.#request(
       this.#scope("/documents/" + encodeURIComponent(documentId)), signal,

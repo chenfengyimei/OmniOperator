@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=16";
+} from "./api.js?v=17";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -63,6 +63,7 @@ let documentEdit = null;
 let documentReading = null;
 let documentForget = null;
 let documentReadToken = 0;
+let documentSearchToken = 0;
 let ticketTimer;
 let ticketPollUntil = 0;
 let ticketTailUntil = 0;
@@ -868,6 +869,7 @@ async function submitDocument() {
     );
     if (api !== client) return;
     element("document-dialog").close();
+    clearDocumentSearch();
     if (await loadDocuments()) {
       element("documents-status").textContent = target ? "资料已更新。" : "资料已保存。";
     }
@@ -881,6 +883,7 @@ async function submitDocument() {
     }
     if (error instanceof RequestError && error.status === 409) {
       element("document-dialog").close();
+      clearDocumentSearch();
       if (await loadDocuments()) element("documents-status").textContent = "资料已经变化，已重新读取。";
       return;
     }
@@ -960,6 +963,7 @@ async function confirmDocumentForget() {
     if (api !== client) return;
     documentForget = null;
     element("document-delete-dialog").close();
+    clearDocumentSearch();
     if (await loadDocuments()) element("documents-status").textContent = "已删除这份资料。";
   } catch (error) {
     if (api !== client) return;
@@ -971,6 +975,7 @@ async function confirmDocumentForget() {
     if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
       documentForget = null;
       element("document-delete-dialog").close();
+      clearDocumentSearch();
       if (await loadDocuments()) element("documents-status").textContent = "资料已经变化，已重新读取。";
       return;
     }
@@ -978,6 +983,75 @@ async function confirmDocumentForget() {
   } finally {
     documentBusy = false;
     updateDocumentControls();
+  }
+}
+
+function documentResult(row) {
+  const item = child("li", "");
+  const body = child("div", "");
+  body.append(child("strong", row.title, "document-title"));
+  const snippet = row.content.length > 220 ? row.content.slice(0, 220) + "…" : row.content;
+  body.append(child("p", snippet, "document-result-snippet"));
+  const actions = child("div", "", "document-actions");
+  const open = child("button", "打开", "work-action");
+  open.type = "button";
+  open.addEventListener("click", () => void openDocumentRead({
+    id: row.documentId, title: row.title, revision: row.revision,
+  }));
+  actions.append(open);
+  item.append(body, actions);
+  return item;
+}
+
+function clearDocumentSearch() {
+  documentSearchToken += 1;
+  element("document-search").value = "";
+  element("document-results").replaceChildren();
+  element("document-results").hidden = true;
+  element("document-list").hidden = false;
+  element("document-search-status").textContent = "";
+  element("document-search-clear").hidden = true;
+  element("document-empty").hidden = element("document-list").children.length > 0;
+}
+
+async function searchDocuments(event) {
+  event?.preventDefault();
+  const api = client;
+  const query = element("document-search").value.trim();
+  if (!api) return;
+  if (!query) {
+    clearDocumentSearch();
+    return;
+  }
+  const token = ++documentSearchToken;
+  const status = element("document-search-status");
+  element("document-results").hidden = true;
+  element("document-list").hidden = true;
+  element("document-empty").hidden = true;
+  element("document-search-clear").hidden = false;
+  status.textContent = "正在搜索…";
+  try {
+    const result = await api.searchDocuments(query, AbortSignal.timeout(10000));
+    if (token !== documentSearchToken || api !== client) return;
+    const results = element("document-results");
+    results.replaceChildren(...result.items.map(documentResult));
+    results.hidden = false;
+    element("document-list").hidden = true;
+    element("document-empty").hidden = true;
+    const shown = query.length > 40 ? query.slice(0, 40) + "…" : query;
+    const degraded = result.degradedReason ? " · 语义检索暂不可用，使用全文检索" : "";
+    status.textContent = result.items.length ?
+      "“" + shown + "” 找到 " + result.items.length + " 条" + degraded :
+      "没有找到与“" + shown + "” 匹配的资料。";
+  } catch (error) {
+    if (token !== documentSearchToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法搜索资料。可以再试一次。";
+    element("document-list").hidden = false;
+    element("document-empty").hidden = element("document-list").children.length > 0;
   }
 }
 
@@ -991,6 +1065,7 @@ function refreshWork(name) {
   element("memory-section").hidden = !files;
   element("document-section").hidden = !files;
   if (files) {
+    clearDocumentSearch();
     void loadMemory();
     void loadDocuments();
   }
@@ -2421,6 +2496,13 @@ element("document-read-edit").addEventListener("click", () => {
   closeDocumentRead();
   openDocumentForm(doc);
 });
+element("document-search-form").addEventListener("submit", (event) => void searchDocuments(event));
+element("document-search").addEventListener("input", () => {
+  const value = element("document-search").value;
+  element("document-search-clear").hidden = !value;
+  if (!value) clearDocumentSearch();
+});
+element("document-search-clear").addEventListener("click", clearDocumentSearch);
 element("document-delete-confirm").addEventListener("click", () => void confirmDocumentForget());
 element("document-delete-cancel").addEventListener("click", closeDocumentForget);
 element("close-document-delete").addEventListener("click", closeDocumentForget);
