@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=33">
+  <link rel="stylesheet" href="workspace.css?v=34">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=39"></script>
+  <script type="module" src="app.js?v=40"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -300,11 +300,12 @@
             <div class="work-memory-head">
               <div>
                 <h3 id="schedule-title">计划</h3>
-                <p>由实例设置管理；这里只读显示已配置的计划。</p>
+                <p>可以新建未启用的提醒；启用与运行仍由实例设置管理。</p>
               </div>
+              <button id="schedule-add" class="quiet-button" type="button">新建计划</button>
             </div>
             <ul id="schedule-list" class="activity-list"></ul>
-            <p id="schedule-empty" class="work-detail" hidden>还没有计划。可以在实例设置中添加定时任务。</p>
+            <p id="schedule-empty" class="work-detail" hidden>还没有计划。可以新建一条，或到实例设置添加。</p>
             <p id="schedule-status" class="work-detail" role="status"></p>
           </section>
           <section id="channel-section" class="work-memory" aria-labelledby="channel-title" hidden>
@@ -429,6 +430,38 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="schedule-dialog" aria-labelledby="schedule-dialog-title" aria-describedby="schedule-dialog-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="schedule-dialog-title" tabindex="-1">新建计划</h2>
+        <p id="schedule-dialog-copy">创建一个每天固定时间的提醒；默认未启用，启用后才会运行。</p>
+      </div>
+      <button id="close-schedule-dialog" class="close-button" type="button" aria-label="关闭新建计划">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <div class="schedule-form">
+        <div>
+          <label for="schedule-name">名称</label>
+          <input id="schedule-name" type="text" maxlength="100" autocomplete="off" placeholder="例如：傍晚散步">
+        </div>
+        <div>
+          <label for="schedule-time">每天几点</label>
+          <input id="schedule-time" type="time" value="09:00">
+        </div>
+        <div>
+          <label for="schedule-prompt">提醒内容</label>
+          <textarea id="schedule-prompt" rows="3" maxlength="500" placeholder="到点后希望角色做什么？"></textarea>
+        </div>
+      </div>
+      <p class="dialog-note">创建后默认未启用；到实例设置启用后才会运行。</p>
+      <p id="schedule-dialog-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="schedule-dialog-cancel" class="quiet-button" type="button">取消</button>
+      <button id="schedule-create" class="primary-button" type="button">创建</button>
+    </footer>
   </dialog>
 
   <dialog id="model-disable-dialog" aria-labelledby="model-disable-title" aria-describedby="model-disable-copy">

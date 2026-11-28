@@ -2432,3 +2432,36 @@ def test_tools_page_reports_delivery_channels(ui_browser, workweb_server):
         expect(page.locator("#channel-status")).to_have_text("")
     finally:
         context.close()
+
+
+def test_tools_page_creates_a_disabled_schedule(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        page.locator("#schedule-add").click()
+        expect(page.locator("#schedule-dialog")).to_be_visible()
+        page.locator("#schedule-name").fill("午后散步")
+        page.locator("#schedule-time").fill("16:30")
+        page.locator("#schedule-prompt").fill("提醒我出门走走")
+        page.locator("#schedule-create").click()
+        expect(page.locator("#schedule-dialog")).to_be_hidden()
+        expect(page.locator("#schedule-status")).to_contain_text("已创建「午后散步」")
+        expect(page.locator("#schedule-list")).to_contain_text("午后散步")
+        expect(page.locator("#schedule-list")).to_contain_text("未启用")
+        expect(page.locator("#schedule-list")).to_contain_text("30 16 * * *")
+
+        rows = page.request.get(base + "/schedules", headers=headers).json()["items"]
+        created = next(row for row in rows if row["name"] == "午后散步")
+        assert created["enabled"] is False
+        assert created["value"]["expression"] == "30 16 * * *"
+        assert created["value"]["prompt"] == "提醒我出门走走"
+    finally:
+        context.close()

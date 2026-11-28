@@ -392,6 +392,20 @@ export class WorkbenchClient {
     })).filter((row) => row.id);
   }
 
+  async createSchedule({ name, prompt, time, timezone }, signal) {
+    const [hour, minute] = time.split(":").map((value) => Number(value));
+    const expression = `${minute} ${hour} * * *`;
+    const response = await this.#request(this.#scope("/schedules"), signal, {
+      name,
+      enabled: false,
+      value: { kind: "cron", expression, timezone, prompt },
+    });
+    const row = await json(response);
+    const id = text(row.id);
+    if (!id) throw new ProtocolError("schedule");
+    return { id, name: text(row.name) || name, expression };
+  }
+
   async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),

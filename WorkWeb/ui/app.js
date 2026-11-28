@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=29";
+} from "./api.js?v=30";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -74,6 +74,7 @@ let revisionAwaiting = null;
 let memoryBusy = false;
 let memoryForget = null;
 let memorySearchToken = 0;
+let scheduleBusy = false;
 let documentBusy = false;
 let documentEdit = null;
 let documentReading = null;
@@ -1143,8 +1144,72 @@ async function loadIntegration() {
   }
 }
 
-function schedulePattern(value) {
-  if (value.kind === "interval" && Number.isInteger(value.interval_seconds)) {
+function updateScheduleControls() {
+  for (const id of ["schedule-create", "schedule-dialog-cancel", "close-schedule-dialog"]) {
+    element(id).disabled = scheduleBusy;
+  }
+}
+
+function openScheduleAdd() {
+  if (!client || page !== "files") return;
+  element("schedule-name").value = "";
+  element("schedule-time").value = "09:00";
+  element("schedule-prompt").value = "";
+  element("schedule-dialog-status").textContent = "";
+  scheduleBusy = false;
+  updateScheduleControls();
+  element("schedule-dialog").showModal();
+  element("schedule-name").focus();
+}
+
+function closeScheduleAdd() {
+  if (scheduleBusy) return;
+  if (element("schedule-dialog").open) element("schedule-dialog").close();
+}
+
+async function submitSchedule() {
+  const api = client;
+  if (!api || scheduleBusy) return;
+  const name = element("schedule-name").value.trim();
+  const prompt = element("schedule-prompt").value.trim();
+  const time = element("schedule-time").value;
+  const status = element("schedule-dialog-status");
+  if (!name || !prompt || !time) {
+    status.textContent = "名称、时间和提醒内容都要有。";
+    element(!name ? "schedule-name" : !time ? "schedule-time" : "schedule-prompt").focus();
+    return;
+  }
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  scheduleBusy = true;
+  updateScheduleControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在创建…";
+  try {
+    const created = await api.createSchedule(
+      { name, prompt, time, timezone }, AbortSignal.timeout(15000),
+    );
+    if (api !== client) return;
+    element("schedule-dialog").close();
+    await loadSchedules();
+    element("schedule-status").textContent =
+      "已创建「" + created.name + "」，每天 " + time + "，默认未启用。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = error instanceof RequestError && error.status === 422 ?
+      "名称、时间或提醒内容不符合要求。" : "暂时无法创建计划。可以再试一次。";
+  } finally {
+    scheduleBusy = false;
+    updateScheduleControls();
+  }
+}
+
+function schedulePattern(value) {  if (value.kind === "interval" && Number.isInteger(value.interval_seconds)) {
     return "每 " + Math.max(1, Math.round(value.interval_seconds / 60)) + " 分钟";
   }
   if (value.kind === "once" && value.start_at) return "一次 · " + String(value.start_at);
@@ -3331,6 +3396,16 @@ element("memory-search").addEventListener("input", () => {
   if (!value) clearMemorySearch(true);
 });
 element("memory-search-clear").addEventListener("click", () => clearMemorySearch(true));
+element("schedule-add").addEventListener("click", openScheduleAdd);
+element("schedule-create").addEventListener("click", () => void submitSchedule());
+element("schedule-dialog-cancel").addEventListener("click", closeScheduleAdd);
+element("close-schedule-dialog").addEventListener("click", closeScheduleAdd);
+element("schedule-dialog").addEventListener("cancel", (event) => {
+  if (scheduleBusy) event.preventDefault();
+});
+element("schedule-dialog").addEventListener("close", () => {
+  if (!scheduleBusy) element("schedule-dialog-status").textContent = "";
+});
 element("memory-add-submit").addEventListener("click", () => void submitMemory());
 element("memory-add-cancel").addEventListener("click", closeMemoryAdd);
 element("close-memory-add").addEventListener("click", closeMemoryAdd);

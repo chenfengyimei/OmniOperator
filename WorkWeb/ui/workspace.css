@@ -598,6 +598,18 @@ button.connection:focus-visible { outline-offset: 1px; }
 .schedule-row:last-child { border-bottom: 0; }
 .schedule-row strong { font-size: var(--text-13); font-weight: 550; color: var(--ink); }
 .schedule-row .work-detail { margin: 0; text-align: right; }
+.schedule-form { display: grid; gap: 10px; }
+#schedule-name, #schedule-time, #schedule-prompt {
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-13);
+}
+#schedule-prompt { min-height: 78px; resize: vertical; }
+#schedule-name:focus-visible, #schedule-time:focus-visible, #schedule-prompt:focus-visible {
+  border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px;
+}
+#schedule-dialog .dialog-body { display: grid; gap: 10px; }
+#schedule-dialog-status:empty { display: none; }
 @media (max-width: 520px) {
   .schedule-row { flex-direction: column; gap: 2px; }
   .schedule-row .work-detail { text-align: left; }
