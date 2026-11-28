@@ -34,7 +34,7 @@
 | 普通 Worker | 父 Run 的 `GET /runs/{parent_run_id}/delegations`，核对子 Run 后读其公开详情、消息、events、routing（真实父／子 Run 已验） | 必须由公开委派 ID 进入详情。读回子 Run 校验 `id`、`parent_id` 后才能用授权的 `session_id`，`summary_redacted` 时只读公开摘要 |
 | OmniWeave Worker | 同一会话的 Ticket 公开任务投影（真实 dispatch 已验） | 投影提供任务 key／状态／角色／版本及公开错误信息。任务 key 是业务标识。WorkWeb 显示角色、任务键与状态，详情只给公开安全投影。保留其与普通委派的类型差异 |
 | 审批 | `GET /approvals`、`POST /approvals/{approval_id}`（会话内与审批页已接） | POST 带 `allowed` 和 `policy_revision`。允许经原生确认对话框并默认聚焦安全动作，提交期间锁定同项，成功后回读服务端结果；409 策略变更和 404 已处理都重新读取。主会话过滤到属于该会话且可见的 Run，审批页承载当前 Agent 授权列表 |
-| 产物 | 消息投影 `omniweave_delivery.artifacts`，`GET /omniweave/sessions/{session_id}/artifacts/{artifact_id}/content`（真实交付 v1 已验） | 当前以交付消息发现产物，以现行版本和会话授权读取。产物归属、版本更新、撤回和内容类型遵循后端。版本更新或撤权后旧正文退出仍待专项。通用文件走自身受权渠道 |
+| 产物 | 消息投影 `omniweave_delivery.artifacts`，`GET /omniweave/sessions/{session_id}/artifacts/{artifact_id}/content`（真实交付 v1 已验） | 以最新交付消息的产物集合为准；新目标版本不再交付该产物时撤下旧正文并回到空态。产物归属、同键 v2 正文、撤回和内容类型遵循后端，版本更新与撤权仍待专项。通用文件走自身受权渠道 |
 | 工作区文件、配置与扩展管理 | 已有 V2 能力各有对应路由、Web 入口和授权流程（WorkWeb 当前已接能力摘要） | 按 [功能地图](../index/FEATURES.md) 逐项接入。优先复用现有业务入口、配置修订和对象管理合同 |
 
 可在 [HTTP 主路由](../../../agent/src/omni/adapters/http.py)、[OmniWeave 路由](../../../agent/src/omni/adapters/http_routes/omniweave.py) 和 [功能登记](../../../agent/src/omni/composition/features/catalog.py) 查找实际所有者。错误处理首先判断 HTTP 与业务错误类别。UI 使用可安全展示的文案，保留必要的无敏感诊断标识。

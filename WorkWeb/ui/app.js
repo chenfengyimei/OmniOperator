@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=12";
+} from "./api.js?v=13";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=10";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1400,13 +1400,22 @@ async function loadConversation(current, follow = false) {
   void refreshActivitySummary(current).catch(() => {
     // The conversation remains readable when its supplemental work history is unavailable.
   });
-  const latest = new Map();
-  for (const row of [...rows].reverse()) {
-    for (const report of row.artifacts) {
-      if (!latest.has(report.id)) latest.set(report.id, report);
+  let reports;
+  if (client) {
+    // The latest OmniWeave delivery owns the session's artifact set. A newer
+    // goal version can drop or revoke an artifact; old deliveries must not keep
+    // its body on screen.
+    const deliveries = rows.filter((row) => row.delivery);
+    reports = deliveries.length ? [...deliveries.at(-1).artifacts] : [];
+  } else {
+    const latest = new Map();
+    for (const row of [...rows].reverse()) {
+      for (const report of row.artifacts) {
+        if (!latest.has(report.id)) latest.set(report.id, report);
+      }
     }
+    reports = [...latest.values()];
   }
-  const reports = [...latest.values()];
   if (reports.length !== current.artifacts.length ||
       reports.some((report, index) => report.id !== current.artifacts[index].id ||
         report.version !== current.artifacts[index].version || report.name !== current.artifacts[index].name)) {
@@ -1415,7 +1424,7 @@ async function loadConversation(current, follow = false) {
     if (page === "files") refreshWork(page);
   }
   element("artifact-empty").hidden = reports.length > 0;
-  const preferred = latest.get(current.artifactId) ?? current.artifacts[0];
+  const preferred = reports.find((report) => report.id === current.artifactId) ?? reports[0];
   if (!preferred) {
     artifactRequest?.controller.abort();
     artifactRequest = undefined;

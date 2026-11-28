@@ -228,13 +228,18 @@ export class WorkbenchClient {
     if (!session) return [];
     const response = await this.#request(this.#scope("/sessions/" + encodeURIComponent(session) + "/messages"), signal);
     return items(await json(response)).filter((row) => row.role === "user" || row.role === "assistant")
-      .map((row) => ({
-        id: text(row.id),
-        role: row.role,
-        text: text(row.content),
-        at: text(row.created_at),
-        artifacts: artifacts(row.omniweave_delivery?.artifacts),
-      }));
+      .map((row) => {
+        const delivery = record(row.omniweave_delivery) ? row.omniweave_delivery : null;
+        return {
+          id: text(row.id),
+          role: row.role,
+          text: text(row.content),
+          at: text(row.created_at),
+          artifacts: delivery ? artifacts(delivery.artifacts) : [],
+          delivery: delivery !== null,
+          deliveryVersion: delivery && Number.isInteger(delivery.goal_version) ? delivery.goal_version : null,
+        };
+      });
   }
 
   async artifact(session, artifactId, signal) {

@@ -181,11 +181,15 @@ class DispatchArtifactModel:
                     completion_reason="tool_calls",
                 )
             return ModelReply("报告已发布。", cost_micro=0)
+        if goal == "update report":
+            return ModelReply("已更新报告。", cost_micro=0)
         if goal:
             return ModelReply("已核对报告。", cost_micro=0)
         if "owa_plan" in {tool.name for tool in tools}:
             if any(message["role"] == "tool" for message in messages):
                 return ModelReply("已安排。", cost_micro=0)
+            text = str(next(message["content"] for message in reversed(messages) if message["role"] == "user"))
+            update = "更新" in text
             return ModelReply(
                 "Plan",
                 (
@@ -196,7 +200,7 @@ class DispatchArtifactModel:
                             "tasks": [
                                 {
                                     "key": "report",
-                                    "goal": "write report",
+                                    "goal": "update report" if update else "write report",
                                     "profile": "documentation",
                                     "artifact_readers": ["check"],
                                     "max_calls": 8,
@@ -1642,13 +1646,14 @@ def test_clarifications_stay_scoped_to_the_selected_session(ui_browser, workweb_
         context.close()
 
 
-def wait_dispatch_delivery(page, base, headers, session_id, timeout=30):
+def wait_dispatch_delivery(page, base, headers, session_id, timeout=30, goal_version=1):
     deadline = time.monotonic() + timeout
     last = None
     while time.monotonic() < deadline:
         messages = page.request.get(base + f"/sessions/{session_id}/messages", headers=headers).json()["items"]
         for message in messages:
-            if message.get("omniweave_delivery"):
+            delivery = message.get("omniweave_delivery")
+            if delivery and delivery.get("goal_version") == goal_version:
                 return message
         ticket = page.request.get(base + f"/omniweave/sessions/{session_id}/tickets", headers=headers)
         if ticket.ok:
@@ -1690,6 +1695,30 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         delivery = wait_dispatch_delivery(page, base, headers, session_id)
         artifacts = delivery["omniweave_delivery"]["artifacts"]
         assert len(artifacts) == 1 and artifacts[0]["name"] == "report"
+
+        ticket = page.request.get(base + f"/omniweave/sessions/{session_id}/tickets", headers=headers).json()
+        revised = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={
+                "key": "dispatch-v2",
+                "session_id": session_id,
+                "message": "更新交付",
+                "goal_update": {"ticket_id": ticket["ticket_id"], "expected_goal_version": 1},
+            },
+        )
+        assert revised.status == 202, revised.text()
+        revised_delivery = wait_dispatch_delivery(page, base, headers, session_id, goal_version=2)
+        assert revised_delivery["omniweave_delivery"]["artifacts"] == []
+
+        page.reload()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-ticket")).to_contain_text("目标 v2")
+        expect(page.locator("#thread-log")).to_contain_text("第 2 版")
+        expect(page.locator("#artifact-empty")).to_be_visible()
+        expect(page.locator("#artifact-title")).to_be_hidden()
+        expect(page.locator("#artifact-body")).not_to_contain_text("交付正文")
+        expect(page.locator("#send")).to_be_disabled()
 
         page.get_by_role("button", name="Worker 协作", exact=True).click()
         expect(page.locator("#work-list")).to_contain_text("文档")
