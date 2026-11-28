@@ -1,0 +1,168 @@
+{
+  "date": "2026-11-29",
+  "candidate_sha": "f6049f3a",
+  "candidate_branch": "v2",
+  "alembic_head": "v2_0068",
+  "declared_tables": 169,
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "enabled_scope": {
+    "bodies": ["desktop/semantic", "terminal/managed", "browser/managed", "android/<device-digest>"],
+    "external_sources": ["owner_web", "qq", "schedule"],
+    "proactive_rules": "off/observe/auto (auto 首批只读判定，不接管派发)",
+    "owa_modes": ["off", "observe", "dispatch"]
+  },
+  "matrix": {
+    "T01": {
+      "title": "单会话",
+      "entry": "真实 HTTP + 工作台离线替身；OWA 主会话选择与绑定（composition/instance.py kernel features）",
+      "evidence": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py（39 项：主会话绑定/重投/回执/单会话语义）",
+        "agent/tests/v2/http/test_v2_omniweave_campus.py（校园助手全链场景：单一主会话贯穿规划/执行/交付）",
+        "docs/v/evidence/owa-phase1-2026-11-26.json、owa-phase2-2026-11-26.json、owa-main-session-2026-11-27.json"
+      ],
+      "result": "通过——单 session_id 贯穿全流程；内部会话/私有报告不出公开接口（公开回执投影 + 搜索排除由 http 合同证明）",
+      "gaps": []
+    },
+    "T02": {
+      "title": "并行与响应",
+      "entry": "Router 执行位 + OWA Worker 并行（engine dispatcher 逐 run 任务 + Worker 容量）",
+      "evidence": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py（3 Worker 活动窗口重叠、主会话第四条控制输入仍响应）",
+        "docs/v/evidence/owa-phase2-2026-11-26.json（combined_unique_cases_passed）",
+        "docs/v/evidence/owa-phase4-jobs-watchdog-2026-11-28.json（作业与合同 12 项中的并行/限额部分）"
+      ],
+      "result": "通过——三受闸 Worker 活动窗重叠时 Router 仍实际回答主会话新输入；同 Worker FIFO 与限额由既有回归覆盖",
+      "gaps": []
+    },
+    "T03": {
+      "title": "双向通信",
+      "entry": "request_peer/reply_peer + 邮箱（omniweave_mailbox.py）",
+      "evidence": [
+        "docs/v/evidence/owa-peer-mailbox-2026-11-27.json、owa-evidence-references-2026-11-27.json（引用校验/伪造拒绝/重投去重）",
+        "agent/tests/v2/http/test_v2_omniweave_receipt_resume.py（续接与回执）"
+      ],
+      "result": "通过——同根双端版本有效才生效；跨根/越权/伪造拒绝；环路拒绝；超时收敛",
+      "gaps": []
+    },
+    "T04": {
+      "title": "依赖与最终交付",
+      "entry": "交付归约（omniweave_delivery.py，v2_0062 每目标版本一个最终交付回执）",
+      "evidence": [
+        "docs/v/evidence/owa-router-delivery-2026-11-27.json、owa-consumption-guards-2026-11-28.json",
+        "agent/tests/v2/http/test_v2_omniweave_http.py（router delivery commits once after restart）"
+      ],
+      "result": "通过——适用版本才进验收；关键失败成功计数 0；最终消息同根同版本至多一次",
+      "gaps": []
+    },
+    "T05": {
+      "title": "事件与输入",
+      "entry": "accept_turn inbox 去重（origin∈owner_web/qq/schedule）+ QQ/调度 observe + 主动规则（f6049f3a）",
+      "evidence": [
+        "docs/v/evidence/owa-phase6-external-events-2026-11-29.json（QQ/调度 observe 腿：同键同载荷同回执、异载荷 idempotency_conflict、冷却拒绝、观察零 Worker）",
+        "docs/v/evidence/owa-phase6-proactive-rules-2026-11-29.json（规则三态解耦、重投幂等、未授权收件者渠道层拒绝）",
+        "docs/v/evidence/owa-goal-updates-2026-11-27.json（同时到达的追加/目标修订）"
+      ],
+      "result": "通过——每来源键单有效接收；外部补充只抵达授权收件者（绑定线程 + 渠道收件者授权）",
+      "gaps": ["调度桥 auto 接管与多 Trigger 订阅递送随后续批次（decision=auto 首批只读判定）"]
+    },
+    "T06": {
+      "title": "恢复",
+      "entry": "重启续接（claim/run 恢复 + 实例恢复释放旧租约）",
+      "evidence": [
+        "docs/v/evidence/owa-acceptance-blockers-2026-11-27.json、owa-evidence-references-2026-11-27.json（重启沿用 Ticket/Worker Session）",
+        "agent/tests/v2/http/test_v2_omniweave_receipt_resume.py（崩溃后已结算动作从回执续接）"
+      ],
+      "result": "通过——事务边界各点恢复有记录；旧 Run 不能用过期 fence 结算（fence 校验）",
+      "gaps": []
+    },
+    "T07": {
+      "title": "Body 与资源",
+      "entry": "BodyRuntime 四身体（desktop/terminal/browser/android）+ 租约链 (agent, resource)",
+      "evidence": [
+        "docs/v/evidence/owa-phase5-desktop-body-2026-11-29.json（双写者争用、desktop_cleanup_pending 拒绝、租约清零）",
+        "docs/v/evidence/owa-phase5-terminal-body-2026-11-29.json + Mac 真机 ff8f7070/22689e6e/903e10b2（terminal/managed 真机闭环 + 代次门）",
+        "docs/v/evidence/owa-phase5-browser-body-2026-11-29.json（browser/managed 双写者租约争用）",
+        "docs/v/evidence/owa-phase5-android-body-2026-11-29.json（按设备单写者 + FakeAdb 零写入）",
+        "docs/v/evidence/owa-phase5-macos-body-2026-11-29.json（Mac 真机六能力）"
+      ],
+      "result": "通过——互斥写入单持有人；离线挂起带原因；断连/重连/取消经代次门与租约仲裁；重复动作 0",
+      "gaps": ["Windows 桌面真机（真实 Win32 helper）与真实 Android 设备取证待外部条件（离线链路已覆盖）"]
+    },
+    "T08": {
+      "title": "取消与未知副作用",
+      "entry": "unknown 结算 + 原核查入口（actions 账本 + review）",
+      "evidence": [
+        "docs/v/evidence/owa-phase4-jobs-watchdog-2026-11-28.json（T08 专项：未派发/已结算/派发后未知三边界）",
+        "docs/v/evidence/owa-phase5-desktop-body-2026-11-29.json（取消后 prepared 动作 started_at 判定）",
+        "docs/v/evidence/owa-consumption-guards-2026-11-28.json"
+      ],
+      "result": "通过——重放/提前释放/错误完成均为 0；unknown 走原核查入口；重复取消回执一致",
+      "gaps": []
+    },
+    "T09": {
+      "title": "权限、预算和审批",
+      "entry": "审批管线 + delegation_check_budget + manifest 闸门（omniweave_job_dispatch 派发前预算，5fbf6749）",
+      "evidence": [
+        "docs/v/evidence/owa-phase4-predispatch-close-2026-11-29.json（T09 撤权/预算/并发预留三例 + 零派发断言）",
+        "docs/v/evidence/owa-phase4-jobs-watchdog-2026-11-28.json（越权与审批）",
+        "docs/v/evidence/owa-phase5-macos-body-2026-11-29.json（真机审批证据）"
+      ],
+      "result": "通过——未授权调用/隐私泄露/超额派发为 0；写调用读原生批准证据；未知费用留原账本",
+      "gaps": []
+    },
+    "T10": {
+      "title": "边界与兼容",
+      "entry": "特性开关 + 旧渠道/调度/SSE + 迁移完整性",
+      "evidence": [
+        "docs/v/evidence/owa-phase6-external-events-2026-11-29.json（v2_0066 重建保留与 FK 0）",
+        "docs/v/evidence/owa-phase6-proactive-rules-2026-11-29.json（OWA off 下旧渠道照常）",
+        "迁移守卫 11 套件（v2_0068 头、integrity ok、FK 0）",
+        "agent/tests/v2/http/test_v2_omniweave_http.py（SSE 断线恢复/游标）"
+      ],
+      "result": "通过——无 OWA 时旧合同通过（QQ/调度全量回归）；观察模式零后台 Worker；迁移完整性错误 0",
+      "gaps": []
+    },
+    "T11": {
+      "title": "修订与保留",
+      "entry": "目标修订 + 来源擦除/共享撤回（v2_0063 显式沿用）",
+      "evidence": [
+        "docs/v/evidence/owa-goal-updates-2026-11-27.json（修订授权与撤销）",
+        "docs/v/evidence/owa-router-delivery-2026-11-27.json（擦除/撤回后退出可下载范围）",
+        "agent/tests/v2/http/test_v2_omniweave_campus.py（修订到第 2 版：沿用计入、更新手册、原会话一次交付）"
+      ],
+      "result": "通过——新目标只收当前授权与产物；旧版本结论可审计；被擦除内容从后续输入排除",
+      "gaps": []
+    },
+    "T12": {
+      "title": "Watchdog 与关闭",
+      "entry": "Watchdog 扫描/退避/去重 + close_until_quiescent（5fbf6749 重排租约修复）",
+      "evidence": [
+        "docs/v/evidence/owa-phase4-jobs-watchdog-2026-11-28.json（Watchdog 7 项 + 关闭序）",
+        "docs/v/evidence/owa-phase4-predispatch-close-2026-11-29.json（失联恢复恰好一次 + 关闭超时资源归属）",
+        "docs/v/evidence/owa-phase5-*-body-*.json（身体代次门 + 争用拒绝）"
+      ],
+      "result": "通过——卡点可定位、安全重试合限额；等待不误判；清理完成前资源与不确定状态保留",
+      "gaps": []
+    },
+    "T13": {
+      "title": "发布",
+      "entry": "本矩阵 + 候选冻结 + 全量/基准/包生命周期（批次 7b–7d）",
+      "evidence": [
+        "docs/v/evidence/owa-phase5-android-body-2026-11-29.json、owa-phase5-browser-body-2026-11-29.json（身体发布矩阵标注）",
+        "Mac 候选只读预检（988de354/a6d1d1e7：构建清单/签名/wheel 指纹/安装互证）"
+      ],
+      "result": "进行中——本矩阵为 T13 的映射基底；全量/基准/包生命周期按 7b–7d 补齐",
+      "gaps": ["候选冻结后一次离线全量；配对基准；wheel/安装/升级/备份/回滚/卸载；真实平台与 72h（外部条件）"]
+    }
+  },
+  "not_enabled_scope": [
+    "Windows 桌面真机 body 取证（真实 Win32 helper）——离线链路与 Mac 真机已覆盖",
+    "真实 Android 设备（helper + 设备本地同意）",
+    "真实 Playwright 浏览器 worker 的身体派发（注入 worker 覆盖离线）",
+    "真实 QQ 账号（NapCat OneBot）观察/规则取证",
+    "多 Trigger 订阅递送与调度桥 auto 接管",
+    "72 小时常驻验收"
+  ],
+  "verifier_note": "每项引用的测试文件在候选 SHA 上以 -n 0 专项通过（本矩阵记录的范围见各 evidence json 的通过数与耗时）；候选变更后按证据影响范围复跑。"
+}
