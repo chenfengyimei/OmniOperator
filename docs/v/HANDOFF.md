@@ -18,7 +18,7 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 接手 OmniWeave 时先读同步后的正式策划、技术规格和主设备交接提示词，再查询 `--feature OWA` 定位生产路径与回归。每批对照当前阶段的验收编号，已验证范围和剩余工作记入开发台账。[路线图](OMNIWEAVE-ROADMAP.md) · [技术规格 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md) · [主设备交接提示词](OMNIWEAVE-HANDOFF-PROMPT.md) · [现行实现和验证](reference/OMNIWEAVE.md)
 
-接手 UI V3 WorkWeb 时在 `ui-v3-workweb` 分支上按开发计划定位最新 A 方案。第一批已把同源 `/workweb/` 接成本机真实入口并补齐隔离 V2 回归；第三批已接 OmniWeave dispatch 的主会话绑定、Ticket、2 个 Worker、交付产物与目标修订后的旧正文退出。下一步：同键产物 v2 与撤权、跨权限对照、合并分支与全量。界面布局、Worker 公开详情、内核与插件接入均有专项合同。[开发计划](WORKWEB_IMPLEMENTATION.md) · [界面标准](design/WORKWEB_UI_STANDARD.md) · [内核与扩展接口](reference/WORKWEB_INTEGRATION.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md)
+接手 UI V3 WorkWeb 时在 `ui-v3-workweb` 分支上按开发计划定位最新 A 方案。第一批已把同源 `/workweb/` 接成本机真实入口并补齐隔离 V2 回归；第三批已接 OmniWeave dispatch 的主会话绑定、Ticket、2 个 Worker、交付产物与会话内目标修订（旧正文退出）。下一步：同键产物 v2 与撤权、跨权限对照、合并分支与全量。界面布局、Worker 公开详情、内核与插件接入均有专项合同。[开发计划](WORKWEB_IMPLEMENTATION.md) · [界面标准](design/WORKWEB_UI_STANDARD.md) · [内核与扩展接口](reference/WORKWEB_INTEGRATION.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md)
 
 添加产品工具时查询 `--feature 能力注册`。接入传输或后端时分别查询「模型提供者」「渠道提供者」「平台提供者」。挂载、授权和关闭规则见 [V2 能力插件与组装](reference/CAPABILITY_PLUGINS.md)。
 

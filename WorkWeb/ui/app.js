@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=13";
+} from "./api.js?v=14";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=10";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -54,8 +54,11 @@ let clarificationBusy = false;
 let renderedClarification = "";
 let renderedClarificationRequest = null;
 let bindingBusy = false;
+let reviseBusy = false;
+let revisionAwaiting = null;
 let ticketTimer;
 let ticketPollUntil = 0;
+let ticketTailUntil = 0;
 let stoppingRun = null;
 let demoApprovalResolved = false;
 let openedPane;
@@ -1219,8 +1222,21 @@ async function stopRun() {
   }
 }
 
+function renderReviseButton() {
+  const button = element("revise-goal");
+  const ticket = selection?.ticket;
+  button.hidden = !(client && ticket?.id && selection?.id === workspace.mainId &&
+    !selection.ticketActive && !sending && !reviseBusy);
+}
+
 function renderCoordination(snapshot) {
   const ticket = snapshot?.ticket;
+  if (selection) {
+    selection.ticket = ticket?.id ? ticket : null;
+    const ticketTasks = Array.isArray(snapshot?.workers) ? snapshot.workers : [];
+    selection.ticketActive = ticketTasks.some((worker) => worker.kind === "ticket" &&
+      ["queued", "running", "waiting_peer", "waiting_approval", "cancelling"].includes(worker.state));
+  }
   const label = element("session-ticket");
   label.textContent = ticket?.id ? "Ticket " + ticket.id.slice(0, 8) +
     (Number.isInteger(ticket.version) ? " · 目标 v" + ticket.version : "") : "";
@@ -1231,12 +1247,14 @@ function renderCoordination(snapshot) {
   if (!workers.hidden) workers.textContent = snapshot.workers.length + " 个 Worker";
   if (!tasks.hidden) tasks.textContent = snapshot.tasks.length + " 项任务";
   element("session-work-meta").hidden = workers.hidden && tasks.hidden;
+  renderReviseButton();
 }
 
 function stopTicketPoll() {
   clearTimeout(ticketTimer);
   ticketTimer = undefined;
   ticketPollUntil = 0;
+  ticketTailUntil = 0;
 }
 
 function scheduleTicketPoll(current, coordination) {
@@ -1251,12 +1269,30 @@ function scheduleTicketPoll(current, coordination) {
     ["queued", "running", "waiting_peer", "waiting_approval", "cancelling"].includes(task.state)) ||
     (Boolean(coordination.ticket) && tasks.length === 0);
   if (!active) {
-    // A pending poll still fires once so the delivery message that follows the
-    // final task transition is read; after that the loop stops.
+    const version = Number.isInteger(coordination.ticket?.version) ? coordination.ticket.version : null;
+    const delivered = version !== null && Number.isInteger(current.deliveryVersion) &&
+      current.deliveryVersion >= version;
+    if (version !== null && !delivered) {
+      if (!ticketTailUntil) ticketTailUntil = performance.now() + 12000;
+      if (performance.now() >= ticketTailUntil) {
+        ticketTailUntil = 0;
+        ticketPollUntil = 0;
+        return;
+      }
+      if (ticketTimer) return;
+      ticketTimer = setTimeout(() => {
+        ticketTimer = undefined;
+        if (client && current === selection) void loadConversation(current);
+        else stopTicketPoll();
+      }, 800);
+      return;
+    }
+    ticketTailUntil = 0;
     if (ticketTimer) return;
     ticketPollUntil = 0;
     return;
   }
+  ticketTailUntil = 0;
   if (ticketTimer) return;
   if (!ticketPollUntil) ticketPollUntil = performance.now() + 120000;
   if (performance.now() >= ticketPollUntil) {
@@ -1401,11 +1437,18 @@ async function loadConversation(current, follow = false) {
     // The conversation remains readable when its supplemental work history is unavailable.
   });
   let reports;
+  const deliveries = client ? rows.filter((row) => row.delivery) : [];
   if (client) {
     // The latest OmniWeave delivery owns the session's artifact set. A newer
     // goal version can drop or revoke an artifact; old deliveries must not keep
     // its body on screen.
-    const deliveries = rows.filter((row) => row.delivery);
+    current.deliveryVersion = deliveries.length ? deliveries.at(-1).deliveryVersion ?? null : null;
+    if (revisionAwaiting && revisionAwaiting.sessionId === current.id &&
+        Number.isInteger(current.deliveryVersion) && current.deliveryVersion >= revisionAwaiting.version) {
+      const delivered = current.deliveryVersion;
+      revisionAwaiting = null;
+      if (current === selection) notifySession("第 " + delivered + " 版已交付。");
+    }
     reports = deliveries.length ? [...deliveries.at(-1).artifacts] : [];
   } else {
     const latest = new Map();
@@ -1433,6 +1476,9 @@ async function loadConversation(current, follow = false) {
     current.artifactFailure = null;
     artifactSelections.delete(current.id);
     element("artifact-preview").hidden = true;
+    element("artifact-title").textContent = "";
+    element("artifact-meta").textContent = "";
+    element("artifact-body").textContent = "";
     element("artifacts-status").textContent = "";
   } else if (preferred.id !== current.artifactId ||
       (preferred.version ?? null) !== current.artifactVersion || current.content === null) {
@@ -1540,11 +1586,13 @@ function setSendState(status) {
   element("composer-status").textContent = message;
   renderModelBanner();
   renderStopControl();
+  renderReviseButton();
 }
 
 function openSession(session) {
   if (!isReady()) return;
   stopTicketPoll();
+  if (element("revise-dialog").open) element("revise-dialog").close();
   notifySession("");
   demoApprovalResolved = false;
   clarificationBusy = false;
@@ -1576,6 +1624,9 @@ function openSession(session) {
     runs: [],
     approvals: null,
     clarifications: null,
+    ticket: null,
+    ticketActive: false,
+    deliveryVersion: null,
     loadRevision: 0,
   };
   element("session-title").textContent = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
@@ -1671,8 +1722,10 @@ async function acceptReceipt(api, sender, receipt, pending) {
     renderSessions();
     return;
   }
-  draft.value = "";
-  drafts.delete(targetId);
+  if (!pending.goalUpdate) {
+    draft.value = "";
+    drafts.delete(targetId);
+  }
   if (sender.id !== targetId && selection === sender) {
     openSession(server);
   } else if (selection?.id === targetId) {
@@ -1752,6 +1805,134 @@ settings.addEventListener("close", () => {
   }
 });
 
+async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
+  sending = true;
+  sendingSelection = sender;
+  setSendState("正在发送…");
+  try {
+    const receipt = await api.send(
+      pending.id, pending.text, pending.key, AbortSignal.timeout(15000), pending.goalUpdate,
+    );
+    if (api !== client) return null;
+    uncertainSends.delete(sender.id);
+    sending = false;
+    sendingSelection = undefined;
+    if (clearDraft) drafts.delete(sender.id);
+    await acceptReceipt(api, sender, receipt, pending);
+    receiptCheck?.abort();
+    const check = receiptCheck = new AbortController();
+    void watchReply(api, receipt, check).catch((error) => {
+      if (check.signal.aborted) return;
+      if (error instanceof RequestError && error.status === 401) {
+        expireConnection();
+        return;
+      }
+      if (client === api && selection?.id === receipt.sessionId) {
+        setSendState("消息已送出，暂时无法读取进度。");
+      }
+    });
+    return receipt;
+  } catch (error) {
+    if (api !== client) return null;
+    sending = false;
+    sendingSelection = undefined;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      throw error;
+    }
+    const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
+    if (rejected) uncertainSends.delete(sender.id);
+    else uncertainSends.set(sender.id, pending);
+    if (selection === sender) {
+      setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
+    }
+    throw error;
+  }
+}
+
+function updateReviseControls() {
+  element("revise-submit").disabled = reviseBusy;
+  element("revise-cancel").disabled = reviseBusy;
+  element("close-revise").disabled = reviseBusy;
+  element("revise-draft").readOnly = reviseBusy;
+}
+
+function openReviseDialog() {
+  if (!client || !selection?.ticket?.id || selection.ticketActive || sending) return;
+  reviseBusy = false;
+  element("revise-status").textContent = "";
+  element("revise-draft").value = "";
+  updateReviseControls();
+  element("revise-dialog").showModal();
+  element("revise-draft").focus();
+}
+
+function closeReviseDialog() {
+  if (reviseBusy) return;
+  if (element("revise-dialog").open) element("revise-dialog").close();
+}
+
+async function submitRevision() {
+  const api = client;
+  const sender = selection;
+  const ticket = sender?.ticket;
+  if (!api || !ticket?.id || reviseBusy) return;
+  const text = element("revise-draft").value.trim();
+  const status = element("revise-status");
+  if (!text) {
+    status.textContent = "先写一句要改什么。";
+    element("revise-draft").focus();
+    return;
+  }
+  if (!Number.isInteger(ticket.version)) {
+    status.textContent = "还没有读到 Ticket 版本，请稍后再试。";
+    return;
+  }
+  const previous = uncertainSends.get(sender.id);
+  if (previous && (previous.text !== text || !previous.goalUpdate)) {
+    status.textContent = previous.goalUpdate ?
+      "上一条修订仍待确认，请稍后再试。" : "上一条发送仍待确认，请稍后再试。";
+    return;
+  }
+  const pending = previous ?? {
+    id: sender.id,
+    text,
+    key: crypto.randomUUID(),
+    goalUpdate: { ticketId: ticket.id, version: ticket.version },
+  };
+  reviseBusy = true;
+  updateReviseControls();
+  status.textContent = "正在提交修订…";
+  try {
+    const receipt = await transmitTurn(api, sender, pending, { clearDraft: false });
+    if (!receipt || api !== client) return;
+    element("revise-draft").value = "";
+    status.textContent = "";
+    element("revise-dialog").close();
+    revisionAwaiting = { sessionId: sender.id, version: ticket.version + 1 };
+    notifySession("目标修订已提交，等待第 " + (ticket.version + 1) + " 版。");
+    void refreshActivitySummary(sender);
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("revise-dialog").close();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "目标已经变化，已重新读取 Ticket；确认版本后再提交。";
+      void refreshActivitySummary(sender);
+    } else if (error instanceof RequestError && error.status >= 400 && error.status < 500) {
+      status.textContent = "这次修订未被接受，内容仍在。";
+    } else {
+      status.textContent = "修订结果待确认；可以用同一内容重试，不会重复执行。";
+    }
+  } finally {
+    reviseBusy = false;
+    updateReviseControls();
+    renderReviseButton();
+  }
+}
+
 element("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
   if (send.disabled || !isReady()) return;
@@ -1766,48 +1947,16 @@ element("composer").addEventListener("submit", async (event) => {
   const api = client;
   const sender = selection;
   const previous = uncertainSends.get(sender.id);
-  if (previous && previous.text !== body) {
-    setSendState("上一条发送仍待确认，请用原内容再试一次。");
+  if (previous && (previous.text !== body || previous.goalUpdate)) {
+    setSendState(previous.goalUpdate ?
+      "上一条目标修订仍待确认，请稍后再试。" : "上一条发送仍待确认，请用原内容再试一次。");
     return;
   }
-  const pending = previous ?? { id: sender.id, text: body, key: crypto.randomUUID() };
-  sending = true;
-  sendingSelection = sender;
-  setSendState("正在发送…");
+  const pending = previous ?? { id: sender.id, text: body, key: crypto.randomUUID(), goalUpdate: null };
   try {
-    const receipt = await api.send(pending.id, pending.text, pending.key, AbortSignal.timeout(15000));
-    if (api !== client) return;
-    uncertainSends.delete(sender.id);
-    sending = false;
-    sendingSelection = undefined;
-    drafts.delete(sender.id);
-    await acceptReceipt(api, sender, receipt, pending);
-    receiptCheck?.abort();
-    const check = receiptCheck = new AbortController();
-    void watchReply(api, receipt, check).catch((error) => {
-      if (check.signal.aborted) return;
-      if (error instanceof RequestError && error.status === 401) {
-        expireConnection();
-        return;
-      }
-      if (client === api && selection?.id === receipt.sessionId) {
-        setSendState("消息已送出，暂时无法读取进度。");
-      }
-    });
-  } catch (error) {
-    if (api !== client) return;
-    sending = false;
-    sendingSelection = undefined;
-    if (error instanceof RequestError && error.status === 401) {
-      expireConnection();
-      return;
-    }
-    const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
-    if (rejected) uncertainSends.delete(sender.id);
-    else uncertainSends.set(sender.id, pending);
-    if (selection === sender) {
-      setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
-    }
+    await transmitTurn(api, sender, pending);
+  } catch {
+    // transmitTurn reports the status and keeps the pending key for a safe retry.
   }
 });
 
@@ -1855,6 +2004,20 @@ element("approval-deny").addEventListener("click", () => {
 });
 element("stop").addEventListener("click", () => void stopRun());
 element("bind-main-session").addEventListener("click", () => void bindCurrentSession());
+element("revise-goal").addEventListener("click", openReviseDialog);
+element("close-revise").addEventListener("click", closeReviseDialog);
+element("revise-cancel").addEventListener("click", closeReviseDialog);
+element("revise-submit").addEventListener("click", () => void submitRevision());
+element("revise-dialog").addEventListener("cancel", (event) => {
+  if (reviseBusy) {
+    event.preventDefault();
+    return;
+  }
+  element("revise-draft").value = "";
+});
+element("revise-dialog").addEventListener("close", () => {
+  if (!reviseBusy) element("revise-draft").value = "";
+});
 element("clarification-form").addEventListener("submit", (event) => {
   event.preventDefault();
   void submitClarification();

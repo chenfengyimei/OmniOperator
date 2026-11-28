@@ -120,7 +120,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "第三批已接：主会话绑定、Ticket 与 2 个 Worker、交付 report v1，以及 goal_update 第二版后旧正文退出（最新交付不再含产物时右栏回到空态）。下一步：同键产物 v2 正文更新与撤权、跨 Agent／跨 Run 权限对照，然后合并分支并跑仓库全量。",
+      "next": "第三批已接：主会话绑定、Ticket 与 2 个 Worker、交付 report v1、会话头「修订目标」与第 2 版交付（旧正文撤下、输入框草稿保留）。下一步：同键产物 v2 正文更新与撤权、跨 Agent／跨 Run 权限对照，然后合并分支并跑仓库全量。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",

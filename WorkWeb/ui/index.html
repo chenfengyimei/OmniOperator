@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=19">
+  <link rel="stylesheet" href="workspace.css?v=20">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=22"></script>
+  <script type="module" src="app.js?v=23"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -140,6 +140,7 @@
             <div class="session-kicker">
               <span id="session-state" class="state-pill"></span>
               <span id="session-ticket"></span>
+              <button id="revise-goal" class="inline-button" type="button" hidden>修订目标</button>
               <button id="session-approval-link" class="state-pill" type="button" data-open-page="approvals" hidden></button>
             </div>
             <h1 id="session-title">主会话</h1>
@@ -306,6 +307,26 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="revise-dialog" aria-labelledby="revise-title" aria-describedby="revise-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="revise-title" tabindex="-1">修订这次目标</h2>
+        <p id="revise-copy">说明要改什么；未受影响的已完成工作会保留。</p>
+      </div>
+      <button id="close-revise" class="close-button" type="button" aria-label="关闭目标修订">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <label class="sr-only" for="revise-draft">目标修订</label>
+      <textarea id="revise-draft" rows="4" maxlength="4000" placeholder="例如：补上安装步骤，其他部分保留。"></textarea>
+      <p class="dialog-note">提交后会生成下一版目标，并由实例重新安排受影响的 Worker。</p>
+      <p id="revise-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="revise-cancel" class="quiet-button" type="button">取消</button>
+      <button id="revise-submit" class="primary-button" type="button">提交修订</button>
+    </footer>
   </dialog>
 
   <dialog id="approval-dialog" aria-labelledby="approval-dialog-title" aria-describedby="approval-dialog-summary">

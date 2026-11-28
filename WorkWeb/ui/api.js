@@ -258,8 +258,15 @@ export class WorkbenchClient {
       }));
   }
 
-  async send(session, message, key, signal) {
-    const response = await this.#request(this.#scope("/turns"), signal, { session_id: session || null, key, message });
+  async send(session, message, key, signal, goalUpdate) {
+    const body = { session_id: session || null, key, message };
+    if (goalUpdate) {
+      body.goal_update = {
+        ticket_id: goalUpdate.ticketId,
+        expected_goal_version: goalUpdate.version,
+      };
+    }
+    const response = await this.#request(this.#scope("/turns"), signal, body);
     const receipt = await json(response);
     if (!text(receipt.session_id) || !text(receipt.run_id)) throw new ProtocolError("receipt");
     return { sessionId: receipt.session_id, runId: receipt.run_id };

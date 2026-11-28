@@ -1697,28 +1697,24 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         assert len(artifacts) == 1 and artifacts[0]["name"] == "report"
 
         ticket = page.request.get(base + f"/omniweave/sessions/{session_id}/tickets", headers=headers).json()
-        revised = page.request.post(
-            base + "/turns",
-            headers=headers,
-            data={
-                "key": "dispatch-v2",
-                "session_id": session_id,
-                "message": "更新交付",
-                "goal_update": {"ticket_id": ticket["ticket_id"], "expected_goal_version": 1},
-            },
-        )
-        assert revised.status == 202, revised.text()
-        revised_delivery = wait_dispatch_delivery(page, base, headers, session_id, goal_version=2)
-        assert revised_delivery["omniweave_delivery"]["artifacts"] == []
-
-        page.reload()
-        expect(page.locator("#connection-status")).to_have_text("已连接实例")
-        expect(page.locator("#session-ticket")).to_contain_text("目标 v2")
-        expect(page.locator("#thread-log")).to_contain_text("第 2 版")
+        assert ticket["goal_version"] == 1
+        expect(page.locator("#revise-goal")).to_be_visible()
+        page.locator("#draft").fill("留着的草稿")
+        page.locator("#revise-goal").click()
+        expect(page.locator("#revise-dialog")).to_be_visible()
+        page.locator("#revise-draft").fill("更新交付")
+        page.locator("#revise-submit").click()
+        expect(page.locator("#revise-dialog")).to_be_hidden()
+        expect(page.locator("#draft")).to_have_value("留着的草稿")
+        expect(page.locator("#send")).to_be_enabled()
+        expect(page.locator("#session-ticket")).to_contain_text("目标 v2", timeout=30000)
+        expect(page.locator("#thread-log")).to_contain_text("第 2 版", timeout=30000)
+        expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=30000)
         expect(page.locator("#artifact-empty")).to_be_visible()
         expect(page.locator("#artifact-title")).to_be_hidden()
         expect(page.locator("#artifact-body")).not_to_contain_text("交付正文")
-        expect(page.locator("#send")).to_be_disabled()
+        revised_delivery = wait_dispatch_delivery(page, base, headers, session_id, goal_version=2)
+        assert revised_delivery["omniweave_delivery"]["artifacts"] == []
 
         page.get_by_role("button", name="Worker 协作", exact=True).click()
         expect(page.locator("#work-list")).to_contain_text("文档")
