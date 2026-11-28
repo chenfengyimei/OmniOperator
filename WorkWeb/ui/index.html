@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=21">
+  <link rel="stylesheet" href="workspace.css?v=22">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=24"></script>
+  <script type="module" src="app.js?v=25"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -244,6 +244,18 @@
             <p id="memory-empty" class="work-detail" hidden>还没有长期记忆。</p>
             <p id="memory-status" class="work-detail" role="status"></p>
           </section>
+          <section id="document-section" class="work-memory" aria-labelledby="documents-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="documents-title">资料</h3>
+                <p>Agent 的来源文档，可检索与引用。</p>
+              </div>
+              <button id="document-add" class="quiet-button" type="button">新建资料</button>
+            </div>
+            <ul id="document-list" class="activity-list"></ul>
+            <p id="document-empty" class="work-detail" hidden>还没有来源资料。</p>
+            <p id="documents-status" class="work-detail" role="status"></p>
+          </section>
           <section id="worker-detail" class="worker-detail" aria-labelledby="worker-detail-name" hidden>
             <div class="worker-detail-head">
               <h3 id="worker-detail-name" tabindex="-1"></h3>
@@ -319,6 +331,64 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="document-dialog" aria-labelledby="document-dialog-title" aria-describedby="document-dialog-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="document-dialog-title" tabindex="-1">新建资料</h2>
+        <p id="document-dialog-copy">资料会作为来源保存，之后的检索与引用可以使用它。</p>
+      </div>
+      <button id="close-document" class="close-button" type="button" aria-label="关闭资料编辑">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <label class="sr-only" for="document-name">标题</label>
+      <input id="document-name" type="text" maxlength="200" placeholder="标题" autocomplete="off">
+      <label class="sr-only" for="document-content">正文</label>
+      <textarea id="document-content" rows="8" maxlength="100000" placeholder="写下要保存的内容。"></textarea>
+      <p class="dialog-note">保存后可在列表中打开或继续编辑；删除会移除来源。</p>
+      <p id="document-form-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="document-cancel" class="quiet-button" type="button">取消</button>
+      <button id="document-save" class="primary-button" type="button">保存</button>
+    </footer>
+  </dialog>
+
+  <dialog id="document-read-dialog" aria-labelledby="document-read-title" aria-describedby="document-read-meta">
+    <header class="dialog-head">
+      <div>
+        <h2 id="document-read-title" tabindex="-1"></h2>
+        <p id="document-read-meta"></p>
+      </div>
+      <button id="close-document-read" class="close-button" type="button" aria-label="关闭资料阅读">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <pre id="document-read-content" class="document-content"></pre>
+      <p id="document-read-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="document-read-edit" class="quiet-button" type="button">编辑</button>
+      <button id="document-read-close" class="primary-button" type="button">关闭</button>
+    </footer>
+  </dialog>
+
+  <dialog id="document-delete-dialog" aria-labelledby="document-delete-title" aria-describedby="document-delete-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="document-delete-title" tabindex="-1">删除这份资料？</h2>
+        <p id="document-delete-copy">删除后不再作为来源；已有对话与产物不受影响。</p>
+      </div>
+      <button id="close-document-delete" class="close-button" type="button" aria-label="关闭资料删除确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="document-delete-name" class="memory-quote"></p>
+      <p id="document-delete-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="document-delete-cancel" class="quiet-button" type="button">保留</button>
+      <button id="document-delete-confirm" class="primary-button danger" type="button">删除</button>
+    </footer>
   </dialog>
 
   <dialog id="memory-add-dialog" aria-labelledby="memory-add-title" aria-describedby="memory-add-copy">

@@ -494,14 +494,38 @@ button.connection:focus-visible { outline-offset: 1px; }
 #revise-draft:focus-visible, #memory-draft:focus-visible {
   border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px;
 }
-#revise-status:empty, #memory-status:empty, #memory-add-status:empty, #memory-delete-status:empty { display: none; }
-#revise-status, #memory-add-status, #memory-delete-status { margin-top: 2px; }
+#revise-status:empty, #memory-status:empty, #memory-add-status:empty, #memory-delete-status:empty,
+#document-form-status:empty, #document-read-status:empty, #document-delete-status:empty { display: none; }
+#revise-status, #memory-add-status, #memory-delete-status, #document-form-status, #document-read-status,
+#document-delete-status { margin-top: 2px; }
+#document-name {
+  width: 100%; min-height: 36px; padding: 8px 10px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm); background: var(--paper); color: var(--ink); font-size: var(--text-13);
+}
+#document-name::placeholder, #document-content::placeholder { color: var(--faint); }
+#document-name:focus-visible, #document-content:focus-visible {
+  border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px;
+}
+#document-content {
+  width: 100%; min-height: 180px; padding: 8px 10px; resize: vertical;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-13); line-height: 1.6;
+}
+.document-content {
+  max-height: 52vh; overflow: auto; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: var(--radius-sm); background: var(--surface-muted); color: var(--ink);
+  font-size: var(--text-13); line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere;
+}
 .work-memory { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-top: 1px solid var(--line); }
 .work-memory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.work-memory-head .quiet-button { white-space: nowrap; }
 .work-memory-head h3 { font-size: var(--text-16); }
 .work-memory-head p { margin-block-start: 3px; color: var(--muted); font-size: var(--text-11); line-height: 1.5; }
 .work-memory .activity-list { margin-block-start: var(--space-2); }
 .memory-content { font-size: var(--text-13); line-height: 1.55; overflow-wrap: anywhere; }
+.document-title { display: block; font-size: var(--text-13); overflow-wrap: anywhere; }
+.document-actions { display: flex; align-items: center; gap: var(--space-2); }
+#document-dialog .dialog-body { display: grid; gap: 10px; }
 .memory-meta { margin-block-start: 3px; color: var(--muted); font-size: var(--text-10); }
 .primary-button.danger { border-color: var(--danger); background: var(--danger); color: var(--paper); }
 .primary-button.danger:hover { background: color-mix(in srgb, var(--danger) 84%, var(--ink)); }

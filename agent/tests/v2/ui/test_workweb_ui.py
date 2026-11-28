@@ -1906,3 +1906,66 @@ def test_memory_section_adds_and_forgets_a_real_memory(ui_browser, workweb_serve
         expect(page.locator("#memory-list")).not_to_contain_text("用户喜欢在傍晚散步。")
     finally:
         context.close()
+
+
+def test_documents_section_creates_opens_edits_and_deletes(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#work-title")).to_have_text("工具与文件")
+        expect(page.locator("#document-section")).to_be_visible()
+        expect(page.locator("#document-empty")).to_be_visible()
+        expect(page.locator("#document-empty")).to_have_text("还没有来源资料。")
+
+        page.locator("#document-add").click()
+        expect(page.locator("#document-dialog")).to_be_visible()
+        page.locator("#document-name").fill("散步手记")
+        page.locator("#document-content").fill("傍晚沿河走一圈，风从东边来。")
+        page.locator("#document-save").click()
+        expect(page.locator("#document-dialog")).to_be_hidden()
+        expect(page.locator("#document-list")).to_contain_text("散步手记")
+        expect(page.locator("#documents-status")).to_contain_text("资料已保存")
+        created = page.request.get(base + "/documents", headers=headers).json()["items"]
+        assert [row["title"] for row in created] == ["散步手记"]
+
+        page.locator("#document-list li").first.get_by_role("button", name="打开").click()
+        expect(page.locator("#document-read-dialog")).to_be_visible()
+        expect(page.locator("#document-read-title")).to_have_text("散步手记")
+        expect(page.locator("#document-read-content")).to_have_text("傍晚沿河走一圈，风从东边来。")
+        page.locator("#document-read-edit").click()
+        expect(page.locator("#document-dialog")).to_be_visible()
+        expect(page.locator("#document-dialog-title")).to_have_text("编辑资料")
+        expect(page.locator("#document-name")).to_have_value("散步手记")
+        page.locator("#document-content").fill("傍晚沿河走一圈，风从东边来，路过旧书店。")
+        page.locator("#document-save").click()
+        expect(page.locator("#document-dialog")).to_be_hidden()
+        expect(page.locator("#documents-status")).to_contain_text("资料已更新")
+
+        listing = page.request.get(base + "/documents", headers=headers).json()["items"]
+        assert len(listing) == 1 and listing[0]["revision"] == 2
+        detail = page.request.get(base + "/documents/" + listing[0]["id"], headers=headers).json()
+        assert "旧书店" in detail["content"]
+
+        page.locator("#document-list li").first.get_by_role("button", name="删除").click()
+        expect(page.locator("#document-delete-dialog")).to_be_visible()
+        expect(page.locator("#document-delete-name")).to_have_text("散步手记")
+        page.locator("#document-delete-confirm").click()
+        expect(page.locator("#document-delete-dialog")).to_be_hidden()
+        expect(page.locator("#document-list")).not_to_contain_text("散步手记")
+        expect(page.locator("#documents-status")).to_contain_text("已删除这份资料")
+        assert page.request.get(base + "/documents", headers=headers).json()["items"] == []
+
+        page.reload()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#document-empty")).to_be_visible()
+    finally:
+        context.close()

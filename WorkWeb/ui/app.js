@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=15";
+} from "./api.js?v=16";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -58,6 +58,11 @@ let reviseBusy = false;
 let revisionAwaiting = null;
 let memoryBusy = false;
 let memoryForget = null;
+let documentBusy = false;
+let documentEdit = null;
+let documentReading = null;
+let documentForget = null;
+let documentReadToken = 0;
 let ticketTimer;
 let ticketPollUntil = 0;
 let ticketTailUntil = 0;
@@ -770,14 +775,225 @@ async function confirmMemoryForget() {
   }
 }
 
+async function loadDocuments() {
+  const api = client;
+  if (!api || page !== "files") return false;
+  const status = element("documents-status");
+  status.textContent = "正在读取资料…";
+  element("document-empty").hidden = true;
+  try {
+    const rows = await api.documents(AbortSignal.timeout(10000));
+    if (api !== client || page !== "files") return false;
+    element("document-list").replaceChildren(...rows.map(documentRecord));
+    element("document-empty").hidden = rows.length > 0;
+    status.textContent = "";
+    return true;
+  } catch (error) {
+    if (api !== client) return false;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return false;
+    }
+    status.textContent = "暂时无法读取来源资料。可以重新打开这个页面再试。";
+    return false;
+  }
+}
+
+function documentRecord(row) {
+  const item = child("li", "");
+  const body = child("div", "");
+  body.append(child("strong", row.title, "document-title"));
+  const meta = ["第 " + (row.revision ?? 1) + " 版", formatDate(row.at, timeFormat)].filter(Boolean).join(" · ");
+  body.append(child("p", meta, "memory-meta"));
+  const actions = child("div", "", "document-actions");
+  const open = child("button", "打开", "work-action");
+  open.type = "button";
+  open.addEventListener("click", () => void openDocumentRead(row));
+  const remove = child("button", "删除", "work-action");
+  remove.type = "button";
+  remove.addEventListener("click", () => openDocumentForget(row));
+  actions.append(open, remove);
+  item.append(body, actions);
+  return item;
+}
+
+function updateDocumentControls() {
+  for (const id of ["document-save", "document-cancel", "close-document",
+    "document-delete-confirm", "document-delete-cancel", "close-document-delete"]) {
+    element(id).disabled = documentBusy;
+  }
+  element("document-name").readOnly = documentBusy;
+  element("document-content").readOnly = documentBusy;
+}
+
+function openDocumentForm(doc = null) {
+  if (!client || documentBusy) return;
+  documentEdit = doc;
+  element("document-dialog-title").textContent = doc ? "编辑资料" : "新建资料";
+  element("document-dialog-copy").textContent = doc ?
+    "保存会生成新版本；已有引用与记忆保持原样。" :
+    "资料会作为来源保存，之后的检索与引用可以使用它。";
+  element("document-name").value = doc?.title || "";
+  element("document-content").value = doc?.content || "";
+  element("document-form-status").textContent = "";
+  updateDocumentControls();
+  element("document-dialog").showModal();
+  element("document-name").focus();
+}
+
+function closeDocumentForm() {
+  if (documentBusy) return;
+  if (element("document-dialog").open) element("document-dialog").close();
+}
+
+async function submitDocument() {
+  const api = client;
+  if (!api || documentBusy) return;
+  const title = element("document-name").value.trim();
+  const content = element("document-content").value.trim();
+  const status = element("document-form-status");
+  if (!title || !content) {
+    status.textContent = "标题和正文都要有。";
+    element(!title ? "document-name" : "document-content").focus();
+    return;
+  }
+  const target = documentEdit;
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在保存…";
+  try {
+    await api.saveDocument(
+      { id: target?.id, title, content, revision: target?.revision ?? 0 },
+      AbortSignal.timeout(15000),
+    );
+    if (api !== client) return;
+    element("document-dialog").close();
+    if (await loadDocuments()) {
+      element("documents-status").textContent = target ? "资料已更新。" : "资料已保存。";
+    }
+    element("document-add").focus();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("document-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      element("document-dialog").close();
+      if (await loadDocuments()) element("documents-status").textContent = "资料已经变化，已重新读取。";
+      return;
+    }
+    if (error instanceof RequestError && error.status === 422) {
+      status.textContent = "标题或正文不符合要求。可以修改后再试。";
+    } else {
+      status.textContent = "暂时没有保存。内容还在，可以再试一次。";
+    }
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
+async function openDocumentRead(row) {
+  if (!client || documentBusy) return;
+  documentReading = row;
+  const token = ++documentReadToken;
+  element("document-read-title").textContent = row.title;
+  element("document-read-meta").textContent = "正在读取…";
+  element("document-read-content").textContent = "";
+  element("document-read-status").textContent = "";
+  element("document-read-edit").disabled = true;
+  element("document-read-dialog").showModal();
+  try {
+    const doc = await client.document(row.id, AbortSignal.timeout(10000));
+    if (token !== documentReadToken) return;
+    documentReading = doc;
+    element("document-read-title").textContent = doc.title;
+    element("document-read-meta").textContent = "第 " + (doc.revision ?? 1) + " 版" +
+      (formatDate(doc.at, timeFormat) ? " · " + formatDate(doc.at, timeFormat) : "");
+    element("document-read-content").textContent = doc.content;
+    element("document-read-edit").disabled = false;
+  } catch (error) {
+    if (token !== documentReadToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    element("document-read-meta").textContent = "";
+    element("document-read-status").textContent = "暂时无法读取这份资料。可以关闭后再试。";
+  }
+}
+
+function closeDocumentRead() {
+  documentReadToken += 1;
+  documentReading = null;
+  if (element("document-read-dialog").open) element("document-read-dialog").close();
+}
+
+function openDocumentForget(row) {
+  if (!client || documentBusy) return;
+  documentForget = row;
+  element("document-delete-name").textContent = row.title;
+  element("document-delete-status").textContent = "";
+  updateDocumentControls();
+  element("document-delete-dialog").showModal();
+  element("document-delete-cancel").focus();
+}
+
+function closeDocumentForget() {
+  if (documentBusy) return;
+  documentForget = null;
+  if (element("document-delete-dialog").open) element("document-delete-dialog").close();
+}
+
+async function confirmDocumentForget() {
+  const api = client;
+  const target = documentForget;
+  if (!api || !target || documentBusy) return;
+  const status = element("document-delete-status");
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在删除…";
+  try {
+    await api.forgetDocument(target.id, target.revision, AbortSignal.timeout(12000));
+    if (api !== client) return;
+    documentForget = null;
+    element("document-delete-dialog").close();
+    if (await loadDocuments()) element("documents-status").textContent = "已删除这份资料。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("document-delete-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      documentForget = null;
+      element("document-delete-dialog").close();
+      if (await loadDocuments()) element("documents-status").textContent = "资料已经变化，已重新读取。";
+      return;
+    }
+    status.textContent = "暂时无法删除。可以关闭后再试。";
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
 function refreshWork(name) {
   if (!isReady()) return;
   const current = selection;
   const api = client;
   const revision = ++workRevision;
   const active = () => current === selection && revision === workRevision && page === name;
-  element("memory-section").hidden = name !== "files" || !client;
-  if (name === "files" && client) void loadMemory();
+  const files = name === "files" && Boolean(client);
+  element("memory-section").hidden = !files;
+  element("document-section").hidden = !files;
+  if (files) {
+    void loadMemory();
+    void loadDocuments();
+  }
   void showWorkPage(name, current, client, active, async (artifact, trigger) => {
     const loaded = await showArtifact(current, artifact, false, true);
     if (loaded && active()) openReport(trigger, artifact);
@@ -2192,6 +2408,37 @@ element("memory-delete-dialog").addEventListener("cancel", (event) => {
 });
 element("memory-delete-dialog").addEventListener("close", () => {
   if (!memoryBusy) memoryForget = null;
+});
+element("document-add").addEventListener("click", () => openDocumentForm());
+element("document-save").addEventListener("click", () => void submitDocument());
+element("document-cancel").addEventListener("click", closeDocumentForm);
+element("close-document").addEventListener("click", closeDocumentForm);
+element("document-read-close").addEventListener("click", closeDocumentRead);
+element("close-document-read").addEventListener("click", closeDocumentRead);
+element("document-read-edit").addEventListener("click", () => {
+  const doc = documentReading;
+  if (!doc || documentBusy) return;
+  closeDocumentRead();
+  openDocumentForm(doc);
+});
+element("document-delete-confirm").addEventListener("click", () => void confirmDocumentForget());
+element("document-delete-cancel").addEventListener("click", closeDocumentForget);
+element("close-document-delete").addEventListener("click", closeDocumentForget);
+element("document-dialog").addEventListener("cancel", (event) => {
+  if (documentBusy) event.preventDefault();
+});
+element("document-dialog").addEventListener("close", () => {
+  if (!documentBusy) documentEdit = null;
+});
+element("document-read-dialog").addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeDocumentRead();
+});
+element("document-delete-dialog").addEventListener("cancel", (event) => {
+  if (documentBusy) event.preventDefault();
+});
+element("document-delete-dialog").addEventListener("close", () => {
+  if (!documentBusy) documentForget = null;
 });
 element("clarification-form").addEventListener("submit", (event) => {
   event.preventDefault();

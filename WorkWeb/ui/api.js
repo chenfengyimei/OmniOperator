@@ -274,6 +274,53 @@ export class WorkbenchClient {
     if ((await json(response)).deleted !== true) throw new ProtocolError("memory_forget");
   }
 
+  /** @returns {Promise<Document[]>} */
+  async documents(signal) {
+    const response = await this.#request(this.#scope("/documents"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id) || text(row.document_id),
+      title: text(row.title),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      at: text(row.created_at),
+    })).filter((row) => row.id && row.title);
+  }
+
+  async document(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId)), signal,
+    );
+    const row = await json(response);
+    const id = text(row.id) || text(row.document_id);
+    if (!id) throw new ProtocolError("document");
+    return {
+      id,
+      title: text(row.title),
+      content: text(row.content),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      at: text(row.created_at),
+    };
+  }
+
+  async saveDocument(document, signal) {
+    const path = document.id ? "/documents/" + encodeURIComponent(document.id) : "/documents";
+    const body = {
+      title: document.title,
+      content: document.content,
+      revision: document.revision || 0,
+    };
+    const response = await this.#request(this.#scope(path), signal, body, document.id ? "PUT" : "POST");
+    const row = await json(response);
+    const id = text(row.id) || text(row.document_id);
+    if (!id) throw new ProtocolError("document");
+    return text(row.id) || text(row.document_id);
+  }
+
+  async forgetDocument(documentId, revision, signal) {
+    const path = "/documents/" + encodeURIComponent(documentId) + "?revision=" + encodeURIComponent(revision);
+    const response = await this.#request(this.#scope(path), signal, undefined, "DELETE");
+    if ((await json(response)).erased !== true) throw new ProtocolError("document_erase");
+  }
+
   /** @returns {Promise<Run[]>} */
   async runs(session, signal) {
     if (!session) return [];
