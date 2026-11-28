@@ -365,6 +365,10 @@ def test_summary_and_erasure_are_visible_in_the_workbench(ui_browser, v2_server,
         expect(page.locator("#context-status")).to_contain_text("已登记持久摘要", timeout=15000)
         page.get_by_role("button", name="查看当前摘要", exact=True).click()
         expect(page.locator("#summary-body")).to_contain_text("已覆盖")
+        # 检查器在发送后自动展开；先收起，才能点到对话消息上的遗忘操作。
+        if page.locator("#inspector-close").is_visible():
+            page.locator("#inspector-close").click()
+            expect(page.locator("#inspector-panel")).to_have_attribute("data-open", "false")
         if width in {390, 1440}:
             output = REPOSITORY_ROOT / "temp/build/v2-ui"
             output.mkdir(parents=True, exist_ok=True)
