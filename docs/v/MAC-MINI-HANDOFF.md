@@ -13,7 +13,7 @@
 
 [现行状态](STATUS.md) · [OWA 实现](reference/OMNIWEAVE.md) · [Phase 4 验收证据](evidence/owa-phase4-jobs-watchdog-2026-11-28.json) · [2026-11-23 macOS 候选证据](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-macos-release-candidate-2026-11-23.json)
 
-当前基线的功能导航守卫仍断言 226 项 HTTP 操作。源码提取与 OpenAPI 均已匹配 228 项，新增两条为作业查询和取消。固定计数留给 Windows 的共享集成收尾。
+功能导航守卫已随源码提取与 OpenAPI 的 228 项操作更新（新增两条为作业查询和取消）。
 
 ## 双设备分工
 
