@@ -91,14 +91,27 @@ def dependency_bundle(tmp_path: Path) -> Path:
     return directory
 
 
-def installation_home(tmp_path: Path, schema_version: str | None = None) -> Path:
+def installation_home(tmp_path: Path, schema_version: str | None = None, wheel_sha256: str | None = None) -> Path:
     home = tmp_path / "home"
-    home.mkdir()
+    (home / "runtime").mkdir(parents=True)
     from omni.domain.installation import make_installation
 
     head = preflight_module._migration_head() or "v2_0066"
     receipt = make_installation("2026-11-29T00:00:00+00:00", schema_version or head, head)
     (home / "installation.json").write_text(json.dumps(receipt), encoding="utf-8")
+    (home / "runtime" / "current.json").write_text(
+        json.dumps(
+            {
+                "format": "omni-runtime-1",
+                "wheel_sha256": wheel_sha256 or "f" * 64,
+                "schema_version": schema_version or head,
+                "mode": "venv",
+                "python_version": "3.12.16",
+                "activated_at": "2026-11-29T00:00:00+00:00",
+            }
+        ),
+        encoding="utf-8",
+    )
     return home
 
 
@@ -114,7 +127,31 @@ def test_preflight_reports_ok_facts_for_a_coherent_candidate(tmp_path):
     assert checks["dependency_bundle"]["facts"]["wheel_count"] == 2
     assert checks["installation"]["status"] == "ok"
     assert checks["installation"]["facts"]["schema_aligned_with_repo"] is True
+    assert checks["runtime"]["status"] == "ok"
+    assert checks["runtime"]["facts"]["mode"] == "venv"
     assert report["pending"] == ["--wheel 未提供；提供候选 wheel 以登记其指纹"]
+
+
+def test_preflight_aligns_the_deployed_runtime_with_the_candidate_wheel(tmp_path):
+    wheel = tmp_path / "omnioperator-0.1.0-py3-none-any.whl"
+    wheel.write_bytes(b"candidate wheel bytes")
+    recorded = hashlib.sha256(wheel.read_bytes()).hexdigest()
+    home = installation_home(tmp_path, wheel_sha256=recorded)
+    report = preflight_module.preflight(None, wheel, None, home)
+    runtime = report["checks"]["runtime"]
+    assert runtime["status"] == "ok"
+    assert runtime["facts"]["same_wheel_as_candidate"] is True
+
+    other = tmp_path / "other.whl"
+    other.write_bytes(b"a different candidate")
+    report = preflight_module.preflight(None, other, None, home)
+    assert report["checks"]["runtime"]["facts"]["same_wheel_as_candidate"] is False
+    assert report["checks"]["runtime"]["status"] == "ok", "a different wheel is a fact, not a schema mismatch"
+
+    stale = installation_home(tmp_path / "stale", schema_version="v2_0001", wheel_sha256=recorded)
+    report = preflight_module.preflight(None, wheel, None, stale)
+    assert report["checks"]["runtime"]["status"] == "mismatch"
+    assert report["checks"]["runtime"]["facts"]["schema_aligned_with_repo"] is False
 
 
 def test_preflight_distinguishes_mismatch_unreadable_and_missing(tmp_path):

@@ -255,8 +255,38 @@ def check_installation(home: Path | None) -> dict:
     return {"status": "ok", "facts": facts}
 
 
+def check_runtime(home: Path | None, wheel_sha256: str | None) -> dict:
+    """Boot alignment: the deployed runtime receipt against the candidate wheel."""
+    if home is None:
+        return {"status": "missing", "detail": "--home 未提供；提供测试实例目录以核对运行回执", "facts": {}}
+    runtime_path = home / "runtime" / "current.json"
+    if not runtime_path.is_file():
+        return {"status": "missing", "detail": f"实例缺少运行回执: {runtime_path}", "facts": {}}
+    runtime, status = _load_json(runtime_path)
+    if runtime is None:
+        return {"status": status, "detail": "runtime/current.json 无法读取", "facts": {}}
+    if runtime.get("format") != "omni-runtime-1" or not isinstance(runtime.get("wheel_sha256"), str):
+        return {"status": "mismatch", "detail": "运行回执不符合 omni-runtime-1", "facts": runtime}
+    facts = {
+        "wheel_sha256": runtime["wheel_sha256"],
+        "schema_version": runtime.get("schema_version"),
+        "mode": runtime.get("mode"),
+        "python_version": runtime.get("python_version"),
+        "activated_at": runtime.get("activated_at"),
+    }
+    head = _migration_head()
+    facts["schema_aligned_with_repo"] = bool(head is not None and runtime.get("schema_version") == head)
+    if wheel_sha256 is not None:
+        facts["same_wheel_as_candidate"] = bool(facts["wheel_sha256"] == wheel_sha256)
+    if not facts["schema_aligned_with_repo"]:
+        return {"status": "mismatch", "detail": "运行 schema 头与仓库迁移头不一致", "facts": facts}
+    return {"status": "ok", "facts": facts}
+
+
 def preflight(build: Path | None, wheel: Path | None, deps: Path | None, home: Path | None) -> dict:
     helper_build = check_helper_build(build)
+    wheel_check = check_wheel(wheel)
+    wheel_sha256 = wheel_check["facts"].get("sha256") if wheel_check["status"] == "ok" else None
     report = {
         "format": "omni-macos-preflight-1",
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -268,9 +298,10 @@ def preflight(build: Path | None, wheel: Path | None, deps: Path | None, home: P
         "checks": {
             "helper_build": helper_build,
             "fixed_helper": check_fixed_helper(helper_build.get("facts") if helper_build["status"] == "ok" else None),
-            "wheel": check_wheel(wheel),
+            "wheel": wheel_check,
             "dependency_bundle": check_dependency_bundle(deps),
             "installation": check_installation(home),
+            "runtime": check_runtime(home, wheel_sha256 if isinstance(wheel_sha256, str) else None),
         },
     }
     report["pending"] = [
