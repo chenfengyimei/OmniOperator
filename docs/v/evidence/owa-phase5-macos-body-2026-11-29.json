@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "source_sha": "f91b6df6fdcf3c7e42a26fb66f578e610e92ddeb",
+  "v2_base_sha": "c9c27acf8bc7367cad4267f1782070fb30b8c1ad",
+  "platform": "macOS 27.2.1 arm64 (Aqua, uid 501)",
+  "python": "3.12.16",
+  "alembic_head": "v2_0065",
+  "helper": {
+    "executable_sha256": "463599d1b06d77fdb28179333463e757371534ce8d2cd5094ed4c33f53dacb2b",
+    "signing": "ad_hoc",
+    "tcc": "Accessibility/ScreenCapture/InputMonitoring granted on this candidate (2026-11-28 闭环，恢复后生效)"
+  },
+  "command_prefix": "uv run --no-sync",
+  "scoped_suites": [
+    {
+      "scope": "macOS 平台专项 + 新增 bodies 用例（v2_0065 基线）",
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 29.89,
+      "modules": [
+        "agent/tests/v2/platforms/macos",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py"
+      ]
+    },
+    {
+      "scope": "schema 迁移守卫（v2_0065 头、owa_body_endpoints、epoch 单调触发器）",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 10.17,
+      "modules": ["agent/tests/v2/operations/test_v2_schema_release.py"]
+    }
+  ],
+  "real_machine_loop": {
+    "driver": "temp/build/omni-mac-body-loop/driver.py（私有回执 receipts.json 与 state/ 目录留在本机）",
+    "production_entries": "instance.body 六能力（capabilities/health/execute/revoke/cancel/quiescent）+ instance.desktop 观察链 + instance.application 审批，全部为共享生产端口；桌面后端为真实 DesktopBackend（launchservices 传输 + TCC 已授权候选 helper）",
+    "target": "自有 OmniDesktopFixture 窗口（org.omnioperator.desktophelper.fixture，独立 state.json 后验）",
+    "steps": [
+      "capabilities：body_id=desktop/semantic、kind=desktop、single_writer=true、writable=true、body_epoch=1（懒注册成功）",
+      "重复登记返回 duplicate=true 且代次不变（T07 幂等半边）",
+      "execute→owner 审批→真实 helper 原生 set_text：run succeeded，fixture state.json text=mac-body-first（真机原生实写闭环）",
+      "T07 双写者争用（背靠背批准，3 次尝试）：0 并发原生写入。attempt1 双方顺序成功（租约释放→顺序复用交接）；attempt0/2 后来者被安全拒绝未派发（desktop_observation_expired，观察被前一位写者消费）。真机未复现 desktop_cleanup_pending 租约边界拒绝——该边界为注入慢原生可复现的时序行为，离线 test_two_writers_contend_on_one_body_lease 覆盖；Windows 真机取证同样列为 pending",
+      "T12 代次门（真机确定性通过）：epoch1 捕获命令→revoke 使 body_epoch=2→原审批批准后派发被拒 owa_body_epoch_stale，零原生派发（fixture text 不变）",
+      "quiescent=true、cancel={cancelled:true,quiescent:true}、backend resident=0、instance.close complete residual=[]"
+    ],
+    "health_observations": "health.actions.leases 持锁期间=1、释放后=0；revoke 后 online_state=online 且 online_observed_at 刷新（时限观测语义）"
+  },
+  "t_signoff": {
+    "T07": "真机单写持有人成立：0 并发原生写入 + 顺序复用 + 未派发安全拒绝带原因；实例级单可写挂载由 5ec805a5 迁移约束兜底",
+    "T08": "沿用既有桌面 unknown 语义（2026-11-28 候选 helper 三份验收）与 owa-phase5-desktop-body-2026-11-29.json 登记的离线证据；本批真机未注入新的 unknown 场景",
+    "T12": "真机代次门 owa_body_epoch_stale 确定性通过 + 零原生派发；关闭序 quiescent/cancel/回收全绿"
+  },
+  "static_checks": "本批无源码改动（纯验收与证据）；基线源码的专项与守卫在新头复跑通过",
+  "full_suite": false,
+  "full_suite_note": "专项驱动；无源码改动，不触发集成收尾全量条件",
+  "commits": ["本批证据与台账提交"],
+  "pending_real_machine": [
+    "真机 desktop_cleanup_pending 租约边界拒绝需注入慢原生或在共享端口提供受控派发闸（与 Windows 真机取证同一事项）",
+    "锁屏/睡眠恢复、72 小时正式采样、干净机 Gatekeeper 仍按发布范围另行安排"
+  ],
+  "next": "MAC 行签核 T07/T12 真机半边并把 desktop_cleanup_pending 真机取证需求并入共享集成批次；Windows T09/T12 已收口（79023e22），macOS 数字身体生产派发的共享前置条件已满足，扩大启用范围按所有者决定"
+}
