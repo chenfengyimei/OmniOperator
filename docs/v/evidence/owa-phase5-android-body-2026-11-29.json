@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "alembic_head": "v2_0067",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "Android 全套（集成 FakeAdb + 模型路径 + HTTP + 迁移）+ 身体套件（接入 Android 身体后回归）",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 264.13,
+      "modules": [
+        "agent/tests/v2/integrations/test_v2_android.py",
+        "agent/tests/v2/integrations/test_v2_android_model.py",
+        "agent/tests/v2/integrations/test_v2_android_migration.py",
+        "agent/tests/v2/http/test_v2_android_http.py",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py"
+      ]
+    }
+  ],
+  "static_checks": {
+    "ruff": "改动源文件与测试 check + format 通过",
+    "pyright": "改动源文件 0 错误（UnitOfWork 协议 android_dispatch 补第 4 参）"
+  },
+  "full_suite": false,
+  "full_suite_note": "专项驱动（-n 0 指定文件），全量 pytest 留待多模块集成收尾执行一次",
+  "github_ci_dispatched": false,
+  "commits": [],
+  "acceptance": {
+    "T07 单写者（Android 按设备身体）": {
+      "evidence": [
+        "test_android_device_body_registration_and_epoch_gate：一部授权设备注册为一个可写身体（kind=android、physical_scope=android/<device-digest>、body_epoch=1），同设备幂等重注册；第二控制 Agent 挂载被 owa_body_mount_conflict 拒绝",
+        "设备级租约既有合同保持：android_input/android_restore_ime 派发继续经 lease_acquire(android/<digest>)，身体层不做第二套互斥"
+      ]
+    },
+    "T12 代次门（Android 按设备身体）": {
+      "evidence": [
+        "owner 命令提交时按设备 scope 盖章 body_epoch（android_input 于 _submit 经 observed authority 的 device_sha256，restore_ime 于 restore_ime 提交经 environment→grant 设备）",
+        "revoke（body.revoke→epoch=2）后派发被拒：action denied、owa_body_epoch_stale、FakeAdb 零写入（fake.writes==0、初始屏文本未动）；新命令捕获新代次正常派发（hello world 单次写入）",
+        "门落位于既有仓库闸门：android_dispatch（android_input owner 路径，模型路径 android_act 不盖章不受门）与 android_unicode_recovery_dispatch（restore_ime）"
+      ]
+    },
+    "T13 六能力（Android 按设备身体）": {
+      "evidence": [
+        "capabilities/health：body.capabilities/health(agent, android/<digest>) 按模式动态登记与观测（health 含 actions 健康+backend 健康）；cancel：body.cancel_android 后台真实静默时释放设备租约并报告 {cancelled, quiescent}；execute 走既有 owner 命令管线（submit→审批→engine→租约派发），revoke 复用 BodyRuntime.revoke"
+      ]
+    }
+  },
+  "design_notes": [
+    "Android 身体是按物理设备的：physical_scope=android/<device-digest>（既有租约键单源化为 domain.android.body_scope），一设备一登记行，uq_owa_body_writable 部分唯一索引保证每设备单控制 Agent；BodyRuntime.ensure 对 android/<64hex> 模式动态生成 BodySpec",
+    "owner 工具 schema（android_input/android_restore_ime）增加可选 body_epoch 属性（桌面同款）；模型路径 android_act 不盖章也不设门——代次门是 owner 身体命令语义",
+    "android_dispatch 闸门签名加 body_epoch 参数（UnitOfWork 协议同步）；未登记设备/未盖章命令行为不变",
+    "AndroidService 新增公共 cancel（后台静默才释放租约，报告真实状态）；BodyRuntime.quiescent 纳入 android"
+  ],
+  "gaps": [
+    "终端 body_epoch 门随真机批次（Mac 侧已交付终端代次派发门真机证据 22689e6e/1210e79a 回流）",
+    "真实 Android 设备（helper + 设备本地同意）取证待真机批次；本批为 FakeAdb 隔离链路",
+    "Android 多设备并行身体（一次实例多部设备各自登记）未单列用例——登记/互斥按 scope 天然隔离，随真机批次补"
+  ],
+  "pending_real_machine": [
+    "真实 Android 设备上的 body 注册、owner 命令代次门与 cancel 取证（FakeAdb 已覆盖协议层）"
+  ]
+}

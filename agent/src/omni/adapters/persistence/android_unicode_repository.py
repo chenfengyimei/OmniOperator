@@ -8,7 +8,7 @@ from typing import Any, cast
 from sqlalchemy import select, update
 
 from ...application.ports import Record
-from ...domain.android import RESTORE_SPEC, identity
+from ...domain.android import RESTORE_SPEC, body_scope, digest, identity
 from ...domain.android_unicode import fingerprint, ime_component, profile
 from ...domain.contracts import BusinessError
 from ...domain.credentials import reference_fingerprint
@@ -235,6 +235,18 @@ class AndroidUnicodeRepositories(ConfigurationRepositories):
             or row["original_ime"] != arguments["original_ime"]
         ):
             raise BusinessError("android_ime_recovery_changed", "IME obligation changed; prepare a new recovery")
+        # The device body's epoch closes the gate of a generation that was
+        # revoked between approval and dispatch (spec §13).
+        if arguments.get("body_epoch") is not None:
+            epoch = self.connection.execute(
+                select(s.owa_body_endpoints.c.body_epoch).where(
+                    s.owa_body_endpoints.c.agent_id == agent_id,
+                    s.owa_body_endpoints.c.physical_scope == body_scope(digest(row["device"])),
+                    s.owa_body_endpoints.c.writable == 1,
+                )
+            ).scalar_one_or_none()
+            if epoch is not None and int(str(arguments["body_epoch"])) != int(epoch):
+                raise BusinessError("owa_body_epoch_stale", "The Android body epoch advanced after this approval")
         prior = self.connection.execute(
             select(s.actions.c.id)
             .where(

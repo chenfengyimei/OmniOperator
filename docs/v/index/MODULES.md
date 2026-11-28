@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`631393072f33bb81f270cdebe7f26972f7083c1891d1e92ec75cdbc9dfe97894`。包含 65 个职责模块、958 个源码/界面文件。
+源码指纹：`bb358eca139d64668e4d2880076f4d86976215e923cbd5ed5df5d353a10bf0ea`。包含 65 个职责模块、958 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -13,7 +13,7 @@
 | [agent/src/omni/domain/__init__.py](../../../agent/src/omni/domain/__init__.py) | V2 | 1 | V2 business rules. No storage, operating-system or transport dependencies. |
 | [agent/src/omni/domain/action_review.py](../../../agent/src/omni/domain/action_review.py) | V2 | 199 | Owner observations about unknown writes; does not settle actions, authorize replay or release model costs. |
 | [agent/src/omni/domain/agents.py](../../../agent/src/omni/domain/agents.py) | V2 | 30 | Owner-managed Agent names and bounds; no credentials, state copying or platform access. |
-| [agent/src/omni/domain/android.py](../../../agent/src/omni/domain/android.py) | V2 | 393 | Android identities, bounded UI observations and approved input contracts; no native I/O. |
+| [agent/src/omni/domain/android.py](../../../agent/src/omni/domain/android.py) | V2 | 418 | Android identities, bounded UI observations and approved input contracts; no native I/O. |
 | [agent/src/omni/domain/android_explore.py](../../../agent/src/omni/domain/android_explore.py) | V2 | 217 | Pure Android explore_app state graph: structural screen keys, bounded edges and summaries. |
 | [agent/src/omni/domain/android_unicode.py](../../../agent/src/omni/domain/android_unicode.py) | V2 | 121 | Pinned helper profiles and authenticated, bounded Unicode input messages; no device I/O. |
 | [agent/src/omni/domain/audit_retention.py](../../../agent/src/omni/domain/audit_retention.py) | V2 | 291 | Agent audit-retention subjects, frozen previews and explicit plans; performs no I/O or deletion. |
@@ -109,10 +109,10 @@
 |---|---|---:|---|
 | [agent/src/omni/application/__init__.py](../../../agent/src/omni/application/__init__.py) | V2 | 1 | V2 use cases consume ports and domain types, never infrastructure. |
 | [agent/src/omni/application/action_review.py](../../../agent/src/omni/application/action_review.py) | V2 | 111 | Owner reconciliation records observations, never dispatches an action or rewrites its result. |
-| [agent/src/omni/application/android.py](../../../agent/src/omni/application/android.py) | V2 | 802 | Owner Android device grants, ephemeral observations and shared approved actions; no platform I/O. |
+| [agent/src/omni/application/android.py](../../../agent/src/omni/application/android.py) | V2 | 830 | Owner Android device grants, ephemeral observations and shared approved actions; no platform I/O. |
 | [agent/src/omni/application/background_review.py](../../../agent/src/omni/application/background_review.py) | V2 | 389 | Own one bounded post-turn reviewer per finished run; proposals stay pending until the owner decides. |
 | [agent/src/omni/application/bilibili.py](../../../agent/src/omni/application/bilibili.py) | V2 | 318 | Owner Bilibili queries and publication preparation; all sending remains in shared approvals/outbox. |
-| [agent/src/omni/application/body_runtime.py](../../../agent/src/omni/application/body_runtime.py) | V2 | 227 | OmniWeave digital body runtime: typed capabilities over registered platform bodies. |
+| [agent/src/omni/application/body_runtime.py](../../../agent/src/omni/application/body_runtime.py) | V2 | 251 | OmniWeave digital body runtime: typed capabilities over registered platform bodies. |
 | [agent/src/omni/application/browsers.py](../../../agent/src/omni/application/browsers.py) | V2 | 201 | Owner browser commands using the shared run, approval and action ledger on the managed body. |
 | [agent/src/omni/application/capabilities.py](../../../agent/src/omni/application/capabilities.py) | V2 | 129 | Register capability providers and capture a deterministic per-run tool surface. |
 | [agent/src/omni/application/clarify.py](../../../agent/src/omni/application/clarify.py) | V2 | 42 | Owner-facing clarification use cases; the model-side wait lives in the engine run coroutine. |
@@ -150,7 +150,7 @@
 | [agent/src/omni/application/operations.py](../../../agent/src/omni/application/operations.py) | V2 | 127 | Bounded operational queries and privacy-preserving diagnostic export; no model or device actions. |
 | [agent/src/omni/application/people.py](../../../agent/src/omni/application/people.py) | V2 | 78 | Owner-facing people and personal-document use cases; no ORM or filesystem access. |
 | [agent/src/omni/application/persona.py](../../../agent/src/omni/application/persona.py) | V2 | 80 | Owner-only persona growth projection over the approved reflection ledger. |
-| [agent/src/omni/application/ports.py](../../../agent/src/omni/application/ports.py) | V2 | 1217 | Application boundaries. Implementations belong to adapters. |
+| [agent/src/omni/application/ports.py](../../../agent/src/omni/application/ports.py) | V2 | 1219 | Application boundaries. Implementations belong to adapters. |
 | [agent/src/omni/application/qq.py](../../../agent/src/omni/application/qq.py) | V2 | 270 | Own bounded QQ listeners and owner conversation grants; turns use the shared V2 kernel. |
 | [agent/src/omni/application/reflections.py](../../../agent/src/omni/application/reflections.py) | V2 | 148 | Local reflection control and owner review use cases sharing one transactional ledger. |
 | [agent/src/omni/application/release_drain.py](../../../agent/src/omni/application/release_drain.py) | V2 | 30 | Bind release draining to the existing once-only boot control; reconciliation never sends another request. |
@@ -239,8 +239,8 @@
 | [agent/src/omni/adapters/persistence/__init__.py](../../../agent/src/omni/adapters/persistence/__init__.py) | V2 | 1 | Only this package owns application SQL, connections and schema evolution. |
 | [agent/src/omni/adapters/persistence/action_predicates.py](../../../agent/src/omni/adapters/persistence/action_predicates.py) | V2 | 65 | One current owner-resolution predicate; never rewrites raw action observations or acknowledges model costs. |
 | [agent/src/omni/adapters/persistence/action_review_repository.py](../../../agent/src/omni/adapters/persistence/action_review_repository.py) | V2 | 446 | Owner observation ledger for uncertain actions; original actions, costs and delivery state remain unchanged. |
-| [agent/src/omni/adapters/persistence/android_repository.py](../../../agent/src/omni/adapters/persistence/android_repository.py) | V2 | 295 | Device grants bind immutable configuration/device identities; actions remain in the shared ledger. |
-| [agent/src/omni/adapters/persistence/android_unicode_repository.py](../../../agent/src/omni/adapters/persistence/android_unicode_repository.py) | V2 | 251 | Immutable helper profiles and durable IME restoration obligations; input truth stays in actions. |
+| [agent/src/omni/adapters/persistence/android_repository.py](../../../agent/src/omni/adapters/persistence/android_repository.py) | V2 | 308 | Device grants bind immutable configuration/device identities; actions remain in the shared ledger. |
+| [agent/src/omni/adapters/persistence/android_unicode_repository.py](../../../agent/src/omni/adapters/persistence/android_unicode_repository.py) | V2 | 263 | Immutable helper profiles and durable IME restoration obligations; input truth stays in actions. |
 | [agent/src/omni/adapters/persistence/audit_pruning.py](../../../agent/src/omni/adapters/persistence/audit_pruning.py) | V2 | 57 | Offline audit-pruning bindings; shared infrastructure owns locks, verified backups and plan files. |
 | [agent/src/omni/adapters/persistence/audit_pruning_repository.py](../../../agent/src/omni/adapters/persistence/audit_pruning_repository.py) | V2 | 103 | Persist reviewed audit deletion and its proof atomically; preserve identities and business ledgers. |
 | [agent/src/omni/adapters/persistence/audit_retention_repository.py](../../../agent/src/omni/adapters/persistence/audit_retention_repository.py) | V2 | 216 | Bounded metadata-only audit retention preview; never deletes rows or creates executable plans. |
@@ -585,7 +585,7 @@
 | [agent/src/omni/composition/features/action_reviews.py](../../../agent/src/omni/composition/features/action_reviews.py) | V2 | 15 | Bind review decisions to executor activity and the schedule notifier. |
 | [agent/src/omni/composition/features/android.py](../../../agent/src/omni/composition/features/android.py) | V2 | 31 | Construct the Android feature and advertise its approved tool surface. |
 | [agent/src/omni/composition/features/bilibili.py](../../../agent/src/omni/composition/features/bilibili.py) | V2 | 14 | Bind Bilibili reads and publication drafts to the shared channel provider. |
-| [agent/src/omni/composition/features/body.py](../../../agent/src/omni/composition/features/body.py) | V2 | 33 | Bind the OmniWeave body runtime to the registered desktop, terminal and browser bodies. |
+| [agent/src/omni/composition/features/body.py](../../../agent/src/omni/composition/features/body.py) | V2 | 36 | Bind the OmniWeave body runtime to the registered desktop, terminal and browser bodies. |
 | [agent/src/omni/composition/features/browser.py](../../../agent/src/omni/composition/features/browser.py) | V2 | 20 | Bind owner browser actions to the managed browser worker. |
 | [agent/src/omni/composition/features/catalog.py](../../../agent/src/omni/composition/features/catalog.py) | V2 | 160 | Declare bundled feature installers and their authenticated routers. |
 | [agent/src/omni/composition/features/configurations.py](../../../agent/src/omni/composition/features/configurations.py) | V2 | 10 | Register model and routing configuration views over the instance database. |

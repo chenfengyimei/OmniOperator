@@ -20,6 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
+from ..domain.android import body_scope_of
 from ..domain.browsers import BROWSER_BODY_SCOPE
 from ..domain.contracts import BusinessError
 from ..domain.desktop_actions import DESKTOP_BODY_SCOPE
@@ -29,6 +30,7 @@ from .ports import Clock, DatabasePort, DesktopBackendPort, Record, TerminalBack
 from .terminals import TerminalService
 
 if TYPE_CHECKING:
+    from .android import AndroidService
     from .browsers import BrowserActions
 
 DESKTOP_BODY_ID = DESKTOP_BODY_SCOPE
@@ -56,6 +58,14 @@ BROWSER_CAPABILITIES: Record = {
     "resource": BROWSER_BODY_SCOPE,
     "admission": "review",
     "writes": ["browser_navigate", "browser_click", "browser_fill", "browser_dialog"],
+}
+
+ANDROID_KIND = "android"
+ANDROID_CAPABILITIES: Record = {
+    "operations": ["execute", "cancel"],
+    "resource": "device",
+    "admission": "owner",
+    "per_device": True,
 }
 
 
@@ -89,6 +99,7 @@ class BodyRuntime:
         terminal_backend: TerminalBackendPort,
         terminals: TerminalService,
         browser_actions: BrowserActions,
+        android: AndroidService,
         clock: Clock,
         *,
         accepting: Callable[[], bool],
@@ -99,6 +110,7 @@ class BodyRuntime:
         self._terminal_backend = terminal_backend
         self._terminals = terminals
         self._browser_actions = browser_actions
+        self._android = android
         self._clock = clock
         self._accepting = accepting
         self._closing = False
@@ -108,6 +120,10 @@ class BodyRuntime:
         if self._closing:
             raise BusinessError("body_unavailable", "The body runtime is closing", status=503)
         spec = SPECS.get(body_id)
+        if spec is None and body_scope_of(body_id) is not None:
+            # Android devices register per physical resource: one body row per
+            # granted device, its scope being the normalized device key.
+            spec = BodySpec(body_id, ANDROID_KIND, 1, ANDROID_CAPABILITIES, body_id, True)
         if spec is None:
             raise BusinessError("owa_body_missing", "This body kind is not registered", status=404)
         return await self._db.write(
@@ -131,6 +147,8 @@ class BodyRuntime:
             backend, extra = self._terminal_backend, {"sessions": self._terminals.review_quiescent()}
         elif body_id == BROWSER_BODY_ID:
             backend, extra = self._browser_actions.worker, {"actions": self._browser_actions.health()}
+        elif body_scope_of(body_id) is not None:
+            backend, extra = self._android, {"actions": self._android.health()}
         else:
             backend, extra = self._desktop_backend, {"actions": self._desktop.actions.health()}
         try:
@@ -195,6 +213,11 @@ class BodyRuntime:
         """Reclaim the managed browser worker, then report actual quiescence."""
         return await self._browser_actions.cancel(agent_id, timeout_s=max(0, timeout_s))
 
+    async def cancel_android(self, agent_id: str, body_id: str, *, timeout_s: float = 5) -> Record:
+        """Release held device leases once the backend is actually quiescent."""
+        await self.ensure(agent_id, body_id)
+        return await self._android.cancel(agent_id, timeout_s=max(0, timeout_s))
+
     async def revoke(self, agent_id: str, body_id: str = DESKTOP_BODY_ID) -> Record:
         """Advance the body epoch: every previously captured dispatch gate closes."""
         await self.ensure(agent_id, body_id)
@@ -206,6 +229,7 @@ class BodyRuntime:
             and self._desktop.actions.quiescent()
             and self._terminals.review_quiescent()
             and self._browser_actions.quiescent()
+            and self._android.quiescent()
         )
 
     def summary(self) -> Record:

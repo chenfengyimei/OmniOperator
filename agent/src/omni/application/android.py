@@ -16,6 +16,7 @@ from ..domain.android import (
     SPEC,
     access_request,
     action_request,
+    body_scope,
     device,
     digest,
     identity,
@@ -218,6 +219,13 @@ class AndroidService:
                 "target_serial": row["device_serial"],
                 "original_ime": row["original_ime"],
             }
+            # The device body's epoch closes the gate of a generation revoked
+            # between approval and dispatch (spec §13).
+            body_epoch = await self._db.read(
+                lambda u: u.omniweave_body_epoch_by_scope(agent_id, body_scope(digest(row["device"])))
+            )
+            if body_epoch is not None:
+                arguments["body_epoch"] = body_epoch
             return await self._db.write(
                 lambda u: u.accept_owner_command(
                     agent_id, session_id, request_id, fingerprint, arguments, tool=RESTORE_SPEC.name
@@ -429,6 +437,15 @@ class AndroidService:
                 "observation_sha256": observed["tree_sha256"],
                 "params": request["params"],
             }
+            # Stamp the device body's epoch so the dispatch gate can close a
+            # generation that was revoked between approval and dispatch.
+            body_epoch = await self._db.read(
+                lambda u: u.omniweave_body_epoch_by_scope(
+                    agent_id, body_scope(cast(str, observed_authority["grant"]["device_sha256"]))
+                )
+            )
+            if body_epoch is not None:
+                arguments["body_epoch"] = body_epoch
             self._bindings[key] = {
                 "agent_id": agent_id,
                 "request": {k: v for k, v in request.items() if k != "text"},
@@ -576,7 +593,12 @@ class AndroidService:
                     lambda u: u.owner_dispatch(context.agent_id, context.run_id, operation_id, dispatch_arguments, tool)
                 )
             await self._db.read(
-                lambda u: u.android_dispatch(context.agent_id, cast(str, observed["grant_id"]), operation_id)
+                lambda u: u.android_dispatch(
+                    context.agent_id,
+                    cast(str, observed["grant_id"]),
+                    operation_id,
+                    cast(int | None, dispatch_arguments.get("body_epoch")),
+                )
             )
 
         try:
@@ -587,7 +609,7 @@ class AndroidService:
             lease = await self._db.write(
                 lambda u: u.lease_acquire(
                     context.agent_id,
-                    "android/" + cast(str, observed_authority["grant"]["device_sha256"]),
+                    body_scope(cast(str, observed_authority["grant"]["device_sha256"])),
                     context.run_id,
                 )
             )
@@ -686,7 +708,7 @@ class AndroidService:
             if row is None:
                 raise invalid()
             lease = await self._db.write(
-                lambda u: u.lease_acquire(context.agent_id, "android/" + digest(row["device"]), context.run_id)
+                lambda u: u.lease_acquire(context.agent_id, body_scope(digest(row["device"])), context.run_id)
             )
             if lease is None:
                 raise BusinessError("android_busy", "Android device resource is held")
@@ -774,6 +796,12 @@ class AndroidService:
                 )
             )
             self._leases.remove(lease)
+
+    async def cancel(self, agent_id: str, *, timeout_s: float = 5) -> Record:
+        """Best-effort cancel: release held device leases once the backend is quiescent."""
+        del agent_id, timeout_s
+        await self._release_leases()
+        return {"cancelled": not self._leases, "quiescent": self.quiescent()}
 
     def health(self) -> Record:
         return {

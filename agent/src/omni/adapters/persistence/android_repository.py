@@ -8,7 +8,7 @@ from typing import Any, cast
 from sqlalchemy import select, update
 
 from ...application.ports import Record
-from ...domain.android import ACCESS_SPEC, access_request, connection, digest
+from ...domain.android import ACCESS_SPEC, access_request, body_scope, connection, digest
 from ...domain.android import device as device_record
 from ...domain.contracts import BusinessError
 from . import schema as s
@@ -190,8 +190,21 @@ class AndroidRepositories(ConfigurationRepositories):
                 row.update(packages=[], kinds=[], availability="android_access_scope_changed")
         return rows
 
-    def android_dispatch(self, agent_id: str, grant_id: str, action_id: str) -> None:
+    def android_dispatch(self, agent_id: str, grant_id: str, action_id: str, body_epoch: int | None = None) -> None:
         authority = self.android_authorize(agent_id, grant_id)
+        # Owner commands stamp the device body's epoch; a revoke between approval
+        # and dispatch closes this gate for the stamped generation (spec §13).
+        if body_epoch is not None:
+            epoch = self.connection.execute(
+                select(s.owa_body_endpoints.c.body_epoch).where(
+                    s.owa_body_endpoints.c.agent_id == agent_id,
+                    s.owa_body_endpoints.c.physical_scope
+                    == body_scope(cast(str, cast(Record, authority["grant"])["device_sha256"])),
+                    s.owa_body_endpoints.c.writable == 1,
+                )
+            ).scalar_one_or_none()
+            if epoch is not None and int(body_epoch) != int(epoch):
+                raise BusinessError("owa_body_epoch_stale", "The Android body epoch advanced after this approval")
         serial = cast(Record, cast(Record, authority["grant"])["device"])["serial"]
         cleanup = self.connection.execute(
             select(s.android_unicode_environments.c.id)

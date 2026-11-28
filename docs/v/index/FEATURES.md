@@ -176,7 +176,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_skills_http.py agent
 
 **应用服务**
 
-- [agent/src/omni/application/android.py#AndroidService.capture](../../../agent/src/omni/application/android.py#L348)
+- [agent/src/omni/application/android.py#AndroidService.capture](../../../agent/src/omni/application/android.py#L356)
 
 **适配器与仓储**
 

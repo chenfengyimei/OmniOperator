@@ -84,6 +84,13 @@ from omni_test_support.v2.android import (
     wait_state as wait_state,
 )
 
+from omni.domain.android import (
+    body_scope as body_scope,
+)
+from omni.domain.android import (
+    digest as digest,
+)
+
 
 def test_real_managed_worker_observe_capture_and_approved_ascii_use_single_ledger(tmp_path):
     async def scenario():
@@ -423,5 +430,58 @@ def test_cancelled_run_and_shutdown_retain_instance_until_worker_is_reclaimed(tm
             fake.allow_dump.set()
             report = await asyncio.wait_for(close_until_quiescent(instance.close, 10), 15)
             assert report["complete"] and not fake.writes
+
+    asyncio.run(scenario())
+
+
+def test_android_device_body_registration_and_epoch_gate(tmp_path):
+    """One granted device registers as one writable body; a revoke closes the dispatch gate (T07/T12)."""
+
+    async def scenario():
+        async with prepared(tmp_path) as (instance, fake, agent, _, session, grant):
+            body = instance.body
+            scope = body_scope(digest(grant["device"]))
+            registered = await body.capabilities(agent, scope)
+            assert registered["body_id"] == scope and registered["kind"] == "android"
+            assert registered["writable"] is True and registered["physical_scope"] == scope
+            assert registered["body_epoch"] == 1
+            again = await body.capabilities(agent, scope)
+            assert again["duplicate"] is True and again["body_epoch"] == 1
+
+            def new_agent(u):
+                return u.create_agent("Second device control agent")["id"]
+
+            second = await instance._database.write(new_agent)
+            with pytest.raises(BusinessError, match="already mounted by another control Agent"):
+                await body.capabilities(second, scope)
+
+            # The approved command stamps the current epoch; a revoke between
+            # approval and dispatch closes the gate and nothing reaches the device.
+            request, _ = await request_for(instance, agent, session, grant)
+            receipt = await instance.android.submit(agent, request)
+            instance.application.notify()
+            await wait_state(instance.application, agent, receipt["run_id"], {"waiting_approval"})
+            revoked = await body.revoke(agent, scope)
+            assert revoked["body_epoch"] == 2
+            await approve(instance, agent, receipt)
+            run = await wait_state(instance.application, agent, receipt["run_id"], {"succeeded", "failed"})
+            assert run["state"] == "failed", run
+            command = await instance._database.read(lambda u: u.owner_command(agent, receipt["run_id"]))
+            action = await instance._database.read(lambda u: u.action(agent, str(command["action_id"])))
+            assert action["state"] == "denied", (action["state"], action["result"])
+            assert action["result"]["error_code"] == "owa_body_epoch_stale", action["result"]
+            assert not fake.writes and fake.text == "hello"  # the initial screen text is untouched
+
+            # A fresh command captures the new generation and dispatches normally.
+            fresh, _ = await request_for(instance, agent, session, grant)
+            fresh_receipt = await instance.android.submit(agent, fresh)
+            instance.application.notify()
+            await approve(instance, agent, fresh_receipt)
+            fresh_run = await wait_state(instance.application, agent, fresh_receipt["run_id"], {"succeeded", "failed"})
+            assert fresh_run["state"] == "succeeded", fresh_run
+            assert fake.text == "hello world" and len(fake.writes) == 1
+            assert await body.cancel_android(agent, scope) == {"cancelled": True, "quiescent": True}
+            health = await body.health(agent, scope)
+            assert health["body"]["online_state"] == "online" and health["actions"]["leases"] == 0
 
     asyncio.run(scenario())

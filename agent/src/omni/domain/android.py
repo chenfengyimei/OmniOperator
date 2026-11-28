@@ -50,6 +50,29 @@ def digest(value: object) -> str:
     ).hexdigest()
 
 
+# The normalized body resource key for one physical Android device: the grant's
+# device digest. Registration, capabilities, the body lease and the dispatch
+# epoch gate share it (spec §13/§14).
+ANDROID_BODY_PREFIX = "android/"
+
+
+def body_scope(device_sha256: str) -> str:
+    if not isinstance(device_sha256, str) or re.fullmatch(r"[0-9a-f]{64}", device_sha256) is None:
+        raise invalid()
+    return ANDROID_BODY_PREFIX + device_sha256
+
+
+def body_scope_of(value: str) -> str | None:
+    """Return the scope when value is one, else None (legacy keys pass through)."""
+    if (
+        isinstance(value, str)
+        and value.startswith(ANDROID_BODY_PREFIX)
+        and re.fullmatch(r"[0-9a-f]{64}", value[len(ANDROID_BODY_PREFIX) :])
+    ):
+        return value
+    return None
+
+
 def connection(value: Mapping[str, object]) -> dict[str, object]:
     if value.get("driver") != "android" or value.get("credential_ref"):
         raise invalid("android_configuration_invalid")
@@ -190,6 +213,7 @@ RESTORE_SPEC = ToolSpec(
             "revision": {"type": "integer"},
             "target_serial": {"type": "string"},
             "original_ime": {"type": "string"},
+            "body_epoch": {"type": "integer", "minimum": 1},
         },
     },
     writes=True,
@@ -315,6 +339,7 @@ SPEC = ToolSpec(
             "target_user": {"type": "integer"},
             "target_resource": {"type": "string"},
             "observation_sha256": {"type": "string"},
+            "body_epoch": {"type": "integer", "minimum": 1},
         },
     },
     writes=True,
