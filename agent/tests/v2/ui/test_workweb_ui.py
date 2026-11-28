@@ -1954,6 +1954,20 @@ def test_documents_section_creates_opens_edits_and_deletes(ui_browser, workweb_s
         detail = page.request.get(base + "/documents/" + listing[0]["id"], headers=headers).json()
         assert "旧书店" in detail["content"]
 
+        page.locator("#document-list li").first.get_by_role("button", name="打开").click()
+        expect(page.locator("#document-history")).to_contain_text("第 1 版")
+        expect(page.locator("#document-history")).to_contain_text("第 2 版")
+        expect(page.locator("#document-history")).to_contain_text("当前")
+        page.get_by_role("button", name="查看第 1 版").click()
+        expect(page.locator("#document-read-content")).to_have_text("傍晚沿河走一圈，风从东边来。")
+        expect(page.locator("#document-read-note")).to_contain_text("只读")
+        expect(page.locator("#document-read-edit")).to_be_hidden()
+        expect(page.locator("#document-read-latest")).to_be_visible()
+        page.locator("#document-read-latest").click()
+        expect(page.locator("#document-read-content")).to_contain_text("旧书店")
+        expect(page.locator("#document-read-edit")).to_be_visible()
+        page.locator("#document-read-close").click()
+
         page.locator("#document-list li").first.get_by_role("button", name="删除").click()
         expect(page.locator("#document-delete-dialog")).to_be_visible()
         expect(page.locator("#document-delete-name")).to_have_text("散步手记")

@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=17";
+} from "./api.js?v=18";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -72,6 +72,8 @@ let documentEdit = null;
 let documentReading = null;
 let documentForget = null;
 let documentReadToken = 0;
+let documentReadLatest = null;
+let documentHistoryRows = [];
 let documentSearchToken = 0;
 let ticketTimer;
 let ticketPollUntil = 0;
@@ -928,25 +930,90 @@ async function submitDocument() {
   }
 }
 
+function renderDocumentHistory(rows, latestRevision) {
+  const wrap = element("document-history-wrap");
+  const list = element("document-history");
+  wrap.hidden = rows.length === 0;
+  list.replaceChildren(...[...rows].sort((left, right) => right.revision - left.revision).map((row) => {
+    const item = child("li", "");
+    const date = formatDate(row.at, timeFormat);
+    item.append(child("span", "第 " + row.revision + " 版" + (date ? " · " + date : "")));
+    if (row.revision === latestRevision) {
+      item.append(child("span", "当前", "state-pill"));
+    } else {
+      const view = child("button", "查看第 " + row.revision + " 版", "work-action");
+      view.type = "button";
+      view.addEventListener("click", () => void showDocumentVersion(row));
+      item.append(view);
+    }
+    return item;
+  }));
+}
+
+function renderDocumentRead(doc) {
+  const latest = documentReadLatest;
+  const isLatest = !latest || doc.revision === latest.revision;
+  element("document-read-title").textContent = doc.title;
+  element("document-read-meta").textContent = "第 " + (doc.revision ?? 1) + " 版" +
+    (formatDate(doc.at, timeFormat) ? " · " + formatDate(doc.at, timeFormat) : "");
+  element("document-read-content").textContent = doc.content;
+  element("document-read-note").hidden = isLatest;
+  element("document-read-note").textContent = isLatest ? "" : "正在查看第 " + doc.revision + " 版，只读。";
+  element("document-read-edit").hidden = !isLatest;
+  element("document-read-latest").hidden = isLatest;
+  element("document-read-edit").disabled = documentBusy;
+  renderDocumentHistory(documentHistoryRows, latest?.revision ?? doc.revision);
+}
+
+async function showDocumentVersion(row) {
+  const api = client;
+  const latest = documentReadLatest;
+  if (!api || !latest) return;
+  const token = documentReadToken;
+  element("document-read-status").textContent = "正在读取第 " + row.revision + " 版…";
+  try {
+    const doc = await api.document(latest.id, AbortSignal.timeout(10000), row.revisionId);
+    if (token !== documentReadToken) return;
+    documentReading = doc;
+    renderDocumentRead(doc);
+    element("document-read-status").textContent = "";
+  } catch (error) {
+    if (token !== documentReadToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    element("document-read-status").textContent = "暂时无法读取这个版本。";
+  }
+}
+
 async function openDocumentRead(row) {
   if (!client || documentBusy) return;
   documentReading = row;
+  documentReadLatest = null;
+  documentHistoryRows = [];
   const token = ++documentReadToken;
   element("document-read-title").textContent = row.title;
   element("document-read-meta").textContent = "正在读取…";
   element("document-read-content").textContent = "";
+  element("document-read-note").hidden = true;
+  element("document-read-note").textContent = "";
+  element("document-history-wrap").hidden = true;
   element("document-read-status").textContent = "";
+  element("document-read-edit").hidden = false;
   element("document-read-edit").disabled = true;
+  element("document-read-latest").hidden = true;
   element("document-read-dialog").showModal();
   try {
-    const doc = await client.document(row.id, AbortSignal.timeout(10000));
+    const [doc, history] = await Promise.all([
+      client.document(row.id, AbortSignal.timeout(10000)),
+      client.documentHistory(row.id, AbortSignal.timeout(10000)).catch(() => []),
+    ]);
     if (token !== documentReadToken) return;
+    documentReadLatest = doc;
     documentReading = doc;
-    element("document-read-title").textContent = doc.title;
-    element("document-read-meta").textContent = "第 " + (doc.revision ?? 1) + " 版" +
-      (formatDate(doc.at, timeFormat) ? " · " + formatDate(doc.at, timeFormat) : "");
-    element("document-read-content").textContent = doc.content;
-    element("document-read-edit").disabled = false;
+    documentHistoryRows = history;
+    renderDocumentRead(doc);
   } catch (error) {
     if (token !== documentReadToken) return;
     if (error instanceof RequestError && error.status === 401) {
@@ -961,6 +1028,10 @@ async function openDocumentRead(row) {
 function closeDocumentRead() {
   documentReadToken += 1;
   documentReading = null;
+  documentReadLatest = null;
+  documentHistoryRows = [];
+  element("document-read-note").hidden = true;
+  element("document-history-wrap").hidden = true;
   if (element("document-read-dialog").open) element("document-read-dialog").close();
 }
 
@@ -2528,9 +2599,16 @@ element("document-read-close").addEventListener("click", closeDocumentRead);
 element("close-document-read").addEventListener("click", closeDocumentRead);
 element("document-read-edit").addEventListener("click", () => {
   const doc = documentReading;
-  if (!doc || documentBusy) return;
+  const latest = documentReadLatest;
+  if (!doc || documentBusy || (latest && doc.revision !== latest.revision)) return;
   closeDocumentRead();
   openDocumentForm(doc);
+});
+element("document-read-latest").addEventListener("click", () => {
+  if (!documentReadLatest) return;
+  documentReading = documentReadLatest;
+  renderDocumentRead(documentReadLatest);
+  element("document-read-status").textContent = "";
 });
 element("document-search-form").addEventListener("submit", (event) => void searchDocuments(event));
 element("document-search").addEventListener("input", () => {

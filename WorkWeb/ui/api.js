@@ -300,10 +300,10 @@ export class WorkbenchClient {
     };
   }
 
-  async document(documentId, signal) {
-    const response = await this.#request(
-      this.#scope("/documents/" + encodeURIComponent(documentId)), signal,
-    );
+  async document(documentId, signal, revisionId) {
+    let path = "/documents/" + encodeURIComponent(documentId);
+    if (revisionId) path += "?revision_id=" + encodeURIComponent(revisionId);
+    const response = await this.#request(this.#scope(path), signal);
     const row = await json(response);
     const id = text(row.id) || text(row.document_id);
     if (!id) throw new ProtocolError("document");
@@ -314,6 +314,17 @@ export class WorkbenchClient {
       revision: Number.isInteger(row.revision) ? row.revision : null,
       at: text(row.created_at),
     };
+  }
+
+  async documentHistory(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId) + "/revisions"), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      revisionId: text(row.id),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      at: text(row.created_at),
+    })).filter((row) => row.revisionId && row.revision !== null);
   }
 
   async saveDocument(document, signal) {
