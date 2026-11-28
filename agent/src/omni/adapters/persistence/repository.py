@@ -528,6 +528,13 @@ class Repositories(
                         cast(str, work["claim_token"]),
                         cast(int, work["lease_fence"]),
                     )
+                # A terminal Run leaves no claim behind: the lease is released
+                # above and the claim fields must not survive the work state.
+                self.connection.execute(
+                    update(s.work_items)
+                    .where(s.work_items.c.run_id == run_id)
+                    .values(claimed_by=None, claim_token=None, lease_fence=None)
+                )
         self.event(agent_id, run_id, "run." + state, {"error_code": error_code})
 
     def event(self, agent_id: str, run_id: str, kind: str, data: Record) -> int:

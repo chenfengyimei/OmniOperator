@@ -586,6 +586,210 @@ def test_goal_revision_cancels_undispatched_job_without_leaks(tmp_path, monkeypa
         assert client.get(base + f"/omniweave/jobs/{job_id}").json()["state"] == "cancelled"
 
 
+def _gated_manifest(parked: threading.Event, release: threading.Event):
+    """Park every job executor between its claim and the pre-dispatch manifest gate."""
+    original = Repositories.omniweave_job_manifest
+
+    def gated_manifest(self, agent_id, run_id, token, fence):
+        parked.set()
+        assert release.wait(timeout=10), "manifest gate leaked"
+        return original(self, agent_id, run_id, token, fence)
+
+    return original, gated_manifest
+
+
+def _assert_zero_dispatch(home, run_id):
+    assert _rows(home, "SELECT count(*) FROM actions WHERE run_id=?", (run_id,)) == [(0,)]
+    assert _rows(home, "SELECT count(*) FROM model_calls WHERE run_id=?", (run_id,)) == [(0,)]
+    assert _rows(home, "SELECT count(*) FROM audit WHERE kind='owa_job.dispatched'") == [(0,)]
+
+
+def test_mandate_revocation_before_dispatch_releases_claim_without_dispatch(tmp_path):
+    """A revoked Mandate denies the pre-dispatch manifest: the executor stays silent and only releases its claim."""
+    parked = threading.Event()
+    release = threading.Event()
+    original, gated = _gated_manifest(parked, release)
+    Repositories.omniweave_job_manifest = gated
+    try:
+        model = JobFlowModel()
+        with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+            agent = _authorize(client, tmp_path)
+            base = _model_base(client, agent)
+            receipt = _submit(client, base, tmp_path)
+            assert parked.wait(timeout=10), "the executor never reached its manifest gate"
+            view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
+            job_id = view["tasks"][0]["job"]["job_id"]
+            session_id = receipt["session_id"]
+            [(run_id, _token, _fence)] = _wait_job(
+                tmp_path,
+                "SELECT owa_jobs.run_id, work_items.claim_token, work_items.lease_fence "
+                "FROM owa_jobs JOIN work_items ON work_items.run_id=owa_jobs.run_id "
+                "WHERE owa_jobs.id=? AND work_items.state='claimed'",
+                (job_id,),
+            )
+            # The executor sits between its claim and the manifest gate; revoke
+            # the captured grant by moving the source session epoch.
+            with sqlite_connection(tmp_path / "data/omni.db", read_only=False) as connection:
+                connection.execute(
+                    "UPDATE sessions SET content_epoch=content_epoch+1 WHERE id=? AND agent_id=?",
+                    (session_id, agent),
+                )
+            release.set()
+
+            # Every re-claim is denied at the manifest; the deferred executor
+            # never dispatches and each defer only releases its own claim.
+            _wait_job(
+                tmp_path,
+                "SELECT work_items.attempt FROM work_items WHERE work_items.run_id=? AND work_items.attempt>=3",
+                (run_id,),
+            )
+            _assert_zero_dispatch(tmp_path, run_id)
+            assert client.get(base + "/approvals").json()["items"] == []
+            detail = client.get(base + f"/omniweave/jobs/{job_id}").json()
+            assert (detail["state"], detail["phase"]) == ("queued", "waiting")
+            assert _rows(tmp_path, "SELECT receipt IS NULL FROM owa_jobs WHERE id=?", (job_id,)) == [(1,)]
+
+            # The owner closes the denied job through the public cancel contract.
+            assert client.post(base + f"/omniweave/jobs/{job_id}/cancel").status_code == 200
+            [(state, error)] = _wait_job(
+                tmp_path, "SELECT state, error_code FROM owa_jobs WHERE id=? AND state='cancelled'", (job_id,)
+            )
+            assert (state, error) == ("cancelled", "owa_job_cancelled")
+            _wait_job(tmp_path, "SELECT state FROM runs WHERE id=? AND state='cancelled'", (run_id,))
+            _wait_job(
+                tmp_path,
+                "SELECT 1 FROM work_items WHERE run_id=? AND state='cancelled' AND claim_token IS NULL",
+                (run_id,),
+            )
+            deadline = 200
+            held = [(1,)]
+            while deadline and held != [(0,)]:
+                time.sleep(0.025)
+                held = _rows(tmp_path, "SELECT count(*) FROM leases WHERE run_id=? AND state='held'", (run_id,))
+                deadline -= 1
+            assert held == [(0,)], held
+            _assert_zero_dispatch(tmp_path, run_id)
+    finally:
+        Repositories.omniweave_job_manifest = original
+        release.set()
+
+
+def test_task_budget_exhaustion_denies_job_dispatch_from_the_original_ledger(tmp_path):
+    """Budget spent by the Worker denies the detached job at dispatch; the ledger stays untouched."""
+    parked = threading.Event()
+    release = threading.Event()
+    original, gated = _gated_manifest(parked, release)
+    Repositories.omniweave_job_manifest = gated
+    try:
+        model = JobFlowModel()
+        with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+            agent = _authorize(client, tmp_path)
+            base = _model_base(client, agent)
+            receipt = _submit(client, base, tmp_path)
+            assert parked.wait(timeout=10), "the executor never reached its manifest gate"
+            view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
+            job_id = view["tasks"][0]["job"]["job_id"]
+            [(run_id, task_id)] = _rows(tmp_path, "SELECT run_id, task_id FROM owa_jobs WHERE id=?", (job_id,))
+            [(attempt_run,)] = _rows(
+                tmp_path,
+                "SELECT run_id FROM owa_task_attempts WHERE task_id=? ORDER BY attempt_no LIMIT 1",
+                (task_id,),
+            )
+            now = SystemClock().now()
+            with sqlite_connection(tmp_path / "data/omni.db", read_only=False) as connection:
+                connection.execute(
+                    "INSERT INTO model_calls (id, agent_id, run_id, model, day, created_at, state, "
+                    "reserved_micro, cost_micro, purpose) VALUES (?, ?, ?, 'fixture', ?, ?, 'settled', 0, ?, 'turn')",
+                    (str(uuid.uuid4()), agent, attempt_run, now[:10], now, 10**12),
+                )
+            release.set()
+
+            [(state, error)] = _wait_job(
+                tmp_path, "SELECT state, error_code FROM owa_jobs WHERE id=? AND state='interrupted'", (job_id,)
+            )
+            assert (state, error) == ("interrupted", "delegation_budget_exceeded")
+            _assert_zero_dispatch(tmp_path, run_id)
+            assert client.get(base + "/approvals").json()["items"] == []
+            assert _rows(tmp_path, "SELECT state FROM runs WHERE id=?", (run_id,)) == [("interrupted",)]
+            _wait_job(
+                tmp_path,
+                "SELECT 1 FROM work_items WHERE run_id=? AND state='failed' AND claim_token IS NULL",
+                (run_id,),
+            )
+            assert _rows(tmp_path, "SELECT count(*) FROM leases WHERE run_id=? AND state='held'", (run_id,)) == [(0,)]
+            detail = client.get(base + f"/omniweave/jobs/{job_id}").json()
+            assert detail["state"] == "interrupted" and detail["phase"] == "interrupted"
+            assert detail["receipt"]["outcome"] == "interrupted"
+            assert detail["receipt"]["error_code"] == "delegation_budget_exceeded"
+            # The injected settled call keeps its ledger row; nothing else moved.
+            assert _rows(
+                tmp_path, "SELECT state, cost_micro FROM model_calls WHERE run_id=? AND cost_micro>0", (attempt_run,)
+            ) == [("settled", 10**12)]
+    finally:
+        Repositories.omniweave_job_manifest = original
+        release.set()
+
+
+def test_reserved_budget_contention_blocks_dispatch_and_keeps_the_reservation_intact(tmp_path):
+    """A frozen concurrent reservation denies the dispatch; aborting it frees the ledger for a fresh check."""
+    parked = threading.Event()
+    release = threading.Event()
+    original, gated = _gated_manifest(parked, release)
+    Repositories.omniweave_job_manifest = gated
+    try:
+        model = JobFlowModel()
+        with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+            agent = _authorize(client, tmp_path)
+            base = _model_base(client, agent)
+            receipt = _submit(client, base, tmp_path)
+            assert parked.wait(timeout=10), "the executor never reached its manifest gate"
+            view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
+            job_id = view["tasks"][0]["job"]["job_id"]
+            [(run_id, task_id)] = _rows(tmp_path, "SELECT run_id, task_id FROM owa_jobs WHERE id=?", (job_id,))
+            [(attempt_run,)] = _rows(
+                tmp_path,
+                "SELECT run_id FROM owa_task_attempts WHERE task_id=? ORDER BY attempt_no LIMIT 1",
+                (task_id,),
+            )
+            now = SystemClock().now()
+            call_id = str(uuid.uuid4())
+            with sqlite_connection(tmp_path / "data/omni.db", read_only=False) as connection:
+                connection.execute(
+                    "INSERT INTO model_calls (id, agent_id, run_id, model, day, created_at, state, "
+                    "reserved_micro, purpose) VALUES (?, ?, ?, 'fixture', ?, ?, 'reserved', ?, 'turn')",
+                    (call_id, agent, attempt_run, now[:10], now, 10**12),
+                )
+            release.set()
+
+            # The concurrent reservation won the race: the dispatch is denied
+            # with the same pre-dispatch contract and the freeze stays intact.
+            [(state, error)] = _wait_job(
+                tmp_path, "SELECT state, error_code FROM owa_jobs WHERE id=? AND state='interrupted'", (job_id,)
+            )
+            assert (state, error) == ("interrupted", "delegation_budget_exceeded")
+            _assert_zero_dispatch(tmp_path, run_id)
+            assert _rows(
+                tmp_path, "SELECT state, reserved_micro, cost_micro FROM model_calls WHERE id=?", (call_id,)
+            ) == [("reserved", 10**12, None)]
+
+            # The contending call aborts without charge; the ledger no longer blocks.
+            with sqlite_connection(tmp_path / "data/omni.db", read_only=False) as connection:
+                connection.execute("UPDATE model_calls SET state='not_sent' WHERE id=?", (call_id,))
+        from omni.adapters.persistence.sqlalchemy_access import database_engine
+
+        engine = database_engine(tmp_path / "data/omni.db")
+        try:
+            with engine.connect() as connection:
+                connection.info["omni_write"] = True
+                unit = Repositories(connection, SystemClock(), UUIDs(), "budget-probe")
+                unit.delegation_check_budget(agent, attempt_run, 0)
+        finally:
+            engine.dispose()
+    finally:
+        Repositories.omniweave_job_manifest = original
+        release.set()
+
+
 def test_plain_turns_progress_while_job_holds_executor(tmp_path):
     model = JobFlowModel()
     with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:

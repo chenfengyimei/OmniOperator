@@ -270,11 +270,20 @@ class OmniWeaveJobRepositories(RepositoryBase):
 
     def omniweave_job_dispatch(self, agent_id: str, run_id: str, token: str, fence: int, job_id: str) -> None:
         unit = cast(UnitOfWork, self)
+        job = self._one(s.owa_jobs, agent_id, job_id)
+        task_run = self.connection.execute(
+            select(s.owa_tasks.c.run_id).where(s.owa_tasks.c.agent_id == agent_id, s.owa_tasks.c.id == job["task_id"])
+        ).scalar_one_or_none()
+        if task_run is not None:
+            # Tool dispatch is a permission enforcement point too: the detached job
+            # spends no model calls itself, but a task or goal budget already
+            # exhausted by its Worker denies the dispatch from the same ledger,
+            # inside the transaction that would otherwise mark it dispatched.
+            unit.delegation_check_budget(agent_id, str(task_run), 0)
         unit.start_claimed_run(agent_id, run_id, token, fence)
         run = unit.get_run(agent_id, run_id)
         if run["state"] == "queued":
             unit.transition(agent_id, run_id, "running")
-        job = self._one(s.owa_jobs, agent_id, job_id)
         if job["state"] == "queued":
             self.connection.execute(
                 update(_jobs)
