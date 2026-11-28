@@ -602,6 +602,7 @@ button.connection:focus-visible { outline-offset: 1px; }
 .schedule-row .work-detail { margin: 0; text-align: right; }
 .schedule-side { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .schedule-side .inline-button { min-height: 26px; }
+.history-subtitle { margin: 10px 0 2px; font-size: var(--text-13); font-weight: 650; color: var(--ink); }
 @media (max-width: 520px) {
   .schedule-side { justify-content: flex-start; }
 }

@@ -2660,6 +2660,7 @@ def test_tools_page_reads_schedule_history(ui_browser, workweb_server):
         expect(page.locator("#schedule-history-list")).to_contain_text("修订 1")
         expect(page.locator("#schedule-history-list")).to_contain_text("午后散步")
         expect(page.locator("#schedule-history-list")).to_contain_text("傍晚散步")
+        expect(page.locator("#schedule-occurrence-status")).to_contain_text("还没有运行记录")
         page.locator("#schedule-history-done").click()
         expect(page.locator("#schedule-history-dialog")).to_be_hidden()
     finally:

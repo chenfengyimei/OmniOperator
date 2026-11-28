@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=37">
+  <link rel="stylesheet" href="workspace.css?v=38">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=45"></script>
+  <script type="module" src="app.js?v=46"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -445,6 +445,9 @@
     <div class="dialog-body">
       <ul id="schedule-history-list" class="activity-list"></ul>
       <p id="schedule-history-status" class="work-detail" role="status"></p>
+      <h3 class="history-subtitle">运行记录</h3>
+      <ul id="schedule-occurrence-list" class="activity-list"></ul>
+      <p id="schedule-occurrence-status" class="work-detail" role="status"></p>
     </div>
     <footer class="dialog-actions">
       <button id="schedule-history-done" class="quiet-button" type="button">关闭</button>

@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=34";
+} from "./api.js?v=35";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1331,13 +1331,25 @@ async function openScheduleHistory(row) {
   const api = client;
   if (!api || !row) return;
   element("schedule-history-list").replaceChildren();
+  element("schedule-occurrence-list").replaceChildren();
   element("schedule-history-status").textContent = "正在读取…";
+  element("schedule-occurrence-status").textContent = "正在读取…";
   element("schedule-history-dialog").showModal();
   element("schedule-history-done").focus();
-  try {
-    const revisions = await api.scheduleHistory(row.id, AbortSignal.timeout(10000));
-    if (api !== client) return;
-    revisions.sort((left, right) => right.revision - left.revision);
+  const [historyResult, occurrenceResult] = await Promise.allSettled([
+    api.scheduleHistory(row.id, AbortSignal.timeout(10000)),
+    api.scheduleOccurrences(row.id, AbortSignal.timeout(10000)),
+  ]);
+  if (api !== client) return;
+  for (const result of [historyResult, occurrenceResult]) {
+    if (result.status === "rejected" && result.reason instanceof RequestError && result.reason.status === 401) {
+      element("schedule-history-dialog").close();
+      expireConnection();
+      return;
+    }
+  }
+  if (historyResult.status === "fulfilled") {
+    const revisions = [...historyResult.value].sort((left, right) => right.revision - left.revision);
     element("schedule-history-list").replaceChildren(...revisions.map((revision) => {
       const item = document.createElement("li");
       item.className = "schedule-row";
@@ -1351,14 +1363,30 @@ async function openScheduleHistory(row) {
       return item;
     }));
     element("schedule-history-status").textContent = revisions.length ? "" : "还没有修订记录。";
-  } catch (error) {
-    if (api !== client) return;
-    if (error instanceof RequestError && error.status === 401) {
-      element("schedule-history-dialog").close();
-      expireConnection();
-      return;
-    }
+  } else {
     element("schedule-history-status").textContent = "暂时无法读取修订历史。可以稍后重试。";
+  }
+  if (occurrenceResult.status === "fulfilled") {
+    const occurrences = occurrenceResult.value;
+    element("schedule-occurrence-list").replaceChildren(...occurrences.map((occurrence) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const label = document.createElement("strong");
+      label.textContent = "第 " + occurrence.sequence + " 次";
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      const states = {
+        pending: "等待", enqueued: "已排队", blocked: "阻塞", cancelled: "已取消", legacy: "旧记录",
+      };
+      detail.textContent = (occurrence.localTime || "时间未知") + " · " +
+        (states[occurrence.state] || occurrence.state) +
+        (occurrence.runState ? " · 运行 " + occurrence.runState : "");
+      item.append(label, detail);
+      return item;
+    }));
+    element("schedule-occurrence-status").textContent = occurrences.length ? "" : "还没有运行记录。";
+  } else {
+    element("schedule-occurrence-status").textContent = "暂时无法读取运行记录。可以稍后重试。";
   }
 }
 
