@@ -428,6 +428,40 @@ export class WorkbenchClient {
     if (!(await json(response)).resolved) throw new ProtocolError("approval");
   }
 
+  async clarifications(signal) {
+    const response = await this.#request(this.#scope("/clarifications"), signal);
+    return items(await json(response))
+      .filter((row) => text(row.id) && Array.isArray(row.questions) && Number.isInteger(row.revision))
+      .map((row) => ({
+        id: text(row.id),
+        runId: text(row.run_id),
+        state: text(row.state),
+        revision: row.revision,
+        policyRevision: Number.isInteger(row.policy_revision) ? row.policy_revision : row.revision,
+        expiresAt: text(row.expires_at),
+        questions: row.questions.filter(record).map((question) => ({
+          qid: text(question.qid),
+          question: text(question.question),
+          choices: Array.isArray(question.choices) ? question.choices.filter((item) => typeof item === "string") : null,
+          multiSelect: question.multi_select === true,
+        })),
+      }));
+  }
+
+  async respondClarification(request, answers, signal) {
+    const path = "/clarifications/" + encodeURIComponent(request.id) + "/respond";
+    const response = await this.#request(this.#scope(path), signal, {
+      answers, revision: request.revision, policy_revision: request.policyRevision,
+    });
+    if (!(await json(response)).resolved) throw new ProtocolError("clarification");
+  }
+
+  async cancelClarification(request, notice, signal) {
+    const path = "/clarifications/" + encodeURIComponent(request.id) + "/cancel";
+    const response = await this.#request(this.#scope(path), signal, { revision: request.revision, notice });
+    if (!(await json(response)).resolved) throw new ProtocolError("clarification");
+  }
+
   async cancel(runId, signal) {
     const path = "/runs/" + encodeURIComponent(runId) + "/cancel";
     const response = await this.#request(this.#scope(path), signal, {});

@@ -120,7 +120,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "第二批已接：会话内审批（原生确认、一次性范围、按策略修订提交并回读，409/404 重读）、运行停止（cancel 终态、保留草稿与阅读位置）、工作进展真实执行事件，以及真实父／子 Run 的 Worker 对话与执行详情。下一步：待澄清接口、OmniWeave dispatch 的 Ticket／多 Worker／产物，以及跨会话与跨 Run 的审批越权对照。",
+      "next": "第二批已完成：服务器父／子 Run 与执行事件、会话内审批与停止、待澄清回答／跳过、真实会话任务、两个真实会话的待回答隔离，均由隔离 V2 浏览器回归覆盖。第三批：隔离实例开启 OmniWeave dispatch，接 PUT main-session 绑定、Ticket／任务依赖、多 Worker 与交付产物；随后跨 Agent／跨 Run 权限对照、合并分支与仓库全量。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",

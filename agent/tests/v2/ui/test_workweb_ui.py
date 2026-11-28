@@ -71,6 +71,82 @@ class DelegatingModel:
         return ModelReply("Parent completed.", cost_micro=0)
 
 
+CLARIFY_QUESTIONS = [{"question": "Which approach should I take?", "choices": ["Alpha", "Beta"]}]
+
+
+class ClarifyingModel:
+    """Ask one structured question, then report which answer reached the model."""
+
+    async def complete(self, messages, tools, settings):
+        if "clarify" not in {tool.name for tool in tools}:
+            return ModelReply("好的。", cost_micro=0)
+        if not any(message["role"] == "tool" for message in messages):
+            return ModelReply(
+                "",
+                (Invocation("clarify", "clarify", {"questions": CLARIFY_QUESTIONS}),),
+                cost_micro=0,
+                completion_reason="tool_calls",
+            )
+        text = str(messages[-1].get("content", ""))
+        if "cancelled" in text.lower():
+            return ModelReply("这次先不选。", cost_micro=0)
+        if "Alpha" in text:
+            return ModelReply("按 Alpha 继续。", cost_micro=0)
+        return ModelReply("按 Beta 继续。", cost_micro=0)
+
+
+class TodoModel:
+    """Read the task plan, write one observed item, then answer."""
+
+    async def complete(self, messages, tools, settings):
+        if "todo_list" not in {tool.name for tool in tools}:
+            return ModelReply("好的。", cost_micro=0)
+        results = [message for message in messages if message["role"] == "tool"]
+        if not results:
+            return ModelReply(
+                "",
+                (Invocation("todo-read", "todo_list", {}),),
+                cost_micro=0,
+                completion_reason="tool_calls",
+            )
+        if len(results) == 1:
+            return ModelReply(
+                "",
+                (
+                    Invocation(
+                        "todo-write",
+                        "todo_list",
+                        {
+                            "revision": 0,
+                            "todos": [{"id": "t1", "content": "核对会议时间", "status": "pending"}],
+                        },
+                    ),
+                ),
+                cost_micro=0,
+                completion_reason="tool_calls",
+            )
+        return ModelReply("任务已经列好了。", cost_micro=0)
+
+
+class TwoSessionClarifyModel:
+    """Ask a session-specific question; both sessions stay pending for the UI scope test."""
+
+    async def complete(self, messages, tools, settings):
+        if "clarify" not in {tool.name for tool in tools}:
+            return ModelReply("好的。", cost_micro=0)
+        last_user = max((i for i, message in enumerate(messages) if message["role"] == "user"), default=0)
+        if not any(message["role"] == "tool" for message in messages[last_user:]):
+            text = str(messages[last_user].get("content", ""))
+            question = "选择 A 后怎么继续？" if "A" in text else "选择 B 后怎么继续？"
+            return ModelReply(
+                "",
+                (Invocation("clarify", "clarify", {"questions": [{"question": question, "choices": ["继续", "停止"]}]}),),
+                cost_micro=0,
+                completion_reason="tool_calls",
+            )
+        return ModelReply("已经收到你的选择。", cost_micro=0)
+
+
 class SlowModel:
     """Keep the run alive long enough for the view to stop it."""
 
@@ -152,6 +228,24 @@ def workweb_slow_server(tmp_path):
 @pytest.fixture
 def workweb_delegation_server(tmp_path):
     with _serve_workweb(tmp_path, DelegatingModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_clarify_server(tmp_path):
+    with _serve_workweb(tmp_path, ClarifyingModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_todo_server(tmp_path):
+    with _serve_workweb(tmp_path, TodoModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_two_session_server(tmp_path):
+    with _serve_workweb(tmp_path, TwoSessionClarifyModel()) as value:
         yield value
 
 
@@ -1324,5 +1418,148 @@ def test_worker_view_reads_a_real_parent_child_run(ui_browser, workweb_delegatio
         expect(detail.locator(".worker-detail-body")).to_contain_text("开始处理")
         detail.get_by_role("button", name="返回 Worker 列表", exact=True).click()
         expect(page.locator("#work-list").get_by_role("button", name="查看详情", exact=True)).to_have_count(1)
+    finally:
+        context.close()
+
+
+def test_session_clarification_answers_and_resumes(ui_browser, workweb_clarify_server):
+    origin, token = workweb_clarify_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "clarify-ui", "message": "帮我选一个方案", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"waiting_approval"})
+        pending = page.request.get(base + "/clarifications", headers=headers).json()["items"]
+        assert len(pending) == 1 and pending[0]["state"] == "pending"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-clarification")).to_be_visible()
+        expect(page.locator("#session-clarification-title")).to_have_text("需要你的回答")
+        expect(page.locator("#clarification-questions")).to_contain_text("Which approach should I take?")
+        expect(page.locator("#session-state")).to_have_text("等待你的回答")
+        expect(page.locator("#composer-status")).to_have_text("正在等待你的回答。")
+        expect(page.locator("#clarification-submit")).to_be_disabled()
+
+        page.locator('#clarification-questions input[value="Alpha (Recommended)"]').check()
+        expect(page.locator("#clarification-submit")).to_be_enabled()
+        page.locator("#clarification-submit").click()
+        expect(page.locator("#session-notice")).to_contain_text("回答已提交")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("按 Alpha 继续")
+        expect(page.locator("#session-clarification")).to_be_hidden()
+        expect(page.locator("#session-state")).to_have_text("已完成")
+        assert page.request.get(base + "/clarifications", headers=headers).json()["items"] == []
+        final = page.request.get(base + f"/runs/{receipt['run_id']}", headers=headers).json()
+        assert final["state"] == "succeeded"
+    finally:
+        context.close()
+
+
+def test_session_clarification_can_be_skipped(ui_browser, workweb_clarify_server):
+    origin, token = workweb_clarify_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "clarify-skip", "message": "帮我选一个方案", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"waiting_approval"})
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#session-clarification")).to_be_visible()
+        page.locator("#clarification-skip").click()
+        expect(page.locator("#session-notice")).to_contain_text("已跳过这次提问")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("这次先不选")
+        expect(page.locator("#session-clarification")).to_be_hidden()
+        assert page.request.get(base + "/clarifications", headers=headers).json()["items"] == []
+        final = page.request.get(base + f"/runs/{receipt['run_id']}", headers=headers).json()
+        assert final["state"] == "succeeded"
+    finally:
+        context.close()
+
+
+def test_tasks_page_reads_real_session_todos(ui_browser, workweb_todo_server):
+    origin, token = workweb_todo_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "todos-ui", "message": "把明天的安排列一下", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"succeeded"})
+        todos = page.request.get(base + f"/sessions/{receipt['session_id']}/todos", headers=headers).json()[
+            "todos"
+        ]
+        assert any(row["content"] == "核对会议时间" for row in todos)
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="任务", exact=True).click()
+        expect(page.locator("#work-title")).to_have_text("任务")
+        expect(page.locator("#work-list")).to_contain_text("核对会议时间")
+        expect(page.locator("#work-list")).to_contain_text("待处理")
+        expect(page.locator("#work-empty")).to_be_hidden()
+    finally:
+        context.close()
+
+
+def test_clarifications_stay_scoped_to_the_selected_session(ui_browser, workweb_two_session_server):
+    origin, token = workweb_two_session_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        first = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "scope-a", "message": "先看 A 方案", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, first["run_id"], {"waiting_approval"})
+        second = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "scope-b", "message": "再看 B 方案", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, second["run_id"], {"waiting_approval"})
+        pending = page.request.get(base + "/clarifications", headers=headers).json()["items"]
+        assert len(pending) == 2
+        by_session = {row["run_id"]: row for row in pending}
+        first_question = by_session[first["run_id"]]["questions"][0]["question"]
+        second_question = by_session[second["run_id"]]["questions"][0]["question"]
+        assert first_question != second_question
+
+        sessions = page.request.get(base + "/sessions", headers=headers).json()["items"]
+        first_session = next(row for row in sessions if row["id"] == first["session_id"])
+        second_session = next(row for row in sessions if row["id"] == second["session_id"])
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#session-clarification")).to_be_visible()
+        page.get_by_role("button", name=first_session["title"], exact=True).click()
+        expect(page.locator("#clarification-questions")).to_contain_text(first_question)
+        expect(page.locator("#clarification-questions")).not_to_contain_text(second_question)
+        page.get_by_role("button", name=second_session["title"], exact=True).click()
+        expect(page.locator("#clarification-questions")).to_contain_text(second_question)
+        expect(page.locator("#clarification-questions")).not_to_contain_text(first_question)
+        expect(page.locator("#session-state")).to_have_text("等待你的回答")
+        assert page.request.get(base + "/clarifications", headers=headers).json()["items"]
     finally:
         context.close()

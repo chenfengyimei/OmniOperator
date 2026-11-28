@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=10";
+} from "./api.js?v=11";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=9";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -50,6 +50,9 @@ let page = "conversation";
 let workRevision = 0;
 let approvalDecision = null;
 let approvalConfirm = null;
+let clarificationBusy = false;
+let renderedClarification = "";
+let renderedClarificationRequest = null;
 let stoppingRun = null;
 let demoApprovalResolved = false;
 let openedPane;
@@ -316,11 +319,15 @@ function clearSessionSurface() {
   workspace = blankWorkspace;
   selection = undefined;
   approvalDecision = null;
+  clarificationBusy = false;
+  renderedClarification = "";
+  renderedClarificationRequest = null;
   stoppingRun = null;
   demoApprovalResolved = false;
   if (approvalDialog.open) approvalDialog.close();
   notifySession("");
   element("stop").hidden = true;
+  element("session-clarification").hidden = true;
   element("session-title").textContent = "主会话";
   element("session-context").textContent = "";
   element("session-state").textContent = "";
@@ -742,6 +749,7 @@ function renderMessages(rows, follow, position) {
 
 function renderActivitySummary(current) {
   const follow = isFollowingMessages();
+  const awaiting = new Set(scopedClarifications(current).map((request) => request.runId));
   const recent = client ? current.runs.slice(-3).reverse() : [...current.runs];
   if (!client && current.approvals?.length) {
     const request = current.approvals[0];
@@ -764,8 +772,9 @@ function renderActivitySummary(current) {
     const label = row.label || (input && input.split("\n", 1)[0].slice(0, 96)) || "会话中的工作";
     const content = child("div", "");
     const state = known ? runLabels[row.state] : "状态待确认";
+    const display = row.state === "waiting_approval" && awaiting.has(row.id) ? "等待回答" : state;
     content.append(child("strong", label, "activity-label"),
-      child("span", row.detail ? state + " · " + row.detail : state, "activity-note"));
+      child("span", row.detail ? display + " · " + row.detail : display, "activity-note"));
     item.append(mark, content);
     const at = client ? formatDate(row.at, timeFormat) : row.at;
     if (at) item.append(child("time", at, "activity-time"));
@@ -780,10 +789,11 @@ function renderActivitySummary(current) {
 }
 
 function renderSessionState(current) {
+  const awaiting = Boolean(client) && scopedClarifications(current).length > 0;
   const latest = current.runs.at(-1)?.state;
   const state = element("session-state");
-  state.dataset.state = Object.hasOwn(runLabels, latest) ? latest : "";
-  state.textContent = Object.hasOwn(runLabels, latest) ? runLabels[latest] :
+  state.dataset.state = awaiting ? "waiting_approval" : Object.hasOwn(runLabels, latest) ? latest : "";
+  state.textContent = awaiting ? "等待你的回答" : Object.hasOwn(runLabels, latest) ? runLabels[latest] :
     !current.id ? "新会话" : current.id === workspace.mainId ? "主会话已选定" : "会话记录";
 }
 
@@ -831,10 +841,21 @@ async function refreshApprovalSummary(current) {
   if (!current) return;
   const revision = ++current.approvalRevision;
   try {
-    const approvals = await readApprovals(current, client);
+    const signal = current.controller.signal;
+    const [approvals, clarifications] = await Promise.all([
+      readApprovals(current, client),
+      client ? client.clarifications(signal).catch((error) => {
+        if (error instanceof RequestError && error.status === 401) throw error;
+        return null;
+      }) : [],
+    ]);
     if (current !== selection || revision !== current.approvalRevision) return;
     current.approvals = approvals;
+    current.clarifications = clarifications;
     renderApprovalSummary(current);
+    renderClarificationSummary(current);
+    renderSessionState(current);
+    if (current === selection) setSendState();
     if (!client) renderActivitySummary(current);
   } catch (error) {
     if (current !== selection || revision !== current.approvalRevision) return;
@@ -843,7 +864,9 @@ async function refreshApprovalSummary(current) {
       return;
     }
     current.approvals = null;
+    current.clarifications = null;
     renderApprovalSummary(current);
+    renderClarificationSummary(current);
   }
 }
 
@@ -851,6 +874,194 @@ function notifySession(message) {
   const notice = element("session-notice");
   notice.textContent = message || "";
   notice.hidden = !notice.textContent;
+}
+
+function scopedClarifications(current) {
+  const waiting = current.clarifications || [];
+  if (!client) return waiting;
+  const runIds = new Set(current.runs.map((run) => run.id));
+  return waiting.filter((request) => runIds.has(request.runId));
+}
+
+function currentClarification() {
+  return selection ? scopedClarifications(selection)[0] : undefined;
+}
+
+function clarificationName(question, index) {
+  return question.qid || "q" + index;
+}
+
+function clarificationFields(question, index) {
+  return [...element("clarification-questions").querySelectorAll(`[name="${clarificationName(question, index)}"]`)];
+}
+
+function renderClarificationQuestions(request) {
+  const container = element("clarification-questions");
+  container.replaceChildren(...request.questions.map((question, index) => {
+    const fieldset = child("fieldset", "", "clarification-question");
+    fieldset.append(child("legend", question.question || "请补充信息"));
+    if (question.choices?.length) {
+      const type = question.multiSelect ? "checkbox" : "radio";
+      for (const choice of question.choices) {
+        const label = child("label", "", "clarification-choice");
+        const input = document.createElement("input");
+        input.type = type;
+        input.name = clarificationName(question, index);
+        input.value = choice;
+        label.append(input, child("span", choice));
+        fieldset.append(label);
+      }
+    } else {
+      const input = document.createElement("textarea");
+      input.name = clarificationName(question, index);
+      input.rows = 2;
+      input.setAttribute("aria-label", question.question || "回答");
+      fieldset.append(input);
+    }
+    return fieldset;
+  }));
+}
+
+function clarificationHasAnswer() {
+  const request = renderedClarificationRequest;
+  if (!request) return false;
+  return request.questions.some((question, index) => {
+    const fields = clarificationFields(question, index);
+    return question.choices?.length ?
+      fields.some((field) => field.checked) : fields.some((field) => field.value.trim());
+  });
+}
+
+function updateClarificationSubmit() {
+  element("clarification-submit").disabled = clarificationBusy || !clarificationHasAnswer();
+}
+
+function collectClarificationAnswers(request) {
+  const answers = {};
+  request.questions.forEach((question, index) => {
+    const name = clarificationName(question, index);
+    const fields = clarificationFields(question, index);
+    if (!question.choices?.length) {
+      const value = fields[0]?.value.trim();
+      if (value) answers[name] = value;
+    } else if (question.multiSelect) {
+      const values = fields.filter((field) => field.checked).map((field) => field.value);
+      if (values.length) answers[name] = JSON.stringify(values);
+    } else {
+      const selected = fields.find((field) => field.checked);
+      if (selected) answers[name] = selected.value;
+    }
+  });
+  return answers;
+}
+
+function renderClarificationSummary(current) {
+  if (!current) return;
+  const follow = isFollowingMessages();
+  const panel = element("session-clarification");
+  const scoped = scopedClarifications(current);
+  const request = scoped[0];
+  if (!request) {
+    panel.hidden = true;
+    renderedClarification = "";
+    renderedClarificationRequest = null;
+    element("clarification-questions").replaceChildren();
+    element("clarification-status").textContent = "";
+    syncJumpLatest();
+    return;
+  }
+  panel.hidden = false;
+  const expires = request.expiresAt ? formatDate(request.expiresAt, timeFormat) : "";
+  element("session-clarification-scope").textContent = "请回答后继续" +
+    (expires ? " · " + expires + " 前有效" : "") +
+    (scoped.length > 1 ? " · 本会话还有 " + (scoped.length - 1) + " 项" : "");
+  const key = request.id + ":" + request.revision;
+  if (key !== renderedClarification) {
+    renderedClarification = key;
+    renderedClarificationRequest = request;
+    renderClarificationQuestions(request);
+    element("clarification-status").textContent = "";
+  }
+  element("clarification-skip").disabled = clarificationBusy;
+  element("clarification-submit").textContent = clarificationBusy ? "正在提交…" : "提交回答";
+  updateClarificationSubmit();
+  if (current === selection && client && follow && conversationVisible() && current.loaded) {
+    followLatestMessages();
+  } else {
+    syncJumpLatest();
+  }
+}
+
+function handleClarificationFailure(api, error, fallback) {
+  if (api !== client) return;
+  if (error instanceof RequestError && error.status === 401) {
+    expireConnection();
+    return;
+  }
+  if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+    notifySession("这次提问已经更新，已重新读取。");
+    if (selection) {
+      void refreshApprovalSummary(selection);
+      void refreshActivitySummary(selection).catch(() => {});
+    }
+    return;
+  }
+  notifySession(fallback + "。可以再试一次。");
+}
+
+async function settleClarification(api, request, receipt) {
+  const state = await settleRunAfterDecision(api, request.runId);
+  if (api !== client) return;
+  notifySession(receipt);
+  if (state === "unavailable") notifySession(receipt + " 暂时无法读取后续进度。");
+  if (!selection) return;
+  try {
+    await loadConversation(selection);
+    await refreshApprovalSummary(selection);
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) expireConnection();
+  }
+}
+
+async function submitClarification() {
+  const request = currentClarification();
+  if (!request || !client || clarificationBusy) return;
+  const answers = collectClarificationAnswers(request);
+  if (!Object.keys(answers).length) {
+    element("clarification-status").textContent = "请先回答至少一个问题。";
+    return;
+  }
+  const api = client;
+  clarificationBusy = true;
+  element("clarification-status").textContent = "正在提交回答…";
+  renderClarificationSummary(selection);
+  try {
+    await api.respondClarification(request, answers, AbortSignal.timeout(15000));
+    await settleClarification(api, request, "回答已提交。");
+  } catch (error) {
+    handleClarificationFailure(api, error, "回答没有提交");
+  } finally {
+    clarificationBusy = false;
+    if (selection) renderClarificationSummary(selection);
+  }
+}
+
+async function skipClarification() {
+  const request = currentClarification();
+  if (!request || !client || clarificationBusy) return;
+  const api = client;
+  clarificationBusy = true;
+  element("clarification-status").textContent = "正在跳过…";
+  renderClarificationSummary(selection);
+  try {
+    await api.cancelClarification(request, "用户跳过了这次提问", AbortSignal.timeout(15000));
+    await settleClarification(api, request, "已跳过这次提问。");
+  } catch (error) {
+    handleClarificationFailure(api, error, "这次提问没有跳过");
+  } finally {
+    clarificationBusy = false;
+    if (selection) renderClarificationSummary(selection);
+  }
 }
 
 function currentApprovalRequest() {
@@ -1033,6 +1244,7 @@ async function refreshActivitySummary(current) {
   current.runs = rows;
   renderSessionState(current);
   renderApprovalSummary(current);
+  renderClarificationSummary(current);
   renderActivitySummary(current);
   let coordination = null;
   if (api) {
@@ -1194,10 +1406,12 @@ function setSendState(status) {
   let message = status ?? "";
   if (!message) {
     const run = activeRun(current);
+    const awaiting = Boolean(client) && Boolean(current) && scopedClarifications(current).length > 0;
     if (!ready) message = "";
     else if (busy) message = "正在发送…";
     else if (unbound) message = "协作模式已开启，但还没有绑定主会话。";
     else if (model) message = "";
+    else if (awaiting) message = "正在等待你的回答。";
     else if (run?.state === "waiting_approval") message = "正在等待你的决定。";
     else if (stoppingRun || run?.state === "cancelling") message = "正在停止…";
     else if (run) message = "正在处理，可继续输入或停止。";
@@ -1213,6 +1427,12 @@ function openSession(session) {
   if (!isReady()) return;
   notifySession("");
   demoApprovalResolved = false;
+  clarificationBusy = false;
+  renderedClarification = "";
+  renderedClarificationRequest = null;
+  element("session-clarification").hidden = true;
+  element("clarification-questions").replaceChildren();
+  element("clarification-status").textContent = "";
   if (selection) {
     drafts.set(selection.id, draft.value);
     rememberReadingPosition();
@@ -1235,6 +1455,7 @@ function openSession(session) {
     approvalRevision: 0,
     runs: [],
     approvals: null,
+    clarifications: null,
     loadRevision: 0,
   };
   element("session-title").textContent = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
@@ -1512,6 +1733,13 @@ element("approval-deny").addEventListener("click", () => {
   if (request) void decideApproval(request, false);
 });
 element("stop").addEventListener("click", () => void stopRun());
+element("clarification-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void submitClarification();
+});
+element("clarification-skip").addEventListener("click", () => void skipClarification());
+element("clarification-questions").addEventListener("input", updateClarificationSubmit);
+element("clarification-questions").addEventListener("change", updateClarificationSubmit);
 element("close-approval").addEventListener("click", () => approvalDialog.close());
 element("approval-cancel").addEventListener("click", () => approvalDialog.close());
 element("approval-confirm").addEventListener("click", () => {

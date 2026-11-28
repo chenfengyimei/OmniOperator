@@ -386,6 +386,35 @@ button.state-pill { min-height: 28px; }
 }
 .session-notice:empty { display: none; }
 
+.session-clarification {
+  margin-top: 12px; padding: 12px; border: 1px solid color-mix(in srgb, var(--moss) 36%, var(--line));
+  border-radius: 5px; background: var(--moss-soft); color: var(--moss-ink);
+}
+.session-clarification-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.session-clarification-head h2 { color: var(--moss-ink); font-size: var(--text-13); }
+.clarification-form { margin-top: 8px; }
+.clarification-question { min-width: 0; margin: 10px 0 0; padding: 0; border: 0; }
+.clarification-question legend {
+  margin-bottom: 6px; color: var(--ink); font-size: var(--text-13);
+  font-weight: 650; line-height: 1.6; overflow-wrap: anywhere;
+}
+.clarification-choice {
+  display: flex; align-items: flex-start; gap: 7px; min-height: 32px;
+  padding: 4px 2px; color: var(--ink); font-size: var(--text-13);
+  line-height: 1.55; cursor: pointer;
+}
+.clarification-choice input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--moss); }
+.clarification-question textarea {
+  width: 100%; min-height: 58px; padding: 7px 9px; resize: vertical;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-13); line-height: 1.55;
+}
+.clarification-question textarea:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
+.clarification-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+.clarification-actions .quiet-button, .clarification-actions .primary-button { min-height: 36px; padding: 6px 12px; }
+#clarification-status:empty { display: none; }
+#clarification-status { margin-top: 6px; }
+
 /* Connection entry and real-state gate. A rule on the reading edge, no card. */
 button.connection { cursor: pointer; text-align: start; }
 button.connection:hover { border-color: var(--topbar-line-strong); background: var(--topbar-control-hover); }
@@ -831,6 +860,8 @@ dialog::backdrop { background: var(--overlay); }
   .connection-actions .primary-button, .connection-actions .quiet-button { flex: 1 1 auto; }
   .session-approval-actions { width: 100%; margin-inline-start: 0; }
   .session-approval-actions .primary-button, .session-approval-actions .quiet-button { flex: 1 1 auto; }
+  .clarification-actions { justify-content: stretch; }
+  .clarification-actions .quiet-button, .clarification-actions .primary-button { flex: 1 1 auto; }
   .approval-arguments { max-height: min(30vh, 220px); }
   dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: var(--radius-md); }
   #artifact-dialog { width: calc(100vw - 20px); }

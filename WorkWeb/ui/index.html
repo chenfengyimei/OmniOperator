@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=17">
+  <link rel="stylesheet" href="workspace.css?v=18">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=18"></script>
+  <script type="module" src="app.js?v=19"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -186,6 +186,20 @@
                   <button id="approval-deny" class="quiet-button" type="button">拒绝</button>
                   <button id="approval-allow" class="primary-button" type="button">允许一次</button>
                 </div>
+              </section>
+              <section id="session-clarification" class="session-clarification" aria-labelledby="session-clarification-title" hidden>
+                <div class="session-clarification-head">
+                  <h2 id="session-clarification-title">需要你的回答</h2>
+                  <p id="session-clarification-scope" class="session-approval-scope"></p>
+                </div>
+                <form id="clarification-form" class="clarification-form">
+                  <div id="clarification-questions" class="clarification-questions"></div>
+                  <div class="clarification-actions">
+                    <button id="clarification-skip" class="quiet-button" type="button">跳过这次提问</button>
+                    <button id="clarification-submit" class="primary-button" type="submit">提交回答</button>
+                  </div>
+                  <p id="clarification-status" class="work-detail" role="status"></p>
+                </form>
               </section>
             </div>
           </div>
