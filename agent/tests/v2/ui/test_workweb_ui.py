@@ -2609,3 +2609,52 @@ def test_tools_page_deletes_a_schedule(ui_browser, workweb_server):
         assert all(item["name"] != "午后散步" for item in rows)
     finally:
         context.close()
+
+
+def test_tools_page_reads_schedule_history(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        value = {
+            "kind": "cron",
+            "expression": "30 16 * * *",
+            "timezone": "Asia/Shanghai",
+            "prompt": "提醒我出门走走",
+        }
+        created = page.request.post(
+            base + "/schedules",
+            headers=headers,
+            data={"name": "午后散步", "enabled": False, "value": value},
+        )
+        assert created.status == 201
+        schedule = created.json()
+        updated = page.request.put(
+            base + "/schedules/" + schedule["id"],
+            headers=headers,
+            data={
+                "name": "傍晚散步",
+                "enabled": False,
+                "revision": schedule["revision"],
+                "value": {**value, "expression": "15 17 * * *", "prompt": "提醒我带水"},
+            },
+        )
+        assert updated.ok
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        row = page.locator("#schedule-list .schedule-row", has_text="傍晚散步")
+        row.get_by_role("button", name="历史", exact=True).click()
+        expect(page.locator("#schedule-history-dialog")).to_be_visible()
+        expect(page.locator("#schedule-history-list")).to_contain_text("修订 2")
+        expect(page.locator("#schedule-history-list")).to_contain_text("修订 1")
+        expect(page.locator("#schedule-history-list")).to_contain_text("午后散步")
+        expect(page.locator("#schedule-history-list")).to_contain_text("傍晚散步")
+        page.locator("#schedule-history-done").click()
+        expect(page.locator("#schedule-history-dialog")).to_be_hidden()
+    finally:
+        context.close()

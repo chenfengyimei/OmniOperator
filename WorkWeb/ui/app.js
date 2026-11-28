@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=33";
+} from "./api.js?v=34";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1301,12 +1301,17 @@ async function loadSchedules() {
       edit.className = "inline-button";
       edit.textContent = "编辑";
       edit.addEventListener("click", () => openScheduleEdit(row));
+      const history = document.createElement("button");
+      history.type = "button";
+      history.className = "inline-button";
+      history.textContent = "历史";
+      history.addEventListener("click", () => void openScheduleHistory(row));
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "inline-button danger-text";
       remove.textContent = "删除";
       remove.addEventListener("click", () => openScheduleDelete(row));
-      side.append(detail, edit, toggle, remove);
+      side.append(detail, edit, history, toggle, remove);
       item.append(name, side);
       return item;
     }));
@@ -1320,6 +1325,45 @@ async function loadSchedules() {
     }
     status.textContent = "暂时无法读取计划。可以稍后刷新。";
   }
+}
+
+async function openScheduleHistory(row) {
+  const api = client;
+  if (!api || !row) return;
+  element("schedule-history-list").replaceChildren();
+  element("schedule-history-status").textContent = "正在读取…";
+  element("schedule-history-dialog").showModal();
+  element("schedule-history-done").focus();
+  try {
+    const revisions = await api.scheduleHistory(row.id, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    revisions.sort((left, right) => right.revision - left.revision);
+    element("schedule-history-list").replaceChildren(...revisions.map((revision) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const label = document.createElement("strong");
+      label.textContent = "修订 " + revision.revision;
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      detail.textContent = revision.name + " · " + (revision.enabled ? "已启用" : "未启用") +
+        " · " + schedulePattern(revision.value);
+      item.append(label, detail);
+      return item;
+    }));
+    element("schedule-history-status").textContent = revisions.length ? "" : "还没有修订记录。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-history-dialog").close();
+      expireConnection();
+      return;
+    }
+    element("schedule-history-status").textContent = "暂时无法读取修订历史。可以稍后重试。";
+  }
+}
+
+function closeScheduleHistory() {
+  if (element("schedule-history-dialog").open) element("schedule-history-dialog").close();
 }
 
 function updateScheduleDeleteControls() {
@@ -3635,6 +3679,8 @@ element("schedule-delete-dialog").addEventListener("close", () => {
     scheduleDeleteTarget = null;
   }
 });
+element("schedule-history-done").addEventListener("click", closeScheduleHistory);
+element("close-schedule-history").addEventListener("click", closeScheduleHistory);
 element("memory-add-submit").addEventListener("click", () => void submitMemory());
 element("memory-add-cancel").addEventListener("click", closeMemoryAdd);
 element("close-memory-add").addEventListener("click", closeMemoryAdd);

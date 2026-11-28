@@ -426,6 +426,19 @@ export class WorkbenchClient {
     return true;
   }
 
+  async scheduleHistory(scheduleId, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(scheduleId) + "/history"), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      name: text(row.name) || "未命名计划",
+      enabled: row.enabled === true,
+      value: record(row.value) ? row.value : row,
+      at: text(row.created_at),
+    })).filter((row) => row.revision !== null);
+  }
+
   async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),
