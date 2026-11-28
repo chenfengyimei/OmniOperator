@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "ee49af79590cb513f7f3205b65ec3a61ac8e92e67f573f072ae24cbe8d81ba5e",
+  "source_sha256": "5e6a257466452c62e9efc4ffec921c6254a49a03711408d5217347ad2ce7e39c",
   "modules": [
     {
       "id": "v2-domain",
@@ -183,7 +183,7 @@
         "agent/src/omni/application/visual_subagent.py",
         "agent/src/omni/application/watchdog.py"
       ],
-      "lines": 16068,
+      "lines": 16089,
       "dependencies": [
         "v2-domain"
       ]
@@ -579,7 +579,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 78747,
+      "lines": 78776,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -39554,7 +39554,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.platform.desktop.macos_launch",
-      "lines": 255,
+      "lines": 284,
       "imports": [],
       "symbols": [
         {
@@ -39610,13 +39610,22 @@
           "annotations": {}
         },
         {
+          "name": "_HalfCloseWriter.dispose",
+          "line": 66,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
           "name": "_ProcessView",
-          "line": 67,
+          "line": 76,
           "kind": "class"
         },
         {
           "name": "_ProcessView.__init__",
-          "line": 70,
+          "line": 79,
           "kind": "function",
           "parameters": [
             "self",
@@ -39636,7 +39645,7 @@
         },
         {
           "name": "_ProcessView.wait",
-          "line": 85,
+          "line": 94,
           "kind": "function",
           "parameters": [
             "self"
@@ -39645,7 +39654,7 @@
         },
         {
           "name": "_gone",
-          "line": 91,
+          "line": 100,
           "kind": "function",
           "parameters": [
             "pid",
@@ -39658,7 +39667,7 @@
         },
         {
           "name": "_wait_gone",
-          "line": 103,
+          "line": 112,
           "kind": "function",
           "parameters": [
             "pid",
@@ -39673,12 +39682,12 @@
         },
         {
           "name": "LaunchedHelper",
-          "line": 113,
+          "line": 122,
           "kind": "class"
         },
         {
           "name": "LaunchedHelper.__init__",
-          "line": 116,
+          "line": 125,
           "kind": "function",
           "parameters": [
             "self",
@@ -39702,7 +39711,16 @@
         },
         {
           "name": "LaunchedHelper._cleanup",
-          "line": 133,
+          "line": 142,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "LaunchedHelper._finalize",
+          "line": 153,
           "kind": "function",
           "parameters": [
             "self"
@@ -39711,7 +39729,7 @@
         },
         {
           "name": "LaunchedHelper._exit",
-          "line": 144,
+          "line": 161,
           "kind": "function",
           "parameters": [
             "self"
@@ -39720,7 +39738,7 @@
         },
         {
           "name": "LaunchedHelper.terminate",
-          "line": 150,
+          "line": 167,
           "kind": "function",
           "parameters": [
             "self",
@@ -39732,7 +39750,7 @@
         },
         {
           "name": "launch_helper",
-          "line": 180,
+          "line": 197,
           "kind": "function",
           "parameters": [
             "executable",
@@ -39746,6 +39764,13 @@
             "deadline": "float | None",
             "open_command": "Sequence[str]"
           }
+        },
+        {
+          "name": "launch_helper.remaining",
+          "line": 213,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
         }
       ],
       "summary": "Owner-only Unix-socket launcher for the fixed macOS helper."
@@ -73364,7 +73389,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.scheduling",
-      "lines": 281,
+      "lines": 282,
       "imports": [
         "omni.application.omniweave",
         "omni.application.ports",
@@ -73565,7 +73590,7 @@
         },
         {
           "name": "SchedulingService._context_text",
-          "line": 188,
+          "line": 189,
           "kind": "function",
           "parameters": [
             "self",
@@ -73583,7 +73608,7 @@
         },
         {
           "name": "SchedulingService._loop",
-          "line": 209,
+          "line": 210,
           "kind": "function",
           "parameters": [
             "self"
@@ -73592,7 +73617,7 @@
         },
         {
           "name": "SchedulingService.notify",
-          "line": 225,
+          "line": 226,
           "kind": "function",
           "parameters": [
             "self"
@@ -73601,7 +73626,7 @@
         },
         {
           "name": "SchedulingService.start",
-          "line": 228,
+          "line": 229,
           "kind": "function",
           "parameters": [
             "self"
@@ -73610,7 +73635,7 @@
         },
         {
           "name": "SchedulingService.health",
-          "line": 233,
+          "line": 234,
           "kind": "function",
           "parameters": [
             "self"
@@ -73619,7 +73644,7 @@
         },
         {
           "name": "SchedulingService._schedule_admission",
-          "line": 245,
+          "line": 246,
           "kind": "function",
           "parameters": [
             "self",
@@ -73635,7 +73660,7 @@
         },
         {
           "name": "SchedulingService._schedule_admission.observe",
-          "line": 252,
+          "line": 253,
           "kind": "function",
           "parameters": [
             "unit",
@@ -73645,7 +73670,7 @@
         },
         {
           "name": "SchedulingService.stop_accepting",
-          "line": 268,
+          "line": 269,
           "kind": "function",
           "parameters": [
             "self"
@@ -73654,7 +73679,7 @@
         },
         {
           "name": "SchedulingService.close",
-          "line": 272,
+          "line": 273,
           "kind": "function",
           "parameters": [
             "self",
@@ -75370,7 +75395,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.terminals",
-      "lines": 512,
+      "lines": 532,
       "imports": [
         "omni.application.ports",
         "omni.domain.contracts",
@@ -75379,17 +75404,17 @@
       "symbols": [
         {
           "name": "LiveTerminal",
-          "line": 22,
+          "line": 29,
           "kind": "class"
         },
         {
           "name": "TerminalService",
-          "line": 38,
+          "line": 45,
           "kind": "class"
         },
         {
           "name": "TerminalService.__init__",
-          "line": 39,
+          "line": 46,
           "kind": "function",
           "parameters": [
             "self",
@@ -75407,7 +75432,7 @@
         },
         {
           "name": "TerminalService._execute",
-          "line": 49,
+          "line": 56,
           "kind": "function",
           "parameters": [
             "self",
@@ -75419,14 +75444,14 @@
         },
         {
           "name": "TerminalService._execute.perform",
-          "line": 55,
+          "line": 62,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService._execute.complete",
-          "line": 61,
+          "line": 68,
           "kind": "function",
           "parameters": [
             "future"
@@ -75437,7 +75462,7 @@
         },
         {
           "name": "TerminalService.options",
-          "line": 70,
+          "line": 77,
           "kind": "function",
           "parameters": [
             "self",
@@ -75449,7 +75474,7 @@
         },
         {
           "name": "TerminalService.page",
-          "line": 89,
+          "line": 96,
           "kind": "function",
           "parameters": [
             "self",
@@ -75465,7 +75490,7 @@
         },
         {
           "name": "TerminalService.get",
-          "line": 94,
+          "line": 101,
           "kind": "function",
           "parameters": [
             "self",
@@ -75479,7 +75504,7 @@
         },
         {
           "name": "TerminalService.receipt",
-          "line": 101,
+          "line": 108,
           "kind": "function",
           "parameters": [
             "self",
@@ -75495,7 +75520,7 @@
         },
         {
           "name": "TerminalService.lookup",
-          "line": 104,
+          "line": 111,
           "kind": "function",
           "parameters": [
             "self",
@@ -75509,7 +75534,7 @@
         },
         {
           "name": "TerminalService.review_quiescent",
-          "line": 107,
+          "line": 114,
           "kind": "function",
           "parameters": [
             "self"
@@ -75518,7 +75543,7 @@
         },
         {
           "name": "TerminalService.while_quiescent",
-          "line": 119,
+          "line": 126,
           "kind": "function",
           "parameters": [
             "self",
@@ -75530,7 +75555,7 @@
         },
         {
           "name": "TerminalService.open",
-          "line": 131,
+          "line": 138,
           "kind": "function",
           "parameters": [
             "self",
@@ -75544,14 +75569,14 @@
         },
         {
           "name": "TerminalService.open.perform",
-          "line": 134,
+          "line": 141,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService._entry",
-          "line": 209,
+          "line": 229,
           "kind": "function",
           "parameters": [
             "self",
@@ -75565,7 +75590,7 @@
         },
         {
           "name": "TerminalService._writer",
-          "line": 219,
+          "line": 239,
           "kind": "function",
           "parameters": [
             "self",
@@ -75579,7 +75604,7 @@
         },
         {
           "name": "TerminalService.attach",
-          "line": 226,
+          "line": 246,
           "kind": "function",
           "parameters": [
             "self",
@@ -75593,14 +75618,14 @@
         },
         {
           "name": "TerminalService.attach.perform",
-          "line": 227,
+          "line": 247,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService.detach",
-          "line": 248,
+          "line": 268,
           "kind": "function",
           "parameters": [
             "self",
@@ -75616,7 +75641,7 @@
         },
         {
           "name": "TerminalService.output",
-          "line": 256,
+          "line": 276,
           "kind": "function",
           "parameters": [
             "self",
@@ -75636,7 +75661,7 @@
         },
         {
           "name": "TerminalService._drain",
-          "line": 288,
+          "line": 308,
           "kind": "function",
           "parameters": [
             "self",
@@ -75648,7 +75673,7 @@
         },
         {
           "name": "TerminalService._pump_completed",
-          "line": 308,
+          "line": 328,
           "kind": "function",
           "parameters": [
             "self",
@@ -75662,7 +75687,7 @@
         },
         {
           "name": "TerminalService.cancel_session",
-          "line": 312,
+          "line": 332,
           "kind": "function",
           "parameters": [
             "self",
@@ -75678,7 +75703,7 @@
         },
         {
           "name": "TerminalService._close_and_record",
-          "line": 318,
+          "line": 338,
           "kind": "function",
           "parameters": [
             "self",
@@ -75694,7 +75719,7 @@
         },
         {
           "name": "TerminalService._change",
-          "line": 329,
+          "line": 349,
           "kind": "function",
           "parameters": [
             "self",
@@ -75712,14 +75737,14 @@
         },
         {
           "name": "TerminalService._change.perform",
-          "line": 332,
+          "line": 352,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService.input",
-          "line": 399,
+          "line": 419,
           "kind": "function",
           "parameters": [
             "self",
@@ -75735,7 +75760,7 @@
         },
         {
           "name": "TerminalService.resize",
-          "line": 402,
+          "line": 422,
           "kind": "function",
           "parameters": [
             "self",
@@ -75751,7 +75776,7 @@
         },
         {
           "name": "TerminalService.end",
-          "line": 405,
+          "line": 425,
           "kind": "function",
           "parameters": [
             "self",
@@ -75767,14 +75792,14 @@
         },
         {
           "name": "TerminalService.end.perform",
-          "line": 408,
+          "line": 428,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService.end.perform.settled",
-          "line": 429,
+          "line": 449,
           "kind": "function",
           "parameters": [
             "u"
@@ -75785,7 +75810,7 @@
         },
         {
           "name": "TerminalService._close_live",
-          "line": 446,
+          "line": 466,
           "kind": "function",
           "parameters": [
             "self",
@@ -75799,7 +75824,7 @@
         },
         {
           "name": "TerminalService.health",
-          "line": 468,
+          "line": 488,
           "kind": "function",
           "parameters": [
             "self"
@@ -75808,7 +75833,7 @@
         },
         {
           "name": "TerminalService.stop_accepting",
-          "line": 484,
+          "line": 504,
           "kind": "function",
           "parameters": [
             "self"
@@ -75817,7 +75842,7 @@
         },
         {
           "name": "TerminalService.close",
-          "line": 489,
+          "line": 509,
           "kind": "function",
           "parameters": [
             "self",

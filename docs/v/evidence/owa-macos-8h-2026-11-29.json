@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-29",
+  "session": "Mac mini 八小时 OWA 开发（MAC-MINI-8H-OWA-HANDOFF）",
+  "branch": "v2",
+  "baseline_sha": "55ab358d547c6afb2330fc3af7ebd2b881f581dd",
+  "final_sha": "a6d1d1e7（本会话 5 个提交，全部推送至 Gitee origin/v2）",
+  "commits": [
+    "148b68de macOS：helper 启动时限与回收修复",
+    "4d38054c macOS：可重跑传输故障与双流争用专项",
+    "903e10b2 终端：terminal/managed 代次派发门",
+    "988de354 macOS：候选只读预检",
+    "a6d1d1e7 macOS：预检补运行对齐"
+  ],
+  "platform": "macOS 27.2.1 arm64 (Aqua, uid 501)",
+  "python": "3.12.16",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "batches": [
+    {
+      "batch": 1,
+      "title": "helper 启动时限与回收修复（生产适配器变更）",
+      "files": ["agent/src/omni/adapters/platform/desktop/macos_launch.py", "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py"],
+      "changes": [
+        "launch_helper 的 launcher 等待与接入等待此前各用同一段完整超时，可越过调用方截止时间；接入等待改为从调用方单调截止时间取剩余时间（无 deadline 时保持每段产品默认 5s）",
+        "取消/失败启动现在回收 launcher 进程（此前取消会把 /usr/bin/open 孤儿化）",
+        "_cleanup 区分写端半关闭与最终 transport 关闭：helper 确认退出后先让事件循环投递末尾回执字节再 dispose 整个传输——修复每次启动周期的 socket 描述符泄漏，同时保住半关闭后完整回执可读的既有合同"
+      ],
+      "regressions": "三条新增回归在旧代码上全红（截止时间越界、取消孤儿、退出后传输未释放），修复后全绿",
+      "verification": ["test_v2_macos_launcher.py 11 passed", "test_v2_desktop_backend.py + test_v2_desktop_action_transport.py 31 passed", "agent/tests/v2/platforms/macos 219 passed"]
+    },
+    {
+      "batch": 2,
+      "title": "可重跑的原生传输故障与双流争用（真实 Darwin 传输注入）",
+      "files": ["agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py"],
+      "boundaries": [
+        {"boundary": "接入前退出（launcher 拒绝/接受但无对端）", "receipt": "denied/not_dispatched + desktop_native_unavailable（拒绝路径确定性）；截止时间路径 desktop_timeout/native_unavailable 二选一（spawn 截止时间与操作截止时间共享 TIMEOUT_S，外层先到者定 error_code），两条路径均零写帧、零对端连接"},
+        {"boundary": "已接入但未放行（对端持帧不应答）", "receipt": "unknown/not_verified + desktop_timeout——帧已发出所以丢回执走 unknown；对端阶段标记 connected+frame_received 证明命中阶段；派发帧数=1"},
+        {"boundary": "已接收写帧但回执缺失（对端读帧后即退）", "receipt": "unknown/not_verified + desktop_protocol_invalid；LaunchServices 分离对端的退出码不可观测，崩溃后回执缺失如实落为协议失败，回执结论仍是 unknown"}
+      ],
+      "two_streams": "取消持有人（引擎级 cancelled + 动作 unknown/action_interrupted）后，受庇护的内层动作仍持有租约与被持对端；竞争者的已批准派发确定性落 desktop_cleanup_pending 且零写帧（真实 Darwin 对端被持、resident 未清）；释放屏障（对端文件屏障）后：对端进程身份结束、租约归零、resident=0、中断窗口写入落在 unknown 语义内（账本保留核查义务）、同资源刷新观察后恢复实写成功，全程无重复写入",
+      "evidence_tiers": "本模块=Darwin 传输注入（真实进程+真实 Unix socket，副作用只进隔离 fixture state.json）；desktop_cleanup_pending 屏障语义=纯离线替身（test_v2_omniweave_bodies.py::test_two_writers_contend_on_one_body_lease）；真实 AX/锁屏/TCC=授权 fixture 验收脚本，另行安排",
+      "verification": ["test_v2_macos_transport_faults.py 6 passed（4.4s 确定性）", "agent/tests/v2/platforms/macos 225 passed", "test_v2_omniweave_bodies.py + test_v2_desktop_actions.py 20 passed"]
+    },
+    {
+      "batch": 3,
+      "title": "终端代次派发门（terminal/managed）",
+      "files": ["agent/src/omni/application/terminals.py", "agent/tests/v2/platforms/common/test_v2_terminal_epoch_gate.py"],
+      "changes": [
+        "TerminalService.open 在准入段（_opening 锁内、prepare 之前）以服务器端读取捕获 terminal/managed 的 body_epoch（复用既有 omniweave_body_epoch_by_scope，无新迁移、无共享存储改动）",
+        "authorize()（原生启动前 before_dispatch 边界）复核当前代次：不一致即 owa_body_epoch_stale(status=409)，走既有中断路径——operation settle unknown + 会话 mark_closed 携带精确码，调用方维持既有 terminal_start_unknown 安全面"
+      ],
+      "semantics": [
+        "旧代次：准入后撤权 → 拒绝启动，零 shell 进程，账本登记 unknown+owa_body_epoch_stale",
+        "新代次后的新请求：捕获代次=2 → 正常启动，回执 body_epoch=2",
+        "同 operation_id 重放：重放检查先于捕获，已接受 open 的重放保持历史（跨撤权亦然），不启新 shell",
+        "撤权发生在放行后：运行中会话不受影响，门只护新启动；cancel_terminal 显式清理后 exited+quiescent"
+      ],
+      "verification": ["test_v2_terminal_epoch_gate.py 4 passed", "终端生命周期/存储/核查 21 passed + 终端原生 10 passed + HTTP 3 passed", "bodies 公共用例 6 passed"]
+    },
+    {
+      "batch": 4,
+      "title": "macOS 候选只读预检",
+      "files": ["agent/scripts/preflight_macos_candidate.py", "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py"],
+      "changes": [
+        "preflight_macos_candidate：helper 构建清单互证（format/bundle_id/指纹/严格签名/cdhash）、固定位置安装互证（复用 macos_helper.resolve，登记与构建目录是否同候选）、wheel 指纹、依赖包逐 wheel 指纹（omni-dependency-bundle-1/arm64）、installation.json 与 runtime/current.json 与仓库迁移头对齐（迁移头由 versions 目录图计算）",
+        "五态区分 ok/mismatch/missing/unreadable/denied；缺失输入登记为具体待验前置条件；无固定 helper、无图形会话均可运行（全程只读，不装不改不请求 TCC）"
+      ],
+      "real_machine": {
+        "receipt": "temp/build/omni-mac-8h/preflight-20261129.json（私有）",
+        "facts": "2026-11-28 候选：构建与固定安装同候选（463599d1…）、wheel 41f0bd88…、依赖包 104 wheel 全对、运行 wheel 与候选同源；但部署实例 installation.json 与 runtime 均为 schema v2_0064，落后仓库迁移头 v2_0066 两个迁移——升级需沿官方 upgrade 路径执行",
+        "next_action": "对该实例走官方升级/备份回滚路径把 schema 推进到 v2_0066，再复跑预检确认对齐"
+      },
+      "verification": ["test_v2_preflight_macos.py 8 passed（含真实 ad-hoc 签名夹具与 CLI 子进程冒烟）", "agent/tests/v2/platforms/macos 233 passed"]
+    }
+  ],
+  "static_checks": "ruff check/format 全部通过；无源码语义改动的纯取证不涉及",
+  "full_suite": false,
+  "full_suite_note": "按交接全程专项驱动；全量 pytest 与云端验证留给共享集成收尾",
+  "evidence_sanitization": "原始构建产物、预检 JSON、socket/进程回执留本机 temp/build/omni-mac-8h/ 与 omni-mac-accept.sqgigF/；证据文件不含凭据、窗口内容或截图",
+  "pending_next": [
+    "部署实例 ~/omni-mac-20261128/home 沿官方升级路径推进 schema v2_0064 → v2_0066，随后复跑 preflight 确认 installation/runtime 双对齐",
+    "锁屏/睡眠恢复实测、干净机 Gatekeeper、72 小时正式采样仍按发布范围另行安排",
+    "新增生产适配器语义（接入等待剩余时间、取消回收 launcher、退出后全关传输）由共享集成收尾时的全量套件覆盖一次"
+  ],
+  "next": "四批全部可独立合入并已推送；下一条可执行工作=部署实例 schema 升级（官方路径）+ 复跑预检，或所有者配合的锁屏/睡眠验收"
+}

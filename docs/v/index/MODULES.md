@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`ee49af79590cb513f7f3205b65ec3a61ac8e92e67f573f072ae24cbe8d81ba5e`。包含 65 个职责模块、954 个源码/界面文件。
+源码指纹：`5e6a257466452c62e9efc4ffec921c6254a49a03711408d5217347ad2ce7e39c`。包含 65 个职责模块、954 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -154,7 +154,7 @@
 | [agent/src/omni/application/release_drain.py](../../../agent/src/omni/application/release_drain.py) | V2 | 30 | Bind release draining to the existing once-only boot control; reconciliation never sends another request. |
 | [agent/src/omni/application/releases.py](../../../agent/src/omni/application/releases.py) | V2 | 337 | Offline release preparation and single-directory selection; never elevates, registers or starts a service. |
 | [agent/src/omni/application/routing.py](../../../agent/src/omni/application/routing.py) | V2 | 19 | Tier configuration, query and bounded control use cases; model invocation remains in ModelCalls. |
-| [agent/src/omni/application/scheduling.py](../../../agent/src/omni/application/scheduling.py) | V2 | 281 | One bounded scheduler; durable identities and admission are committed together. |
+| [agent/src/omni/application/scheduling.py](../../../agent/src/omni/application/scheduling.py) | V2 | 282 | One bounded scheduler; durable identities and admission are committed together. |
 | [agent/src/omni/application/service_cleanup.py](../../../agent/src/omni/application/service_cleanup.py) | V2 | 78 | Review quarantined native definitions and reuse once-only registration use cases; never clears original unknowns. |
 | [agent/src/omni/application/service_control.py](../../../agent/src/omni/application/service_control.py) | V2 | 242 | Reviewed start and graceful stop use cases; external dispatch happens once and unknown work is never replayed. |
 | [agent/src/omni/application/service_deployment.py](../../../agent/src/omni/application/service_deployment.py) | V2 | 47 | Prepare reviewable service deployments and combine independent proofs; never installs or starts services. |
@@ -164,7 +164,7 @@
 | [agent/src/omni/application/skills.py](../../../agent/src/omni/application/skills.py) | V2 | 448 | Owned textual skill import/edit/disclosure; explicit trust and shared action authorization remain separate. |
 | [agent/src/omni/application/terminal_review.py](../../../agent/src/omni/application/terminal_review.py) | V2 | 127 | Owner terminal evidence use cases; no native actions, receipt changes or historical PID operations. |
 | [agent/src/omni/application/terminal_services.py](../../../agent/src/omni/application/terminal_services.py) | V2 | 14 | Group owner terminals and their durable operation reviews. |
-| [agent/src/omni/application/terminals.py](../../../agent/src/omni/application/terminals.py) | V2 | 512 | Bounded owner terminals with durable input receipts, single-writer leases and explicit output gaps. |
+| [agent/src/omni/application/terminals.py](../../../agent/src/omni/application/terminals.py) | V2 | 532 | Bounded owner terminals with durable input receipts, single-writer leases and explicit output gaps. |
 | [agent/src/omni/application/todos.py](../../../agent/src/omni/application/todos.py) | V2 | 49 | Model task-plan control with scoped transactions; creates no external action or background task. |
 | [agent/src/omni/application/vision_services.py](../../../agent/src/omni/application/vision_services.py) | V2 | 14 | Group image admission and visual analysis for the instance. |
 | [agent/src/omni/application/visual_subagent.py](../../../agent/src/omni/application/visual_subagent.py) | V2 | 337 | Bounded vision sub-agent orchestration over injected frame and model ports. |
@@ -445,7 +445,7 @@
 | [agent/src/omni/adapters/platform/desktop/linux/linux_xkbcommon.py](../../../agent/src/omni/adapters/platform/desktop/linux/linux_xkbcommon.py) | V2 | 191 | Owned libxkbcommon buffer compilation and special-key interpretation; no default layout, includes or native input. |
 | [agent/src/omni/adapters/platform/desktop/linux/linux_xtest.py](../../../agent/src/omni/adapters/platform/desktop/linux/linux_xtest.py) | V2 | 130 | Read-only Xorg XTEST device identity proof; no input dispatch or own-event exemption. |
 | [agent/src/omni/adapters/platform/desktop/macos_helper.py](../../../agent/src/omni/adapters/platform/desktop/macos_helper.py) | V2 | 114 | Resolve the fixed, owner-installed Swift bundle; never build, install or request TCC permissions. |
-| [agent/src/omni/adapters/platform/desktop/macos_launch.py](../../../agent/src/omni/adapters/platform/desktop/macos_launch.py) | V2 | 255 | Owner-only Unix-socket launcher for the fixed macOS helper. |
+| [agent/src/omni/adapters/platform/desktop/macos_launch.py](../../../agent/src/omni/adapters/platform/desktop/macos_launch.py) | V2 | 284 | Owner-only Unix-socket launcher for the fixed macOS helper. |
 | [agent/src/omni/adapters/platform/desktop/portal.py](../../../agent/src/omni/adapters/platform/desktop/portal.py) | V2 | 506 | Owned long-lived Portal helper sessions with shared desktop capacity and bounded metadata pipes; no pixel or input dispatch. |
 | [agent/src/omni/adapters/platform/releases/__init__.py](../../../agent/src/omni/adapters/platform/releases/__init__.py) | V2 | 1 | V2 releases adapters; importing never probes the platform. |
 | [agent/src/omni/adapters/platform/releases/candidate_installer.py](../../../agent/src/omni/adapters/platform/releases/candidate_installer.py) | V2 | 131 | Bootstrap a fresh offline V2 candidate with a separate maintenance interpreter; never registers services. |
