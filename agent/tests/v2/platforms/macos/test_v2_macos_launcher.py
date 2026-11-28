@@ -139,6 +139,58 @@ def test_launch_times_out_when_nothing_connects(tmp_path):
     asyncio.run(scenario())
 
 
+def test_connect_wait_shares_the_callers_deadline(tmp_path):
+    """The accept wait only gets the time the launcher wait left over.
+
+    A launcher that occupies most of the deadline must not hand the accept wait
+    a fresh full timeout: both waits answer to the same caller deadline.
+    """
+
+    async def scenario():
+        loop = asyncio.get_running_loop()
+        start = loop.time()
+        with pytest.raises(LaunchError, match="did not connect"):
+            await launch_helper(
+                Path(sys.executable),
+                Path("/nonexistent.bundle"),
+                deadline=start + 1.0,
+                open_command=[sys.executable, "-c", "import time; time.sleep(0.6)"],
+            )
+        elapsed = loop.time() - start
+        # A separate full timeout would push this past 1.5s.
+        assert elapsed < 1.3, elapsed
+
+    asyncio.run(scenario())
+
+
+def test_cancelled_launch_kills_the_launcher_process(tmp_path):
+    async def scenario():
+        before = {process.pid for process in psutil.Process().children(recursive=False)}
+        task = asyncio.create_task(
+            launch_helper(
+                Path(sys.executable),
+                Path("/nonexistent.bundle"),
+                open_command=[sys.executable, "-c", "import time; time.sleep(30)"],
+            )
+        )
+        launcher = None
+        async with asyncio.timeout(5):
+            while launcher is None:
+                launcher = next(
+                    (p for p in psutil.Process().children(recursive=False) if p.pid not in before),
+                    None,
+                )
+                await asyncio.sleep(0.05)
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        async with asyncio.timeout(10):
+            while psutil.pid_exists(launcher.pid) and launcher.status() != psutil.STATUS_ZOMBIE:
+                await asyncio.sleep(0.05)
+
+    asyncio.run(scenario())
+
+
 def test_launch_rejects_a_launcher_that_fails(tmp_path):
     async def scenario():
         with pytest.raises(LaunchError, match="did not accept"):
@@ -160,6 +212,40 @@ def test_terminate_reclaims_a_lingering_helper(tmp_path):
         assert psutil.Process(pid).is_running()
         assert await helper.terminate(5)
         assert not psutil.pid_exists(pid) or psutil.Process(pid).status() == psutil.STATUS_ZOMBIE
+        # Reclaim also releases the transport; repeating it stays safe.
+        assert helper.process.stdin._writer.transport is None or helper.process.stdin._writer.transport.is_closing()
+        assert await helper.terminate(5) is True
+
+    asyncio.run(scenario())
+
+
+def test_natural_exit_releases_the_transport_and_the_directory(tmp_path):
+    """When the helper exits on its own, the transport fd and private directory go with it."""
+
+    async def scenario():
+        before_dirs = set(Path("/tmp").glob("omni-d-*"))
+        before_fds = psutil.Process().num_fds()
+        helper = await launch_helper(
+            fixture_executable(), Path("/nonexistent.bundle"), open_command=fake_command(tmp_path)
+        )
+        try:
+            helper.process.stdin.write(request_frame())
+            await helper.process.stdin.drain()
+            reply = json.loads(await asyncio.wait_for(helper.process.stdout.readline(), 5))
+            assert reply["ok"] is True
+            assert await asyncio.wait_for(helper.process.wait(), 5) == 0
+            # The helper exits right after its reply: the final bytes must still
+            # be readable and the transport must be released without dropping them.
+            async with asyncio.timeout(10):
+                while psutil.Process().num_fds() > before_fds:
+                    await asyncio.sleep(0.05)
+            transport = helper.process.stdin._writer.transport
+            assert transport is None or transport.is_closing()
+            assert set(Path("/tmp").glob("omni-d-*")) - before_dirs == set()
+            # Repeated reclaim after a natural exit stays safe.
+            assert await helper.terminate(1) is True
+        finally:
+            assert await helper.terminate(5)
 
     asyncio.run(scenario())
 

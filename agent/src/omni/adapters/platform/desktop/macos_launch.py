@@ -63,6 +63,15 @@ class _HalfCloseWriter:
         except OSError:
             pass
 
+    def dispose(self) -> None:
+        """Release the whole transport; only for a helper confirmed gone.
+
+        ``close`` keeps the read side open so a late receipt stays readable.
+        This closes the socket for real, freeing its descriptor.
+        """
+        self.close()
+        self._writer.close()
+
 
 class _ProcessView:
     """Minimal process view used by the backend: stdio streams, pid and wait()."""
@@ -135,16 +144,24 @@ class LaunchedHelper:
             return
         self._closed = True
         with contextlib.suppress(Exception):
-            self.process.stdin.close()
+            self.process.stdin.dispose()
         with contextlib.suppress(OSError):
             self._socket_path.unlink()
         with contextlib.suppress(OSError):
             self._directory.rmdir()
 
+    async def _finalize(self) -> None:
+        # One loop tick lets the loop deliver bytes the helper wrote before it
+        # exited into the reader buffer; closing the transport directly would
+        # drop an unread final receipt from the kernel buffer (half-close
+        # contract: the full receipt stays readable after the write side ends).
+        await asyncio.sleep(0)
+        self._cleanup()
+
     async def _exit(self) -> int:
         while not _gone(self._pid, self._created):
             await asyncio.sleep(0.01)
-        self._cleanup()
+        await self._finalize()
         return 0
 
     async def terminate(self, timeout_s: float) -> bool:
@@ -153,26 +170,26 @@ class LaunchedHelper:
         try:
             process = psutil.Process(self._pid)
             if process.create_time() != self._created:
-                self._cleanup()
+                await self._finalize()
                 return True
             process.terminate()
         except psutil.NoSuchProcess:
-            self._cleanup()
+            await self._finalize()
             return True
         except psutil.Error:
             return False
         if await _wait_gone(self._pid, self._created, timeout_s):
-            self._cleanup()
+            await self._finalize()
             return True
         try:
             process.kill()
         except psutil.NoSuchProcess:
-            self._cleanup()
+            await self._finalize()
             return True
         except psutil.Error:
             return False
         if await _wait_gone(self._pid, self._created, max(0.5, timeout_s)):
-            self._cleanup()
+            await self._finalize()
             return True
         return False
 
@@ -190,7 +207,14 @@ async def launch_helper(
     the fixed ``/usr/bin/open`` and the validated bundle path.
     """
     loop = asyncio.get_running_loop()
-    timeout_s = DEFAULT_TIMEOUT_S if deadline is None else max(0.05, deadline - loop.time())
+    started = loop.time()
+    timeout_s = DEFAULT_TIMEOUT_S if deadline is None else max(0.05, deadline - started)
+
+    def remaining() -> float:
+        # Both waits share the caller's monotonic deadline; without an explicit
+        # deadline each stage keeps the product default.
+        return timeout_s if deadline is None else max(0.05, deadline - loop.time())
+
     directory = Path(tempfile.mkdtemp(prefix="omni-d-", dir="/tmp"))
     socket_path = directory / "s"
     if len(os.fsencode(socket_path)) >= MAX_SOCKET_PATH:
@@ -200,6 +224,7 @@ async def launch_helper(
     # module is type-checked on every platform; read them through getattr like the
     # existing Linux socket code. The caller only uses this on Darwin.
     listener = socket.socket(getattr(socket, "AF_UNIX"), socket.SOCK_STREAM)
+    launcher: asyncio.subprocess.Process | None = None
     try:
         listener.bind(os.fspath(socket_path))
         os.chmod(socket_path, 0o600)
@@ -225,10 +250,14 @@ async def launch_helper(
         if code != 0:
             raise LaunchError("LaunchServices did not accept the helper launch")
         try:
-            connection, _ = await asyncio.wait_for(loop.sock_accept(listener), timeout_s)
+            connection, _ = await asyncio.wait_for(loop.sock_accept(listener), remaining())
         except TimeoutError as error:
             raise LaunchError("helper did not connect before the deadline") from error
     except BaseException:
+        # A cancelled or failed launch must not orphan the launcher process.
+        if launcher is not None:
+            with contextlib.suppress(ProcessLookupError):
+                launcher.kill()
         listener.close()
         shutil.rmtree(directory, ignore_errors=True)
         raise
