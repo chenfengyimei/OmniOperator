@@ -2193,3 +2193,41 @@ def test_settings_saves_the_agent_persona(ui_browser, workweb_server):
         expect(page.locator("#persona-draft")).to_have_value(persona)
     finally:
         context.close()
+
+
+def test_settings_creates_a_model_and_switches_to_it(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#model-select option")).to_have_count(1)
+        page.locator("#new-model").click()
+        expect(page.locator("#model-dialog")).to_be_visible()
+        expect(page.locator("#model-identifier")).to_have_value("fixture")
+        page.locator("#model-name").fill("本地测试模型")
+        page.locator("#model-create").click()
+        expect(page.locator("#model-dialog")).to_be_hidden()
+        expect(page.locator("#model-status")).to_contain_text("已创建「本地测试模型」")
+        expect(page.locator("#model-select option")).to_have_count(2)
+
+        configs = page.request.get(base + "/configurations", headers=headers).json()["items"]
+        created = next(row for row in configs if row["name"] == "本地测试模型")
+        page.locator("#model-select").select_option(label="本地测试模型")
+        page.locator("#switch-model").click()
+        expect(page.locator("#model-status")).to_contain_text("已切换到「本地测试模型」")
+        settings = page.request.get(base + "/settings", headers=headers).json()
+        assert settings["value"]["model_profile_id"] == created["id"]
+        page.keyboard.press("Escape")
+
+        page.locator("#draft").fill("新建模型后的回合")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+    finally:
+        context.close()

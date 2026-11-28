@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=22";
+} from "./api.js?v=23";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -44,6 +44,7 @@ function readOwnerName() {
 let ownerDisplayName = readOwnerName();
 let modelChoices = [];
 let currentModelId = "";
+let modelCreateBusy = false;
 const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
 
 let client;
@@ -790,6 +791,101 @@ async function savePersona() {
     }
   } finally {
     button.disabled = false;
+  }
+}
+
+function updateModelDialogControls() {
+  for (const id of ["model-name", "model-identifier", "model-base-url",
+    "model-create", "model-dialog-cancel", "close-model-dialog"]) {
+    element(id).disabled = modelCreateBusy;
+  }
+}
+
+async function openModelDialog() {
+  const api = client;
+  if (!api || !isReady()) return;
+  const status = element("model-dialog-status");
+  element("model-name").value = "";
+  element("model-identifier").value = "";
+  element("model-base-url").value = "";
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取当前模型…";
+  modelCreateBusy = true;
+  updateModelDialogControls();
+  element("model-dialog").showModal();
+  element("model-name").focus();
+  try {
+    const settings = await api.settings(AbortSignal.timeout(10000));
+    const currentId = settings.value && typeof settings.value === "object" ?
+      String(settings.value.model_profile_id || "") : "";
+    if (!currentId) throw new ProtocolError("settings");
+    const profile = await api.modelProfile(currentId, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("model-identifier").value = String(profile.value.model || "");
+    element("model-base-url").value = String(profile.value.base_url || "");
+    status.textContent = "";
+    delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取当前模型。可以关闭后再试。";
+  } finally {
+    modelCreateBusy = false;
+    updateModelDialogControls();
+  }
+}
+
+function closeModelDialog() {
+  if (modelCreateBusy) return;
+  if (element("model-dialog").open) element("model-dialog").close();
+}
+
+async function submitNewModel() {
+  const api = client;
+  if (!api || modelCreateBusy) return;
+  const name = element("model-name").value.trim();
+  const model = element("model-identifier").value.trim();
+  const baseUrl = element("model-base-url").value.trim();
+  const status = element("model-dialog-status");
+  if (!name || !model) {
+    status.textContent = "名称和模型 ID 都要有。";
+    element(!name ? "model-name" : "model-identifier").focus();
+    return;
+  }
+  modelCreateBusy = true;
+  updateModelDialogControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在创建…";
+  try {
+    const created = await api.createModel({ name, model, baseUrl }, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("model-dialog").close();
+    await loadModelChoices();
+    element("model-status").textContent = "已创建「" + created.name + "」，可在下拉中选择并切换。";
+    element("model-status").dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "这个名称已经有模型使用。可以换一个名称。";
+    } else if (error instanceof RequestError && error.status === 422) {
+      status.textContent = "名称、模型 ID 或 Base URL 不符合要求。";
+    } else {
+      status.textContent = "暂时无法创建模型。可以再试一次。";
+    }
+  } finally {
+    modelCreateBusy = false;
+    updateModelDialogControls();
   }
 }
 
@@ -2627,6 +2723,16 @@ connectionForm.addEventListener("submit", async (event) => {
 
 element("save-owner-name").addEventListener("click", saveOwnerName);
 element("save-persona").addEventListener("click", () => void savePersona());
+element("new-model").addEventListener("click", () => void openModelDialog());
+element("model-create").addEventListener("click", () => void submitNewModel());
+element("model-dialog-cancel").addEventListener("click", closeModelDialog);
+element("close-model-dialog").addEventListener("click", closeModelDialog);
+element("model-dialog").addEventListener("cancel", (event) => {
+  if (modelCreateBusy) event.preventDefault();
+});
+element("model-dialog").addEventListener("close", () => {
+  if (!modelCreateBusy) element("model-dialog-status").textContent = "";
+});
 element("switch-model").addEventListener("click", () => void switchSelectedModel());
 element("model-select").addEventListener("change", () => {
   if (!modelChoices.length) return;

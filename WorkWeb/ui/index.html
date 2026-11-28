@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=29">
+  <link rel="stylesheet" href="workspace.css?v=30">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=32"></script>
+  <script type="module" src="app.js?v=33"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -340,6 +340,7 @@
             <label class="sr-only" for="model-select">选择模型</label>
             <select id="model-select"></select>
             <button id="switch-model" class="quiet-button" type="button">切换</button>
+            <button id="new-model" class="quiet-button" type="button" aria-label="新建模型">新建</button>
           </div>
           <p id="model-status" class="form-message" role="status"></p>
         </section>
@@ -376,6 +377,38 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="model-dialog" aria-labelledby="model-dialog-title" aria-describedby="model-dialog-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="model-dialog-title" tabindex="-1">新建模型</h2>
+        <p id="model-dialog-copy">其余参数沿用当前模型；不会复制凭据值。</p>
+      </div>
+      <button id="close-model-dialog" class="close-button" type="button" aria-label="关闭新建模型">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <div class="model-form">
+        <div>
+          <label for="model-name">名称</label>
+          <input id="model-name" type="text" maxlength="100" autocomplete="off" placeholder="例如：本地日常模型">
+        </div>
+        <div>
+          <label for="model-identifier">模型 ID</label>
+          <input id="model-identifier" type="text" maxlength="200" autocomplete="off" placeholder="例如：fixture">
+        </div>
+        <div>
+          <label for="model-base-url">Base URL（可选）</label>
+          <input id="model-base-url" type="text" maxlength="500" autocomplete="off" placeholder="例如：http://127.0.0.1:11434/v1">
+        </div>
+      </div>
+      <p class="dialog-note">保存后可在模型下拉中选择并切换；不会自动切换。</p>
+      <p id="model-dialog-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="model-dialog-cancel" class="quiet-button" type="button">取消</button>
+      <button id="model-create" class="primary-button" type="button">创建</button>
+    </footer>
   </dialog>
 
   <dialog id="document-dialog" aria-labelledby="document-dialog-title" aria-describedby="document-dialog-copy">

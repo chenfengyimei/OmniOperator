@@ -241,6 +241,37 @@ export class WorkbenchClient {
       })).filter((row) => row.id);
   }
 
+  async modelProfile(profileId, signal) {
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
+    );
+    const row = await json(response);
+    return {
+      id: text(row.id),
+      name: text(row.name),
+      enabled: row.enabled === true,
+      value: record(row.value) ? row.value : {},
+    };
+  }
+
+  async createModel({ name, model, baseUrl }, signal) {
+    const settings = await this.settings(signal);
+    const currentId = settings.value && typeof settings.value === "object" ?
+      text(settings.value.model_profile_id) : "";
+    if (!currentId) throw new ProtocolError("settings");
+    const profile = await this.modelProfile(currentId, signal);
+    const response = await this.#request(this.#scope("/configurations"), signal, {
+      kind: "model",
+      name,
+      enabled: true,
+      value: { ...profile.value, model, base_url: baseUrl || "" },
+    });
+    const row = await json(response);
+    const id = text(row.id);
+    if (!id) throw new ProtocolError("model");
+    return { id, name: text(row.name) || name };
+  }
+
   async switchModel(profileId, signal) {
     const saved = await this.saveSettings({ model_profile_id: profileId }, signal);
     const model = await this.#model(signal);

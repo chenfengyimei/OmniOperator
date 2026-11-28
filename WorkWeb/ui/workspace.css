@@ -579,6 +579,17 @@ button.connection:focus-visible { outline-offset: 1px; }
 .model-row select:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
 #model-status:empty { display: none; }
 #model-status { margin-top: 2px; }
+.model-form { display: grid; gap: 10px; }
+#model-name, #model-identifier, #model-base-url {
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-13);
+}
+#model-name:focus-visible, #model-identifier:focus-visible, #model-base-url:focus-visible {
+  border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px;
+}
+#model-dialog .dialog-body { display: grid; gap: 10px; }
+#model-dialog-status:empty { display: none; }
 .persona-section { margin-block: 14px; padding-block-start: 12px; border-top: 1px solid var(--line); }
 .persona-section h3 { color: var(--ink-strong); font-size: var(--text-14); font-weight: 650; }
 .persona-section .dialog-note { margin-block: 4px 8px; }
