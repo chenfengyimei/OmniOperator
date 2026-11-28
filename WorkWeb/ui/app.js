@@ -33,7 +33,16 @@ const timeFormat = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "
 // location is the static preview: it serves demo.js only and never calls the API.
 const runtime = /^\/workweb(?:\/|$)/.test(location.pathname) ? "instance" : "preview";
 const mode = runtime;
-const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null };
+const ownerNameKey = "workweb.ownerName";
+function readOwnerName() {
+  try {
+    return (localStorage.getItem(ownerNameKey) || "").trim().slice(0, 20);
+  } catch {
+    return "";
+  }
+}
+let ownerDisplayName = readOwnerName();
+const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
 
 let client;
 let workspace = blankWorkspace;
@@ -384,7 +393,7 @@ function adoptWorkspace(api, nextWorkspace, { keepDrafts = false } = {}) {
   positions.clear();
   artifactSelections.clear();
   client = api;
-  workspace = nextWorkspace;
+  workspace = { ...nextWorkspace, ownerDisplayName };
   element("workspace-persona").textContent = workspace.name || "";
   element("session-search").value = "";
   element("session-empty").hidden = true;
@@ -619,9 +628,30 @@ function renderSettings() {
 
 function openConnectionDialog({ focusToken = false, trigger } = {}) {
   renderSettings();
+  element("owner-name").value = ownerDisplayName;
+  element("owner-name-status").textContent = "";
   showDialog(settings, trigger || element("open-settings"));
   if (focusToken && mode !== "preview") element("owner-token").focus();
   else element("settings-title").focus();
+}
+
+function saveOwnerName() {
+  const value = element("owner-name").value.trim().slice(0, 20);
+  ownerDisplayName = value;
+  try {
+    if (value) localStorage.setItem(ownerNameKey, value);
+    else localStorage.removeItem(ownerNameKey);
+  } catch {
+    // The name still applies to this page when storage is unavailable.
+  }
+  if (workspace) workspace = { ...workspace, ownerDisplayName: value };
+  const shown = value || "你";
+  for (const sender of document.querySelectorAll(".message-sender")) {
+    sender.textContent = shown;
+    sender.title = shown;
+  }
+  element("owner-name-status").textContent = value ?
+    "已保存为「" + value + "」。" : "已恢复默认署名「你」。";
 }
 
 async function loadMemory() {
@@ -1180,7 +1210,7 @@ function renderMessages(rows, follow, position) {
     const bubble = child("div", "", "message-bubble");
     const metadata = child("header", "", "message-meta");
     if (isUser) {
-      const name = workspace.ownerDisplayName || "你";
+      const name = workspace.ownerDisplayName || ownerDisplayName || "你";
       const sender = child("strong", name, "message-sender");
       sender.title = name;
       sender.dir = "auto";
@@ -2225,6 +2255,12 @@ connectionForm.addEventListener("submit", async (event) => {
   password.value = "";
 });
 
+element("save-owner-name").addEventListener("click", saveOwnerName);
+element("owner-name").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  saveOwnerName();
+});
 element("connection-status").addEventListener("click", (event) => {
   openConnectionDialog({ focusToken: mode === "instance" && !isReady(), trigger: event.currentTarget });
 });

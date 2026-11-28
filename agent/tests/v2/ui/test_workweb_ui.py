@@ -2020,3 +2020,41 @@ def test_documents_search_reads_real_full_text_results(ui_browser, workweb_serve
         expect(page.locator("#document-search-status")).to_contain_text("没有找到")
     finally:
         context.close()
+
+
+def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#owner-name-section")).to_be_visible()
+        page.locator("#owner-name").fill("小林")
+        page.locator("#save-owner-name").click()
+        expect(page.locator("#owner-name-status")).to_contain_text("已保存为「小林」")
+        page.keyboard.press("Escape")
+
+        page.locator("#draft").fill("今天散步吗？")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("小林")
+        stored = page.evaluate("() => JSON.stringify(localStorage)")
+        assert "小林" in stored
+        assert token not in stored
+
+        page.reload()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("小林")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#owner-name").fill("")
+        page.locator("#save-owner-name").click()
+        expect(page.locator("#owner-name-status")).to_contain_text("默认署名")
+        page.keyboard.press("Escape")
+        expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("你")
+    finally:
+        context.close()

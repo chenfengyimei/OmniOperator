@@ -534,6 +534,20 @@ button.connection:focus-visible { outline-offset: 1px; }
 .document-search input::placeholder { color: var(--faint); }
 .document-search input:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
 .document-result-snippet { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); font-size: var(--text-12); line-height: 1.55; margin-block-start: 3px; }
+#settings-dialog form { display: flex; flex-direction: column; max-height: inherit; }
+#settings-dialog .dialog-body { overflow-y: auto; min-height: 0; }
+.owner-name-section { margin-block-start: 14px; padding-block-start: 12px; border-top: 1px solid var(--line); }
+.owner-name-section h3 { color: var(--ink-strong); font-size: var(--text-14); font-weight: 650; }
+.owner-name-section .dialog-note { margin-block: 4px 8px; }
+.owner-name-row { display: flex; align-items: center; gap: var(--space-2); }
+.owner-name-row input {
+  flex: 1; min-width: 0; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-14);
+}
+.owner-name-row input:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
+#owner-name-status:empty { display: none; }
+#owner-name-status { margin-top: 2px; }
 #document-dialog .dialog-body { display: grid; gap: 10px; }
 .memory-meta { margin-block-start: 3px; color: var(--muted); font-size: var(--text-10); }
 .primary-button.danger { border-color: var(--danger); background: var(--danger); color: var(--paper); }

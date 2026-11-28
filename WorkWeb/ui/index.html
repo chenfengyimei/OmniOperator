@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=23">
+  <link rel="stylesheet" href="workspace.css?v=24">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=26"></script>
+  <script type="module" src="app.js?v=27"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -332,6 +332,16 @@
           <input id="owner-token" name="owner-token" type="password" autocomplete="off" spellcheck="false" placeholder="输入令牌以连接真实空间">
         </div>
         <p id="connection-error" class="form-message" role="status"></p>
+        <section id="owner-name-section" class="owner-name-section" aria-labelledby="owner-name-title">
+          <h3 id="owner-name-title">你的显示名</h3>
+          <p class="dialog-note">只用于此页面的消息署名，不会发送给实例。</p>
+          <div class="owner-name-row">
+            <label class="sr-only" for="owner-name">你的显示名</label>
+            <input id="owner-name" type="text" maxlength="20" placeholder="你" autocomplete="off">
+            <button id="save-owner-name" class="quiet-button" type="button">保存</button>
+          </div>
+          <p id="owner-name-status" class="form-message" role="status"></p>
+        </section>
       </div>
       <footer class="dialog-actions">
         <button id="preview-close" class="quiet-button" type="button" hidden>关闭</button>
