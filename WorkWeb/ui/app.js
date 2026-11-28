@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=32";
+} from "./api.js?v=33";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -78,6 +78,8 @@ let scheduleBusy = false;
 let scheduleRows = [];
 let scheduleToggleBusy = false;
 let scheduleToggleTarget = null;
+let scheduleDeleteBusy = false;
+let scheduleDeleteTarget = null;
 let scheduleEditTarget = null;
 let documentBusy = false;
 let documentEdit = null;
@@ -1299,7 +1301,12 @@ async function loadSchedules() {
       edit.className = "inline-button";
       edit.textContent = "编辑";
       edit.addEventListener("click", () => openScheduleEdit(row));
-      side.append(detail, edit, toggle);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "inline-button danger-text";
+      remove.textContent = "删除";
+      remove.addEventListener("click", () => openScheduleDelete(row));
+      side.append(detail, edit, toggle, remove);
       item.append(name, side);
       return item;
     }));
@@ -1312,6 +1319,66 @@ async function loadSchedules() {
       return;
     }
     status.textContent = "暂时无法读取计划。可以稍后刷新。";
+  }
+}
+
+function updateScheduleDeleteControls() {
+  for (const id of ["schedule-delete-confirm", "schedule-delete-cancel", "close-schedule-delete"]) {
+    element(id).disabled = scheduleDeleteBusy;
+  }
+}
+
+function openScheduleDelete(row) {
+  if (!client || !row || !Number.isInteger(row.revision)) return;
+  scheduleDeleteTarget = row;
+  element("schedule-delete-name").textContent =
+    "「" + row.name + "」 · " + schedulePattern(row.value);
+  element("schedule-delete-status").textContent = "";
+  scheduleDeleteBusy = false;
+  updateScheduleDeleteControls();
+  element("schedule-delete-dialog").showModal();
+  element("schedule-delete-cancel").focus();
+}
+
+function closeScheduleDelete() {
+  if (scheduleDeleteBusy) return;
+  if (element("schedule-delete-dialog").open) element("schedule-delete-dialog").close();
+}
+
+async function confirmScheduleDelete() {
+  const api = client;
+  const target = scheduleDeleteTarget;
+  if (!api || !target || scheduleDeleteBusy) return;
+  const status = element("schedule-delete-status");
+  scheduleDeleteBusy = true;
+  updateScheduleDeleteControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在删除…";
+  try {
+    await api.archiveSchedule(target.id, target.revision, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("schedule-delete-dialog").close();
+    await loadSchedules();
+    element("schedule-status").textContent = "已删除「" + target.name + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-delete-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("schedule-delete-dialog").close();
+      await loadSchedules();
+      element("schedule-status").textContent = "计划已经变化，已重新读取。";
+      return;
+    }
+    status.textContent = "暂时无法删除这个计划。可以再试一次。";
+  } finally {
+    scheduleDeleteBusy = false;
+    scheduleDeleteTarget = null;
+    updateScheduleDeleteControls();
   }
 }
 
@@ -3554,6 +3621,18 @@ element("schedule-toggle-dialog").addEventListener("close", () => {
   if (!scheduleToggleBusy) {
     element("schedule-toggle-status").textContent = "";
     scheduleToggleTarget = null;
+  }
+});
+element("schedule-delete-confirm").addEventListener("click", () => void confirmScheduleDelete());
+element("schedule-delete-cancel").addEventListener("click", closeScheduleDelete);
+element("close-schedule-delete").addEventListener("click", closeScheduleDelete);
+element("schedule-delete-dialog").addEventListener("cancel", (event) => {
+  if (scheduleDeleteBusy) event.preventDefault();
+});
+element("schedule-delete-dialog").addEventListener("close", () => {
+  if (!scheduleDeleteBusy) {
+    element("schedule-delete-status").textContent = "";
+    scheduleDeleteTarget = null;
   }
 });
 element("memory-add-submit").addEventListener("click", () => void submitMemory());

@@ -484,6 +484,8 @@ button.connection:focus-visible { outline-offset: 1px; }
 }
 .inline-button:hover { color: var(--moss-ink); }
 .inline-button:disabled { opacity: .6; cursor: wait; }
+.inline-button.danger-text { color: var(--danger); }
+.inline-button.danger-text:hover { color: color-mix(in srgb, var(--danger) 82%, var(--ink)); }
 .session-kicker .inline-button { font-size: 11px; }
 #revise-dialog .dialog-body { display: grid; gap: 10px; }
 #revise-draft, #memory-draft {

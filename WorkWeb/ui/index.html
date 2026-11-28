@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=35">
+  <link rel="stylesheet" href="workspace.css?v=36">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=42"></script>
+  <script type="module" src="app.js?v=43"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -429,6 +429,24 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="schedule-delete-dialog" aria-labelledby="schedule-delete-title" aria-describedby="schedule-delete-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="schedule-delete-title" tabindex="-1">删除计划？</h2>
+        <p id="schedule-delete-copy">删除后不再出现在计划列表；已发生的运行记录保留。</p>
+      </div>
+      <button id="close-schedule-delete" class="close-button" type="button" aria-label="关闭删除计划">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="schedule-delete-name" class="memory-quote"></p>
+      <p id="schedule-delete-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="schedule-delete-cancel" class="quiet-button" type="button">取消</button>
+      <button id="schedule-delete-confirm" class="primary-button danger" type="button">删除</button>
+    </footer>
   </dialog>
 
   <dialog id="schedule-toggle-dialog" aria-labelledby="schedule-toggle-title" aria-describedby="schedule-toggle-copy">

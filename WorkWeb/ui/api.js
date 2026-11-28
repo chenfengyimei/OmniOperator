@@ -415,6 +415,17 @@ export class WorkbenchClient {
     return json(response);
   }
 
+  async archiveSchedule(scheduleId, revision, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(scheduleId) +
+        "?revision=" + encodeURIComponent(revision)),
+      signal, undefined, "DELETE",
+    );
+    const row = await json(response);
+    if (row.archived !== true) throw new ProtocolError("schedule");
+    return true;
+  }
+
   async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),
