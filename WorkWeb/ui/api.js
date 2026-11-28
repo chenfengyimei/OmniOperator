@@ -250,6 +250,7 @@ export class WorkbenchClient {
       id: text(row.id),
       name: text(row.name),
       enabled: row.enabled === true,
+      revision: Number.isInteger(row.revision) ? row.revision : null,
       value: record(row.value) ? row.value : {},
     };
   }
@@ -281,6 +282,24 @@ export class WorkbenchClient {
     const row = await json(response);
     if (row.archived !== true) throw new ProtocolError("model");
     return true;
+  }
+
+  async saveModel(profileId, { name, model, baseUrl }, signal) {
+    const profile = await this.modelProfile(profileId, signal);
+    const revision = Number.isInteger(profile.revision) ? profile.revision : null;
+    if (!revision) throw new ProtocolError("model");
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
+      {
+        name,
+        enabled: profile.enabled,
+        revision,
+        value: { ...profile.value, model, base_url: baseUrl || "" },
+      },
+      "PUT",
+    );
+    const row = await json(response);
+    return { id: profileId, name: text(row.name) || name, revision: row.revision ?? null };
   }
 
   async switchModel(profileId, signal) {

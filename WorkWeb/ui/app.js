@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=25";
+} from "./api.js?v=26";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -47,6 +47,7 @@ let currentModelId = "";
 let modelCreateBusy = false;
 let modelDisableBusy = false;
 let modelDisableTarget = null;
+let modelEditTarget = null;
 const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
 
 let client;
@@ -807,6 +808,11 @@ function updateModelDialogControls() {
 async function openModelDialog() {
   const api = client;
   if (!api || !isReady()) return;
+  modelEditTarget = null;
+  element("model-dialog-title").textContent = "新建模型";
+  element("model-dialog-copy").textContent = "其余参数沿用当前模型；不会复制凭据值。";
+  element("model-create").textContent = "创建";
+  element("model-dialog-note").textContent = "保存后可在模型下拉中选择并切换；不会自动切换。";
   const status = element("model-dialog-status");
   element("model-name").value = "";
   element("model-identifier").value = "";
@@ -848,9 +854,58 @@ function closeModelDialog() {
   if (element("model-dialog").open) element("model-dialog").close();
 }
 
+async function openModelEdit() {
+  const api = client;
+  if (!api || !isReady()) return;
+  const id = element("model-select").value;
+  const choice = modelChoices.find((row) => row.id === id);
+  if (!id || !choice) {
+    element("model-status").textContent = "先选择一个模型。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  modelEditTarget = choice;
+  element("model-dialog-title").textContent = "编辑模型";
+  element("model-dialog-copy").textContent = "只修改名称、模型 ID 与 Base URL；其余参数与凭据引用沿用。";
+  element("model-create").textContent = "保存";
+  element("model-dialog-note").textContent = "保存只修改这个模型的配置；不会自动切换当前模型。";
+  element("model-name").value = choice.name;
+  element("model-identifier").value = "";
+  element("model-base-url").value = "";
+  const status = element("model-dialog-status");
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取模型…";
+  modelCreateBusy = true;
+  updateModelDialogControls();
+  element("model-dialog").showModal();
+  element("model-name").focus();
+  try {
+    const profile = await api.modelProfile(choice.id, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("model-name").value = profile.name || choice.name;
+    element("model-identifier").value = String(profile.value.model || "");
+    element("model-base-url").value = String(profile.value.base_url || "");
+    status.textContent = "";
+    delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取这个模型。可以关闭后再试。";
+  } finally {
+    modelCreateBusy = false;
+    updateModelDialogControls();
+  }
+}
+
 async function submitNewModel() {
   const api = client;
   if (!api || modelCreateBusy) return;
+  const target = modelEditTarget;
   const name = element("model-name").value.trim();
   const model = element("model-identifier").value.trim();
   const baseUrl = element("model-base-url").value.trim();
@@ -863,13 +918,17 @@ async function submitNewModel() {
   modelCreateBusy = true;
   updateModelDialogControls();
   status.dataset.tone = "muted";
-  status.textContent = "正在创建…";
+  status.textContent = target ? "正在保存…" : "正在创建…";
   try {
-    const created = await api.createModel({ name, model, baseUrl }, AbortSignal.timeout(15000));
+    const saved = target ?
+      await api.saveModel(target.id, { name, model, baseUrl }, AbortSignal.timeout(15000)) :
+      await api.createModel({ name, model, baseUrl }, AbortSignal.timeout(15000));
     if (api !== client) return;
     element("model-dialog").close();
     await loadModelChoices();
-    element("model-status").textContent = "已创建「" + created.name + "」，可在下拉中选择并切换。";
+    element("model-status").textContent = target ?
+      "已保存「" + saved.name + "」。" :
+      "已创建「" + saved.name + "」，可在下拉中选择并切换。";
     element("model-status").dataset.tone = "success";
   } catch (error) {
     if (api !== client) return;
@@ -878,16 +937,24 @@ async function submitNewModel() {
       expireConnection();
       return;
     }
+    if (target && error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("model-dialog").close();
+      await loadModelChoices();
+      element("model-status").textContent = "模型已经变化，已重新读取。";
+      element("model-status").dataset.tone = "muted";
+      return;
+    }
     delete status.dataset.tone;
     if (error instanceof RequestError && error.status === 409) {
       status.textContent = "这个名称已经有模型使用。可以换一个名称。";
     } else if (error instanceof RequestError && error.status === 422) {
       status.textContent = "名称、模型 ID 或 Base URL 不符合要求。";
     } else {
-      status.textContent = "暂时无法创建模型。可以再试一次。";
+      status.textContent = target ? "暂时无法保存模型。可以再试一次。" : "暂时无法创建模型。可以再试一次。";
     }
   } finally {
     modelCreateBusy = false;
+    modelEditTarget = null;
     updateModelDialogControls();
   }
 }
@@ -2852,6 +2919,7 @@ connectionForm.addEventListener("submit", async (event) => {
 element("save-owner-name").addEventListener("click", saveOwnerName);
 element("save-persona").addEventListener("click", () => void savePersona());
 element("new-model").addEventListener("click", () => void openModelDialog());
+element("edit-model").addEventListener("click", () => void openModelEdit());
 element("disable-model").addEventListener("click", openModelDisable);
 element("model-disable-confirm").addEventListener("click", () => void confirmModelDisable());
 element("model-disable-cancel").addEventListener("click", closeModelDisable);
@@ -2872,7 +2940,10 @@ element("model-dialog").addEventListener("cancel", (event) => {
   if (modelCreateBusy) event.preventDefault();
 });
 element("model-dialog").addEventListener("close", () => {
-  if (!modelCreateBusy) element("model-dialog-status").textContent = "";
+  if (!modelCreateBusy) {
+    element("model-dialog-status").textContent = "";
+    modelEditTarget = null;
+  }
 });
 element("switch-model").addEventListener("click", () => void switchSelectedModel());
 element("model-select").addEventListener("change", () => {
