@@ -1947,6 +1947,12 @@ def test_documents_section_creates_opens_edits_and_deletes(ui_browser, workweb_s
         expect(page.locator("#document-read-dialog")).to_be_visible()
         expect(page.locator("#document-read-title")).to_have_text("散步手记")
         expect(page.locator("#document-read-content")).to_have_text("傍晚沿河走一圈，风从东边来。")
+        with page.expect_download() as download_info:
+            page.locator("#document-read-download").click()
+        downloaded = download_info.value
+        assert downloaded.suggested_filename == "散步手记.txt"
+        with open(downloaded.path(), encoding="utf-8") as handle:
+            assert handle.read() == "傍晚沿河走一圈，风从东边来。"
         page.locator("#document-read-edit").click()
         expect(page.locator("#document-dialog")).to_be_visible()
         expect(page.locator("#document-dialog-title")).to_have_text("编辑资料")

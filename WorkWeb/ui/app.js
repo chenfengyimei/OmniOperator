@@ -1951,6 +1951,22 @@ async function rebuildDocumentIndex() {
   }
 }
 
+function downloadDocument() {
+  const doc = documentReading;
+  if (!doc || typeof doc.content !== "string") return;
+  const base = String(doc.title || "资料").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "资料";
+  const blob = new Blob([doc.content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = /\.(txt|md|markdown)$/i.test(base) ? base : base + ".txt";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  element("document-read-status").textContent = "已开始下载「" + (doc.title || "资料") + "」。";
+}
+
 function renderDocumentRead(doc) {
   const latest = documentReadLatest;
   const isLatest = !latest || doc.revision === latest.revision;
@@ -3764,6 +3780,7 @@ element("document-cancel").addEventListener("click", closeDocumentForm);
 element("close-document").addEventListener("click", closeDocumentForm);
 element("document-read-close").addEventListener("click", closeDocumentRead);
 element("close-document-read").addEventListener("click", closeDocumentRead);
+element("document-read-download").addEventListener("click", downloadDocument);
 element("document-read-edit").addEventListener("click", () => {
   const doc = documentReading;
   const latest = documentReadLatest;
