@@ -526,6 +526,14 @@ button.connection:focus-visible { outline-offset: 1px; }
 .document-history-list .work-action { min-height: 30px; padding: 3px 9px; }
 #document-read-dialog .dialog-body { max-height: 66dvh; overflow-y: auto; }
 #document-read-note { margin-block-start: 8px; }
+.document-index {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-block-start: 12px; padding-block-start: 10px; border-top: 1px solid var(--line);
+}
+.document-index h3 { font-size: var(--text-14); font-weight: 650; }
+.document-index p { margin-block-start: 3px; color: var(--muted); font-size: var(--text-11); line-height: 1.5; }
+.document-index .work-action { flex: none; }
+#document-index-vector:empty { display: none; }
 .work-memory { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-top: 1px solid var(--line); }
 .work-memory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .work-memory-head .quiet-button { white-space: nowrap; }

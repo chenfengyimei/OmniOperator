@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=26">
+  <link rel="stylesheet" href="workspace.css?v=27">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=29"></script>
+  <script type="module" src="app.js?v=30"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -393,6 +393,14 @@
       <div id="document-history-wrap" class="document-history" hidden>
         <h3>版本</h3>
         <ul id="document-history" class="document-history-list"></ul>
+      </div>
+      <div id="document-index" class="document-index">
+        <div>
+          <h3>检索索引</h3>
+          <p id="document-index-status">正在读取…</p>
+          <p id="document-index-vector" class="dialog-note"></p>
+        </div>
+        <button id="document-rebuild-index" class="work-action" type="button">重建全文索引</button>
       </div>
       <p id="document-read-status" class="form-message" role="status"></p>
     </div>

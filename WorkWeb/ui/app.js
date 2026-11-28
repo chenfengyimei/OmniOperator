@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=19";
+} from "./api.js?v=20";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -74,6 +74,7 @@ let documentForget = null;
 let documentReadToken = 0;
 let documentReadLatest = null;
 let documentHistoryRows = [];
+let documentIndexData = null;
 let documentSearchToken = 0;
 let ticketTimer;
 let ticketPollUntil = 0;
@@ -852,7 +853,8 @@ function documentRecord(row) {
 
 function updateDocumentControls() {
   for (const id of ["document-import", "document-import-file", "document-save", "document-cancel", "close-document",
-    "document-delete-confirm", "document-delete-cancel", "close-document-delete"]) {
+    "document-delete-confirm", "document-delete-cancel", "close-document-delete",
+    "document-read-edit", "document-rebuild-index"]) {
     element(id).disabled = documentBusy;
   }
   element("document-name").readOnly = documentBusy;
@@ -950,6 +952,54 @@ function renderDocumentHistory(rows, latestRevision) {
   }));
 }
 
+function renderDocumentIndex() {
+  const status = element("document-index-status");
+  const vector = element("document-index-vector");
+  const rebuild = element("document-rebuild-index");
+  const latest = documentReadLatest;
+  if (!documentIndexData) {
+    status.textContent = "索引状态未读取。";
+    vector.textContent = "";
+    rebuild.hidden = true;
+    return;
+  }
+  const full = documentIndexData.fullText;
+  status.textContent = full ?
+    "全文索引已就绪" + (full.version ? " · " + full.version : "") : "全文索引尚未建立";
+  vector.textContent = documentIndexData.vectorAvailable ? "" : "语义索引暂不可用，搜索使用全文检索。";
+  vector.title = documentIndexData.vectorReason || "";
+  rebuild.hidden = !latest || documentReading?.revision !== latest.revision;
+  rebuild.disabled = documentBusy;
+}
+
+async function rebuildDocumentIndex() {
+  const api = client;
+  const latest = documentReadLatest;
+  if (!api || !latest || documentBusy) return;
+  const status = element("document-index-status");
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在重建全文索引…";
+  try {
+    await api.rebuildDocumentIndex(latest.id, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    documentIndexData = await api.documentIndexes(latest.id, AbortSignal.timeout(10000))
+      .catch(() => documentIndexData);
+    renderDocumentIndex();
+    status.textContent = "全文索引已重建。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法重建索引。可以稍后再试。";
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
 function renderDocumentRead(doc) {
   const latest = documentReadLatest;
   const isLatest = !latest || doc.revision === latest.revision;
@@ -963,6 +1013,7 @@ function renderDocumentRead(doc) {
   element("document-read-latest").hidden = isLatest;
   element("document-read-edit").disabled = documentBusy;
   renderDocumentHistory(documentHistoryRows, latest?.revision ?? doc.revision);
+  renderDocumentIndex();
 }
 
 async function showDocumentVersion(row) {
@@ -992,6 +1043,7 @@ async function openDocumentRead(row) {
   documentReading = row;
   documentReadLatest = null;
   documentHistoryRows = [];
+  documentIndexData = null;
   const token = ++documentReadToken;
   element("document-read-title").textContent = row.title;
   element("document-read-meta").textContent = "正在读取…";
@@ -999,20 +1051,25 @@ async function openDocumentRead(row) {
   element("document-read-note").hidden = true;
   element("document-read-note").textContent = "";
   element("document-history-wrap").hidden = true;
+  element("document-index-status").textContent = "正在读取索引…";
+  element("document-index-vector").textContent = "";
+  element("document-rebuild-index").hidden = true;
   element("document-read-status").textContent = "";
   element("document-read-edit").hidden = false;
   element("document-read-edit").disabled = true;
   element("document-read-latest").hidden = true;
   element("document-read-dialog").showModal();
   try {
-    const [doc, history] = await Promise.all([
+    const [doc, history, indexes] = await Promise.all([
       client.document(row.id, AbortSignal.timeout(10000)),
       client.documentHistory(row.id, AbortSignal.timeout(10000)).catch(() => []),
+      client.documentIndexes(row.id, AbortSignal.timeout(10000)).catch(() => null),
     ]);
     if (token !== documentReadToken) return;
     documentReadLatest = doc;
     documentReading = doc;
     documentHistoryRows = history;
+    documentIndexData = indexes;
     renderDocumentRead(doc);
   } catch (error) {
     if (token !== documentReadToken) return;
@@ -1022,6 +1079,7 @@ async function openDocumentRead(row) {
     }
     element("document-read-meta").textContent = "";
     element("document-read-status").textContent = "暂时无法读取这份资料。可以关闭后再试。";
+    element("document-index-status").textContent = "索引状态未读取。";
   }
 }
 
@@ -1030,8 +1088,10 @@ function closeDocumentRead() {
   documentReading = null;
   documentReadLatest = null;
   documentHistoryRows = [];
+  documentIndexData = null;
   element("document-read-note").hidden = true;
   element("document-history-wrap").hidden = true;
+  element("document-rebuild-index").hidden = true;
   if (element("document-read-dialog").open) element("document-read-dialog").close();
 }
 
@@ -2663,6 +2723,7 @@ element("document-read-latest").addEventListener("click", () => {
   renderDocumentRead(documentReadLatest);
   element("document-read-status").textContent = "";
 });
+element("document-rebuild-index").addEventListener("click", () => void rebuildDocumentIndex());
 element("document-search-form").addEventListener("submit", (event) => void searchDocuments(event));
 element("document-search").addEventListener("input", () => {
   const value = element("document-search").value;

@@ -327,6 +327,33 @@ export class WorkbenchClient {
     })).filter((row) => row.revisionId && row.revision !== null);
   }
 
+  async documentIndexes(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId) + "/indexes"), signal,
+    );
+    const payload = await json(response);
+    const full = items(payload).filter(record).find((row) => text(row.kind) === "full_text");
+    const vector = record(payload.vector) ? payload.vector : {};
+    return {
+      fullText: full ? {
+        state: text(full.state),
+        version: text(full.version),
+        at: text(full.completed_at),
+      } : null,
+      vectorAvailable: vector.available === true,
+      vectorReason: text(vector.reason),
+    };
+  }
+
+  async rebuildDocumentIndex(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId) + "/indexes"), signal,
+      { kind: "full_text" },
+    );
+    const row = await json(response);
+    return { state: text(row.state), version: text(row.version) };
+  }
+
   async saveDocument(document, signal) {
     const path = document.id ? "/documents/" + encodeURIComponent(document.id) : "/documents";
     const body = {
