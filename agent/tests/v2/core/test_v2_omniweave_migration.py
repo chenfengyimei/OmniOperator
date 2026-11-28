@@ -22,11 +22,11 @@ from omni.adapters.primitives import SystemClock, UUIDs
 
 async def _verify_current_schema(database):
     script = ScriptDirectory.from_config(configuration())
-    assert script.get_heads() == ["v2_0064"] and len(list(script.walk_revisions())) == 64
-    assert database.schema_version == "v2_0064"
+    assert script.get_heads() == ["v2_0065"] and len(list(script.walk_revisions())) == 65
+    assert database.schema_version == "v2_0065"
     integrity = await database.integrity()
     assert integrity["integrity"] == "ok" and integrity["foreign_keys"] == 0
-    assert len(s.metadata.tables) == 167
+    assert len(s.metadata.tables) == 168
     assert {
         "owa_threads",
         "owa_tickets",
@@ -43,6 +43,7 @@ async def _verify_current_schema(database):
         "owa_artifacts",
         "owa_artifact_grants",
         "owa_deliveries",
+        "owa_body_endpoints",
     } <= set(integrity["tables"])
 
 

@@ -1642,6 +1642,32 @@ Index(
     sqlite_where=owa_jobs.c.state.in_(("queued", "running", "cancelling")),
 )
 
+owa_body_endpoints = scoped(
+    "owa_body_endpoints",
+    Column("body_id", String(80), nullable=False),
+    Column("kind", String(24), nullable=False),
+    Column("capability_version", Integer, nullable=False),
+    Column("capabilities", JSON, nullable=False),
+    Column("physical_scope", String(120), nullable=False),
+    Column("writable", Integer, nullable=False),
+    Column("body_epoch", Integer, nullable=False, server_default="1"),
+    Column("online_state", String(12)),
+    Column("online_observed_at", String(40)),
+    UniqueConstraint("agent_id", "body_id"),
+    CheckConstraint("capability_version>=1", name="capability_version"),
+    CheckConstraint("body_epoch>=1", name="body_epoch"),
+    CheckConstraint("kind IN ('desktop','terminal','browser','android')", name="kind"),
+    CheckConstraint("writable IN (0,1)", name="writable"),
+    CheckConstraint("online_state IN ('online','offline','unknown') OR online_state IS NULL", name="online_state"),
+    CheckConstraint("(online_state IS NULL) = (online_observed_at IS NULL)", name="online_pair"),
+)
+Index(
+    "uq_owa_body_writable",
+    owa_body_endpoints.c.physical_scope,
+    unique=True,
+    sqlite_where=owa_body_endpoints.c.writable == 1,
+)
+
 owa_peer_links = scoped(
     "owa_peer_links",
     Column("sender_id", String(36), nullable=False),
