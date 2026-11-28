@@ -63,6 +63,16 @@ uv run --no-sync python WorkWeb/dev.py --home $workwebDevHome --port 8774
 
 2026-11-29 WorkWeb 浏览器专项复跑 45 项（含前批回归），178.11 秒。设置中新增本地显示名、模型新建/切换与人物设定：隔离实例从当前模型克隆新建「本地测试模型」，下拉出现后切换并发送真实回合；人物设定保存后 settings 与之后回合回读；来源资料支持新建、文本导入、打开、编辑、版本历史、只读旧版、全文索引重建、删除与全文搜索；真实隔离 V2 里导入「导入手记.md」后列表与正文回读，搜索「旧书店」返回匹配片段，重建索引后状态如实更新；长期记忆覆盖新增、删除与持久化；能力摘要可展开并显示「可用／需要留意」。前三批已覆盖真实 dispatch 绑定、2 个 Worker 的 Ticket、`report v1` 交付、会话内目标修订与第 2 版旧正文退出、两个真实 Agent 的待回答隔离，以及待澄清、真实任务、审批/停止、父子 Worker、静态预览零 API、入口、发送、刷新与重连。另以临时实例实测 `init` 和 `dev.py` 启动，成功读取同源页面并完成真实回合。仓库全量、真实模型供应商、同键产物 v2 与撤权、模型编辑/禁用、人格档案与 Extension／MCP 仍待验收。[浏览器专项](../../agent/tests/v2/ui/test_workweb_ui.py)
 
+### 集成与全量验证（2026-11-29）
+
+`ui-v3-workweb` 已以 fast-forward 合并到 `master`，两端同一 HEAD。
+
+- WorkWeb 专项：45 passed。
+- 文档、任务状态、社区规范与项目目录调用方专项：31 passed。
+- 非 UI 全量：8567 passed、1 failed、11 skipped（35:58）。唯一失败是 `test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup`，在隔离 venv 中缺 `omni.fixture_console`，属安装/夹具环境问题。
+- 既有 V2 UI 全量在当前机器不绿：并行时大量 UI 用例失败；串行复跑 `test_workbench_chat_memory_and_theme[light-760]` 也在 **master 7467bb44 基线**上因 `#sessions-panel` 拦截点击而失败，证明不是本分支引入。该文件与 `web/ui` 均未被本分支修改。
+- 结论：WorkWeb 合入主线的代码路径有专项与非 UI 全量证据；全量 UI 绿色与 isolated-venv 修复是独立后续项，不在本分支范围内宣称通过。
+
 ## 3. 实施顺序与退出条件
 
 每批从首个未完成退出条件接续。各批按现有接口进行前端接入，接口缺口另记归属和合同。维持运行入口、布局、交互和测试基线。
