@@ -1,0 +1,53 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "candidate_sha_at_run": "d85288b2",
+  "guard_fix_sha": "5b5e66c5",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "command": "uv run --no-sync pytest -q",
+  "workers": "4（默认按文件调度）",
+  "full_suite": true,
+  "offline": true,
+  "elapsed_s": 3556.37,
+  "passed": 8719,
+  "failed": 151,
+  "skipped": 28,
+  "failure_classification": {
+    "ui_browser_family": {
+      "count": 128,
+      "files": "agent/tests/v2/ui/test_v2_*_ui.py（41+7+6+5+4×8+3×2+2×3+1×18 分布）",
+      "cause": "本机 Playwright chromium-1248 交互超时（Locator.click 30s）——环境既有退化",
+      "baseline_check": "改动前基线 be038549 临时 worktree 上同款失败（persona/audit_retention 抽样对照）——非候选引入",
+      "recovery": "按 AGENTS.md 本机 UI 验收需 --browser msedge 或修复 chromium 交互环境后复跑"
+    },
+    "migration_guards": {
+      "count": 20,
+      "files": "memory_organization/action_review/maintenance/terminals/android/terminal_review/audit_plan/event_plan/extensions 迁移测试 + desktop_capture + isolated_environment 之外的守卫断言",
+      "cause": "候选 bump 清单遗漏这批文件的 len(s.metadata.tables)==168 断言——真实缺口，候选修复 5b5e66c5 已提交",
+      "recovery": "修复后迁移族专项 11 文件 -n 0：113 通过 / 1 失败（isolated_environment 见下，环境既有）"
+    },
+    "isolated_environment": {
+      "count": 1,
+      "file": "test_v2_isolated_environment.py::test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup",
+      "cause": "隔离 venv 的 fixture console 缺 platformdirs 解析——基线 be038549 上同款失败，环境既有",
+      "recovery": "与安装器生命周期（批次 7d）验收一并排查本机 venv/依赖环境"
+    },
+    "transient": {
+      "count": 2,
+      "files": "test_v2_omniweave_jobs.py::test_defer_releases_claim_of_terminal_job、test_v2_omniweave_watchdog.py::test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim",
+      "cause": "4-worker 负载下偶发（与历史『固定 41 秒失败是环境假象』同族）",
+      "recovery": "隔离 -n 0 复跑均通过（watchdog 11.46s）"
+    }
+  },
+  "static_checks": {
+    "note": "候选 d85288b2 上全部专项此前已绿（见各 evidence json）；本全量为候选冻结后的一次完整离线验证"
+  },
+  "candidate_gate_note": "v2_candidate_gate 的 full_pytest 检查要求零失败零跳过——UI 浏览器族环境问题修复（msedge/chromium）并复跑全量前无法判定 ready_for_windows_offline_review；该前置条件显式登记",
+  "github_ci_dispatched": false,
+  "commits": ["5b5e66c5 OWA：补齐迁移守卫遗漏——v2_0068 后 10 个测试/支持文件的 168 表断言更新为 169"],
+  "gaps": [
+    "UI 浏览器交互环境（msedge/chromium）修复后复跑全量一次，达成 full_pytest 全绿",
+    "isolated_environment 的 platformdirs/console 取证随 7d 安装器生命周期批次排查"
+  ]
+}
