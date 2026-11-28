@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`5d69c948686a2908f3916b196a5061b5e6010c1fda6456cf848436ecde46ede1`。包含 65 个职责模块、953 个源码/界面文件。
+源码指纹：`8cadf149cb7ee250e0c832d0e97d1a17f6aa65df3eed47c44e82cb20028d8646`。包含 65 个职责模块、953 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -87,7 +87,7 @@
 | [agent/src/omni/domain/soak.py](../../../agent/src/omni/domain/soak.py) | V2 | 119 | V2 observational soak coverage and owner limits; no sampling, clocks, files or acceptance execution. |
 | [agent/src/omni/domain/som.py](../../../agent/src/omni/domain/som.py) | V2 | 132 | Pure Android SoM node admission and stable numbering: bounded, password-excluding; no image I/O. |
 | [agent/src/omni/domain/terminal_review.py](../../../agent/src/omni/domain/terminal_review.py) | V2 | 87 | Owner observations of unknown terminal effects; never a receipt correction or replay authority. |
-| [agent/src/omni/domain/terminals.py](../../../agent/src/omni/domain/terminals.py) | V2 | 124 | Explicit owner terminal requests and metadata identities; no model tools, shell execution or transcript storage. |
+| [agent/src/omni/domain/terminals.py](../../../agent/src/omni/domain/terminals.py) | V2 | 127 | Explicit owner terminal requests and metadata identities; no model tools, shell execution or transcript storage. |
 | [agent/src/omni/domain/todos.py](../../../agent/src/omni/domain/todos.py) | V2 | 166 | Bounded revisioned planning data and hierarchy rules; no execution or authorization. |
 | [agent/src/omni/domain/tool_batch.py](../../../agent/src/omni/domain/tool_batch.py) | V2 | 65 | Model tool-batch segment planning: independent read-only capabilities may run in parallel. |
 | [agent/src/omni/domain/turn_prompt.py](../../../agent/src/omni/domain/turn_prompt.py) | V2 | 45 | Freeze one run's system prefix; publish changed runtime guidance in the message tail. |
@@ -111,7 +111,7 @@
 | [agent/src/omni/application/android.py](../../../agent/src/omni/application/android.py) | V2 | 802 | Owner Android device grants, ephemeral observations and shared approved actions; no platform I/O. |
 | [agent/src/omni/application/background_review.py](../../../agent/src/omni/application/background_review.py) | V2 | 389 | Own one bounded post-turn reviewer per finished run; proposals stay pending until the owner decides. |
 | [agent/src/omni/application/bilibili.py](../../../agent/src/omni/application/bilibili.py) | V2 | 318 | Owner Bilibili queries and publication preparation; all sending remains in shared approvals/outbox. |
-| [agent/src/omni/application/body_runtime.py](../../../agent/src/omni/application/body_runtime.py) | V2 | 106 | OmniWeave digital body runtime: typed capabilities over the registered desktop body. |
+| [agent/src/omni/application/body_runtime.py](../../../agent/src/omni/application/body_runtime.py) | V2 | 185 | OmniWeave digital body runtime: typed capabilities over registered platform bodies. |
 | [agent/src/omni/application/capabilities.py](../../../agent/src/omni/application/capabilities.py) | V2 | 129 | Register capability providers and capture a deterministic per-run tool surface. |
 | [agent/src/omni/application/clarify.py](../../../agent/src/omni/application/clarify.py) | V2 | 42 | Owner-facing clarification use cases; the model-side wait lives in the engine run coroutine. |
 | [agent/src/omni/application/configuration.py](../../../agent/src/omni/application/configuration.py) | V2 | 193 | Owner configuration use cases; import only previews and never starts an adapter. |
@@ -164,7 +164,7 @@
 | [agent/src/omni/application/skills.py](../../../agent/src/omni/application/skills.py) | V2 | 448 | Owned textual skill import/edit/disclosure; explicit trust and shared action authorization remain separate. |
 | [agent/src/omni/application/terminal_review.py](../../../agent/src/omni/application/terminal_review.py) | V2 | 127 | Owner terminal evidence use cases; no native actions, receipt changes or historical PID operations. |
 | [agent/src/omni/application/terminal_services.py](../../../agent/src/omni/application/terminal_services.py) | V2 | 14 | Group owner terminals and their durable operation reviews. |
-| [agent/src/omni/application/terminals.py](../../../agent/src/omni/application/terminals.py) | V2 | 506 | Bounded owner terminals with durable input receipts, single-writer leases and explicit output gaps. |
+| [agent/src/omni/application/terminals.py](../../../agent/src/omni/application/terminals.py) | V2 | 512 | Bounded owner terminals with durable input receipts, single-writer leases and explicit output gaps. |
 | [agent/src/omni/application/todos.py](../../../agent/src/omni/application/todos.py) | V2 | 49 | Model task-plan control with scoped transactions; creates no external action or background task. |
 | [agent/src/omni/application/vision_services.py](../../../agent/src/omni/application/vision_services.py) | V2 | 14 | Group image admission and visual analysis for the instance. |
 | [agent/src/omni/application/visual_subagent.py](../../../agent/src/omni/application/visual_subagent.py) | V2 | 337 | Bounded vision sub-agent orchestration over injected frame and model ports. |
@@ -581,7 +581,7 @@
 | [agent/src/omni/composition/features/action_reviews.py](../../../agent/src/omni/composition/features/action_reviews.py) | V2 | 15 | Bind review decisions to executor activity and the schedule notifier. |
 | [agent/src/omni/composition/features/android.py](../../../agent/src/omni/composition/features/android.py) | V2 | 31 | Construct the Android feature and advertise its approved tool surface. |
 | [agent/src/omni/composition/features/bilibili.py](../../../agent/src/omni/composition/features/bilibili.py) | V2 | 14 | Bind Bilibili reads and publication drafts to the shared channel provider. |
-| [agent/src/omni/composition/features/body.py](../../../agent/src/omni/composition/features/body.py) | V2 | 23 | Bind the OmniWeave body runtime to the registered local desktop body. |
+| [agent/src/omni/composition/features/body.py](../../../agent/src/omni/composition/features/body.py) | V2 | 27 | Bind the OmniWeave body runtime to the registered desktop and terminal bodies. |
 | [agent/src/omni/composition/features/catalog.py](../../../agent/src/omni/composition/features/catalog.py) | V2 | 158 | Declare bundled feature installers and their authenticated routers. |
 | [agent/src/omni/composition/features/configurations.py](../../../agent/src/omni/composition/features/configurations.py) | V2 | 10 | Register model and routing configuration views over the instance database. |
 | [agent/src/omni/composition/features/credentials.py](../../../agent/src/omni/composition/features/credentials.py) | V2 | 14 | Register owner credential changes with the delivery revocation callback. |

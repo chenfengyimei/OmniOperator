@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "source_sha": "fcd5d325",
+  "v2_base_sha": "f91b6df6fdcf3c7e42a26fb66f578e610e92ddeb",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "alembic_head": "v2_0065",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "BodyRuntime 专项（桌面+终端身体：登记互斥/能力/执行/回收/健康观测）+ 终端生命周期回归",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 40.75,
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
+        "agent/tests/v2/platforms/common/test_v2_terminals_lifecycle.py"
+      ]
+    },
+    {
+      "scope": "OWA 作业与 Watchdog + 架构分层守卫 + 导航守卫（装配重排后回归）",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 206.72,
+      "modules": [
+        "agent/tests/v2/http/test_v2_omniweave_jobs.py",
+        "agent/tests/v2/http/test_v2_omniweave_watchdog.py",
+        "agent/tests/v2/core/test_v2_architecture.py",
+        "agent/tests/test_feature_navigation.py"
+      ]
+    },
+    {
+      "scope": "OWA HTTP 全套（装配重排后回归）",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 362.44,
+      "modules": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py"
+      ]
+    }
+  ],
+  "static_checks": {
+    "ruff": "改动源文件与测试 check + format 通过",
+    "pyright": "改动源文件 0 错误；其余 7 处为 tools/mcp/remote.py 基线既有依赖解析"
+  },
+  "full_suite": false,
+  "full_suite_note": "专项驱动（-n 0 指定文件），全量 pytest 留待多模块集成收尾执行一次",
+  "github_ci_dispatched": false,
+  "commits": [
+    "fcd5d325 OWA：终端身体接入 BodyRuntime 注册表——terminal/managed 规范键、评审管线执行、公共会话回收与争用边界用例"
+  ],
+  "acceptance": {
+    "T07 Body 与资源": {
+      "evidence": [
+        "test_terminal_body_registration_and_capabilities：terminal/managed 作为第二可写身体与 desktop/semantic 共存于同一 Agent；第三个控制 Agent 对同一终端作用域的可写挂载被 owa_body_mount_conflict 拒绝",
+        "test_terminal_body_execute_and_cancel：open 经评审管线（parse_open→replay→容量→prepare→authorize→mark_running）执行并带 body 信封；cancel 复用既有原生清理与 terminal_mark_closed 记录路径，会话 exited、quiescent 恢复、操作台账（terminal_records）可观察"
+      ],
+      "note": "终端资源边界=容量(4)+评审静默（terminal_review_busy/terminal_capacity）+unknown 回执保留，全部沿用既有合同；身体层不做第二套互斥"
+    },
+    "T12 Watchdog 与关闭": {
+      "note": "终端代次门随真机批次落地（评审管线的撤销语义与 helper 重授权耦合）；本批登记 body_epoch 信封与单调触发器已就位"
+    }
+  },
+  "design_notes": [
+    "BodyRuntime 改为注册表结构：SPECS 按 body_id 登记桌面与终端两可写身体；capabilities/health/revoke 泛化带 body_id 参数，execute/observe/cancel 按身体分形（桌面 submit、终端 open/page/cancel_session）",
+    "TERMINAL_BODY_SCOPE='terminal/managed' 单源于 domain/terminals.py，与登记行 physical_scope 共用",
+    "装配顺序：body 特性移至 terminals 之后安装，依赖 desktop+terminals 两个聚合服务",
+    "TerminalService 新增公共 cancel_session 包装既有 _close_and_record 契约（原生清理+terminal_mark_closed），未绕过评审合同"
+  ],
+  "pending_real_machine": [
+    "Windows 真机（真实 Shell/PowerShell helper）下的终端身体取证；离线证据基于注入的 FixtureTerminalBackend",
+    "终端 body_epoch 派发门与 Browser/Android 身体复用同批落地"
+  ]
+}

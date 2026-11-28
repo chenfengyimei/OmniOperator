@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "5d69c948686a2908f3916b196a5061b5e6010c1fda6456cf848436ecde46ede1",
+  "source_sha256": "8cadf149cb7ee250e0c832d0e97d1a17f6aa65df3eed47c44e82cb20028d8646",
   "modules": [
     {
       "id": "v2-domain",
@@ -101,7 +101,7 @@
         "agent/src/omni/domain/verification_stop.py",
         "agent/src/omni/domain/visual_subagent.py"
       ],
-      "lines": 15547,
+      "lines": 15550,
       "dependencies": []
     },
     {
@@ -183,7 +183,7 @@
         "agent/src/omni/application/visual_subagent.py",
         "agent/src/omni/application/watchdog.py"
       ],
-      "lines": 15905,
+      "lines": 15990,
       "dependencies": [
         "v2-domain"
       ]
@@ -649,7 +649,7 @@
         "agent/src/omni/composition/service_runner.py",
         "agent/src/omni/composition/serving.py"
       ],
-      "lines": 4565,
+      "lines": 4569,
       "dependencies": [
         "v2-adapters",
         "v2-application",
@@ -52741,78 +52741,95 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.body_runtime",
-      "lines": 106,
+      "lines": 185,
       "imports": [
         "omni.application.desktop_services",
         "omni.application.ports",
+        "omni.application.terminals",
         "omni.domain.contracts",
-        "omni.domain.desktop_actions"
+        "omni.domain.desktop_actions",
+        "omni.domain.terminals"
       ],
       "symbols": [
         {
+          "name": "BodySpec",
+          "line": 48,
+          "kind": "class"
+        },
+        {
           "name": "BodyRuntime",
-          "line": 31,
+          "line": 63,
           "kind": "class"
         },
         {
           "name": "BodyRuntime.__init__",
-          "line": 32,
+          "line": 64,
           "kind": "function",
           "parameters": [
             "self",
             "db",
-            "backend",
+            "desktop_backend",
             "desktop",
+            "terminal_backend",
+            "terminals",
             "clock",
             "accepting"
           ],
           "annotations": {
             "db": "DatabasePort",
-            "backend": "DesktopBackendPort",
+            "desktop_backend": "DesktopBackendPort",
             "desktop": "DesktopServices",
+            "terminal_backend": "TerminalBackendPort",
+            "terminals": "TerminalService",
             "clock": "Clock",
             "accepting": "Callable[[], bool]"
           }
         },
         {
           "name": "BodyRuntime.ensure",
-          "line": 45,
+          "line": 84,
           "kind": "function",
           "parameters": [
             "self",
-            "agent_id"
+            "agent_id",
+            "body_id"
           ],
           "annotations": {
-            "agent_id": "str"
+            "agent_id": "str",
+            "body_id": "str"
           }
         },
         {
           "name": "BodyRuntime.capabilities",
-          "line": 55,
+          "line": 103,
           "kind": "function",
           "parameters": [
             "self",
-            "agent_id"
+            "agent_id",
+            "body_id"
           ],
           "annotations": {
-            "agent_id": "str"
+            "agent_id": "str",
+            "body_id": "str"
           }
         },
         {
           "name": "BodyRuntime.health",
-          "line": 58,
+          "line": 106,
           "kind": "function",
           "parameters": [
             "self",
-            "agent_id"
+            "agent_id",
+            "body_id"
           ],
           "annotations": {
-            "agent_id": "str"
+            "agent_id": "str",
+            "body_id": "str"
           }
         },
         {
           "name": "BodyRuntime.observe",
-          "line": 69,
+          "line": 121,
           "kind": "function",
           "parameters": [
             "self",
@@ -52822,11 +52839,27 @@
           "annotations": {
             "agent_id": "str",
             "request": "object"
+          }
+        },
+        {
+          "name": "BodyRuntime.terminal_records",
+          "line": 126,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "after",
+            "limit"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "after": "int",
+            "limit": "int"
           }
         },
         {
           "name": "BodyRuntime.execute",
-          "line": 74,
+          "line": 131,
           "kind": "function",
           "parameters": [
             "self",
@@ -52839,8 +52872,22 @@
           }
         },
         {
+          "name": "BodyRuntime.open_terminal",
+          "line": 141,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "request": "Record"
+          }
+        },
+        {
           "name": "BodyRuntime.cancel",
-          "line": 84,
+          "line": 151,
           "kind": "function",
           "parameters": [
             "self",
@@ -52853,20 +52900,38 @@
           }
         },
         {
-          "name": "BodyRuntime.revoke",
-          "line": 89,
+          "name": "BodyRuntime.cancel_terminal",
+          "line": 156,
           "kind": "function",
           "parameters": [
             "self",
-            "agent_id"
+            "agent_id",
+            "identity",
+            "timeout_s"
           ],
           "annotations": {
-            "agent_id": "str"
+            "agent_id": "str",
+            "identity": "str",
+            "timeout_s": "float"
+          }
+        },
+        {
+          "name": "BodyRuntime.revoke",
+          "line": 160,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "body_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "body_id": "str"
           }
         },
         {
           "name": "BodyRuntime.quiescent",
-          "line": 94,
+          "line": 165,
           "kind": "function",
           "parameters": [
             "self"
@@ -52875,7 +52940,7 @@
         },
         {
           "name": "BodyRuntime.summary",
-          "line": 97,
+          "line": 172,
           "kind": "function",
           "parameters": [
             "self"
@@ -52884,7 +52949,7 @@
         },
         {
           "name": "BodyRuntime.stop_accepting",
-          "line": 101,
+          "line": 180,
           "kind": "function",
           "parameters": [
             "self"
@@ -52893,7 +52958,7 @@
         },
         {
           "name": "BodyRuntime.close",
-          "line": 104,
+          "line": 183,
           "kind": "function",
           "parameters": [
             "self",
@@ -52904,7 +52969,7 @@
           }
         }
       ],
-      "summary": "OmniWeave digital body runtime: typed capabilities over the registered desktop body."
+      "summary": "OmniWeave digital body runtime: typed capabilities over registered platform bodies."
     },
     {
       "path": "agent/src/omni/application/capabilities.py",
@@ -75187,7 +75252,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.terminals",
-      "lines": 506,
+      "lines": 512,
       "imports": [
         "omni.application.ports",
         "omni.domain.contracts",
@@ -75478,8 +75543,24 @@
           }
         },
         {
-          "name": "TerminalService._close_and_record",
+          "name": "TerminalService.cancel_session",
           "line": 312,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "identity",
+            "timeout_s"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "identity": "str",
+            "timeout_s": "float"
+          }
+        },
+        {
+          "name": "TerminalService._close_and_record",
+          "line": 318,
           "kind": "function",
           "parameters": [
             "self",
@@ -75495,7 +75576,7 @@
         },
         {
           "name": "TerminalService._change",
-          "line": 323,
+          "line": 329,
           "kind": "function",
           "parameters": [
             "self",
@@ -75513,45 +75594,13 @@
         },
         {
           "name": "TerminalService._change.perform",
-          "line": 326,
+          "line": 332,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService.input",
-          "line": 393,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "identity",
-            "request"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "identity": "str",
-            "request": "Record"
-          }
-        },
-        {
-          "name": "TerminalService.resize",
-          "line": 396,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "identity",
-            "request"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "identity": "str",
-            "request": "Record"
-          }
-        },
-        {
-          "name": "TerminalService.end",
           "line": 399,
           "kind": "function",
           "parameters": [
@@ -75567,15 +75616,47 @@
           }
         },
         {
-          "name": "TerminalService.end.perform",
+          "name": "TerminalService.resize",
           "line": 402,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "identity",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "identity": "str",
+            "request": "Record"
+          }
+        },
+        {
+          "name": "TerminalService.end",
+          "line": 405,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "identity",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "identity": "str",
+            "request": "Record"
+          }
+        },
+        {
+          "name": "TerminalService.end.perform",
+          "line": 408,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "TerminalService.end.perform.settled",
-          "line": 423,
+          "line": 429,
           "kind": "function",
           "parameters": [
             "u"
@@ -75586,7 +75667,7 @@
         },
         {
           "name": "TerminalService._close_live",
-          "line": 440,
+          "line": 446,
           "kind": "function",
           "parameters": [
             "self",
@@ -75600,7 +75681,7 @@
         },
         {
           "name": "TerminalService.health",
-          "line": 462,
+          "line": 468,
           "kind": "function",
           "parameters": [
             "self"
@@ -75609,7 +75690,7 @@
         },
         {
           "name": "TerminalService.stop_accepting",
-          "line": 478,
+          "line": 484,
           "kind": "function",
           "parameters": [
             "self"
@@ -75618,7 +75699,7 @@
         },
         {
           "name": "TerminalService.close",
-          "line": 483,
+          "line": 489,
           "kind": "function",
           "parameters": [
             "self",
@@ -82374,16 +82455,17 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.features.body",
-      "lines": 23,
+      "lines": 27,
       "imports": [
         "omni.application.body_runtime",
         "omni.application.desktop_services",
+        "omni.application.terminal_services",
         "omni.composition.features"
       ],
       "symbols": [
         {
           "name": "install_body",
-          "line": 10,
+          "line": 11,
           "kind": "function",
           "parameters": [
             "context"
@@ -82393,7 +82475,7 @@
           }
         }
       ],
-      "summary": "Bind the OmniWeave body runtime to the registered local desktop body."
+      "summary": "Bind the OmniWeave body runtime to the registered desktop and terminal bodies."
     },
     {
       "path": "agent/src/omni/composition/features/catalog.py",
@@ -97630,7 +97712,7 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.terminals",
-      "lines": 124,
+      "lines": 127,
       "imports": [
         "omni.domain.contracts",
         "omni.domain.history"
@@ -97638,14 +97720,14 @@
       "symbols": [
         {
           "name": "invalid",
-          "line": 21,
+          "line": 24,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "identity",
-          "line": 25,
+          "line": 28,
           "kind": "function",
           "parameters": [
             "value"
@@ -97656,7 +97738,7 @@
         },
         {
           "name": "integer",
-          "line": 34,
+          "line": 37,
           "kind": "function",
           "parameters": [
             "value",
@@ -97671,7 +97753,7 @@
         },
         {
           "name": "geometry",
-          "line": 40,
+          "line": 43,
           "kind": "function",
           "parameters": [
             "cols",
@@ -97684,7 +97766,7 @@
         },
         {
           "name": "digest",
-          "line": 44,
+          "line": 47,
           "kind": "function",
           "parameters": [
             "value"
@@ -97695,7 +97777,7 @@
         },
         {
           "name": "_exact",
-          "line": 50,
+          "line": 53,
           "kind": "function",
           "parameters": [
             "data",
@@ -97708,7 +97790,7 @@
         },
         {
           "name": "parse_open",
-          "line": 59,
+          "line": 62,
           "kind": "function",
           "parameters": [
             "data"
@@ -97719,7 +97801,7 @@
         },
         {
           "name": "parse_input",
-          "line": 74,
+          "line": 77,
           "kind": "function",
           "parameters": [
             "data"
@@ -97730,7 +97812,7 @@
         },
         {
           "name": "parse_resize",
-          "line": 91,
+          "line": 94,
           "kind": "function",
           "parameters": [
             "data"
@@ -97741,7 +97823,7 @@
         },
         {
           "name": "parse_close",
-          "line": 102,
+          "line": 105,
           "kind": "function",
           "parameters": [
             "data"
@@ -97752,7 +97834,7 @@
         },
         {
           "name": "payload_fingerprint",
-          "line": 107,
+          "line": 110,
           "kind": "function",
           "parameters": [
             "kind",
@@ -97765,7 +97847,7 @@
         },
         {
           "name": "page",
-          "line": 122,
+          "line": 125,
           "kind": "function",
           "parameters": [
             "after",
