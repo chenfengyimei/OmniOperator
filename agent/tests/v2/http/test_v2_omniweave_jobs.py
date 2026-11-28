@@ -1,5 +1,6 @@
 """Managed long jobs: stable ids, fenced receipts, idempotent cancellation and crash recovery."""
 
+import logging
 import os
 import subprocess
 import sys
@@ -18,6 +19,7 @@ from omni.adapters.persistence.lease_repository import LeaseRepositories
 from omni.adapters.persistence.repository import Repositories
 from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.adapters.primitives import SystemClock, UUIDs
+from omni.composition import http as http_composition
 from omni.composition.http import http_app
 from omni.domain.background_review import REVIEW_PROMPT
 from omni.domain.contracts import BusinessError, Invocation, ModelReply
@@ -890,6 +892,101 @@ def test_defer_releases_claim_of_terminal_job(tmp_path):
                 unit.omniweave_job_defer(agent, run_id, token, fresh + 1)
     finally:
         engine.dispose()
+
+
+def test_shutdown_timeout_keeps_executor_resources_until_cleanup_completes(tmp_path, monkeypatch):
+    """A close that outruns cleanup reports residual, keeps the claim and lease owned, and converges after cleanup."""
+    # Shorten only the first shutdown budget; the quiescent retry keeps its real cadence.
+    real_quiescent = http_composition.close_until_quiescent
+
+    async def fast_quiescent(close, initial_budget):
+        return await real_quiescent(close, 0.5)
+
+    monkeypatch.setattr(http_composition, "close_until_quiescent", fast_quiescent)
+    seen_pending = threading.Event()
+    lifecycle = logging.getLogger("omni.v2.lifecycle")
+
+    class BudgetWarning(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            if record.getMessage().startswith("Shutdown budget exhausted"):
+                seen_pending.set()
+
+    watcher_handler = BudgetWarning(level=logging.WARNING)
+    lifecycle.addHandler(watcher_handler)
+    entered = threading.Event()
+    release = threading.Event()
+    target: list[str] = []
+    original_defer = Repositories.omniweave_job_defer
+
+    def gated_defer(self, agent_id, run_id, token, fence):
+        if target and run_id == target[0]:
+            entered.set()
+            assert release.wait(timeout=10), "cleanup gate leaked"
+        return original_defer(self, agent_id, run_id, token, fence)
+
+    Repositories.omniweave_job_defer = gated_defer
+    try:
+        model = JobFlowModel()
+        with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+            agent = _authorize(client, tmp_path)
+            base = _model_base(client, agent)
+            receipt = _submit(client, base, tmp_path)
+            view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
+            job_id = view["tasks"][0]["job"]["job_id"]
+            [(run_id, token, fence)] = _wait_job(
+                tmp_path,
+                "SELECT owa_jobs.run_id, work_items.claim_token, work_items.lease_fence "
+                "FROM owa_jobs JOIN work_items ON work_items.run_id=owa_jobs.run_id "
+                "WHERE owa_jobs.id=? AND owa_jobs.state='running'",
+                (job_id,),
+            )
+            target.append(run_id)
+            assert client.post(base + f"/omniweave/jobs/{job_id}/cancel").status_code == 200
+            assert entered.wait(timeout=10), "the executor never reached its cleanup"
+
+            def observer():
+                # While the bounded close retries, the executor keeps owning the
+                # claim, the lease and the cancelling state; once the budget
+                # warning proves the timeout path, the gate opens for cleanup.
+                deadline = time.time() + 15
+                while time.time() < deadline and not seen_pending.is_set():
+                    states = _rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,))
+                    held = _rows(tmp_path, "SELECT count(*) FROM leases WHERE run_id=? AND state='held'", (run_id,))
+                    claim = _rows(
+                        tmp_path,
+                        "SELECT claim_token, lease_fence, claimed_by IS NOT NULL FROM work_items WHERE run_id=?",
+                        (run_id,),
+                    )
+                    if states != [("cancelling",)] or held != [(1,)] or claim != [(token, fence, True)]:
+                        return
+                    time.sleep(0.025)
+                release.set()
+
+            watcher = threading.Thread(target=observer)
+            watcher.start()
+            # The context exit drains with the shortened budget while the gate
+            # stays closed; the observer watches that window and then opens it.
+    finally:
+        lifecycle.removeHandler(watcher_handler)
+        Repositories.omniweave_job_defer = original_defer
+        release.set()
+    assert seen_pending.is_set(), "the bounded close never reported shutdown_pending"
+    [(state, error)] = _wait_job(
+        tmp_path, "SELECT state, error_code FROM owa_jobs WHERE id=? AND state='cancelled'", (job_id,)
+    )
+    assert (state, error) == ("cancelled", "owa_job_cancelled")
+    assert _rows(
+        tmp_path,
+        "SELECT state, claim_token IS NULL, lease_fence IS NULL FROM work_items WHERE run_id=?",
+        (run_id,),
+    ) == [("cancelled", True, True)]
+    assert _rows(tmp_path, "SELECT count(*) FROM leases WHERE run_id=? AND state='held'", (run_id,)) == [(0,)]
+    assert _rows(tmp_path, "SELECT state FROM runs WHERE id=?", (run_id,)) == [("cancelled",)]
+    # The prepared write never actually dispatched; no model spend either.
+    assert _rows(tmp_path, "SELECT count(*) FROM actions WHERE run_id=? AND started_at IS NOT NULL", (run_id,)) == [
+        (0,)
+    ]
+    assert _rows(tmp_path, "SELECT count(*) FROM model_calls WHERE run_id=?", (run_id,)) == [(0,)]
 
 
 if __name__ == "__main__":

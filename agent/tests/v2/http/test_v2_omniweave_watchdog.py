@@ -19,7 +19,7 @@ from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.adapters.primitives import SystemClock, UUIDs
 from omni.composition.http import http_app
 from omni.domain.background_review import REVIEW_PROMPT
-from omni.domain.contracts import Invocation, ModelReply
+from omni.domain.contracts import BusinessError, Invocation, ModelReply
 
 JOB_REQUEST = {
     "key": "assemble-1",
@@ -472,3 +472,97 @@ def test_watchdog_loop_only_runs_in_dispatch_mode(tmp_path, monkeypatch):
             time.sleep(0.025)
             deadline -= 1
     assert calls, "dispatch mode never started the supervision loop"
+
+
+def test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim(tmp_path, monkeypatch):
+    """A lost executor requeues through the real loop, completes exactly once, and the lost claim cannot rewrite."""
+    monkeypatch.setattr("omni.application.watchdog.WATCHDOG_SCAN_S", 0.05)
+    monkeypatch.setattr("omni.adapters.persistence.omniweave_jobs.WATCHDOG_RETRY_DELAYS_S", (0.05, 0.1))
+    entered = threading.Event()
+    release = threading.Event()
+    target: list[str] = []
+    original_manifest = Repositories.omniweave_job_manifest
+
+    def gated_manifest(self, agent_id, run_id, token, fence):
+        if target and run_id == target[0] and not release.is_set():
+            entered.set()
+            assert release.wait(timeout=10), "manifest gate leaked"
+        return original_manifest(self, agent_id, run_id, token, fence)
+
+    Repositories.omniweave_job_manifest = gated_manifest
+    try:
+        model = JobFlowModel()
+        with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+            agent = _authorize(client, tmp_path)
+            base = _model_base(client, agent)
+            receipt = _submit(client, base, tmp_path)
+            view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
+            job_id = view["tasks"][0]["job"]["job_id"]
+            [(run_id, token, fence)] = _wait_rows(
+                tmp_path,
+                "SELECT owa_jobs.run_id, work_items.claim_token, work_items.lease_fence "
+                "FROM owa_jobs JOIN work_items ON work_items.run_id=owa_jobs.run_id "
+                "WHERE owa_jobs.id=? AND work_items.state='claimed'",
+                (job_id,),
+            )
+            target.append(run_id)
+            assert entered.wait(timeout=10), "the executor never reached its manifest gate"
+            # The executor is parked between its claim and the dispatch gate:
+            # lose it with zero side effects, then let it give up without a receipt.
+            _fail_run(tmp_path, run_id)
+            release.set()
+
+            # The real loop requeues the proven-undispatched failure exactly once;
+            # the dead claim's session lease must expire before the fresh claim
+            # fences over it with a monotonic +1.
+            _wait_rows(tmp_path, "SELECT state, resumes FROM owa_jobs WHERE id=?", (job_id,), expected=[("queued", 1)])
+            _write(
+                tmp_path,
+                [
+                    (
+                        "UPDATE leases SET expires_at=:past WHERE run_id=:run AND state='held'",
+                        {"past": (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(), "run": run_id},
+                    ),
+                ],
+            )
+            _wait_rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,), expected=[("running",)])
+            approvals: list = []
+            for _ in range(400):
+                approvals = client.get(base + "/approvals").json()["items"]
+                if approvals:
+                    break
+                time.sleep(0.025)
+            assert approvals, "the recovered dispatch never requested approval"
+            allowed = client.post(
+                base + f"/approvals/{approvals[0]['id']}",
+                json={"allowed": True, "policy_revision": approvals[0]["policy_revision"]},
+            )
+            assert allowed.status_code == 200, allowed.text
+            _wait_rows(
+                tmp_path, "SELECT state, resumes FROM owa_jobs WHERE id=?", (job_id,), expected=[("succeeded", 1)]
+            )
+            assert _rows(tmp_path, "SELECT count(*) FROM actions WHERE tool='files_write'") == [(1,)]
+            assert _rows(tmp_path, "SELECT state, effect FROM actions WHERE tool='files_write'") == [("ok", "applied")]
+            workspaces = list((tmp_path / "owa-workspaces").rglob("job.txt"))
+            assert len(workspaces) == 1 and workspaces[0].read_text(encoding="utf-8") == "job output"
+            assert _rows(tmp_path, "SELECT count(*) FROM audit WHERE kind='owa_job.watchdog_requeued'") == [(1,)]
+
+            # The lost executor returns late: a stale claim can neither rewrite
+            # the recorded receipt nor defer; it only ever sees the recorded view.
+            engine = database_engine(tmp_path / "data/omni.db")
+            try:
+                with engine.connect() as connection:
+                    connection.info["omni_write"] = True
+                    unit = Repositories(connection, SystemClock(), UUIDs(), "lost-executor-boot")
+                    settled = unit.omniweave_job_settle(
+                        agent, run_id, token, int(fence), "succeeded", "", {"status": "ok"}
+                    )
+                    assert settled["state"] == "succeeded"
+                    assert _rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,)) == [("succeeded",)]
+                    with pytest.raises(BusinessError, match="stale executor"):
+                        unit.omniweave_job_defer(agent, run_id, token, int(fence))
+            finally:
+                engine.dispose()
+    finally:
+        Repositories.omniweave_job_manifest = original_manifest
+        release.set()

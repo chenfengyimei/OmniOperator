@@ -586,6 +586,11 @@ class OmniWeaveJobRepositories(RepositoryBase):
                     continue
                 # Proven undispatched or safely repeatable: no executing or
                 # unknown action exists, so the run reclaims from pending.
+                stale = self.connection.execute(
+                    select(s.work_items.c.claim_token, s.work_items.c.lease_fence).where(
+                        s.work_items.c.id == context["work_id"]
+                    )
+                ).first()
                 self.connection.execute(
                     update(s.runs).where(s.runs.c.id == context["run_id"]).values(state="queued", ended_at=None)
                 )
@@ -594,6 +599,14 @@ class OmniWeaveJobRepositories(RepositoryBase):
                     .where(s.work_items.c.id == context["work_id"])
                     .values(state="pending", claim_token=None, lease_fence=None, claimed_by=None)
                 )
+                if stale is not None and stale[0] is not None and stale[1] is not None:
+                    # The executor is gone; its same-boot session lease must not
+                    # outlive the requeue or the fresh claim can never fence in.
+                    # Foreign-boot leases stay owned for the startup recovery.
+                    session = self.connection.execute(
+                        select(s.runs.c.session_id).where(s.runs.c.id == context["run_id"])
+                    ).scalar_one()
+                    unit.lease_release(agent_id, "session/" + str(session), str(stale[0]), int(stale[1]))
                 self.connection.execute(
                     update(_jobs)
                     .where(_jobs.c.agent_id == agent_id, _jobs.c.id == job_id)
