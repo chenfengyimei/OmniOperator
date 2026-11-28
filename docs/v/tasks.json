@@ -54,11 +54,12 @@
       "id": "MAC",
       "title": "macOS 交付",
       "status": "implemented_scoped_passed",
-      "next": "2026-11-28 在 `19683d98` 完成同一 arm64 候选闭环：helper 重建安装（463599d1…，ad-hoc，Swift 门禁 9+8）、TCC 授权/撤权/恢复（重新授权需 sudo killall tccd 刷新——重建 helper 的重授权教训）、三份桌面验收与 Keychain passed、离线 wheel+104 依赖包（逐哈希对 uv.lock）+ 非 editable 安装、首启/重启保留/备份回滚、用户域 macos-user 服务 absent→registered→loaded→ready→排空→卸载→absent 全链 passed 且零残留、soak 冒烟 7 样本零失败。2026-11-29 在 `f91b6df6`（v2_0065）跑通 macOS 数字身体真机闭环：BodyRuntime 六能力 + 真实 helper 原生实写、双写者争用零并发原生写入（顺序复用与观察消费守卫成立；desktop_cleanup_pending 租约边界拒绝属注入可复现的时序边界，离线用例覆盖）、T12 代次门 owa_body_epoch_stale 真机确定性通过且零派发、quiescent/cancel/回收全绿。剩余：锁屏/睡眠恢复实测、真机租约边界拒绝取证（与 Windows 真机同一事项）、72 小时正式采样、干净机 Gatekeeper（公开分发另列）。",
+      "next": "2026-11-28 在 `19683d98` 完成同一 arm64 候选闭环：helper 重建安装（463599d1…，ad-hoc，Swift 门禁 9+8）、TCC 授权/撤权/恢复（重新授权需 sudo killall tccd 刷新——重建 helper 的重授权教训）、三份桌面验收与 Keychain passed、离线 wheel+104 依赖包（逐哈希对 uv.lock）+ 非 editable 安装、首启/重启保留/备份回滚、用户域 macos-user 服务 absent→registered→loaded→ready→排空→卸载→absent 全链 passed 且零残留、soak 冒烟 7 样本零失败。2026-11-29 在 `f91b6df6`（v2_0065）跑通 macOS 数字身体真机闭环：BodyRuntime 六能力 + 真实 helper 原生实写、双写者争用零并发原生写入（顺序复用与观察消费守卫成立；desktop_cleanup_pending 租约边界拒绝属注入可复现的时序边界，离线用例覆盖）、T12 代次门 owa_body_epoch_stale 真机确定性通过且零派发、quiescent/cancel/回收全绿。剩余：锁屏/睡眠恢复实测、真机租约边界拒绝取证（与 Windows 真机同一事项）、72 小时正式采样、干净机 Gatekeeper（公开分发另列）2026-11-29 补显式专项取证：终端/PTY 34 项全过（native 10：真实 PTY UTF-8 '终端_测试' 读写/resize/exit/PID 级回收核实；storage/lifecycle/review 21：关闭幂等与终态单调、回执重放、恢复保留 PID 证据；HTTP 3），可控中断三轮 kill 派发中真实 helper 全部 denied 安全失败零原生写入（desktop_timeout/desktop_transport_failed）、resident=0 旧执行器静默后同资源恢复实写 mac-body-recovered——T07 断线半边真机补齐。剩余：锁屏/睡眠恢复实测、真机 desktop_cleanup_pending 租约边界拒绝（与 Windows 真机同事项）、72 小时正式采样、干净机 Gatekeeper。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-scope-2026-11-24.json",
         "docs/v/evidence/v2-macos-candidate-2026-11-28.json",
-        "docs/v/evidence/owa-phase5-macos-body-2026-11-29.json"
+        "docs/v/evidence/owa-phase5-macos-body-2026-11-29.json",
+        "docs/v/evidence/owa-phase5-macos-terminal-interrupt-2026-11-29.json"
       ]
     },
     {

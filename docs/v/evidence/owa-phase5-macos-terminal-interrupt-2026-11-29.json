@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "source_sha": "ff8f7070acb82ae5a7fd0778ab418b703947b8c6",
+  "v2_base_sha": "f91b6df6fdcf3c7e42a26fb66f578e610e92ddeb",
+  "platform": "macOS 27.2.1 arm64 (Aqua, uid 501)",
+  "python": "3.12.16",
+  "alembic_head": "v2_0065",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "终端/PTY 原生专项（真实 os.openpty + terminal_gate 子进程）",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "modules": ["agent/tests/v2/platforms/common/test_v2_terminal_native.py"],
+      "coverage": {
+        "unicode_read_write": "test_native_terminal_unicode_resize_exit_and_verified_cleanup——真实 PTY 打开 bash，写入并回读 UTF-8 '终端_测试'（write 返回 UTF-8 字节数，read 有界 4096 块，落盘回执逐字核对），resize 120x40",
+        "exit": "同用例写 'exit\\n'，snapshot alive=false",
+        "repeated_close": "test_unreclaimed_close_stays_unknown_and_confirmed_exit_is_monotonic_and_idempotent（close 幂等与终态单调）+ test_receipt_replays_are_permanent_and_conflicting_intents_or_close_revisions_fail（关闭修订冲突拒绝）",
+        "child_reaping": "同用例 close(5) 后 psutil.pid_exists(pid)=false（PID 级回收核实）；test_session_lookup_esrch_only_confirms_cleanup_after_complete_empty_scan[getsid/getpgid 六参] 与 test_injected_posix_helper_exit_does_not_prove_native_session_reclaimed（仅 helper 退出不证明会话回收）",
+        "gate_and_ownership": "test_native_gate_authorization_denied_never_executes_user_shell、test_cancelled_native_start_keeps_ownership_until_actual_gate_work_finishes"
+      }
+    },
+    {
+      "scope": "终端存储/生命周期/核查专项（关闭幂等、回执重放、修订冲突、恢复保留 PID 证据）",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_terminals_storage.py",
+        "agent/tests/v2/platforms/common/test_v2_terminals_lifecycle.py",
+        "agent/tests/v2/platforms/common/test_v2_terminal_review.py"
+      ]
+    },
+    {
+      "scope": "终端 HTTP 调用方（open/close/exit 合同）",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "modules": ["agent/tests/v2/http/test_v2_terminals_http.py"]
+    }
+  ],
+  "controllable_interrupt": {
+    "driver": "temp/build/omni-mac-body-loop/driver_interrupt.py（私有回执 receipts.json 留本机）",
+    "scenario": "批准派发后于原生窗口内 kill -9 真实 helper 进程（pgrep 定位实际 PID），观察结算与恢复",
+    "attempts": [
+      {"attempt": 0, "killed": "pre-connect", "run_state": "failed", "action": "denied", "error_code": "desktop_timeout", "native_write": 0},
+      {"attempt": 1, "killed": "pre-connect", "run_state": "failed", "action": "denied", "error_code": "desktop_timeout", "native_write": 0},
+      {"attempt": 2, "killed": "post-connect", "run_state": "failed", "action": "denied", "error_code": "desktop_transport_failed", "native_write": 0}
+    ],
+    "findings": [
+      "三轮全部安全失败：动作 denied、run failed、fixture 独立状态证明零原生写入落地",
+      "resident=0：旧执行器静默（无残留 helper 进程）——T07 断线半边的恢复前置条件",
+      "恢复派发：新观察 → execute → 审批 → 真实 helper 原生 set_text 实写 mac-body-recovered，run succeeded、租约归零",
+      "unknown 窗口（AX 写后、回执前死）无法从外部定时命中——写后回执丢失路径由离线 test_dispatched_unknown_retains_lease_and_blocks_review_until_reclaimed 覆盖（run failed+action_outcome_unknown、租约保留、重提交拦截）",
+      "同一资源 body_epoch 未因断线变化（epoch 只随 revoke 前进）；恢复用新观察与新动作身份，旧 fence 由既有领取代次约束"
+    ]
+  },
+  "t_signoff_update": {
+    "T07": "真机补齐断线半边：旧执行器静默确认（resident=0）后同资源恢复派发成功；单写持有人与顺序复用见 owa-phase5-macos-body-2026-11-29.json",
+    "T08": "真机 kill 三轮零重复写入（fixture 后验）；unknown 保留与核查面拦截由离线用例与 2026-11-28 候选三份验收共同覆盖",
+    "T12": "中断后无辅助进程残留（pgrep 空）、租约归零、quiescent/cancel/close 全绿"
+  },
+  "static_checks": "本批无源码改动（纯取证与证据）",
+  "full_suite": false,
+  "full_suite_note": "专项驱动；无源码改动，不触发集成收尾全量条件",
+  "pending_real_machine": [
+    "锁屏/睡眠恢复实测（需所有者配合会话状态）",
+    "真机 desktop_cleanup_pending 租约边界拒绝（与 Windows 真机同一事项，需受控派发闸或注入慢原生）",
+    "72 小时正式采样、干净机 Gatekeeper（公开分发另列）"
+  ],
+  "next": "终端/PTY 与可控中断取证已显式登记；剩余所有者配合项按 MAC 行推进"
+}
