@@ -17,6 +17,8 @@ from ..domain.omniweave import (
     OWA_STATUS,
     PEER_TOOL_NAMES,
     PEER_TOOLS,
+    RULE_MODES,
+    RULE_SOURCES,
     WORKER_READ_TOOLS,
     WORKER_TOOLS,
     GoalUpdate,
@@ -52,6 +54,37 @@ class OmniWeaveService:
             if spec.name in WORKER_TOOLS and spec.writes == (spec.name not in WORKER_READ_TOOLS)
         }
         return {**workspace, **{spec.name: spec for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START)}}
+
+    async def set_rule(
+        self,
+        agent_id: str,
+        source: str,
+        source_key: str,
+        mode: str,
+        external_thread_key: str | None = None,
+    ) -> Record:
+        """Owner-registered proactive rule for one external source scope (spec §8)."""
+        if mode not in RULE_MODES:
+            raise BusinessError("owa_rule_mode_invalid", "Rule mode must be off, observe or auto", status=422)
+        if source not in RULE_SOURCES:
+            raise BusinessError("owa_rule_source_invalid", "Rule source must be qq or schedule", status=422)
+        if not isinstance(source_key, str) or not 1 <= len(source_key) <= 200:
+            raise BusinessError("owa_rule_source_key_invalid", "Rule source key is out of bounds", status=422)
+        rule = await self.database.write(
+            lambda unit: unit.omniweave_rule_put(
+                agent_id,
+                {
+                    "mode": mode,
+                    "source": source,
+                    "source_key": source_key,
+                    "external_thread_key": external_thread_key,
+                },
+            )
+        )
+        return {"rule_id": str(rule["id"]), "mode": str(rule["mode"]), "revision": int(str(rule["revision"]))}
+
+    async def rules(self, agent_id: str) -> Record:
+        return {"items": await self.database.read(lambda unit: unit.omniweave_rules(agent_id))}
 
     async def main_session(self, agent_id: str) -> Record:
         session_id = await self.database.read(lambda unit: unit.omniweave_main_session(agent_id))

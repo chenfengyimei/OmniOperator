@@ -95,6 +95,70 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             )["id"]
         )
 
+    def omniweave_rule_put(self, agent_id: str, rule: Record) -> Record:
+        """Owner-registered proactive admission gate for one external source scope."""
+        prior = self.omniweave_rule_get(agent_id, str(rule["source"]), str(rule["source_key"]))
+        row: Record = {
+            "mode": rule["mode"],
+            "source": rule["source"],
+            "source_key": rule["source_key"],
+            "external_thread_key": rule.get("external_thread_key"),
+            "revision": 1 if prior is None else int(str(prior["revision"])) + 1,
+        }
+        if prior is None:
+            stored = self._record(s.owa_proactive_rules, row, agent_id)
+            self.audit(
+                agent_id,
+                "omniweave.rule_registered",
+                str(stored["id"]),
+                {"mode": row["mode"], "source": row["source"], "source_key": row["source_key"]},
+            )
+        else:
+            self.connection.execute(
+                update(s.owa_proactive_rules)
+                .where(
+                    s.owa_proactive_rules.c.agent_id == agent_id,
+                    s.owa_proactive_rules.c.id == prior["id"],
+                )
+                .values(**row)
+            )
+            self.audit(
+                agent_id,
+                "omniweave.rule_mode",
+                str(prior["id"]),
+                {"mode": row["mode"], "revision": row["revision"]},
+            )
+            stored = {**prior, **row}
+        return stored
+
+    def omniweave_rule_get(self, agent_id: str, source: str, source_key: str) -> Record | None:
+        row = (
+            self.connection.execute(
+                select(s.owa_proactive_rules).where(
+                    s.owa_proactive_rules.c.agent_id == agent_id,
+                    s.owa_proactive_rules.c.source == source,
+                    s.owa_proactive_rules.c.source_key == source_key,
+                )
+            )
+            .mappings()
+            .first()
+        )
+        return dict(row) if row else None
+
+    def omniweave_rules(self, agent_id: str) -> list[Record]:
+        return [
+            dict(row)
+            for row in (
+                self.connection.execute(
+                    select(s.owa_proactive_rules)
+                    .where(s.owa_proactive_rules.c.agent_id == agent_id)
+                    .order_by(s.owa_proactive_rules.c.source_key)
+                )
+            )
+            .mappings()
+            .all()
+        ]
+
     def omniweave_main_session(self, agent_id: str) -> str | None:
         if not self.connection.execute(select(s.agents.c.id).where(s.agents.c.id == agent_id)).first():
             raise BusinessError("not_found", "Agent space does not exist", status=404)
@@ -171,6 +235,8 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         source: str = OWNER_WEB_SOURCE,
         source_key: str | None = None,
         external_thread_key: str | None = None,
+        decision: str = OBSERVE_DECISION,
+        rule_id: str | None = None,
     ) -> TurnCancellation | None:
         # Replays keep their original routing. Only explicit selections enable new Router turns.
         if duplicate:
@@ -271,8 +337,10 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             "source": source,
             "version": TRIGGER_VERSION,
             "payload_sha256": source_row.request_fingerprint,
-            "decision": OBSERVE_DECISION,
+            "decision": decision,
         }
+        if rule_id is not None:
+            trigger["rule_id"] = rule_id
         if external:
             # The source identity columns exist since v2_0066; older revisions in
             # upgrade scenarios take their owner_web defaults.

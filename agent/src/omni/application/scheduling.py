@@ -244,13 +244,39 @@ class SchedulingService:
         }
 
     def _schedule_admission(self, agent_id: str, schedule_id: str, occurrence_id: str):
-        """Observe-mode admission: one trigger per enqueued occurrence, bound to the schedule thread."""
-        if self._omniweave is None or self._omniweave.mode == "off":
+        """Rule-driven admission for schedule occurrences, decoupled from the OWA mode (spec §8).
+
+        An explicit proactive rule for ``schedule:<id>`` decides on its own
+        (``off`` never observes; ``observe``/``auto`` record with that decision).
+        Without a rule the legacy OWA observe/dispatch behavior stands.
+        """
+        if self._omniweave is None:
             return None
+        owa_mode = self._omniweave.mode
         source_key = "schedule:" + schedule_id
         external_thread_key = sha256(f"schedule|{schedule_id}".encode()).hexdigest()
 
         def observe(unit, receipt):
+            rule = unit.omniweave_rule_get(agent_id, "schedule", source_key)
+            if rule is not None:
+                if rule["mode"] == "off":
+                    return None
+                # The inbox key matches the enqueue token: one stable key per occurrence.
+                return unit.omniweave_observe(
+                    agent_id,
+                    "schedule:" + occurrence_id,
+                    str(receipt["run_id"]),
+                    str(receipt["session_id"]),
+                    duplicate=receipt.get("duplicate") is True,
+                    dispatch=False,
+                    source="schedule",
+                    source_key=source_key,
+                    external_thread_key=external_thread_key,
+                    decision=str(rule["mode"]),
+                    rule_id=str(rule["id"]),
+                )
+            if owa_mode == "off":
+                return None
             # The inbox key matches the enqueue token: one stable key per occurrence.
             return unit.omniweave_observe(
                 agent_id,

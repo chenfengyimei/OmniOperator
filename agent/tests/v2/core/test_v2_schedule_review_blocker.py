@@ -216,3 +216,80 @@ def test_observe_mode_records_schedule_triggers_on_a_bound_thread(tmp_path):
             await db.close()
 
     asyncio.run(scenario())
+
+
+def test_proactive_rule_records_schedule_triggers_independent_of_owa_mode(tmp_path):
+    """A schedule rule records triggers with its own decision while the OWA mode stays off."""
+
+    async def scenario():
+        db, agent, clock, _plain = await setup(tmp_path)
+        try:
+            omniweave = OmniWeaveService(mode="off", database=db, notify=lambda: None, objects=None, cancel_run=None)
+
+            async def cancel(a, r):
+                await db.write(lambda u: u.cancel(a, r))
+
+            service = SchedulingService(
+                db,
+                clock,
+                PinnedTimezones(),
+                lambda: None,
+                cancel,
+                redact=lambda t: t,
+                omniweave=omniweave,
+            )
+            job = await service.save(agent, "nightly", True, interval())
+            # Without a rule and the OWA mode off: the occurrence runs, nothing is observed.
+            run_id = await enqueue(service, agent, clock, job["id"])
+            assert await db.read(lambda u: u.connection.execute(select(s.owa_triggers.c.id).limit(1)).fetchall()) == []
+            await succeed(db, agent, run_id)
+
+            # An explicit observe rule records the admission on its own authority.
+            rule = await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "observe")
+            second = await enqueue(service, agent, clock, job["id"])
+            await succeed(db, agent, second)
+            [trigger] = await db.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(
+                            s.owa_triggers.c.decision,
+                            s.owa_triggers.c.rule_id,
+                            s.owa_triggers.c.source_key,
+                        ).where(s.owa_triggers.c.rule_id.is_not(None))
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert trigger["decision"] == "observe"
+            assert trigger["rule_id"] == rule["rule_id"]
+            assert trigger["source_key"] == "schedule:" + job["id"]
+            assert second != run_id  # one execution entry per occurrence
+
+            # The auto decision belongs to the explicitly authorized rule.
+            await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "auto")
+            third = await enqueue(service, agent, clock, job["id"])
+            await succeed(db, agent, third)
+            [auto_row] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_triggers.c.decision).where(
+                        s.owa_triggers.c.rule_id == rule["rule_id"],
+                        s.owa_triggers.c.decision == "auto",
+                    )
+                ).fetchall()
+            )
+            assert auto_row == ("auto",)
+            assert third != second
+
+            # The owner closes the source: occurrences keep running, nothing is observed.
+            await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "off")
+            await enqueue(service, agent, clock, job["id"])
+            assert await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count()).select_from(s.owa_triggers).where(s.owa_triggers.c.rule_id.is_not(None))
+                ).fetchall()
+            ) == [(2,)]
+        finally:
+            await db.close()
+
+    asyncio.run(scenario())

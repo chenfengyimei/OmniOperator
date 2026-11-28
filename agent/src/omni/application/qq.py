@@ -94,15 +94,41 @@ class QQService:
         return result
 
     def qq_admission(self, agent_id: str, event: QQEvent):
-        """Observe-mode admission: one trigger per accepted event, bound to the peer conversation."""
-        if self._omniweave is None or self._omniweave.mode == "off":
+        """Rule-driven admission for QQ events, decoupled from the OWA mode (spec §8).
+
+        An explicit proactive rule for ``qq:<account>`` decides the outcome on
+        its own: ``off`` never observes, ``observe``/``auto`` observe with that
+        decision regardless of the OWA mode. Without a rule the legacy
+        behavior stands: the OWA observe/dispatch mode records the trigger.
+        """
+        if self._omniweave is None:
             return None
+        owa_mode = self._omniweave.mode
         source_key = "qq:" + event.account
         # The conversation identity is the stable external thread key: one bound
         # thread per (agent, account, scene, peer) survives reconnects and regrants.
         external_thread_key = sha256(f"{event.account}|{event.scene}|{event.peer_id}".encode()).hexdigest()
 
         def observe(unit, receipt):
+            rule = unit.omniweave_rule_get(agent_id, "qq", source_key)
+            if rule is not None:
+                if rule["mode"] == "off":
+                    return None
+                return unit.omniweave_observe(
+                    agent_id,
+                    "qq/" + event.key,
+                    str(receipt["run_id"]),
+                    str(receipt["session_id"]),
+                    duplicate=receipt.get("duplicate") is True,
+                    dispatch=False,
+                    source="qq",
+                    source_key=source_key,
+                    external_thread_key=external_thread_key,
+                    decision=str(rule["mode"]),
+                    rule_id=str(rule["id"]),
+                )
+            if owa_mode == "off":
+                return None
             return unit.omniweave_observe(
                 agent_id,
                 "qq/" + event.key,

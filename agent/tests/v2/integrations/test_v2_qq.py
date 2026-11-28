@@ -2,6 +2,7 @@
 
 import asyncio
 import copy
+import datetime as dt
 import json
 from contextlib import asynccontextmanager
 
@@ -366,5 +367,95 @@ def test_observe_mode_records_qq_triggers_on_a_bound_thread(tmp_path):
                 lambda u: u.connection.execute(select(func.count()).select_from(s.owa_triggers)).fetchall()
             )
             assert count == (1,)
+
+    asyncio.run(scenario())
+
+
+def test_proactive_rules_decouple_external_admission_from_owa_mode(tmp_path):
+    """An explicit QQ rule decides admission on its own; the OWA mode stays independent (spec §8)."""
+
+    async def scenario():
+        async with opened(tmp_path, omniweave_mode="off") as (i, agent, cfg, binding, _transport, _model, _clock, _):
+            owa = i.feature_services["omniweave"]
+
+            def advance(seconds=11):
+                # The fixture clock drives cooldowns; move it between events.
+                _clock.value = (dt.datetime.fromisoformat(_clock.value) + dt.timedelta(seconds=seconds)).isoformat(
+                    timespec="microseconds"
+                )
+
+            async def trigger_count():
+                [count] = await i._database.read(
+                    lambda u: (
+                        u.connection.execute(
+                            select(func.count())
+                            .select_from(s.owa_triggers)
+                            .join(s.owa_tickets, s.owa_tickets.c.id == s.owa_triggers.c.ticket_id)
+                            .join(s.runs, s.runs.c.id == s.owa_tickets.c.run_id)
+                            .join(s.sessions, s.sessions.c.id == s.runs.c.session_id)
+                            .where(s.sessions.c.agent_id == agent)
+                        )
+                    ).fetchall()
+                )
+                return count[0]
+
+            # No rule and the OWA mode off: the QQ channel answers, nothing is observed.
+            receipt = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(1))
+            assert (await done(i, agent, receipt["run_id"]))["state"] == "succeeded"
+            assert await trigger_count() == 0
+            advance()
+
+            # An explicit observe rule records the admission on its own authority.
+            observe_rule = await owa.set_rule(agent, "qq", "qq:456", "observe")
+            receipt2 = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(2))
+            assert (await done(i, agent, receipt2["run_id"]))["state"] == "succeeded"
+            advance()
+            [row] = await i._database.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(s.owa_triggers.c.decision, s.owa_triggers.c.rule_id, s.owa_triggers.c.source).where(
+                            s.owa_triggers.c.rule_id.is_not(None)
+                        )
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert row["decision"] == "observe" and row["rule_id"] == observe_rule["rule_id"]
+            assert row["source"] == "qq"
+
+            # Replays keep the original receipt and do not multiply triggers.
+            repeated = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(2))
+            assert repeated["duplicate"] and repeated["run_id"] == receipt2["run_id"]
+            assert await trigger_count() == 1
+
+            # The auto decision belongs to the explicitly authorized rule.
+            await owa.set_rule(agent, "qq", "qq:456", "auto")
+            receipt3 = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(3))
+            assert (await done(i, agent, receipt3["run_id"]))["state"] == "succeeded"
+            advance()
+            [auto_row] = await i._database.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_triggers.c.decision).where(
+                        s.owa_triggers.c.rule_id == observe_rule["rule_id"],
+                        s.owa_triggers.c.decision == "auto",
+                    )
+                ).fetchall()
+            )
+            assert auto_row == ("auto",)
+
+            # The owner can close the source again without touching the channel.
+            await owa.set_rule(agent, "qq", "qq:456", "off")
+            receipt4 = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(4))
+            assert (await done(i, agent, receipt4["run_id"]))["state"] == "succeeded"
+            advance()
+            assert await trigger_count() == 2
+
+            # Receiver authorization stays at the channel: an unbound sender is
+            # rejected by the session grant before any admission, so nothing
+            # reaches the rule.
+            with pytest.raises(BusinessError, match="no active grant"):
+                await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(5, sender=999))
+            assert await trigger_count() == 2
 
     asyncio.run(scenario())

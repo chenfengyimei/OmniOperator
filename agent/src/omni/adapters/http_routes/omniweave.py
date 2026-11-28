@@ -13,6 +13,13 @@ class MainSessionInput(StrictInput):
     session_id: UUID | None = None
 
 
+class RuleInput(StrictInput):
+    source: str
+    source_key: str
+    mode: str
+    external_thread_key: str | None = None
+
+
 def omniweave_router(runtime: RuntimeLookup) -> APIRouter:
     router = APIRouter(prefix="/agents/{agent_id}/omniweave")
 
@@ -26,6 +33,20 @@ def omniweave_router(runtime: RuntimeLookup) -> APIRouter:
             str(agent_id),
             str(data.session_id) if data.session_id else None,
             request.headers.get("authorization", "")[7:],
+        )
+
+    @router.get("/rules")
+    async def rules(agent_id: UUID, request: Request):
+        return await runtime(request).omniweave.rules(str(agent_id))
+
+    @router.put("/rules")
+    async def set_rule(agent_id: UUID, data: RuleInput, request: Request):
+        return await runtime(request).omniweave.set_rule(
+            str(agent_id),
+            data.source,
+            data.source_key,
+            data.mode,
+            data.external_thread_key,
         )
 
     @router.get("/sessions/{session_id}/tickets")

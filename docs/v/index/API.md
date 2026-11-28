@@ -213,14 +213,16 @@ WebSocket 先校验身份，再由会话池创建独立 ConPTY；断开时核查
 | v2 | GET | `/api/v1/agents/{agent_id}/objects/{object_id}` | `create_app.describe_object` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L584) |
 | v2 | GET | `/api/v1/agents/{agent_id}/objects/{object_id}/content` | `create_app.download_object` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L588) |
 | v2 | PUT | `/api/v1/agents/{agent_id}/objects/{object_id}/pin` | `create_app.pin_object` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L597) |
-| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}` | `omniweave_router.job_detail` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L40) |
-| v2 | POST | `/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}/cancel` | `omniweave_router.cancel_job` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L44) |
-| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/main-session` | `omniweave_router.main_session` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L20) |
-| v2 | PUT | `/api/v1/agents/{agent_id}/omniweave/main-session` | `omniweave_router.select_main_session` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L24) |
-| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/content` | `omniweave_router.artifact_content` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L52) |
-| v2 | DELETE | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/shares/{reader_key}` | `omniweave_router.revoke_artifact` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L66) |
-| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/ticket-options` | `omniweave_router.ticket_options` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L48) |
-| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets` | `omniweave_router.ticket` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L32) |
+| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}` | `omniweave_router.job_detail` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L61) |
+| v2 | POST | `/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}/cancel` | `omniweave_router.cancel_job` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L65) |
+| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/main-session` | `omniweave_router.main_session` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L27) |
+| v2 | PUT | `/api/v1/agents/{agent_id}/omniweave/main-session` | `omniweave_router.select_main_session` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L31) |
+| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/rules` | `omniweave_router.rules` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L39) |
+| v2 | PUT | `/api/v1/agents/{agent_id}/omniweave/rules` | `omniweave_router.set_rule` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L43) |
+| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/content` | `omniweave_router.artifact_content` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L73) |
+| v2 | DELETE | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/shares/{reader_key}` | `omniweave_router.revoke_artifact` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L87) |
+| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/ticket-options` | `omniweave_router.ticket_options` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L69) |
+| v2 | GET | `/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets` | `omniweave_router.ticket` | [agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L53) |
 | v2 | GET | `/api/v1/agents/{agent_id}/people` | `people_router.list_people` | [agent/src/omni/adapters/http_routes/people.py](../../../agent/src/omni/adapters/http_routes/people.py#L48) |
 | v2 | POST | `/api/v1/agents/{agent_id}/people` | `people_router.create_person` | [agent/src/omni/adapters/http_routes/people.py](../../../agent/src/omni/adapters/http_routes/people.py#L57) |
 | v2 | GET | `/api/v1/agents/{agent_id}/people/owner` | `people_router.owner_person` | [agent/src/omni/adapters/http_routes/people.py](../../../agent/src/omni/adapters/http_routes/people.py#L44) |
@@ -877,6 +879,17 @@ WebSocket 先校验身份，再由会话池创建独立 ConPTY；断开时核查
 | 字段 | 类型 | 必填 |
 |---|---|---|
 | session_id | `UUID \| None` | 否 |
+
+### RuleInput
+
+定位：[agent/src/omni/adapters/http_routes/omniweave.py](../../../agent/src/omni/adapters/http_routes/omniweave.py#L16)。
+
+| 字段 | 类型 | 必填 |
+|---|---|---|
+| source | `str` | 是 |
+| source_key | `str` | 是 |
+| mode | `str` | 是 |
+| external_thread_key | `str \| None` | 否 |
 
 ### DebugInput
 

@@ -754,6 +754,21 @@ owa_deliveries = scoped(
         name="receipt",
     ),
 )
+owa_proactive_rules = scoped(
+    "owa_proactive_rules",
+    Column("revision", Integer, nullable=False),
+    Column("mode", String(12), nullable=False),
+    Column("source", String(20), nullable=False),
+    Column("source_key", String(200), nullable=False),
+    Column("external_thread_key", String(200)),
+    UniqueConstraint("agent_id", "source", "source_key"),
+    CheckConstraint("revision>=1", name="revision"),
+    CheckConstraint("mode IN ('off','observe','auto')", name="mode"),
+    CheckConstraint("source IN ('qq','schedule')", name="source"),
+    CheckConstraint("length(source_key) BETWEEN 1 AND 200", name="source_key"),
+    CheckConstraint("external_thread_key IS NULL OR length(external_thread_key) BETWEEN 1 AND 200", name="thread"),
+)
+
 owa_triggers = scoped(
     "owa_triggers",
     Column("ticket_id", String(36), nullable=False),
@@ -765,10 +780,13 @@ owa_triggers = scoped(
     Column("source_key", String(200), nullable=False, server_default="owner_web"),
     Column("external_thread_key", String(200), nullable=False, server_default="owner_web"),
     Column("trust_level", Integer, nullable=False, server_default="0"),
+    Column("rule_id", String(36)),
     scoped_fk("ticket_id", "owa_tickets"),
     scoped_fk("inbox_id", "inbox"),
     UniqueConstraint("inbox_id"),
-    CheckConstraint("source IN ('owner_web','qq','schedule') AND version=1 AND decision='observe'", name="contract"),
+    CheckConstraint(
+        "source IN ('owner_web','qq','schedule') AND version=1 AND decision IN ('observe','auto')", name="contract"
+    ),
     CheckConstraint("length(source_key) BETWEEN 1 AND 200", name="source_key"),
     CheckConstraint("length(external_thread_key) BETWEEN 1 AND 200", name="external_thread_key"),
     CheckConstraint("trust_level BETWEEN 0 AND 2", name="trust_level"),
