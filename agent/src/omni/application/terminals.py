@@ -10,8 +10,15 @@ from dataclasses import dataclass, field
 from typing import TypeVar, cast
 
 from ..domain.contracts import JSON, BusinessError
+from ..domain.terminals import (
+    TERMINAL_BODY_SCOPE,
+    parse_close,
+    parse_input,
+    parse_open,
+    parse_resize,
+    payload_fingerprint,
+)
 from ..domain.terminals import identity as uuid_value
-from ..domain.terminals import parse_close, parse_input, parse_open, parse_resize, payload_fingerprint
 from .ports import Clock, DatabasePort, Ids, Record, TerminalBackendPort, TerminalProcessPort, UnitOfWork
 
 T = TypeVar("T")
@@ -148,6 +155,10 @@ class TerminalService:
                     )
                 settings = await self._db.read(lambda u: u.settings(agent_id))
                 cwd = str(cast(Record, settings["value"])["workspace"])
+                # Capture the server-side terminal body generation at admission;
+                # the native start boundary re-checks it, so a revoke between
+                # admission and the shell launch closes the gate (spec §13).
+                epoch = await self._db.read(lambda u: u.omniweave_body_epoch_by_scope(agent_id, TERMINAL_BODY_SCOPE))
                 prepared = await self._backend.prepare(str(checked["shell"]), cwd)
                 prepared["configured_workspace"] = cwd
                 if self._closing:
@@ -167,6 +178,15 @@ class TerminalService:
                         if self._closing:
                             raise BusinessError(
                                 "terminal_draining", "Terminal execution was withdrawn while starting", status=503
+                            )
+                        current = await self._db.read(
+                            lambda u: u.omniweave_body_epoch_by_scope(agent_id, TERMINAL_BODY_SCOPE)
+                        )
+                        if epoch is not None and int(current or 0) != int(epoch):
+                            raise BusinessError(
+                                "owa_body_epoch_stale",
+                                "The terminal body epoch advanced before this native start",
+                                status=409,
                             )
                         await self._db.read(lambda u: u.terminal_assert_start(agent_id, identity))
 
