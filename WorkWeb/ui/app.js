@@ -1264,10 +1264,19 @@ async function submitSchedule() {
   }
 }
 
-function schedulePattern(value) {  if (value.kind === "interval" && Number.isInteger(value.interval_seconds)) {
+function formatMoment(value) {
+  const date = new Date(String(value || ""));
+  if (Number.isNaN(date.getTime())) return String(value || "");
+  return date.toLocaleString("zh-CN", {
+    hour12: false, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+function schedulePattern(value) {
+  if (value.kind === "interval" && Number.isInteger(value.interval_seconds)) {
     return "每 " + Math.max(1, Math.round(value.interval_seconds / 60)) + " 分钟";
   }
-  if (value.kind === "once" && value.start_at) return "一次 · " + String(value.start_at);
+  if (value.kind === "once" && value.start_at) return "一次 · " + formatMoment(value.start_at);
   const expression = String(value.expression || "");
   return expression + (value.timezone ? " · " + String(value.timezone) : "");
 }
@@ -1378,9 +1387,12 @@ async function openScheduleHistory(row) {
       const states = {
         pending: "等待", enqueued: "已排队", blocked: "阻塞", cancelled: "已取消", legacy: "旧记录",
       };
-      detail.textContent = (occurrence.localTime || "时间未知") + " · " +
+      const runStates = {
+        queued: "排队中", running: "运行中", succeeded: "已完成", failed: "失败", cancelled: "已取消",
+      };
+      detail.textContent = (occurrence.localTime ? formatMoment(occurrence.localTime) : "时间未知") + " · " +
         (states[occurrence.state] || occurrence.state) +
-        (occurrence.runState ? " · 运行 " + occurrence.runState : "");
+        (occurrence.runState ? " · 运行 " + (runStates[occurrence.runState] || occurrence.runState) : "");
       item.append(label, detail);
       return item;
     }));

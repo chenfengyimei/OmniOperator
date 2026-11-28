@@ -120,7 +120,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "已合并到 master。第四批已接：本地显示名、模型新建/编辑/切换/停用、人物设定、记忆搜索、来源资料、扩展/MCP、计划新建/编辑/启停/删除/修订历史/运行记录、渠道只读、产物下载。V2 UI summary/erasure 的 1024/1440 变体已通过，760/390 仍被抽屉层叠拦截。下一步：窄屏层叠、计划运行详情、渠道管理、同键产物 v2/撤权、真实供应商。",
+      "next": "已合并到 master。第四批已接：本地显示名、模型新建/编辑/切换/停用、人物设定、记忆搜索、来源资料、扩展/MCP、计划新建/编辑/启停/删除/修订历史/真实运行记录、渠道只读、产物下载。V2 UI summary/erasure 的 1024/1440 变体已通过，760/390 仍被抽屉层叠拦截。下一步：窄屏层叠、计划运行详情、渠道管理、同键产物 v2/撤权、真实供应商。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",
