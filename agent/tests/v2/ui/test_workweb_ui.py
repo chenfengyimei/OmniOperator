@@ -2516,3 +2516,54 @@ def test_tools_page_toggles_a_schedule(ui_browser, workweb_server):
         assert disabled["enabled"] is False
     finally:
         context.close()
+
+
+def test_tools_page_edits_a_schedule(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        created = page.request.post(
+            base + "/schedules",
+            headers=headers,
+            data={
+                "name": "午后散步",
+                "enabled": False,
+                "value": {
+                    "kind": "cron",
+                    "expression": "30 16 * * *",
+                    "timezone": "Asia/Shanghai",
+                    "prompt": "提醒我出门走走",
+                },
+            },
+        )
+        assert created.status == 201
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        row = page.locator("#schedule-list .schedule-row", has_text="午后散步")
+        row.get_by_role("button", name="编辑", exact=True).click()
+        expect(page.locator("#schedule-dialog")).to_be_visible()
+        expect(page.locator("#schedule-dialog-title")).to_have_text("编辑计划")
+        expect(page.locator("#schedule-name")).to_have_value("午后散步")
+        expect(page.locator("#schedule-time")).to_have_value("16:30")
+        page.locator("#schedule-name").fill("傍晚散步")
+        page.locator("#schedule-time").fill("17:15")
+        page.locator("#schedule-prompt").fill("提醒我带水")
+        page.locator("#schedule-create").click()
+        expect(page.locator("#schedule-dialog")).to_be_hidden()
+        expect(page.locator("#schedule-status")).to_contain_text("已保存「傍晚散步」")
+        expect(page.locator("#schedule-list")).to_contain_text("傍晚散步")
+        expect(page.locator("#schedule-list")).to_contain_text("15 17 * * *")
+
+        rows = page.request.get(base + "/schedules", headers=headers).json()["items"]
+        edited = next(item for item in rows if item["name"] == "傍晚散步")
+        assert edited["enabled"] is False
+        assert edited["value"]["expression"] == "15 17 * * *"
+        assert edited["value"]["prompt"] == "提醒我带水"
+    finally:
+        context.close()

@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=31";
+} from "./api.js?v=32";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -78,6 +78,7 @@ let scheduleBusy = false;
 let scheduleRows = [];
 let scheduleToggleBusy = false;
 let scheduleToggleTarget = null;
+let scheduleEditTarget = null;
 let documentBusy = false;
 let documentEdit = null;
 let documentReading = null;
@@ -1155,9 +1156,42 @@ function updateScheduleControls() {
 
 function openScheduleAdd() {
   if (!client || page !== "files") return;
+  scheduleEditTarget = null;
+  element("schedule-dialog-title").textContent = "新建计划";
+  element("schedule-dialog-copy").textContent = "创建一个每天固定时间的提醒；默认未启用，启用后才会运行。";
+  element("schedule-create").textContent = "创建";
+  element("schedule-dialog-note").textContent = "创建后默认未启用；启用后才会运行。";
   element("schedule-name").value = "";
   element("schedule-time").value = "09:00";
   element("schedule-prompt").value = "";
+  element("schedule-dialog-status").textContent = "";
+  scheduleBusy = false;
+  updateScheduleControls();
+  element("schedule-dialog").showModal();
+  element("schedule-name").focus();
+}
+
+function openScheduleEdit(row) {
+  if (!client || page !== "files" || !row) return;
+  const match = /^(\d{1,2}) (\d{1,2}) \* \* \*$/.exec(String(row.value.expression || ""));
+  if (row.value.kind !== "cron" || !match) {
+    element("schedule-status").textContent = "这条计划的周期不是每天固定时间，暂不能在这里编辑。";
+    return;
+  }
+  const hour = Number(match[2]);
+  const minute = Number(match[1]);
+  if (hour > 23 || minute > 59) {
+    element("schedule-status").textContent = "这条计划的时间格式暂不支持编辑。";
+    return;
+  }
+  scheduleEditTarget = row;
+  element("schedule-dialog-title").textContent = "编辑计划";
+  element("schedule-dialog-copy").textContent = "修改名称、每天时间与提醒内容；启用状态与周期类型不变。";
+  element("schedule-create").textContent = "保存";
+  element("schedule-dialog-note").textContent = "保存不会改变启用状态；启用后才会运行。";
+  element("schedule-name").value = row.name;
+  element("schedule-time").value = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
+  element("schedule-prompt").value = String(row.value.prompt || "");
   element("schedule-dialog-status").textContent = "";
   scheduleBusy = false;
   updateScheduleControls();
@@ -1173,6 +1207,7 @@ function closeScheduleAdd() {
 async function submitSchedule() {
   const api = client;
   if (!api || scheduleBusy) return;
+  const target = scheduleEditTarget;
   const name = element("schedule-name").value.trim();
   const prompt = element("schedule-prompt").value.trim();
   const time = element("schedule-time").value;
@@ -1186,16 +1221,24 @@ async function submitSchedule() {
   scheduleBusy = true;
   updateScheduleControls();
   status.dataset.tone = "muted";
-  status.textContent = "正在创建…";
+  status.textContent = target ? "正在保存…" : "正在创建…";
   try {
-    const created = await api.createSchedule(
-      { name, prompt, time, timezone }, AbortSignal.timeout(15000),
-    );
+    let savedName = name;
+    if (target) {
+      const [hour, minute] = time.split(":").map((value) => Number(value));
+      const value = { ...target.value, expression: `${minute} ${hour} * * *`, prompt };
+      const saved = await api.saveSchedule(
+        { ...target, name, value }, target.enabled, AbortSignal.timeout(15000),
+      );
+      savedName = String(saved.name || name);
+    } else {
+      await api.createSchedule({ name, prompt, time, timezone }, AbortSignal.timeout(15000));
+    }
     if (api !== client) return;
     element("schedule-dialog").close();
     await loadSchedules();
-    element("schedule-status").textContent =
-      "已创建「" + created.name + "」，每天 " + time + "，默认未启用。";
+    element("schedule-status").textContent = (target ? "已保存「" : "已创建「") + savedName +
+      "」" + (target ? "。" : "，每天 " + time + "，默认未启用。");
   } catch (error) {
     if (api !== client) return;
     if (error instanceof RequestError && error.status === 401) {
@@ -1203,11 +1246,18 @@ async function submitSchedule() {
       expireConnection();
       return;
     }
+    if (target && error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("schedule-dialog").close();
+      await loadSchedules();
+      element("schedule-status").textContent = "计划已经变化，已重新读取。";
+      return;
+    }
     delete status.dataset.tone;
     status.textContent = error instanceof RequestError && error.status === 422 ?
-      "名称、时间或提醒内容不符合要求。" : "暂时无法创建计划。可以再试一次。";
+      "名称、时间或提醒内容不符合要求。" : "暂时无法保存计划。可以再试一次。";
   } finally {
     scheduleBusy = false;
+    scheduleEditTarget = null;
     updateScheduleControls();
   }
 }
@@ -1244,7 +1294,12 @@ async function loadSchedules() {
       toggle.className = "inline-button";
       toggle.textContent = row.enabled ? "停用" : "启用";
       toggle.addEventListener("click", () => openScheduleToggle(row));
-      side.append(detail, toggle);
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "inline-button";
+      edit.textContent = "编辑";
+      edit.addEventListener("click", () => openScheduleEdit(row));
+      side.append(detail, edit, toggle);
       item.append(name, side);
       return item;
     }));
@@ -3484,7 +3539,10 @@ element("schedule-dialog").addEventListener("cancel", (event) => {
   if (scheduleBusy) event.preventDefault();
 });
 element("schedule-dialog").addEventListener("close", () => {
-  if (!scheduleBusy) element("schedule-dialog-status").textContent = "";
+  if (!scheduleBusy) {
+    element("schedule-dialog-status").textContent = "";
+    scheduleEditTarget = null;
+  }
 });
 element("schedule-toggle-confirm").addEventListener("click", () => void confirmScheduleToggle());
 element("schedule-toggle-cancel").addEventListener("click", closeScheduleToggle);
