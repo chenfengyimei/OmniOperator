@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import asyncio
 
-from omni_test_support.v2.scheduling import interval, setup
-from sqlalchemy import update
+from omni_test_support.v2.scheduling import SchedulingService, interval, setup
+from sqlalchemy import func, select, update
 
 from omni.adapters.persistence import schema as s
+from omni.adapters.timezones import PinnedTimezones
+from omni.application.omniweave import OmniWeaveService
 
 
 async def enqueue(service, agent, clock, schedule_id, seconds=60):
@@ -138,6 +140,78 @@ def test_summary_reservation_never_hides_an_open_turn_call(tmp_path):
             blocked = await blocker(db, agent, job["id"])
             assert blocked is not None and blocked["reason"] == "unknown"
             assert [item["kind"] for item in blocked["items"]] == ["model_calls"]
+        finally:
+            await db.close()
+
+    asyncio.run(scenario())
+
+
+def test_observe_mode_records_schedule_triggers_on_a_bound_thread(tmp_path):
+    """OmniWeave observe records one trigger per enqueued occurrence, bound to the schedule thread."""
+
+    async def scenario():
+        db, agent, clock, _plain = await setup(tmp_path)
+        try:
+            omniweave = OmniWeaveService(
+                mode="observe", database=db, notify=lambda: None, objects=None, cancel_run=None
+            )
+
+            async def cancel(a, r):
+                await db.write(lambda u: u.cancel(a, r))
+
+            service = SchedulingService(
+                db,
+                clock,
+                PinnedTimezones(),
+                lambda: None,
+                cancel,
+                redact=lambda t: t,
+                omniweave=omniweave,
+            )
+            job = await service.save(agent, "nightly", True, interval())
+            run_id = await enqueue(service, agent, clock, job["id"])
+            [trigger] = await db.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(
+                            s.owa_triggers.c.source,
+                            s.owa_triggers.c.source_key,
+                            s.owa_triggers.c.external_thread_key,
+                        ).where(s.owa_triggers.c.source == "schedule")
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert trigger["source_key"] == "schedule:" + job["id"]
+            assert len(trigger["external_thread_key"]) == 64
+            [thread] = await db.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(
+                            s.owa_threads.c.main_session_id,
+                            s.owa_threads.c.source_key,
+                        ).where(s.owa_threads.c.external_thread_key == trigger["external_thread_key"])
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert thread["source_key"] == "schedule:" + job["id"]
+            [run_session] = await db.read(
+                lambda u: u.connection.execute(select(s.runs.c.session_id).where(s.runs.c.id == run_id)).fetchall()
+            )
+            assert thread["main_session_id"] == run_session[0]
+
+            # The same occurrence never re-enters: the next tick advances the cursor
+            # and produces a new occurrence instead of replaying this one.
+            await succeed(db, agent, run_id)
+            second = await enqueue(service, agent, clock, job["id"])
+            assert second != run_id
+            [count] = await db.read(
+                lambda u: u.connection.execute(select(func.count()).select_from(s.owa_triggers)).fetchall()
+            )
+            assert count == (2,), count
         finally:
             await db.close()
 

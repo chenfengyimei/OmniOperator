@@ -157,6 +157,7 @@ class SchedulingService:
                             token,
                             self._context_text(u, agent, key, definition),
                             {},
+                            origin="schedule",
                             skill_ids=tuple(cast(list[str], definition.get("skills") or [])),
                             skill_platform=self._platform,
                         )

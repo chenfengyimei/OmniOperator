@@ -41,6 +41,20 @@
       "modules": [
         "agent/tests/v2/http/test_v2_omniweave_http.py"
       ]
+    },
+    {
+      "scope": "调度 observe 专项 + 调度三套件 + QQ + 迁移守卫（origin=schedule 放行后回归）",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 84.83,
+      "modules": [
+        "agent/tests/v2/core/test_v2_schedule_review_blocker.py",
+        "agent/tests/v2/core/test_v2_schedule_bindings.py",
+        "agent/tests/v2/core/test_v2_schedule_context.py",
+        "agent/tests/v2/integrations/test_v2_qq.py",
+        "agent/tests/v2/core/test_v2_omniweave_migration.py"
+      ]
     }
   ],
   "static_checks": {
@@ -57,7 +71,8 @@
     "T05 事件与输入（QQ observe 腿）": {
       "evidence": [
         "test_observe_mode_records_qq_triggers_on_a_bound_thread：观察模式下一条接受的 QQ 事件在同一事务内写入 owa_triggers（source=qq、source_key=qq:<account>、external_thread_key=会话摘要、trust_level=0）并在 (agent,source_key,external_thread_key) 三元组上绑定/复用线程，线程 main_session 指向 QQ 绑定会话；重投回执 duplicate 且触发器不倍增；异载荷 idempotency_conflict；冷却拒绝后续事件；观察模式零 OWA Worker",
-        "调度接线同合同：schedule_enqueue 在入队事务内调用观察闭包（source=schedule、线程按 schedule 定义绑定），occurrence 的 inbox 键 'schedule:<occurrence_id>' 保持单入口；45 项调度/QQ/迁移套件全绿"
+        "调度接线同合同：schedule_enqueue 在入队事务内调用观察闭包（source=schedule、线程按 schedule 定义绑定），occurrence 的 inbox 键 'schedule:<occurrence_id>' 保持单入口；45 项调度/QQ/迁移套件全绿",
+        "test_observe_mode_records_schedule_triggers_on_a_bound_thread：调度腿端到端——tick 驱动入队后 owa_triggers（source=schedule、source_key=schedule:<id>）按调度定义绑定线程，occurrence 单入口（下一 tick 产生新出现而非重放）；accept_turn origin 白名单放宽 schedule 并允许其显式绑定技能（skill_channel_unsupported 对 schedule 放行）"
       ]
     },
     "T10 边界与兼容": {
@@ -74,7 +89,7 @@
     "accept_turn 的 inbox 去重合同未变：QQ（qq/<event_key>）与调度（schedule/<occurrence_id>）继续共用 (agent,channel,key) 唯一与指纹冲突语义"
   ],
   "gaps": [
-    "调度 observe 缺专门端到端用例（QQ 腿已覆盖共享合同；调度腿由同一 omniweave_observe 承载，下一批补 tick 驱动用例）",
+    "调度 observe 用例已补（tick 驱动）；剩余：主动规则 off/observe/auto、多 Trigger 推进与 QQ 渠道收件者授权——后续批次",
     "主动规则 off/observe/auto 与 OWA 模式解耦的规则表、多 Trigger 推进同一 Ticket 的合并路径、QQ 渠道收件者授权覆盖——后续批次",
     "观察模式的规模/原因记录（spec §8 observe 记录潜在准入原因与规模）——字段已预留（decision/trust_level），细化随规则批次"
   ],

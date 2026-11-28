@@ -244,7 +244,7 @@ class Repositories(
         skill_platform: str = "",
         goal_update: GoalUpdate | None = None,
     ) -> Record:
-        if origin not in {"chat", "qq"}:
+        if origin not in {"chat", "qq", "schedule"}:
             raise BusinessError("invalid_turn_origin", "Unknown turn origin")
         from ...domain.routing import requested
 
@@ -252,7 +252,7 @@ class Repositories(
         from ...domain.skills import identifiers
 
         selected_skills = identifiers(skill_ids)
-        if selected_skills and (origin != "chat" or not model_required):
+        if selected_skills and (origin not in {"chat", "schedule"} or not model_required):
             raise BusinessError("skill_channel_unsupported", "This channel cannot activate owner skills", status=422)
         from ...domain.images import image_ids as checked_image_ids
 
