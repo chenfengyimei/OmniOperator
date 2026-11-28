@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="tokens.css?v=8">
   <link rel="stylesheet" href="workspace.css?v=33">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=38"></script>
+  <script type="module" src="app.js?v=39"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -306,6 +306,17 @@
             <ul id="schedule-list" class="activity-list"></ul>
             <p id="schedule-empty" class="work-detail" hidden>还没有计划。可以在实例设置中添加定时任务。</p>
             <p id="schedule-status" class="work-detail" role="status"></p>
+          </section>
+          <section id="channel-section" class="work-memory" aria-labelledby="channel-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="channel-title">渠道</h3>
+                <p>交付渠道由实例设置管理；这里只读显示。</p>
+              </div>
+            </div>
+            <ul id="channel-list" class="activity-list"></ul>
+            <p id="channel-empty" class="work-detail" hidden>还没有配置渠道。可以在实例设置中添加。</p>
+            <p id="channel-status" class="work-detail" role="status"></p>
           </section>
           <section id="worker-detail" class="worker-detail" aria-labelledby="worker-detail-name" hidden>
             <div class="worker-detail-head">

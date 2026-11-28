@@ -2416,3 +2416,19 @@ def test_tools_page_lists_real_schedules(ui_browser, workweb_server):
         expect(page.locator("#schedule-empty")).to_be_hidden()
     finally:
         context.close()
+
+
+def test_tools_page_reports_delivery_channels(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#channel-section")).to_be_visible()
+        expect(page.locator("#channel-empty")).to_contain_text("还没有配置渠道")
+        expect(page.locator("#channel-status")).to_have_text("")
+    finally:
+        context.close()

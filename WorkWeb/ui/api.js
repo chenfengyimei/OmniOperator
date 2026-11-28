@@ -382,6 +382,16 @@ export class WorkbenchClient {
     })).filter((row) => row.id);
   }
 
+  async channels(signal) {
+    const response = await this.#request(this.#scope("/deliveries/channels"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || "未命名渠道",
+      kind: text(row.kind) || text(row.transport) || "渠道",
+      enabled: row.enabled !== false,
+    })).filter((row) => row.id);
+  }
+
   async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),

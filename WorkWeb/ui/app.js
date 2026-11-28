@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=28";
+} from "./api.js?v=29";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1183,6 +1183,37 @@ async function loadSchedules() {
   }
 }
 
+async function loadChannels() {
+  const api = client;
+  if (!api) return;
+  const status = element("channel-status");
+  status.textContent = "正在读取…";
+  try {
+    const rows = await api.channels(AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("channel-list").replaceChildren(...rows.map((row) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const name = document.createElement("strong");
+      name.textContent = row.name;
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      detail.textContent = row.kind + " · " + (row.enabled ? "已启用" : "未启用");
+      item.append(name, detail);
+      return item;
+    }));
+    element("channel-empty").hidden = rows.length > 0;
+    status.textContent = "";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取渠道。可以稍后刷新。";
+  }
+}
+
 async function loadMemory() {
   const api = client;
   if (!api || page !== "files") return false;
@@ -1847,6 +1878,7 @@ function refreshWork(name) {
   element("document-section").hidden = !files;
   element("integration-section").hidden = !files;
   element("schedule-section").hidden = !files;
+  element("channel-section").hidden = !files;
   if (files) {
     clearDocumentSearch();
     clearMemorySearch();
@@ -1854,6 +1886,7 @@ function refreshWork(name) {
     void loadDocuments();
     void loadIntegration();
     void loadSchedules();
+    void loadChannels();
   }
   void showWorkPage(name, current, client, active, async (artifact, trigger) => {
     const loaded = await showArtifact(current, artifact, false, true);
