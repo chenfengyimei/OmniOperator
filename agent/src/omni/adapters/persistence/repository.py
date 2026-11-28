@@ -21,6 +21,7 @@ from ...domain.contracts import (
     ToolSpec,
     check_transition,
 )
+from ...domain.desktop_actions import DESKTOP_BODY_SCOPE
 from ...domain.omniweave import GoalUpdate
 from ...domain.run_recovery import arguments_digest
 from ...domain.verification_stop import completion_report
@@ -44,6 +45,7 @@ from .media_repository import MediaRepositories
 from .memory_organization_repository import MemoryOrganizationRepositories
 from .memory_semantic_repository import MemorySemanticRepositories
 from .object_repository import ObjectRepositories
+from .omniweave_bodies import OmniWeaveBodyRepositories
 from .omniweave_jobs import OmniWeaveJobRepositories
 from .omniweave_repository import OmniWeaveRepositories
 from .operations_repository import OperationsRepositories
@@ -102,6 +104,7 @@ class Repositories(
     ObjectRepositories,
     OmniWeaveRepositories,
     OmniWeaveJobRepositories,
+    OmniWeaveBodyRepositories,
     PeopleRepositories,
     ContextRepositories,
     ScheduleRepositories,
@@ -454,6 +457,17 @@ class Repositories(
 
     def desktop_dispatch(self, agent_id: str, run_id: str, action_id: str, arguments: Record) -> None:
         self.owner_dispatch(agent_id, run_id, action_id, arguments, "desktop_semantic")
+        # The registered body's epoch closes the gate of a generation that was
+        # revoked or regenerated between approval and dispatch (spec §13).
+        epoch = self.connection.execute(
+            select(s.owa_body_endpoints.c.body_epoch).where(
+                s.owa_body_endpoints.c.agent_id == agent_id,
+                s.owa_body_endpoints.c.physical_scope == DESKTOP_BODY_SCOPE,
+                s.owa_body_endpoints.c.writable == 1,
+            )
+        ).scalar_one_or_none()
+        if epoch is not None and int(str(arguments.get("body_epoch") or 0)) != int(epoch):
+            raise BusinessError("owa_body_epoch_stale", "The desktop body epoch advanced after this approval")
 
     def owner_dispatch(self, agent_id: str, run_id: str, action_id: str, arguments: Record, tool: str) -> None:
         command = self.owner_command(agent_id, run_id)

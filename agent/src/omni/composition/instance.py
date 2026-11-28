@@ -40,6 +40,7 @@ from ..application.action_review import ActionReviewService
 from ..application.android import AndroidPort, AndroidService
 from ..application.background_review import BackgroundReviewService
 from ..application.bilibili import BilibiliPort, BilibiliService
+from ..application.body_runtime import BodyRuntime
 from ..application.capabilities import Capability, CapabilityPlugin
 from ..application.clarify import ClarifyService
 from ..application.configuration import ConfigurationService, ConfigurationServices
@@ -244,6 +245,7 @@ class Instance:
     desktop_portal: DesktopPortalService
     desktop_control: DesktopControlService
     desktop_actions: DesktopActions
+    body: BodyRuntime
     feature_services: Mapping[str, object]
     _process_diagnostics: ProcessDiagnostics | None = None
     _closed: bool = False
@@ -282,6 +284,7 @@ class Instance:
             "desktop_portal": self.desktop_portal.health(),
             "desktop_control": self.desktop_control.health(),
             "desktop_actions": self.desktop_actions.health(),
+            "body": self.body.summary(),
             "maintenance": self.maintenance.health(),
             "memory_organization": self.memory_organization.health(),
             "background_review": self.background_review.health(),
@@ -501,6 +504,7 @@ async def open_instance(
         android = features.require("android", AndroidService)
         bilibili = features.require("bilibili", BilibiliService)
         desktop = features.require("desktop", DesktopServices)
+        body = features.require("body", BodyRuntime)
         skills = features.require("skills", SkillService)
         extensions = features.require("extensions", ExtensionService)
         mcp = features.require("mcp", MCPService)
@@ -674,6 +678,7 @@ async def open_instance(
             desktop_portal=desktop.portal,
             desktop_control=desktop.control,
             desktop_actions=desktop.actions,
+            body=body,
             feature_services=features.services,
             _process_diagnostics=host_diagnostics,
             model_port=model_transport.model,

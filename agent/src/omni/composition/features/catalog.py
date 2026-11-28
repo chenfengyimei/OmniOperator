@@ -26,6 +26,7 @@ from . import FeaturePlugin
 from .action_reviews import install_action_reviews
 from .android import install_android
 from .bilibili import install_bilibili
+from .body import install_body
 from .configurations import install_configurations
 from .credentials import install_credentials
 from .deliveries import install_deliveries
@@ -80,6 +81,7 @@ BUILTIN_FEATURES = (
     FeaturePlugin("extensions", factory=extensions_router, install=install_extensions),
     FeaturePlugin("mcp", factory=mcp_router, install=install_mcp),
     FeaturePlugin("desktop", factory=desktop_router, install=install_desktop),
+    FeaturePlugin("body", factory=None, install=install_body),
     FeaturePlugin("bilibili", factory=bilibili_router, install=install_bilibili),
     FeaturePlugin("media", factory=media_router, install=install_media),
     FeaturePlugin("android", factory=android_router, install=install_android),

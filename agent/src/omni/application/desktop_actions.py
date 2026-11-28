@@ -9,7 +9,7 @@ from collections.abc import Callable, Coroutine, Mapping
 from typing import Any, TypeVar, cast
 
 from ..domain.contracts import JSON, ActionResult, BusinessError, InvocationContext, Outcome
-from ..domain.desktop_actions import POLICY, SPEC, action_result, owner_action
+from ..domain.desktop_actions import DESKTOP_BODY_SCOPE, POLICY, SPEC, action_result, owner_action
 from ..domain.foreground import POLICY as FOREGROUND_POLICY
 from .desktop import DesktopService
 from .ports import Clock, DatabasePort, DesktopBackendPort, Ids, Record
@@ -91,6 +91,11 @@ class DesktopActions:
             )
             if request.get("takeover"):
                 arguments["takeover"] = True
+            # Stamp the current body epoch so the dispatch gate can close a
+            # generation that was revoked between approval and dispatch.
+            body_epoch = await self._db.read(lambda u: u.omniweave_body_epoch_by_scope(agent_id, DESKTOP_BODY_SCOPE))
+            if body_epoch is not None:
+                arguments["body_epoch"] = body_epoch
             # Keep identities only. Approved content has a single persistent owner in the command/action ledger.
             reference = {k: v for k, v in request.items() if k != "text"}
             self._bindings[identity] = {**binding, "agent_id": agent_id, "request": reference}
@@ -138,7 +143,7 @@ class DesktopActions:
         try:
             await guard()
             lease = await self._db.write(
-                lambda u: u.lease_acquire(context.agent_id, "desktop/semantic", context.run_id)
+                lambda u: u.lease_acquire(context.agent_id, DESKTOP_BODY_SCOPE, context.run_id)
             )
         except BusinessError as error:
             return ActionResult(Outcome.DENIED, "Desktop action was not dispatched", error_code=error.code)

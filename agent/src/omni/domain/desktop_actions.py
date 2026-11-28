@@ -13,6 +13,9 @@ from .foreground import input_value
 
 POLICY = "desktop-semantic-1"
 KINDS = ("invoke", "select", "set_text")
+# The one normalized body resource key shared by the lease chain, the registration
+# row and the dispatch epoch gate (spec §13: every access path uses the same key).
+DESKTOP_BODY_SCOPE = "desktop/semantic"
 
 
 def runtime_id(value: object) -> list[int]:
@@ -213,6 +216,7 @@ SPEC = ToolSpec(
             "target_role": {"type": "string"},
             "policy": {"enum": [POLICY, FOREGROUND_POLICY]},
             "takeover": {"const": True},
+            "body_epoch": {"type": "integer", "minimum": 1},
         },
         "required": ["binding_id", "kind", "text", "target_application", "target_role", "policy"],
         "additionalProperties": False,
