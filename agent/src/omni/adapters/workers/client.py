@@ -59,6 +59,11 @@ class WorkerClient:
         self._ready = self._poisoned = False
         self._stderr_bytes = self._stderr_reports = 0
 
+    @property
+    def tool_writes(self) -> Mapping[str, bool]:
+        """The bounded, explicit capability manifest this worker may serve."""
+        return self._tool_writes
+
     async def _drain_errors(self, stream: asyncio.StreamReader) -> None:
         last_report = -1.0
         loop = asyncio.get_running_loop()
@@ -212,6 +217,10 @@ class WorkerClient:
             and not self.cleanup_pending
             and not (self._starting is not None and not self._ready)
         )
+
+    async def reclaim(self, timeout_s: float) -> bool:
+        """Public bounded reclaim for the body lease chain (release held leases after native cleanup)."""
+        return await self._reclaim(timeout_s)
 
     async def invoke(
         self,

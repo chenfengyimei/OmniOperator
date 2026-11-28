@@ -3240,7 +3240,8 @@ owner_commands = scoped(
     UniqueConstraint("action_id"),
     CheckConstraint("length(request_id)=36 AND length(boot_id)=36 AND length(request_sha256)=64", name="identity"),
     CheckConstraint(
-        "session_epoch>0 AND tool IN ('desktop_semantic','android_input','android_restore_ime')", name="command"
+        "session_epoch>0 AND tool IN ('desktop_semantic','android_input','android_restore_ime','browser_command')",
+        name="command",
     ),
     CheckConstraint("action_id IS NULL OR arguments IS NULL", name="single_body"),
 )

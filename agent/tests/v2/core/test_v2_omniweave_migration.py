@@ -22,8 +22,8 @@ from omni.adapters.primitives import SystemClock, UUIDs
 
 async def _verify_current_schema(database):
     script = ScriptDirectory.from_config(configuration())
-    assert script.get_heads() == ["v2_0066"] and len(list(script.walk_revisions())) == 66
-    assert database.schema_version == "v2_0066"
+    assert script.get_heads() == ["v2_0067"] and len(list(script.walk_revisions())) == 67
+    assert database.schema_version == "v2_0067"
     integrity = await database.integrity()
     assert integrity["integrity"] == "ok" and integrity["foreign_keys"] == 0
     assert len(s.metadata.tables) == 168

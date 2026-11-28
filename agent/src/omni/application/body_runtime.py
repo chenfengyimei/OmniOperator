@@ -9,15 +9,18 @@ body epochs that close stale dispatch gates after a revoke or regeneration.
 Desktop dispatch stamps the epoch into the action ledger (see
 ``DesktopActions._submit`` and the ``desktop_dispatch`` gate). The terminal body
 opens through the managed-terminal review pipeline; its epoch gate lands with the
-real-machine batch.
+real-machine batch. The browser body dispatches owner commands through the
+managed browser worker with the same lease chain and an epoch gate in
+``browser_dispatch``.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
+from ..domain.browsers import BROWSER_BODY_SCOPE
 from ..domain.contracts import BusinessError
 from ..domain.desktop_actions import DESKTOP_BODY_SCOPE
 from ..domain.terminals import TERMINAL_BODY_SCOPE
@@ -25,10 +28,13 @@ from .desktop_services import DesktopServices
 from .ports import Clock, DatabasePort, DesktopBackendPort, Record, TerminalBackendPort
 from .terminals import TerminalService
 
+if TYPE_CHECKING:
+    from .browsers import BrowserActions
+
 DESKTOP_BODY_ID = DESKTOP_BODY_SCOPE
 DESKTOP_KIND = "desktop"
 DESKTOP_CAPABILITIES: Record = {
-    "operations": ("observe", "capture", "execute", "cancel"),
+    "operations": ["observe", "capture", "execute", "cancel"],
     "resource": DESKTOP_BODY_SCOPE,
     "approval": "owner",
     "single_writer": True,
@@ -37,10 +43,19 @@ DESKTOP_CAPABILITIES: Record = {
 TERMINAL_BODY_ID = TERMINAL_BODY_SCOPE
 TERMINAL_KIND = "terminal"
 TERMINAL_CAPABILITIES: Record = {
-    "operations": ("observe", "execute", "cancel"),
+    "operations": ["observe", "execute", "cancel"],
     "resource": TERMINAL_BODY_SCOPE,
     "admission": "review",
     "sessions": 4,
+}
+
+BROWSER_BODY_ID = BROWSER_BODY_SCOPE
+BROWSER_KIND = "browser"
+BROWSER_CAPABILITIES: Record = {
+    "operations": ["execute", "cancel"],
+    "resource": BROWSER_BODY_SCOPE,
+    "admission": "review",
+    "writes": ["browser_navigate", "browser_click", "browser_fill", "browser_dialog"],
 }
 
 
@@ -56,8 +71,13 @@ class BodySpec:
 
 DESKTOP_SPEC = BodySpec(DESKTOP_BODY_ID, DESKTOP_KIND, 1, DESKTOP_CAPABILITIES, DESKTOP_BODY_SCOPE, True)
 TERMINAL_SPEC = BodySpec(TERMINAL_BODY_ID, TERMINAL_KIND, 1, TERMINAL_CAPABILITIES, TERMINAL_BODY_SCOPE, True)
+BROWSER_SPEC = BodySpec(BROWSER_BODY_ID, BROWSER_KIND, 1, BROWSER_CAPABILITIES, BROWSER_BODY_SCOPE, True)
 
-SPECS: dict[str, BodySpec] = {DESKTOP_BODY_ID: DESKTOP_SPEC, TERMINAL_BODY_ID: TERMINAL_SPEC}
+SPECS: dict[str, BodySpec] = {
+    DESKTOP_BODY_ID: DESKTOP_SPEC,
+    TERMINAL_BODY_ID: TERMINAL_SPEC,
+    BROWSER_BODY_ID: BROWSER_SPEC,
+}
 
 
 class BodyRuntime:
@@ -68,6 +88,7 @@ class BodyRuntime:
         desktop: DesktopServices,
         terminal_backend: TerminalBackendPort,
         terminals: TerminalService,
+        browser_actions: BrowserActions,
         clock: Clock,
         *,
         accepting: Callable[[], bool],
@@ -77,6 +98,7 @@ class BodyRuntime:
         self._desktop = desktop
         self._terminal_backend = terminal_backend
         self._terminals = terminals
+        self._browser_actions = browser_actions
         self._clock = clock
         self._accepting = accepting
         self._closing = False
@@ -107,6 +129,8 @@ class BodyRuntime:
         await self.ensure(agent_id, body_id)
         if body_id == TERMINAL_BODY_ID:
             backend, extra = self._terminal_backend, {"sessions": self._terminals.review_quiescent()}
+        elif body_id == BROWSER_BODY_ID:
+            backend, extra = self._browser_actions.worker, {"actions": self._browser_actions.health()}
         else:
             backend, extra = self._desktop_backend, {"actions": self._desktop.actions.health()}
         try:
@@ -148,6 +172,16 @@ class BodyRuntime:
             "body_epoch": int(str(view["body_epoch"])),
         }
 
+    async def execute_browser(self, agent_id: str, request: Record) -> Record:
+        """Submit one owner browser command through the shared approval pipeline."""
+        view = await self.ensure(agent_id, BROWSER_BODY_ID)
+        receipt = await self._browser_actions.submit(agent_id, request)
+        return {
+            **receipt,
+            "body_id": str(view["body_id"]),
+            "body_epoch": int(str(view["body_epoch"])),
+        }
+
     async def cancel(self, agent_id: str, *, timeout_s: float = 5) -> Record:
         """Desktop best-effort in-flight cancel: reclaim native execution, then report."""
         reclaimed = await self._desktop_backend.reclaim(max(0, timeout_s))
@@ -156,6 +190,10 @@ class BodyRuntime:
     async def cancel_terminal(self, agent_id: str, identity: str, *, timeout_s: float = 5) -> Record:
         """Close one managed terminal session through the same native cleanup and record path."""
         return await self._terminals.cancel_session(agent_id, identity, max(0, timeout_s))
+
+    async def cancel_browser(self, agent_id: str, *, timeout_s: float = 5) -> Record:
+        """Reclaim the managed browser worker, then report actual quiescence."""
+        return await self._browser_actions.cancel(agent_id, timeout_s=max(0, timeout_s))
 
     async def revoke(self, agent_id: str, body_id: str = DESKTOP_BODY_ID) -> Record:
         """Advance the body epoch: every previously captured dispatch gate closes."""
@@ -167,15 +205,19 @@ class BodyRuntime:
             self._desktop_backend.quiescent()
             and self._desktop.actions.quiescent()
             and self._terminals.review_quiescent()
+            and self._browser_actions.quiescent()
         )
 
     def summary(self) -> Record:
         """Instance-health hook: no per-agent observation, no I/O."""
-        return {
-            "closing": self._closing,
-            "quiescent": self.quiescent(),
-            "bodies": sorted(SPECS),
-        }
+        return cast(
+            Record,
+            {
+                "closing": self._closing,
+                "quiescent": self.quiescent(),
+                "bodies": sorted(SPECS),
+            },
+        )
 
     def stop_accepting(self) -> None:
         self._closing = True

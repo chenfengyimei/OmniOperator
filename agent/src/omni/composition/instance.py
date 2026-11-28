@@ -36,11 +36,13 @@ from ..adapters.persistence.deployed_instance import verify_deployed_instance
 from ..adapters.primitives import SystemClock, UUIDs
 from ..adapters.process_diagnostics import ProcessDiagnostics
 from ..adapters.token_counter import ConservativeTokenCounter
+from ..adapters.workers.client import WorkerClient
 from ..application.action_review import ActionReviewService
 from ..application.android import AndroidPort, AndroidService
 from ..application.background_review import BackgroundReviewService
 from ..application.bilibili import BilibiliPort, BilibiliService
 from ..application.body_runtime import BodyRuntime
+from ..application.browsers import BrowserActions
 from ..application.capabilities import Capability, CapabilityPlugin
 from ..application.clarify import ClarifyService
 from ..application.configuration import ConfigurationService, ConfigurationServices
@@ -100,7 +102,7 @@ from ..application.visual_subagent import VisualSubagentService
 from ..domain.background_review import READ_TOOLS
 from ..domain.contracts import JSON, ActionResult, BusinessError, InvocationContext, Outcome
 from ..domain.omniweave import OmniWeaveMode, checked_mode
-from .capabilities import builtin_plugins
+from .capabilities import BROWSER_TOOLS, builtin_plugins
 from .channel_providers import register_channel_providers
 from .features import FeatureContext, FeaturePlugin, KernelFeatureContext, WorkflowFeatureContext, install_features
 from .features.catalog import BUILTIN_FEATURES, BUILTIN_KERNEL_FEATURES, BUILTIN_WORKFLOW_FEATURES
@@ -245,6 +247,7 @@ class Instance:
     desktop_portal: DesktopPortalService
     desktop_control: DesktopControlService
     desktop_actions: DesktopActions
+    browser_actions: BrowserActions
     body: BodyRuntime
     feature_services: Mapping[str, object]
     _process_diagnostics: ProcessDiagnostics | None = None
@@ -284,6 +287,7 @@ class Instance:
             "desktop_portal": self.desktop_portal.health(),
             "desktop_control": self.desktop_control.health(),
             "desktop_actions": self.desktop_actions.health(),
+            "browser_actions": self.browser_actions.health(),
             "body": self.body.summary(),
             "maintenance": self.maintenance.health(),
             "memory_organization": self.memory_organization.health(),
@@ -344,6 +348,7 @@ async def open_instance(
     credential_backend: SecretStore | None = None,
     terminal_backend: TerminalBackendPort | None = None,
     desktop_backend: DesktopBackendPort | None = None,
+    browser_worker: WorkerClient | None = None,
     portal_backend: DesktopPortalPort | None = None,
     control_backend: DesktopControlPort | None = None,
     deployment: Record | None = None,
@@ -472,6 +477,15 @@ async def open_instance(
             return application is not None and bool(application.health()["ready"])
 
         registered_services: dict[str, object] = {}
+        # One managed browser worker serves both the model-run capability and the
+        # owner-command body path; a fixture can be injected for offline bodies.
+        browser_io = (
+            browser_worker if browser_worker is not None else WorkerClient("browser", tool_writes=dict(BROWSER_TOOLS))
+        )
+        registered_services["browser_worker"] = browser_io
+        if capabilities is not None:
+            # Without builtin plugins no capability registry owns the worker.
+            lifetime.own("browser_worker", 1, browser_io.close)
         feature_context = FeatureContext(
             lifetime=lifetime,
             database=database,
@@ -504,6 +518,7 @@ async def open_instance(
         android = features.require("android", AndroidService)
         bilibili = features.require("bilibili", BilibiliService)
         desktop = features.require("desktop", DesktopServices)
+        browser_actions = features.require("browser-actions", BrowserActions)
         body = features.require("body", BodyRuntime)
         skills = features.require("skills", SkillService)
         extensions = features.require("extensions", ExtensionService)
@@ -515,7 +530,7 @@ async def open_instance(
 
         plugins = features.capabilities
         if capabilities is None:
-            plugins = (*builtin_plugins(database, documents, memory.semantics), *plugins)
+            plugins = (*builtin_plugins(database, documents, memory.semantics, browser_worker=browser_io), *plugins)
         agent_capabilities = (
             *(capabilities or ()),
             *(cap for plugin in (*plugins, *capability_plugins) for cap in plugin.tools),
@@ -678,6 +693,7 @@ async def open_instance(
             desktop_portal=desktop.portal,
             desktop_control=desktop.control,
             desktop_actions=desktop.actions,
+            browser_actions=browser_actions,
             body=body,
             feature_services=features.services,
             _process_diagnostics=host_diagnostics,

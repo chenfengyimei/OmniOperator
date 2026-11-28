@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "alembic_head": "v2_0067",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "身体运行时全套（桌面+终端+浏览器：注册互斥、代次门、健康观测、双写者租约争用）",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 66.81,
+      "modules": ["agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py"]
+    },
+    {
+      "scope": "身体套件 + 生命周期 + 浏览器核心 + 桌面动作 owner 命令 + OWA 迁移守卫（browser-actions 特性改名后集成批）",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 205.2,
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
+        "agent/tests/v2/core/test_v2_lifecycle.py",
+        "agent/tests/v2/core/test_v2_browser_url_floor.py",
+        "agent/tests/v2/core/test_v2_browser_dialog.py",
+        "agent/tests/v2/platforms/common/test_v2_desktop_actions.py",
+        "agent/tests/v2/core/test_v2_omniweave_migration.py"
+      ]
+    },
+    {
+      "scope": "身体套件 + 实例生命周期健康（browser_actions 健康项接入后）",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 70.71,
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
+        "agent/tests/v2/core/test_v2_lifecycle.py"
+      ]
+    },
+    {
+      "scope": "迁移守卫全套（v2_0067 头、67 迁移、168 表）：memory_decay/reflection/schedule_bindings/tool_image_ledger/memory_semantics + images/media/media_upload/skills/routing",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 75.72,
+      "modules": [
+        "agent/tests/v2/core/test_v2_memory_decay.py",
+        "agent/tests/v2/core/test_v2_reflection_migration.py",
+        "agent/tests/v2/core/test_v2_schedule_bindings.py",
+        "agent/tests/v2/core/test_v2_tool_image_ledger.py",
+        "agent/tests/v2/core/test_v2_memory_semantics_migration.py",
+        "agent/tests/v2/integrations/test_v2_images_migration.py",
+        "agent/tests/v2/integrations/test_v2_media.py",
+        "agent/tests/v2/integrations/test_v2_media_upload_migration.py",
+        "agent/tests/v2/integrations/test_v2_skills_migration.py",
+        "agent/tests/v2/integrations/test_v2_routing_migration.py"
+      ]
+    }
+  ],
+  "static_checks": {
+    "ruff": "改动源文件与测试 check + format 通过",
+    "pyright": "改动源文件 0 错误（UnitOfWork 协议补齐 omniweave_body_*/browser_dispatch 声明后，基线 desktop_actions.py:96 同款错误一并消除）",
+    "project_index": "重生后 --check 干净（modules=65 files=958 routes=472 declared_tools=94）"
+  },
+  "full_suite": false,
+  "full_suite_note": "专项驱动（-n 0 指定文件），全量 pytest 留待多模块集成收尾执行一次",
+  "github_ci_dispatched": false,
+  "commits": [],
+  "acceptance": {
+    "T07 写入有效持有人最多一个（浏览器腿）": {
+      "evidence": [
+        "test_browser_body_registration_and_capabilities：browser/managed 作为第三个可写身体注册（kind=browser、body_epoch=1），三个 scope 各自互斥；第二控制 Agent 在三个 scope 上均被 owa_body_mount_conflict 拒绝",
+        "test_two_writers_contend_on_one_browser_body_lease：第一个写者持 body 租约停靠在注入的浏览器 worker 门内，第二个写者审批后派发被拒（denied，browser_cleanup_pending），worker 零额外调用；释放后第一写者完成、租约清零、健康 actions.leases==0、cancel_browser 返回 {cancelled: true, quiescent: true}。与桌面争用同机制：动作超时+shield 后台任务+泄漏租约拒绝后来者"
+      ]
+    },
+    "T13 BodyEndpoint 六能力（浏览器腿）": {
+      "evidence": [
+        "capabilities：browser/managed 注册幂等（duplicate=true、epoch 不变），capabilities 视图带 operations=[execute,cancel]、admission=review、writes 四工具",
+        "health：body.health(agent, BROWSER_BODY_ID) 记录时间受限 online 观测（online_state/online_observed_at），backend=worker 健康，actions 健康含 pending/bindings/leases/worker",
+        "execute：browser_command owner 工具走 accept_owner_command（owner_commands 台账、审批、动作账本与桌面共用）；browser_dispatch 门做 owner_dispatch 绑定校验 + body_epoch 代次闸门（owa_body_epoch_stale 同款拒绝路径）；派发经 body 租约 (agent, browser/managed) 与引擎 resource=browser 锁",
+        "cancel/quiescent：cancel_browser 经 worker.reclaim 有界回收并报告真实静默；body.quiescent() 纳入 browser worker review_quiescent"
+      ]
+    },
+    "T10 边界与兼容（迁移 v2_0067）": {
+      "evidence": [
+        "owner_commands 的 ck_owner_commands_command CHECK 放宽加入 browser_command（v0031 同款 batch_alter 重建模式，三个 owner_command 触发器先删后建保持身份不可变语义）",
+        "迁移守卫 74 项跨 10 个套件验证 v2_0067 头、67 迁移、168 表不变"
+      ]
+    }
+  },
+  "design_notes": [
+    "浏览器工具参数 schema 单源化：TOOL_PARAMETERS 移入 domain/browsers.py，composition/capabilities.py 四个写工具引用同一 properties；builtin_plugins 启动时校验 BROWSER_TOOLS 清单与注册结果一致，注入 worker 必须精确服务同一清单（防漂移）",
+    "BrowserActions 镜像 DesktopActions：submit 绑定+指纹重放+body_epoch 盖章 → accept_owner_command(tool='browser_command')；invoke 守卫（绑定重校验+browser_dispatch 门）→ lease_acquire(browser/managed) → worker.invoke → finally 释放",
+    "WorkerClient 增加公开 reclaim 与 tool_writes 只读属性；BROWSER_TOOLS 常量作为浏览器 worker 清单单源",
+    "浏览器 owner 命令超时对齐桌面 20s：争用拒绝机制依赖动作超时（wait_for 取消 invoke，shield 保后台任务继续收尾并最终释放租约）",
+    "离线注入缝：open_instance(browser_worker=...) 注入 BrowserWorkerPort fixture；capabilities=() 路径下实例 lifetime 持有 worker，builtin_plugins 路径下由能力注册表持有（own_adapters）",
+    "特性 id 命名为 browser-actions：内建能力插件已占用 'browser' id，feature 携带 owner_tools 时会以 feature id 注册 CapabilityPlugin，必须错开（集成批曾以重复 id 失败 6 项后修正）"
+  ],
+  "gaps": [
+    "浏览器 body 的代次门已在 browser_dispatch 落地；终端 body_epoch 门随真机批次（5c）",
+    "Android 身体接入注册表——下一批（owner_command 已预留 android_input/android_restore_ime 入口）",
+    "真实浏览器 worker（Playwright 子进程）的身体派发取证待真机批次；本批为注入 worker 的可复验离线链路"
+  ],
+  "pending_real_machine": [
+    "真实 Playwright 浏览器 worker 上复跑 browser execute/争用链路（worker 子进程 + SSRF 地板 + 对话框状态机）"
+  ]
+}

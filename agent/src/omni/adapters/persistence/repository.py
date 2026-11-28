@@ -11,6 +11,7 @@ from typing import Any, cast
 from sqlalchemy import and_, insert, literal_column, select, update
 
 from ...application.ports import Record
+from ...domain.browsers import BROWSER_BODY_SCOPE
 from ...domain.contracts import (
     JSON,
     ActionResult,
@@ -413,7 +414,7 @@ class Repositories(
         *,
         tool: str = "desktop_semantic",
     ) -> Record:
-        if tool not in {"desktop_semantic", "android_input", "android_restore_ime"}:
+        if tool not in {"desktop_semantic", "android_input", "android_restore_ime", "browser_command"}:
             raise BusinessError("owner_tool_invalid", "Owner command capability is not registered")
         prior = self.owner_command_replay(agent_id, request_id, fingerprint)
         if prior:
@@ -421,11 +422,12 @@ class Repositories(
         session = self._one(s.sessions, agent_id, session_id)
         if session["deleted_at"]:
             raise BusinessError("session_deleted", "Conversation was deleted")
+        subject = str(arguments.get("kind") or arguments.get("tool") or "")
         receipt = self.accept_turn(
             agent_id,
             session_id,
             "owner-command/" + request_id,
-            "Owner requested " + tool + " " + str(arguments["kind"]),
+            "Owner requested " + tool + " " + subject,
             {},
             model_required=False,
         )
@@ -468,6 +470,18 @@ class Repositories(
         ).scalar_one_or_none()
         if epoch is not None and int(str(arguments.get("body_epoch") or 0)) != int(epoch):
             raise BusinessError("owa_body_epoch_stale", "The desktop body epoch advanced after this approval")
+
+    def browser_dispatch(self, agent_id: str, run_id: str, action_id: str, arguments: Record) -> None:
+        self.owner_dispatch(agent_id, run_id, action_id, arguments, "browser_command")
+        epoch = self.connection.execute(
+            select(s.owa_body_endpoints.c.body_epoch).where(
+                s.owa_body_endpoints.c.agent_id == agent_id,
+                s.owa_body_endpoints.c.physical_scope == BROWSER_BODY_SCOPE,
+                s.owa_body_endpoints.c.writable == 1,
+            )
+        ).scalar_one_or_none()
+        if epoch is not None and int(str(arguments.get("body_epoch") or 0)) != int(epoch):
+            raise BusinessError("owa_body_epoch_stale", "The browser body epoch advanced after this approval")
 
     def owner_dispatch(self, agent_id: str, run_id: str, action_id: str, arguments: Record, tool: str) -> None:
         command = self.owner_command(agent_id, run_id)

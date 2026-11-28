@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 from ..adapters.workers.client import WorkerClient
 from ..application.capabilities import Capability, CapabilityPlugin
@@ -11,7 +11,18 @@ from ..application.memory_semantics import MemorySemanticService
 from ..application.memory_tools import MemoryCapabilities
 from ..application.ports import DatabasePort
 from ..application.session_search import SessionSearchCapabilities
+from ..domain.browsers import TOOL_PARAMETERS
 from ..domain.contracts import ToolSpec
+
+# The managed browser worker's tool manifest. The worker subprocess and the
+# owner-command body path share it; builtin_plugins fails fast if they drift.
+BROWSER_TOOLS: dict[str, bool] = {
+    "browser_navigate": True,
+    "browser_read": False,
+    "browser_click": True,
+    "browser_fill": True,
+    "browser_dialog": True,
+}
 
 
 def parameters(properties: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
@@ -19,7 +30,10 @@ def parameters(properties: dict[str, Any], required: list[str] | None = None) ->
 
 
 def builtin_plugins(
-    database: DatabasePort, documents: DocumentService, semantics: MemorySemanticService | None = None
+    database: DatabasePort,
+    documents: DocumentService,
+    semantics: MemorySemanticService | None = None,
+    browser_worker: WorkerClient | None = None,
 ) -> tuple[CapabilityPlugin, ...]:
     worker = "builtin"
     browser = "browser"
@@ -117,7 +131,7 @@ def builtin_plugins(
         (
             "browser_navigate",
             "Navigate a dedicated agent browser to an HTTP(S) URL",
-            {"url": {"type": "string"}},
+            cast(dict[str, Any], TOOL_PARAMETERS["browser_navigate"]["properties"]),
             ["url"],
             True,
             browser,
@@ -127,7 +141,7 @@ def builtin_plugins(
         (
             "browser_click",
             "Click a unique selector on the approved page",
-            {"selector": {"type": "string"}, "expected_url": {"type": "string"}},
+            cast(dict[str, Any], TOOL_PARAMETERS["browser_click"]["properties"]),
             ["selector", "expected_url"],
             True,
             browser,
@@ -136,7 +150,7 @@ def builtin_plugins(
         (
             "browser_fill",
             "Fill a unique field on the approved page",
-            {"selector": {"type": "string"}, "text": {"type": "string"}, "expected_url": {"type": "string"}},
+            cast(dict[str, Any], TOOL_PARAMETERS["browser_fill"]["properties"]),
             ["selector", "text", "expected_url"],
             True,
             browser,
@@ -145,12 +159,7 @@ def builtin_plugins(
         (
             "browser_dialog",
             "Accept or dismiss a native JS dialog (alert/confirm/prompt/beforeunload) held pending on the approved page; browser_read lists pending dialogs; prompt_text answers prompt() only (ignored otherwise); dialog_id is required when multiple dialogs are pending",
-            {
-                "action": {"type": "string", "enum": ["accept", "dismiss"]},
-                "prompt_text": {"type": "string", "maxLength": 2000},
-                "dialog_id": {"type": "string"},
-                "expected_url": {"type": "string"},
-            },
+            cast(dict[str, Any], TOOL_PARAMETERS["browser_dialog"]["properties"]),
             ["action", "expected_url"],
             True,
             browser,
@@ -241,12 +250,19 @@ def builtin_plugins(
         (ToolSpec(name, description, parameters(props, required), writes, resource=resource), adapter)
         for name, description, props, required, writes, adapter, resource in specs
     ]
-    workers = {
+    browser_manifest = {spec.name: spec.writes for spec, adapter in registered if adapter == browser}
+    if browser_manifest != BROWSER_TOOLS:
+        raise ValueError("The builtin browser tool manifest drifted from the managed body contract")
+    workers: dict[str, WorkerClient] = {
         kind: WorkerClient(
             kind, tool_writes={spec.name: spec.writes for spec, adapter in registered if adapter == kind}
         )
         for kind in (worker, browser)
     }
+    if browser_worker is not None:
+        if browser_worker.kind != browser or dict(browser_worker.tool_writes) != BROWSER_TOOLS:
+            raise ValueError("The injected browser worker must serve exactly the managed browser manifest")
+        workers[browser] = browser_worker
     contributors = (
         ("workspace", worker, workers[worker], workers[worker].review_quiescent),
         ("browser", browser, workers[browser], workers[browser].review_quiescent),

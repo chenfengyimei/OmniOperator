@@ -27,6 +27,7 @@ from .action_reviews import install_action_reviews
 from .android import install_android
 from .bilibili import install_bilibili
 from .body import install_body
+from .browser import install_browser
 from .configurations import install_configurations
 from .credentials import install_credentials
 from .deliveries import install_deliveries
@@ -97,6 +98,7 @@ BUILTIN_FEATURES = (
             "/agents/{agent_id}/terminal-reviews/{operation_id}/history/{review_id}/evidence",
         ),
     ),
+    FeaturePlugin("browser-actions", factory=None, install=install_browser),
     FeaturePlugin("body", factory=None, install=install_body),
     FeaturePlugin("credentials", factory=credentials_router, install=install_credentials, instance_scoped=True),
 )
