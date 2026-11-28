@@ -71,10 +71,12 @@ class Model:
 
 
 @asynccontextmanager
-async def opened(tmp_path, *, scene="private", model=None):
+async def opened(tmp_path, *, scene="private", model=None, omniweave_mode="off"):
     transport, clock = Transport(), Clock()
     model = model or Model()
-    instance = await open_instance(tmp_path, model=model, clock=clock, qq_transport=transport)
+    instance = await open_instance(
+        tmp_path, model=model, clock=clock, qq_transport=transport, omniweave_mode=omniweave_mode
+    )
     transport.authorize = lambda message: instance._database.read(lambda u: u.qq_outbound_authorized(message))
     try:
         agent = (await instance.application.query("agents", ""))[0]["id"]
@@ -313,3 +315,56 @@ def test_parser_accepts_signed_message_ids_and_exact_mentions_only():
     raw["message_id"] = True
     with pytest.raises(BusinessError):
         parse_event(raw, "456")
+
+
+def test_observe_mode_records_qq_triggers_on_a_bound_thread(tmp_path):
+    """OmniWeave observe records one qq trigger per accepted event on the bound peer thread."""
+
+    async def scenario():
+        async with opened(tmp_path, omniweave_mode="observe") as (i, agent, cfg, _binding, _transport, _model, _, _):
+            receipt = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(1))
+            assert (await done(i, agent, receipt["run_id"]))["state"] == "succeeded"
+            [trigger] = await i._database.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(
+                            s.owa_triggers.c.source,
+                            s.owa_triggers.c.source_key,
+                            s.owa_triggers.c.external_thread_key,
+                            s.owa_triggers.c.trust_level,
+                        ).where(s.owa_triggers.c.source == "qq")
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert trigger["source_key"] == "qq:456" and trigger["trust_level"] == 0
+            assert len(trigger["external_thread_key"]) == 64
+            [thread] = await i._database.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(
+                            s.owa_threads.c.main_session_id,
+                            s.owa_threads.c.source_key,
+                        ).where(s.owa_threads.c.external_thread_key == trigger["external_thread_key"])
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert thread["main_session_id"] == receipt["session_id"] and thread["source_key"] == "qq:456"
+
+            # Replays keep their original routing and do not multiply triggers.
+            repeated = await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(1))
+            assert repeated["duplicate"] and repeated["run_id"] == receipt["run_id"]
+            with pytest.raises(BusinessError, match="different content"):
+                await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(1, text="different"))
+            # The conversation cooldown blocks the next distinct event; nothing is observed.
+            with pytest.raises(BusinessError, match="cooling"):
+                await i.qq.receive(agent, cfg["id"], cfg["revision_id"], event(2))
+            [count] = await i._database.read(
+                lambda u: u.connection.execute(select(func.count()).select_from(s.owa_triggers)).fetchall()
+            )
+            assert count == (1,)
+
+    asyncio.run(scenario())

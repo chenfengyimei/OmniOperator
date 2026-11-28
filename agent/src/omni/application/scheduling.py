@@ -6,6 +6,7 @@ import asyncio
 import datetime as dt
 import logging
 from collections.abc import Awaitable, Callable, Mapping
+from hashlib import sha256
 from typing import cast
 
 from ..domain.contracts import BusinessError
@@ -20,6 +21,7 @@ from ..domain.scheduling import (
     schedule_value,
     timestamp,
 )
+from .omniweave import OmniWeaveService
 from .ports import Clock, DatabasePort, Record, Timezones, UnitOfWork
 
 log = logging.getLogger("omni.v2.scheduling")
@@ -36,6 +38,7 @@ class SchedulingService:
         platform: str = "",
         *,
         redact: Callable[[str], str],
+        omniweave: OmniWeaveService | None = None,
     ) -> None:
         self._db, self._clock, self._zones = database, clock, zones
         self._notify, self._cancel = notify, cancel
@@ -43,6 +46,7 @@ class SchedulingService:
         self._redact = redact
         # Bound skill guidance is resolved against the same platform the run activates on.
         self._platform = platform
+        self._omniweave = omniweave
         self._worker: asyncio.Task[None] | None = None
         self._wake = asyncio.Event()
         self._closing = False
@@ -157,7 +161,12 @@ class SchedulingService:
                             skill_platform=self._platform,
                         )
 
-                    return u.schedule_enqueue(occurrence, accept)
+                    admission = (
+                        self._schedule_admission(agent, key, str(occurrence["id"]))
+                        if self._omniweave is not None
+                        else None
+                    )
+                    return u.schedule_enqueue(occurrence, accept, admission_observer=admission)
 
                 receipt = await self._db.write(admit)
                 if receipt:
@@ -232,6 +241,29 @@ class SchedulingService:
             "batch_limit": 16,
             "tzdb_version": self._zones.version,
         }
+
+    def _schedule_admission(self, agent_id: str, schedule_id: str, occurrence_id: str):
+        """Observe-mode admission: one trigger per enqueued occurrence, bound to the schedule thread."""
+        if self._omniweave is None or self._omniweave.mode == "off":
+            return None
+        source_key = "schedule:" + schedule_id
+        external_thread_key = sha256(f"schedule|{schedule_id}".encode()).hexdigest()
+
+        def observe(unit, receipt):
+            # The inbox key matches the enqueue token: one stable key per occurrence.
+            return unit.omniweave_observe(
+                agent_id,
+                "schedule:" + occurrence_id,
+                str(receipt["run_id"]),
+                str(receipt["session_id"]),
+                duplicate=receipt.get("duplicate") is True,
+                dispatch=False,
+                source="schedule",
+                source_key=source_key,
+                external_thread_key=external_thread_key,
+            )
+
+        return observe
 
     def stop_accepting(self) -> None:
         self._closing = True

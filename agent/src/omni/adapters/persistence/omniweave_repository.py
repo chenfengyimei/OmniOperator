@@ -69,6 +69,32 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             )
         return cast(str, thread_id)
 
+    def _owa_external_thread(
+        self, agent_id: str, owner_id: str, session_id: str, source_key: str, external_thread_key: str
+    ) -> str:
+        """Resolve or bind the thread for one explicitly bound external conversation."""
+        thread_id = self.connection.execute(
+            select(s.owa_threads.c.id).where(
+                s.owa_threads.c.agent_id == agent_id,
+                s.owa_threads.c.source_key == source_key,
+                s.owa_threads.c.external_thread_key == external_thread_key,
+            )
+        ).scalar_one_or_none()
+        if thread_id is not None:
+            return cast(str, thread_id)
+        return str(
+            self._record(
+                s.owa_threads,
+                {
+                    "main_session_id": session_id,
+                    "owner_id": owner_id,
+                    "source_key": source_key,
+                    "external_thread_key": external_thread_key,
+                },
+                agent_id,
+            )["id"]
+        )
+
     def omniweave_main_session(self, agent_id: str) -> str | None:
         if not self.connection.execute(select(s.agents.c.id).where(s.agents.c.id == agent_id)).first():
             raise BusinessError("not_found", "Agent space does not exist", status=404)
@@ -142,49 +168,95 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         dispatch: bool = False,
         catalog: Mapping[str, ToolSpec] | None = None,
         goal_update: GoalUpdate | None = None,
+        source: str = OWNER_WEB_SOURCE,
+        source_key: str | None = None,
+        external_thread_key: str | None = None,
     ) -> TurnCancellation | None:
         # Replays keep their original routing. Only explicit selections enable new Router turns.
         if duplicate:
             return None
-        selected = dispatch and self.omniweave_main_session(agent_id) == main_session_id
+        external = source != OWNER_WEB_SOURCE
+        if external and (source_key is None or external_thread_key is None):
+            raise BusinessError(
+                "owa_thread_binding_missing", "External admissions require an explicit thread binding", status=422
+            )
+        if external and goal_update is not None:
+            raise BusinessError(
+                "owa_goal_update_owner_only", "Goal updates belong to the selected main conversation", status=422
+            )
+        selected = dispatch and not external and self.omniweave_main_session(agent_id) == main_session_id
         if goal_update is not None and not selected:
             raise BusinessError("not_found", "Goal updates belong to the selected main conversation", status=404)
         if dispatch and not selected:
             return None
-        private_session = select(s.run_delegations.c.id).where(s.run_delegations.c.child_session_id == main_session_id)
-        channel_session = select(s.qq_bindings.c.id).where(s.qq_bindings.c.session_id == main_session_id)
-        source = self.connection.execute(
-            select(s.inbox.c.id, s.inbox.c.request_fingerprint, s.runs.c.policy_epoch, s.sessions.c.content_epoch)
-            .join(s.runs, s.runs.c.id == s.inbox.c.run_id)
-            .join(s.sessions, s.sessions.c.id == s.runs.c.session_id)
-            .where(
-                s.inbox.c.agent_id == agent_id,
-                s.inbox.c.channel == "chat",
-                s.inbox.c.key == key,
-                s.inbox.c.run_id == run_id,
-                s.runs.c.agent_id == agent_id,
-                s.runs.c.session_id == main_session_id,
-                s.runs.c.parent_id.is_(None),
-                s.runs.c.execution_kind == "model",
-                s.sessions.c.agent_id == agent_id,
-                ~private_session.exists(),
-                ~channel_session.exists(),
+        if external:
+            source_row = self.connection.execute(
+                select(s.inbox.c.id, s.inbox.c.request_fingerprint, s.runs.c.policy_epoch, s.sessions.c.content_epoch)
+                .join(s.runs, s.runs.c.id == s.inbox.c.run_id)
+                .join(s.sessions, s.sessions.c.id == s.runs.c.session_id)
+                .where(
+                    s.inbox.c.agent_id == agent_id,
+                    s.inbox.c.channel == source,
+                    s.inbox.c.key == key,
+                    s.inbox.c.run_id == run_id,
+                    s.runs.c.agent_id == agent_id,
+                    s.runs.c.session_id == main_session_id,
+                    s.runs.c.parent_id.is_(None),
+                    s.runs.c.execution_kind == "model",
+                    s.sessions.c.agent_id == agent_id,
+                )
+            ).one_or_none()
+            if source_row is None:
+                raise BusinessError(
+                    "owa_source_admission_missing",
+                    "This external admission does not exist in this Agent space",
+                    status=404,
+                )
+        else:
+            private_session = select(s.run_delegations.c.id).where(
+                s.run_delegations.c.child_session_id == main_session_id
             )
-        ).one_or_none()
-        if source is None:
-            raise BusinessError("not_found", "Main Web conversation does not exist in this Agent space", status=404)
+            channel_session = select(s.qq_bindings.c.id).where(s.qq_bindings.c.session_id == main_session_id)
+            source_row = self.connection.execute(
+                select(s.inbox.c.id, s.inbox.c.request_fingerprint, s.runs.c.policy_epoch, s.sessions.c.content_epoch)
+                .join(s.runs, s.runs.c.id == s.inbox.c.run_id)
+                .join(s.sessions, s.sessions.c.id == s.runs.c.session_id)
+                .where(
+                    s.inbox.c.agent_id == agent_id,
+                    s.inbox.c.channel == "chat",
+                    s.inbox.c.key == key,
+                    s.inbox.c.run_id == run_id,
+                    s.runs.c.agent_id == agent_id,
+                    s.runs.c.session_id == main_session_id,
+                    s.runs.c.parent_id.is_(None),
+                    s.runs.c.execution_kind == "model",
+                    s.sessions.c.agent_id == agent_id,
+                    ~private_session.exists(),
+                    ~channel_session.exists(),
+                )
+            ).one_or_none()
+            if source_row is None:
+                raise BusinessError("not_found", "Main Web conversation does not exist in this Agent space", status=404)
         owner_id = self._owa_owner()
-        thread_id = self._owa_thread(agent_id, owner_id, main_session_id)
+        if external:
+            thread_id = self._owa_external_thread(
+                agent_id, owner_id, main_session_id, str(source_key), str(external_thread_key)
+            )
+        else:
+            thread_id = self._owa_thread(agent_id, owner_id, main_session_id)
         unit = cast(UnitOfWork, self)
         goal: Record = {}
         cancellation = None
-        goal_version, goal_sha256 = 1, source.request_fingerprint
+        goal_version, goal_sha256 = 1, source_row.request_fingerprint
         if goal_update is not None:
             prior = self._owa_goal(agent_id, thread_id, goal_update)
             prior_mandate = mandate(self, agent_id, str(prior["run_id"]))
             goal_version = goal_update.expected_goal_version + 1
             goal_sha256 = goal_fingerprint(
-                [prior_mandate["goal_sha256"] if prior_mandate else prior["payload_sha256"], source.request_fingerprint]
+                [
+                    prior_mandate["goal_sha256"] if prior_mandate else prior["payload_sha256"],
+                    source_row.request_fingerprint,
+                ]
             )
             goal = {
                 "root_ticket_id": goal_update.ticket_id,
@@ -193,18 +265,20 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         else:
             prior = None
         ticket = self._record(s.owa_tickets, {"thread_id": thread_id, "run_id": run_id, **goal}, agent_id)
-        self._record(
-            s.owa_triggers,
-            {
-                "ticket_id": ticket["id"],
-                "inbox_id": source.id,
-                "source": OWNER_WEB_SOURCE,
-                "version": TRIGGER_VERSION,
-                "payload_sha256": source.request_fingerprint,
-                "decision": OBSERVE_DECISION,
-            },
-            agent_id,
-        )
+        trigger: Record = {
+            "ticket_id": ticket["id"],
+            "inbox_id": source_row.id,
+            "source": source,
+            "version": TRIGGER_VERSION,
+            "payload_sha256": source_row.request_fingerprint,
+            "decision": OBSERVE_DECISION,
+        }
+        if external:
+            # The source identity columns exist since v2_0066; older revisions in
+            # upgrade scenarios take their owner_web defaults.
+            trigger["source_key"] = str(source_key)
+            trigger["external_thread_key"] = str(external_thread_key)
+        self._record(s.owa_triggers, trigger, agent_id)
         if prior is not None and goal_update is not None:
             prior_run = str(prior["run_id"])
             children = unit.delegation_children(agent_id, prior_run)
@@ -239,9 +313,9 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                     "profile_version": 1,
                     "goal_version": goal_version,
                     "goal_sha256": goal_sha256,
-                    "policy_epoch": source.policy_epoch,
+                    "policy_epoch": source_row.policy_epoch,
                     "history_epoch": self.connection.execute(select(s.history_identity.c.epoch)).scalar_one(),
-                    "session_epoch": source.content_epoch,
+                    "session_epoch": source_row.content_epoch,
                     "expires_at": (
                         datetime.fromisoformat(self.clock.now()) + timedelta(seconds=ROOT_DEADLINE_S)
                     ).isoformat(timespec="microseconds"),

@@ -544,13 +544,23 @@ class ScheduleRepositories(LeaseRepositories):
         )
 
     def schedule_enqueue(
-        self, occurrence: Mapping[str, object], accept: Callable[[Mapping[str, object], str], Record]
+        self,
+        occurrence: Mapping[str, object],
+        accept: Callable[[Mapping[str, object], str], Record],
+        admission_observer: Callable[[object, Record], object] | None = None,
     ) -> Record | None:
         """A savepoint keeps the due ledger even when admission fails before commit."""
         agent, key = cast(str, occurrence["agent_id"]), cast(str, occurrence["id"])
         try:
             with self.connection.begin_nested():
                 receipt = accept(cast(Mapping[str, object], occurrence["value"]), "schedule:" + key)
+                if admission_observer is not None:
+                    cancellation = admission_observer(self, receipt)
+                    # Scheduled observations never carry goal updates, so no cancellation follows.
+                    if cancellation is not None:
+                        raise BusinessError(
+                            "owa_schedule_cancellation_unsupported", "Scheduled admissions cannot cancel runs"
+                        )
                 self.connection.execute(
                     update(s.occurrences)
                     .where(s.occurrences.c.id == key)

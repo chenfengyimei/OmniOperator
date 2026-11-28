@@ -22,8 +22,8 @@ from omni.adapters.primitives import SystemClock, UUIDs
 
 async def _verify_current_schema(database):
     script = ScriptDirectory.from_config(configuration())
-    assert script.get_heads() == ["v2_0065"] and len(list(script.walk_revisions())) == 65
-    assert database.schema_version == "v2_0065"
+    assert script.get_heads() == ["v2_0066"] and len(list(script.walk_revisions())) == 66
+    assert database.schema_version == "v2_0066"
     integrity = await database.integrity()
     assert integrity["integrity"] == "ok" and integrity["foreign_keys"] == 0
     assert len(s.metadata.tables) == 168
@@ -116,7 +116,9 @@ def test_upgrade_of_old_test_copy_preserves_admission_and_verified_backup(tmp_pa
                         statement = "SELECT id, agent_id, created_at, main_session_id, owner_id FROM owa_threads"
                         assert migrated.execute(statement).fetchall() == source.execute(statement).fetchall()
                     for table in ("inbox", "messages", "runs", "sessions", "work_items", *observed):
-                        columns = "id, agent_id, created_at, thread_id, run_id" if table == "owa_tickets" else "*"
+                        # Later revisions may add columns; the pre-existing rows must
+                        # survive verbatim over the columns that existed at the source.
+                        columns = ",".join(row[1] for row in source.execute(f"PRAGMA table_info({table})").fetchall())
                         assert (
                             migrated.execute(f"SELECT {columns} FROM {table}").fetchall()
                             == source.execute(f"SELECT {columns} FROM {table}").fetchall()

@@ -5,11 +5,15 @@ from __future__ import annotations
 import asyncio
 import logging
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Protocol, cast
+from hashlib import sha256
+from typing import TYPE_CHECKING, Protocol, cast
 
 from ..domain.contracts import BusinessError
-from ..domain.qq import connection_value, parse_event
+from ..domain.qq import QQEvent, connection_value, parse_event
 from .ports import DatabasePort, DeliveryPort, Record
+
+if TYPE_CHECKING:
+    from .omniweave import OmniWeaveService
 
 log = logging.getLogger("omni.v2.qq")
 
@@ -28,8 +32,15 @@ class QQTransportPort(QQListenerPort, DeliveryPort, Protocol):
 
 
 class QQService:
-    def __init__(self, db: DatabasePort, transport: QQListenerPort, notify: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        db: DatabasePort,
+        transport: QQListenerPort,
+        notify: Callable[[], None],
+        omniweave: OmniWeaveService | None = None,
+    ) -> None:
         self._db, self._transport, self._notify = db, transport, notify
+        self._omniweave = omniweave
         self._worker: asyncio.Task[None] | None = None
         self._listeners: dict[str, tuple[str, asyncio.Task[None]]] = {}
         self._states: dict[str, dict[str, object]] = {}
@@ -68,11 +79,43 @@ class QQService:
         event = parse_event(cast(dict[str, object], raw), cast(str, value["account"]))
         if event is None:
             return None
+        admission = self.qq_admission(agent_id, event) if self._omniweave is not None else None
         result = await self._db.write(
-            lambda u: u.qq_accept(agent_id, config_id, revision_id, event, cast(str, config["transport_revision"]))
+            lambda u: u.qq_accept(
+                agent_id,
+                config_id,
+                revision_id,
+                event,
+                cast(str, config["transport_revision"]),
+                admission_observer=admission,
+            )
         )
         self._notify()
         return result
+
+    def qq_admission(self, agent_id: str, event: QQEvent):
+        """Observe-mode admission: one trigger per accepted event, bound to the peer conversation."""
+        if self._omniweave is None or self._omniweave.mode == "off":
+            return None
+        source_key = "qq:" + event.account
+        # The conversation identity is the stable external thread key: one bound
+        # thread per (agent, account, scene, peer) survives reconnects and regrants.
+        external_thread_key = sha256(f"{event.account}|{event.scene}|{event.peer_id}".encode()).hexdigest()
+
+        def observe(unit, receipt):
+            return unit.omniweave_observe(
+                agent_id,
+                "qq/" + event.key,
+                str(receipt["run_id"]),
+                str(receipt["session_id"]),
+                duplicate=receipt.get("duplicate") is True,
+                dispatch=False,
+                source="qq",
+                source_key=source_key,
+                external_thread_key=external_thread_key,
+            )
+
+        return observe
 
     def health(self) -> dict[str, object]:
         return {

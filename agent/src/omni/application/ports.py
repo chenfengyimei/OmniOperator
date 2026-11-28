@@ -1024,6 +1024,9 @@ class UnitOfWork(Protocol):
         dispatch: bool = False,
         catalog: Mapping[str, ToolSpec] | None = None,
         goal_update: GoalUpdate | None = None,
+        source: str = "owner_web",
+        source_key: str | None = None,
+        external_thread_key: str | None = None,
     ) -> TurnCancellation | None: ...
     def omniweave_router(self, agent_id: str, run_id: str) -> Record | None: ...
     def omniweave_worker_tools(self, agent_id: str, run_id: str) -> tuple[ToolSpec, ...]: ...

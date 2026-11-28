@@ -700,8 +700,18 @@ owa_threads = scoped(
     Column("main_session_id", String(36), nullable=False),
     Column("owner_id", String(36), ForeignKey("principals.id", ondelete="RESTRICT"), nullable=False),
     Column("main_selected_at", String(40)),
+    Column("source_key", String(200), nullable=False, server_default="owner_web"),
+    Column("external_thread_key", String(200)),
     scoped_fk("main_session_id", "sessions"),
     UniqueConstraint("main_session_id"),
+)
+Index(
+    "uq_owa_threads_external",
+    owa_threads.c.agent_id,
+    owa_threads.c.source_key,
+    owa_threads.c.external_thread_key,
+    unique=True,
+    sqlite_where=owa_threads.c.external_thread_key.is_not(None),
 )
 Index(
     "uq_owa_threads_selected_main",
@@ -752,10 +762,16 @@ owa_triggers = scoped(
     Column("version", Integer, nullable=False),
     Column("payload_sha256", String(64), nullable=False),
     Column("decision", String(20), nullable=False),
+    Column("source_key", String(200), nullable=False, server_default="owner_web"),
+    Column("external_thread_key", String(200), nullable=False, server_default="owner_web"),
+    Column("trust_level", Integer, nullable=False, server_default="0"),
     scoped_fk("ticket_id", "owa_tickets"),
     scoped_fk("inbox_id", "inbox"),
     UniqueConstraint("inbox_id"),
-    CheckConstraint("source='owner_web' AND version=1 AND decision='observe'", name="contract"),
+    CheckConstraint("source IN ('owner_web','qq','schedule') AND version=1 AND decision='observe'", name="contract"),
+    CheckConstraint("length(source_key) BETWEEN 1 AND 200", name="source_key"),
+    CheckConstraint("length(external_thread_key) BETWEEN 1 AND 200", name="external_thread_key"),
+    CheckConstraint("trust_level BETWEEN 0 AND 2", name="trust_level"),
     CheckConstraint("length(payload_sha256)=64 AND payload_sha256 NOT GLOB '*[^0-9a-f]*'", name="fingerprint"),
 )
 actions = scoped(

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
 from sqlalchemy import func, select, update
@@ -123,7 +124,13 @@ class QQRepositories(PeopleRepositories):
         return cast(Record, qq_connection_authorized(self, agent_id, config_id, revision_id))
 
     def qq_accept(
-        self, agent_id: str, config_id: str, revision_id: str, event: QQEvent, transport_revision: str = ""
+        self,
+        agent_id: str,
+        config_id: str,
+        revision_id: str,
+        event: QQEvent,
+        transport_revision: str = "",
+        admission_observer: Callable[[object, Record], object] | None = None,
     ) -> Record:
         config = self.qq_connection_authorized(agent_id, config_id, revision_id)
         if transport_revision and config["transport_revision"] != transport_revision:
@@ -175,10 +182,16 @@ class QQRepositories(PeopleRepositories):
             seconds=cast(int, binding["cooldown_s"])
         ) > instant(self.clock.now()):
             raise BusinessError("qq_cooldown", "QQ conversation is cooling down", status=429)
-        # Admission remains in the assembled kernel's transaction.
+        # Admission remains in the assembled kernel's transaction; the OmniWeave
+        # observer records the trigger beside the accepted turn.
         receipt = cast("Repositories", self).accept_turn(
             agent_id, cast(str, binding["session_id"]), "qq/" + event.key, event.text, {}, origin="qq"
         )
+        if admission_observer is not None:
+            cancellation = admission_observer(cast("Repositories", self), receipt)
+            # External admissions never carry goal updates, so no cancellation follows.
+            if cancellation is not None:
+                raise BusinessError("owa_qq_cancellation_unsupported", "External admissions cannot cancel runs")
         self._record(
             s.qq_runs,
             {

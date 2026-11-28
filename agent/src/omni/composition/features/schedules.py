@@ -18,6 +18,7 @@ async def install_schedules(context: KernelFeatureContext) -> FeatureBinding:
         context.cancel_run,
         base.skill_platform,
         redact=context.sink.redactor.text,
+        omniweave=base.services.get("omniweave"),
     )
     base.lifetime.own("scheduler", 0, service.close, service.stop_accepting)
     tools = (
