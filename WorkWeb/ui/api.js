@@ -247,6 +247,33 @@ export class WorkbenchClient {
     return (await this.#request(this.#scope(path), signal)).text();
   }
 
+  /** @returns {Promise<Memory[]>} */
+  async memories(signal) {
+    const response = await this.#request(this.#scope("/memory"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      content: text(row.content),
+      kind: text(row.kind) || "fact",
+      at: text(row.created_at),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      importance: Number.isInteger(row.importance) ? row.importance : null,
+      pinned: row.pinned === true,
+    })).filter((row) => row.id && row.content);
+  }
+
+  async remember(content, signal) {
+    const response = await this.#request(this.#scope("/memory"), signal, { content });
+    const item = await json(response);
+    if (!text(item.id)) throw new ProtocolError("memory");
+    return text(item.id);
+  }
+
+  async forgetMemory(memoryId, revision, signal) {
+    const path = "/memory/" + encodeURIComponent(memoryId) + "?revision=" + encodeURIComponent(revision);
+    const response = await this.#request(this.#scope(path), signal, undefined, "DELETE");
+    if ((await json(response)).deleted !== true) throw new ProtocolError("memory_forget");
+  }
+
   /** @returns {Promise<Run[]>} */
   async runs(session, signal) {
     if (!session) return [];

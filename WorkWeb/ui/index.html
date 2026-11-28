@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=20">
+  <link rel="stylesheet" href="workspace.css?v=21">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=23"></script>
+  <script type="module" src="app.js?v=24"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -232,6 +232,18 @@
           <ul id="work-list" class="activity-list"></ul>
           <p id="work-empty" class="empty-state" hidden></p>
           <div id="work-more" class="work-more"></div>
+          <section id="memory-section" class="work-memory" aria-labelledby="memory-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="memory-title">长期记忆</h3>
+                <p>角色记住的事，之后的对话可以想起。</p>
+              </div>
+              <button id="memory-add" class="quiet-button" type="button">记一条</button>
+            </div>
+            <ul id="memory-list" class="activity-list"></ul>
+            <p id="memory-empty" class="work-detail" hidden>还没有长期记忆。</p>
+            <p id="memory-status" class="work-detail" role="status"></p>
+          </section>
           <section id="worker-detail" class="worker-detail" aria-labelledby="worker-detail-name" hidden>
             <div class="worker-detail-head">
               <h3 id="worker-detail-name" tabindex="-1"></h3>
@@ -307,6 +319,44 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="memory-add-dialog" aria-labelledby="memory-add-title" aria-describedby="memory-add-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="memory-add-title" tabindex="-1">记住一件事</h2>
+        <p id="memory-add-copy">这段内容会进入长期记忆，之后的对话可以想起它。</p>
+      </div>
+      <button id="close-memory-add" class="close-button" type="button" aria-label="关闭记住一件事">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <label class="sr-only" for="memory-draft">要记住的内容</label>
+      <textarea id="memory-draft" rows="4" maxlength="2000" placeholder="例如：用户喜欢在傍晚散步。"></textarea>
+      <p class="dialog-note">只保存你确认的内容；来源与时间由实例记录。</p>
+      <p id="memory-add-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="memory-add-cancel" class="quiet-button" type="button">取消</button>
+      <button id="memory-add-submit" class="primary-button" type="button">记住</button>
+    </footer>
+  </dialog>
+
+  <dialog id="memory-delete-dialog" aria-labelledby="memory-delete-title" aria-describedby="memory-delete-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="memory-delete-title" tabindex="-1">忘记这件事？</h2>
+        <p id="memory-delete-copy">删除后角色不再想起它，已有对话与产物不受影响。</p>
+      </div>
+      <button id="close-memory-delete" class="close-button" type="button" aria-label="关闭忘记确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="memory-delete-content" class="memory-quote"></p>
+      <p id="memory-delete-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="memory-delete-cancel" class="quiet-button" type="button">保留</button>
+      <button id="memory-delete-confirm" class="primary-button danger" type="button">忘记</button>
+    </footer>
   </dialog>
 
   <dialog id="revise-dialog" aria-labelledby="revise-title" aria-describedby="revise-copy">

@@ -537,7 +537,7 @@ def test_connect_and_send_through_the_v2_api(ui_browser, workweb_server):
             page.get_by_role("button", name=name, exact=True).click()
             expect(page.locator("#work-empty")).to_have_text(empty)
         page.get_by_role("button", name="工具与文件", exact=True).click()
-        expect(page.locator("#work-more h3")).to_have_text("可用能力")
+        expect(page.locator("#work-more summary")).to_contain_text("实例能力")
     finally:
         context.close()
 
@@ -1847,5 +1847,62 @@ def test_pending_clarifications_stay_scoped_across_agents(ui_browser, workweb_tw
         expect(page.locator("#clarification-questions")).to_contain_text(first_question)
         expect(page.locator("#clarification-questions")).not_to_contain_text(second_question)
         expect(page.locator("#thread-log")).to_contain_text("先看 A 空间")
+    finally:
+        context.close()
+
+
+def test_memory_section_adds_and_forgets_a_real_memory(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#work-title")).to_have_text("工具与文件")
+        expect(page.locator("#memory-section")).to_be_visible()
+        expect(page.locator("#work-more")).to_contain_text("实例能力")
+        expect(page.locator("#work-more")).not_to_contain_text("状态待确认")
+        expect(page.locator("#memory-empty")).to_be_visible()
+        expect(page.locator("#memory-empty")).to_have_text("还没有长期记忆。")
+
+        page.locator("#memory-add").click()
+        expect(page.locator("#memory-add-dialog")).to_be_visible()
+        page.locator("#memory-draft").fill("用户喜欢在傍晚散步。")
+        page.locator("#memory-add-submit").click()
+        expect(page.locator("#memory-add-dialog")).to_be_hidden()
+        expect(page.locator("#memory-list")).to_contain_text("用户喜欢在傍晚散步。")
+        expect(page.locator("#memory-status")).to_contain_text("已记住一条")
+
+        page.locator("#memory-add").click()
+        page.locator("#memory-draft").fill("用户周三下午通常有空。")
+        page.locator("#memory-add-submit").click()
+        expect(page.locator("#memory-list")).to_contain_text("用户周三下午通常有空。")
+        created = page.request.get(base + "/memory", headers=headers).json()["items"]
+        assert sorted(row["content"] for row in created) == [
+            "用户周三下午通常有空。",
+            "用户喜欢在傍晚散步。",
+        ]
+
+        page.locator("#memory-list li").first.get_by_role("button", name="忘记").click()
+        expect(page.locator("#memory-delete-dialog")).to_be_visible()
+        expect(page.locator("#memory-delete-content")).to_have_text("用户喜欢在傍晚散步。")
+        page.locator("#memory-delete-confirm").click()
+        expect(page.locator("#memory-delete-dialog")).to_be_hidden()
+        expect(page.locator("#memory-list")).not_to_contain_text("用户喜欢在傍晚散步。")
+        expect(page.locator("#memory-list")).to_contain_text("用户周三下午通常有空。")
+        expect(page.locator("#memory-status")).to_contain_text("已忘记这条")
+        remaining = page.request.get(base + "/memory", headers=headers).json()["items"]
+        assert [row["content"] for row in remaining] == ["用户周三下午通常有空。"]
+
+        page.reload()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#memory-list")).to_contain_text("用户周三下午通常有空。")
+        expect(page.locator("#memory-list")).not_to_contain_text("用户喜欢在傍晚散步。")
     finally:
         context.close()

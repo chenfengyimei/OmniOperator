@@ -5,8 +5,8 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=14";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=10";
+} from "./api.js?v=15";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
 const element = (id) => document.getElementById(id);
@@ -56,6 +56,8 @@ let renderedClarificationRequest = null;
 let bindingBusy = false;
 let reviseBusy = false;
 let revisionAwaiting = null;
+let memoryBusy = false;
+let memoryForget = null;
 let ticketTimer;
 let ticketPollUntil = 0;
 let ticketTailUntil = 0;
@@ -616,12 +618,166 @@ function openConnectionDialog({ focusToken = false, trigger } = {}) {
   else element("settings-title").focus();
 }
 
+async function loadMemory() {
+  const api = client;
+  if (!api || page !== "files") return false;
+  const status = element("memory-status");
+  status.textContent = "正在读取长期记忆…";
+  element("memory-empty").hidden = true;
+  try {
+    const rows = await api.memories(AbortSignal.timeout(10000));
+    if (api !== client || page !== "files") return false;
+    const list = element("memory-list");
+    list.replaceChildren(...rows.map(memoryRecord));
+    element("memory-empty").hidden = rows.length > 0;
+    status.textContent = "";
+    return true;
+  } catch (error) {
+    if (api !== client) return false;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return false;
+    }
+    status.textContent = "暂时无法读取长期记忆。可以重新打开这个页面再试。";
+    return false;
+  }
+}
+
+function memoryRecord(row) {
+  const item = child("li", "");
+  const body = child("div", "");
+  body.append(child("p", row.content, "memory-content"));
+  const kinds = { fact: "事实", preference: "偏好", event: "事件", relationship: "关系", identity: "身份" };
+  const meta = [kinds[row.kind] || row.kind, row.pinned ? "置顶" : "", formatDate(row.at, timeFormat)]
+    .filter(Boolean).join(" · ");
+  if (meta) body.append(child("p", meta, "memory-meta"));
+  const forget = child("button", "忘记", "work-action");
+  forget.type = "button";
+  forget.addEventListener("click", () => openMemoryForget(row));
+  item.append(body, forget);
+  return item;
+}
+
+function updateMemoryControls() {
+  for (const id of ["memory-add", "memory-add-submit", "memory-add-cancel", "close-memory-add",
+    "memory-delete-confirm", "memory-delete-cancel", "close-memory-delete"]) {
+    element(id).disabled = memoryBusy;
+  }
+  element("memory-draft").readOnly = memoryBusy;
+}
+
+function openMemoryAdd() {
+  if (!client || memoryBusy) return;
+  element("memory-add-status").textContent = "";
+  element("memory-draft").value = "";
+  updateMemoryControls();
+  element("memory-add-dialog").showModal();
+  element("memory-draft").focus();
+}
+
+function closeMemoryAdd() {
+  if (memoryBusy) return;
+  if (element("memory-add-dialog").open) element("memory-add-dialog").close();
+}
+
+async function submitMemory() {
+  const api = client;
+  if (!api || memoryBusy) return;
+  const text = element("memory-draft").value.trim();
+  const status = element("memory-add-status");
+  if (!text) {
+    status.textContent = "先写一句要记住的内容。";
+    element("memory-draft").focus();
+    return;
+  }
+  memoryBusy = true;
+  updateMemoryControls();
+  status.textContent = "正在记住…";
+  try {
+    await api.remember(text, AbortSignal.timeout(12000));
+    if (api !== client) return;
+    element("memory-draft").value = "";
+    element("memory-add-dialog").close();
+    if (await loadMemory()) element("memory-status").textContent = "已记住一条。";
+    element("memory-add").focus();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("memory-add-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 422)) {
+      status.textContent = "这条内容没有被接受。可以修改后再试。";
+    } else {
+      status.textContent = "暂时没有记住。内容还在，可以再试一次。";
+    }
+  } finally {
+    memoryBusy = false;
+    updateMemoryControls();
+  }
+}
+
+function openMemoryForget(row) {
+  if (!client || memoryBusy || !Number.isInteger(row.revision)) return;
+  memoryForget = row;
+  element("memory-delete-content").textContent = row.content;
+  element("memory-delete-status").textContent = "";
+  updateMemoryControls();
+  element("memory-delete-dialog").showModal();
+  element("memory-delete-cancel").focus();
+}
+
+function closeMemoryForget() {
+  if (memoryBusy) return;
+  memoryForget = null;
+  if (element("memory-delete-dialog").open) element("memory-delete-dialog").close();
+}
+
+async function confirmMemoryForget() {
+  const api = client;
+  const target = memoryForget;
+  if (!api || !target || memoryBusy) return;
+  const status = element("memory-delete-status");
+  memoryBusy = true;
+  updateMemoryControls();
+  status.textContent = "正在忘记…";
+  try {
+    await api.forgetMemory(target.id, target.revision, AbortSignal.timeout(12000));
+    if (api !== client) return;
+    memoryForget = null;
+    element("memory-delete-dialog").close();
+    if (await loadMemory()) element("memory-status").textContent = "已忘记这条。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("memory-delete-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      memoryForget = null;
+      element("memory-delete-dialog").close();
+      if (await loadMemory()) {
+        element("memory-status").textContent = "记忆已经变化，已重新读取。";
+      }
+      return;
+    }
+    status.textContent = "暂时无法忘记。可以关闭后再试。";
+  } finally {
+    memoryBusy = false;
+    updateMemoryControls();
+  }
+}
+
 function refreshWork(name) {
   if (!isReady()) return;
   const current = selection;
   const api = client;
   const revision = ++workRevision;
   const active = () => current === selection && revision === workRevision && page === name;
+  element("memory-section").hidden = name !== "files" || !client;
+  if (name === "files" && client) void loadMemory();
   void showWorkPage(name, current, client, active, async (artifact, trigger) => {
     const loaded = await showArtifact(current, artifact, false, true);
     if (loaded && active()) openReport(trigger, artifact);
@@ -2017,6 +2173,25 @@ element("revise-dialog").addEventListener("cancel", (event) => {
 });
 element("revise-dialog").addEventListener("close", () => {
   if (!reviseBusy) element("revise-draft").value = "";
+});
+element("memory-add").addEventListener("click", openMemoryAdd);
+element("memory-add-submit").addEventListener("click", () => void submitMemory());
+element("memory-add-cancel").addEventListener("click", closeMemoryAdd);
+element("close-memory-add").addEventListener("click", closeMemoryAdd);
+element("memory-delete-confirm").addEventListener("click", () => void confirmMemoryForget());
+element("memory-delete-cancel").addEventListener("click", closeMemoryForget);
+element("close-memory-delete").addEventListener("click", closeMemoryForget);
+element("memory-add-dialog").addEventListener("cancel", (event) => {
+  if (memoryBusy) event.preventDefault();
+});
+element("memory-add-dialog").addEventListener("close", () => {
+  if (!memoryBusy) element("memory-draft").value = "";
+});
+element("memory-delete-dialog").addEventListener("cancel", (event) => {
+  if (memoryBusy) event.preventDefault();
+});
+element("memory-delete-dialog").addEventListener("close", () => {
+  if (!memoryBusy) memoryForget = null;
 });
 element("clarification-form").addEventListener("submit", (event) => {
   event.preventDefault();

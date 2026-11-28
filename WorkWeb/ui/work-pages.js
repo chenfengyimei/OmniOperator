@@ -26,6 +26,7 @@ const labels = {
   completed: "已完成",
   waiting_peer: "等待协作结果",
   ready: "可用",
+  available: "可用",
   attention: "需要留意",
   unavailable: "暂不可用",
 };
@@ -563,7 +564,14 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
         if (active() && capabilities.length) {
           const capabilityList = node("ul", "", "activity-list");
           capabilityList.append(...capabilities.map(record));
-          more.append(node("h3", "可用能力"), capabilityList);
+          const attention = capabilities.filter((row) => row.state === "attention").length;
+          const details = node("details", "", "work-capabilities");
+          details.append(
+            node("summary", "实例能力 · " + capabilities.length + " 项" +
+              (attention ? "，" + attention + " 项需要留意" : "")),
+            capabilityList,
+          );
+          more.append(details);
         }
       } catch {
         if (active()) more.append(node("p", "暂时无法读取实例能力。", "work-detail"));

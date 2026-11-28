@@ -226,16 +226,19 @@ body.artifacts-collapsed .workspace-area { grid-template-columns: minmax(0, 1fr)
   font-size: 11px; line-height: 1.35;
 }
 button.state-pill { min-height: 28px; }
-.state-pill[data-state="succeeded"], .state-pill[data-state="completed"], .activity-mark[data-state="succeeded"] {
+.state-pill[data-state="succeeded"], .state-pill[data-state="completed"], .activity-mark[data-state="succeeded"],
+.state-pill[data-state="available"], .state-pill[data-state="ready"] {
   color: var(--moss-ink); background: var(--moss-soft);
 }
 .state-pill:is([data-state="running"], [data-state="in_progress"]) {
   color: var(--running); background: var(--running-soft);
 }
 .state-pill:is([data-state="waiting_approval"], [data-state="waiting_peer"], [data-state="pending"]),
+.state-pill[data-state="attention"],
 .activity-mark[data-state="waiting_approval"] {
   color: var(--warning); background: var(--warning-soft);
 }
+.state-pill[data-state="unavailable"] { color: var(--muted); background: var(--surface-muted); }
 .state-pill[data-state="failed"], .activity-mark[data-state="failed"] {
   color: var(--danger); background: var(--danger-soft);
 }
@@ -483,14 +486,30 @@ button.connection:focus-visible { outline-offset: 1px; }
 .inline-button:disabled { opacity: .6; cursor: wait; }
 .session-kicker .inline-button { font-size: 11px; }
 #revise-dialog .dialog-body { display: grid; gap: 10px; }
-#revise-draft {
+#revise-draft, #memory-draft {
   width: 100%; min-height: 88px; padding: 8px 10px; resize: vertical;
   border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
   background: var(--paper); color: var(--ink); font-size: var(--text-13); line-height: 1.55;
 }
-#revise-draft:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
-#revise-status:empty { display: none; }
-#revise-status { margin-top: 2px; }
+#revise-draft:focus-visible, #memory-draft:focus-visible {
+  border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px;
+}
+#revise-status:empty, #memory-status:empty, #memory-add-status:empty, #memory-delete-status:empty { display: none; }
+#revise-status, #memory-add-status, #memory-delete-status { margin-top: 2px; }
+.work-memory { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-top: 1px solid var(--line); }
+.work-memory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.work-memory-head h3 { font-size: var(--text-16); }
+.work-memory-head p { margin-block-start: 3px; color: var(--muted); font-size: var(--text-11); line-height: 1.5; }
+.work-memory .activity-list { margin-block-start: var(--space-2); }
+.memory-content { font-size: var(--text-13); line-height: 1.55; overflow-wrap: anywhere; }
+.memory-meta { margin-block-start: 3px; color: var(--muted); font-size: var(--text-10); }
+.primary-button.danger { border-color: var(--danger); background: var(--danger); color: var(--paper); }
+.primary-button.danger:hover { background: color-mix(in srgb, var(--danger) 84%, var(--ink)); }
+.memory-quote {
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface-muted); font-size: var(--text-13); line-height: 1.55;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
 
 /* Connection settings: facts first, then the token fallback. */
 .connection-summary { margin-bottom: 14px; }
@@ -606,6 +625,13 @@ button.connection:focus-visible { outline-offset: 1px; }
 .work-detail { margin-block-start: var(--space-2); color: var(--muted); font-size: var(--text-13); overflow-wrap: anywhere; }
 #work-status:empty, .work-more:empty, .work-detail:empty, .activity-list:empty { display: none; }
 .work-more { margin-block-start: var(--space-6); }
+.work-capabilities { margin-block-start: var(--space-2); padding-block-start: var(--space-2); border-top: 1px solid var(--line); }
+.work-capabilities summary {
+  min-height: 36px; display: flex; align-items: center; color: var(--muted);
+  font-size: var(--text-12); cursor: pointer;
+}
+.work-capabilities summary:hover { color: var(--ink); }
+.work-capabilities .activity-list { margin-block-start: 0; }
 .work-more h3 { font-size: var(--text-16); }
 .activity-list details { margin-block: var(--space-2); font-size: var(--text-13); }
 .activity-list pre { white-space: pre-wrap; overflow-wrap: anywhere; }

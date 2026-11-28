@@ -32,6 +32,7 @@
 | 停止和待澄清 | `POST /runs/{run_id}/cancel`（已接），`GET /clarifications`、`POST /clarifications/{id}/respond`、`POST /clarifications/{id}/cancel`（已接） | 操作绑定公开对象。回答带 `answers`、`revision`、`policy_revision`，跳过带 `revision`、`notice`；提交后按服务端状态确认终态并回读。取消提交后按服务端状态确认终态，保留草稿与阅读位置。内核自动接续与用户手动「恢复」分别核对合同和适用范围 |
 | 目标修订 | `POST /turns` 的 `goal_update`，绑定当前 Ticket id 与 `expected_goal_version`；Ticket 公开投影读目标版本 | 只在当前主会话且 Ticket 完成后开放。提交复用同一请求键；409 版本变化重新读取后确认再提交。成功后右栏按最新交付重置并提示第 N 版已交付，不覆盖输入框草稿 |
 | 进展与任务 | `GET /sessions/{session_id}/todos`（真实待办已验）、`GET /omniweave/sessions/{session_id}/tickets`（已读） | 会话待办与 Ticket 任务保留独立归属，带 Ticket 目标版本。主会话未绑定、功能关闭、没有 Ticket、拒绝访问均有各自状态 |
+| 长期记忆 | `GET /memory`、`POST /memory`、`DELETE /memory/{memory_id}?revision=`（已接） | 列表只显示内容、类型、时间、置顶与 revision；新增用原生对话框，删除按 revision 并二次确认、默认聚焦保留；409／404 重新读取，刷新后回读。语义搜索与整理另列切片 |
 | 普通 Worker | 父 Run 的 `GET /runs/{parent_run_id}/delegations`，核对子 Run 后读其公开详情、消息、events、routing（真实父／子 Run 已验） | 必须由公开委派 ID 进入详情。读回子 Run 校验 `id`、`parent_id` 后才能用授权的 `session_id`，`summary_redacted` 时只读公开摘要 |
 | OmniWeave Worker | 同一会话的 Ticket 公开任务投影（真实 dispatch 已验） | 投影提供任务 key／状态／角色／版本及公开错误信息。任务 key 是业务标识。WorkWeb 显示角色、任务键与状态，详情只给公开安全投影。保留其与普通委派的类型差异 |
 | 审批 | `GET /approvals`、`POST /approvals/{approval_id}`（会话内与审批页已接） | POST 带 `allowed` 和 `policy_revision`。允许经原生确认对话框并默认聚焦安全动作，提交期间锁定同项，成功后回读服务端结果；409 策略变更和 404 已处理都重新读取。主会话过滤到属于该会话且可见的 Run，审批页承载当前 Agent 授权列表 |
