@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "e7bc498f7c7f9eaac8dd2ca36880c289fb7bd9a26b3d950fccdcd954ca299c79",
+  "source_sha256": "0187be094e934de5e52516a71f422944b39fac6bd7ab4b86644d5228f4ebfff8",
   "modules": [
     {
       "id": "v2-domain",
@@ -712,7 +712,7 @@
         "web/ui/v2/v1/workbench.css",
         "web/ui/v2/workbench.css"
       ],
-      "lines": 29740,
+      "lines": 29744,
       "dependencies": []
     },
     {
@@ -123949,7 +123949,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 3021,
+      "lines": 3022,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -124235,7 +124235,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 5909,
+      "lines": 5912,
       "imports": [],
       "symbols": [],
       "kind": "asset",

@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`e7bc498f7c7f9eaac8dd2ca36880c289fb7bd9a26b3d950fccdcd954ca299c79`。包含 65 个职责模块、948 个源码/界面文件。
+源码指纹：`0187be094e934de5e52516a71f422944b39fac6bd7ab4b86644d5228f4ebfff8`。包含 65 个职责模块、948 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -640,7 +640,7 @@
 | [web/ui/v2/index.html](../../../web/ui/v2/index.html) | V2 | 2328 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/inspector.js](../../../web/ui/v2/inspector.js) | V2 | 266 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/lifecycle.js](../../../web/ui/v2/lifecycle.js) | V2 | 117 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/main.js](../../../web/ui/v2/main.js) | V2 | 3021 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/main.js](../../../web/ui/v2/main.js) | V2 | 3022 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/maintenance.js](../../../web/ui/v2/maintenance.js) | V2 | 126 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/mcp.js](../../../web/ui/v2/mcp.js) | V2 | 378 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/media.js](../../../web/ui/v2/media.js) | V2 | 426 | 原生源码、平台脚本或界面资源 |
@@ -666,7 +666,7 @@
 | [web/ui/v2/v1/components.css](../../../web/ui/v2/v1/components.css) | V2 | 655 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/frame.css](../../../web/ui/v2/v1/frame.css) | V2 | 935 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/workbench.css](../../../web/ui/v2/v1/workbench.css) | V2 | 4447 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/workbench.css](../../../web/ui/v2/workbench.css) | V2 | 5909 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/workbench.css](../../../web/ui/v2/workbench.css) | V2 | 5912 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/V2_REFACTOR.md](../../../docs/v/reference/V2_REFACTOR.md)
 
