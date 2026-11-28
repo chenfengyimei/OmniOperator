@@ -1,5 +1,7 @@
 # Mac mini 长程开发交接
 
+OWA Phase 5 真机首轮完成后，从 [Mac mini OmniWeave 八小时开发交接](MAC-MINI-8H-OWA-HANDOFF.md) 继续开发。以下保留首次接手与候选验收流程。
+
 你负责 OmniOperator 的 macOS 原生能力和交付验收。先在 Mac mini 上编译并复核当前 `v2` 的 helper、TCC、桌面、终端、Keychain 和用户域服务。修复本机能复现的缺口，产出同一 arm64 候选的源码、产物和回执。随后衔接 OmniWeave（OWA）Phase 5 的 macOS 数字身体。每批从现有生产入口做到可复验的结果，并在 `MAC` 任务行记录下一步。
 
 ## 接手时的进度
