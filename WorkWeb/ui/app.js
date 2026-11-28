@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=23";
+} from "./api.js?v=24";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -70,6 +70,7 @@ let reviseBusy = false;
 let revisionAwaiting = null;
 let memoryBusy = false;
 let memoryForget = null;
+let memorySearchToken = 0;
 let documentBusy = false;
 let documentEdit = null;
 let documentReading = null;
@@ -941,6 +942,10 @@ async function switchSelectedModel() {
   }
 }
 
+function renderMemoryRows(rows) {
+  element("memory-list").replaceChildren(...rows.map(memoryRecord));
+}
+
 async function loadMemory() {
   const api = client;
   if (!api || page !== "files") return false;
@@ -950,8 +955,7 @@ async function loadMemory() {
   try {
     const rows = await api.memories(AbortSignal.timeout(10000));
     if (api !== client || page !== "files") return false;
-    const list = element("memory-list");
-    list.replaceChildren(...rows.map(memoryRecord));
+    renderMemoryRows(rows);
     element("memory-empty").hidden = rows.length > 0;
     status.textContent = "";
     return true;
@@ -979,6 +983,47 @@ function memoryRecord(row) {
   forget.addEventListener("click", () => openMemoryForget(row));
   item.append(body, forget);
   return item;
+}
+
+async function searchMemories(event) {
+  event?.preventDefault();
+  const api = client;
+  const query = element("memory-search").value.trim();
+  if (!api || page !== "files") return;
+  if (!query) {
+    clearMemorySearch(true);
+    return;
+  }
+  const token = ++memorySearchToken;
+  const status = element("memory-search-status");
+  element("memory-search-clear").hidden = false;
+  status.textContent = "正在搜索…";
+  try {
+    const rows = await api.searchMemories(query, AbortSignal.timeout(10000));
+    if (token !== memorySearchToken || api !== client) return;
+    renderMemoryRows(rows);
+    element("memory-empty").hidden = true;
+    element("memory-status").textContent = "";
+    const shown = query.length > 40 ? query.slice(0, 40) + "…" : query;
+    status.textContent = rows.length ?
+      "“" + shown + "” 找到 " + rows.length + " 条" :
+      "没有找到与“" + shown + "” 匹配的记忆。";
+  } catch (error) {
+    if (token !== memorySearchToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法搜索记忆。可以再试一次。";
+  }
+}
+
+function clearMemorySearch(reload = false) {
+  memorySearchToken += 1;
+  element("memory-search").value = "";
+  element("memory-search-clear").hidden = true;
+  element("memory-search-status").textContent = "";
+  if (reload && client && page === "files") void loadMemory();
 }
 
 function updateMemoryControls() {
@@ -1021,6 +1066,7 @@ async function submitMemory() {
     if (api !== client) return;
     element("memory-draft").value = "";
     element("memory-add-dialog").close();
+    clearMemorySearch();
     if (await loadMemory()) element("memory-status").textContent = "已记住一条。";
     element("memory-add").focus();
   } catch (error) {
@@ -1070,6 +1116,7 @@ async function confirmMemoryForget() {
     if (api !== client) return;
     memoryForget = null;
     element("memory-delete-dialog").close();
+    clearMemorySearch();
     if (await loadMemory()) element("memory-status").textContent = "已忘记这条。";
   } catch (error) {
     if (api !== client) return;
@@ -1081,6 +1128,7 @@ async function confirmMemoryForget() {
     if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
       memoryForget = null;
       element("memory-delete-dialog").close();
+      clearMemorySearch();
       if (await loadMemory()) {
         element("memory-status").textContent = "记忆已经变化，已重新读取。";
       }
@@ -1562,6 +1610,7 @@ function refreshWork(name) {
   element("document-section").hidden = !files;
   if (files) {
     clearDocumentSearch();
+    clearMemorySearch();
     void loadMemory();
     void loadDocuments();
   }
@@ -2984,6 +3033,13 @@ element("revise-dialog").addEventListener("close", () => {
   if (!reviseBusy) element("revise-draft").value = "";
 });
 element("memory-add").addEventListener("click", openMemoryAdd);
+element("memory-search-form").addEventListener("submit", (event) => void searchMemories(event));
+element("memory-search").addEventListener("input", () => {
+  const value = element("memory-search").value;
+  element("memory-search-clear").hidden = !value;
+  if (!value) clearMemorySearch(true);
+});
+element("memory-search-clear").addEventListener("click", () => clearMemorySearch(true));
 element("memory-add-submit").addEventListener("click", () => void submitMemory());
 element("memory-add-cancel").addEventListener("click", closeMemoryAdd);
 element("close-memory-add").addEventListener("click", closeMemoryAdd);

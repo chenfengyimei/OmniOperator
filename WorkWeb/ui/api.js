@@ -323,6 +323,21 @@ export class WorkbenchClient {
     })).filter((row) => row.id && row.content);
   }
 
+  async searchMemories(query, signal) {
+    const response = await this.#request(
+      this.#scope("/memory?q=" + encodeURIComponent(query)), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      content: text(row.content),
+      kind: text(row.kind) || "fact",
+      at: text(row.created_at),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      importance: Number.isInteger(row.importance) ? row.importance : null,
+      pinned: row.pinned === true,
+    })).filter((row) => row.id && row.content);
+  }
+
   async remember(content, signal) {
     const response = await this.#request(this.#scope("/memory"), signal, { content });
     const item = await json(response);

@@ -2231,3 +2231,38 @@ def test_settings_creates_a_model_and_switches_to_it(ui_browser, workweb_server)
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
     finally:
         context.close()
+
+
+def test_memory_search_reads_real_agent_memories(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        for content in ("用户喜欢在傍晚散步。", "用户周三下午通常有空。"):
+            assert page.request.post(base + "/memory", headers=headers, data={"content": content}).ok
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#memory-list")).to_contain_text("傍晚散步")
+        expect(page.locator("#memory-list")).to_contain_text("周三下午")
+
+        page.locator("#memory-search").fill("散步")
+        page.locator("#memory-search-submit").click()
+        expect(page.locator("#memory-list")).to_contain_text("傍晚散步")
+        expect(page.locator("#memory-list")).not_to_contain_text("周三下午")
+        expect(page.locator("#memory-search-status")).to_contain_text("找到 1 条")
+
+        page.locator("#memory-search-clear").click()
+        expect(page.locator("#memory-list")).to_contain_text("傍晚散步")
+        expect(page.locator("#memory-list")).to_contain_text("周三下午")
+
+        page.locator("#memory-search").fill("找不到的词")
+        page.locator("#memory-search-submit").click()
+        expect(page.locator("#memory-search-status")).to_contain_text("没有找到")
+        expect(page.locator("#memory-list")).not_to_contain_text("傍晚散步")
+    finally:
+        context.close()

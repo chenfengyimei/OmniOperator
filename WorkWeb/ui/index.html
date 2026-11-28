@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="tokens.css?v=8">
   <link rel="stylesheet" href="workspace.css?v=30">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=33"></script>
+  <script type="module" src="app.js?v=34"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -240,6 +240,13 @@
               </div>
               <button id="memory-add" class="quiet-button" type="button">记一条</button>
             </div>
+            <form id="memory-search-form" class="document-search" role="search">
+              <label class="sr-only" for="memory-search">搜索记忆</label>
+              <input id="memory-search" type="search" maxlength="500" placeholder="搜索记住的事">
+              <button id="memory-search-submit" class="quiet-button" type="submit">搜索</button>
+              <button id="memory-search-clear" class="inline-button" type="button" hidden>清除</button>
+            </form>
+            <p id="memory-search-status" class="work-detail" role="status"></p>
             <ul id="memory-list" class="activity-list"></ul>
             <p id="memory-empty" class="work-detail" hidden>还没有长期记忆。</p>
             <p id="memory-status" class="work-detail" role="status"></p>
