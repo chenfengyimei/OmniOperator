@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "8cadf149cb7ee250e0c832d0e97d1a17f6aa65df3eed47c44e82cb20028d8646",
+  "source_sha256": "ee49af79590cb513f7f3205b65ec3a61ac8e92e67f573f072ae24cbe8d81ba5e",
   "modules": [
     {
       "id": "v2-domain",
@@ -183,7 +183,7 @@
         "agent/src/omni/application/visual_subagent.py",
         "agent/src/omni/application/watchdog.py"
       ],
-      "lines": 15990,
+      "lines": 16068,
       "dependencies": [
         "v2-domain"
       ]
@@ -368,6 +368,7 @@
         "agent/src/omni/adapters/persistence/migrations/versions/v0063.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0064.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0065.py",
+        "agent/src/omni/adapters/persistence/migrations/versions/v0066.py",
         "agent/src/omni/adapters/persistence/object_gc.py",
         "agent/src/omni/adapters/persistence/object_inventory.py",
         "agent/src/omni/adapters/persistence/object_repository.py",
@@ -578,7 +579,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 78556,
+      "lines": 78747,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -649,7 +650,7 @@
         "agent/src/omni/composition/service_runner.py",
         "agent/src/omni/composition/serving.py"
       ],
-      "lines": 4569,
+      "lines": 4571,
       "dependencies": [
         "v2-adapters",
         "v2-application",
@@ -22987,6 +22988,31 @@
       "summary": "OmniWeave digital body endpoints: registered identity, capabilities, epochs and mount exclusivity."
     },
     {
+      "path": "agent/src/omni/adapters/persistence/migrations/versions/v0066.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.migrations.versions.v0066",
+      "lines": 78,
+      "imports": [],
+      "symbols": [
+        {
+          "name": "upgrade",
+          "line": 72,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        },
+        {
+          "name": "downgrade",
+          "line": 77,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        }
+      ],
+      "summary": "External OmniWeave sources: trigger identity, trust level and thread triple binding."
+    },
+    {
       "path": "agent/src/omni/adapters/persistence/object_gc.py",
       "module": "v2-adapters",
       "version": "V2",
@@ -24992,7 +25018,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.omniweave_repository",
-      "lines": 766,
+      "lines": 840,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.omniweave_attempts",
@@ -25070,8 +25096,28 @@
           }
         },
         {
-          "name": "OmniWeaveRepositories.omniweave_main_session",
+          "name": "OmniWeaveRepositories._owa_external_thread",
           "line": 72,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "owner_id",
+            "session_id",
+            "source_key",
+            "external_thread_key"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "owner_id": "str",
+            "session_id": "str",
+            "source_key": "str",
+            "external_thread_key": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveRepositories.omniweave_main_session",
+          "line": 98,
           "kind": "function",
           "parameters": [
             "self",
@@ -25083,7 +25129,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_select_main",
-          "line": 89,
+          "line": 115,
           "kind": "function",
           "parameters": [
             "self",
@@ -25097,7 +25143,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_observe",
-          "line": 134,
+          "line": 160,
           "kind": "function",
           "parameters": [
             "self",
@@ -25108,7 +25154,10 @@
             "duplicate",
             "dispatch",
             "catalog",
-            "goal_update"
+            "goal_update",
+            "source",
+            "source_key",
+            "external_thread_key"
           ],
           "annotations": {
             "agent_id": "str",
@@ -25118,12 +25167,15 @@
             "duplicate": "bool",
             "dispatch": "bool",
             "catalog": "Mapping[str, ToolSpec] | None",
-            "goal_update": "GoalUpdate | None"
+            "goal_update": "GoalUpdate | None",
+            "source": "str",
+            "source_key": "str | None",
+            "external_thread_key": "str | None"
           }
         },
         {
           "name": "OmniWeaveRepositories._owa_goal",
-          "line": 260,
+          "line": 334,
           "kind": "function",
           "parameters": [
             "self",
@@ -25139,7 +25191,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_router",
-          "line": 300,
+          "line": 374,
           "kind": "function",
           "parameters": [
             "self",
@@ -25153,7 +25205,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_plan",
-          "line": 318,
+          "line": 392,
           "kind": "function",
           "parameters": [
             "self",
@@ -25171,7 +25223,7 @@
         },
         {
           "name": "OmniWeaveRepositories._owa_validate_reuse",
-          "line": 469,
+          "line": 543,
           "kind": "function",
           "parameters": [
             "self",
@@ -25191,7 +25243,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_ticket_options",
-          "line": 501,
+          "line": 575,
           "kind": "function",
           "parameters": [
             "self",
@@ -25205,7 +25257,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_ticket",
-          "line": 531,
+          "line": 605,
           "kind": "function",
           "parameters": [
             "self",
@@ -25225,7 +25277,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_private_scope",
-          "line": 669,
+          "line": 743,
           "kind": "function",
           "parameters": [
             "self",
@@ -25241,7 +25293,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_worker_gate",
-          "line": 684,
+          "line": 758,
           "kind": "function",
           "parameters": [
             "self",
@@ -25255,7 +25307,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_cancel",
-          "line": 746,
+          "line": 820,
           "kind": "function",
           "parameters": [
             "self",
@@ -25695,7 +25747,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.qq_repository",
-      "lines": 242,
+      "lines": 255,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.people_repository",
@@ -25710,12 +25762,12 @@
       "symbols": [
         {
           "name": "QQRepositories",
-          "line": 23,
+          "line": 24,
           "kind": "class"
         },
         {
           "name": "QQRepositories.qq_binding_page",
-          "line": 24,
+          "line": 25,
           "kind": "function",
           "parameters": [
             "self",
@@ -25731,7 +25783,7 @@
         },
         {
           "name": "QQRepositories.qq_cooldowns",
-          "line": 36,
+          "line": 37,
           "kind": "function",
           "parameters": [
             "self",
@@ -25743,7 +25795,7 @@
         },
         {
           "name": "QQRepositories.qq_binding_put",
-          "line": 51,
+          "line": 52,
           "kind": "function",
           "parameters": [
             "self",
@@ -25763,7 +25815,7 @@
         },
         {
           "name": "QQRepositories.qq_connections",
-          "line": 91,
+          "line": 92,
           "kind": "function",
           "parameters": [
             "self"
@@ -25772,7 +25824,7 @@
         },
         {
           "name": "QQRepositories.qq_connection_authorized",
-          "line": 122,
+          "line": 123,
           "kind": "function",
           "parameters": [
             "self",
@@ -25788,7 +25840,7 @@
         },
         {
           "name": "QQRepositories.qq_accept",
-          "line": 125,
+          "line": 126,
           "kind": "function",
           "parameters": [
             "self",
@@ -25796,19 +25848,21 @@
             "config_id",
             "revision_id",
             "event",
-            "transport_revision"
+            "transport_revision",
+            "admission_observer"
           ],
           "annotations": {
             "agent_id": "str",
             "config_id": "str",
             "revision_id": "str",
             "event": "QQEvent",
-            "transport_revision": "str"
+            "transport_revision": "str",
+            "admission_observer": "Callable[[object, Record], object] | None"
           }
         },
         {
           "name": "QQRepositories.qq_run",
-          "line": 209,
+          "line": 222,
           "kind": "function",
           "parameters": [
             "self",
@@ -25822,7 +25876,7 @@
         },
         {
           "name": "QQRepositories.qq_run_authorized",
-          "line": 212,
+          "line": 225,
           "kind": "function",
           "parameters": [
             "self",
@@ -25836,7 +25890,7 @@
         },
         {
           "name": "QQRepositories.qq_outbound_authorized",
-          "line": 215,
+          "line": 228,
           "kind": "function",
           "parameters": [
             "self",
@@ -27813,7 +27867,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.schedule_repository",
-      "lines": 638,
+      "lines": 648,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.delivery_predicates",
@@ -28122,16 +28176,18 @@
           "parameters": [
             "self",
             "occurrence",
-            "accept"
+            "accept",
+            "admission_observer"
           ],
           "annotations": {
             "occurrence": "Mapping[str, object]",
-            "accept": "Callable[[Mapping[str, object], str], Record]"
+            "accept": "Callable[[Mapping[str, object], str], Record]",
+            "admission_observer": "Callable[[object, Record], object] | None"
           }
         },
         {
           "name": "ScheduleRepositories.schedule_review",
-          "line": 580,
+          "line": 590,
           "kind": "function",
           "parameters": [
             "self",
@@ -28149,7 +28205,7 @@
         },
         {
           "name": "ScheduleRepositories.schedule_cancel",
-          "line": 626,
+          "line": 636,
           "kind": "function",
           "parameters": [
             "self",
@@ -28171,7 +28227,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.schema",
-      "lines": 3939,
+      "lines": 3955,
       "imports": [],
       "symbols": [
         {
@@ -28240,7 +28296,7 @@
         },
         {
           "name": "history_retention_batches",
-          "line": 2208,
+          "line": 2224,
           "kind": "function",
           "parameters": [
             "name",
@@ -62696,7 +62752,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.ports",
-      "lines": 1187,
+      "lines": 1190,
       "imports": [
         "omni.domain.contracts",
         "omni.domain.delivery",
@@ -70955,7 +71011,10 @@
             "duplicate",
             "dispatch",
             "catalog",
-            "goal_update"
+            "goal_update",
+            "source",
+            "source_key",
+            "external_thread_key"
           ],
           "annotations": {
             "agent_id": "str",
@@ -70965,12 +71024,15 @@
             "duplicate": "bool",
             "dispatch": "bool",
             "catalog": "Mapping[str, ToolSpec] | None",
-            "goal_update": "GoalUpdate | None"
+            "goal_update": "GoalUpdate | None",
+            "source": "str",
+            "source_key": "str | None",
+            "external_thread_key": "str | None"
           }
         },
         {
           "name": "UnitOfWork.omniweave_router",
-          "line": 1028,
+          "line": 1031,
           "kind": "function",
           "parameters": [
             "self",
@@ -70984,7 +71046,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_worker_tools",
-          "line": 1029,
+          "line": 1032,
           "kind": "function",
           "parameters": [
             "self",
@@ -70998,7 +71060,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_peer_command",
-          "line": 1030,
+          "line": 1033,
           "kind": "function",
           "parameters": [
             "self",
@@ -71016,7 +71078,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_mailbox_tick",
-          "line": 1031,
+          "line": 1034,
           "kind": "function",
           "parameters": [
             "self"
@@ -71025,7 +71087,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_sanitize_mailbox_context",
-          "line": 1032,
+          "line": 1035,
           "kind": "function",
           "parameters": [
             "self",
@@ -71041,7 +71103,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_tick",
-          "line": 1035,
+          "line": 1038,
           "kind": "function",
           "parameters": [
             "self",
@@ -71053,7 +71115,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_links",
-          "line": 1036,
+          "line": 1039,
           "kind": "function",
           "parameters": [
             "self",
@@ -71069,7 +71131,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_owner_artifact",
-          "line": 1037,
+          "line": 1040,
           "kind": "function",
           "parameters": [
             "self",
@@ -71085,7 +71147,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_manifest",
-          "line": 1038,
+          "line": 1041,
           "kind": "function",
           "parameters": [
             "self",
@@ -71103,7 +71165,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_defer_delivery",
-          "line": 1039,
+          "line": 1042,
           "kind": "function",
           "parameters": [
             "self",
@@ -71121,7 +71183,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_finish_delivery",
-          "line": 1040,
+          "line": 1043,
           "kind": "function",
           "parameters": [
             "self",
@@ -71143,7 +71205,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_start",
-          "line": 1043,
+          "line": 1046,
           "kind": "function",
           "parameters": [
             "self",
@@ -71159,7 +71221,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_manifest",
-          "line": 1044,
+          "line": 1047,
           "kind": "function",
           "parameters": [
             "self",
@@ -71177,7 +71239,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_dispatch",
-          "line": 1045,
+          "line": 1048,
           "kind": "function",
           "parameters": [
             "self",
@@ -71197,7 +71259,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_bind",
-          "line": 1046,
+          "line": 1049,
           "kind": "function",
           "parameters": [
             "self",
@@ -71213,7 +71275,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_settle",
-          "line": 1047,
+          "line": 1050,
           "kind": "function",
           "parameters": [
             "self",
@@ -71237,7 +71299,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_defer",
-          "line": 1050,
+          "line": 1053,
           "kind": "function",
           "parameters": [
             "self",
@@ -71255,7 +71317,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_public",
-          "line": 1051,
+          "line": 1054,
           "kind": "function",
           "parameters": [
             "self",
@@ -71269,7 +71331,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_run",
-          "line": 1052,
+          "line": 1055,
           "kind": "function",
           "parameters": [
             "self",
@@ -71283,7 +71345,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_watchdog_scan",
-          "line": 1053,
+          "line": 1056,
           "kind": "function",
           "parameters": [
             "self"
@@ -71292,7 +71354,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_prepare",
-          "line": 1054,
+          "line": 1057,
           "kind": "function",
           "parameters": [
             "self",
@@ -71308,7 +71370,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_attach",
-          "line": 1055,
+          "line": 1058,
           "kind": "function",
           "parameters": [
             "self",
@@ -71330,7 +71392,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_read",
-          "line": 1058,
+          "line": 1061,
           "kind": "function",
           "parameters": [
             "self",
@@ -71346,7 +71408,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_subscribe",
-          "line": 1059,
+          "line": 1062,
           "kind": "function",
           "parameters": [
             "self",
@@ -71364,7 +71426,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_revoke",
-          "line": 1060,
+          "line": 1063,
           "kind": "function",
           "parameters": [
             "self",
@@ -71382,7 +71444,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_assert_model_tools",
-          "line": 1061,
+          "line": 1064,
           "kind": "function",
           "parameters": [
             "self",
@@ -71398,7 +71460,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_plan",
-          "line": 1062,
+          "line": 1065,
           "kind": "function",
           "parameters": [
             "self",
@@ -71416,7 +71478,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_ticket_options",
-          "line": 1065,
+          "line": 1068,
           "kind": "function",
           "parameters": [
             "self",
@@ -71430,7 +71492,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_ticket",
-          "line": 1066,
+          "line": 1069,
           "kind": "function",
           "parameters": [
             "self",
@@ -71450,7 +71512,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_private_scope",
-          "line": 1069,
+          "line": 1072,
           "kind": "function",
           "parameters": [
             "self",
@@ -71466,7 +71528,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_worker_gate",
-          "line": 1070,
+          "line": 1073,
           "kind": "function",
           "parameters": [
             "self",
@@ -71480,7 +71542,7 @@
         },
         {
           "name": "UnitOfWork.get_run",
-          "line": 1071,
+          "line": 1074,
           "kind": "function",
           "parameters": [
             "self",
@@ -71494,7 +71556,7 @@
         },
         {
           "name": "UnitOfWork.transition",
-          "line": 1072,
+          "line": 1075,
           "kind": "function",
           "parameters": [
             "self",
@@ -71512,7 +71574,7 @@
         },
         {
           "name": "UnitOfWork.event",
-          "line": 1073,
+          "line": 1076,
           "kind": "function",
           "parameters": [
             "self",
@@ -71530,7 +71592,7 @@
         },
         {
           "name": "UnitOfWork.messages",
-          "line": 1074,
+          "line": 1077,
           "kind": "function",
           "parameters": [
             "self",
@@ -71546,7 +71608,7 @@
         },
         {
           "name": "UnitOfWork.session_search_discover",
-          "line": 1075,
+          "line": 1078,
           "kind": "function",
           "parameters": [
             "self",
@@ -71568,7 +71630,7 @@
         },
         {
           "name": "UnitOfWork.session_search_scroll",
-          "line": 1085,
+          "line": 1088,
           "kind": "function",
           "parameters": [
             "self",
@@ -71586,7 +71648,7 @@
         },
         {
           "name": "UnitOfWork.session_search_read",
-          "line": 1086,
+          "line": 1089,
           "kind": "function",
           "parameters": [
             "self",
@@ -71604,7 +71666,7 @@
         },
         {
           "name": "UnitOfWork.session_search_browse",
-          "line": 1087,
+          "line": 1090,
           "kind": "function",
           "parameters": [
             "self",
@@ -71620,7 +71682,7 @@
         },
         {
           "name": "UnitOfWork.context_messages",
-          "line": 1088,
+          "line": 1091,
           "kind": "function",
           "parameters": [
             "self",
@@ -71634,7 +71696,7 @@
         },
         {
           "name": "UnitOfWork.snapshot",
-          "line": 1089,
+          "line": 1092,
           "kind": "function",
           "parameters": [
             "self",
@@ -71652,7 +71714,7 @@
         },
         {
           "name": "UnitOfWork.finish",
-          "line": 1090,
+          "line": 1093,
           "kind": "function",
           "parameters": [
             "self",
@@ -71670,7 +71732,7 @@
         },
         {
           "name": "UnitOfWork.settings",
-          "line": 1091,
+          "line": 1094,
           "kind": "function",
           "parameters": [
             "self",
@@ -71682,7 +71744,7 @@
         },
         {
           "name": "UnitOfWork.settings_put",
-          "line": 1092,
+          "line": 1095,
           "kind": "function",
           "parameters": [
             "self",
@@ -71698,7 +71760,7 @@
         },
         {
           "name": "UnitOfWork.reserve_call",
-          "line": 1093,
+          "line": 1096,
           "kind": "function",
           "parameters": [
             "self",
@@ -71720,7 +71782,7 @@
         },
         {
           "name": "UnitOfWork.begin_call",
-          "line": 1096,
+          "line": 1099,
           "kind": "function",
           "parameters": [
             "self",
@@ -71734,7 +71796,7 @@
         },
         {
           "name": "UnitOfWork.settle_call",
-          "line": 1097,
+          "line": 1100,
           "kind": "function",
           "parameters": [
             "self",
@@ -71752,7 +71814,7 @@
         },
         {
           "name": "UnitOfWork.prepare_action",
-          "line": 1100,
+          "line": 1103,
           "kind": "function",
           "parameters": [
             "self",
@@ -71772,7 +71834,7 @@
         },
         {
           "name": "UnitOfWork.authorize_action",
-          "line": 1101,
+          "line": 1104,
           "kind": "function",
           "parameters": [
             "self",
@@ -71786,7 +71848,7 @@
         },
         {
           "name": "UnitOfWork.settle_action",
-          "line": 1102,
+          "line": 1105,
           "kind": "function",
           "parameters": [
             "self",
@@ -71802,7 +71864,7 @@
         },
         {
           "name": "UnitOfWork.pending_approvals",
-          "line": 1103,
+          "line": 1106,
           "kind": "function",
           "parameters": [
             "self",
@@ -71814,7 +71876,7 @@
         },
         {
           "name": "UnitOfWork.resolve_approval",
-          "line": 1104,
+          "line": 1107,
           "kind": "function",
           "parameters": [
             "self",
@@ -71832,7 +71894,7 @@
         },
         {
           "name": "UnitOfWork.clarify_request",
-          "line": 1105,
+          "line": 1108,
           "kind": "function",
           "parameters": [
             "self",
@@ -71852,7 +71914,7 @@
         },
         {
           "name": "UnitOfWork.clarification",
-          "line": 1108,
+          "line": 1111,
           "kind": "function",
           "parameters": [
             "self",
@@ -71866,7 +71928,7 @@
         },
         {
           "name": "UnitOfWork.clarify_respond",
-          "line": 1109,
+          "line": 1112,
           "kind": "function",
           "parameters": [
             "self",
@@ -71886,7 +71948,7 @@
         },
         {
           "name": "UnitOfWork.clarify_cancel",
-          "line": 1112,
+          "line": 1115,
           "kind": "function",
           "parameters": [
             "self",
@@ -71904,7 +71966,7 @@
         },
         {
           "name": "UnitOfWork.clarify_timeout",
-          "line": 1113,
+          "line": 1116,
           "kind": "function",
           "parameters": [
             "self",
@@ -71918,7 +71980,7 @@
         },
         {
           "name": "UnitOfWork.pending_clarifications",
-          "line": 1114,
+          "line": 1117,
           "kind": "function",
           "parameters": [
             "self",
@@ -71930,7 +71992,7 @@
         },
         {
           "name": "UnitOfWork.cancel_run_clarifications",
-          "line": 1115,
+          "line": 1118,
           "kind": "function",
           "parameters": [
             "self",
@@ -71944,7 +72006,7 @@
         },
         {
           "name": "UnitOfWork.recover",
-          "line": 1116,
+          "line": 1119,
           "kind": "function",
           "parameters": [
             "self"
@@ -71953,7 +72015,7 @@
         },
         {
           "name": "UnitOfWork.save_run_checkpoint",
-          "line": 1117,
+          "line": 1120,
           "kind": "function",
           "parameters": [
             "self",
@@ -71973,7 +72035,7 @@
         },
         {
           "name": "UnitOfWork.consume_run_checkpoint",
-          "line": 1120,
+          "line": 1123,
           "kind": "function",
           "parameters": [
             "self",
@@ -71987,48 +72049,6 @@
         },
         {
           "name": "UnitOfWork.run_continuation",
-          "line": 1121,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.cancel",
-          "line": 1122,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.action",
-          "line": 1123,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "action_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "action_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.run_applied_writes",
           "line": 1124,
           "kind": "function",
           "parameters": [
@@ -72042,7 +72062,7 @@
           }
         },
         {
-          "name": "UnitOfWork.run_completion",
+          "name": "UnitOfWork.cancel",
           "line": 1125,
           "kind": "function",
           "parameters": [
@@ -72056,8 +72076,50 @@
           }
         },
         {
-          "name": "UnitOfWork.remember",
+          "name": "UnitOfWork.action",
           "line": 1126,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "action_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "action_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.run_applied_writes",
+          "line": 1127,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.run_completion",
+          "line": 1128,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.remember",
+          "line": 1129,
           "kind": "function",
           "parameters": [
             "self",
@@ -72093,7 +72155,7 @@
         },
         {
           "name": "UnitOfWork.forget",
-          "line": 1143,
+          "line": 1146,
           "kind": "function",
           "parameters": [
             "self",
@@ -72109,7 +72171,7 @@
         },
         {
           "name": "UnitOfWork.search_memory",
-          "line": 1144,
+          "line": 1147,
           "kind": "function",
           "parameters": [
             "self",
@@ -72127,7 +72189,7 @@
         },
         {
           "name": "UnitOfWork.memory_touch",
-          "line": 1147,
+          "line": 1150,
           "kind": "function",
           "parameters": [
             "self",
@@ -72141,7 +72203,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_state",
-          "line": 1148,
+          "line": 1151,
           "kind": "function",
           "parameters": [
             "self",
@@ -72153,7 +72215,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_pass",
-          "line": 1149,
+          "line": 1152,
           "kind": "function",
           "parameters": [
             "self",
@@ -72167,7 +72229,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_auto_tick",
-          "line": 1150,
+          "line": 1153,
           "kind": "function",
           "parameters": [
             "self",
@@ -72181,7 +72243,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_capture",
-          "line": 1151,
+          "line": 1154,
           "kind": "function",
           "parameters": [
             "self",
@@ -72197,7 +72259,7 @@
         },
         {
           "name": "UnitOfWork.memory_index_audit",
-          "line": 1152,
+          "line": 1155,
           "kind": "function",
           "parameters": [
             "self",
@@ -72215,7 +72277,7 @@
         },
         {
           "name": "UnitOfWork.memory_index_page",
-          "line": 1153,
+          "line": 1156,
           "kind": "function",
           "parameters": [
             "self",
@@ -72231,7 +72293,7 @@
         },
         {
           "name": "UnitOfWork.memory_embedding_begin",
-          "line": 1154,
+          "line": 1157,
           "kind": "function",
           "parameters": [
             "self",
@@ -72249,7 +72311,7 @@
         },
         {
           "name": "UnitOfWork.memory_embedding_finish",
-          "line": 1155,
+          "line": 1158,
           "kind": "function",
           "parameters": [
             "self",
@@ -72267,7 +72329,7 @@
         },
         {
           "name": "UnitOfWork.memory_vector_candidates",
-          "line": 1158,
+          "line": 1161,
           "kind": "function",
           "parameters": [
             "self",
@@ -72283,7 +72345,7 @@
         },
         {
           "name": "UnitOfWork.memory_recall_validate",
-          "line": 1159,
+          "line": 1162,
           "kind": "function",
           "parameters": [
             "self",
@@ -72299,7 +72361,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_replay",
-          "line": 1160,
+          "line": 1163,
           "kind": "function",
           "parameters": [
             "self",
@@ -72313,7 +72375,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_propose",
-          "line": 1161,
+          "line": 1164,
           "kind": "function",
           "parameters": [
             "self",
@@ -72331,7 +72393,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_get",
-          "line": 1162,
+          "line": 1165,
           "kind": "function",
           "parameters": [
             "self",
@@ -72347,7 +72409,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_page",
-          "line": 1163,
+          "line": 1166,
           "kind": "function",
           "parameters": [
             "self",
@@ -72363,7 +72425,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_decide",
-          "line": 1164,
+          "line": 1167,
           "kind": "function",
           "parameters": [
             "self",
@@ -72381,7 +72443,7 @@
         },
         {
           "name": "UnitOfWork.cancel_approvals",
-          "line": 1165,
+          "line": 1168,
           "kind": "function",
           "parameters": [
             "self"
@@ -72390,7 +72452,7 @@
         },
         {
           "name": "UnitOfWork.close_run_actions",
-          "line": 1166,
+          "line": 1169,
           "kind": "function",
           "parameters": [
             "self",
@@ -72404,7 +72466,7 @@
         },
         {
           "name": "UnitOfWork.query",
-          "line": 1167,
+          "line": 1170,
           "kind": "function",
           "parameters": [
             "self",
@@ -72423,7 +72485,7 @@
         },
         {
           "name": "UnitOfWork.audit",
-          "line": 1168,
+          "line": 1171,
           "kind": "function",
           "parameters": [
             "self",
@@ -72441,12 +72503,12 @@
         },
         {
           "name": "DatabasePort",
-          "line": 1175,
+          "line": 1178,
           "kind": "class"
         },
         {
           "name": "DatabasePort.write",
-          "line": 1176,
+          "line": 1179,
           "kind": "function",
           "parameters": [
             "self",
@@ -72458,7 +72520,7 @@
         },
         {
           "name": "DatabasePort.read",
-          "line": 1177,
+          "line": 1180,
           "kind": "function",
           "parameters": [
             "self",
@@ -72470,7 +72532,7 @@
         },
         {
           "name": "DatabasePort.close",
-          "line": 1178,
+          "line": 1181,
           "kind": "function",
           "parameters": [
             "self"
@@ -72479,12 +72541,12 @@
         },
         {
           "name": "SpanReport",
-          "line": 1181,
+          "line": 1184,
           "kind": "class"
         },
         {
           "name": "SpanReport.result",
-          "line": 1182,
+          "line": 1185,
           "kind": "function",
           "parameters": [
             "self",
@@ -72496,12 +72558,12 @@
         },
         {
           "name": "Observer",
-          "line": 1185,
+          "line": 1188,
           "kind": "class"
         },
         {
           "name": "Observer.context",
-          "line": 1186,
+          "line": 1189,
           "kind": "function",
           "parameters": [
             "self",
@@ -72511,7 +72573,7 @@
         },
         {
           "name": "Observer.span",
-          "line": 1187,
+          "line": 1190,
           "kind": "function",
           "parameters": [
             "self",
@@ -72529,8 +72591,9 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.qq",
-      "lines": 227,
+      "lines": 270,
       "imports": [
+        "omni.application.omniweave",
         "omni.application.ports",
         "omni.domain.contracts",
         "omni.domain.qq"
@@ -72538,12 +72601,12 @@
       "symbols": [
         {
           "name": "QQListenerPort",
-          "line": 17,
+          "line": 21,
           "kind": "class"
         },
         {
           "name": "QQListenerPort.listen",
-          "line": 18,
+          "line": 22,
           "kind": "function",
           "parameters": [
             "self",
@@ -72559,33 +72622,35 @@
         },
         {
           "name": "QQTransportPort",
-          "line": 26,
-          "kind": "class"
-        },
-        {
-          "name": "QQService",
           "line": 30,
           "kind": "class"
         },
         {
+          "name": "QQService",
+          "line": 34,
+          "kind": "class"
+        },
+        {
           "name": "QQService.__init__",
-          "line": 31,
+          "line": 35,
           "kind": "function",
           "parameters": [
             "self",
             "db",
             "transport",
-            "notify"
+            "notify",
+            "omniweave"
           ],
           "annotations": {
             "db": "DatabasePort",
             "transport": "QQListenerPort",
-            "notify": "Callable[[], None]"
+            "notify": "Callable[[], None]",
+            "omniweave": "OmniWeaveService | None"
           }
         },
         {
           "name": "QQService.page",
-          "line": 39,
+          "line": 50,
           "kind": "function",
           "parameters": [
             "self",
@@ -72601,7 +72666,7 @@
         },
         {
           "name": "QQService.save",
-          "line": 43,
+          "line": 54,
           "kind": "function",
           "parameters": [
             "self",
@@ -72621,7 +72686,7 @@
         },
         {
           "name": "QQService.receive",
-          "line": 50,
+          "line": 61,
           "kind": "function",
           "parameters": [
             "self",
@@ -72640,8 +72705,32 @@
           }
         },
         {
+          "name": "QQService.qq_admission",
+          "line": 96,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "event"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "event": "QQEvent"
+          }
+        },
+        {
+          "name": "QQService.qq_admission.observe",
+          "line": 105,
+          "kind": "function",
+          "parameters": [
+            "unit",
+            "receipt"
+          ],
+          "annotations": {}
+        },
+        {
           "name": "QQService.health",
-          "line": 77,
+          "line": 120,
           "kind": "function",
           "parameters": [
             "self"
@@ -72650,7 +72739,7 @@
         },
         {
           "name": "QQService.status",
-          "line": 86,
+          "line": 129,
           "kind": "function",
           "parameters": [
             "self",
@@ -72662,7 +72751,7 @@
         },
         {
           "name": "QQService.start",
-          "line": 99,
+          "line": 142,
           "kind": "function",
           "parameters": [
             "self"
@@ -72671,7 +72760,7 @@
         },
         {
           "name": "QQService._listen",
-          "line": 103,
+          "line": 146,
           "kind": "function",
           "parameters": [
             "self",
@@ -72683,7 +72772,7 @@
         },
         {
           "name": "QQService._listen.receive",
-          "line": 108,
+          "line": 151,
           "kind": "function",
           "parameters": [
             "raw"
@@ -72694,7 +72783,7 @@
         },
         {
           "name": "QQService._loop",
-          "line": 148,
+          "line": 191,
           "kind": "function",
           "parameters": [
             "self"
@@ -72703,7 +72792,7 @@
         },
         {
           "name": "QQService.stop_accepting",
-          "line": 210,
+          "line": 253,
           "kind": "function",
           "parameters": [
             "self"
@@ -72712,7 +72801,7 @@
         },
         {
           "name": "QQService.close",
-          "line": 213,
+          "line": 256,
           "kind": "function",
           "parameters": [
             "self",
@@ -73275,8 +73364,9 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.scheduling",
-      "lines": 249,
+      "lines": 281,
       "imports": [
+        "omni.application.omniweave",
         "omni.application.ports",
         "omni.domain.contracts",
         "omni.domain.scheduling"
@@ -73284,12 +73374,12 @@
       "symbols": [
         {
           "name": "SchedulingService",
-          "line": 28,
+          "line": 30,
           "kind": "class"
         },
         {
           "name": "SchedulingService.__init__",
-          "line": 29,
+          "line": 31,
           "kind": "function",
           "parameters": [
             "self",
@@ -73299,7 +73389,8 @@
             "notify",
             "cancel",
             "platform",
-            "redact"
+            "redact",
+            "omniweave"
           ],
           "annotations": {
             "database": "DatabasePort",
@@ -73308,12 +73399,13 @@
             "notify": "Callable[[], None]",
             "cancel": "Callable[[str, str], Awaitable[None]]",
             "platform": "str",
-            "redact": "Callable[[str], str]"
+            "redact": "Callable[[str], str]",
+            "omniweave": "OmniWeaveService | None"
           }
         },
         {
           "name": "SchedulingService.save",
-          "line": 54,
+          "line": 58,
           "kind": "function",
           "parameters": [
             "self",
@@ -73335,7 +73427,7 @@
         },
         {
           "name": "SchedulingService.save.persist",
-          "line": 77,
+          "line": 81,
           "kind": "function",
           "parameters": [
             "u"
@@ -73346,7 +73438,7 @@
         },
         {
           "name": "SchedulingService.get",
-          "line": 92,
+          "line": 96,
           "kind": "function",
           "parameters": [
             "self",
@@ -73360,7 +73452,7 @@
         },
         {
           "name": "SchedulingService.page",
-          "line": 95,
+          "line": 99,
           "kind": "function",
           "parameters": [
             "self",
@@ -73378,7 +73470,7 @@
         },
         {
           "name": "SchedulingService.history",
-          "line": 100,
+          "line": 104,
           "kind": "function",
           "parameters": [
             "self",
@@ -73396,7 +73488,7 @@
         },
         {
           "name": "SchedulingService.occurrences",
-          "line": 103,
+          "line": 107,
           "kind": "function",
           "parameters": [
             "self",
@@ -73414,7 +73506,7 @@
         },
         {
           "name": "SchedulingService.archive",
-          "line": 106,
+          "line": 110,
           "kind": "function",
           "parameters": [
             "self",
@@ -73430,7 +73522,7 @@
         },
         {
           "name": "SchedulingService.review",
-          "line": 110,
+          "line": 114,
           "kind": "function",
           "parameters": [
             "self",
@@ -73448,7 +73540,7 @@
         },
         {
           "name": "SchedulingService.cancel",
-          "line": 114,
+          "line": 118,
           "kind": "function",
           "parameters": [
             "self",
@@ -73464,7 +73556,7 @@
         },
         {
           "name": "SchedulingService.tick",
-          "line": 120,
+          "line": 124,
           "kind": "function",
           "parameters": [
             "self"
@@ -73473,7 +73565,7 @@
         },
         {
           "name": "SchedulingService._context_text",
-          "line": 179,
+          "line": 188,
           "kind": "function",
           "parameters": [
             "self",
@@ -73491,7 +73583,7 @@
         },
         {
           "name": "SchedulingService._loop",
-          "line": 200,
+          "line": 209,
           "kind": "function",
           "parameters": [
             "self"
@@ -73500,7 +73592,7 @@
         },
         {
           "name": "SchedulingService.notify",
-          "line": 216,
+          "line": 225,
           "kind": "function",
           "parameters": [
             "self"
@@ -73509,7 +73601,7 @@
         },
         {
           "name": "SchedulingService.start",
-          "line": 219,
+          "line": 228,
           "kind": "function",
           "parameters": [
             "self"
@@ -73518,7 +73610,7 @@
         },
         {
           "name": "SchedulingService.health",
-          "line": 224,
+          "line": 233,
           "kind": "function",
           "parameters": [
             "self"
@@ -73526,8 +73618,34 @@
           "annotations": {}
         },
         {
+          "name": "SchedulingService._schedule_admission",
+          "line": 245,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "schedule_id",
+            "occurrence_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "schedule_id": "str",
+            "occurrence_id": "str"
+          }
+        },
+        {
+          "name": "SchedulingService._schedule_admission.observe",
+          "line": 252,
+          "kind": "function",
+          "parameters": [
+            "unit",
+            "receipt"
+          ],
+          "annotations": {}
+        },
+        {
           "name": "SchedulingService.stop_accepting",
-          "line": 236,
+          "line": 268,
           "kind": "function",
           "parameters": [
             "self"
@@ -73536,7 +73654,7 @@
         },
         {
           "name": "SchedulingService.close",
-          "line": 240,
+          "line": 272,
           "kind": "function",
           "parameters": [
             "self",
@@ -82968,7 +83086,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.features.qq",
-      "lines": 13,
+      "lines": 14,
       "imports": [
         "omni.application.qq",
         "omni.composition.features"
@@ -82993,7 +83111,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.features.schedules",
-      "lines": 28,
+      "lines": 29,
       "imports": [
         "omni.adapters.timezones",
         "omni.application.capabilities",

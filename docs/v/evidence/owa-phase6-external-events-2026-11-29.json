@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "source_sha": "cf466c6b",
+  "v2_base_sha": "559bcbe6c729eca0ae4ba550bb29542210e5b932",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "alembic_head": "v2_0066",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "QQ 全套（含 observe 触发器新用例）+ 调度绑定/上下文/评审闸门 + OWA 迁移守卫（v2_0066 头、66 迁移、168 表）",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 74.21,
+      "modules": [
+        "agent/tests/v2/integrations/test_v2_qq.py",
+        "agent/tests/v2/core/test_v2_schedule_bindings.py",
+        "agent/tests/v2/core/test_v2_schedule_context.py",
+        "agent/tests/v2/core/test_v2_schedule_review_blocker.py",
+        "agent/tests/v2/core/test_v2_omniweave_migration.py"
+      ]
+    },
+    {
+      "scope": "OWA observe/admission/thread/delegate 选集回归",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 44.2,
+      "modules": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py (选集)"
+      ]
+    },
+    {
+      "scope": "OWA HTTP 全套（迁移与泛化后回归）",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 411.12,
+      "modules": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py"
+      ]
+    }
+  ],
+  "static_checks": {
+    "ruff": "改动源文件与测试 check + format 通过",
+    "pyright": "改动源文件 0 错误；其余 7 处为 tools/mcp/remote.py 基线既有依赖解析"
+  },
+  "full_suite": false,
+  "full_suite_note": "专项驱动（-n 0 指定文件），全量 pytest 留待多模块集成收尾执行一次",
+  "github_ci_dispatched": false,
+  "commits": [
+    "cf466c6b OWA：Phase 6 外部事件 observe 准入——迁移 v2_0066 触发器来源/信任级别与线程三元组绑定，QQ 与调度接线观察合同"
+  ],
+  "acceptance": {
+    "T05 事件与输入（QQ observe 腿）": {
+      "evidence": [
+        "test_observe_mode_records_qq_triggers_on_a_bound_thread：观察模式下一条接受的 QQ 事件在同一事务内写入 owa_triggers（source=qq、source_key=qq:<account>、external_thread_key=会话摘要、trust_level=0）并在 (agent,source_key,external_thread_key) 三元组上绑定/复用线程，线程 main_session 指向 QQ 绑定会话；重投回执 duplicate 且触发器不倍增；异载荷 idempotency_conflict；冷却拒绝后续事件；观察模式零 OWA Worker",
+        "调度接线同合同：schedule_enqueue 在入队事务内调用观察闭包（source=schedule、线程按 schedule 定义绑定），occurrence 的 inbox 键 'schedule:<occurrence_id>' 保持单入口；45 项调度/QQ/迁移套件全绿"
+      ]
+    },
+    "T10 边界与兼容": {
+      "evidence": [
+        "test_upgrade_of_old_test_copy_preserves_admission_and_verified_backup[v2_0053..v2_0061]：v2_0066 重建 owa_triggers（保留 owner_web 行、默认 source_key/external_thread_key/trust_level）并保留校验触发器泛化版；旧行按源库列前缀逐字保留；integrity ok、FK 0"
+      ]
+    }
+  },
+  "design_notes": [
+    "owa_triggers 迁移为表重建：source 放宽到 ('owner_web','qq','schedule')，新增 source_key/external_thread_key/trust_level（默认值覆盖存量 owner_web 行）；校验触发器 owa_trigger_binding 泛化——run+指纹锚不变，channel 钉死放宽为 source 本身",
+    "owa_threads 增加三元组绑定列 (source_key, external_thread_key) 与部分唯一索引；_owa_external_thread 按三元组解析或绑定线程；QQ 会话经显式绑定可成为线程（owa_thread_binding 触发器对启用中的 qq_bindings 放行，删除默认拒绝）",
+    "omniweave_observe 泛化：外部来源要求显式绑定键（缺失 422 owa_thread_binding_missing）、禁 goal_update（422）；owner_web 路径保持私有会话/QQ 会话排除；外部观察只在 observe 模式记录（dispatch 模式的外部路由待主动规则批次）",
+    "QQService.qq_admission / SchedulingService._schedule_admission 闭包按事件/出现构造，qq_accept 与 schedule_enqueue 在同一事务内调用；无登记即不变（mode=off 全部旁路）",
+    "accept_turn 的 inbox 去重合同未变：QQ（qq/<event_key>）与调度（schedule/<occurrence_id>）继续共用 (agent,channel,key) 唯一与指纹冲突语义"
+  ],
+  "gaps": [
+    "调度 observe 缺专门端到端用例（QQ 腿已覆盖共享合同；调度腿由同一 omniweave_observe 承载，下一批补 tick 驱动用例）",
+    "主动规则 off/observe/auto 与 OWA 模式解耦的规则表、多 Trigger 推进同一 Ticket 的合并路径、QQ 渠道收件者授权覆盖——后续批次",
+    "观察模式的规模/原因记录（spec §8 observe 记录潜在准入原因与规模）——字段已预留（decision/trust_level），细化随规则批次"
+  ],
+  "pending_real_machine": [
+    "真实 QQ 账号（NapCat OneBot）观察模式取证；外部来源的独立验收"
+  ]
+}
