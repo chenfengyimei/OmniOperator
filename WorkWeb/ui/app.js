@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=24";
+} from "./api.js?v=25";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -45,6 +45,8 @@ let ownerDisplayName = readOwnerName();
 let modelChoices = [];
 let currentModelId = "";
 let modelCreateBusy = false;
+let modelDisableBusy = false;
+let modelDisableTarget = null;
 const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
 
 let client;
@@ -890,8 +892,85 @@ async function submitNewModel() {
   }
 }
 
-async function switchSelectedModel() {
+function updateModelDisableControls() {
+  for (const id of ["model-disable-confirm", "model-disable-cancel", "close-model-disable"]) {
+    element(id).disabled = modelDisableBusy;
+  }
+}
+
+function openModelDisable() {
+  if (!client || !isReady()) return;
+  const id = element("model-select").value;
+  const choice = modelChoices.find((row) => row.id === id);
+  if (!id || !choice) {
+    element("model-status").textContent = "先选择一个模型。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  if (id === currentModelId) {
+    element("model-status").textContent = "当前模型不能停用；先切换到另一个模型。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  if (!Number.isInteger(choice.revision)) {
+    element("model-status").textContent = "这个模型缺少修订号，暂时不能停用。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  modelDisableTarget = choice;
+  element("model-disable-name").textContent = "「" + choice.name + "」";
+  element("model-disable-status").textContent = "";
+  modelDisableBusy = false;
+  updateModelDisableControls();
+  element("model-disable-dialog").showModal();
+  element("model-disable-cancel").focus();
+}
+
+function closeModelDisable() {
+  if (modelDisableBusy) return;
+  if (element("model-disable-dialog").open) element("model-disable-dialog").close();
+}
+
+async function confirmModelDisable() {
   const api = client;
+  const target = modelDisableTarget;
+  if (!api || !target || modelDisableBusy) return;
+  const status = element("model-disable-status");
+  modelDisableBusy = true;
+  updateModelDisableControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在停用…";
+  try {
+    await api.archiveModel(target.id, target.revision, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("model-disable-dialog").close();
+    await loadModelChoices();
+    element("model-status").textContent = "已停用「" + target.name + "」。";
+    element("model-status").dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-disable-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("model-disable-dialog").close();
+      await loadModelChoices();
+      element("model-status").textContent = "模型已经变化，已重新读取。";
+      element("model-status").dataset.tone = "muted";
+      return;
+    }
+    status.textContent = "暂时无法停用这个模型。可以再试一次。";
+  } finally {
+    modelDisableBusy = false;
+    modelDisableTarget = null;
+    updateModelDisableControls();
+  }
+}
+
+async function switchSelectedModel() {  const api = client;
   const select = element("model-select");
   const target = select.value;
   const status = element("model-status");
@@ -2773,6 +2852,19 @@ connectionForm.addEventListener("submit", async (event) => {
 element("save-owner-name").addEventListener("click", saveOwnerName);
 element("save-persona").addEventListener("click", () => void savePersona());
 element("new-model").addEventListener("click", () => void openModelDialog());
+element("disable-model").addEventListener("click", openModelDisable);
+element("model-disable-confirm").addEventListener("click", () => void confirmModelDisable());
+element("model-disable-cancel").addEventListener("click", closeModelDisable);
+element("close-model-disable").addEventListener("click", closeModelDisable);
+element("model-disable-dialog").addEventListener("cancel", (event) => {
+  if (modelDisableBusy) event.preventDefault();
+});
+element("model-disable-dialog").addEventListener("close", () => {
+  if (!modelDisableBusy) {
+    element("model-disable-status").textContent = "";
+    modelDisableTarget = null;
+  }
+});
 element("model-create").addEventListener("click", () => void submitNewModel());
 element("model-dialog-cancel").addEventListener("click", closeModelDialog);
 element("close-model-dialog").addEventListener("click", closeModelDialog);

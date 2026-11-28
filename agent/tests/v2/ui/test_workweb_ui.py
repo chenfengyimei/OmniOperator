@@ -2266,3 +2266,48 @@ def test_memory_search_reads_real_agent_memories(ui_browser, workweb_server):
         expect(page.locator("#memory-list")).not_to_contain_text("傍晚散步")
     finally:
         context.close()
+
+
+def test_settings_disables_a_non_current_model(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        settings = page.request.get(base + "/settings", headers=headers).json()
+        current_id = settings["value"]["model_profile_id"]
+        profile = page.request.get(
+            base + "/configurations/" + current_id, headers=headers
+        ).json()
+        created = page.request.post(
+            base + "/configurations",
+            headers=headers,
+            data={
+                "kind": "model",
+                "name": "待停用模型",
+                "enabled": True,
+                "value": {**profile["value"], "model": "fixture"},
+            },
+        )
+        assert created.ok
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#model-select option")).to_have_count(2)
+        page.locator("#model-select").select_option(label="待停用模型")
+        page.locator("#disable-model").click()
+        expect(page.locator("#model-disable-dialog")).to_be_visible()
+        expect(page.locator("#model-disable-name")).to_contain_text("待停用模型")
+        page.locator("#model-disable-confirm").click()
+        expect(page.locator("#model-disable-dialog")).to_be_hidden()
+        expect(page.locator("#model-status")).to_contain_text("已停用「待停用模型」")
+        expect(page.locator("#model-select option")).to_have_count(1)
+
+        page.locator("#disable-model").click()
+        expect(page.locator("#model-disable-dialog")).to_be_hidden()
+        expect(page.locator("#model-status")).to_contain_text("当前模型不能停用")
+    finally:
+        context.close()

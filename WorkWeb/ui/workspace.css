@@ -590,6 +590,8 @@ button.connection:focus-visible { outline-offset: 1px; }
 }
 #model-dialog .dialog-body { display: grid; gap: 10px; }
 #model-dialog-status:empty { display: none; }
+.model-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 4px; }
+.model-actions .inline-button { min-height: 28px; }
 .persona-section { margin-block: 14px; padding-block-start: 12px; border-top: 1px solid var(--line); }
 .persona-section h3 { color: var(--ink-strong); font-size: var(--text-14); font-weight: 650; }
 .persona-section .dialog-note { margin-block: 4px 8px; }

@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=30">
+  <link rel="stylesheet" href="workspace.css?v=31">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=34"></script>
+  <script type="module" src="app.js?v=35"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -347,7 +347,10 @@
             <label class="sr-only" for="model-select">选择模型</label>
             <select id="model-select"></select>
             <button id="switch-model" class="quiet-button" type="button">切换</button>
-            <button id="new-model" class="quiet-button" type="button" aria-label="新建模型">新建</button>
+          </div>
+          <div class="model-actions">
+            <button id="new-model" class="inline-button" type="button">新建模型</button>
+            <button id="disable-model" class="inline-button" type="button">停用模型</button>
           </div>
           <p id="model-status" class="form-message" role="status"></p>
         </section>
@@ -384,6 +387,24 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="model-disable-dialog" aria-labelledby="model-disable-title" aria-describedby="model-disable-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="model-disable-title" tabindex="-1">停用模型？</h2>
+        <p id="model-disable-copy">停用后不再出现在可选模型列表；当前模型不能停用。</p>
+      </div>
+      <button id="close-model-disable" class="close-button" type="button" aria-label="关闭停用模型">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="model-disable-name" class="memory-quote"></p>
+      <p id="model-disable-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="model-disable-cancel" class="quiet-button" type="button">取消</button>
+      <button id="model-disable-confirm" class="primary-button danger" type="button">停用</button>
+    </footer>
   </dialog>
 
   <dialog id="model-dialog" aria-labelledby="model-dialog-title" aria-describedby="model-dialog-copy">

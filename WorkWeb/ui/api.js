@@ -272,6 +272,17 @@ export class WorkbenchClient {
     return { id, name: text(row.name) || name };
   }
 
+  async archiveModel(profileId, revision, signal) {
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId) +
+        "?revision=" + encodeURIComponent(revision)),
+      signal, undefined, "DELETE",
+    );
+    const row = await json(response);
+    if (row.archived !== true) throw new ProtocolError("model");
+    return true;
+  }
+
   async switchModel(profileId, signal) {
     const saved = await this.saveSettings({ model_profile_id: profileId }, signal);
     const model = await this.#model(signal);
