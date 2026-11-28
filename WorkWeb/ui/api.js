@@ -384,12 +384,16 @@ export class WorkbenchClient {
 
   async channels(signal) {
     const response = await this.#request(this.#scope("/deliveries/channels"), signal);
-    return items(await json(response)).filter(record).map((row) => ({
-      id: text(row.id),
-      name: text(row.name) || "未命名渠道",
-      kind: text(row.kind) || text(row.transport) || "渠道",
-      enabled: row.enabled !== false,
-    })).filter((row) => row.id);
+    return items(await json(response)).filter(record).map((row) => {
+      const value = record(row.value) ? row.value : {};
+      return {
+        id: text(row.id),
+        name: text(row.name) || "未命名渠道",
+        driver: text(row.driver) || text(value.driver),
+        available: row.available === true,
+        error: text(row.error_code),
+      };
+    }).filter((row) => row.id);
   }
 
   async createSchedule({ name, prompt, time, timezone }, signal) {

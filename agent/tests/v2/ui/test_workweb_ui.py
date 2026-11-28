@@ -2722,3 +2722,35 @@ def test_tools_page_reads_a_real_schedule_occurrence(ui_browser, workweb_server)
         expect(page.locator("#schedule-occurrence-status")).to_have_text("")
     finally:
         context.close()
+
+
+def test_tools_page_lists_a_configured_channel(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        created = page.request.post(
+            base + "/configurations",
+            headers=headers,
+            data={
+                "kind": "channel",
+                "name": "QQ 助手",
+                "enabled": True,
+                "value": {"driver": "qq"},
+            },
+        )
+        assert created.status == 201, created.text()
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#channel-section")).to_be_visible()
+        expect(page.locator("#channel-list")).to_contain_text("QQ 助手")
+        expect(page.locator("#channel-list")).to_contain_text("qq")
+        expect(page.locator("#channel-list")).to_contain_text("不可用")
+        expect(page.locator("#channel-empty")).to_be_hidden()
+    finally:
+        context.close()

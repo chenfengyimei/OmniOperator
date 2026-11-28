@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=35";
+} from "./api.js?v=36";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1549,7 +1549,8 @@ async function loadChannels() {
       name.textContent = row.name;
       const detail = document.createElement("span");
       detail.className = "work-detail";
-      detail.textContent = row.kind + " · " + (row.enabled ? "已启用" : "未启用");
+      detail.textContent = (row.driver || "渠道") + " · " +
+        (row.available ? "可用" : row.error ? "不可用" : "未启用");
       item.append(name, detail);
       return item;
     }));
