@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=27";
+} from "./api.js?v=28";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -1143,6 +1143,46 @@ async function loadIntegration() {
   }
 }
 
+function schedulePattern(value) {
+  if (value.kind === "interval" && Number.isInteger(value.interval_seconds)) {
+    return "每 " + Math.max(1, Math.round(value.interval_seconds / 60)) + " 分钟";
+  }
+  if (value.kind === "once" && value.start_at) return "一次 · " + String(value.start_at);
+  const expression = String(value.expression || "");
+  return expression + (value.timezone ? " · " + String(value.timezone) : "");
+}
+
+async function loadSchedules() {
+  const api = client;
+  if (!api) return;
+  const status = element("schedule-status");
+  status.textContent = "正在读取…";
+  try {
+    const rows = await api.schedules(AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("schedule-list").replaceChildren(...rows.map((row) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const name = document.createElement("strong");
+      name.textContent = row.name;
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      detail.textContent = (row.enabled ? "已启用" : "未启用") + " · " + schedulePattern(row.value);
+      item.append(name, detail);
+      return item;
+    }));
+    element("schedule-empty").hidden = rows.length > 0;
+    status.textContent = "";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取计划。可以稍后刷新。";
+  }
+}
+
 async function loadMemory() {
   const api = client;
   if (!api || page !== "files") return false;
@@ -1806,12 +1846,14 @@ function refreshWork(name) {
   element("memory-section").hidden = !files;
   element("document-section").hidden = !files;
   element("integration-section").hidden = !files;
+  element("schedule-section").hidden = !files;
   if (files) {
     clearDocumentSearch();
     clearMemorySearch();
     void loadMemory();
     void loadDocuments();
     void loadIntegration();
+    void loadSchedules();
   }
   void showWorkPage(name, current, client, active, async (artifact, trigger) => {
     const loaded = await showArtifact(current, artifact, false, true);

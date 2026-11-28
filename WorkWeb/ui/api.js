@@ -370,6 +370,18 @@ export class WorkbenchClient {
     };
   }
 
+  async schedules(signal) {
+    const response = await this.#request(this.#scope("/schedules"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || "未命名计划",
+      enabled: row.enabled === true,
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      value: record(row.value) ? row.value : {},
+      nextDue: text(row.next_due) || text(row.next_run_at),
+    })).filter((row) => row.id);
+  }
+
   async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
     return items(await json(response)).filter(record).map((row) => ({
       id: text(row.id),

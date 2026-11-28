@@ -2379,3 +2379,40 @@ def test_tools_page_reports_extension_and_mcp_availability(ui_browser, workweb_s
         expect(page.locator("#mcp-runtime")).to_contain_text("上限 8")
     finally:
         context.close()
+
+
+def test_tools_page_lists_real_schedules(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        created = page.request.post(
+            base + "/schedules",
+            headers=headers,
+            data={
+                "name": "晨间提醒",
+                "enabled": False,
+                "value": {
+                    "kind": "cron",
+                    "expression": "0 9 * * *",
+                    "timezone": "Asia/Shanghai",
+                    "prompt": "提醒我喝水",
+                },
+            },
+        )
+        assert created.status == 201
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        expect(page.locator("#schedule-section")).to_be_visible()
+        expect(page.locator("#schedule-list")).to_contain_text("晨间提醒")
+        expect(page.locator("#schedule-list")).to_contain_text("未启用")
+        expect(page.locator("#schedule-list")).to_contain_text("0 9 * * *")
+        expect(page.locator("#schedule-list")).to_contain_text("Asia/Shanghai")
+        expect(page.locator("#schedule-empty")).to_be_hidden()
+    finally:
+        context.close()
