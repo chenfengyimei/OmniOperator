@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`5ce21a7fbbc387058aabf0c4d36f25a8e91cc466c76a5568f4f9cfa8181d6ff6`。包含 65 个职责模块、949 个源码/界面文件。
+源码指纹：`b56fc28cb879eda0de8819a6626cdcde6632db5980042a347107fa1c1fffd068`。包含 65 个职责模块、949 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -351,7 +351,7 @@
 | [agent/src/omni/adapters/persistence/omniweave_authority.py](../../../agent/src/omni/adapters/persistence/omniweave_authority.py) | V2 | 128 | Check immutable OmniWeave authority against the live V2 execution fences. |
 | [agent/src/omni/adapters/persistence/omniweave_delivery.py](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py) | V2 | 555 | Reduce durable Worker results into the original private Web conversation. |
 | [agent/src/omni/adapters/persistence/omniweave_goals.py](../../../agent/src/omni/adapters/persistence/omniweave_goals.py) | V2 | 98 | Read the execution and reconciliation scope of a versioned Ticket. |
-| [agent/src/omni/adapters/persistence/omniweave_jobs.py](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py) | V2 | 622 | Managed long jobs bound to Worker tasks: stable ids, fenced receipts, immutable cancellation. |
+| [agent/src/omni/adapters/persistence/omniweave_jobs.py](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py) | V2 | 644 | Managed long jobs bound to Worker tasks: stable ids, fenced receipts, immutable cancellation. |
 | [agent/src/omni/adapters/persistence/omniweave_mailbox.py](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py) | V2 | 765 | Deliver scoped peer traffic through durable V2 Worker turns. |
 | [agent/src/omni/adapters/persistence/omniweave_repository.py](../../../agent/src/omni/adapters/persistence/omniweave_repository.py) | V2 | 766 | Persist scoped OmniWeave admissions, execution plans and Worker dependencies. |
 | [agent/src/omni/adapters/persistence/operations_read.py](../../../agent/src/omni/adapters/persistence/operations_read.py) | V2 | 58 | Offline read-only operational snapshot; caller holds exclusive instance ownership. |
@@ -364,7 +364,7 @@
 | [agent/src/omni/adapters/persistence/reflection_media.py](../../../agent/src/omni/adapters/persistence/reflection_media.py) | V2 | 97 | Resolve media evidence from settled tool receipts and the tool-image dispatch ledger. |
 | [agent/src/omni/adapters/persistence/reflection_repository.py](../../../agent/src/omni/adapters/persistence/reflection_repository.py) | V2 | 496 | Scoped reflection review, exact excerpts and atomic owner decisions. |
 | [agent/src/omni/adapters/persistence/releases.py](../../../agent/src/omni/adapters/persistence/releases.py) | V2 | 215 | Consistent release snapshots and quarantined new-directory restores under caller-owned instance locks. |
-| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1316 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
+| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1323 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
 | [agent/src/omni/adapters/persistence/repository_base.py](../../../agent/src/omni/adapters/persistence/repository_base.py) | V2 | 52 | Common transaction-scoped identity, ownership and audit primitives. |
 | [agent/src/omni/adapters/persistence/retention_repository.py](../../../agent/src/omni/adapters/persistence/retention_repository.py) | V2 | 150 | Context barriers invalidate derived views without deleting original conversations. |
 | [agent/src/omni/adapters/persistence/routing_repository.py](../../../agent/src/omni/adapters/persistence/routing_repository.py) | V2 | 379 | Scoped immutable tier policies, run choices, promotions and actual tool manifests; no model calls or I/O. |

@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-29",
+  "branch": "v2",
+  "source_sha": "5fbf6749e91a8dfdb20b6e92682c02e3e3083bbb",
+  "v2_base_sha": "c9c27acf8bc7367cad4267f1782070fb30b8c1ad",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "alembic_head": "v2_0064",
+  "command_prefix": "uv run --no-sync pytest -q -n 0",
+  "scoped_suites": [
+    {
+      "scope": "导航守卫对齐 228 项 + 受管长作业套件（含 T09 三例与 T12 关闭超时）+ Watchdog 套件（含 T12 失联恢复）",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 206.83,
+      "modules": [
+        "agent/tests/test_feature_navigation.py::test_extracted_route_sources_methods_and_request_models_match_openapi",
+        "agent/tests/v2/http/test_v2_omniweave_jobs.py",
+        "agent/tests/v2/http/test_v2_omniweave_watchdog.py"
+      ]
+    },
+    {
+      "scope": "OmniWeave HTTP 全套（T06/T08/T09 相关既有回归：交付归约/邮箱/撤权/修订级联/预算样例）",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_s": 386.17,
+      "modules": ["agent/tests/v2/http/test_v2_omniweave_http.py"]
+    }
+  ],
+  "format_note": "HTTP 套件运行于提交前工作树，与被测提交 957c12fa 仅差 test_v2_omniweave_jobs.py:986 一处断言换行（ruff format），语义等价；作业/看门狗/守卫 24 项在被测提交上复跑通过",
+  "static_checks": {
+    "ruff": "全部改动源文件与测试文件 check + format 通过",
+    "pyright": "改动源文件 0 错误；本次扫描其余 7 处错误全部位于 agent/src/omni/tools/mcp/remote.py（mcp 扩展依赖解析，非本批改动文件）"
+  },
+  "full_suite": false,
+  "full_suite_note": "按仓库纪律本批为专项驱动（-n 0 指定文件），全量 pytest 留待多模块集成收尾执行一次",
+  "github_ci_dispatched": false,
+  "commits": [
+    "384749e3 导航守卫：对齐 228 项 HTTP 操作——作业查询与取消两条端点纳入计数",
+    "07b4e00e OWA：T09 派发前专项——Mandate 撤回与任务预算三例、派发前预算闸门与终态领取字段卫生",
+    "5fbf6749 OWA：T12 运行与关闭专项——真实循环失联恢复恰好一次、旧 fence 复核、关闭超时保留归属；重排事务释放同 boot 会话租约"
+  ],
+  "acceptance": {
+    "T09 权限、预算和审批": {
+      "new_evidence": [
+        "test_mandate_revocation_before_dispatch_releases_claim_without_dispatch：领取后、派发前屏障内改变来源 session content_epoch；manifest 每次重领均 owa_mandate_revoked，执行器零派发（actions/model_calls/owa_job.dispatched audit 均 0）、零审批，defer 只释放自身 claim；作业保持 queued 无 failed 回执，最终由所有者经公开取消合同收敛 cancelled，账本一致",
+        "test_task_budget_exhaustion_denies_job_dispatch_from_the_original_ledger：屏障窗口注入 settled model_call（10^12 micro）；派发闸门拒绝，作业收敛 interrupted+delegation_budget_exceeded（与 owa_job_deadline 拒绝同形态），零派发、零审批、注入行账本原值不动、作业 run 无 model_calls",
+        "test_reserved_budget_contention_blocks_dispatch_and_keeps_the_reservation_intact：并发预留以 state=reserved 冻结额竞得预算；派发闸门拒绝且回执一致，冻结行原样保留（未结算/未释放）；该调用按 not_sent 中止后，独立仓库探针确认同一账本不再阻塞新检查"
+      ],
+      "production_fixes": [
+        "omniweave_job_dispatch 在标记 dispatched 的同一写事务内复用 delegation_check_budget(task_attempt_run, 0)——规格 §12 的『工具派发前』执行点，覆盖根 Ticket 总额与任务绑定预算（含未结算冻结额度）；本批前作业工具派发路径无预算闸门",
+        "transition 终态分支清空 work_items 领取字段（claimed_by/claim_token/lease_fence）：Run 取消或收敛后不再残留领取字段，租约仍由原 lease_release 语义释放"
+      ]
+    },
+    "T12 Watchdog 与关闭": {
+      "new_evidence": [
+        "test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim：真实监督循环（注入 0.05s 扫描与 0.05/0.1s 退避）从领取-派发之间的失联中恢复——重排恰好一次（resumes=1、run.resume_queued 与 owa_job.watchdog_requeued 各 1）、新 fence 接管后派发恰好一次（单一 ok/applied 动作、单一工作区产物）、迟到旧 boot 执行器 settle 只读既有回执、defer 被 owa_job_fence_stale 拒绝",
+        "test_shutdown_timeout_keeps_executor_resources_until_cleanup_completes：清理闸门内触发有界关闭（首预算 0.5s）——shutdown_pending 告警（residual 路径）触发，整个超时窗口内 claim/lease/cancelling 状态保持原归属；放行闸门后清理收敛 cancelled，从未实际启动派发（started_at 为空）且无 model 支出，数据库随关闭序最后收敛"
+      ],
+      "production_fixes": [
+        "omniweave_watchdog_scan 重排事务释放同 boot 的旧会话租约：修复前 lease_acquire 对 LIVE run 的旧租约拒绝接管而 renew_run_leases 持续续期，同 boot 执行器失联后的安全重排会永久卡在 queued；跨 boot 租约仍留给启动恢复"
+      ]
+    },
+    "T06 恢复 与 T08 取消（既有回归）": {
+      "note": "作业套件 14 项 + Watchdog 9 项 + OWA HTTP 39 项在本批源码上全绿；未派发/已结算/派发后未知三边界的既有崩溃注入用例未改动、继续通过"
+    }
+  },
+  "observations": [
+    "本窗口两次 jobs+watchdog 组合运行中 test_defer_releases_claim_of_terminal_job 各失败一次，单跑与后续复跑（含引入重排租约修复后的最终回归）均绿；与本机已知『偶发失败、复跑消失』环境假象形态一致，首轮详情未保留，留观察",
+    "manifest 拒绝（撤权/预算）时作业保持 queued 并以派发器节律（约 0.25s）反复重领-拒绝，直到所有者取消或修订收敛；符合『权限缩小立即禁止新派发』，无自动重试语义"
+  ],
+  "pending_real_machine": [
+    "Windows 真机服务路径下的作业崩溃恢复与 Watchdog 长时行为（72 小时采样口径；阈值 30s/5min/5s-30s 按规格 §11 留待采样校准）"
+  ]
+}

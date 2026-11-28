@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "5ce21a7fbbc387058aabf0c4d36f25a8e91cc466c76a5568f4f9cfa8181d6ff6",
+  "source_sha256": "b56fc28cb879eda0de8819a6626cdcde6632db5980042a347107fa1c1fffd068",
   "modules": [
     {
       "id": "v2-domain",
@@ -575,7 +575,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 78311,
+      "lines": 78340,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -24194,7 +24194,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.omniweave_jobs",
-      "lines": 622,
+      "lines": 644,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.omniweave_attempts",
@@ -24384,7 +24384,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories.omniweave_job_bind",
-          "line": 287,
+          "line": 296,
           "kind": "function",
           "parameters": [
             "self",
@@ -24400,7 +24400,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories.omniweave_job_settle",
-          "line": 299,
+          "line": 308,
           "kind": "function",
           "parameters": [
             "self",
@@ -24424,7 +24424,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories._job_release",
-          "line": 354,
+          "line": 363,
           "kind": "function",
           "parameters": [
             "self",
@@ -24444,7 +24444,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories.omniweave_job_defer",
-          "line": 372,
+          "line": 381,
           "kind": "function",
           "parameters": [
             "self",
@@ -24462,7 +24462,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories.omniweave_job_cancel",
-          "line": 409,
+          "line": 418,
           "kind": "function",
           "parameters": [
             "self",
@@ -24476,7 +24476,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories.omniweave_job_recover",
-          "line": 437,
+          "line": 446,
           "kind": "function",
           "parameters": [
             "self"
@@ -24485,7 +24485,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories._job_supervision",
-          "line": 466,
+          "line": 475,
           "kind": "function",
           "parameters": [
             "self",
@@ -24497,7 +24497,7 @@
         },
         {
           "name": "OmniWeaveJobRepositories.omniweave_watchdog_scan",
-          "line": 516,
+          "line": 525,
           "kind": "function",
           "parameters": [
             "self"
@@ -26355,7 +26355,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.repository",
-      "lines": 1316,
+      "lines": 1323,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.action_review_repository",
@@ -26756,7 +26756,7 @@
         },
         {
           "name": "Repositories.event",
-          "line": 533,
+          "line": 540,
           "kind": "function",
           "parameters": [
             "self",
@@ -26774,7 +26774,7 @@
         },
         {
           "name": "Repositories.messages",
-          "line": 550,
+          "line": 557,
           "kind": "function",
           "parameters": [
             "self",
@@ -26790,7 +26790,7 @@
         },
         {
           "name": "Repositories.run_context",
-          "line": 568,
+          "line": 575,
           "kind": "function",
           "parameters": [
             "self",
@@ -26804,7 +26804,7 @@
         },
         {
           "name": "Repositories.finish",
-          "line": 577,
+          "line": 584,
           "kind": "function",
           "parameters": [
             "self",
@@ -26822,7 +26822,7 @@
         },
         {
           "name": "Repositories.reserve_call",
-          "line": 607,
+          "line": 614,
           "kind": "function",
           "parameters": [
             "self",
@@ -26844,7 +26844,7 @@
         },
         {
           "name": "Repositories._call_route",
-          "line": 653,
+          "line": 660,
           "kind": "function",
           "parameters": [
             "self",
@@ -26858,7 +26858,7 @@
         },
         {
           "name": "Repositories.begin_call",
-          "line": 666,
+          "line": 673,
           "kind": "function",
           "parameters": [
             "self",
@@ -26872,7 +26872,7 @@
         },
         {
           "name": "Repositories.settle_call",
-          "line": 686,
+          "line": 693,
           "kind": "function",
           "parameters": [
             "self",
@@ -26890,7 +26890,7 @@
         },
         {
           "name": "Repositories.prepare_action",
-          "line": 742,
+          "line": 749,
           "kind": "function",
           "parameters": [
             "self",
@@ -26910,7 +26910,7 @@
         },
         {
           "name": "Repositories.pending_approvals",
-          "line": 807,
+          "line": 814,
           "kind": "function",
           "parameters": [
             "self",
@@ -26922,7 +26922,7 @@
         },
         {
           "name": "Repositories.resolve_approval",
-          "line": 822,
+          "line": 829,
           "kind": "function",
           "parameters": [
             "self",
@@ -26940,7 +26940,7 @@
         },
         {
           "name": "Repositories.authorize_action",
-          "line": 846,
+          "line": 853,
           "kind": "function",
           "parameters": [
             "self",
@@ -26954,7 +26954,7 @@
         },
         {
           "name": "Repositories.extension_dispatch",
-          "line": 877,
+          "line": 884,
           "kind": "function",
           "parameters": [
             "self",
@@ -26972,7 +26972,7 @@
         },
         {
           "name": "Repositories._extension_revoke",
-          "line": 907,
+          "line": 914,
           "kind": "function",
           "parameters": [
             "self",
@@ -26984,7 +26984,7 @@
         },
         {
           "name": "Repositories.settle_action",
-          "line": 947,
+          "line": 954,
           "kind": "function",
           "parameters": [
             "self",
@@ -27000,7 +27000,7 @@
         },
         {
           "name": "Repositories.action",
-          "line": 998,
+          "line": 1005,
           "kind": "function",
           "parameters": [
             "self",
@@ -27014,7 +27014,7 @@
         },
         {
           "name": "Repositories.run_applied_writes",
-          "line": 1016,
+          "line": 1023,
           "kind": "function",
           "parameters": [
             "self",
@@ -27028,7 +27028,7 @@
         },
         {
           "name": "Repositories.run_completion",
-          "line": 1042,
+          "line": 1049,
           "kind": "function",
           "parameters": [
             "self",
@@ -27042,7 +27042,7 @@
         },
         {
           "name": "Repositories.cancel",
-          "line": 1074,
+          "line": 1081,
           "kind": "function",
           "parameters": [
             "self",
@@ -27056,7 +27056,7 @@
         },
         {
           "name": "Repositories.cancel_approvals",
-          "line": 1103,
+          "line": 1110,
           "kind": "function",
           "parameters": [
             "self"
@@ -27065,7 +27065,7 @@
         },
         {
           "name": "Repositories.close_run_actions",
-          "line": 1120,
+          "line": 1127,
           "kind": "function",
           "parameters": [
             "self",
@@ -27079,7 +27079,7 @@
         },
         {
           "name": "Repositories.recover",
-          "line": 1167,
+          "line": 1174,
           "kind": "function",
           "parameters": [
             "self"
@@ -27088,7 +27088,7 @@
         },
         {
           "name": "Repositories.query",
-          "line": 1274,
+          "line": 1281,
           "kind": "function",
           "parameters": [
             "self",

@@ -8,7 +8,7 @@
 
 | 位置 | 已有进展 | 当前验收边界 |
 | --- | --- | --- |
-| Gitee `v2` | 基线 `1330ec70` 已收录 Phase 4 公开作业查询、取消、Watchdog 与验收台账。V2 插件化迁移、OWA Phase 3、V2 工作台改造和 WorkWeb 联调版已合入。迁移头仍为 `v2_0064`、167 张声明表。 | Phase 4 源码 `43a28074` 的 Windows 作业与合同 12 项、OWA HTTP 39 项、Watchdog 7 项专项通过。派发前撤权与预算、短时故障与重连、关闭超时仍待专项。最终候选的全量、原生平台和 72 小时需另行取证。 |
+| Gitee `v2` | 基线 `1330ec70` 已收录 Phase 4 公开作业查询、取消、Watchdog 与验收台账。V2 插件化迁移、OWA Phase 3、V2 工作台改造和 WorkWeb 联调版已合入。迁移头仍为 `v2_0064`、167 张声明表。 | Phase 4 源码 `43a28074` 的 Windows 作业与合同 12 项、OWA HTTP 39 项、Watchdog 7 项专项通过。派发前撤权/预算与短时故障/关闭超时专项已在 `5fbf6749` 补齐（owa-phase4-predispatch-close-2026-11-29.json）。最终候选的全量、原生平台和 72 小时需另行取证。 |
 | macOS 历史候选 | `b29409d0` 对应的旧 arm64 候选有隔离 wheel、用户域服务、Keychain 和升级回滚回执。旧授权 helper `9360128b` 验过 AX、ScreenCaptureKit、语义与前台样例。 | 当时替换为候选 helper 后权限探针返回 denied，因而实际桌面动作使用了旧 helper。本轮要在**同一新候选 wheel 与同一新签名 helper**上重新取证。 |
 
 [现行状态](STATUS.md) · [OWA 实现](reference/OMNIWEAVE.md) · [Phase 4 验收证据](evidence/owa-phase4-jobs-watchdog-2026-11-28.json) · [2026-11-23 macOS 候选证据](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-macos-release-candidate-2026-11-23.json)
@@ -107,7 +107,7 @@ uv run --no-sync python agent/scripts/accept_macos_desktop.py \
 
 前几批可以和 Windows 的 Phase 4 专项收尾同时推进。现在就用现有 macOS 适配器准备可控窗体、输入争用和断线夹具，梳理当前身份、授权、资源键、执行器清理及健康观测怎样映射到数字身体。准备中发现公共合同缺口时记清失败场景、现有端口和受影响调用方，交共享集成批次协调。
 
-基于已合入的 Phase 4 实现核对现有端口。Windows 补齐相关 T09 和 T12 缺口并确认资源与恢复合同后，再启用 macOS 数字身体的生产派发。用同一原生桌面资源上的两条独立 Worker 流和可控中断验收以下合同。
+基于已合入的 Phase 4 实现核对现有端口。Windows 的 T09 和 T12 缺口已在 `5fbf6749` 补齐（证据见 owa-phase4-predispatch-close-2026-11-29.json），确认资源与恢复合同后即可启用 macOS 数字身体的生产派发。用同一原生桌面资源上的两条独立 Worker 流和可控中断验收以下合同。
 
 - **T07** 同一资源只允许一个有效写持有人。断线时保留可解释的等待，恢复前确认旧执行器已静默，再重新核对授权、观测和新 fence。
 - **T08** 取消后保留既有回执和实际清理义务。迟到结果不能覆盖新分配。派发结果未知进入原核查面，重复写入次数为 0。
