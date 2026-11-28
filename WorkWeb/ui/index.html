@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=36">
+  <link rel="stylesheet" href="workspace.css?v=37">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=44"></script>
+  <script type="module" src="app.js?v=45"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -344,7 +344,10 @@
           <h3 id="artifact-title"></h3>
           <p id="artifact-meta" class="artifact-meta"></p>
           <div id="artifact-body" class="artifact-body"></div>
-          <button id="open-artifact" class="open-artifact" type="button">打开完整产物</button>
+          <div class="artifact-actions">
+            <button id="open-artifact" class="open-artifact" type="button">打开完整产物</button>
+            <button id="download-artifact" class="quiet-button" type="button">下载</button>
+          </div>
         </article>
         <div id="artifact-empty" class="empty-state">
           <p>这段会话还没有产物。</p>

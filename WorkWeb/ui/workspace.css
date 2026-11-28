@@ -888,6 +888,9 @@ button.connection:focus-visible { outline-offset: 1px; }
   transition: background .15s var(--ease), border-color .15s var(--ease);
 }
 #open-artifact:hover { border-color: var(--moss-deep); background: var(--moss-soft); }
+.artifact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.artifact-actions #open-artifact { margin-top: 0; }
+.artifact-actions .quiet-button { min-height: 36px; }
 .empty-state {
   max-width: 52ch; margin-top: 18px; padding: 18px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface);

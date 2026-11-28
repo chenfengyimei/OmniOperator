@@ -1698,6 +1698,12 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         expect(page.locator("#thread-log")).to_contain_text("OmniWeave 交付", timeout=30000)
         expect(page.locator("#artifact-title")).to_have_text("report", timeout=30000)
         expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=30000)
+        with page.expect_download() as download_info:
+            page.get_by_role("button", name="下载", exact=True).click()
+        downloaded = download_info.value
+        assert downloaded.suggested_filename == "report.txt"
+        with open(downloaded.path(), encoding="utf-8") as handle:
+            assert "交付正文" in handle.read()
         delivery = wait_dispatch_delivery(page, base, headers, session_id)
         artifacts = delivery["omniweave_delivery"]["artifacts"]
         assert len(artifacts) == 1 and artifacts[0]["name"] == "report"

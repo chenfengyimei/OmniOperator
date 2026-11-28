@@ -3599,6 +3599,22 @@ for (const name of ["sessions", "artifacts"]) {
   });
 }
 element("session-search").addEventListener("input", () => renderSessions());
+function downloadArtifact() {
+  if (!selection || typeof selection.content !== "string") return;
+  const title = element("artifact-title").textContent.trim() || "artifact";
+  const base = title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "artifact";
+  const blob = new Blob([selection.content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = /\.(txt|md|markdown)$/i.test(base) ? base : base + ".txt";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  element("artifacts-status").textContent = "已开始下载「" + title + "」。";
+}
+
 function openReport(trigger, artifact) {
   if (selection.content === null) return;
   if (artifact && (selection.artifactId !== artifact.id ||
@@ -3609,6 +3625,7 @@ function openReport(trigger, artifact) {
 }
 
 element("open-artifact").addEventListener("click", (event) => openReport(event.currentTarget));
+element("download-artifact").addEventListener("click", downloadArtifact);
 element("close-artifact").addEventListener("click", () => detail.close());
 element("approval-allow").addEventListener("click", () => {
   const request = currentApprovalRequest();
