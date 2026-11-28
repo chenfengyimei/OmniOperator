@@ -50,6 +50,7 @@ const toolNames = {
   calendar_add: "添加日历安排", calendar_list: "查看日程",
   files_list: "列出文件", files_read: "读取文件", files_write: "写入文件",
   email_search: "搜索邮件", email_send: "发送邮件", qq_send: "发送消息",
+  memory_remember: "保存记忆", memory_forget: "遗忘记忆", memory_search: "查找记忆",
 };
 const workerTimeFormat = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const element = (id) => document.getElementById(id);
@@ -64,6 +65,19 @@ const detailTabs = [
 const eventLabels = {
   "delegation.created": "委派已创建",
   "action.completed": "动作已完成",
+  "action.denied": "工具被拒绝",
+  "action.executing": "正在执行工具",
+  "action.prepared": "准备执行工具",
+  "run.cancelled": "已停止",
+  "run.failed": "未完成",
+  "run.interrupted": "已中断",
+  "run.queued": "已受理",
+  "run.running": "开始处理",
+  "run.succeeded": "已完成",
+  "run.waiting_approval": "等待你的决定",
+  "model.completed": "模型回复完成",
+  "model.started": "正在调用模型",
+  "routing.selected": "已选择工作方式",
   started: "开始处理",
   running: "正在处理",
   completed: "已完成",
@@ -117,6 +131,42 @@ function record(row) {
   if (Object.hasOwn(labels, row.state)) status.dataset.state = row.state;
   item.append(node("strong", row.label), status);
   if (row.detail) item.append(node("p", row.detail, "work-detail"));
+  return item;
+}
+
+function activityRecord(row, current, api, active) {
+  const input = row.inputId ? current.rows.find((message) => message.id === row.inputId)?.text.trim() : "";
+  const label = row.label || (input && input.split("\n", 1)[0].slice(0, 96)) || "会话中的工作";
+  const item = record({ ...row, label });
+  if (!api || !row.id) return item;
+  const details = node("details", "", "activity-events");
+  const body = node("div", "", "activity-events-body");
+  details.append(node("summary", "查看执行记录"), body);
+  let loaded = false;
+  details.addEventListener("toggle", () => {
+    if (!details.open || loaded) return;
+    loaded = true;
+    body.replaceChildren(node("p", "正在读取执行记录…", "work-detail"));
+    api.events(row.id, AbortSignal.timeout(10000)).then((events) => {
+      if (!active()) return;
+      if (!events.length) {
+        body.replaceChildren(node("p", "这次运行没有执行记录。", "work-detail"));
+        return;
+      }
+      const list = node("ul", "", "activity-list");
+      for (const event of events) {
+        const entry = node("li", "");
+        entry.append(node("strong", Object.hasOwn(eventLabels, event.kind) ? eventLabels[event.kind] : "执行更新"));
+        const parsed = Date.parse(event.at);
+        if (Number.isFinite(parsed)) entry.append(node("time", workerTimeFormat.format(parsed), "activity-time"));
+        list.append(entry);
+      }
+      body.replaceChildren(list);
+    }).catch(() => {
+      if (active()) body.replaceChildren(node("p", "暂时无法读取执行记录。", "work-detail"));
+    });
+  });
+  item.append(details);
   return item;
 }
 
@@ -419,7 +469,7 @@ function openWorkerDetail(worker, trigger, current, api, active) {
   });
 }
 
-function approvalRow(request, api, active, finish, onApprovalDecided) {
+function approvalRow(request, api, active, finish, onApprovalDecided, confirm) {
   const item = node("li", "");
   const status = node("span", "待决定", "state-pill");
   status.dataset.state = "waiting_approval";
@@ -433,6 +483,7 @@ function approvalRow(request, api, active, finish, onApprovalDecided) {
   const feedback = node("p", "", "work-detail");
   feedback.setAttribute("role", "status");
   const decide = async (allowed) => {
+    if (allowed && confirm && !(await confirm(request))) return;
     for (const control of actions.querySelectorAll("button")) control.disabled = true;
     feedback.textContent = "正在提交决定…";
     try {
@@ -440,8 +491,15 @@ function approvalRow(request, api, active, finish, onApprovalDecided) {
       else exampleResolved = true;
       onApprovalDecided();
       if (active()) finish(item, allowed ? "已记录这次允许。" : "已记录这次拒绝。");
-    } catch {
+    } catch (error) {
       if (!active()) return;
+      const statusCode = Number(error?.status);
+      if (statusCode === 409 || statusCode === 404) {
+        onApprovalDecided();
+        feedback.textContent = statusCode === 409 ?
+          "审批的策略已更新，已重新读取当前请求。" : "这项审批已经处理过，已重新读取当前列表。";
+        return;
+      }
       feedback.textContent = "暂时无法确认决定。请重新打开审批核对状态。";
     }
   };
@@ -462,7 +520,7 @@ async function rowsFor(page, current, api) {
   return api.tasks(current.id, signal);
 }
 
-export async function showWorkPage(page, current, api, active, openReport, onApprovalDecided) {
+export async function showWorkPage(page, current, api, active, openReport, onApprovalDecided, confirm) {
   bindWorkerDetail();
   clearWorkerDetail();
   const list = element("work-list");
@@ -513,10 +571,11 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
       element("work-title").focus({ preventScroll: true });
     };
     list.append(...rows.map((row) => {
-      if (page === "approvals") return approvalRow(row, api, active, finish, onApprovalDecided);
+      if (page === "approvals") return approvalRow(row, api, active, finish, onApprovalDecided, confirm);
       if (page === "workers") {
         return workerRecord(row, (control) => openWorkerDetail(row, control, current, api, active));
       }
+      if (page === "activity") return activityRecord(row, current, api, active);
       return record({ ...row, label: row.label || "会话中的工作" });
     }));
   } catch {

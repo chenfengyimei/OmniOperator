@@ -362,12 +362,29 @@ button.state-pill { min-height: 28px; }
 }
 .activity-time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .session-approval {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: 8px; margin-top: 14px; padding: 9px 12px; border: 1px solid var(--warning);
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 8px 12px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--warning);
   border-radius: 5px; background: var(--warning-soft); color: var(--warning);
 }
+.session-approval-copy { flex: 1 1 260px; min-width: 0; }
 .session-approval h2 { font-size: var(--text-12); }
 .session-approval p { color: var(--ink); font-size: var(--text-12); overflow-wrap: anywhere; }
+.session-approval-scope { margin-top: 3px; color: var(--muted) !important; font-size: 11px !important; }
+.session-approval-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-inline-start: auto;
+}
+.session-approval-actions .text-button { min-height: 36px; color: var(--warning); }
+.session-approval-actions .quiet-button, .session-approval-actions .primary-button {
+  min-height: 36px; padding: 6px 12px;
+}
+.session-approval-actions .quiet-button { border-color: color-mix(in srgb, var(--warning) 55%, var(--line)); background: transparent; }
+.session-approval-actions .primary-button { background: var(--warning); color: var(--surface-raised); }
+.session-approval-actions .primary-button:hover { background: color-mix(in srgb, var(--warning) 82%, var(--ink)); }
+.session-notice {
+  margin-top: 8px; color: var(--moss-ink); font-size: var(--text-12); line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.session-notice:empty { display: none; }
 
 /* Connection entry and real-state gate. A rule on the reading edge, no card. */
 button.connection { cursor: pointer; text-align: start; }
@@ -452,6 +469,14 @@ button.connection:focus-visible { outline-offset: 1px; }
   padding: 1px 4px; border: 1px solid var(--line); border-radius: 3px;
   background: var(--surface-muted); color: var(--ink); font-size: var(--text-12);
 }
+.approval-tool { color: var(--ink); font-size: var(--text-14); font-weight: 650; line-height: 1.6; overflow-wrap: anywhere; }
+.approval-arguments {
+  max-height: min(34vh, 280px); margin-top: 8px; margin-bottom: 10px; overflow: auto;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink);
+  font-family: var(--font-mono, ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace);
+  font-size: 11px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere;
+}
 
 /* Composer: a clear, bounded end to the reading column. */
 .composer {
@@ -490,6 +515,16 @@ button.connection:focus-visible { outline-offset: 1px; }
 #send:hover { background: var(--moss); }
 #send:active { transform: translateY(1px); }
 #send:disabled { background: var(--surface-muted); color: var(--muted); }
+#stop {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: 0 0 auto; min-height: 38px; padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line-strong));
+  border-radius: var(--radius-sm); background: transparent; color: var(--danger);
+  font-size: var(--text-12); font-weight: 650; line-height: 1.4;
+  transition: background .15s var(--ease), border-color .15s var(--ease);
+}
+#stop:hover { background: var(--danger-soft); }
+#stop:disabled { border-color: var(--line); background: var(--surface-muted); color: var(--muted); cursor: not-allowed; }
 #composer-status { min-width: 0; margin-left: auto; color: var(--muted); font-size: var(--text-12); font-weight: 400; text-align: right; }
 #composer-status:empty { display: none; }
 #jump-latest {
@@ -529,6 +564,14 @@ button.connection:focus-visible { outline-offset: 1px; }
 .activity-list details { margin-block: var(--space-2); font-size: var(--text-13); }
 .activity-list pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .work-actions { display: flex; gap: var(--space-2); margin-block-start: var(--space-3); }
+.activity-events { margin-block: 6px 2px; }
+.activity-events summary {
+  min-height: 30px; padding-block: 4px; color: var(--moss-ink);
+  cursor: pointer; font-size: var(--text-12); line-height: 1.5;
+}
+.activity-events summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.activity-events-body .activity-list { margin-top: 4px; border-top: 1px solid var(--line); }
+.activity-events-body .activity-list > li { grid-template-columns: minmax(0, 1fr) auto; padding: 6px 2px; }
 .activity-list > li > :is(.work-detail, details, .work-actions) { grid-column: 1 / -1; margin-block: 0; }
 .work-action {
   min-height: 36px; padding: 6px 12px; margin-inline-end: var(--space-2);
@@ -786,6 +829,9 @@ dialog::backdrop { background: var(--overlay); }
   #connection-title { font-size: 22px; }
   .connection-actions { gap: 6px; }
   .connection-actions .primary-button, .connection-actions .quiet-button { flex: 1 1 auto; }
+  .session-approval-actions { width: 100%; margin-inline-start: 0; }
+  .session-approval-actions .primary-button, .session-approval-actions .quiet-button { flex: 1 1 auto; }
+  .approval-arguments { max-height: min(30vh, 220px); }
   dialog { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); border-radius: var(--radius-md); }
   #artifact-dialog { width: calc(100vw - 20px); }
   .dialog-head { padding: 15px 16px 12px; }

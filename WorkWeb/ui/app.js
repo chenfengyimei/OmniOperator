@@ -5,8 +5,8 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=8";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=7";
+} from "./api.js?v=10";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=9";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
 const element = (id) => document.getElementById(id);
@@ -19,6 +19,7 @@ const activitySummaryList = element("activity-summary-list");
 const send = element("send");
 const settings = element("settings-dialog");
 const detail = element("artifact-dialog");
+const approvalDialog = element("approval-dialog");
 const narrow = matchMedia("(max-width: 900px)");
 const drafts = new Map();
 const positions = new Map();
@@ -47,6 +48,10 @@ let sending = false;
 let sendingSelection;
 let page = "conversation";
 let workRevision = 0;
+let approvalDecision = null;
+let approvalConfirm = null;
+let stoppingRun = null;
+let demoApprovalResolved = false;
 let openedPane;
 let paneTrigger;
 let connection = {
@@ -310,6 +315,12 @@ function setPhase(phase, problem = null) {
 function clearSessionSurface() {
   workspace = blankWorkspace;
   selection = undefined;
+  approvalDecision = null;
+  stoppingRun = null;
+  demoApprovalResolved = false;
+  if (approvalDialog.open) approvalDialog.close();
+  notifySession("");
+  element("stop").hidden = true;
   element("session-title").textContent = "主会话";
   element("session-context").textContent = "";
   element("session-state").textContent = "";
@@ -601,8 +612,8 @@ function refreshWork(name) {
     const loaded = await showArtifact(current, artifact, false, true);
     if (loaded && active()) openReport(trigger, artifact);
   }, () => {
-    if (api === client) void refreshApprovalSummary(selection);
-  });
+    if (api === client && selection) void loadConversation(selection);
+  }, confirmApproval);
 }
 
 function showPage(name) {
@@ -762,6 +773,8 @@ function renderActivitySummary(current) {
   }));
   element("activity-total").textContent = recent.length + " 项";
   sessionActivity.hidden = !recent.length;
+  renderStopControl();
+  setSendState();
   if (client && follow && current === selection && conversationVisible() && current.loaded) followLatestMessages();
   else syncJumpLatest();
 }
@@ -775,6 +788,7 @@ function renderSessionState(current) {
 }
 
 function renderApprovalSummary(current) {
+  if (!current) return;
   const follow = isFollowingMessages();
   const waiting = current.approvals || [];
   const runIds = new Set(current.runs.map((run) => run.id));
@@ -786,12 +800,25 @@ function renderApprovalSummary(current) {
   link.hidden = !scoped.length;
   link.textContent = scoped.length + " 项待审批";
   link.dataset.state = "waiting_approval";
-  element("session-approval").hidden = !scoped.length;
-  if (scoped.length) {
-    const request = scoped[0];
+  const panel = element("session-approval");
+  const request = scoped[0];
+  const resolved = !client && demoApprovalResolved;
+  panel.hidden = !request || resolved;
+  if (request && !resolved) {
     const target = request.arguments?.文件 ?? request.arguments?.path;
     element("session-approval-description").textContent = approvalLabel(request) +
       (typeof target === "string" ? " · " + target : "");
+    const expires = request.expiresAt ? formatDate(request.expiresAt, timeFormat) : "";
+    element("session-approval-scope").textContent = "只执行这一次" +
+      (expires ? " · " + expires + " 前有效" : "") +
+      (scoped.length > 1 ? " · 本会话还有 " + (scoped.length - 1) + " 项" : "");
+    const busy = approvalDecision === request.id;
+    const allow = element("approval-allow");
+    const deny = element("approval-deny");
+    allow.disabled = busy;
+    deny.disabled = busy;
+    allow.textContent = busy ? "正在提交…" : "允许一次";
+    deny.textContent = busy ? "正在提交…" : "拒绝";
   }
   if (current === selection && client && follow && conversationVisible() && current.loaded) {
     followLatestMessages();
@@ -817,6 +844,162 @@ async function refreshApprovalSummary(current) {
     }
     current.approvals = null;
     renderApprovalSummary(current);
+  }
+}
+
+function notifySession(message) {
+  const notice = element("session-notice");
+  notice.textContent = message || "";
+  notice.hidden = !notice.textContent;
+}
+
+function currentApprovalRequest() {
+  const waiting = selection?.approvals || [];
+  if (!client) return waiting[0];
+  const runIds = new Set((selection?.runs || []).map((run) => run.id));
+  return waiting.find((request) => runIds.has(request.runId));
+}
+
+function confirmApproval(request) {
+  if (approvalDialog.open) approvalDialog.close();
+  const label = approvalLabel(request);
+  element("approval-dialog-summary").textContent = "将执行 " + label + "，只会这一次。";
+  element("approval-dialog-tool").textContent = label + (label === request.tool ? "" : " · " + request.tool);
+  const payload = JSON.stringify(request.arguments ?? {}, null, 2);
+  element("approval-dialog-arguments").textContent = payload.length > 4000 ? payload.slice(0, 4000) + "…" : payload;
+  element("approval-dialog-error").textContent = "";
+  element("approval-confirm").disabled = false;
+  element("approval-cancel").disabled = false;
+  return new Promise((resolve) => {
+    approvalConfirm = resolve;
+    showDialog(approvalDialog, document.activeElement);
+    element("approval-cancel").focus();
+  });
+}
+
+async function settleRunAfterDecision(api, runId) {
+  const deadline = performance.now() + 20000;
+  let state = "waiting_approval";
+  let leftWaiting = false;
+  while (api === client && performance.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    try {
+      state = await api.run(runId, AbortSignal.timeout(8000));
+    } catch {
+      return "unavailable";
+    }
+    if (api !== client) return "unavailable";
+    if (terminalRuns.has(state)) return state;
+    if (state !== "waiting_approval") leftWaiting = true;
+    else if (leftWaiting) return "waiting_approval";
+  }
+  return state;
+}
+
+async function decideApproval(request, allowed) {
+  if (!request || approvalDecision) return;
+  if (!client) {
+    demoApprovalResolved = true;
+    notifySession(allowed ? "演示中已记录这次允许。" : "演示中已记录这次拒绝。");
+    renderApprovalSummary(selection);
+    return;
+  }
+  if (allowed && !(await confirmApproval(request))) return;
+  const api = client;
+  approvalDecision = request.id;
+  renderApprovalSummary(selection);
+  try {
+    await api.decide(request, allowed, AbortSignal.timeout(15000));
+    const state = await settleRunAfterDecision(api, request.runId);
+    if (api !== client) return;
+    notifySession(allowed ? "已记录这次允许。" : "已记录这次拒绝。");
+    if (state === "unavailable") notifySession("决定已提交，暂时无法读取后续进度。");
+    if (selection) {
+      try {
+        await loadConversation(selection);
+        await refreshApprovalSummary(selection);
+      } catch (error) {
+        if (error instanceof RequestError && error.status === 401) expireConnection();
+      }
+    }
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      notifySession(error.status === 409 ? "审批的策略已更新，已重新读取当前请求。" : "这项审批已经处理过，已重新读取。");
+      if (selection) {
+        await refreshApprovalSummary(selection);
+        await refreshActivitySummary(selection).catch(() => {});
+      }
+    } else {
+      notifySession("暂时无法确认决定。可以再试一次；同一请求不会重复执行。");
+    }
+  } finally {
+    approvalDecision = null;
+    if (selection) renderApprovalSummary(selection);
+  }
+}
+
+const activeRunStates = new Set(["queued", "running", "waiting_approval", "cancelling"]);
+
+function activeRun(current = selection) {
+  if (!current?.runs) return undefined;
+  return [...current.runs].reverse().find((run) => activeRunStates.has(run.state));
+}
+
+function renderStopControl() {
+  const button = element("stop");
+  const run = activeRun();
+  const stopping = Boolean(run && stoppingRun === run.id);
+  button.hidden = !run || !client;
+  button.disabled = !run || !client || stopping || run.state === "cancelling";
+  button.textContent = stopping || run?.state === "cancelling" ? "正在停止…" : "停止";
+  button.setAttribute("aria-label", run ? "停止这次运行" : "停止");
+}
+
+async function stopRun() {
+  const current = selection;
+  const run = activeRun(current);
+  const api = client;
+  if (!api || !run || stoppingRun) return;
+  stoppingRun = run.id;
+  renderStopControl();
+  setSendState("正在停止…");
+  let state = run.state;
+  try {
+    await api.cancel(run.id, AbortSignal.timeout(12000));
+    const deadline = performance.now() + 15000;
+    while (api === client && current === selection && !terminalRuns.has(state) && performance.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      state = await api.run(run.id, AbortSignal.timeout(8000));
+      if (api !== client || current !== selection) return;
+      setSendState(terminalRuns.has(state) ? "" : (runLabels[state] || "正在停止…"));
+    }
+    if (api !== client || current !== selection) return;
+    notifySession(terminalRuns.has(state) ? "已停止。" : "停止请求已提交，稍后确认终态。");
+    setSendState("");
+    if (current === selection) {
+      try {
+        await loadConversation(current);
+      } catch (error) {
+        if (error instanceof RequestError && error.status === 401) expireConnection();
+      }
+    }
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    await refreshActivitySummary(current).catch(() => {});
+    notifySession("停止请求没有完成。已重新读取运行状态。");
+    if (current === selection) setSendState("");
+  } finally {
+    stoppingRun = null;
+    renderStopControl();
   }
 }
 
@@ -1010,18 +1193,26 @@ function setSendState(status) {
   element("send-label").textContent = client ? "发送" : "保存草稿";
   let message = status ?? "";
   if (!message) {
+    const run = activeRun(current);
     if (!ready) message = "";
+    else if (busy) message = "正在发送…";
     else if (unbound) message = "协作模式已开启，但还没有绑定主会话。";
     else if (model) message = "";
+    else if (run?.state === "waiting_approval") message = "正在等待你的决定。";
+    else if (stoppingRun || run?.state === "cancelling") message = "正在停止…";
+    else if (run) message = "正在处理，可继续输入或停止。";
     else if (historical) message = workspace.mainId ? "你可以在主会话里继续交谈。" : "请先在实例中选定主会话。";
     else if (!client) message = "草稿保留在此页";
   }
   element("composer-status").textContent = message;
   renderModelBanner();
+  renderStopControl();
 }
 
 function openSession(session) {
   if (!isReady()) return;
+  notifySession("");
+  demoApprovalResolved = false;
   if (selection) {
     drafts.set(selection.id, draft.value);
     rememberReadingPosition();
@@ -1229,6 +1420,7 @@ element("composer").addEventListener("submit", async (event) => {
   }
   const body = draft.value.trim();
   if (!body) return;
+  notifySession("");
   const api = client;
   const sender = selection;
   const previous = uncertainSends.get(sender.id);
@@ -1311,6 +1503,29 @@ function openReport(trigger, artifact) {
 
 element("open-artifact").addEventListener("click", (event) => openReport(event.currentTarget));
 element("close-artifact").addEventListener("click", () => detail.close());
+element("approval-allow").addEventListener("click", () => {
+  const request = currentApprovalRequest();
+  if (request) void decideApproval(request, true);
+});
+element("approval-deny").addEventListener("click", () => {
+  const request = currentApprovalRequest();
+  if (request) void decideApproval(request, false);
+});
+element("stop").addEventListener("click", () => void stopRun());
+element("close-approval").addEventListener("click", () => approvalDialog.close());
+element("approval-cancel").addEventListener("click", () => approvalDialog.close());
+element("approval-confirm").addEventListener("click", () => {
+  const resolve = approvalConfirm;
+  approvalConfirm = null;
+  approvalDialog.close();
+  resolve?.(true);
+});
+approvalDialog.addEventListener("close", () => {
+  element("approval-dialog-error").textContent = "";
+  const resolve = approvalConfirm;
+  approvalConfirm = null;
+  resolve?.(false);
+});
 draft.addEventListener("input", () => setSendState());
 messages.addEventListener("scroll", () => {
   rememberReadingPosition();

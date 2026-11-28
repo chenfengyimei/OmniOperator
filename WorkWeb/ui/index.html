@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=15">
+  <link rel="stylesheet" href="workspace.css?v=17">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=16"></script>
+  <script type="module" src="app.js?v=18"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -156,6 +156,7 @@
             <p id="workflow-banner" class="workflow-banner" hidden>
               协作模式已开启，还没有绑定主会话。<a href="/" target="_blank" rel="noopener">打开实例设置</a>完成绑定后就能在这里发令；当前仍可回看已有会话。
             </p>
+            <p id="session-notice" class="session-notice" role="status" hidden></p>
           </div>
         </header>
 
@@ -175,11 +176,16 @@
                 <ul id="activity-summary-list" class="activity-summary-list"></ul>
               </section>
               <section id="session-approval" class="session-approval" aria-labelledby="session-approval-title" hidden>
-                <div>
+                <div class="session-approval-copy">
                   <h2 id="session-approval-title">需要你的决定</h2>
                   <p id="session-approval-description"></p>
+                  <p id="session-approval-scope" class="session-approval-scope"></p>
                 </div>
-                <button type="button" class="quiet-button" data-open-page="approvals">查看审批</button>
+                <div class="session-approval-actions">
+                  <button type="button" class="text-button" data-open-page="approvals">全部审批</button>
+                  <button id="approval-deny" class="quiet-button" type="button">拒绝</button>
+                  <button id="approval-allow" class="primary-button" type="button">允许一次</button>
+                </div>
               </section>
             </div>
           </div>
@@ -192,6 +198,7 @@
               </div>
               <div class="composer-row">
                 <textarea id="draft" rows="2" placeholder="说说接下来想做什么…" aria-describedby="composer-status"></textarea>
+                <button id="stop" class="stop-button" type="button" hidden>停止</button>
                 <button id="send" type="submit">
                   <span id="send-label">发送</span>
                   <svg class="pane-icon" aria-hidden="true"><use href="#i-send"/></svg>
@@ -283,6 +290,26 @@
         <button id="connect" type="submit" class="primary-button">连接</button>
       </footer>
     </form>
+  </dialog>
+
+  <dialog id="approval-dialog" aria-labelledby="approval-dialog-title" aria-describedby="approval-dialog-summary">
+    <header class="dialog-head">
+      <div>
+        <h2 id="approval-dialog-title" tabindex="-1">允许这一次操作？</h2>
+        <p id="approval-dialog-summary"></p>
+      </div>
+      <button id="close-approval" class="close-button" type="button" aria-label="关闭审批确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="approval-dialog-tool" class="approval-tool"></p>
+      <pre id="approval-dialog-arguments" class="approval-arguments"></pre>
+      <p class="dialog-note">只会执行这一次。提交后以服务端回执为准；失败的请求不会重复执行。</p>
+      <p id="approval-dialog-error" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="approval-cancel" class="quiet-button" type="button">取消</button>
+      <button id="approval-confirm" class="primary-button" type="button">允许一次</button>
+    </footer>
   </dialog>
 
   <dialog id="artifact-dialog" aria-labelledby="detail-artifact-title">

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import functools
 import http.server
 import json
@@ -10,6 +11,7 @@ import socket
 import threading
 import time
 import uuid
+from contextlib import contextmanager
 
 import pytest
 import uvicorn
@@ -18,6 +20,63 @@ from omni_test_support.v2.http import LocalModel
 from playwright.sync_api import expect
 
 from omni.composition.http import http_app
+from omni.domain.contracts import Invocation, ModelReply
+
+USER_MEMORY_TEXT = "请记住：我周三下午有空。以后安排事情避开那个时间。"
+MEMORY_QUOTE = "我周三下午有空"
+MEMORY_REPLY = "已经记下了，周三下午会避开。"
+
+
+class MemoryApprovalModel:
+    """Ask to save one memory; the second turn call answers after the decision."""
+
+    async def complete(self, messages, tools, settings):
+        names = {tool.name for tool in tools}
+        if "memory_remember" not in names:
+            return ModelReply("好的。", cost_micro=0)
+        if not any(message["role"] == "tool" for message in messages):
+            return ModelReply(
+                "",
+                (
+                    Invocation(
+                        "memory-approval",
+                        "memory_remember",
+                        {"content": "用户周三下午有空", "quote": MEMORY_QUOTE},
+                    ),
+                ),
+                cost_micro=0,
+            )
+        if "denied" in str(messages[-1].get("content", "")).lower():
+            return ModelReply("好的，不记了。", cost_micro=0)
+        return ModelReply(MEMORY_REPLY, cost_micro=0)
+
+
+class DelegatingModel:
+    """Delegate one focused goal to a real child run, then report the parent result."""
+
+    async def complete(self, messages, tools, settings):
+        names = {tool.name for tool in tools}
+        child = any(
+            message["role"] == "user" and str(message["content"]).startswith("Delegated task.")
+            for message in messages
+        )
+        if child:
+            return ModelReply("Child summary: notes classified.", cost_micro=0)
+        if "delegate_task" in names and not any(message["role"] == "tool" for message in messages):
+            return ModelReply(
+                "",
+                (Invocation("delegate", "delegate_task", {"goal": "classify the notes"}),),
+                cost_micro=0,
+            )
+        return ModelReply("Parent completed.", cost_micro=0)
+
+
+class SlowModel:
+    """Keep the run alive long enough for the view to stop it."""
+
+    async def complete(self, messages, tools, settings):
+        await asyncio.sleep(10)
+        return ModelReply("慢慢答完了。", cost_micro=0)
 
 
 class _QuietStaticHandler(http.server.SimpleHTTPRequestHandler):
@@ -41,9 +100,9 @@ def workweb_preview():
         assert not thread.is_alive(), "WorkWeb preview server leaked its thread"
 
 
-@pytest.fixture
-def workweb_server(tmp_path):
-    app = http_app(tmp_path, model=LocalModel())
+@contextmanager
+def _serve_workweb(tmp_path, model):
+    app = http_app(tmp_path, model=model)
     dev = runpy.run_path(str(REPOSITORY_ROOT / "WorkWeb/dev.py"))
     dev["mount_workweb"](app)
     with socket.socket() as listener:
@@ -72,6 +131,30 @@ def workweb_server(tmp_path):
             assert not thread.is_alive(), "WorkWeb server leaked its runtime"
 
 
+@pytest.fixture
+def workweb_server(tmp_path):
+    with _serve_workweb(tmp_path, LocalModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_approval_server(tmp_path):
+    with _serve_workweb(tmp_path, MemoryApprovalModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_slow_server(tmp_path):
+    with _serve_workweb(tmp_path, SlowModel()) as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_delegation_server(tmp_path):
+    with _serve_workweb(tmp_path, DelegatingModel()) as value:
+        yield value
+
+
 def configure_fixture_model(page, origin, token, agent_id=None):
     """Point the isolated instance's model profile at the offline fixture model."""
     headers = {"Authorization": f"Bearer {token}"}
@@ -93,6 +176,17 @@ def configure_fixture_model(page, origin, token, agent_id=None):
         )
         assert response.ok, response.text()
     return agents
+
+
+def wait_api_run(page, base, headers, run_id, states, timeout=20):
+    deadline = time.monotonic() + timeout
+    last = None
+    while time.monotonic() < deadline:
+        last = page.request.get(f"{base}/runs/{run_id}", headers=headers).json()
+        if last["state"] in states:
+            return last
+        time.sleep(0.05)
+    raise AssertionError(last)
 
 
 @pytest.mark.parametrize(
@@ -667,6 +761,10 @@ def test_work_navigation_keeps_deliverables_separate(ui_browser, workweb_preview
             page.locator("#open-sessions").click()
         navigation.get_by_role("button", name="审批", exact=True).click()
         page.get_by_role("button", name="允许一次").click()
+        dialog = page.get_by_role("dialog", name="允许这一次操作？")
+        expect(dialog).to_be_visible()
+        expect(page.locator("#approval-cancel")).to_be_focused()
+        page.locator("#approval-confirm").click()
         expect(page.locator("#work-status")).to_have_text("已记录这次允许。")
         expect(page.locator("#work-empty")).to_be_visible()
         expect(page.locator("#approval-count")).to_be_hidden()
@@ -1074,5 +1172,157 @@ def test_unconfirmed_send_keeps_its_key_across_a_session_switch(ui_browser, work
         assert state["posts"][0]["key"] == state["posts"][1]["key"]
         assert state["posts"][0]["message"] == "还没确认的那句话"
         assert state["posts"][0]["session_id"] == "main"
+    finally:
+        context.close()
+
+
+def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, workweb_approval_server):
+    origin, token = workweb_approval_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "approval-ui", "message": USER_MEMORY_TEXT, "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"waiting_approval"})
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-approval")).to_be_visible()
+        expect(page.locator("#session-approval-description")).to_contain_text("保存记忆")
+        expect(page.locator("#session-approval-scope")).to_contain_text("只执行这一次")
+        expect(page.locator("#session-state")).to_have_text("等待确认")
+        expect(page.locator("#approval-count")).to_have_text("1")
+        expect(page.locator("#stop")).to_be_visible()
+
+        page.locator("#approval-allow").click()
+        dialog = page.get_by_role("dialog", name="允许这一次操作？")
+        expect(dialog).to_be_visible()
+        expect(page.locator("#approval-cancel")).to_be_focused()
+        expect(page.locator("#approval-dialog-arguments")).to_contain_text(MEMORY_QUOTE)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator("#approval-confirm").click()
+        expect(page.locator("#session-notice")).to_contain_text("已记录这次允许")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text(MEMORY_REPLY)
+        expect(page.locator("#session-state")).to_have_text("已完成")
+        expect(page.locator("#session-approval")).to_be_hidden()
+        expect(page.locator("#stop")).to_be_hidden()
+
+        assert page.request.get(base + "/approvals", headers=headers).json()["items"] == []
+        final = page.request.get(base + f"/runs/{receipt['run_id']}", headers=headers).json()
+        assert final["state"] == "succeeded"
+        memory = page.request.get(base + "/memory", headers=headers).json()["items"]
+        assert any(row["content"] == "用户周三下午有空" for row in memory)
+
+        page.get_by_role("button", name="工作进展", exact=True).click()
+        expect(page.locator("#work-title")).to_have_text("工作进展")
+        page.locator("#work-list").get_by_text("查看执行记录").first.click()
+        expect(page.locator("#work-list")).to_contain_text("动作已完成")
+        expect(page.locator("#work-list")).to_contain_text("已完成")
+    finally:
+        context.close()
+
+
+def test_session_approval_deny_reports_and_keeps_memory_unchanged(ui_browser, workweb_approval_server):
+    origin, token = workweb_approval_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "deny-ui", "message": USER_MEMORY_TEXT, "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"waiting_approval"})
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#session-approval")).to_be_visible()
+        page.locator("#approval-deny").click()
+        expect(page.locator("#session-notice")).to_contain_text("已记录这次拒绝")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("好的，不记了")
+        expect(page.locator("#session-approval")).to_be_hidden()
+        assert page.request.get(base + "/approvals", headers=headers).json()["items"] == []
+        assert page.request.get(base + "/memory", headers=headers).json()["items"] == []
+        final = page.request.get(base + f"/runs/{receipt['run_id']}", headers=headers).json()
+        assert final["state"] == "succeeded"
+    finally:
+        context.close()
+
+
+def test_stop_cancels_a_running_turn_and_keeps_the_draft(ui_browser, workweb_slow_server):
+    origin, token = workweb_slow_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "stop-ui", "message": "慢慢想一下", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"running"})
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#stop")).to_be_visible()
+        expect(page.locator("#session-state")).to_have_text("正在处理")
+        page.locator("#draft").fill("停止后仍保留的草稿")
+        page.locator("#stop").click()
+        expect(page.locator("#session-notice")).to_contain_text("已停止")
+        expect(page.locator("#session-state")).to_have_text("已停止")
+        expect(page.locator("#draft")).to_have_value("停止后仍保留的草稿")
+        expect(page.locator("#stop")).to_be_hidden()
+
+        final = page.request.get(base + f"/runs/{receipt['run_id']}", headers=headers).json()
+        assert final["state"] == "cancelled"
+    finally:
+        context.close()
+
+
+def test_worker_view_reads_a_real_parent_child_run(ui_browser, workweb_delegation_server):
+    origin, token = workweb_delegation_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "worker-ui", "message": "整理这些笔记", "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"succeeded"})
+        delegations = page.request.get(
+            base + f"/runs/{receipt['run_id']}/delegations", headers=headers
+        ).json()["items"]
+        assert len(delegations) == 1 and delegations[0]["summary"] == "Child summary: notes classified."
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="Worker 协作", exact=True).click()
+        expect(page.locator("#work-title")).to_have_text("Worker 协作")
+        expect(page.locator("#work-list")).to_contain_text("协作 Worker 1")
+        expect(page.locator("#work-list")).to_contain_text("Child summary: notes classified.")
+        page.get_by_role("button", name="查看详情", exact=True).click()
+        detail = page.locator("#worker-detail")
+        expect(detail).to_be_visible()
+        expect(detail.locator(".message-user")).to_contain_text("Delegated task.")
+        expect(detail.locator(".message-assistant")).to_contain_text("Child summary: notes classified.")
+        expect(detail.locator("form")).to_have_count(0)
+        detail.locator(".worker-detail-tabs").get_by_text("执行记录", exact=True).click()
+        expect(detail.locator(".worker-detail-body")).to_contain_text("开始处理")
+        detail.get_by_role("button", name="返回 Worker 列表", exact=True).click()
+        expect(page.locator("#work-list").get_by_role("button", name="查看详情", exact=True)).to_have_count(1)
     finally:
         context.close()

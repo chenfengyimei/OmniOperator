@@ -414,6 +414,9 @@ export class WorkbenchClient {
         tool: text(row.tool),
         arguments: record(row.arguments) ? row.arguments : null,
         version: row.policy_revision,
+        state: text(row.state),
+        createdAt: text(row.created_at),
+        expiresAt: text(row.expires_at),
       }));
   }
 
@@ -423,6 +426,21 @@ export class WorkbenchClient {
       allowed, policy_revision: request.version,
     });
     if (!(await json(response)).resolved) throw new ProtocolError("approval");
+  }
+
+  async cancel(runId, signal) {
+    const path = "/runs/" + encodeURIComponent(runId) + "/cancel";
+    const response = await this.#request(this.#scope(path), signal, {});
+    if ((await json(response)).accepted !== true) throw new ProtocolError("cancel");
+  }
+
+  async events(runId, signal) {
+    const path = "/runs/" + encodeURIComponent(runId) + "/events?limit=100";
+    const response = await this.#request(this.#scope(path), signal);
+    return items(await json(response)).map((event) => ({
+      kind: text(event.kind),
+      at: text(event.created_at),
+    }));
   }
 
   async capabilities(signal) {
