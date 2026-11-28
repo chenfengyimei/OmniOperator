@@ -330,6 +330,12 @@ def workweb_dispatch_server(tmp_path):
         yield value
 
 
+@pytest.fixture
+def workweb_two_agent_server(tmp_path):
+    with _serve_workweb(tmp_path, TwoSessionClarifyModel()) as value:
+        yield value
+
+
 def configure_fixture_model(page, origin, token, agent_id=None):
     """Point the isolated instance's model profile at the offline fixture model."""
     headers = {"Authorization": f"Bearer {token}"}
@@ -1774,5 +1780,72 @@ def test_main_session_binding_failures_stay_in_real_state(ui_browser, workweb_se
         page.locator("#bind-main-session").click()
         expect(page.locator("#session-notice")).to_contain_text("不能作为主会话")
         expect(page.locator("#workflow-banner")).to_be_visible()
+    finally:
+        context.close()
+
+
+def test_pending_clarifications_stay_scoped_across_agents(ui_browser, workweb_two_agent_server):
+    origin, token = workweb_two_agent_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        created = page.request.post(
+            f"{origin}/api/v1/agents", headers=headers, data={"name": "第二空间"}
+        )
+        assert created.ok
+        agents = configure_fixture_model(page, origin, token)
+        by_name = {agent["name"]: agent["id"] for agent in agents}
+        assert set(by_name) == {"Default", "第二空间"}
+        first_base = f"{origin}/api/v1/agents/{by_name['Default']}"
+        second_base = f"{origin}/api/v1/agents/{by_name['第二空间']}"
+
+        first = page.request.post(
+            first_base + "/turns",
+            headers=headers,
+            data={"key": "agent-a", "message": "先看 A 空间", "mode": "agent"},
+        ).json()
+        wait_api_run(page, first_base, headers, first["run_id"], {"waiting_approval"})
+        second = page.request.post(
+            second_base + "/turns",
+            headers=headers,
+            data={"key": "agent-b", "message": "再看 B 空间", "mode": "agent"},
+        ).json()
+        wait_api_run(page, second_base, headers, second["run_id"], {"waiting_approval"})
+        first_question = page.request.get(first_base + "/clarifications", headers=headers).json()["items"][0][
+            "questions"
+        ][0]["question"]
+        second_question = page.request.get(second_base + "/clarifications", headers=headers).json()["items"][0][
+            "questions"
+        ][0]["question"]
+        assert first_question != second_question
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#workspace-persona")).to_have_text("Default")
+        expect(page.locator("#session-clarification")).to_be_visible()
+        expect(page.locator("#clarification-questions")).to_contain_text(first_question)
+        expect(page.locator("#clarification-questions")).not_to_contain_text(second_question)
+        expect(page.locator("#thread-log")).to_contain_text("先看 A 空间")
+        expect(page.locator("#thread-log")).not_to_contain_text("再看 B 空间")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#agent-select").select_option(label="第二空间")
+        expect(page.locator("#workspace-persona")).to_have_text("第二空间")
+        page.keyboard.press("Escape")
+        expect(page.locator("#session-clarification")).to_be_visible()
+        expect(page.locator("#clarification-questions")).to_contain_text(second_question)
+        expect(page.locator("#clarification-questions")).not_to_contain_text(first_question)
+        expect(page.locator("#thread-log")).to_contain_text("再看 B 空间")
+        expect(page.locator("#thread-log")).not_to_contain_text("先看 A 空间")
+        expect(page.locator("#session-state")).to_have_text("等待你的回答")
+
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#agent-select").select_option(label="Default")
+        expect(page.locator("#workspace-persona")).to_have_text("Default")
+        page.keyboard.press("Escape")
+        expect(page.locator("#clarification-questions")).to_contain_text(first_question)
+        expect(page.locator("#clarification-questions")).not_to_contain_text(second_question)
+        expect(page.locator("#thread-log")).to_contain_text("先看 A 空间")
     finally:
         context.close()
