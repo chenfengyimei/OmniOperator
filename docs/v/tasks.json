@@ -120,7 +120,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "第四批已接：工具与文件和设置的本地显示名、长期记忆、来源资料完整读写、版本历史与全文搜索、可展开能力摘要。下一步：文档导入与索引重建、模型与偏好、人格、Extension／MCP；同键产物 v2 与撤权、合并全量、真实供应商。",
+      "next": "第四批已接：本地显示名、长期记忆、来源资料导入/新建/阅读/编辑/版本历史/全文搜索/删除、可展开能力摘要。下一步：索引重建与其他导入类型、模型与偏好、人格、Extension／MCP；同键产物 v2 与撤权、合并全量、真实供应商。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",

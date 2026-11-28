@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=18";
+} from "./api.js?v=19";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -851,7 +851,7 @@ function documentRecord(row) {
 }
 
 function updateDocumentControls() {
-  for (const id of ["document-save", "document-cancel", "close-document",
+  for (const id of ["document-import", "document-import-file", "document-save", "document-cancel", "close-document",
     "document-delete-confirm", "document-delete-cancel", "close-document-delete"]) {
     element(id).disabled = documentBusy;
   }
@@ -1081,6 +1081,57 @@ async function confirmDocumentForget() {
       return;
     }
     status.textContent = "暂时无法删除。可以关闭后再试。";
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
+async function importDocumentFile(event) {
+  const api = client;
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!api || !file) return;
+  const status = element("documents-status");
+  if (file.size > 200_000) {
+    status.textContent = "文件超过 200 KB，暂时只能导入更小的文本。";
+    return;
+  }
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  const media = file.type || (extension === "md" || extension === "markdown" ? "text/markdown" : "text/plain");
+  const textExtensions = ["txt", "md", "markdown", "json", "csv", "log", "yaml", "yml", "py", "js", "html", "css"];
+  if (!(media.startsWith("text/") || textExtensions.includes(extension))) {
+    status.textContent = "只支持文本文件。";
+    return;
+  }
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在导入…";
+  try {
+    const content = await file.text();
+    if (!content.trim()) {
+      status.textContent = "这个文件是空的。";
+      return;
+    }
+    const title = file.name.replace(/\.[^.]+$/, "").trim().slice(0, 200) || "导入资料";
+    const objectId = await api.uploadObject(content, media, AbortSignal.timeout(15000));
+    await api.importDocument(title, objectId, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    clearDocumentSearch();
+    if (await loadDocuments()) status.textContent = "已导入「" + title + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 413) {
+      status.textContent = "文件太大，实例没有接受。";
+    } else if (error instanceof RequestError && (error.status === 409 || error.status === 422)) {
+      status.textContent = "实例没有接受这个文件。可以换一个文本文件再试。";
+    } else {
+      status.textContent = "暂时无法导入。可以再试一次。";
+    }
   } finally {
     documentBusy = false;
     updateDocumentControls();
@@ -2592,6 +2643,8 @@ element("memory-delete-dialog").addEventListener("close", () => {
   if (!memoryBusy) memoryForget = null;
 });
 element("document-add").addEventListener("click", () => openDocumentForm());
+element("document-import").addEventListener("click", () => element("document-import-file").click());
+element("document-import-file").addEventListener("change", (event) => void importDocumentFile(event));
 element("document-save").addEventListener("click", () => void submitDocument());
 element("document-cancel").addEventListener("click", closeDocumentForm);
 element("close-document").addEventListener("click", closeDocumentForm);

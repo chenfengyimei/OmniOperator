@@ -527,8 +527,9 @@ button.connection:focus-visible { outline-offset: 1px; }
 #document-read-dialog .dialog-body { max-height: 66dvh; overflow-y: auto; }
 #document-read-note { margin-block-start: 8px; }
 .work-memory { margin-block-start: var(--space-6); padding-block-start: var(--space-4); border-top: 1px solid var(--line); }
-.work-memory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.work-memory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
 .work-memory-head .quiet-button { white-space: nowrap; }
+.work-memory-actions { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; margin-inline-start: auto; }
 .work-memory-head h3 { font-size: var(--text-16); }
 .work-memory-head p { margin-block-start: 3px; color: var(--muted); font-size: var(--text-11); line-height: 1.5; }
 .work-memory .activity-list { margin-block-start: var(--space-2); }

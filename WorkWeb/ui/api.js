@@ -347,6 +347,38 @@ export class WorkbenchClient {
     if ((await json(response)).erased !== true) throw new ProtocolError("document_erase");
   }
 
+  async uploadObject(content, mediaType, signal) {
+    const response = await reachable(root + this.#scope("/objects"), {
+      method: "POST",
+      body: content,
+      headers: {
+        Authorization: "Bearer " + this.#token,
+        "Content-Type": mediaType || "text/plain",
+        Accept: "application/json",
+      },
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+    });
+    if (!response.ok) throw new RequestError(response.status);
+    const objectId = text((await json(response)).id);
+    if (!objectId) throw new ProtocolError("object");
+    return objectId;
+  }
+
+  async importDocument(title, objectId, signal) {
+    const response = await this.#request(this.#scope("/documents/import"), signal, {
+      title,
+      object_id: objectId,
+      revision: 0,
+    });
+    const row = await json(response);
+    const id = text(row.id) || text(row.document_id);
+    if (!id) throw new ProtocolError("document");
+    return id;
+  }
+
   /** @returns {Promise<Run[]>} */
   async runs(session, signal) {
     if (!session) return [];

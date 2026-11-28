@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=25">
+  <link rel="stylesheet" href="workspace.css?v=26">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=28"></script>
+  <script type="module" src="app.js?v=29"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -250,8 +250,14 @@
                 <h3 id="documents-title">资料</h3>
                 <p>Agent 的来源文档，可检索与引用。</p>
               </div>
-              <button id="document-add" class="quiet-button" type="button">新建资料</button>
+              <div class="work-memory-actions">
+                <button id="document-import" class="quiet-button" type="button">导入文件</button>
+                <button id="document-add" class="quiet-button" type="button">新建资料</button>
+              </div>
             </div>
+            <input id="document-import-file" type="file"
+              accept=".txt,.md,.markdown,.json,.csv,.log,.yaml,.yml,.py,.js,.html,.css,text/plain,text/markdown"
+              hidden>
             <form id="document-search-form" class="document-search" role="search">
               <label class="sr-only" for="document-search">搜索资料</label>
               <input id="document-search" type="search" maxlength="500" placeholder="搜索资料内容或标题">

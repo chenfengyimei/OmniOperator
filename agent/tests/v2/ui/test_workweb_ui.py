@@ -2072,3 +2072,34 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("你")
     finally:
         context.close()
+
+
+def test_documents_imports_a_text_file(ui_browser, workweb_server, tmp_path):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        source = tmp_path / "导入手记.md"
+        source.write_text("# 导入手记\n\n这是从文件导入的正文。", encoding="utf-8")
+
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.get_by_role("button", name="工具与文件", exact=True).click()
+        with page.expect_file_chooser() as chooser:
+            page.locator("#document-import").click()
+        chooser.value.set_files(str(source))
+        expect(page.locator("#documents-status")).to_contain_text("已导入「导入手记」")
+        expect(page.locator("#document-list")).to_contain_text("导入手记")
+
+        listing = page.request.get(base + "/documents", headers=headers).json()["items"]
+        assert [row["title"] for row in listing] == ["导入手记"]
+        detail = page.request.get(base + "/documents/" + listing[0]["id"], headers=headers).json()
+        assert "# 导入手记" in detail["content"] and "这是从文件导入的正文" in detail["content"]
+
+        page.locator("#document-list li").first.get_by_role("button", name="打开").click()
+        expect(page.locator("#document-read-content")).to_contain_text("这是从文件导入的正文")
+    finally:
+        context.close()
