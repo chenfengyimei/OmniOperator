@@ -309,6 +309,12 @@ class TerminalService:
         if task.cancelled() or task.exception() is not None:
             self._failed_pumps[entry.identity] = entry
 
+    async def cancel_session(self, agent_id: str, identity: str, timeout_s: float = 5) -> Record:
+        """Close one live managed session through the same native cleanup and record path."""
+        entry = self._entry(agent_id, identity)
+        reclaimed = await self._close_and_record(entry, max(0, timeout_s))
+        return {"cancelled": bool(reclaimed), "quiescent": self.review_quiescent()}
+
     async def _close_and_record(self, entry: LiveTerminal, timeout_s: float, code: str = "") -> bool:
         reclaimed = await self._close_live(entry, timeout_s)
         native = entry.process.snapshot()

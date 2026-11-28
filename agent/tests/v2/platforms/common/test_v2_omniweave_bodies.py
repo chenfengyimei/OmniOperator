@@ -7,10 +7,19 @@ import uuid
 
 import pytest
 from omni_test_support.v2.desktop import begin, listed, verification
-from omni_test_support.v2.desktop_actions import approve, prepared, queued, wait_state
+from omni_test_support.v2.desktop_actions import (
+    ActionsBackend,
+    approve,
+    open_instance,
+    prepared,
+    queued,
+    wait_state,
+)
+from omni_test_support.v2.v2_terminal_helpers import FixtureTerminalBackend, configure_workspace, open_request
 from sqlalchemy import select
 
 from omni.adapters.persistence import schema as s
+from omni.application.body_runtime import DESKTOP_BODY_ID, TERMINAL_BODY_ID
 from omni.domain.contracts import BusinessError
 
 
@@ -179,5 +188,84 @@ def test_two_writers_contend_on_one_body_lease(tmp_path):
             health = await body.health(agent)
             assert health["actions"]["leases"] == 0
             assert await instance.body.cancel(agent) == {"cancelled": True, "quiescent": True}
+
+    asyncio.run(scenario())
+
+
+def test_terminal_body_registration_and_capabilities(tmp_path):
+    """The managed terminal surface registers as a second writable body; scopes stay exclusive."""
+
+    async def scenario():
+        async with prepared(tmp_path) as (instance, _backend, agent, _request):
+            body = instance.body
+            terminal = await body.capabilities(agent, TERMINAL_BODY_ID)
+            assert terminal["body_id"] == "terminal/managed" and terminal["kind"] == "terminal"
+            assert terminal["writable"] is True and terminal["body_epoch"] == 1
+            await body.capabilities(agent, DESKTOP_BODY_ID)
+            desktop = await body.capabilities(agent, DESKTOP_BODY_ID)
+            assert desktop["duplicate"] is True and desktop["body_epoch"] == 1
+
+            def new_agent(u):
+                return u.create_agent("Third control agent")["id"]
+
+            second = await instance._database.write(new_agent)
+            with pytest.raises(BusinessError, match="already mounted by another control Agent"):
+                await body.capabilities(second, TERMINAL_BODY_ID)
+
+    asyncio.run(scenario())
+
+
+def test_terminal_body_execute_and_cancel(tmp_path):
+    """Terminal execute opens through the review pipeline; cancel reclaims via the recorded close path."""
+
+    async def scenario():
+        terminal_backend = FixtureTerminalBackend()
+        home = tmp_path / "home"
+        instance = await open_instance(
+            home,
+            capabilities=(),
+            desktop_backend=ActionsBackend(),
+            terminal_backend=terminal_backend,
+        )
+        agent = (await instance.application.query("agents", ""))[0]["id"]
+        try:
+
+            def setup(u):
+                u._record(s.sessions, {"title": "Terminal body fixture", "revision": 1, "next_seq": 0}, agent)
+                configure_workspace(u, agent, tmp_path / "workspace")
+
+            await instance._database.write(setup)
+            body = instance.body
+            assert body.quiescent() is True
+            receipt = await body.open_terminal(agent, open_request())
+            assert receipt["body_id"] == "terminal/managed" and receipt["body_epoch"] == 1
+            identity = str(receipt["id"])
+            [session] = await instance._database.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(s.terminal_sessions.c.state).where(s.terminal_sessions.c.id == identity)
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert session["state"] == "running", session
+            records = await body.terminal_records(agent)
+            assert records["items"], records
+            cancelled = await body.cancel_terminal(agent, identity)
+            assert cancelled["cancelled"] is True and cancelled["quiescent"] is True
+            [closed] = await instance._database.read(
+                lambda u: (
+                    u.connection.execute(
+                        select(s.terminal_sessions.c.state).where(s.terminal_sessions.c.id == identity)
+                    )
+                    .mappings()
+                    .all()
+                )
+            )
+            assert closed["state"] == "exited", closed
+            assert body.quiescent() is True
+        finally:
+            assert (await instance.close())["complete"]
 
     asyncio.run(scenario())

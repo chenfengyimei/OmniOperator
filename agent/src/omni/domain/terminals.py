@@ -13,6 +13,9 @@ from .history import MAX_INTEGER
 
 MAX_INPUT_BYTES = 16_384
 SHELLS = frozenset({"powershell", "pwsh", "cmd", "bash", "zsh", "sh"})
+# The one normalized body resource key for the managed terminal surface; the
+# registration row, capabilities view and any future dispatch gate share it.
+TERMINAL_BODY_SCOPE = "terminal/managed"
 KINDS = frozenset({"open", "input", "resize", "close"})
 OPERATION_STATES = frozenset({"prepared", "accepted", "not_sent", "unknown"})
 SESSION_STATES = frozenset({"starting", "running", "closing", "exited", "unknown"})

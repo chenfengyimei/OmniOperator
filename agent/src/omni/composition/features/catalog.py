@@ -81,7 +81,6 @@ BUILTIN_FEATURES = (
     FeaturePlugin("extensions", factory=extensions_router, install=install_extensions),
     FeaturePlugin("mcp", factory=mcp_router, install=install_mcp),
     FeaturePlugin("desktop", factory=desktop_router, install=install_desktop),
-    FeaturePlugin("body", factory=None, install=install_body),
     FeaturePlugin("bilibili", factory=bilibili_router, install=install_bilibili),
     FeaturePlugin("media", factory=media_router, install=install_media),
     FeaturePlugin("android", factory=android_router, install=install_android),
@@ -98,6 +97,7 @@ BUILTIN_FEATURES = (
             "/agents/{agent_id}/terminal-reviews/{operation_id}/history/{review_id}/evidence",
         ),
     ),
+    FeaturePlugin("body", factory=None, install=install_body),
     FeaturePlugin("credentials", factory=credentials_router, install=install_credentials, instance_scoped=True),
 )
 
