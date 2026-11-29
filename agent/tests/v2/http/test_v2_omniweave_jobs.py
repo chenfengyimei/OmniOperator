@@ -836,13 +836,7 @@ def test_defer_releases_claim_of_terminal_job(tmp_path):
         receipt = _submit(client, base, tmp_path)
         view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
         job_id = view["tasks"][0]["job"]["job_id"]
-        [(run_id, token, fence)] = _wait_job(
-            tmp_path,
-            "SELECT owa_jobs.run_id, work_items.claim_token, work_items.lease_fence "
-            "FROM owa_jobs JOIN work_items ON work_items.run_id=owa_jobs.run_id "
-            "WHERE owa_jobs.id=? AND owa_jobs.state='running'",
-            (job_id,),
-        )
+        [(run_id,)] = _wait_job(tmp_path, "SELECT run_id FROM owa_jobs WHERE id=? AND state='running'", (job_id,))
         assert client.post(base + f"/omniweave/jobs/{job_id}/cancel").status_code == 200
         _wait_job(tmp_path, "SELECT id FROM owa_jobs WHERE id=? AND state='cancelled'", (job_id,))
     from omni.adapters.persistence.sqlalchemy_access import database_engine
@@ -853,21 +847,19 @@ def test_defer_releases_claim_of_terminal_job(tmp_path):
             connection.info["omni_write"] = True
             boot = str(uuid.uuid4())
             unit = Repositories(connection, SystemClock(), UUIDs(), boot)
-            # Rebuild the leaked state the repair targets: a terminal job whose
-            # executor claim and session lease were never released. The new boot
-            # takes ownership with a fresh fence: lease_fence_monotone aborts a
-            # re-held lease whose fence did not advance, and ck_leases_bounds
-            # requires a full boot id.
-            fresh = int(fence) + 1
+            # Cancellation may resume another Run in the same session before
+            # shutdown. Acquire the session's current lease before rebuilding the
+            # terminal job's leaked claim, so the fixture owns the latest fence.
+            session_id = unit.get_run(agent, run_id)["session_id"]
+            assert isinstance(session_id, str)
+            lease = unit.lease_acquire(agent, "session/" + session_id, run_id)
+            assert lease is not None
+            token, fresh = lease["token"], lease["fence"]
+            assert isinstance(token, str) and isinstance(fresh, int)
             connection.execute(
                 s.work_items.update()
                 .where(s.work_items.c.run_id == run_id)
                 .values(state="claimed", claimed_by=boot, claim_token=token, lease_fence=fresh)
-            )
-            connection.execute(
-                s.leases.update()
-                .where(s.leases.c.run_id == run_id)
-                .values(state="held", token=token, boot_id=boot, fence=fresh)
             )
             unit.omniweave_job_defer(agent, run_id, token, fresh)
             assert connection.execute(

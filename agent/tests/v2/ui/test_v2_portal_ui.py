@@ -89,23 +89,25 @@ def query_share(page):
     return queried.value.json()["grant"]
 
 
-def wait_for_share(page, server, view, grant, phase="active"):
+def wait_for_share(page, server, view, grant, phase="active", *, capture_ready=False):
     # Native consent and its durable application audit settle independently of one UI query.
     # Observe the real scoped API, then exercise the explicit refresh button itself.
     agent = page.locator("#agents").input_value()
     page.wait_for_function(
-        """async ({url, token, grant, phase}) => {
+        """async ({url, token, grant, phase, captureReady}) => {
           const response = await fetch(url, {headers: {Authorization: `Bearer ${token}`}});
           if (!response.ok) return false;
           const current = (await response.json()).grant;
           return current?.grant_id === grant && current.phase === phase
-            && (phase === 'active' ? current.authorized === true : current.clean && !current.cleanup_pending);
+            && (phase === 'active' ? current.authorized === true : current.clean && !current.cleanup_pending)
+            && (!captureReady || current.capture_available === true);
         }""",
         arg={
             "url": f"{server[0]}/api/v1/agents/{agent}/desktop/portal?view_id={view}",
             "token": server[1],
             "grant": grant,
             "phase": phase,
+            "captureReady": capture_ready,
         },
         timeout=5_000,
         polling=100,
@@ -186,7 +188,7 @@ def test_pending_audit_is_not_authorized_until_explicit_refresh(
         assert rejected.status == 409 and rejected.json()["error"]["code"] == "portal_revoked"
         assert not pixels.calls
         authorization_gate.release.set()
-        wait_for_share(page, configured_server, view, pending["grant_id"])
+        wait_for_share(page, configured_server, view, pending["grant_id"], capture_ready=True)
         # Background settlement alone cannot turn a previously rendered receipt into a new one.
         expect(page.locator("#desktop-portal-status")).to_contain_text("正在确认共享授权")
         expect(page.locator("#desktop-portal-capture")).to_be_disabled()

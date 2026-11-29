@@ -225,6 +225,13 @@ class FixtureDesktopBackend:
             "closing": self.closing,
         }
 
+    def quiescent(self) -> bool:
+        return not (self._pending or self.close_blocked)
+
+    async def reclaim(self, timeout_s: float) -> bool:
+        # The fixture only owns operations held by its explicit event gates.
+        return self.quiescent()
+
     def stop_accepting(self):
         self.closing = True
 
