@@ -64,3 +64,6 @@ agent/.tmp/
 # UI/UX 技能运行产物（Playwright 截图、impeccable 评审缓存，只留本机不入库）
 /output/
 /.impeccable/
+
+# 本机 Agent 会话配置（不入库）
+/.zcode/
