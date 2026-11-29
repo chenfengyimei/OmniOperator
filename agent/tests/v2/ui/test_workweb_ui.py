@@ -2892,3 +2892,23 @@ def test_export_transcript_downloads_real_messages(ui_browser, workweb_server):
         assert "Agent" in content
     finally:
         context.close()
+
+
+def test_assistant_markdown_renders_as_safe_rich_text(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.locator("#draft").fill("显示 markdown")
+        page.get_by_role("button", name="发送", exact=True).click()
+        body = page.locator(".message-assistant .message-text").last
+        expect(body).to_contain_text("重点")
+        expect(body.locator("strong")).to_have_text("重点")
+        expect(body.locator("code")).to_have_text("code")
+        expect(body.locator("li")).to_have_count(2)
+        assert "**" not in body.inner_text()
+    finally:
+        context.close()

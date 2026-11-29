@@ -2393,6 +2393,92 @@ function jumpToLatest() {
   messages.focus({ preventScroll: true });
 }
 
+function appendInlineMarkdown(parent, line) {
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let last = 0;
+  for (const match of line.matchAll(pattern)) {
+    if (match.index > last) parent.append(document.createTextNode(line.slice(last, match.index)));
+    const token = match[0];
+    if (token.startsWith("**")) parent.append(child("strong", token.slice(2, -2)));
+    else parent.append(child("code", token.slice(1, -1)));
+    last = match.index + token.length;
+  }
+  if (last < line.length) parent.append(document.createTextNode(line.slice(last)));
+}
+
+function renderRichMessage(text) {
+  const container = child("div", "", "message-text rich");
+  const lines = String(text).split("\n");
+  let list = null;
+  let code = null;
+  const closeList = () => {
+    list = null;
+  };
+  const closeCode = () => {
+    if (code) container.append(code);
+    code = null;
+  };
+  for (const line of lines) {
+    if (line.startsWith("```")) {
+      if (code) closeCode();
+      else {
+        closeList();
+        code = child("pre", "", "message-code");
+        code.append(child("code"));
+      }
+      continue;
+    }
+    if (code) {
+      const body = code.firstChild;
+      body.textContent += (body.textContent ? "\n" : "") + line;
+      continue;
+    }
+    if (!line.trim()) {
+      closeList();
+      continue;
+    }
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      closeList();
+      container.append(child(heading[1].length === 1 ? "h3" : "h4", heading[2], "message-heading"));
+      continue;
+    }
+    const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+    if (bullet) {
+      if (!list || list.tagName !== "UL") {
+        list = child("ul", "", "message-list");
+        container.append(list);
+      }
+      const item = child("li");
+      appendInlineMarkdown(item, bullet[1]);
+      list.append(item);
+      continue;
+    }
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (ordered) {
+      if (!list || list.tagName !== "OL") {
+        list = child("ol", "", "message-list");
+        container.append(list);
+      }
+      const item = child("li");
+      appendInlineMarkdown(item, ordered[1]);
+      list.append(item);
+      continue;
+    }
+    closeList();
+    const paragraph = child("p");
+    appendInlineMarkdown(paragraph, line);
+    container.append(paragraph);
+  }
+  closeCode();
+  return container;
+}
+
+function messageText(text, isUser) {
+  if (isUser) return child("p", text, "message-text");
+  return renderRichMessage(text);
+}
+
 function renderMessages(rows, follow, position) {
   const top = messages.scrollTop;
   threadLog.replaceChildren(messageEmpty, ...rows.map((row) => {
@@ -2416,7 +2502,7 @@ function renderMessages(rows, follow, position) {
       time.dateTime = row.at;
       metadata.append(time);
     }
-    bubble.append(metadata, child("p", row.text, "message-text"));
+    bubble.append(metadata, messageText(row.text, isUser));
     article.append(bubble);
     return article;
   }));
