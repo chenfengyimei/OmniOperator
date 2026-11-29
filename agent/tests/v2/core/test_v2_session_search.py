@@ -27,6 +27,7 @@ from omni_test_support.v2.execution import (
     wait_state as wait_state,
 )
 
+from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.application.session_search import SessionSearchCapabilities
 from omni.domain.contracts import BusinessError, InvocationContext
 from omni.domain.session_search import (
@@ -357,6 +358,49 @@ def test_engine_dispatches_production_session_search(tmp_path):
             results = search[0]["result"]["data"]["results"]
             assert any(r["session_id"] == session_a for r in results)
             assert session_b not in [r["session_id"] for r in results]
+        finally:
+            await instance.close()
+
+    asyncio.run(scenario())
+
+
+def test_internal_delegation_session_stays_out_of_every_search_mode(tmp_path):
+    """OW-04/T01: a delegation-child session is never searchable, even with a known id."""
+
+    async def scenario():
+        class Delegating:
+            async def complete(self, messages, tools, settings):
+                if any(str(m["content"]).startswith("Delegated task.") for m in messages if m["role"] == "user"):
+                    return ModelReply("child note compass", cost_micro=0)
+                if any(m["role"] == "tool" for m in messages):
+                    return ModelReply("root done", cost_micro=0)
+                return ModelReply(
+                    "delegating", (Invocation("child", "delegate_task", {"goal": "recall check"}),), cost_micro=0
+                )
+
+        instance, app, agent = await seed(tmp_path, model=Delegating())
+        try:
+            _run_a, session_a = await turn(app, agent, None, "control", "public note seashell")
+            receipt = await app.submit_turn(agent, None, "root", "delegate please")
+            await wait_state(app, agent, receipt["run_id"], {"succeeded"})
+            with sqlite_connection(tmp_path / "data/omni.db") as connection:
+                [(child_session,)] = connection.execute(
+                    "SELECT child_session_id FROM run_delegations WHERE parent_run_id=?", (receipt["run_id"],)
+                ).fetchall()
+            cap = capability(instance)
+            owner = context(agent, receipt["run_id"], receipt["session_id"])
+            control = await cap.invoke("session_search", {"query": "seashell"}, operation_id="op", context=owner)
+            assert [row["session_id"] for row in control.data["results"]] == [session_a]
+            hidden = await cap.invoke("session_search", {"query": "compass"}, operation_id="op", context=owner)
+            assert hidden.data["results"] == []
+            browse = await cap.invoke("session_search", {}, operation_id="op", context=owner)
+            assert child_session not in {row["session_id"] for row in browse.data["results"]}
+            scroll = await cap.invoke(
+                "session_search", {"session_id": child_session, "around_seq": 1}, operation_id="op", context=owner
+            )
+            assert scroll.status == Outcome.ERROR and scroll.error_code == "not_found"
+            read = await cap.invoke("session_search", {"session_id": child_session}, operation_id="op", context=owner)
+            assert read.status == Outcome.ERROR and read.error_code == "not_found"
         finally:
             await instance.close()
 

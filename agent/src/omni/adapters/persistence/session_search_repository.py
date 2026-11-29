@@ -29,6 +29,17 @@ class SessionSearchRepositories(RepositoryBase):
             raise BusinessError("session_deleted", "Session has been erased", status=410)
         return session
 
+    def _visible_session(self, agent_id: str, session_id: str) -> Record:
+        """A session the search entry may open by id: live, and not an internal delegation child.
+
+        Discover and browse exclude Worker sessions from their result sets; scroll and read
+        must not serve an internal session body either, even with a known id (OW-04).
+        """
+        session = self._live_session(agent_id, session_id)
+        if session_id in self._hidden_sessions(agent_id):
+            raise BusinessError("not_found", "Resource does not exist in this Agent space", status=404)
+        return session
+
     def _hidden_sessions(self, agent_id: str) -> set[str]:
         rows = self.connection.execute(
             select(s.run_delegations.c.child_session_id).where(s.run_delegations.c.agent_id == agent_id)
@@ -92,7 +103,7 @@ class SessionSearchRepositories(RepositoryBase):
 
     def session_search_scroll(self, agent_id: str, session_id: str, around_seq: int, window: int) -> Record:
         self._agent_exists(agent_id)
-        session = self._live_session(agent_id, session_id)
+        session = self._visible_session(agent_id, session_id)
         floor = cast(int, session["context_floor_seq"])
         anchor = (
             self.connection.execute(
@@ -157,7 +168,7 @@ class SessionSearchRepositories(RepositoryBase):
 
     def session_search_read(self, agent_id: str, session_id: str, head: int, tail: int) -> Record:
         self._agent_exists(agent_id)
-        session = self._live_session(agent_id, session_id)
+        session = self._visible_session(agent_id, session_id)
         floor = cast(int, session["context_floor_seq"])
         total = self.connection.execute(
             select(func.count())

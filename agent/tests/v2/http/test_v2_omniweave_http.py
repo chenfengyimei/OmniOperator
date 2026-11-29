@@ -18,6 +18,7 @@ from omni_test_support.v2.v2_action_review_helpers import review_request
 
 from omni.adapters.object_store import ObjectFiles
 from omni.adapters.persistence import schema as s
+from omni.adapters.persistence.database import Database
 from omni.adapters.persistence.delegation_repository import DelegationRepositories
 from omni.adapters.persistence.lease_repository import LeaseRepositories
 from omni.adapters.persistence.omniweave_attempts import task_for_run
@@ -25,11 +26,20 @@ from omni.adapters.persistence.omniweave_mailbox import OmniWeaveMailboxReposito
 from omni.adapters.persistence.omniweave_repository import OmniWeaveRepositories
 from omni.adapters.persistence.repository import Repositories
 from omni.adapters.persistence.sqlite_access import sqlite_connection
-from omni.adapters.primitives import SystemClock
+from omni.adapters.primitives import SystemClock, UUIDs
 from omni.adapters.workers.client import WorkerClient
+from omni.application.session_search import SessionSearchCapabilities
 from omni.composition.http import http_app
 from omni.domain.background_review import REVIEW_PROMPT
-from omni.domain.contracts import ActionResult, BusinessError, Effect, Invocation, ModelReply, Outcome
+from omni.domain.contracts import (
+    ActionResult,
+    BusinessError,
+    Effect,
+    Invocation,
+    InvocationContext,
+    ModelReply,
+    Outcome,
+)
 from omni.domain.retention import body_fingerprint
 
 
@@ -297,6 +307,89 @@ def test_legacy_delegate_runs_but_its_private_session_cannot_become_a_thread(tmp
         )
         assert denied.status_code == 404, denied.text
         assert _counts(tmp_path, "inbox", "runs", "run_delegations", *OWA_TABLES) == [1, 2, 1, 1, 1, 1]
+
+
+def test_private_worker_bodies_stay_off_public_list_detail_search_and_stream(tmp_path):
+    """T01: one authorized main session drives the flow; internal Worker sessions, event
+    bodies and private reports stay off the public lists, detail paths, search and event
+    stream, while the legacy 202 receipt and the authorized projection stay intact."""
+
+    control_marker, worker_marker, goal_marker = (uuid4().hex[:12] for _ in range(3))
+
+    class FlowModel:
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                return ModelReply(f"worker private note {worker_marker}", cost_micro=0)
+            if messages[-1]["role"] == "tool":
+                return ModelReply("Plan queued", cost_micro=0)
+            return ModelReply(
+                "Plan",
+                (
+                    Invocation(
+                        "plan",
+                        "owa_plan",
+                        {"tasks": [{"key": "research", "goal": f"study {goal_marker}", "profile": "research"}]},
+                    ),
+                ),
+                cost_micro=0,
+            )
+
+    with TestClient(http_app(tmp_path, model=FlowModel(), omniweave_mode="dispatch")) as client:
+        agent = _authorize(client, tmp_path)
+        base = _model_base(client, agent)
+        # A searchable control record in a normal session proves the search entry really hits.
+        control = client.post(base + "/turns", json={"key": "control", "message": f"public note {control_marker}"})
+        assert control.status_code == 202, control.text
+        assert set(control.json()) == {"run_id", "session_id", "duplicate"} and control.json()["duplicate"] is False
+        assert wait_run(client, base, control.json()["run_id"])["state"] == "succeeded"
+        control_session = control.json()["session_id"]
+
+        selected = _select_main(client, base)
+        receipt = client.post(base + "/turns", json={"key": "flow", "message": "plan it", "session_id": selected})
+        assert receipt.status_code == 202, receipt.text
+        body = receipt.json()
+        assert set(body) == {"run_id", "session_id", "duplicate"} and body["session_id"] == selected
+        assert wait_run(client, base, body["run_id"])["state"] == "succeeded"
+        view = _wait_tasks(client, base, body, {"research": "succeeded"})
+
+        [(worker_run, worker_session)] = _rows(
+            tmp_path,
+            "SELECT a.run_id, r.session_id FROM owa_task_attempts a JOIN runs r ON r.id=a.run_id",
+        )
+        [task] = [item for item in view["tasks"] if item["key"] == "research"]
+        assert task["state"] == "succeeded" and task["profile"] == "research"
+
+        session_ids = {row["id"] for row in client.get(base + "/sessions").json()["items"]}
+        assert {control_session, selected} <= session_ids and worker_session not in session_ids
+        run_ids = {row["id"] for row in client.get(base + "/runs").json()["items"]}
+        assert worker_run not in run_ids
+        for path in (
+            f"/sessions/{worker_session}/messages",
+            f"/runs/{worker_run}",
+            f"/runs/{worker_run}/events",
+        ):
+            assert client.get(base + path).status_code == 404, path
+        root_events = client.get(base + f"/runs/{body['run_id']}/events").json()["items"]
+        assert root_events and {row["run_id"] for row in root_events} == {body["run_id"]}
+
+        search = SessionSearchCapabilities(Database(tmp_path / "data/omni.db", SystemClock(), UUIDs()))
+        owner = InvocationContext(agent, body["run_id"], selected, 1)
+
+        async def probe(arguments):
+            return await search.invoke("session_search", arguments, operation_id="op", context=owner)
+
+        control_hit = asyncio.run(probe({"query": control_marker}))
+        assert [row["session_id"] for row in control_hit.data["results"]] == [control_session]
+        for query in (worker_marker, goal_marker):
+            leaked = asyncio.run(probe({"query": query}))
+            assert leaked.data["results"] == [], query
+        browse = asyncio.run(probe({}))
+        assert worker_session not in {row["session_id"] for row in browse.data["results"]}
+        assert control_session in {row["session_id"] for row in browse.data["results"]}
+        for arguments in ({"session_id": worker_session, "around_seq": 1}, {"session_id": worker_session}):
+            denied = asyncio.run(probe(arguments))
+            assert denied.status == Outcome.ERROR and denied.error_code == "not_found", arguments
 
 
 def _worker_goal(messages):
