@@ -846,3 +846,126 @@ def test_worker_plan_dispatches_one_managed_browser_command(tmp_path):
                 break
             time.sleep(0.025)
         assert {task["key"]: task["state"] for task in view["tasks"]} == {"browsing": "succeeded"}
+
+
+def test_worker_plan_opens_one_managed_terminal_session(tmp_path):
+    """Worker→Terminal vertical chain (spec §13): a planned Worker opens one managed
+    terminal session through the review pipeline; the terminal_sessions record is the
+    executed receipt, so the tool result judges from the actual ledger state."""
+
+    class Model:
+        def __init__(self):
+            self.session_receipt = None
+            self.raw_tool_text = None
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                if messages[-1]["role"] == "tool":
+                    content = str(messages[-1]["content"])
+                    if content.startswith("Terminal session recorded:"):
+                        self.session_receipt = json.loads(content.removeprefix("Terminal session recorded:"))
+                    return ModelReply("terminal session receipt recorded", cost_micro=0)
+                request = {
+                    "operation_id": str(uuid.uuid4()),
+                    "shell": "bash",
+                    "cols": 100,
+                    "rows": 30,
+                    "trust": True,
+                }
+                return ModelReply("open", (Invocation("term", "owa_terminal_open", request),), cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {
+                    "key": "shelling",
+                    "goal": "open the managed terminal",
+                    "profile": "coding",
+                    "tools": ["owa_terminal_open"],
+                }
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    terminal_backend = FixtureTerminalBackend()
+    model = Model()
+    with TestClient(
+        http_app(tmp_path, model=model, omniweave_mode="dispatch", terminal_backend=terminal_backend)
+    ) as client:
+        base = _owner_base(client, tmp_path)
+        import tempfile as _tempfile
+
+        from pathlib import Path as _Path
+
+        workspace = _Path(_tempfile.mkdtemp(prefix="owa-terminal-ws-"))
+        settings = client.get(base + "/settings").json()
+        application = client.app.state.runtime.application
+        client.portal.call(
+            application.save_settings,
+            base.split("/")[-1],
+            {**settings["value"], "workspace": str(workspace)},
+            settings["revision"],
+        )
+        selection = client.put(base + "/omniweave/main-session", json={"session_id": None})
+        assert selection.status_code == 200, selection.text
+        selected = selection.json()["session_id"]
+
+        receipt = client.post(
+            base + "/turns", json={"key": "terminal", "message": "Open a terminal", "session_id": selected}
+        )
+        assert receipt.status_code == 202, receipt.text
+        worker_rows: list = []
+        for _ in range(400):
+            worker_rows = _body_rows(
+                tmp_path,
+                "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
+                "WHERE t.task_key='shelling'",
+            )
+            if worker_rows:
+                break
+            time.sleep(0.025)
+        [(worker_run,)] = worker_rows
+
+        engine_approval = None
+        for _ in range(400):
+            engine_approval = next(
+                (item for item in client.get(base + "/approvals").json()["items"] if item["run_id"] == worker_run),
+                None,
+            )
+            if engine_approval is not None:
+                break
+            time.sleep(0.025)
+        assert engine_approval is not None, "the engine never gated the terminal open"
+        allowed = client.post(
+            base + f"/approvals/{engine_approval['id']}",
+            json={"allowed": True, "policy_revision": engine_approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+
+        view = None
+        for _ in range(400):
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            view = response.json()
+            if {task["key"]: task["state"] for task in view["tasks"]} == {"shelling": "succeeded"}:
+                break
+            time.sleep(0.025)
+        assert {task["key"]: task["state"] for task in view["tasks"]} == {"shelling": "succeeded"}
+        assert model.session_receipt is not None and model.session_receipt["state"] == "running"
+        [(session_state,)] = _body_rows(
+            tmp_path,
+            "SELECT state FROM terminal_sessions WHERE id=?",
+            (model.session_receipt["id"],),
+        )
+        assert session_state == "running"
+        assert _body_rows(
+            tmp_path,
+            "SELECT tool, state FROM actions WHERE run_id=? ORDER BY created_at",
+            (worker_run,),
+        ) == [("owa_terminal_open", "ok")]
+        [(epoch,)] = _body_rows(
+            tmp_path,
+            "SELECT body_epoch FROM owa_body_endpoints WHERE body_id='terminal/managed'",
+        )
+        assert epoch == 1

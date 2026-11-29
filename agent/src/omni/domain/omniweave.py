@@ -81,7 +81,27 @@ OWA_BROWSER_EXECUTE = ToolSpec(
     writes=True,
     resource="omniweave",
 )
-BODY_WORKER_TOOLS = (OWA_BODY_OBSERVE.name, OWA_BODY_EXECUTE.name, OWA_BROWSER_EXECUTE.name)
+OWA_TERMINAL_OPEN = ToolSpec(
+    "owa_terminal_open",
+    "Open one managed terminal session through the terminal review pipeline: the session "
+    "record is the executed receipt (workspace-scoped, bounded columns and rows). Finish "
+    "this turn at a safe boundary after submitting.",
+    {
+        "type": "object",
+        "properties": {
+            "operation_id": {"type": "string"},
+            "shell": {"type": "string"},
+            "cols": {"type": "integer", "minimum": 1, "maximum": 500},
+            "rows": {"type": "integer", "minimum": 1, "maximum": 200},
+            "trust": {"type": "boolean"},
+        },
+        "required": ["operation_id", "shell", "cols", "rows", "trust"],
+        "additionalProperties": False,
+    },
+    writes=True,
+    resource="omniweave",
+)
+BODY_WORKER_TOOLS = (OWA_BODY_OBSERVE.name, OWA_BODY_EXECUTE.name, OWA_BROWSER_EXECUTE.name, OWA_TERMINAL_OPEN.name)
 
 
 WORKER_TASK_LIMIT = 8

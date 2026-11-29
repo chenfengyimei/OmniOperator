@@ -19,6 +19,7 @@ from ..domain.omniweave import (
     OWA_JOB_START,
     OWA_PLAN,
     OWA_STATUS,
+    OWA_TERMINAL_OPEN,
     PEER_TOOL_NAMES,
     PEER_TOOLS,
     RULE_MODES,
@@ -68,6 +69,7 @@ class OmniWeaveService:
                     OWA_BODY_OBSERVE.name: OWA_BODY_OBSERVE,
                     OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE,
                     OWA_BROWSER_EXECUTE.name: OWA_BROWSER_EXECUTE,
+                    OWA_TERMINAL_OPEN.name: OWA_TERMINAL_OPEN,
                 }
             )
         return catalog
@@ -181,6 +183,19 @@ class OmniWeaveService:
         if name == OWA_BROWSER_EXECUTE.name:
             # The browser pipeline owns the managed worker, approval and its own Run.
             receipt = await self.body.execute_browser(agent_id, arguments)
+        elif name == OWA_TERMINAL_OPEN.name:
+            # The terminal review pipeline records the session itself; opening returns
+            # the actual executed receipt (the terminal_sessions row is the ledger).
+            receipt = await self.body.open_terminal(agent_id, arguments)
+            state = str(receipt.get("state") or "")
+            return ActionResult(
+                Outcome.OK if state == "running" else Outcome.ERROR,
+                "Terminal session recorded: "
+                + json.dumps(
+                    {key: receipt.get(key) for key in ("id", "state", "body_id", "body_epoch")}, ensure_ascii=False
+                ),
+                data=receipt,
+            )
         else:
             receipt = await self.body.execute(agent_id, arguments)
         # The accepted dispatch parks as a managed receipt slot so the Worker ends this
