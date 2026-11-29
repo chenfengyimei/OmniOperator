@@ -603,6 +603,13 @@ button.connection:focus-visible { outline-offset: 1px; }
 .schedule-side { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .schedule-side .inline-button { min-height: 26px; }
 .history-subtitle { margin: 10px 0 2px; font-size: var(--text-13); font-weight: 650; color: var(--ink); }
+.document-compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.document-compare-grid h3 { margin: 0 0 6px; font-size: var(--text-12); color: var(--muted); font-weight: 600; }
+.document-compare-grid .document-content { max-height: 46vh; overflow: auto; margin: 0; }
+@media (max-width: 760px) {
+  .document-compare-grid { grid-template-columns: 1fr; }
+  .document-compare-grid .document-content { max-height: 26vh; }
+}
 @media (max-width: 520px) {
   .schedule-side { justify-content: flex-start; }
 }

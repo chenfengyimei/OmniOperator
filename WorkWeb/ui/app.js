@@ -1952,8 +1952,7 @@ async function rebuildDocumentIndex() {
   }
 }
 
-function downloadDocument() {
-  const doc = documentReading;
+function downloadDocument() {  const doc = documentReading;
   if (!doc || typeof doc.content !== "string") return;
   const base = String(doc.title || "资料").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "资料";
   const blob = new Blob([doc.content], { type: "text/plain;charset=utf-8" });
@@ -1968,6 +1967,39 @@ function downloadDocument() {
   element("document-read-status").textContent = "已开始下载「" + (doc.title || "资料") + "」。";
 }
 
+async function compareDocument() {
+  const api = client;
+  const doc = documentReading;
+  const latest = documentReadLatest;
+  if (!api || !doc || !latest || doc.revision === latest.revision) return;
+  const status = element("document-compare-status");
+  element("document-compare-old-title").textContent = "第 " + (doc.revision ?? 1) + " 版";
+  element("document-compare-old").textContent = doc.content;
+  element("document-compare-new-title").textContent = "第 " + latest.revision + " 版（最新）";
+  element("document-compare-new").textContent = "";
+  status.textContent = "正在读取最新版…";
+  element("document-compare-dialog").showModal();
+  element("document-compare-done").focus();
+  try {
+    const latestDoc = await api.document(latest.id, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("document-compare-new").textContent = latestDoc.content;
+    status.textContent = "";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("document-compare-dialog").close();
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取最新版。可以关闭后再试。";
+  }
+}
+
+function closeDocumentCompare() {
+  if (element("document-compare-dialog").open) element("document-compare-dialog").close();
+}
+
 function renderDocumentRead(doc) {
   const latest = documentReadLatest;
   const isLatest = !latest || doc.revision === latest.revision;
@@ -1978,8 +2010,10 @@ function renderDocumentRead(doc) {
   element("document-read-note").hidden = isLatest;
   element("document-read-note").textContent = isLatest ? "" : "正在查看第 " + doc.revision + " 版，只读。";
   element("document-read-edit").hidden = !isLatest;
+  element("document-read-compare").hidden = isLatest;
   element("document-read-latest").hidden = isLatest;
   element("document-read-edit").disabled = documentBusy;
+  element("document-read-compare").disabled = documentBusy;
   renderDocumentHistory(documentHistoryRows, latest?.revision ?? doc.revision);
   renderDocumentIndex();
 }
@@ -3782,6 +3816,9 @@ element("close-document").addEventListener("click", closeDocumentForm);
 element("document-read-close").addEventListener("click", closeDocumentRead);
 element("close-document-read").addEventListener("click", closeDocumentRead);
 element("document-read-download").addEventListener("click", downloadDocument);
+element("document-read-compare").addEventListener("click", () => void compareDocument());
+element("document-compare-done").addEventListener("click", closeDocumentCompare);
+element("close-document-compare").addEventListener("click", closeDocumentCompare);
 element("document-read-edit").addEventListener("click", () => {
   const doc = documentReading;
   const latest = documentReadLatest;
