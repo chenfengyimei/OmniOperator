@@ -6,7 +6,7 @@
 
 冻结源码 **7022d6fba124059e62d28fb2dd0eb868fd8889e8**。Windows 离线全量 8915 通过、0 失败、0 错误、28 跳过，3259.42 秒。Windows 候选闸门暂未通过，阻塞见候选回执。Windows 官方包生命周期和证据哈希已归档。[候选回执](evidence/v2-windows-integration-2026-11-29.json)
 
-Mac mini 在独立工作树检出该完整 SHA，按收尾清单 §8 执行以下验证。[Mac 收尾清单](MACOS-CLOSEOUT-2026-11-29.md)
+复查这份冻结候选时，Mac mini 在独立工作树检出该完整 SHA，按收尾清单 §8 执行以下验证。[Mac 收尾清单](MACOS-CLOSEOUT-2026-11-29.md)
 
 - arm64 重建 helper，两组 Swift 门禁、严格签名与 cdhash、固定安装及 TCC 授权、撤销与恢复。复跑 macOS 平台专项、传输故障与回收、终端代次门、预检及桌面调用方。
 - 从该源码构建 wheel 和平台依赖包。用隔离实例验证官方安装、升级、备份恢复、迁移与切换、状态核对和保留数据卸载。记录 v2_0068、仓库与运行指针对齐、预检六项及产物哈希。
@@ -27,7 +27,7 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 接手内核从「运行内核」「学习」「上下文」三个功能的入口查起。当前开发优先代码逻辑和提供者组装，使用已有环境和离线替身。KERNEL-EVAL 保留已采集的模型结果，另行安排真实评测。恢复、核验和评测规则见 [V2 内核合同](reference/KERNEL.md)。
 
-接手 OmniWeave 时按收口手册推进共享代码和平台验收，再查询 `--feature OWA` 定位生产路径与回归。每批按技术规格核对验收编号，把源码 SHA、验证范围和剩余工作记入开发台账。[OWA 收口开发手册](OMNIWEAVE-COMPLETION.md) · [Mac mini 接续提示词](OMNIWEAVE-HANDOFF-PROMPT.md) · [Phase 7 批次记录](OMNIWEAVE-RELEASE-PROGRESS.md) · [技术规格 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md) · [现行实现和验证](reference/OMNIWEAVE.md)
+接手 OmniWeave 时读当前提示词，再查询 `--feature OWA` 定位生产路径与回归。日常每批跑通受影响的真实入口和直接调用方，核对结果，再记录源码 SHA、验证范围和剩余工作。候选全量、真机和 72 小时采样在正式发布准备时集中安排。[Mac mini 接续提示词](OMNIWEAVE-HANDOFF-PROMPT.md) · [OWA 收口开发手册](OMNIWEAVE-COMPLETION.md) · [Phase 7 批次记录](OMNIWEAVE-RELEASE-PROGRESS.md) · [技术规格 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md) · [现行实现和验证](reference/OMNIWEAVE.md)
 
 接手 UI V3 WorkWeb 时从最新 origin/v2 查阅 WorkWeb/ 和开发计划。Windows 的 WorkWeb 提交链覆盖同源联调、协作交付、产物分享撤销、资料与记忆、模型与计划、Markdown 导出及富文本。现行安装包使用 web/。WorkWeb 经 WorkWeb/dev.py 提供独立的同源联调。真实 OpenCode Go 已有对话、Worker 发布和撤权回执，真实最终交付与正式发布入口仍待验。[开发计划](WORKWEB_IMPLEMENTATION.md) · [界面标准](design/WORKWEB_UI_STANDARD.md) · [内核与扩展接口](reference/WORKWEB_INTEGRATION.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md)
 
