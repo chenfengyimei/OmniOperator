@@ -53,6 +53,29 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 两端均以 `v2` 集成，任务分支直接用短名，例如 `macos-helper-tcc`。同一批共享数据库、协议、依赖锁或 CI 变更由一个会话负责。每批跑受影响模块与调用方专项，按 [开发规则](../../AGENTS.md) 和 [测试纪律](reference/TESTING.md) 协调全量。
 
+## Gitee 与 GitHub 同步
+
+Windows 和 Mac mini 都从 Gitee 的 `origin/v2` 接续开发。任务分支、`v2` 集成、`master` 晋级和 `v1` 维护均将同一提交推送至两库。评审与合入沿用 [Gitee PR 流程](../../CONTRIBUTING.md)。
+
+在每台设备的 Gitee 开发克隆中配置一次。先用 `git remote -v` 确认 `origin` 指向 Gitee。如果尚未登记 `github`，执行 `git remote add github https://github.com/chenfengyimei/OmniOperator.git`。使用 HTTPS 的配置如下。
+
+```sh
+git config --local --replace-all remote.origin.pushurl https://gitee.com/chenfengloveyuri/OmniOperator.git
+git config --local --add remote.origin.pushurl https://github.com/chenfengyimei/OmniOperator.git
+git remote get-url --push --all origin
+```
+
+用 `git push -u origin <任务分支>` 交付新任务分支。通过 Gitee 网页合并后，由合并人补推同一 SHA，并核对两库分支指向。以 `v2` 为例，执行以下命令。
+
+```sh
+git fetch origin
+git push origin refs/remotes/origin/v2:refs/heads/v2
+git ls-remote origin refs/heads/v2
+git ls-remote github refs/heads/v2
+```
+
+两端可能分别成功或失败。遇到拒绝时，分别取回两库分支并核对祖先关系，再快进落后一端。有独有改动时按相应分支流程集成并验证后同步。
+
 ## 文档怎么放
 
 | 内容 | 维护位置 |
