@@ -74,9 +74,9 @@ uv run --no-sync python WorkWeb/dev.py --home $workwebDevHome --port 8774
 
 - WorkWeb 专项：45 passed。
 - 文档、任务状态、社区规范与项目目录调用方专项：31 passed。
-- 非 UI 全量：**8567 passed、1 failed、11 skipped（32:00）**。唯一失败仍是 `test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup`（隔离 venv 缺 `omni.fixture_console`，安装/夹具环境问题）；Worker prompt 的 task key/readers/prior_artifacts 改动未引入新失败。
+- 非 UI 全量：**8568 passed、0 failed、11 skipped（32:25）**。isolated-venv 子进程剥离 `PYTHONPATH`/`PYTHONHOME` 后验证真正隔离；新增 artifact shares 路由后 feature navigation 清单从 226 更新到 227。
 - 既有 V2 UI 全量在当前机器不绿：并行时大量 UI 用例失败；串行复跑 `test_workbench_chat_memory_and_theme[light-760]` 也在 **master 7467bb44 基线**上失败。已定位到 760 宽时 `#sessions-panel` 以 `data-open="true"` 覆盖发送按钮，点击被拦截；该文件与 `web/ui` 均未被本分支修改。
-- 全量 UI 串行 **311 passed，38:20**（所有 `agent/tests/v2/ui` 文件）。窄屏 summary/delivery/bilibili 用例在检查器自动展开后先关闭抽屉或按可见坐标点击，未改产品行为或断言。\n- 全量 UI 已绿；非 UI 全量仍为 8567 passed、1 个既有 isolated-venv 环境失败、11 skipped。
+- 全量 UI 串行 **311 passed，38:20**（所有 `agent/tests/v2/ui` 文件）。窄屏 summary/delivery/bilibili 用例在检查器自动展开后先关闭抽屉或按可见坐标点击，未改产品行为或断言。\n- 全量 UI 已绿（311 passed）；非 UI 全量 8568 passed、0 failed、11 skipped。仅剩真实模型供应商验收与发布收尾。
 - 结论：WorkWeb 合入主线的代码路径有专项与非 UI 全量证据；全量 UI 绿色与 isolated-venv 修复是独立后续项，不在本分支范围内宣称通过。
 
 ## 3. 实施顺序与退出条件
