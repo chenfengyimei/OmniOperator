@@ -391,6 +391,7 @@ function clearSessionSurface() {
   messageEmpty.hidden = false;
   messageEmpty.textContent = "让人物在数字具身中真实地生活。";
   renderMessages([], false);
+  updateTranscriptExport();
   renderSessions();
 }
 
@@ -3083,6 +3084,36 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
   return request.promise;
 }
 
+function updateTranscriptExport() {
+  element("export-transcript").hidden = !selection || !Array.isArray(selection.rows) || selection.rows.length === 0;
+}
+
+function downloadTranscript() {
+  const current = selection;
+  if (!current || !Array.isArray(current.rows) || current.rows.length === 0) {
+    element("composer-status").textContent = "还没有可导出的对话。";
+    return;
+  }
+  const title = element("session-title").textContent.trim() || "对话";
+  const lines = ["# " + title, ""];
+  for (const row of current.rows) {
+    const when = row.at ? formatDate(row.at, timeFormat) : "";
+    const who = row.role === "user" ? (ownerDisplayName || "你") : "Agent";
+    lines.push("## " + who + (when ? " · " + when : ""), "", row.text || "", "");
+  }
+  const base = title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "对话";
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = base + ".md";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  element("composer-status").textContent = "已开始导出对话。";
+}
+
 async function loadConversation(current, follow = false) {
   const revision = ++current.loadRevision;
   const rows = client ? await client.messages(current.id, current.controller.signal) : demoThreads[current.id] ?? [];
@@ -3100,6 +3131,7 @@ async function loadConversation(current, follow = false) {
   }
   current.rows = rows;
   current.loaded = true;
+  updateTranscriptExport();
   rememberReadingPosition();
   syncJumpLatest();
   void refreshApprovalSummary(current);
@@ -3315,6 +3347,7 @@ function openSession(session) {
   sessionActivity.hidden = true;
   activitySummaryList.replaceChildren();
   renderMessages([], false);
+  updateTranscriptExport();
   if (client && requested.id) {
     element("artifact-empty").hidden = true;
     messageEmpty.hidden = true;
@@ -3831,6 +3864,7 @@ element("approval-deny").addEventListener("click", () => {
 element("stop").addEventListener("click", () => void stopRun());
 element("bind-main-session").addEventListener("click", () => void bindCurrentSession());
 element("revise-goal").addEventListener("click", openReviseDialog);
+element("export-transcript").addEventListener("click", downloadTranscript);
 element("close-revise").addEventListener("click", closeReviseDialog);
 element("revise-cancel").addEventListener("click", closeReviseDialog);
 element("revise-submit").addEventListener("click", () => void submitRevision());

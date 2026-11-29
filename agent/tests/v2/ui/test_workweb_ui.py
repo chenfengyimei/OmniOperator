@@ -2866,3 +2866,29 @@ def test_tools_page_lists_a_configured_channel(ui_browser, workweb_server):
         expect(page.locator("#channel-empty")).to_be_hidden()
     finally:
         context.close()
+
+
+def test_export_transcript_downloads_real_messages(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.locator("#draft").fill("导出这段对话")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        expect(page.locator("#export-transcript")).to_be_visible()
+        with page.expect_download() as download_info:
+            page.locator("#export-transcript").click()
+        downloaded = download_info.value
+        assert downloaded.suggested_filename.endswith(".md")
+        with open(downloaded.path(), encoding="utf-8") as handle:
+            content = handle.read()
+        assert "导出这段对话" in content
+        assert "verified reply" in content
+        assert "你" in content
+        assert "Agent" in content
+    finally:
+        context.close()
