@@ -10,6 +10,7 @@ from hashlib import sha256
 from typing import cast
 
 from ..domain.contracts import BusinessError
+from ..domain.omniweave import AUTO_DECISION
 from ..domain.scheduling import (
     CONTEXT_MISSING,
     CONTEXT_UNAVAILABLE,
@@ -261,6 +262,12 @@ class SchedulingService:
             if rule is not None:
                 if rule["mode"] == "off":
                     return None
+                # Takeover conditions (spec §8): an explicitly enabled auto rule on a
+                # trusted registered source, a valid target session, the schedule's own
+                # frequency and the source's read-only admission authority, with the OWA
+                # mode able to dispatch. The decision is written inside the enqueue
+                # transaction, so the occurrence runs through exactly one dispatch entry.
+                takeover = str(rule["mode"]) == AUTO_DECISION and owa_mode == "dispatch"
                 # The inbox key matches the enqueue token: one stable key per occurrence.
                 return unit.omniweave_observe(
                     agent_id,
@@ -268,12 +275,13 @@ class SchedulingService:
                     str(receipt["run_id"]),
                     str(receipt["session_id"]),
                     duplicate=receipt.get("duplicate") is True,
-                    dispatch=False,
+                    dispatch=takeover,
                     source="schedule",
                     source_key=source_key,
                     external_thread_key=external_thread_key,
                     decision=str(rule["mode"]),
                     rule_id=str(rule["id"]),
+                    catalog=self._omniweave.worker_catalog() if takeover else None,
                 )
             if owa_mode == "off":
                 return None

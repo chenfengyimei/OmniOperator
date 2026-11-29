@@ -13,6 +13,7 @@ from ...application.ports import Record, TurnCancellation, UnitOfWork
 from ...domain.contracts import JSON, BusinessError, ToolSpec
 from ...domain.delegation import SUMMARY_CHARS, TREE_BUDGET, tool_hash
 from ...domain.omniweave import (
+    AUTO_DECISION,
     MAX_GOAL_VERSION,
     OBSERVE_DECISION,
     OWA_JOB_START,
@@ -251,9 +252,13 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 "owa_goal_update_owner_only", "Goal updates belong to the selected main conversation", status=422
             )
         selected = dispatch and not external and self.omniweave_main_session(agent_id) == main_session_id
+        # A schedule occurrence taken over by an explicit auto rule keeps its own bound
+        # session as the Ticket root: the same Run is dispatched once, driven by the OWA
+        # Router instead of the legacy route (spec §8, single dispatch entry).
+        takeover = dispatch and external and decision == AUTO_DECISION
         if goal_update is not None and not selected:
             raise BusinessError("not_found", "Goal updates belong to the selected main conversation", status=404)
-        if dispatch and not selected:
+        if dispatch and not selected and not takeover:
             return None
         if external:
             source_row = self.connection.execute(

@@ -65,6 +65,11 @@ class OmniWeaveService:
             catalog.update({OWA_BODY_OBSERVE.name: OWA_BODY_OBSERVE, OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE})
         return catalog
 
+    def worker_catalog(self) -> dict[str, ToolSpec]:
+        """The plan-time worker tool catalog; the takeover admission captures it into the
+        root Mandate inside the enqueue transaction."""
+        return self._worker_catalog()
+
     async def set_rule(
         self,
         agent_id: str,

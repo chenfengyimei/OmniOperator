@@ -293,3 +293,126 @@ def test_proactive_rule_records_schedule_triggers_independent_of_owa_mode(tmp_pa
             await db.close()
 
     asyncio.run(scenario())
+
+
+def test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn(tmp_path):
+    """Spec §8 single dispatch entry: an explicit auto rule with OWA dispatch drives the
+    occurrence's own Run as the OWA Router turn; observe rules keep the legacy route."""
+
+    async def scenario():
+        db, agent, clock, _plain = await setup(tmp_path)
+        try:
+            omniweave = OmniWeaveService(
+                mode="dispatch", database=db, notify=lambda: None, objects=None, cancel_run=None
+            )
+
+            async def cancel(a, r):
+                await db.write(lambda u: u.cancel(a, r))
+
+            service = SchedulingService(
+                db,
+                clock,
+                PinnedTimezones(),
+                lambda: None,
+                cancel,
+                redact=lambda t: t,
+                omniweave=omniweave,
+            )
+            job = await service.save(agent, "nightly", True, interval())
+
+            # Without a rule the dispatch-mode fallback records the occurrence and the
+            # legacy route keeps driving the run: a ticket without an execution row.
+            plain = await enqueue(service, agent, clock, job["id"])
+            await succeed(db, agent, plain)
+            [(plain_ticket,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_tickets.c.id).where(s.owa_tickets.c.run_id == plain)
+                ).fetchall()
+            )
+            [(plain_executions,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count())
+                    .select_from(s.owa_executions)
+                    .where(s.owa_executions.c.ticket_id == plain_ticket)
+                ).fetchall()
+            )
+            assert plain_executions == 0
+
+            # An observe rule records the trigger but keeps the legacy route in charge.
+            await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "observe")
+            observed = await enqueue(service, agent, clock, job["id"])
+            await succeed(db, agent, observed)
+            [(observed_ticket,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_tickets.c.id).where(s.owa_tickets.c.run_id == observed)
+                ).fetchall()
+            )
+            [(observed_executions,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count())
+                    .select_from(s.owa_executions)
+                    .where(s.owa_executions.c.ticket_id == observed_ticket)
+                ).fetchall()
+            )
+            assert observed_executions == 0, "an observe rule must not hand the run to the Router"
+
+            # The auto rule takes the very same occurrence Run over inside the enqueue
+            # transaction: one run, one dispatch entry, the OWA Router face and mandate.
+            await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "auto")
+            taken = await enqueue(service, agent, clock, job["id"])
+            [(taken_ticket,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_tickets.c.id).where(s.owa_tickets.c.run_id == taken)
+                ).fetchall()
+            )
+            [(taken_executions,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count())
+                    .select_from(s.owa_executions)
+                    .where(s.owa_executions.c.ticket_id == taken_ticket)
+                ).fetchall()
+            )
+            assert taken_executions == 1
+            router = await db.read(lambda u: u.omniweave_router(agent, taken))
+            assert router is not None and str(router["ticket_id"]) == taken_ticket
+            assert router["cancelled_at"] is None
+            [(mandates,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count())
+                    .select_from(s.owa_mandates)
+                    .where(s.owa_mandates.c.run_id == taken, s.owa_mandates.c.profile == "router")
+                ).fetchall()
+            )
+            assert mandates == 1
+            [(trigger_decision,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_triggers.c.decision).where(s.owa_triggers.c.ticket_id == taken_ticket)
+                ).fetchall()
+            )
+            assert trigger_decision == "auto"
+
+            # The occurrence keeps exactly one Run; the legacy entry did not double-dispatch.
+            [(occurrence_runs,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count()).select_from(s.runs).where(s.runs.c.id == taken)
+                ).fetchall()
+            )
+            assert occurrence_runs == 1
+            await succeed(db, agent, taken, "scheduled takeover output")
+
+            # The next occurrence follows the same explicit rule on its own admission.
+            following = await enqueue(service, agent, clock, job["id"])
+            assert following != taken
+            [(following_tickets,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(func.count())
+                    .select_from(s.owa_executions)
+                    .join(s.owa_tickets, s.owa_tickets.c.id == s.owa_executions.c.ticket_id)
+                    .where(s.owa_tickets.c.run_id == following)
+                ).fetchall()
+            )
+            assert following_tickets == 1
+        finally:
+            await db.close()
+
+    asyncio.run(scenario())
