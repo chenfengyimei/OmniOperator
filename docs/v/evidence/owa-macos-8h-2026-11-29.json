@@ -116,7 +116,7 @@
     "锁屏/睡眠恢复实测、干净机 Gatekeeper、72 小时正式采样仍按发布范围另行安排",
     "新增生产适配器语义（接入等待剩余时间、取消回收 launcher、退出后全关传输）由共享集成收尾时的全量套件覆盖一次"
   ],
-  "next": "部署实例已沿官方路径升级至 v2_0066 并复跑预检双对齐；剩余所有者配合项：锁屏/睡眠恢复实测、干净机 Gatekeeper、72 小时正式采样；生产适配器新语义由共享集成收尾全量覆盖",
+  "next": "部署实例已沿官方路径升级至 v2_0068 并复跑预检双对齐；剩余所有者配合项：锁屏/睡眠恢复实测、干净机 Gatekeeper、72 小时正式采样；生产适配器新语义已随远端全量（8719 通过）覆盖",
   "upgrade_v2_0064_to_v2_0066": {
     "date": "2026-11-29",
     "target_home": "~/omni-mac-20261128/home（2026-11-28 候选隔离安装实例，服务已卸载、无运行进程、无锁）",
@@ -137,6 +137,22 @@
     ],
     "boot_drill": "升级后实例以候选 venv 启动于 127.0.0.1:8893：/health/ready 200、workbench 200，随后干净停止，无残留进程",
     "preflight_post": "temp/build/omni-mac-8h/preflight-post-upgrade.json：六项检查全部 ok，installation/runtime 双对齐 v2_0066，运行 wheel 与候选同源（same_wheel=True），pending 空",
-    "evidence_sanitization": "全部回执留本机 temp/build/omni-mac-8h/upgrade-receipts/；证据不含凭据与令牌"
+    "evidence_sanitization": "全部回执留本机 temp/build/omni-mac-8h/upgrade-receipts/；证据不含凭据与令牌",
+    "note_after_rebase": "该轮升级后远端推进到 v2_0068（5b5e66c5/4ba5d1d1，含全量 8719 通过），随即执行第二轮升级"
+  },
+  "upgrade_v2_0066_to_v2_0068": {
+    "date": "2026-11-29",
+    "wheel": "built from rebased HEAD（含 Windows 批次 7b），sha256 dec4e8285f3e342e8d08a3974e3ab5262b8345571c42c84a1f99285beb2e9b90；uv.lock 与依赖包仍一致（3900d190…）",
+    "official_chain": [
+      "artifact/stage/environment（isolated-wheelhouse venv）/prepare 全部通过",
+      "backup omni-update-backup-1 → home-backup-dec4e8285f3e342e（v2_0066，integrity ok，fk_errors 0）",
+      "smoke verified；rollback-check verified（v2_0066）",
+      "migrate omni-schema-migration-1：v2_0066 → v2_0068，installation.json reseal",
+      "switch omni-runtime-1：候选 venv（schema v2_0068）",
+      "verify：manifest/database/expected 三方 v2_0068，ready=true upgrade_required=false"
+    ],
+    "boot_drill": "候选 venv 启动 127.0.0.1:8895：/health/ready 200、workbench 200，干净停止，无残留",
+    "preflight_post": "temp/build/omni-mac-8h/preflight-post-v0068.json：六项全 ok，installation/runtime 双对齐 v2_0068、same_wheel=True、pending 空",
+    "specials": "受影响专项在新基线复跑 12 passed（preflight 8 + 终端代次门 4）；我的已提交专项文件已被远端全量套件（8719 通过）覆盖"
   }
 }
