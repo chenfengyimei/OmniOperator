@@ -99,3 +99,15 @@
 **锁屏恢复——已入 v2（`2d02b9cc` + `abe89e14`）**：锁屏期间（18 连续样本）session 安全降级 `unknown`、四能力不可用、零崩溃零残留、targets/实写请求安全拒绝；解锁首个探针即 `interactive` + 四能力全 granted（无需重授权、无需重启 tccd，cdhash 绑定的 TCC 授权跨锁屏生效）；看护自动完成恢复后真实原生 set_text 实写闭环（run succeeded、租约归零、resident=0）。证据：`docs/v/evidence/owa-macos-8h-2026-11-29.json` `session_state_acceptance`；原始时间线 `temp/build/omni-mac-8h/lock-probe.jsonl`、`lock-recovery-watch.jsonl`、`recovery-write/receipts.json`（本机）。
 
 **睡眠恢复——待验**：本机系统睡眠当前被 IOKit 断言阻止（见 §7.3），真实睡眠轮不可执行。届时验收流程：所有者让 Mac 睡眠 ≥60s 后唤醒 → 后台 recovery-watcher（每 20s 探针）自动捕获恢复样本并自动执行真实原生实写验证 → 回执登记"睡眠前/唤醒后"对照与 TCC 保持事实。若唤醒后 TCC 丢失，按 2026-11-28 教训处理（重授权后需 `sudo killall tccd` 刷新）。
+
+## 10. 本机清理执行记录（2026-11-29，所有者指令，本清单并入 v2 同批执行）
+
+所有者指令"核实本地 git 干净、多余分支清理、多余内容并入 v2"，本节取代 §1/§5 中与本节冲突的"保留"结论。执行前已核实：§5 各分支内容均已在 v2（含 `codex/macos-helper-tcc` 4 个 cherry 不等价补丁的特征行抽查——`REQUIRED_LOADED`、enabled/disabled 语法、Swift `watch?.arm()`/`desktop_monitor_unavailable` 均在 v2 源码）；72h soak（PID 52892）与 8896 serve（PID 52863）cwd 均在主检出，不依赖任何被删 worktree。
+
+- `macos-closeout` 两个文档提交 fast-forward 并入 `v2`（本清单即其内容）；**后续冻结候选回执不再推送 macos-closeout 分支，直接更新 v2 的 `docs/v/`**（§8.3 流程照走，仅推送目标改为 v2）。
+- 已删除本地分支（tip SHA 留档备查，均无未入 v2 的内容）：`codex/macos-helper-tcc`（`983daba5a5e6929d5c3c515db106dfd9988617a2`，内容经 r2 重放入 v2）、`codex/macos-helper-tcc-r2`（`378456c9b8513a3f8d4e0fed9776b8f39ab92445`）、`linux-container-g3`（`32d35898e6bb6ddedc927f21a6430f8b8ab91ff1`）、`macos-helper`（`5e50abe8ee705cbbc8b92d0a94311c75422c1721`）、`macos-helper-tcc`（`c9c27acf8bc7367cad4267f1782070fb30b8c1ad`，远端保留）、`macos-pty-reclaim`（`3b2dbc74332e08b410ed4fc8404ddba12d9b2fd0`，旧候选时代分支，按 §5 结论不回灌）、`macos-release-closeout`（`a85ac83c8afa38e2c505702a509a427a6e2ba3d0`）、`macos-closeout`（内容已入 v2）。
+- 已移除 worktree：`/Users/chenfeng/Developer/omni-release-closeout`、`temp/build/base-check`（detached `18b75b75`，提交在 v2 历史中）。
+- 已删除远端 `origin/macos-closeout`（内容随本清单在 v2）；`origin/macos-helper-tcc` 按原决策保留。
+- 已丢弃 stash `stash@{0}`（linux-container-g3 会话生成的 docs/index 缓存，可再生；丢弃前已确认 v2 当前索引无需再生成）。
+- `.zcode/`（本机会话配置，原为唯一未跟踪项）已加入 `.gitignore`。
+- 未动：`origin/master`、`origin/v1`（参照）、`origin/macos-helper-tcc`、72h soak 与 8896 常驻实例、`temp/build/omni-mac-8h/` 原始回执。
