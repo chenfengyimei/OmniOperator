@@ -334,6 +334,21 @@ export class WorkbenchClient {
       });
   }
 
+  async artifactShares(session, artifactId, signal) {
+    const path = "/omniweave/sessions/" + encodeURIComponent(session) +
+      "/artifacts/" + encodeURIComponent(artifactId) + "/shares";
+    const response = await this.#request(this.#scope(path), signal);
+    const payload = await json(response);
+    const rows = record(payload) && Array.isArray(payload.items) ? payload.items : [];
+    return rows.map((row) => text(row)).filter(Boolean);
+  }
+
+  async revokeArtifactShare(session, artifactId, readerKey, signal) {
+    const path = "/omniweave/sessions/" + encodeURIComponent(session) +
+      "/artifacts/" + encodeURIComponent(artifactId) + "/shares/" + encodeURIComponent(readerKey);
+    await this.#request(this.#scope(path), signal, undefined, "DELETE");
+  }
+
   async artifact(session, artifactId, signal) {
     const path = "/omniweave/sessions/" + encodeURIComponent(session) + "/artifacts/" + encodeURIComponent(artifactId) + "/content";
     return (await this.#request(this.#scope(path), signal)).text();

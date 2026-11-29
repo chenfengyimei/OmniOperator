@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="tokens.css?v=8">
   <link rel="stylesheet" href="workspace.css?v=38">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=51"></script>
+  <script type="module" src="app.js?v=52"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -348,6 +348,7 @@
             <button id="open-artifact" class="open-artifact" type="button">打开完整产物</button>
             <button id="copy-artifact" class="quiet-button" type="button">复制</button>
             <button id="download-artifact" class="quiet-button" type="button">下载</button>
+            <button id="revoke-artifact" class="quiet-button" type="button" hidden>撤权</button>
           </div>
         </article>
         <div id="artifact-empty" class="empty-state">
@@ -570,6 +571,25 @@
     <footer class="dialog-actions">
       <button id="model-dialog-cancel" class="quiet-button" type="button">取消</button>
       <button id="model-create" class="primary-button" type="button">创建</button>
+    </footer>
+  </dialog>
+
+  <dialog id="artifact-revoke-dialog" aria-labelledby="artifact-revoke-title" aria-describedby="artifact-revoke-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="artifact-revoke-title" tabindex="-1">撤销产物分享</h2>
+        <p id="artifact-revoke-copy">撤销后，所选读者不再能读取这份产物；其他读者不受影响。</p>
+      </div>
+      <button id="close-artifact-revoke" class="close-button" type="button" aria-label="关闭撤销产物分享">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <label for="artifact-revoke-reader">读者</label>
+      <select id="artifact-revoke-reader"></select>
+      <p id="artifact-revoke-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="artifact-revoke-cancel" class="quiet-button" type="button">取消</button>
+      <button id="artifact-revoke-confirm" class="primary-button danger" type="button">撤销分享</button>
     </footer>
   </dialog>
 

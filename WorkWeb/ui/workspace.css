@@ -899,6 +899,12 @@ button.connection:focus-visible { outline-offset: 1px; }
 .artifact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .artifact-actions #open-artifact { margin-top: 0; }
 .artifact-actions .quiet-button { min-height: 36px; }
+#artifact-revoke-reader {
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-13);
+}
+#artifact-revoke-reader:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
 .empty-state {
   max-width: 52ch; margin-top: 18px; padding: 18px;
   border: 1px solid var(--line); border-radius: 8px; background: var(--surface);

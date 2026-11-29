@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "0187be094e934de5e52516a71f422944b39fac6bd7ab4b86644d5228f4ebfff8",
+  "source_sha256": "145f649e250809ac68d23e258dd6ce03f922d80e24a309a74bc1de9185bd5a5c",
   "modules": [
     {
       "id": "v2-domain",
@@ -181,7 +181,7 @@
         "agent/src/omni/application/vision_services.py",
         "agent/src/omni/application/visual_subagent.py"
       ],
-      "lines": 15696,
+      "lines": 15708,
       "dependencies": [
         "v2-domain"
       ]
@@ -574,7 +574,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 78010,
+      "lines": 78068,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -9099,7 +9099,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.http_routes.omniweave",
-      "lines": 64,
+      "lines": 72,
       "imports": [
         "omni.adapters.http_routes"
       ],
@@ -9200,8 +9200,25 @@
           }
         },
         {
-          "name": "omniweave_router.revoke_artifact",
+          "name": "omniweave_router.artifact_shares",
           "line": 58,
+          "kind": "function",
+          "parameters": [
+            "agent_id",
+            "session_id",
+            "artifact_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "UUID",
+            "session_id": "UUID",
+            "artifact_id": "UUID",
+            "request": "Request"
+          }
+        },
+        {
+          "name": "omniweave_router.revoke_artifact",
+          "line": 66,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -16183,7 +16200,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.delegation_repository",
-      "lines": 483,
+      "lines": 493,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.context_repository",
@@ -16254,19 +16271,25 @@
             "parent_id",
             "value",
             "worker_tools",
-            "worker_profile"
+            "worker_profile",
+            "task_key",
+            "artifact_readers",
+            "prior_artifacts"
           ],
           "annotations": {
             "agent_id": "str",
             "parent_id": "str",
             "value": "Record",
             "worker_tools": "Mapping[str, str] | None",
-            "worker_profile": "WorkerProfile | None"
+            "worker_profile": "WorkerProfile | None",
+            "task_key": "str | None",
+            "artifact_readers": "tuple[str, ...]",
+            "prior_artifacts": "tuple[Mapping[str, object], ...]"
           }
         },
         {
           "name": "DelegationRepositories.claim_delegated_runs",
-          "line": 273,
+          "line": 283,
           "kind": "function",
           "parameters": [
             "self",
@@ -16282,7 +16305,7 @@
         },
         {
           "name": "DelegationRepositories.delegation_check_budget",
-          "line": 325,
+          "line": 335,
           "kind": "function",
           "parameters": [
             "self",
@@ -16298,7 +16321,7 @@
         },
         {
           "name": "DelegationRepositories.delegation_result",
-          "line": 390,
+          "line": 400,
           "kind": "function",
           "parameters": [
             "self",
@@ -16314,7 +16337,7 @@
         },
         {
           "name": "DelegationRepositories.delegation_recover",
-          "line": 433,
+          "line": 443,
           "kind": "function",
           "parameters": [
             "self"
@@ -23442,7 +23465,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.omniweave_artifacts",
-      "lines": 398,
+      "lines": 413,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.delegation_authority",
@@ -23545,8 +23568,22 @@
           }
         },
         {
-          "name": "OmniWeaveArtifactRepositories.omniweave_artifact_prepare",
+          "name": "OmniWeaveArtifactRepositories.omniweave_artifact_reader_keys",
           "line": 196,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "artifact_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "artifact_id": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveArtifactRepositories.omniweave_artifact_prepare",
+          "line": 211,
           "kind": "function",
           "parameters": [
             "self",
@@ -23562,7 +23599,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories.omniweave_artifact_attach",
-          "line": 199,
+          "line": 214,
           "kind": "function",
           "parameters": [
             "self",
@@ -23584,7 +23621,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories.omniweave_artifact_read",
-          "line": 245,
+          "line": 260,
           "kind": "function",
           "parameters": [
             "self",
@@ -23600,7 +23637,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories.omniweave_artifact_subscribe",
-          "line": 280,
+          "line": 295,
           "kind": "function",
           "parameters": [
             "self",
@@ -23618,7 +23655,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories.omniweave_artifact_revoke",
-          "line": 313,
+          "line": 328,
           "kind": "function",
           "parameters": [
             "self",
@@ -23636,7 +23673,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories._owa_public_artifacts",
-          "line": 345,
+          "line": 360,
           "kind": "function",
           "parameters": [
             "self",
@@ -23652,7 +23689,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories._owa_artifact_notices",
-          "line": 379,
+          "line": 394,
           "kind": "function",
           "parameters": [
             "self",
@@ -23668,7 +23705,7 @@
         },
         {
           "name": "OmniWeaveArtifactRepositories._owa_ack_artifact",
-          "line": 393,
+          "line": 408,
           "kind": "function",
           "parameters": [
             "self",
@@ -24709,7 +24746,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.omniweave_repository",
-      "lines": 758,
+      "lines": 783,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.omniweave_attempts",
@@ -24888,7 +24925,7 @@
         },
         {
           "name": "OmniWeaveRepositories._owa_validate_reuse",
-          "line": 461,
+          "line": 486,
           "kind": "function",
           "parameters": [
             "self",
@@ -24908,7 +24945,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_ticket_options",
-          "line": 493,
+          "line": 518,
           "kind": "function",
           "parameters": [
             "self",
@@ -24922,7 +24959,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_ticket",
-          "line": 523,
+          "line": 548,
           "kind": "function",
           "parameters": [
             "self",
@@ -24942,7 +24979,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_private_scope",
-          "line": 661,
+          "line": 686,
           "kind": "function",
           "parameters": [
             "self",
@@ -24958,7 +24995,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_worker_gate",
-          "line": 676,
+          "line": 701,
           "kind": "function",
           "parameters": [
             "self",
@@ -24972,7 +25009,7 @@
         },
         {
           "name": "OmniWeaveRepositories.omniweave_cancel",
-          "line": 738,
+          "line": 763,
           "kind": "function",
           "parameters": [
             "self",
@@ -61118,7 +61155,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.omniweave",
-      "lines": 290,
+      "lines": 298,
       "imports": [
         "omni.application.objects",
         "omni.application.ports",
@@ -61364,8 +61401,26 @@
           }
         },
         {
-          "name": "OmniWeaveService.revoke_artifact",
+          "name": "OmniWeaveService.owner_artifact_shares",
           "line": 232,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "session_id",
+            "artifact_id",
+            "owner_token"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "session_id": "str",
+            "artifact_id": "str",
+            "owner_token": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveService.revoke_artifact",
+          "line": 240,
           "kind": "function",
           "parameters": [
             "self",
@@ -61385,7 +61440,7 @@
         },
         {
           "name": "OmniWeaveService.revoke_artifact.revoke",
-          "line": 237,
+          "line": 245,
           "kind": "function",
           "parameters": [
             "unit"
@@ -61396,7 +61451,7 @@
         },
         {
           "name": "OmniWeaveService.public_ticket",
-          "line": 244,
+          "line": 252,
           "kind": "function",
           "parameters": [
             "self",
@@ -61414,7 +61469,7 @@
         },
         {
           "name": "OmniWeaveService.ticket_options",
-          "line": 251,
+          "line": 259,
           "kind": "function",
           "parameters": [
             "self",
@@ -61428,7 +61483,7 @@
         },
         {
           "name": "OmniWeaveService.finish_delivery",
-          "line": 256,
+          "line": 264,
           "kind": "function",
           "parameters": [
             "self",
@@ -61446,7 +61501,7 @@
         },
         {
           "name": "OmniWeaveService.require_public_scope",
-          "line": 281,
+          "line": 289,
           "kind": "function",
           "parameters": [
             "self",
@@ -61460,7 +61515,7 @@
         },
         {
           "name": "OmniWeaveService.close",
-          "line": 289,
+          "line": 297,
           "kind": "function",
           "parameters": [
             "self",
@@ -62118,7 +62173,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.ports",
-      "lines": 1184,
+      "lines": 1188,
       "imports": [
         "omni.domain.contracts",
         "omni.domain.delivery",
@@ -64510,19 +64565,25 @@
             "parent_id",
             "value",
             "worker_tools",
-            "worker_profile"
+            "worker_profile",
+            "task_key",
+            "artifact_readers",
+            "prior_artifacts"
           ],
           "annotations": {
             "agent_id": "str",
             "parent_id": "str",
             "value": "Record",
             "worker_tools": "Mapping[str, str] | None",
-            "worker_profile": "WorkerProfile | None"
+            "worker_profile": "WorkerProfile | None",
+            "task_key": "str | None",
+            "artifact_readers": "tuple[str, ...]",
+            "prior_artifacts": "tuple[Mapping[str, object], ...]"
           }
         },
         {
           "name": "UnitOfWork.delegation_children",
-          "line": 405,
+          "line": 408,
           "kind": "function",
           "parameters": [
             "self",
@@ -64536,7 +64597,7 @@
         },
         {
           "name": "UnitOfWork.delegation_related_sessions",
-          "line": 406,
+          "line": 409,
           "kind": "function",
           "parameters": [
             "self",
@@ -64550,7 +64611,7 @@
         },
         {
           "name": "UnitOfWork.claim_delegated_runs",
-          "line": 407,
+          "line": 410,
           "kind": "function",
           "parameters": [
             "self",
@@ -64566,7 +64627,7 @@
         },
         {
           "name": "UnitOfWork.require_turn_capacity",
-          "line": 410,
+          "line": 413,
           "kind": "function",
           "parameters": [
             "self",
@@ -64578,7 +64639,7 @@
         },
         {
           "name": "UnitOfWork.delegation_check_budget",
-          "line": 411,
+          "line": 414,
           "kind": "function",
           "parameters": [
             "self",
@@ -64594,7 +64655,7 @@
         },
         {
           "name": "UnitOfWork.delegation_result",
-          "line": 412,
+          "line": 415,
           "kind": "function",
           "parameters": [
             "self",
@@ -64610,7 +64671,7 @@
         },
         {
           "name": "UnitOfWork.todo_get",
-          "line": 413,
+          "line": 416,
           "kind": "function",
           "parameters": [
             "self",
@@ -64624,7 +64685,7 @@
         },
         {
           "name": "UnitOfWork.todo_for_run",
-          "line": 414,
+          "line": 417,
           "kind": "function",
           "parameters": [
             "self",
@@ -64638,7 +64699,7 @@
         },
         {
           "name": "UnitOfWork.todo_update",
-          "line": 415,
+          "line": 418,
           "kind": "function",
           "parameters": [
             "self",
@@ -64654,7 +64715,7 @@
         },
         {
           "name": "UnitOfWork.skill_get",
-          "line": 416,
+          "line": 419,
           "kind": "function",
           "parameters": [
             "self",
@@ -64670,7 +64731,7 @@
         },
         {
           "name": "UnitOfWork.skill_page",
-          "line": 417,
+          "line": 420,
           "kind": "function",
           "parameters": [
             "self",
@@ -64686,7 +64747,7 @@
         },
         {
           "name": "UnitOfWork.skill_history",
-          "line": 418,
+          "line": 421,
           "kind": "function",
           "parameters": [
             "self",
@@ -64704,7 +64765,7 @@
         },
         {
           "name": "UnitOfWork.skill_install",
-          "line": 419,
+          "line": 422,
           "kind": "function",
           "parameters": [
             "self",
@@ -64724,7 +64785,7 @@
         },
         {
           "name": "UnitOfWork.skill_state",
-          "line": 422,
+          "line": 425,
           "kind": "function",
           "parameters": [
             "self",
@@ -64746,7 +64807,7 @@
         },
         {
           "name": "UnitOfWork.skill_capture_run",
-          "line": 425,
+          "line": 428,
           "kind": "function",
           "parameters": [
             "self",
@@ -64764,7 +64825,7 @@
         },
         {
           "name": "UnitOfWork.skill_authorize_run",
-          "line": 428,
+          "line": 431,
           "kind": "function",
           "parameters": [
             "self",
@@ -64778,7 +64839,7 @@
         },
         {
           "name": "UnitOfWork.skill_run_report",
-          "line": 429,
+          "line": 432,
           "kind": "function",
           "parameters": [
             "self",
@@ -64794,7 +64855,7 @@
         },
         {
           "name": "UnitOfWork.skill_available",
-          "line": 430,
+          "line": 433,
           "kind": "function",
           "parameters": [
             "self",
@@ -64808,7 +64869,7 @@
         },
         {
           "name": "UnitOfWork.skill_catalog",
-          "line": 431,
+          "line": 434,
           "kind": "function",
           "parameters": [
             "self",
@@ -64826,7 +64887,7 @@
         },
         {
           "name": "UnitOfWork.skill_activate_run",
-          "line": 432,
+          "line": 435,
           "kind": "function",
           "parameters": [
             "self",
@@ -64846,7 +64907,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_read_authorized",
-          "line": 435,
+          "line": 438,
           "kind": "function",
           "parameters": [
             "self",
@@ -64862,7 +64923,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_profile_get",
-          "line": 436,
+          "line": 439,
           "kind": "function",
           "parameters": [
             "self",
@@ -64876,7 +64937,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_risk_get",
-          "line": 437,
+          "line": 440,
           "kind": "function",
           "parameters": [
             "self",
@@ -64890,7 +64951,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_risk_pause",
-          "line": 438,
+          "line": 441,
           "kind": "function",
           "parameters": [
             "self",
@@ -64906,7 +64967,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_risk_resume",
-          "line": 439,
+          "line": 442,
           "kind": "function",
           "parameters": [
             "self",
@@ -64920,7 +64981,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_profile_save",
-          "line": 440,
+          "line": 443,
           "kind": "function",
           "parameters": [
             "self",
@@ -64942,7 +65003,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_prepare",
-          "line": 449,
+          "line": 452,
           "kind": "function",
           "parameters": [
             "self",
@@ -64966,7 +65027,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_publication_get",
-          "line": 459,
+          "line": 462,
           "kind": "function",
           "parameters": [
             "self",
@@ -64980,7 +65041,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_publication_page",
-          "line": 460,
+          "line": 463,
           "kind": "function",
           "parameters": [
             "self",
@@ -64996,7 +65057,7 @@
         },
         {
           "name": "UnitOfWork.bilibili_outbound_authorized",
-          "line": 461,
+          "line": 464,
           "kind": "function",
           "parameters": [
             "self",
@@ -65008,7 +65069,7 @@
         },
         {
           "name": "UnitOfWork.media_source_register",
-          "line": 462,
+          "line": 465,
           "kind": "function",
           "parameters": [
             "self",
@@ -65022,7 +65083,7 @@
         },
         {
           "name": "UnitOfWork.media_source_register_upload",
-          "line": 463,
+          "line": 466,
           "kind": "function",
           "parameters": [
             "self",
@@ -65038,7 +65099,7 @@
         },
         {
           "name": "UnitOfWork.media_source_page",
-          "line": 464,
+          "line": 467,
           "kind": "function",
           "parameters": [
             "self",
@@ -65054,7 +65115,7 @@
         },
         {
           "name": "UnitOfWork.media_source_get",
-          "line": 465,
+          "line": 468,
           "kind": "function",
           "parameters": [
             "self",
@@ -65068,7 +65129,7 @@
         },
         {
           "name": "UnitOfWork.media_source_delete",
-          "line": 466,
+          "line": 469,
           "kind": "function",
           "parameters": [
             "self",
@@ -65082,7 +65143,7 @@
         },
         {
           "name": "UnitOfWork.media_job_create",
-          "line": 467,
+          "line": 470,
           "kind": "function",
           "parameters": [
             "self",
@@ -65100,7 +65161,7 @@
         },
         {
           "name": "UnitOfWork.media_job_get",
-          "line": 468,
+          "line": 471,
           "kind": "function",
           "parameters": [
             "self",
@@ -65112,7 +65173,7 @@
         },
         {
           "name": "UnitOfWork.media_job_page",
-          "line": 469,
+          "line": 472,
           "kind": "function",
           "parameters": [
             "self",
@@ -65130,7 +65191,7 @@
         },
         {
           "name": "UnitOfWork.media_job_start",
-          "line": 470,
+          "line": 473,
           "kind": "function",
           "parameters": [
             "self",
@@ -65142,7 +65203,7 @@
         },
         {
           "name": "UnitOfWork.media_job_cancel",
-          "line": 471,
+          "line": 474,
           "kind": "function",
           "parameters": [
             "self",
@@ -65154,7 +65215,7 @@
         },
         {
           "name": "UnitOfWork.media_job_finish",
-          "line": 472,
+          "line": 475,
           "kind": "function",
           "parameters": [
             "self",
@@ -65170,7 +65231,7 @@
         },
         {
           "name": "UnitOfWork.media_job_complete_transcript",
-          "line": 473,
+          "line": 476,
           "kind": "function",
           "parameters": [
             "self",
@@ -65184,7 +65245,7 @@
         },
         {
           "name": "UnitOfWork.media_job_complete_frames",
-          "line": 474,
+          "line": 477,
           "kind": "function",
           "parameters": [
             "self",
@@ -65198,7 +65259,7 @@
         },
         {
           "name": "UnitOfWork.media_transcript_get",
-          "line": 475,
+          "line": 478,
           "kind": "function",
           "parameters": [
             "self",
@@ -65212,7 +65273,7 @@
         },
         {
           "name": "UnitOfWork.media_transcript_latest",
-          "line": 476,
+          "line": 479,
           "kind": "function",
           "parameters": [
             "self",
@@ -65226,7 +65287,7 @@
         },
         {
           "name": "UnitOfWork.media_frames_get",
-          "line": 477,
+          "line": 480,
           "kind": "function",
           "parameters": [
             "self",
@@ -65240,7 +65301,7 @@
         },
         {
           "name": "UnitOfWork.media_frames_for_job",
-          "line": 478,
+          "line": 481,
           "kind": "function",
           "parameters": [
             "self",
@@ -65254,7 +65315,7 @@
         },
         {
           "name": "UnitOfWork.media_recover",
-          "line": 479,
+          "line": 482,
           "kind": "function",
           "parameters": [
             "self"
@@ -65263,7 +65324,7 @@
         },
         {
           "name": "UnitOfWork.qq_binding_page",
-          "line": 480,
+          "line": 483,
           "kind": "function",
           "parameters": [
             "self",
@@ -65279,7 +65340,7 @@
         },
         {
           "name": "UnitOfWork.qq_binding_put",
-          "line": 481,
+          "line": 484,
           "kind": "function",
           "parameters": [
             "self",
@@ -65299,7 +65360,7 @@
         },
         {
           "name": "UnitOfWork.qq_connections",
-          "line": 484,
+          "line": 487,
           "kind": "function",
           "parameters": [
             "self"
@@ -65308,7 +65369,7 @@
         },
         {
           "name": "UnitOfWork.qq_cooldowns",
-          "line": 485,
+          "line": 488,
           "kind": "function",
           "parameters": [
             "self",
@@ -65320,7 +65381,7 @@
         },
         {
           "name": "UnitOfWork.qq_connection_authorized",
-          "line": 486,
+          "line": 489,
           "kind": "function",
           "parameters": [
             "self",
@@ -65336,7 +65397,7 @@
         },
         {
           "name": "UnitOfWork.qq_accept",
-          "line": 487,
+          "line": 490,
           "kind": "function",
           "parameters": [
             "self",
@@ -65356,7 +65417,7 @@
         },
         {
           "name": "UnitOfWork.qq_run",
-          "line": 490,
+          "line": 493,
           "kind": "function",
           "parameters": [
             "self",
@@ -65370,7 +65431,7 @@
         },
         {
           "name": "UnitOfWork.qq_outbound_authorized",
-          "line": 491,
+          "line": 494,
           "kind": "function",
           "parameters": [
             "self",
@@ -65382,7 +65443,7 @@
         },
         {
           "name": "UnitOfWork.owner_command",
-          "line": 492,
+          "line": 495,
           "kind": "function",
           "parameters": [
             "self",
@@ -65396,7 +65457,7 @@
         },
         {
           "name": "UnitOfWork.owner_command_replay",
-          "line": 493,
+          "line": 496,
           "kind": "function",
           "parameters": [
             "self",
@@ -65412,7 +65473,7 @@
         },
         {
           "name": "UnitOfWork.accept_owner_command",
-          "line": 494,
+          "line": 497,
           "kind": "function",
           "parameters": [
             "self",
@@ -65434,7 +65495,7 @@
         },
         {
           "name": "UnitOfWork.owner_dispatch",
-          "line": 504,
+          "line": 507,
           "kind": "function",
           "parameters": [
             "self",
@@ -65454,7 +65515,7 @@
         },
         {
           "name": "UnitOfWork.approved_dispatch",
-          "line": 505,
+          "line": 508,
           "kind": "function",
           "parameters": [
             "self",
@@ -65474,7 +65535,7 @@
         },
         {
           "name": "UnitOfWork.android_access_create",
-          "line": 506,
+          "line": 509,
           "kind": "function",
           "parameters": [
             "self",
@@ -65492,7 +65553,7 @@
         },
         {
           "name": "UnitOfWork.android_access_authorize",
-          "line": 507,
+          "line": 510,
           "kind": "function",
           "parameters": [
             "self",
@@ -65508,7 +65569,7 @@
         },
         {
           "name": "UnitOfWork.android_access_revoke",
-          "line": 508,
+          "line": 511,
           "kind": "function",
           "parameters": [
             "self",
@@ -65524,7 +65585,7 @@
         },
         {
           "name": "UnitOfWork.android_access_page",
-          "line": 509,
+          "line": 512,
           "kind": "function",
           "parameters": [
             "self",
@@ -65540,7 +65601,7 @@
         },
         {
           "name": "UnitOfWork.android_connection",
-          "line": 510,
+          "line": 513,
           "kind": "function",
           "parameters": [
             "self",
@@ -65554,7 +65615,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_profile",
-          "line": 511,
+          "line": 514,
           "kind": "function",
           "parameters": [
             "self",
@@ -65568,7 +65629,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_save",
-          "line": 512,
+          "line": 515,
           "kind": "function",
           "parameters": [
             "self",
@@ -65586,7 +65647,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_authority",
-          "line": 513,
+          "line": 516,
           "kind": "function",
           "parameters": [
             "self",
@@ -65600,7 +65661,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_begin",
-          "line": 514,
+          "line": 517,
           "kind": "function",
           "parameters": [
             "self",
@@ -65622,7 +65683,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_environment",
-          "line": 517,
+          "line": 520,
           "kind": "function",
           "parameters": [
             "self",
@@ -65636,7 +65697,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_environments",
-          "line": 518,
+          "line": 521,
           "kind": "function",
           "parameters": [
             "self",
@@ -65652,7 +65713,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_observed",
-          "line": 519,
+          "line": 522,
           "kind": "function",
           "parameters": [
             "self",
@@ -65668,7 +65729,7 @@
         },
         {
           "name": "UnitOfWork.android_unicode_recovery_dispatch",
-          "line": 520,
+          "line": 523,
           "kind": "function",
           "parameters": [
             "self",
@@ -65686,7 +65747,7 @@
         },
         {
           "name": "UnitOfWork.android_grant",
-          "line": 523,
+          "line": 526,
           "kind": "function",
           "parameters": [
             "self",
@@ -65704,7 +65765,7 @@
         },
         {
           "name": "UnitOfWork.android_authorize",
-          "line": 524,
+          "line": 527,
           "kind": "function",
           "parameters": [
             "self",
@@ -65718,7 +65779,7 @@
         },
         {
           "name": "UnitOfWork.android_dispatch",
-          "line": 525,
+          "line": 528,
           "kind": "function",
           "parameters": [
             "self",
@@ -65734,7 +65795,7 @@
         },
         {
           "name": "UnitOfWork.android_revoke",
-          "line": 526,
+          "line": 529,
           "kind": "function",
           "parameters": [
             "self",
@@ -65750,7 +65811,7 @@
         },
         {
           "name": "UnitOfWork.android_grants",
-          "line": 527,
+          "line": 530,
           "kind": "function",
           "parameters": [
             "self",
@@ -65766,7 +65827,7 @@
         },
         {
           "name": "UnitOfWork.assert_run_authorized",
-          "line": 528,
+          "line": 531,
           "kind": "function",
           "parameters": [
             "self",
@@ -65780,7 +65841,7 @@
         },
         {
           "name": "UnitOfWork.desktop_dispatch",
-          "line": 529,
+          "line": 532,
           "kind": "function",
           "parameters": [
             "self",
@@ -65798,7 +65859,7 @@
         },
         {
           "name": "UnitOfWork.lease_acquire",
-          "line": 530,
+          "line": 533,
           "kind": "function",
           "parameters": [
             "self",
@@ -65814,7 +65875,7 @@
         },
         {
           "name": "UnitOfWork.lease_release",
-          "line": 531,
+          "line": 534,
           "kind": "function",
           "parameters": [
             "self",
@@ -65832,7 +65893,7 @@
         },
         {
           "name": "UnitOfWork.instance_identity",
-          "line": 532,
+          "line": 535,
           "kind": "function",
           "parameters": [
             "self"
@@ -65841,7 +65902,7 @@
         },
         {
           "name": "UnitOfWork.terminal_get",
-          "line": 533,
+          "line": 536,
           "kind": "function",
           "parameters": [
             "self",
@@ -65855,7 +65916,7 @@
         },
         {
           "name": "UnitOfWork.terminal_page",
-          "line": 534,
+          "line": 537,
           "kind": "function",
           "parameters": [
             "self",
@@ -65871,7 +65932,7 @@
         },
         {
           "name": "UnitOfWork.terminal_open_replay",
-          "line": 535,
+          "line": 538,
           "kind": "function",
           "parameters": [
             "self",
@@ -65885,7 +65946,7 @@
         },
         {
           "name": "UnitOfWork.terminal_open_begin",
-          "line": 536,
+          "line": 539,
           "kind": "function",
           "parameters": [
             "self",
@@ -65903,7 +65964,7 @@
         },
         {
           "name": "UnitOfWork.terminal_operation_get",
-          "line": 537,
+          "line": 540,
           "kind": "function",
           "parameters": [
             "self",
@@ -65919,7 +65980,7 @@
         },
         {
           "name": "UnitOfWork.terminal_operation_lookup",
-          "line": 538,
+          "line": 541,
           "kind": "function",
           "parameters": [
             "self",
@@ -65933,7 +65994,7 @@
         },
         {
           "name": "UnitOfWork.terminal_review_detail",
-          "line": 539,
+          "line": 542,
           "kind": "function",
           "parameters": [
             "self",
@@ -65947,7 +66008,7 @@
         },
         {
           "name": "UnitOfWork.terminal_review_page",
-          "line": 540,
+          "line": 543,
           "kind": "function",
           "parameters": [
             "self",
@@ -65963,7 +66024,7 @@
         },
         {
           "name": "UnitOfWork.terminal_review_replay",
-          "line": 541,
+          "line": 544,
           "kind": "function",
           "parameters": [
             "self",
@@ -65979,7 +66040,7 @@
         },
         {
           "name": "UnitOfWork.terminal_review_commit",
-          "line": 542,
+          "line": 545,
           "kind": "function",
           "parameters": [
             "self",
@@ -65995,7 +66056,7 @@
         },
         {
           "name": "UnitOfWork.terminal_review_history",
-          "line": 543,
+          "line": 546,
           "kind": "function",
           "parameters": [
             "self",
@@ -66013,7 +66074,7 @@
         },
         {
           "name": "UnitOfWork.terminal_review_erase_evidence",
-          "line": 546,
+          "line": 549,
           "kind": "function",
           "parameters": [
             "self",
@@ -66029,7 +66090,7 @@
         },
         {
           "name": "UnitOfWork.terminal_operation_begin",
-          "line": 547,
+          "line": 550,
           "kind": "function",
           "parameters": [
             "self",
@@ -66053,7 +66114,7 @@
         },
         {
           "name": "UnitOfWork.terminal_operation_settle",
-          "line": 557,
+          "line": 560,
           "kind": "function",
           "parameters": [
             "self",
@@ -66073,7 +66134,7 @@
         },
         {
           "name": "UnitOfWork.terminal_mark_running",
-          "line": 560,
+          "line": 563,
           "kind": "function",
           "parameters": [
             "self",
@@ -66091,7 +66152,7 @@
         },
         {
           "name": "UnitOfWork.terminal_mark_resized",
-          "line": 561,
+          "line": 564,
           "kind": "function",
           "parameters": [
             "self",
@@ -66109,7 +66170,7 @@
         },
         {
           "name": "UnitOfWork.terminal_mark_closed",
-          "line": 562,
+          "line": 565,
           "kind": "function",
           "parameters": [
             "self",
@@ -66129,7 +66190,7 @@
         },
         {
           "name": "UnitOfWork.terminal_assert_control",
-          "line": 565,
+          "line": 568,
           "kind": "function",
           "parameters": [
             "self",
@@ -66143,7 +66204,7 @@
         },
         {
           "name": "UnitOfWork.terminal_assert_start",
-          "line": 566,
+          "line": 569,
           "kind": "function",
           "parameters": [
             "self",
@@ -66157,7 +66218,7 @@
         },
         {
           "name": "UnitOfWork.action_review_get",
-          "line": 567,
+          "line": 570,
           "kind": "function",
           "parameters": [
             "self",
@@ -66171,7 +66232,7 @@
         },
         {
           "name": "UnitOfWork.action_review_page",
-          "line": 568,
+          "line": 571,
           "kind": "function",
           "parameters": [
             "self",
@@ -66187,7 +66248,7 @@
         },
         {
           "name": "UnitOfWork.action_review_history",
-          "line": 569,
+          "line": 572,
           "kind": "function",
           "parameters": [
             "self",
@@ -66205,7 +66266,7 @@
         },
         {
           "name": "UnitOfWork.action_review_commit",
-          "line": 570,
+          "line": 573,
           "kind": "function",
           "parameters": [
             "self",
@@ -66221,7 +66282,7 @@
         },
         {
           "name": "UnitOfWork.action_review_replay",
-          "line": 571,
+          "line": 574,
           "kind": "function",
           "parameters": [
             "self",
@@ -66237,7 +66298,7 @@
         },
         {
           "name": "UnitOfWork.extension_install_replay",
-          "line": 572,
+          "line": 575,
           "kind": "function",
           "parameters": [
             "self",
@@ -66253,7 +66314,7 @@
         },
         {
           "name": "UnitOfWork.extension_install",
-          "line": 573,
+          "line": 576,
           "kind": "function",
           "parameters": [
             "self",
@@ -66271,7 +66332,7 @@
         },
         {
           "name": "UnitOfWork.extension_get",
-          "line": 574,
+          "line": 577,
           "kind": "function",
           "parameters": [
             "self",
@@ -66285,7 +66346,7 @@
         },
         {
           "name": "UnitOfWork.extension_page",
-          "line": 575,
+          "line": 578,
           "kind": "function",
           "parameters": [
             "self",
@@ -66301,7 +66362,7 @@
         },
         {
           "name": "UnitOfWork.extension_action_page",
-          "line": 576,
+          "line": 579,
           "kind": "function",
           "parameters": [
             "self",
@@ -66319,7 +66380,7 @@
         },
         {
           "name": "UnitOfWork.extension_authorize",
-          "line": 579,
+          "line": 582,
           "kind": "function",
           "parameters": [
             "self",
@@ -66335,7 +66396,7 @@
         },
         {
           "name": "UnitOfWork.extension_disable",
-          "line": 580,
+          "line": 583,
           "kind": "function",
           "parameters": [
             "self",
@@ -66351,7 +66412,7 @@
         },
         {
           "name": "UnitOfWork.extension_mark_drift",
-          "line": 581,
+          "line": 584,
           "kind": "function",
           "parameters": [
             "self",
@@ -66369,7 +66430,7 @@
         },
         {
           "name": "UnitOfWork.extension_capture_run",
-          "line": 582,
+          "line": 585,
           "kind": "function",
           "parameters": [
             "self",
@@ -66383,7 +66444,7 @@
         },
         {
           "name": "UnitOfWork.extension_run_tools",
-          "line": 583,
+          "line": 586,
           "kind": "function",
           "parameters": [
             "self",
@@ -66397,7 +66458,7 @@
         },
         {
           "name": "UnitOfWork.extension_bind_action",
-          "line": 584,
+          "line": 587,
           "kind": "function",
           "parameters": [
             "self",
@@ -66415,7 +66476,7 @@
         },
         {
           "name": "UnitOfWork.extension_assert_action",
-          "line": 585,
+          "line": 588,
           "kind": "function",
           "parameters": [
             "self",
@@ -66429,7 +66490,7 @@
         },
         {
           "name": "UnitOfWork.extension_dispatch",
-          "line": 586,
+          "line": 589,
           "kind": "function",
           "parameters": [
             "self",
@@ -66447,7 +66508,7 @@
         },
         {
           "name": "UnitOfWork.mcp_configuration",
-          "line": 587,
+          "line": 590,
           "kind": "function",
           "parameters": [
             "self",
@@ -66463,7 +66524,7 @@
         },
         {
           "name": "UnitOfWork.mcp_server_overview",
-          "line": 588,
+          "line": 591,
           "kind": "function",
           "parameters": [
             "self",
@@ -66475,7 +66536,7 @@
         },
         {
           "name": "UnitOfWork.mcp_server_get",
-          "line": 589,
+          "line": 592,
           "kind": "function",
           "parameters": [
             "self",
@@ -66489,7 +66550,7 @@
         },
         {
           "name": "UnitOfWork.mcp_server_begin",
-          "line": 590,
+          "line": 593,
           "kind": "function",
           "parameters": [
             "self",
@@ -66505,7 +66566,7 @@
         },
         {
           "name": "UnitOfWork.mcp_catalog_commit",
-          "line": 591,
+          "line": 594,
           "kind": "function",
           "parameters": [
             "self",
@@ -66523,7 +66584,7 @@
         },
         {
           "name": "UnitOfWork.mcp_server_failed",
-          "line": 594,
+          "line": 597,
           "kind": "function",
           "parameters": [
             "self",
@@ -66539,7 +66600,7 @@
         },
         {
           "name": "UnitOfWork.mcp_server_stopped",
-          "line": 595,
+          "line": 598,
           "kind": "function",
           "parameters": [
             "self",
@@ -66555,7 +66616,7 @@
         },
         {
           "name": "UnitOfWork.mcp_server_reset",
-          "line": 596,
+          "line": 599,
           "kind": "function",
           "parameters": [
             "self",
@@ -66569,7 +66630,7 @@
         },
         {
           "name": "UnitOfWork.mcp_catalog_page",
-          "line": 597,
+          "line": 600,
           "kind": "function",
           "parameters": [
             "self",
@@ -66587,7 +66648,7 @@
         },
         {
           "name": "UnitOfWork.mcp_authorize",
-          "line": 598,
+          "line": 601,
           "kind": "function",
           "parameters": [
             "self",
@@ -66603,7 +66664,7 @@
         },
         {
           "name": "UnitOfWork.mcp_tool_decision",
-          "line": 599,
+          "line": 602,
           "kind": "function",
           "parameters": [
             "self",
@@ -66627,7 +66688,7 @@
         },
         {
           "name": "UnitOfWork.mcp_revoke_grants",
-          "line": 610,
+          "line": 613,
           "kind": "function",
           "parameters": [
             "self",
@@ -66643,7 +66704,7 @@
         },
         {
           "name": "UnitOfWork.mcp_oauth_authorized",
-          "line": 611,
+          "line": 614,
           "kind": "function",
           "parameters": [
             "self",
@@ -66657,7 +66718,7 @@
         },
         {
           "name": "UnitOfWork.mcp_run_capture",
-          "line": 612,
+          "line": 615,
           "kind": "function",
           "parameters": [
             "self",
@@ -66671,7 +66732,7 @@
         },
         {
           "name": "UnitOfWork.mcp_run_tools",
-          "line": 613,
+          "line": 616,
           "kind": "function",
           "parameters": [
             "self",
@@ -66685,7 +66746,7 @@
         },
         {
           "name": "UnitOfWork.mcp_bind_action",
-          "line": 614,
+          "line": 617,
           "kind": "function",
           "parameters": [
             "self",
@@ -66703,7 +66764,7 @@
         },
         {
           "name": "UnitOfWork.mcp_assert_action",
-          "line": 615,
+          "line": 618,
           "kind": "function",
           "parameters": [
             "self",
@@ -66717,7 +66778,7 @@
         },
         {
           "name": "UnitOfWork.mcp_dispatch",
-          "line": 616,
+          "line": 619,
           "kind": "function",
           "parameters": [
             "self",
@@ -66735,7 +66796,7 @@
         },
         {
           "name": "UnitOfWork.mcp_call_begin",
-          "line": 617,
+          "line": 620,
           "kind": "function",
           "parameters": [
             "self",
@@ -66753,7 +66814,7 @@
         },
         {
           "name": "UnitOfWork.mcp_call_get",
-          "line": 618,
+          "line": 621,
           "kind": "function",
           "parameters": [
             "self",
@@ -66767,7 +66828,7 @@
         },
         {
           "name": "UnitOfWork.mcp_call_dispatched",
-          "line": 619,
+          "line": 622,
           "kind": "function",
           "parameters": [
             "self",
@@ -66781,7 +66842,7 @@
         },
         {
           "name": "UnitOfWork.mcp_call_finish",
-          "line": 620,
+          "line": 623,
           "kind": "function",
           "parameters": [
             "self",
@@ -66805,7 +66866,7 @@
         },
         {
           "name": "UnitOfWork.mcp_call_page",
-          "line": 630,
+          "line": 633,
           "kind": "function",
           "parameters": [
             "self",
@@ -66823,7 +66884,7 @@
         },
         {
           "name": "UnitOfWork.mcp_calls_recover",
-          "line": 631,
+          "line": 634,
           "kind": "function",
           "parameters": [
             "self"
@@ -66832,7 +66893,7 @@
         },
         {
           "name": "UnitOfWork.credential_register",
-          "line": 632,
+          "line": 635,
           "kind": "function",
           "parameters": [
             "self",
@@ -66846,7 +66907,7 @@
         },
         {
           "name": "UnitOfWork.credential_get",
-          "line": 633,
+          "line": 636,
           "kind": "function",
           "parameters": [
             "self",
@@ -66858,7 +66919,7 @@
         },
         {
           "name": "UnitOfWork.credential_page",
-          "line": 634,
+          "line": 637,
           "kind": "function",
           "parameters": [
             "self",
@@ -66872,7 +66933,7 @@
         },
         {
           "name": "UnitOfWork.credential_authorize",
-          "line": 635,
+          "line": 638,
           "kind": "function",
           "parameters": [
             "self",
@@ -66884,7 +66945,7 @@
         },
         {
           "name": "UnitOfWork.credential_begin",
-          "line": 636,
+          "line": 639,
           "kind": "function",
           "parameters": [
             "self",
@@ -66900,7 +66961,7 @@
         },
         {
           "name": "UnitOfWork.credential_dispatch",
-          "line": 637,
+          "line": 640,
           "kind": "function",
           "parameters": [
             "self",
@@ -66914,7 +66975,7 @@
         },
         {
           "name": "UnitOfWork.credential_settle",
-          "line": 638,
+          "line": 641,
           "kind": "function",
           "parameters": [
             "self",
@@ -66932,7 +66993,7 @@
         },
         {
           "name": "UnitOfWork.credential_review",
-          "line": 639,
+          "line": 642,
           "kind": "function",
           "parameters": [
             "self",
@@ -66958,7 +67019,7 @@
         },
         {
           "name": "UnitOfWork.credential_history",
-          "line": 651,
+          "line": 654,
           "kind": "function",
           "parameters": [
             "self",
@@ -66974,7 +67035,7 @@
         },
         {
           "name": "UnitOfWork.credential_review_history",
-          "line": 652,
+          "line": 655,
           "kind": "function",
           "parameters": [
             "self",
@@ -66990,7 +67051,7 @@
         },
         {
           "name": "UnitOfWork.credential_recover",
-          "line": 653,
+          "line": 656,
           "kind": "function",
           "parameters": [
             "self"
@@ -66999,7 +67060,7 @@
         },
         {
           "name": "UnitOfWork.history_page",
-          "line": 654,
+          "line": 657,
           "kind": "function",
           "parameters": [
             "self",
@@ -67019,7 +67080,7 @@
         },
         {
           "name": "UnitOfWork.retention_pin",
-          "line": 657,
+          "line": 660,
           "kind": "function",
           "parameters": [
             "self",
@@ -67037,7 +67098,7 @@
         },
         {
           "name": "UnitOfWork.retention_inspect",
-          "line": 658,
+          "line": 661,
           "kind": "function",
           "parameters": [
             "self",
@@ -67051,7 +67112,7 @@
         },
         {
           "name": "UnitOfWork.retention_preview",
-          "line": 659,
+          "line": 662,
           "kind": "function",
           "parameters": [
             "self",
@@ -67065,24 +67126,6 @@
         },
         {
           "name": "UnitOfWork.audit_retention_preview",
-          "line": 660,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "cursor",
-            "limit",
-            "as_of"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "cursor": "str",
-            "limit": "int",
-            "as_of": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.audit_retention_plan",
           "line": 663,
           "kind": "function",
           "parameters": [
@@ -67100,88 +67143,8 @@
           }
         },
         {
-          "name": "UnitOfWork.audit_retention_validate",
-          "line": 664,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "plan"
-          ],
-          "annotations": {
-            "plan": "Record"
-          }
-        },
-        {
-          "name": "UnitOfWork.audit_retention_batch",
-          "line": 665,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "identity"
-          ],
-          "annotations": {
-            "identity": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.audit_retention_prepare",
+          "name": "UnitOfWork.audit_retention_plan",
           "line": 666,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "plan",
-            "backup_path",
-            "backup_sha256"
-          ],
-          "annotations": {
-            "plan": "Record",
-            "backup_path": "str",
-            "backup_sha256": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.audit_retention_delete",
-          "line": 667,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "plan",
-            "target"
-          ],
-          "annotations": {
-            "plan": "Record",
-            "target": "Record"
-          }
-        },
-        {
-          "name": "UnitOfWork.audit_retention_complete",
-          "line": 668,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "identity"
-          ],
-          "annotations": {
-            "identity": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.audit_retention_cancel",
-          "line": 669,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "plan",
-            "reason"
-          ],
-          "annotations": {
-            "plan": "Record",
-            "reason": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.event_retention_preview",
-          "line": 670,
           "kind": "function",
           "parameters": [
             "self",
@@ -67198,7 +67161,87 @@
           }
         },
         {
-          "name": "UnitOfWork.event_retention_plan",
+          "name": "UnitOfWork.audit_retention_validate",
+          "line": 667,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "plan"
+          ],
+          "annotations": {
+            "plan": "Record"
+          }
+        },
+        {
+          "name": "UnitOfWork.audit_retention_batch",
+          "line": 668,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "identity"
+          ],
+          "annotations": {
+            "identity": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.audit_retention_prepare",
+          "line": 669,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "plan",
+            "backup_path",
+            "backup_sha256"
+          ],
+          "annotations": {
+            "plan": "Record",
+            "backup_path": "str",
+            "backup_sha256": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.audit_retention_delete",
+          "line": 670,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "plan",
+            "target"
+          ],
+          "annotations": {
+            "plan": "Record",
+            "target": "Record"
+          }
+        },
+        {
+          "name": "UnitOfWork.audit_retention_complete",
+          "line": 671,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "identity"
+          ],
+          "annotations": {
+            "identity": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.audit_retention_cancel",
+          "line": 672,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "plan",
+            "reason"
+          ],
+          "annotations": {
+            "plan": "Record",
+            "reason": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.event_retention_preview",
           "line": 673,
           "kind": "function",
           "parameters": [
@@ -67216,8 +67259,26 @@
           }
         },
         {
+          "name": "UnitOfWork.event_retention_plan",
+          "line": 676,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "cursor",
+            "limit",
+            "as_of"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "cursor": "str",
+            "limit": "int",
+            "as_of": "str"
+          }
+        },
+        {
           "name": "UnitOfWork.event_retention_validate",
-          "line": 674,
+          "line": 677,
           "kind": "function",
           "parameters": [
             "self",
@@ -67229,7 +67290,7 @@
         },
         {
           "name": "UnitOfWork.event_retention_batch",
-          "line": 675,
+          "line": 678,
           "kind": "function",
           "parameters": [
             "self",
@@ -67241,7 +67302,7 @@
         },
         {
           "name": "UnitOfWork.event_retention_prepare",
-          "line": 676,
+          "line": 679,
           "kind": "function",
           "parameters": [
             "self",
@@ -67257,7 +67318,7 @@
         },
         {
           "name": "UnitOfWork.event_retention_delete",
-          "line": 677,
+          "line": 680,
           "kind": "function",
           "parameters": [
             "self",
@@ -67271,7 +67332,7 @@
         },
         {
           "name": "UnitOfWork.event_retention_complete",
-          "line": 678,
+          "line": 681,
           "kind": "function",
           "parameters": [
             "self",
@@ -67283,7 +67344,7 @@
         },
         {
           "name": "UnitOfWork.event_retention_cancel",
-          "line": 679,
+          "line": 682,
           "kind": "function",
           "parameters": [
             "self",
@@ -67297,7 +67358,7 @@
         },
         {
           "name": "UnitOfWork.retention_plan",
-          "line": 680,
+          "line": 683,
           "kind": "function",
           "parameters": [
             "self",
@@ -67311,7 +67372,7 @@
         },
         {
           "name": "UnitOfWork.retention_batch",
-          "line": 681,
+          "line": 684,
           "kind": "function",
           "parameters": [
             "self",
@@ -67323,7 +67384,7 @@
         },
         {
           "name": "UnitOfWork.retention_validate",
-          "line": 682,
+          "line": 685,
           "kind": "function",
           "parameters": [
             "self",
@@ -67335,7 +67396,7 @@
         },
         {
           "name": "UnitOfWork.retention_prepare",
-          "line": 683,
+          "line": 686,
           "kind": "function",
           "parameters": [
             "self",
@@ -67351,7 +67412,7 @@
         },
         {
           "name": "UnitOfWork.retention_prune",
-          "line": 684,
+          "line": 687,
           "kind": "function",
           "parameters": [
             "self",
@@ -67365,7 +67426,7 @@
         },
         {
           "name": "UnitOfWork.retention_complete",
-          "line": 685,
+          "line": 688,
           "kind": "function",
           "parameters": [
             "self",
@@ -67377,7 +67438,7 @@
         },
         {
           "name": "UnitOfWork.retention_cancel",
-          "line": 686,
+          "line": 689,
           "kind": "function",
           "parameters": [
             "self",
@@ -67391,7 +67452,7 @@
         },
         {
           "name": "UnitOfWork.reference_inspect",
-          "line": 687,
+          "line": 690,
           "kind": "function",
           "parameters": [
             "self",
@@ -67405,7 +67466,7 @@
         },
         {
           "name": "UnitOfWork.reference_preview",
-          "line": 688,
+          "line": 691,
           "kind": "function",
           "parameters": [
             "self",
@@ -67419,7 +67480,7 @@
         },
         {
           "name": "UnitOfWork.reference_plan",
-          "line": 689,
+          "line": 692,
           "kind": "function",
           "parameters": [
             "self",
@@ -67433,7 +67494,7 @@
         },
         {
           "name": "UnitOfWork.reference_batch",
-          "line": 690,
+          "line": 693,
           "kind": "function",
           "parameters": [
             "self",
@@ -67445,7 +67506,7 @@
         },
         {
           "name": "UnitOfWork.reference_validate",
-          "line": 691,
+          "line": 694,
           "kind": "function",
           "parameters": [
             "self",
@@ -67457,7 +67518,7 @@
         },
         {
           "name": "UnitOfWork.reference_prepare",
-          "line": 692,
+          "line": 695,
           "kind": "function",
           "parameters": [
             "self",
@@ -67473,7 +67534,7 @@
         },
         {
           "name": "UnitOfWork.reference_release",
-          "line": 693,
+          "line": 696,
           "kind": "function",
           "parameters": [
             "self",
@@ -67487,7 +67548,7 @@
         },
         {
           "name": "UnitOfWork.reference_complete",
-          "line": 694,
+          "line": 697,
           "kind": "function",
           "parameters": [
             "self",
@@ -67499,7 +67560,7 @@
         },
         {
           "name": "UnitOfWork.reference_cancel",
-          "line": 695,
+          "line": 698,
           "kind": "function",
           "parameters": [
             "self",
@@ -67513,7 +67574,7 @@
         },
         {
           "name": "UnitOfWork.operations_status",
-          "line": 696,
+          "line": 699,
           "kind": "function",
           "parameters": [
             "self"
@@ -67522,7 +67583,7 @@
         },
         {
           "name": "UnitOfWork.diagnostic_agent",
-          "line": 697,
+          "line": 700,
           "kind": "function",
           "parameters": [
             "self",
@@ -67534,7 +67595,7 @@
         },
         {
           "name": "UnitOfWork.diagnostic_audit",
-          "line": 698,
+          "line": 701,
           "kind": "function",
           "parameters": [
             "self",
@@ -67552,7 +67613,7 @@
         },
         {
           "name": "UnitOfWork.delivery_lookup",
-          "line": 700,
+          "line": 703,
           "kind": "function",
           "parameters": [
             "self",
@@ -67574,7 +67635,7 @@
         },
         {
           "name": "UnitOfWork.delivery_create",
-          "line": 703,
+          "line": 706,
           "kind": "function",
           "parameters": [
             "self",
@@ -67606,7 +67667,7 @@
         },
         {
           "name": "UnitOfWork.delivery_get",
-          "line": 718,
+          "line": 721,
           "kind": "function",
           "parameters": [
             "self",
@@ -67620,7 +67681,7 @@
         },
         {
           "name": "UnitOfWork.delivery_page",
-          "line": 719,
+          "line": 722,
           "kind": "function",
           "parameters": [
             "self",
@@ -67638,7 +67699,7 @@
         },
         {
           "name": "UnitOfWork.delivery_decide",
-          "line": 722,
+          "line": 725,
           "kind": "function",
           "parameters": [
             "self",
@@ -67658,7 +67719,7 @@
         },
         {
           "name": "UnitOfWork.delivery_attempt_page",
-          "line": 725,
+          "line": 728,
           "kind": "function",
           "parameters": [
             "self",
@@ -67676,7 +67737,7 @@
         },
         {
           "name": "UnitOfWork.delivery_candidates",
-          "line": 728,
+          "line": 731,
           "kind": "function",
           "parameters": [
             "self",
@@ -67688,7 +67749,7 @@
         },
         {
           "name": "UnitOfWork.delivery_claim",
-          "line": 729,
+          "line": 732,
           "kind": "function",
           "parameters": [
             "self",
@@ -67706,7 +67767,7 @@
         },
         {
           "name": "UnitOfWork.delivery_start",
-          "line": 730,
+          "line": 733,
           "kind": "function",
           "parameters": [
             "self",
@@ -67726,7 +67787,7 @@
         },
         {
           "name": "UnitOfWork.delivery_interrupt",
-          "line": 733,
+          "line": 736,
           "kind": "function",
           "parameters": [
             "self",
@@ -67742,7 +67803,7 @@
         },
         {
           "name": "UnitOfWork.delivery_settle",
-          "line": 734,
+          "line": 737,
           "kind": "function",
           "parameters": [
             "self",
@@ -67760,7 +67821,7 @@
         },
         {
           "name": "UnitOfWork.delivery_renew",
-          "line": 735,
+          "line": 738,
           "kind": "function",
           "parameters": [
             "self"
@@ -67769,7 +67830,7 @@
         },
         {
           "name": "UnitOfWork.delivery_release_boot",
-          "line": 736,
+          "line": 739,
           "kind": "function",
           "parameters": [
             "self"
@@ -67778,7 +67839,7 @@
         },
         {
           "name": "UnitOfWork.delivery_review",
-          "line": 737,
+          "line": 740,
           "kind": "function",
           "parameters": [
             "self",
@@ -67800,7 +67861,7 @@
         },
         {
           "name": "UnitOfWork.delivery_archive",
-          "line": 740,
+          "line": 743,
           "kind": "function",
           "parameters": [
             "self",
@@ -67816,7 +67877,7 @@
         },
         {
           "name": "UnitOfWork.delivery_cancel_run",
-          "line": 741,
+          "line": 744,
           "kind": "function",
           "parameters": [
             "self",
@@ -67832,7 +67893,7 @@
         },
         {
           "name": "UnitOfWork.delivery_invalidate_session",
-          "line": 742,
+          "line": 745,
           "kind": "function",
           "parameters": [
             "self",
@@ -67846,7 +67907,7 @@
         },
         {
           "name": "UnitOfWork.delivery_recover",
-          "line": 743,
+          "line": 746,
           "kind": "function",
           "parameters": [
             "self",
@@ -67858,7 +67919,7 @@
         },
         {
           "name": "UnitOfWork.delivery_configuration",
-          "line": 744,
+          "line": 747,
           "kind": "function",
           "parameters": [
             "self",
@@ -67872,7 +67933,7 @@
         },
         {
           "name": "UnitOfWork.delivery_block",
-          "line": 745,
+          "line": 748,
           "kind": "function",
           "parameters": [
             "self",
@@ -67888,7 +67949,7 @@
         },
         {
           "name": "UnitOfWork.delivery_active_check",
-          "line": 746,
+          "line": 749,
           "kind": "function",
           "parameters": [
             "self",
@@ -67902,7 +67963,7 @@
         },
         {
           "name": "UnitOfWork.delivery_revoke_credential",
-          "line": 747,
+          "line": 750,
           "kind": "function",
           "parameters": [
             "self",
@@ -67914,7 +67975,7 @@
         },
         {
           "name": "UnitOfWork.schedule_get",
-          "line": 748,
+          "line": 751,
           "kind": "function",
           "parameters": [
             "self",
@@ -67928,7 +67989,7 @@
         },
         {
           "name": "UnitOfWork.schedule_page",
-          "line": 749,
+          "line": 752,
           "kind": "function",
           "parameters": [
             "self",
@@ -67946,7 +68007,7 @@
         },
         {
           "name": "UnitOfWork.schedule_save",
-          "line": 752,
+          "line": 755,
           "kind": "function",
           "parameters": [
             "self",
@@ -67974,7 +68035,7 @@
         },
         {
           "name": "UnitOfWork.schedule_archive",
-          "line": 765,
+          "line": 768,
           "kind": "function",
           "parameters": [
             "self",
@@ -67990,7 +68051,7 @@
         },
         {
           "name": "UnitOfWork.schedule_output_excerpts",
-          "line": 766,
+          "line": 769,
           "kind": "function",
           "parameters": [
             "self",
@@ -68008,7 +68069,7 @@
         },
         {
           "name": "UnitOfWork.schedule_history",
-          "line": 769,
+          "line": 772,
           "kind": "function",
           "parameters": [
             "self",
@@ -68026,7 +68087,7 @@
         },
         {
           "name": "UnitOfWork.schedule_occurrences",
-          "line": 770,
+          "line": 773,
           "kind": "function",
           "parameters": [
             "self",
@@ -68044,7 +68105,7 @@
         },
         {
           "name": "UnitOfWork.schedule_candidates",
-          "line": 773,
+          "line": 776,
           "kind": "function",
           "parameters": [
             "self",
@@ -68058,7 +68119,7 @@
         },
         {
           "name": "UnitOfWork.schedule_materialize",
-          "line": 774,
+          "line": 777,
           "kind": "function",
           "parameters": [
             "self",
@@ -68074,7 +68135,7 @@
         },
         {
           "name": "UnitOfWork.schedule_enqueue",
-          "line": 777,
+          "line": 780,
           "kind": "function",
           "parameters": [
             "self",
@@ -68088,7 +68149,7 @@
         },
         {
           "name": "UnitOfWork.schedule_error",
-          "line": 780,
+          "line": 783,
           "kind": "function",
           "parameters": [
             "self",
@@ -68104,7 +68165,7 @@
         },
         {
           "name": "UnitOfWork.schedule_review",
-          "line": 781,
+          "line": 784,
           "kind": "function",
           "parameters": [
             "self",
@@ -68122,7 +68183,7 @@
         },
         {
           "name": "UnitOfWork.schedule_cancel",
-          "line": 782,
+          "line": 785,
           "kind": "function",
           "parameters": [
             "self",
@@ -68138,7 +68199,7 @@
         },
         {
           "name": "UnitOfWork.claim_runs",
-          "line": 783,
+          "line": 786,
           "kind": "function",
           "parameters": [
             "self",
@@ -68154,7 +68215,7 @@
         },
         {
           "name": "UnitOfWork.start_claimed_run",
-          "line": 786,
+          "line": 789,
           "kind": "function",
           "parameters": [
             "self",
@@ -68172,7 +68233,7 @@
         },
         {
           "name": "UnitOfWork.renew_run_leases",
-          "line": 787,
+          "line": 790,
           "kind": "function",
           "parameters": [
             "self"
@@ -68181,7 +68242,7 @@
         },
         {
           "name": "UnitOfWork.document_index_health",
-          "line": 788,
+          "line": 791,
           "kind": "function",
           "parameters": [
             "self",
@@ -68195,7 +68256,7 @@
         },
         {
           "name": "UnitOfWork.document_get",
-          "line": 789,
+          "line": 792,
           "kind": "function",
           "parameters": [
             "self",
@@ -68211,7 +68272,7 @@
         },
         {
           "name": "UnitOfWork.document_page",
-          "line": 790,
+          "line": 793,
           "kind": "function",
           "parameters": [
             "self",
@@ -68227,7 +68288,7 @@
         },
         {
           "name": "UnitOfWork.document_save",
-          "line": 791,
+          "line": 794,
           "kind": "function",
           "parameters": [
             "self",
@@ -68249,7 +68310,7 @@
         },
         {
           "name": "UnitOfWork.document_history",
-          "line": 800,
+          "line": 803,
           "kind": "function",
           "parameters": [
             "self",
@@ -68267,7 +68328,7 @@
         },
         {
           "name": "UnitOfWork.document_text",
-          "line": 801,
+          "line": 804,
           "kind": "function",
           "parameters": [
             "self",
@@ -68281,7 +68342,7 @@
         },
         {
           "name": "UnitOfWork.reflection_available",
-          "line": 802,
+          "line": 805,
           "kind": "function",
           "parameters": [
             "self",
@@ -68293,7 +68354,7 @@
         },
         {
           "name": "UnitOfWork.persona_growth_entries",
-          "line": 803,
+          "line": 806,
           "kind": "function",
           "parameters": [
             "self",
@@ -68305,7 +68366,7 @@
         },
         {
           "name": "UnitOfWork.reflection_model_review",
-          "line": 804,
+          "line": 807,
           "kind": "function",
           "parameters": [
             "self",
@@ -68321,7 +68382,7 @@
         },
         {
           "name": "UnitOfWork.reflection_observations",
-          "line": 805,
+          "line": 808,
           "kind": "function",
           "parameters": [
             "self",
@@ -68335,7 +68396,7 @@
         },
         {
           "name": "UnitOfWork.reflection_pending",
-          "line": 806,
+          "line": 809,
           "kind": "function",
           "parameters": [
             "self",
@@ -68349,7 +68410,7 @@
         },
         {
           "name": "UnitOfWork.reflection_page",
-          "line": 807,
+          "line": 810,
           "kind": "function",
           "parameters": [
             "self",
@@ -68367,7 +68428,7 @@
         },
         {
           "name": "UnitOfWork.reflection_detail",
-          "line": 808,
+          "line": 811,
           "kind": "function",
           "parameters": [
             "self",
@@ -68381,7 +68442,7 @@
         },
         {
           "name": "UnitOfWork.reflection_edit",
-          "line": 809,
+          "line": 812,
           "kind": "function",
           "parameters": [
             "self",
@@ -68399,7 +68460,7 @@
         },
         {
           "name": "UnitOfWork.reflection_decide",
-          "line": 810,
+          "line": 813,
           "kind": "function",
           "parameters": [
             "self",
@@ -68419,7 +68480,7 @@
         },
         {
           "name": "UnitOfWork.reflection_invalidate_readers",
-          "line": 811,
+          "line": 814,
           "kind": "function",
           "parameters": [
             "self",
@@ -68435,7 +68496,7 @@
         },
         {
           "name": "UnitOfWork.reflection_journal_save",
-          "line": 812,
+          "line": 815,
           "kind": "function",
           "parameters": [
             "self",
@@ -68453,7 +68514,7 @@
         },
         {
           "name": "UnitOfWork.document_capture",
-          "line": 815,
+          "line": 818,
           "kind": "function",
           "parameters": [
             "self",
@@ -68471,7 +68532,7 @@
         },
         {
           "name": "UnitOfWork.document_validate_results",
-          "line": 816,
+          "line": 819,
           "kind": "function",
           "parameters": [
             "self",
@@ -68485,7 +68546,7 @@
         },
         {
           "name": "UnitOfWork.document_erasure_status",
-          "line": 817,
+          "line": 820,
           "kind": "function",
           "parameters": [
             "self",
@@ -68499,7 +68560,7 @@
         },
         {
           "name": "UnitOfWork.document_erasure_begin",
-          "line": 818,
+          "line": 821,
           "kind": "function",
           "parameters": [
             "self",
@@ -68515,7 +68576,7 @@
         },
         {
           "name": "UnitOfWork.document_erasure_finish",
-          "line": 819,
+          "line": 822,
           "kind": "function",
           "parameters": [
             "self",
@@ -68531,7 +68592,7 @@
         },
         {
           "name": "UnitOfWork.document_erase",
-          "line": 820,
+          "line": 823,
           "kind": "function",
           "parameters": [
             "self",
@@ -68547,7 +68608,7 @@
         },
         {
           "name": "UnitOfWork.document_build_begin",
-          "line": 821,
+          "line": 824,
           "kind": "function",
           "parameters": [
             "self",
@@ -68569,7 +68630,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_enqueue",
-          "line": 831,
+          "line": 834,
           "kind": "function",
           "parameters": [
             "self",
@@ -68583,7 +68644,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_get",
-          "line": 832,
+          "line": 835,
           "kind": "function",
           "parameters": [
             "self",
@@ -68597,7 +68658,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_page",
-          "line": 833,
+          "line": 836,
           "kind": "function",
           "parameters": [
             "self",
@@ -68613,7 +68674,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_cancel",
-          "line": 834,
+          "line": 837,
           "kind": "function",
           "parameters": [
             "self",
@@ -68629,7 +68690,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_claim",
-          "line": 835,
+          "line": 838,
           "kind": "function",
           "parameters": [
             "self",
@@ -68641,7 +68702,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_guard",
-          "line": 836,
+          "line": 839,
           "kind": "function",
           "parameters": [
             "self",
@@ -68663,7 +68724,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_start",
-          "line": 839,
+          "line": 842,
           "kind": "function",
           "parameters": [
             "self",
@@ -68675,7 +68736,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_bind_build",
-          "line": 840,
+          "line": 843,
           "kind": "function",
           "parameters": [
             "self",
@@ -68689,7 +68750,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_finish",
-          "line": 841,
+          "line": 844,
           "kind": "function",
           "parameters": [
             "self",
@@ -68703,7 +68764,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_fail",
-          "line": 842,
+          "line": 845,
           "kind": "function",
           "parameters": [
             "self",
@@ -68717,7 +68778,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_heartbeat",
-          "line": 843,
+          "line": 846,
           "kind": "function",
           "parameters": [
             "self",
@@ -68729,7 +68790,7 @@
         },
         {
           "name": "UnitOfWork.maintenance_recover",
-          "line": 844,
+          "line": 847,
           "kind": "function",
           "parameters": [
             "self"
@@ -68738,7 +68799,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_enqueue",
-          "line": 845,
+          "line": 848,
           "kind": "function",
           "parameters": [
             "self",
@@ -68752,7 +68813,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_page",
-          "line": 846,
+          "line": 849,
           "kind": "function",
           "parameters": [
             "self",
@@ -68768,7 +68829,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_get",
-          "line": 847,
+          "line": 850,
           "kind": "function",
           "parameters": [
             "self",
@@ -68782,7 +68843,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_next",
-          "line": 848,
+          "line": 851,
           "kind": "function",
           "parameters": [
             "self"
@@ -68791,7 +68852,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_process",
-          "line": 849,
+          "line": 852,
           "kind": "function",
           "parameters": [
             "self",
@@ -68805,7 +68866,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_fail",
-          "line": 850,
+          "line": 853,
           "kind": "function",
           "parameters": [
             "self",
@@ -68821,7 +68882,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_cancel",
-          "line": 851,
+          "line": 854,
           "kind": "function",
           "parameters": [
             "self",
@@ -68837,7 +68898,7 @@
         },
         {
           "name": "UnitOfWork.memory_organization_decide",
-          "line": 852,
+          "line": 855,
           "kind": "function",
           "parameters": [
             "self",
@@ -68853,7 +68914,7 @@
         },
         {
           "name": "UnitOfWork.background_review_enqueue",
-          "line": 853,
+          "line": 856,
           "kind": "function",
           "parameters": [
             "self",
@@ -68867,7 +68928,7 @@
         },
         {
           "name": "UnitOfWork.background_review_page",
-          "line": 854,
+          "line": 857,
           "kind": "function",
           "parameters": [
             "self",
@@ -68883,7 +68944,7 @@
         },
         {
           "name": "UnitOfWork.background_review_get",
-          "line": 855,
+          "line": 858,
           "kind": "function",
           "parameters": [
             "self",
@@ -68897,7 +68958,7 @@
         },
         {
           "name": "UnitOfWork.background_review_sources",
-          "line": 856,
+          "line": 859,
           "kind": "function",
           "parameters": [
             "self",
@@ -68911,7 +68972,7 @@
         },
         {
           "name": "UnitOfWork.background_review_candidate",
-          "line": 857,
+          "line": 860,
           "kind": "function",
           "parameters": [
             "self",
@@ -68927,7 +68988,7 @@
         },
         {
           "name": "UnitOfWork.background_review_next",
-          "line": 858,
+          "line": 861,
           "kind": "function",
           "parameters": [
             "self"
@@ -68936,7 +68997,7 @@
         },
         {
           "name": "UnitOfWork.background_review_claim",
-          "line": 859,
+          "line": 862,
           "kind": "function",
           "parameters": [
             "self",
@@ -68950,7 +69011,7 @@
         },
         {
           "name": "UnitOfWork.background_review_record_call",
-          "line": 860,
+          "line": 863,
           "kind": "function",
           "parameters": [
             "self",
@@ -68966,7 +69027,7 @@
         },
         {
           "name": "UnitOfWork.background_review_stage",
-          "line": 861,
+          "line": 864,
           "kind": "function",
           "parameters": [
             "self",
@@ -68982,7 +69043,7 @@
         },
         {
           "name": "UnitOfWork.background_review_fail",
-          "line": 862,
+          "line": 865,
           "kind": "function",
           "parameters": [
             "self",
@@ -68998,7 +69059,7 @@
         },
         {
           "name": "UnitOfWork.background_review_cancel",
-          "line": 863,
+          "line": 866,
           "kind": "function",
           "parameters": [
             "self",
@@ -69014,7 +69075,7 @@
         },
         {
           "name": "UnitOfWork.background_review_decide_memory",
-          "line": 864,
+          "line": 867,
           "kind": "function",
           "parameters": [
             "self",
@@ -69030,7 +69091,7 @@
         },
         {
           "name": "UnitOfWork.background_review_decide_skill",
-          "line": 865,
+          "line": 868,
           "kind": "function",
           "parameters": [
             "self",
@@ -69050,7 +69111,7 @@
         },
         {
           "name": "UnitOfWork.document_build_finish",
-          "line": 874,
+          "line": 877,
           "kind": "function",
           "parameters": [
             "self",
@@ -69070,7 +69131,7 @@
         },
         {
           "name": "UnitOfWork.document_builds",
-          "line": 882,
+          "line": 885,
           "kind": "function",
           "parameters": [
             "self",
@@ -69088,7 +69149,7 @@
         },
         {
           "name": "UnitOfWork.document_vector_candidates",
-          "line": 883,
+          "line": 886,
           "kind": "function",
           "parameters": [
             "self",
@@ -69104,7 +69165,7 @@
         },
         {
           "name": "UnitOfWork.document_search",
-          "line": 884,
+          "line": 887,
           "kind": "function",
           "parameters": [
             "self",
@@ -69120,7 +69181,7 @@
         },
         {
           "name": "UnitOfWork.configuration_page",
-          "line": 885,
+          "line": 888,
           "kind": "function",
           "parameters": [
             "self",
@@ -69138,7 +69199,7 @@
         },
         {
           "name": "UnitOfWork.configuration_get",
-          "line": 886,
+          "line": 889,
           "kind": "function",
           "parameters": [
             "self",
@@ -69152,7 +69213,7 @@
         },
         {
           "name": "UnitOfWork.configuration_create",
-          "line": 887,
+          "line": 890,
           "kind": "function",
           "parameters": [
             "self",
@@ -69172,7 +69233,7 @@
         },
         {
           "name": "UnitOfWork.configuration_put",
-          "line": 888,
+          "line": 891,
           "kind": "function",
           "parameters": [
             "self",
@@ -69194,7 +69255,7 @@
         },
         {
           "name": "UnitOfWork.configuration_archive",
-          "line": 891,
+          "line": 894,
           "kind": "function",
           "parameters": [
             "self",
@@ -69210,7 +69271,7 @@
         },
         {
           "name": "UnitOfWork.configuration_history",
-          "line": 892,
+          "line": 895,
           "kind": "function",
           "parameters": [
             "self",
@@ -69228,7 +69289,7 @@
         },
         {
           "name": "UnitOfWork.settings_history",
-          "line": 893,
+          "line": 896,
           "kind": "function",
           "parameters": [
             "self",
@@ -69244,7 +69305,7 @@
         },
         {
           "name": "UnitOfWork.run_settings",
-          "line": 894,
+          "line": 897,
           "kind": "function",
           "parameters": [
             "self",
@@ -69258,7 +69319,7 @@
         },
         {
           "name": "UnitOfWork.assert_model_authorized",
-          "line": 895,
+          "line": 898,
           "kind": "function",
           "parameters": [
             "self",
@@ -69272,7 +69333,7 @@
         },
         {
           "name": "UnitOfWork.model_dispatch_authority",
-          "line": 896,
+          "line": 899,
           "kind": "function",
           "parameters": [
             "self",
@@ -69288,7 +69349,7 @@
         },
         {
           "name": "UnitOfWork.run_fallbacks",
-          "line": 897,
+          "line": 900,
           "kind": "function",
           "parameters": [
             "self",
@@ -69302,7 +69363,7 @@
         },
         {
           "name": "UnitOfWork.fallback_settings",
-          "line": 898,
+          "line": 901,
           "kind": "function",
           "parameters": [
             "self",
@@ -69318,7 +69379,7 @@
         },
         {
           "name": "UnitOfWork.record_metering",
-          "line": 899,
+          "line": 902,
           "kind": "function",
           "parameters": [
             "self",
@@ -69342,7 +69403,7 @@
         },
         {
           "name": "UnitOfWork.context_plan",
-          "line": 902,
+          "line": 905,
           "kind": "function",
           "parameters": [
             "self",
@@ -69356,7 +69417,7 @@
         },
         {
           "name": "UnitOfWork.context_failure",
-          "line": 903,
+          "line": 906,
           "kind": "function",
           "parameters": [
             "self",
@@ -69372,7 +69433,7 @@
         },
         {
           "name": "UnitOfWork.summary_get",
-          "line": 904,
+          "line": 907,
           "kind": "function",
           "parameters": [
             "self",
@@ -69386,7 +69447,7 @@
         },
         {
           "name": "UnitOfWork.assert_context",
-          "line": 905,
+          "line": 908,
           "kind": "function",
           "parameters": [
             "self",
@@ -69400,7 +69461,7 @@
         },
         {
           "name": "UnitOfWork.prepare_summary",
-          "line": 906,
+          "line": 909,
           "kind": "function",
           "parameters": [
             "self",
@@ -69416,7 +69477,7 @@
         },
         {
           "name": "UnitOfWork.summary_call",
-          "line": 907,
+          "line": 910,
           "kind": "function",
           "parameters": [
             "self",
@@ -69432,7 +69493,7 @@
         },
         {
           "name": "UnitOfWork.settle_summary",
-          "line": 908,
+          "line": 911,
           "kind": "function",
           "parameters": [
             "self",
@@ -69450,7 +69511,7 @@
         },
         {
           "name": "UnitOfWork.finalize_context",
-          "line": 909,
+          "line": 912,
           "kind": "function",
           "parameters": [
             "self",
@@ -69478,7 +69539,7 @@
         },
         {
           "name": "UnitOfWork.run_context_report",
-          "line": 922,
+          "line": 925,
           "kind": "function",
           "parameters": [
             "self",
@@ -69492,7 +69553,7 @@
         },
         {
           "name": "UnitOfWork.session_context_overview",
-          "line": 923,
+          "line": 926,
           "kind": "function",
           "parameters": [
             "self",
@@ -69506,7 +69567,7 @@
         },
         {
           "name": "UnitOfWork.capture_tool_memories",
-          "line": 924,
+          "line": 927,
           "kind": "function",
           "parameters": [
             "self",
@@ -69522,7 +69583,7 @@
         },
         {
           "name": "UnitOfWork.erase_message",
-          "line": 925,
+          "line": 928,
           "kind": "function",
           "parameters": [
             "self",
@@ -69536,7 +69597,7 @@
         },
         {
           "name": "UnitOfWork.owner_person",
-          "line": 926,
+          "line": 929,
           "kind": "function",
           "parameters": [
             "self",
@@ -69548,7 +69609,7 @@
         },
         {
           "name": "UnitOfWork.people_page",
-          "line": 927,
+          "line": 930,
           "kind": "function",
           "parameters": [
             "self",
@@ -69564,7 +69625,7 @@
         },
         {
           "name": "UnitOfWork.person_create",
-          "line": 928,
+          "line": 931,
           "kind": "function",
           "parameters": [
             "self",
@@ -69578,7 +69639,7 @@
         },
         {
           "name": "UnitOfWork.person_get",
-          "line": 929,
+          "line": 932,
           "kind": "function",
           "parameters": [
             "self",
@@ -69592,7 +69653,7 @@
         },
         {
           "name": "UnitOfWork.person_rename",
-          "line": 930,
+          "line": 933,
           "kind": "function",
           "parameters": [
             "self",
@@ -69610,7 +69671,7 @@
         },
         {
           "name": "UnitOfWork.person_delete",
-          "line": 931,
+          "line": 934,
           "kind": "function",
           "parameters": [
             "self",
@@ -69626,7 +69687,7 @@
         },
         {
           "name": "UnitOfWork.accounts_page",
-          "line": 932,
+          "line": 935,
           "kind": "function",
           "parameters": [
             "self",
@@ -69644,7 +69705,7 @@
         },
         {
           "name": "UnitOfWork.account_bind",
-          "line": 933,
+          "line": 936,
           "kind": "function",
           "parameters": [
             "self",
@@ -69662,7 +69723,7 @@
         },
         {
           "name": "UnitOfWork.account_unbind",
-          "line": 934,
+          "line": 937,
           "kind": "function",
           "parameters": [
             "self",
@@ -69680,7 +69741,7 @@
         },
         {
           "name": "UnitOfWork.personal_document",
-          "line": 935,
+          "line": 938,
           "kind": "function",
           "parameters": [
             "self",
@@ -69696,7 +69757,7 @@
         },
         {
           "name": "UnitOfWork.save_document",
-          "line": 936,
+          "line": 939,
           "kind": "function",
           "parameters": [
             "self",
@@ -69722,7 +69783,7 @@
         },
         {
           "name": "UnitOfWork.memory_history",
-          "line": 948,
+          "line": 951,
           "kind": "function",
           "parameters": [
             "self",
@@ -69740,7 +69801,7 @@
         },
         {
           "name": "UnitOfWork.prepare_context",
-          "line": 949,
+          "line": 952,
           "kind": "function",
           "parameters": [
             "self",
@@ -69754,7 +69815,7 @@
         },
         {
           "name": "UnitOfWork.context_memories",
-          "line": 950,
+          "line": 953,
           "kind": "function",
           "parameters": [
             "self",
@@ -69768,7 +69829,7 @@
         },
         {
           "name": "UnitOfWork.run_context",
-          "line": 951,
+          "line": 954,
           "kind": "function",
           "parameters": [
             "self",
@@ -69782,7 +69843,7 @@
         },
         {
           "name": "UnitOfWork.object_register",
-          "line": 952,
+          "line": 955,
           "kind": "function",
           "parameters": [
             "self",
@@ -69800,7 +69861,7 @@
         },
         {
           "name": "UnitOfWork.object_register_owa",
-          "line": 953,
+          "line": 956,
           "kind": "function",
           "parameters": [
             "self",
@@ -69814,7 +69875,7 @@
         },
         {
           "name": "UnitOfWork.object_get",
-          "line": 954,
+          "line": 957,
           "kind": "function",
           "parameters": [
             "self",
@@ -69828,7 +69889,7 @@
         },
         {
           "name": "UnitOfWork.object_pin",
-          "line": 955,
+          "line": 958,
           "kind": "function",
           "parameters": [
             "self",
@@ -69846,7 +69907,7 @@
         },
         {
           "name": "UnitOfWork.object_page",
-          "line": 956,
+          "line": 959,
           "kind": "function",
           "parameters": [
             "self",
@@ -69862,7 +69923,7 @@
         },
         {
           "name": "UnitOfWork.object_link",
-          "line": 957,
+          "line": 960,
           "kind": "function",
           "parameters": [
             "self",
@@ -69880,7 +69941,7 @@
         },
         {
           "name": "UnitOfWork.capture_session",
-          "line": 958,
+          "line": 961,
           "kind": "function",
           "parameters": [
             "self",
@@ -69894,7 +69955,7 @@
         },
         {
           "name": "UnitOfWork.capture_attach",
-          "line": 959,
+          "line": 962,
           "kind": "function",
           "parameters": [
             "self",
@@ -69916,7 +69977,7 @@
         },
         {
           "name": "UnitOfWork.capture_page",
-          "line": 962,
+          "line": 965,
           "kind": "function",
           "parameters": [
             "self",
@@ -69934,7 +69995,7 @@
         },
         {
           "name": "UnitOfWork.capture_remove",
-          "line": 963,
+          "line": 966,
           "kind": "function",
           "parameters": [
             "self",
@@ -69950,7 +70011,7 @@
         },
         {
           "name": "UnitOfWork.object_remove",
-          "line": 964,
+          "line": 967,
           "kind": "function",
           "parameters": [
             "self",
@@ -69966,7 +70027,7 @@
         },
         {
           "name": "UnitOfWork.initialize",
-          "line": 965,
+          "line": 968,
           "kind": "function",
           "parameters": [
             "self"
@@ -69975,7 +70036,7 @@
         },
         {
           "name": "UnitOfWork.create_agent",
-          "line": 966,
+          "line": 969,
           "kind": "function",
           "parameters": [
             "self",
@@ -69987,7 +70048,7 @@
         },
         {
           "name": "UnitOfWork.get_agent",
-          "line": 967,
+          "line": 970,
           "kind": "function",
           "parameters": [
             "self",
@@ -69999,7 +70060,7 @@
         },
         {
           "name": "UnitOfWork.rename_agent",
-          "line": 968,
+          "line": 971,
           "kind": "function",
           "parameters": [
             "self",
@@ -70015,7 +70076,7 @@
         },
         {
           "name": "UnitOfWork.issue_token",
-          "line": 969,
+          "line": 972,
           "kind": "function",
           "parameters": [
             "self",
@@ -70029,7 +70090,7 @@
         },
         {
           "name": "UnitOfWork.token_valid",
-          "line": 970,
+          "line": 973,
           "kind": "function",
           "parameters": [
             "self",
@@ -70041,7 +70102,7 @@
         },
         {
           "name": "UnitOfWork.token_sessions",
-          "line": 971,
+          "line": 974,
           "kind": "function",
           "parameters": [
             "self",
@@ -70053,7 +70114,7 @@
         },
         {
           "name": "UnitOfWork.revoke_other_tokens",
-          "line": 972,
+          "line": 975,
           "kind": "function",
           "parameters": [
             "self",
@@ -70065,7 +70126,7 @@
         },
         {
           "name": "UnitOfWork.probe_write",
-          "line": 973,
+          "line": 976,
           "kind": "function",
           "parameters": [
             "self"
@@ -70074,7 +70135,7 @@
         },
         {
           "name": "UnitOfWork.image_register",
-          "line": 974,
+          "line": 977,
           "kind": "function",
           "parameters": [
             "self",
@@ -70090,7 +70151,7 @@
         },
         {
           "name": "UnitOfWork.model_image_policy",
-          "line": 975,
+          "line": 978,
           "kind": "function",
           "parameters": [
             "self",
@@ -70104,7 +70165,7 @@
         },
         {
           "name": "UnitOfWork.model_image_policy_add",
-          "line": 976,
+          "line": 979,
           "kind": "function",
           "parameters": [
             "self",
@@ -70120,7 +70181,7 @@
         },
         {
           "name": "UnitOfWork.run_image_policy",
-          "line": 977,
+          "line": 980,
           "kind": "function",
           "parameters": [
             "self",
@@ -70134,7 +70195,7 @@
         },
         {
           "name": "UnitOfWork.image_parts",
-          "line": 978,
+          "line": 981,
           "kind": "function",
           "parameters": [
             "self",
@@ -70148,7 +70209,7 @@
         },
         {
           "name": "UnitOfWork.model_images_prepare",
-          "line": 979,
+          "line": 982,
           "kind": "function",
           "parameters": [
             "self",
@@ -70166,7 +70227,7 @@
         },
         {
           "name": "UnitOfWork.model_images_dispatch",
-          "line": 980,
+          "line": 983,
           "kind": "function",
           "parameters": [
             "self",
@@ -70182,7 +70243,7 @@
         },
         {
           "name": "UnitOfWork.model_images_report",
-          "line": 981,
+          "line": 984,
           "kind": "function",
           "parameters": [
             "self",
@@ -70196,7 +70257,7 @@
         },
         {
           "name": "UnitOfWork.route_policy",
-          "line": 982,
+          "line": 985,
           "kind": "function",
           "parameters": [
             "self",
@@ -70208,7 +70269,7 @@
         },
         {
           "name": "UnitOfWork.route_policy_save",
-          "line": 983,
+          "line": 986,
           "kind": "function",
           "parameters": [
             "self",
@@ -70224,7 +70285,7 @@
         },
         {
           "name": "UnitOfWork.run_route",
-          "line": 984,
+          "line": 987,
           "kind": "function",
           "parameters": [
             "self",
@@ -70238,7 +70299,7 @@
         },
         {
           "name": "UnitOfWork.route_promote",
-          "line": 985,
+          "line": 988,
           "kind": "function",
           "parameters": [
             "self",
@@ -70254,7 +70315,7 @@
         },
         {
           "name": "UnitOfWork.route_call",
-          "line": 986,
+          "line": 989,
           "kind": "function",
           "parameters": [
             "self",
@@ -70280,7 +70341,7 @@
         },
         {
           "name": "UnitOfWork.route_report",
-          "line": 998,
+          "line": 1001,
           "kind": "function",
           "parameters": [
             "self",
@@ -70294,7 +70355,7 @@
         },
         {
           "name": "UnitOfWork.assert_tool_bindings",
-          "line": 999,
+          "line": 1002,
           "kind": "function",
           "parameters": [
             "self",
@@ -70310,7 +70371,7 @@
         },
         {
           "name": "UnitOfWork.accept_turn",
-          "line": 1000,
+          "line": 1003,
           "kind": "function",
           "parameters": [
             "self",
@@ -70340,7 +70401,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_main_session",
-          "line": 1014,
+          "line": 1017,
           "kind": "function",
           "parameters": [
             "self",
@@ -70352,7 +70413,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_select_main",
-          "line": 1015,
+          "line": 1018,
           "kind": "function",
           "parameters": [
             "self",
@@ -70366,7 +70427,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_observe",
-          "line": 1016,
+          "line": 1019,
           "kind": "function",
           "parameters": [
             "self",
@@ -70392,7 +70453,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_router",
-          "line": 1028,
+          "line": 1031,
           "kind": "function",
           "parameters": [
             "self",
@@ -70406,7 +70467,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_worker_tools",
-          "line": 1029,
+          "line": 1032,
           "kind": "function",
           "parameters": [
             "self",
@@ -70420,7 +70481,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_peer_command",
-          "line": 1030,
+          "line": 1033,
           "kind": "function",
           "parameters": [
             "self",
@@ -70438,7 +70499,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_mailbox_tick",
-          "line": 1031,
+          "line": 1034,
           "kind": "function",
           "parameters": [
             "self"
@@ -70447,7 +70508,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_sanitize_mailbox_context",
-          "line": 1032,
+          "line": 1035,
           "kind": "function",
           "parameters": [
             "self",
@@ -70463,7 +70524,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_tick",
-          "line": 1035,
+          "line": 1038,
           "kind": "function",
           "parameters": [
             "self",
@@ -70475,7 +70536,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_links",
-          "line": 1036,
+          "line": 1039,
           "kind": "function",
           "parameters": [
             "self",
@@ -70491,7 +70552,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_owner_artifact",
-          "line": 1037,
+          "line": 1040,
           "kind": "function",
           "parameters": [
             "self",
@@ -70507,7 +70568,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_manifest",
-          "line": 1038,
+          "line": 1041,
           "kind": "function",
           "parameters": [
             "self",
@@ -70525,7 +70586,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_defer_delivery",
-          "line": 1039,
+          "line": 1042,
           "kind": "function",
           "parameters": [
             "self",
@@ -70543,7 +70604,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_finish_delivery",
-          "line": 1040,
+          "line": 1043,
           "kind": "function",
           "parameters": [
             "self",
@@ -70565,7 +70626,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_start",
-          "line": 1043,
+          "line": 1046,
           "kind": "function",
           "parameters": [
             "self",
@@ -70581,7 +70642,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_manifest",
-          "line": 1044,
+          "line": 1047,
           "kind": "function",
           "parameters": [
             "self",
@@ -70599,7 +70660,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_dispatch",
-          "line": 1045,
+          "line": 1048,
           "kind": "function",
           "parameters": [
             "self",
@@ -70619,7 +70680,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_bind",
-          "line": 1046,
+          "line": 1049,
           "kind": "function",
           "parameters": [
             "self",
@@ -70635,7 +70696,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_settle",
-          "line": 1047,
+          "line": 1050,
           "kind": "function",
           "parameters": [
             "self",
@@ -70659,7 +70720,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_defer",
-          "line": 1050,
+          "line": 1053,
           "kind": "function",
           "parameters": [
             "self",
@@ -70677,7 +70738,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_prepare",
-          "line": 1051,
+          "line": 1054,
           "kind": "function",
           "parameters": [
             "self",
@@ -70693,7 +70754,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_attach",
-          "line": 1052,
+          "line": 1055,
           "kind": "function",
           "parameters": [
             "self",
@@ -70715,7 +70776,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_read",
-          "line": 1055,
+          "line": 1058,
           "kind": "function",
           "parameters": [
             "self",
@@ -70731,7 +70792,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_subscribe",
-          "line": 1056,
+          "line": 1059,
           "kind": "function",
           "parameters": [
             "self",
@@ -70749,7 +70810,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_revoke",
-          "line": 1057,
+          "line": 1060,
           "kind": "function",
           "parameters": [
             "self",
@@ -70766,8 +70827,22 @@
           }
         },
         {
+          "name": "UnitOfWork.omniweave_artifact_reader_keys",
+          "line": 1061,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "artifact_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "artifact_id": "str"
+          }
+        },
+        {
           "name": "UnitOfWork.omniweave_assert_model_tools",
-          "line": 1058,
+          "line": 1062,
           "kind": "function",
           "parameters": [
             "self",
@@ -70783,7 +70858,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_plan",
-          "line": 1059,
+          "line": 1063,
           "kind": "function",
           "parameters": [
             "self",
@@ -70801,7 +70876,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_ticket_options",
-          "line": 1062,
+          "line": 1066,
           "kind": "function",
           "parameters": [
             "self",
@@ -70815,7 +70890,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_ticket",
-          "line": 1063,
+          "line": 1067,
           "kind": "function",
           "parameters": [
             "self",
@@ -70835,7 +70910,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_private_scope",
-          "line": 1066,
+          "line": 1070,
           "kind": "function",
           "parameters": [
             "self",
@@ -70851,7 +70926,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_worker_gate",
-          "line": 1067,
+          "line": 1071,
           "kind": "function",
           "parameters": [
             "self",
@@ -70865,7 +70940,7 @@
         },
         {
           "name": "UnitOfWork.get_run",
-          "line": 1068,
+          "line": 1072,
           "kind": "function",
           "parameters": [
             "self",
@@ -70879,7 +70954,7 @@
         },
         {
           "name": "UnitOfWork.transition",
-          "line": 1069,
+          "line": 1073,
           "kind": "function",
           "parameters": [
             "self",
@@ -70897,7 +70972,7 @@
         },
         {
           "name": "UnitOfWork.event",
-          "line": 1070,
+          "line": 1074,
           "kind": "function",
           "parameters": [
             "self",
@@ -70915,7 +70990,7 @@
         },
         {
           "name": "UnitOfWork.messages",
-          "line": 1071,
+          "line": 1075,
           "kind": "function",
           "parameters": [
             "self",
@@ -70931,7 +71006,7 @@
         },
         {
           "name": "UnitOfWork.session_search_discover",
-          "line": 1072,
+          "line": 1076,
           "kind": "function",
           "parameters": [
             "self",
@@ -70953,7 +71028,7 @@
         },
         {
           "name": "UnitOfWork.session_search_scroll",
-          "line": 1082,
+          "line": 1086,
           "kind": "function",
           "parameters": [
             "self",
@@ -70971,7 +71046,7 @@
         },
         {
           "name": "UnitOfWork.session_search_read",
-          "line": 1083,
+          "line": 1087,
           "kind": "function",
           "parameters": [
             "self",
@@ -70989,7 +71064,7 @@
         },
         {
           "name": "UnitOfWork.session_search_browse",
-          "line": 1084,
+          "line": 1088,
           "kind": "function",
           "parameters": [
             "self",
@@ -71005,7 +71080,7 @@
         },
         {
           "name": "UnitOfWork.context_messages",
-          "line": 1085,
+          "line": 1089,
           "kind": "function",
           "parameters": [
             "self",
@@ -71019,7 +71094,7 @@
         },
         {
           "name": "UnitOfWork.snapshot",
-          "line": 1086,
+          "line": 1090,
           "kind": "function",
           "parameters": [
             "self",
@@ -71037,7 +71112,7 @@
         },
         {
           "name": "UnitOfWork.finish",
-          "line": 1087,
+          "line": 1091,
           "kind": "function",
           "parameters": [
             "self",
@@ -71055,7 +71130,7 @@
         },
         {
           "name": "UnitOfWork.settings",
-          "line": 1088,
+          "line": 1092,
           "kind": "function",
           "parameters": [
             "self",
@@ -71067,7 +71142,7 @@
         },
         {
           "name": "UnitOfWork.settings_put",
-          "line": 1089,
+          "line": 1093,
           "kind": "function",
           "parameters": [
             "self",
@@ -71083,7 +71158,7 @@
         },
         {
           "name": "UnitOfWork.reserve_call",
-          "line": 1090,
+          "line": 1094,
           "kind": "function",
           "parameters": [
             "self",
@@ -71105,7 +71180,7 @@
         },
         {
           "name": "UnitOfWork.begin_call",
-          "line": 1093,
+          "line": 1097,
           "kind": "function",
           "parameters": [
             "self",
@@ -71119,7 +71194,7 @@
         },
         {
           "name": "UnitOfWork.settle_call",
-          "line": 1094,
+          "line": 1098,
           "kind": "function",
           "parameters": [
             "self",
@@ -71137,7 +71212,7 @@
         },
         {
           "name": "UnitOfWork.prepare_action",
-          "line": 1097,
+          "line": 1101,
           "kind": "function",
           "parameters": [
             "self",
@@ -71157,7 +71232,7 @@
         },
         {
           "name": "UnitOfWork.authorize_action",
-          "line": 1098,
+          "line": 1102,
           "kind": "function",
           "parameters": [
             "self",
@@ -71171,7 +71246,7 @@
         },
         {
           "name": "UnitOfWork.settle_action",
-          "line": 1099,
+          "line": 1103,
           "kind": "function",
           "parameters": [
             "self",
@@ -71187,7 +71262,7 @@
         },
         {
           "name": "UnitOfWork.pending_approvals",
-          "line": 1100,
+          "line": 1104,
           "kind": "function",
           "parameters": [
             "self",
@@ -71199,7 +71274,7 @@
         },
         {
           "name": "UnitOfWork.resolve_approval",
-          "line": 1101,
+          "line": 1105,
           "kind": "function",
           "parameters": [
             "self",
@@ -71217,7 +71292,7 @@
         },
         {
           "name": "UnitOfWork.clarify_request",
-          "line": 1102,
+          "line": 1106,
           "kind": "function",
           "parameters": [
             "self",
@@ -71237,7 +71312,7 @@
         },
         {
           "name": "UnitOfWork.clarification",
-          "line": 1105,
+          "line": 1109,
           "kind": "function",
           "parameters": [
             "self",
@@ -71251,7 +71326,7 @@
         },
         {
           "name": "UnitOfWork.clarify_respond",
-          "line": 1106,
+          "line": 1110,
           "kind": "function",
           "parameters": [
             "self",
@@ -71271,7 +71346,7 @@
         },
         {
           "name": "UnitOfWork.clarify_cancel",
-          "line": 1109,
+          "line": 1113,
           "kind": "function",
           "parameters": [
             "self",
@@ -71289,7 +71364,7 @@
         },
         {
           "name": "UnitOfWork.clarify_timeout",
-          "line": 1110,
+          "line": 1114,
           "kind": "function",
           "parameters": [
             "self",
@@ -71303,7 +71378,7 @@
         },
         {
           "name": "UnitOfWork.pending_clarifications",
-          "line": 1111,
+          "line": 1115,
           "kind": "function",
           "parameters": [
             "self",
@@ -71315,7 +71390,7 @@
         },
         {
           "name": "UnitOfWork.cancel_run_clarifications",
-          "line": 1112,
+          "line": 1116,
           "kind": "function",
           "parameters": [
             "self",
@@ -71329,7 +71404,7 @@
         },
         {
           "name": "UnitOfWork.recover",
-          "line": 1113,
+          "line": 1117,
           "kind": "function",
           "parameters": [
             "self"
@@ -71338,7 +71413,7 @@
         },
         {
           "name": "UnitOfWork.save_run_checkpoint",
-          "line": 1114,
+          "line": 1118,
           "kind": "function",
           "parameters": [
             "self",
@@ -71358,62 +71433,6 @@
         },
         {
           "name": "UnitOfWork.consume_run_checkpoint",
-          "line": 1117,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.run_continuation",
-          "line": 1118,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.cancel",
-          "line": 1119,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.action",
-          "line": 1120,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "action_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "action_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.run_applied_writes",
           "line": 1121,
           "kind": "function",
           "parameters": [
@@ -71427,7 +71446,7 @@
           }
         },
         {
-          "name": "UnitOfWork.run_completion",
+          "name": "UnitOfWork.run_continuation",
           "line": 1122,
           "kind": "function",
           "parameters": [
@@ -71441,8 +71460,64 @@
           }
         },
         {
-          "name": "UnitOfWork.remember",
+          "name": "UnitOfWork.cancel",
           "line": 1123,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.action",
+          "line": 1124,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "action_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "action_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.run_applied_writes",
+          "line": 1125,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.run_completion",
+          "line": 1126,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.remember",
+          "line": 1127,
           "kind": "function",
           "parameters": [
             "self",
@@ -71478,7 +71553,7 @@
         },
         {
           "name": "UnitOfWork.forget",
-          "line": 1140,
+          "line": 1144,
           "kind": "function",
           "parameters": [
             "self",
@@ -71494,7 +71569,7 @@
         },
         {
           "name": "UnitOfWork.search_memory",
-          "line": 1141,
+          "line": 1145,
           "kind": "function",
           "parameters": [
             "self",
@@ -71512,7 +71587,7 @@
         },
         {
           "name": "UnitOfWork.memory_touch",
-          "line": 1144,
+          "line": 1148,
           "kind": "function",
           "parameters": [
             "self",
@@ -71526,7 +71601,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_state",
-          "line": 1145,
+          "line": 1149,
           "kind": "function",
           "parameters": [
             "self",
@@ -71538,7 +71613,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_pass",
-          "line": 1146,
+          "line": 1150,
           "kind": "function",
           "parameters": [
             "self",
@@ -71552,7 +71627,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_auto_tick",
-          "line": 1147,
+          "line": 1151,
           "kind": "function",
           "parameters": [
             "self",
@@ -71566,7 +71641,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_capture",
-          "line": 1148,
+          "line": 1152,
           "kind": "function",
           "parameters": [
             "self",
@@ -71582,7 +71657,7 @@
         },
         {
           "name": "UnitOfWork.memory_index_audit",
-          "line": 1149,
+          "line": 1153,
           "kind": "function",
           "parameters": [
             "self",
@@ -71600,7 +71675,7 @@
         },
         {
           "name": "UnitOfWork.memory_index_page",
-          "line": 1150,
+          "line": 1154,
           "kind": "function",
           "parameters": [
             "self",
@@ -71616,7 +71691,7 @@
         },
         {
           "name": "UnitOfWork.memory_embedding_begin",
-          "line": 1151,
+          "line": 1155,
           "kind": "function",
           "parameters": [
             "self",
@@ -71634,7 +71709,7 @@
         },
         {
           "name": "UnitOfWork.memory_embedding_finish",
-          "line": 1152,
+          "line": 1156,
           "kind": "function",
           "parameters": [
             "self",
@@ -71652,7 +71727,7 @@
         },
         {
           "name": "UnitOfWork.memory_vector_candidates",
-          "line": 1155,
+          "line": 1159,
           "kind": "function",
           "parameters": [
             "self",
@@ -71668,7 +71743,7 @@
         },
         {
           "name": "UnitOfWork.memory_recall_validate",
-          "line": 1156,
+          "line": 1160,
           "kind": "function",
           "parameters": [
             "self",
@@ -71684,7 +71759,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_replay",
-          "line": 1157,
+          "line": 1161,
           "kind": "function",
           "parameters": [
             "self",
@@ -71698,7 +71773,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_propose",
-          "line": 1158,
+          "line": 1162,
           "kind": "function",
           "parameters": [
             "self",
@@ -71716,7 +71791,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_get",
-          "line": 1159,
+          "line": 1163,
           "kind": "function",
           "parameters": [
             "self",
@@ -71732,7 +71807,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_page",
-          "line": 1160,
+          "line": 1164,
           "kind": "function",
           "parameters": [
             "self",
@@ -71748,7 +71823,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_decide",
-          "line": 1161,
+          "line": 1165,
           "kind": "function",
           "parameters": [
             "self",
@@ -71766,7 +71841,7 @@
         },
         {
           "name": "UnitOfWork.cancel_approvals",
-          "line": 1162,
+          "line": 1166,
           "kind": "function",
           "parameters": [
             "self"
@@ -71775,7 +71850,7 @@
         },
         {
           "name": "UnitOfWork.close_run_actions",
-          "line": 1163,
+          "line": 1167,
           "kind": "function",
           "parameters": [
             "self",
@@ -71789,7 +71864,7 @@
         },
         {
           "name": "UnitOfWork.query",
-          "line": 1164,
+          "line": 1168,
           "kind": "function",
           "parameters": [
             "self",
@@ -71808,7 +71883,7 @@
         },
         {
           "name": "UnitOfWork.audit",
-          "line": 1165,
+          "line": 1169,
           "kind": "function",
           "parameters": [
             "self",
@@ -71826,12 +71901,12 @@
         },
         {
           "name": "DatabasePort",
-          "line": 1172,
+          "line": 1176,
           "kind": "class"
         },
         {
           "name": "DatabasePort.write",
-          "line": 1173,
+          "line": 1177,
           "kind": "function",
           "parameters": [
             "self",
@@ -71843,7 +71918,7 @@
         },
         {
           "name": "DatabasePort.read",
-          "line": 1174,
+          "line": 1178,
           "kind": "function",
           "parameters": [
             "self",
@@ -71855,7 +71930,7 @@
         },
         {
           "name": "DatabasePort.close",
-          "line": 1175,
+          "line": 1179,
           "kind": "function",
           "parameters": [
             "self"
@@ -71864,12 +71939,12 @@
         },
         {
           "name": "SpanReport",
-          "line": 1178,
+          "line": 1182,
           "kind": "class"
         },
         {
           "name": "SpanReport.result",
-          "line": 1179,
+          "line": 1183,
           "kind": "function",
           "parameters": [
             "self",
@@ -71881,12 +71956,12 @@
         },
         {
           "name": "Observer",
-          "line": 1182,
+          "line": 1186,
           "kind": "class"
         },
         {
           "name": "Observer.context",
-          "line": 1183,
+          "line": 1187,
           "kind": "function",
           "parameters": [
             "self",
@@ -71896,7 +71971,7 @@
         },
         {
           "name": "Observer.span",
-          "line": 1184,
+          "line": 1188,
           "kind": "function",
           "parameters": [
             "self",
@@ -127450,10 +127525,31 @@
       "scope": "v2"
     },
     {
+      "method": "GET",
+      "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/shares",
+      "source": "agent/src/omni/adapters/http_routes/omniweave.py",
+      "line": 58,
+      "handler": "omniweave_router.artifact_shares",
+      "module": "v2-adapters",
+      "parameters": [
+        "agent_id",
+        "session_id",
+        "artifact_id",
+        "request"
+      ],
+      "annotations": {
+        "agent_id": "UUID",
+        "session_id": "UUID",
+        "artifact_id": "UUID",
+        "request": "Request"
+      },
+      "scope": "v2"
+    },
+    {
       "method": "DELETE",
       "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/shares/{reader_key}",
       "source": "agent/src/omni/adapters/http_routes/omniweave.py",
-      "line": 58,
+      "line": 66,
       "handler": "omniweave_router.revoke_artifact",
       "module": "v2-adapters",
       "parameters": [

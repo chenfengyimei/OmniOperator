@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=36";
+} from "./api.js?v=37";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
@@ -3062,6 +3062,7 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
       element("artifact-meta").hidden = !element("artifact-meta").textContent;
       element("artifact-body").textContent = content.length > 920 ? content.slice(0, 920) + "…" : content;
       element("artifact-preview").hidden = false;
+      element("revoke-artifact").hidden = !client;
       element("artifacts-status").textContent = "";
       return true;
     } catch (error) {
@@ -3690,6 +3691,66 @@ for (const name of ["sessions", "artifacts"]) {
   });
 }
 element("session-search").addEventListener("input", () => renderSessions());
+async function openArtifactRevoke() {
+  const api = client;
+  const current = selection;
+  if (!api || !current?.artifactId) return;
+  const status = element("artifact-revoke-status");
+  const select = element("artifact-revoke-reader");
+  select.replaceChildren();
+  status.textContent = "正在读取分享读者…";
+  element("artifact-revoke-confirm").disabled = true;
+  element("artifact-revoke-dialog").showModal();
+  element("artifact-revoke-cancel").focus();
+  try {
+    const readers = await api.artifactShares(current.id, current.artifactId, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    select.replaceChildren(...readers.map((reader) => new Option(reader, reader)));
+    status.textContent = readers.length ? "" : "没有仍在生效的分享读者。";
+    element("artifact-revoke-confirm").disabled = readers.length === 0;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("artifact-revoke-dialog").close();
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取分享读者。可以关闭后再试。";
+  }
+}
+
+function closeArtifactRevoke() {
+  if (element("artifact-revoke-dialog").open) element("artifact-revoke-dialog").close();
+}
+
+async function confirmArtifactRevoke() {
+  const api = client;
+  const current = selection;
+  const reader = element("artifact-revoke-reader").value;
+  if (!api || !current?.artifactId || !reader) return;
+  const status = element("artifact-revoke-status");
+  element("artifact-revoke-confirm").disabled = true;
+  status.dataset.tone = "muted";
+  status.textContent = "正在撤销…";
+  try {
+    await api.revokeArtifactShare(current.id, current.artifactId, reader, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("artifact-revoke-dialog").close();
+    element("artifacts-status").textContent = "已撤销对「" + reader + "」的分享。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("artifact-revoke-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = error instanceof RequestError && error.status === 404 ?
+      "这个读者已经不在分享范围内。" : "暂时无法撤销分享。可以再试一次。";
+    element("artifact-revoke-confirm").disabled = false;
+  }
+}
+
 async function copyArtifact() {
   if (!selection || typeof selection.content !== "string") return;
   const title = element("artifact-title").textContent.trim() || "产物";
@@ -3729,6 +3790,10 @@ function openReport(trigger, artifact) {
 element("open-artifact").addEventListener("click", (event) => openReport(event.currentTarget));
 element("download-artifact").addEventListener("click", downloadArtifact);
 element("copy-artifact").addEventListener("click", () => void copyArtifact());
+element("revoke-artifact").addEventListener("click", () => void openArtifactRevoke());
+element("artifact-revoke-confirm").addEventListener("click", () => void confirmArtifactRevoke());
+element("artifact-revoke-cancel").addEventListener("click", closeArtifactRevoke);
+element("close-artifact-revoke").addEventListener("click", closeArtifactRevoke);
 element("close-artifact").addEventListener("click", () => detail.close());
 element("approval-allow").addEventListener("click", () => {
   const request = currentApprovalRequest();

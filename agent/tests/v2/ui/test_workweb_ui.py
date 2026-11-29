@@ -1764,6 +1764,17 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         delivery = wait_dispatch_delivery(page, base, headers, session_id)
         artifacts = delivery["omniweave_delivery"]["artifacts"]
         assert len(artifacts) == 1 and artifacts[0]["name"] == "report"
+        shares_url = base + f"/omniweave/sessions/{session_id}/artifacts/{artifacts[0]['artifact_id']}/shares"
+        shares = page.request.get(shares_url, headers=headers).json()
+        assert shares["items"] == ["check"]
+
+        page.locator("#revoke-artifact").click()
+        expect(page.locator("#artifact-revoke-dialog")).to_be_visible()
+        expect(page.locator("#artifact-revoke-reader option")).to_have_count(1)
+        page.locator("#artifact-revoke-reader").select_option("check")
+        page.locator("#artifact-revoke-confirm").click()
+        expect(page.locator("#artifacts-status")).to_contain_text("已撤销对「check」的分享")
+        assert page.request.get(shares_url, headers=headers).json()["items"] == []
 
         ticket = page.request.get(base + f"/omniweave/sessions/{session_id}/tickets", headers=headers).json()
         assert ticket["goal_version"] == 1
