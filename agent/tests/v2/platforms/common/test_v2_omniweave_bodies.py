@@ -493,17 +493,19 @@ def test_body_tools_require_a_write_capable_profile():
         checked_plan(bad, 1)
 
 
-def test_worker_plan_dispatches_one_desktop_body_write(tmp_path):
-    """First Worker→Body vertical chain (spec §13): a planned Worker observes and writes
-    through the registered desktop body. The Worker Mandate gate, the engine's per-action
-    approval, the owner-command approval, the lease chain and the action ledger all stay
-    with the existing pipelines."""
+@pytest.mark.parametrize("scenario", ["approved", "denied", "cancelled", "unknown"])
+def test_worker_body_dispatch_waits_for_the_native_receipt(tmp_path, scenario):
+    """Worker→Body vertical chain (spec §13): the accepted desktop dispatch parks the
+    Worker at a safe boundary (waiting_external), and the ticket only completes when the
+    native outcome is settled from the desktop action ledger — approved, denied, cancelled
+    or result-unknown alike."""
 
     class Model:
         def __init__(self):
             self.verification = None
             self.session = None
             self.execute_request = None
+            self.job_receipts: list[dict] = []
 
         async def complete(self, messages, tools, settings):
             current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
@@ -523,7 +525,13 @@ def test_worker_plan_dispatches_one_desktop_body_write(tmp_path):
                         }
                         self.execute_request = request
                         return ModelReply("dispatch", (Invocation("write", "owa_body_execute", request),), cost_micro=0)
-                    return ModelReply("body receipt recorded", cost_micro=0)
+                    return ModelReply("body dispatch accepted; waiting at the safe boundary", cost_micro=0)
+                payload = json.loads(current.split("\n", 1)[1])
+                for event in payload.get("events", []):
+                    if event.get("type") == "job.receipt":
+                        self.job_receipts.append(event)
+                if payload.get("events"):
+                    return ModelReply("native receipt recorded", cost_micro=0)
                 return ModelReply("observe", (Invocation("obs", "owa_body_observe", self.verification),), cost_micro=0)
             if any(row["role"] == "tool" for row in messages):
                 return ModelReply("Plan queued", cost_micro=0)
@@ -538,6 +546,8 @@ def test_worker_plan_dispatches_one_desktop_body_write(tmp_path):
             return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
 
     backend = ActionsBackend()
+    if scenario == "unknown":
+        backend.outcome = {"status": "ok", "effect": "unknown", "error_code": "", "verification": "indeterminate"}
     model = Model()
     with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch", desktop_backend=backend)) as client:
         base = _owner_base(client, tmp_path)
@@ -558,8 +568,7 @@ def test_worker_plan_dispatches_one_desktop_body_write(tmp_path):
         for _ in range(400):
             worker_rows = _body_rows(
                 tmp_path,
-                "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
-                "WHERE t.task_key='writer'",
+                "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='writer'",
             )
             if worker_rows:
                 break
@@ -589,34 +598,92 @@ def test_worker_plan_dispatches_one_desktop_body_write(tmp_path):
                 break
             time.sleep(0.025)
         assert desktop_approval is not None, "the desktop pipeline never requested its owner approval"
-        allowed = client.post(
-            base + f"/approvals/{desktop_approval['id']}",
-            json={"allowed": True, "policy_revision": desktop_approval["policy_revision"]},
-        )
-        assert allowed.status_code == 200, allowed.text
-
         desktop_run = desktop_approval["run_id"]
-        assert wait_run(client, base, desktop_run)["state"] == "succeeded"
-        assert len(backend.action_calls) == 1, backend.action_calls
-        assert "worker body write" in json.dumps(backend.action_calls), backend.action_calls
-        worker_state = []
+
+        # The accepted dispatch parks the task: the body slot is live and the ticket
+        # projection waits instead of completing on the submission receipt alone.
+        [(job_id, job_state)] = _body_rows(
+            tmp_path, "SELECT id, state FROM owa_jobs WHERE tool='owa_body_execute' AND run_id IS NULL"
+        )
+        assert job_state == "running"
+        task_state = ""
         for _ in range(400):
-            worker_state = _body_rows(tmp_path, "SELECT state FROM runs WHERE id=?", (worker_run,))
-            if worker_state == [("succeeded",)]:
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            states = {task["key"]: task["state"] for task in response.json()["tasks"]}
+            task_state = states.get("writer", "")
+            if task_state == "waiting_external":
                 break
             time.sleep(0.025)
-        assert worker_state == [("succeeded",)]
-        assert _body_rows(
-            tmp_path,
-            "SELECT tool, state FROM actions WHERE run_id=? ORDER BY created_at",
-            (worker_run,),
-        ) == [("owa_body_observe", "ok"), ("owa_body_execute", "ok")]
-        [(epoch,)] = _body_rows(
-            tmp_path,
-            "SELECT json_extract(arguments,'$.body_epoch') FROM actions WHERE run_id=?",
-            (desktop_run,),
-        )
-        assert epoch == 1
+        assert task_state == "waiting_external", task_state
+
+        if scenario == "cancelled":
+            cancelled = client.post(base + f"/runs/{desktop_run}/cancel")
+            assert cancelled.status_code == 200, cancelled.text
+        else:
+            allowed = client.post(
+                base + f"/approvals/{desktop_approval['id']}",
+                json={"allowed": scenario != "denied", "policy_revision": desktop_approval["policy_revision"]},
+            )
+            assert allowed.status_code == 200, allowed.text
+
+        expected_job = {
+            "approved": "succeeded",
+            "denied": "cancelled",
+            "cancelled": "cancelled",
+            "unknown": "interrupted",
+        }[scenario]
+        job_state = ""
+        for _ in range(400):
+            [(job_state,)] = _body_rows(
+                tmp_path, "SELECT state FROM owa_jobs WHERE tool='owa_body_execute' AND run_id IS NULL"
+            )
+            if job_state == expected_job:
+                break
+            time.sleep(0.025)
+        assert job_state == expected_job, job_state
+
+        if scenario == "approved":
+            assert wait_run(client, base, desktop_run)["state"] == "succeeded"
+            assert len(backend.action_calls) == 1, backend.action_calls
+            assert "worker body write" in json.dumps(backend.action_calls), backend.action_calls
+            [(epoch,)] = _body_rows(
+                tmp_path,
+                "SELECT json_extract(arguments,'$.body_epoch') FROM actions WHERE run_id=?",
+                (desktop_run,),
+            )
+            assert epoch == 1
+
+        # The mailbox delivers the actual native outcome; the second Worker turn records it.
+        # An unresolved outcome never auto-continues: the slot parks as interrupted and the
+        # owner review entry carries it (jobs contract for unknown effects).
+        if scenario == "unknown":
+            for _ in range(120):
+                assert model.job_receipts == [], model.job_receipts
+                time.sleep(0.025)
+            detail = client.get(base + f"/omniweave/jobs/{job_id}")
+            assert detail.status_code == 200, detail.text
+            body = detail.json()
+            assert body["state"] == "interrupted" and body["phase"] == "needs_review", body
+            assert body["review"] and body["review"]["tool"] == "desktop_semantic", body
+            [(attempts,)] = _body_rows(
+                tmp_path,
+                "SELECT count(*) FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='writer'",
+            )
+            assert attempts == 1
+        else:
+            for _ in range(400):
+                if model.job_receipts and model.job_receipts[0].get("state") == expected_job:
+                    break
+                time.sleep(0.025)
+            assert model.job_receipts and model.job_receipts[0].get("state") == expected_job, model.job_receipts
+            [(attempts,)] = _body_rows(
+                tmp_path,
+                "SELECT count(*) FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='writer'",
+            )
+            assert attempts == 2
         view = None
         for _ in range(400):
             response = client.get(

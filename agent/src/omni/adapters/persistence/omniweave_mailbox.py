@@ -581,11 +581,16 @@ class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
         ).all()
         for task_id, agent_id, run_id in rows:
             self._owa_deliver(agent_id, task_id, run_id)
+        # Accepted Body dispatches settle from the desktop action ledger before the
+        # receipt delivery scan, so a settled slot reaches the Worker in the same pass.
+        self.omniweave_body_actions_settle()
         receipts = self.connection.execute(
             select(s.owa_jobs.c.id, s.owa_tasks.c.id.label("task_id"), s.owa_tasks.c.agent_id)
             .join(s.owa_tasks, s.owa_tasks.c.id == s.owa_jobs.c.task_id)
             .join(s.owa_executions, s.owa_executions.c.ticket_id == s.owa_tasks.c.ticket_id)
             .where(
+                # Interrupted slots stay with the owner review flow; the receipt
+                # delivery only carries settled outcomes (succeeded/failed/cancelled).
                 s.owa_jobs.c.state.in_(("succeeded", "failed", "cancelled")),
                 s.owa_jobs.c.followup_run_id.is_(None),
                 s.owa_executions.c.cancelled_at.is_(None),

@@ -172,8 +172,17 @@ class OmniWeaveService:
             }
             return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
         receipt = await self.body.execute(agent_id, arguments)
+        # The desktop pipeline owns execution and its own approval; the accepted dispatch
+        # parks as a managed receipt slot so the Worker ends this turn at a safe boundary
+        # and the actual native outcome reaches it through the mailbox (spec §9).
+        request_key = str(arguments.get("request_id") or "")
+        registered = await self.database.write(
+            lambda unit: unit.omniweave_body_action_register(agent_id, run_id, request_key, dict(receipt))
+        )
         summary = {key: receipt[key] for key in ("body_id", "body_epoch", "run_id") if key in receipt}
-        return ActionResult(Outcome.OK, json.dumps(summary, ensure_ascii=False), data=receipt)
+        summary["accepted"] = registered.get("duplicate") is not True
+        notice = "Body dispatch accepted; finish this turn at a safe boundary. The native outcome arrives as the next mailbox turn. "
+        return ActionResult(Outcome.OK, notice + json.dumps(summary, ensure_ascii=False), data=receipt)
 
     async def tools_for_run(self, agent_id: str, run_id: str) -> tuple[ToolSpec, ...]:
         if self.mode != "dispatch":
