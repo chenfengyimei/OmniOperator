@@ -15,6 +15,7 @@ from ..domain.omniweave import (
     JOB_LIVE_STATES,
     OWA_BODY_EXECUTE,
     OWA_BODY_OBSERVE,
+    OWA_BROWSER_EXECUTE,
     OWA_JOB_START,
     OWA_PLAN,
     OWA_STATUS,
@@ -62,7 +63,13 @@ class OmniWeaveService:
         if self.body is not None:
             # Registered body capabilities join the worker plan vocabulary; the root
             # Mandate capture and the plan admission still gate every grant by policy.
-            catalog.update({OWA_BODY_OBSERVE.name: OWA_BODY_OBSERVE, OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE})
+            catalog.update(
+                {
+                    OWA_BODY_OBSERVE.name: OWA_BODY_OBSERVE,
+                    OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE,
+                    OWA_BROWSER_EXECUTE.name: OWA_BROWSER_EXECUTE,
+                }
+            )
         return catalog
 
     def worker_catalog(self) -> dict[str, ToolSpec]:
@@ -171,13 +178,17 @@ class OmniWeaveService:
                 "node_ids": [str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")],
             }
             return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
-        receipt = await self.body.execute(agent_id, arguments)
-        # The desktop pipeline owns execution and its own approval; the accepted dispatch
-        # parks as a managed receipt slot so the Worker ends this turn at a safe boundary
-        # and the actual native outcome reaches it through the mailbox (spec §9).
+        if name == OWA_BROWSER_EXECUTE.name:
+            # The browser pipeline owns the managed worker, approval and its own Run.
+            receipt = await self.body.execute_browser(agent_id, arguments)
+        else:
+            receipt = await self.body.execute(agent_id, arguments)
+        # The accepted dispatch parks as a managed receipt slot so the Worker ends this
+        # turn at a safe boundary and the actual native outcome reaches it through the
+        # mailbox (spec §9).
         request_key = str(arguments.get("request_id") or "")
         registered = await self.database.write(
-            lambda unit: unit.omniweave_body_action_register(agent_id, run_id, request_key, dict(receipt))
+            lambda unit: unit.omniweave_body_action_register(agent_id, run_id, name, request_key, dict(receipt))
         )
         summary = {key: receipt[key] for key in ("body_id", "body_epoch", "run_id") if key in receipt}
         summary["accepted"] = registered.get("duplicate") is not True

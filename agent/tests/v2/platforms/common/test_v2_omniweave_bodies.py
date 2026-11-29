@@ -26,6 +26,7 @@ from sqlalchemy import select
 from omni.adapters.persistence import schema as s
 from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.application.body_runtime import BROWSER_BODY_ID, DESKTOP_BODY_ID, TERMINAL_BODY_ID
+from omni.composition.capabilities import BROWSER_TOOLS
 from omni.composition.http import http_app
 from omni.domain.contracts import (
     ActionResult,
@@ -695,3 +696,153 @@ def test_worker_body_dispatch_waits_for_the_native_receipt(tmp_path, scenario):
                 break
             time.sleep(0.025)
         assert {task["key"]: task["state"] for task in view["tasks"]} == {"writer": "succeeded"}
+
+
+def test_worker_plan_dispatches_one_managed_browser_command(tmp_path):
+    """Worker→Browser vertical chain (spec §13): a planned Worker submits one managed
+    browser command; the accepted dispatch parks the task at waiting_external and the
+    mailbox delivers the settled native receipt (fixture worker)."""
+
+    class Model:
+        def __init__(self):
+            self.session = None
+            self.job_receipts: list[dict] = []
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                if messages[-1]["role"] == "tool":
+                    return ModelReply("browser dispatch accepted; waiting at the safe boundary", cost_micro=0)
+                payload = json.loads(current.split("\n", 1)[1])
+                for event in payload.get("events", []):
+                    if event.get("type") == "job.receipt":
+                        self.job_receipts.append(event)
+                if payload.get("events"):
+                    return ModelReply("native receipt recorded", cost_micro=0)
+                request = {
+                    "consent": True,
+                    "session_id": self.session,
+                    "request_id": str(uuid.uuid4()),
+                    "tool": "browser_navigate",
+                    "arguments": {"url": "https://example.test/worker"},
+                }
+                return ModelReply("navigate", (Invocation("nav", "owa_browser_execute", request),), cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {
+                    "key": "browsing",
+                    "goal": "open the worker page",
+                    "profile": "coding",
+                    "tools": ["owa_browser_execute"],
+                }
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    class BrowserStub(FixtureBrowserWorker):
+        """The fixture face of the managed browser worker manifest."""
+
+        kind = "browser"
+        tool_writes = dict(BROWSER_TOOLS)
+
+    browser_worker = BrowserStub()
+    model = Model()
+    with TestClient(
+        http_app(tmp_path, model=model, omniweave_mode="dispatch", browser_worker=browser_worker)
+    ) as client:
+        base = _owner_base(client, tmp_path)
+        selection = client.put(base + "/omniweave/main-session", json={"session_id": None})
+        assert selection.status_code == 200, selection.text
+        selected = selection.json()["session_id"]
+        model.session = selected
+
+        receipt = client.post(
+            base + "/turns", json={"key": "browser", "message": "Open the page", "session_id": selected}
+        )
+        assert receipt.status_code == 202, receipt.text
+        worker_rows: list = []
+        for _ in range(400):
+            worker_rows = _body_rows(
+                tmp_path,
+                "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
+                "WHERE t.task_key='browsing'",
+            )
+            if worker_rows:
+                break
+            time.sleep(0.025)
+        [(worker_run,)] = worker_rows
+
+        def pending():
+            return client.get(base + "/approvals").json()["items"]
+
+        engine_approval = None
+        for _ in range(400):
+            engine_approval = next((item for item in pending() if item["run_id"] == worker_run), None)
+            if engine_approval is not None:
+                break
+            time.sleep(0.025)
+        assert engine_approval is not None, "the engine never gated the browser command"
+        allowed = client.post(
+            base + f"/approvals/{engine_approval['id']}",
+            json={"allowed": True, "policy_revision": engine_approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+
+        browser_approval = None
+        for _ in range(400):
+            browser_approval = next((item for item in pending() if item["run_id"] != worker_run), None)
+            if browser_approval is not None:
+                break
+            time.sleep(0.025)
+        assert browser_approval is not None, "the browser pipeline never requested its owner approval"
+        [(job_id, job_state)] = _body_rows(
+            tmp_path, "SELECT id, state FROM owa_jobs WHERE tool='owa_browser_execute' AND run_id IS NULL"
+        )
+        assert job_state == "running"
+        task_state = ""
+        for _ in range(400):
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            task_state = {task["key"]: task["state"] for task in response.json()["tasks"]}.get("browsing", "")
+            if task_state == "waiting_external":
+                break
+            time.sleep(0.025)
+        assert task_state == "waiting_external", task_state
+
+        allowed = client.post(
+            base + f"/approvals/{browser_approval['id']}",
+            json={"allowed": True, "policy_revision": browser_approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+
+        [(job_state,)] = _body_rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,))
+        for _ in range(400):
+            [(job_state,)] = _body_rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,))
+            if job_state == "succeeded":
+                break
+            time.sleep(0.025)
+        assert job_state == "succeeded", job_state
+        assert browser_worker.calls and browser_worker.calls[0][0] == "browser_navigate", browser_worker.calls
+        for _ in range(400):
+            if model.job_receipts and model.job_receipts[0].get("state") == "succeeded":
+                break
+            time.sleep(0.025)
+        assert model.job_receipts and model.job_receipts[0].get("state") == "succeeded", model.job_receipts
+        [(attempts,)] = _body_rows(
+            tmp_path,
+            "SELECT count(*) FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='browsing'",
+        )
+        assert attempts == 2
+        view = None
+        for _ in range(400):
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            view = response.json()
+            if {task["key"]: task["state"] for task in view["tasks"]} == {"browsing": "succeeded"}:
+                break
+            time.sleep(0.025)
+        assert {task["key"]: task["state"] for task in view["tasks"]} == {"browsing": "succeeded"}

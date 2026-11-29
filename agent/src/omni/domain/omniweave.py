@@ -60,7 +60,28 @@ OWA_BODY_EXECUTE = ToolSpec(
     writes=True,
     resource="omniweave",
 )
-BODY_WORKER_TOOLS = (OWA_BODY_OBSERVE.name, OWA_BODY_EXECUTE.name)
+OWA_BROWSER_EXECUTE = ToolSpec(
+    "owa_browser_execute",
+    "Submit one managed browser command through the owner approval pipeline: per-command "
+    "approval, the action ledger, the (agent, resource) lease and the body epoch gate stay "
+    "with the browser pipeline. Finish this turn at a safe boundary after submitting; the "
+    "native outcome arrives as the next mailbox turn.",
+    {
+        "type": "object",
+        "properties": {
+            "consent": {"type": "boolean"},
+            "session_id": {"type": "string"},
+            "request_id": {"type": "string"},
+            "tool": {"type": "string"},
+            "arguments": {"type": "object"},
+        },
+        "required": ["consent", "session_id", "request_id", "tool", "arguments"],
+        "additionalProperties": False,
+    },
+    writes=True,
+    resource="omniweave",
+)
+BODY_WORKER_TOOLS = (OWA_BODY_OBSERVE.name, OWA_BODY_EXECUTE.name, OWA_BROWSER_EXECUTE.name)
 
 
 WORKER_TASK_LIMIT = 8

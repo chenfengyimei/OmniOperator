@@ -15,6 +15,7 @@ from ...domain.contracts import JSON, BusinessError, ToolSpec
 from ...domain.omniweave import (
     OWA_BODY_EXECUTE,
     OWA_BODY_OBSERVE,
+    OWA_BROWSER_EXECUTE,
     OWA_JOB_START,
     PEER_CAUSAL_DEPTH,
     PEER_DEADLINE_S,
@@ -325,7 +326,14 @@ class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
         tools = cast(Record, captured["tools"])
         return tuple(
             spec
-            for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START, OWA_BODY_OBSERVE, OWA_BODY_EXECUTE)
+            for spec in (
+                *PEER_TOOLS,
+                *ARTIFACT_TOOLS,
+                OWA_JOB_START,
+                OWA_BODY_OBSERVE,
+                OWA_BODY_EXECUTE,
+                OWA_BROWSER_EXECUTE,
+            )
             if tools.get(spec.name) == mandate_tool(spec)
         )
 

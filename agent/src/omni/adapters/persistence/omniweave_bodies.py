@@ -91,7 +91,9 @@ class OmniWeaveBodyRepositories(RepositoryBase):
         self.audit(agent_id, "owa_body.registered", body_id, {"scope": physical_scope, "writable": writable})
         return self._body_view(cast(Record, self._body_by_id(agent_id, body_id)))
 
-    def omniweave_body_action_register(self, agent_id: str, run_id: str, request_key: str, receipt: Record) -> Record:
+    def omniweave_body_action_register(
+        self, agent_id: str, run_id: str, tool: str, request_key: str, receipt: Record
+    ) -> Record:
         """Record an accepted Body dispatch as a managed receipt slot for the Worker task.
 
         The desktop pipeline owns execution, approval and its own Run; this row only
@@ -129,7 +131,7 @@ class OmniWeaveBodyRepositories(RepositoryBase):
                 "goal_version": captured["goal_version"],
                 "request_key": request_key,
                 "request_sha256": sha,
-                "tool": "owa_body_execute",
+                "tool": tool,
                 "arguments": receipt,
                 "action_id": action_id,
                 "state": "running",
@@ -164,7 +166,11 @@ class OmniWeaveBodyRepositories(RepositoryBase):
         rows = (
             self.connection.execute(
                 select(_jobs)
-                .where(_jobs.c.run_id.is_(None), _jobs.c.tool == "owa_body_execute", _jobs.c.state.in_(JOB_LIVE_STATES))
+                .where(
+                    _jobs.c.run_id.is_(None),
+                    _jobs.c.tool.in_(("owa_body_execute", "owa_browser_execute")),
+                    _jobs.c.state.in_(JOB_LIVE_STATES),
+                )
                 .order_by(_jobs.c.created_at, _jobs.c.id)
                 .limit(32)
             )
