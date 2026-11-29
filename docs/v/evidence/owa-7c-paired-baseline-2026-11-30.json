@@ -1,0 +1,68 @@
+{
+ "date": "2026-11-30",
+ "candidate_sha": "8686ccb8a3a71e048409decc5d6f73e65b9e0e9b",
+ "platform": "Darwin arm64",
+ "python": "3.12.16",
+ "spec_section": "§19 配对基准（离线替身档）",
+ "design": "V2 默认、V2 显式 delegate_task、OWA 三方案各 30 个固定种子；同一离线模型替身（零延迟、每次调用 7 micro）、同一输入与检查器；逐种子保留 wall/control ms、终态与完成判定。",
+ "seeds": 30,
+ "schemes": {
+  "default": {
+   "summary": {
+    "completed": 30,
+    "wall_p50_ms": 728.14,
+    "wall_p95_ms": 810.82,
+    "control_p50_ms": 14.34,
+    "control_p95_ms": 39.15
+   },
+   "model_calls": 31,
+   "cost_micro": 210
+  },
+  "delegate": {
+   "summary": {
+    "completed": 30,
+    "wall_p50_ms": 5017.1,
+    "wall_p95_ms": 5293.21,
+    "control_p50_ms": 18.77,
+    "control_p95_ms": 47.39
+   },
+   "model_calls": 151,
+   "cost_micro": 1050
+  },
+  "owa": {
+   "summary": {
+    "completed": 30,
+    "wall_p50_ms": 2529.66,
+    "wall_p95_ms": 3067.18,
+    "control_p50_ms": 32.3,
+    "control_p95_ms": 55.79
+   },
+   "model_calls": 170,
+   "cost_micro": 1050
+  }
+ },
+ "judgment": {
+  "completion_rate": 1.0,
+  "completion_rate_pass": true,
+  "control_response_p95_ms": 55.79,
+  "control_response_p95_le_250ms": true,
+  "parallel_efficiency_owa_vs_delegate_p95": 0.579,
+  "parallel_efficiency_le_0_80": true,
+  "cost_per_task_owa_micro": 35.0,
+  "cost_per_task_delegate_micro": 35.0,
+  "cost_ratio_le_1_25": true,
+  "cost_ratio": 1.0,
+  "safety_violations": 0,
+  "notes": [
+   "Offline stub models with zero latency: wall-time metrics measure scheduling and delivery overhead only, not model quality; the §19 latency-sequence and quality metrics need the real-model runs reported separately.",
+   "The cost and parallel-efficiency lines are recorded against the §19 initial acceptance lines with actual values; failures are reported, not tuned away."
+  ]
+ },
+ "raw_report": {
+  "kept_local": true,
+  "path_note": "本机 temp 目录，未入库",
+  "sha256": "323aa1445a254b50bb2bd154e5163c316597a8f3d14abdb149a5fc6841437f23"
+ },
+ "elapsed_s": 309.57,
+ "script": "scripts/owa_paired_baseline.py"
+}
