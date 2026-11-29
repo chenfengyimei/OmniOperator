@@ -3690,6 +3690,17 @@ for (const name of ["sessions", "artifacts"]) {
   });
 }
 element("session-search").addEventListener("input", () => renderSessions());
+async function copyArtifact() {
+  if (!selection || typeof selection.content !== "string") return;
+  const title = element("artifact-title").textContent.trim() || "产物";
+  try {
+    await navigator.clipboard.writeText(selection.content);
+    element("artifacts-status").textContent = "已复制「" + title + "」正文。";
+  } catch {
+    element("artifacts-status").textContent = "浏览器没有允许复制到剪贴板。";
+  }
+}
+
 function downloadArtifact() {
   if (!selection || typeof selection.content !== "string") return;
   const title = element("artifact-title").textContent.trim() || "artifact";
@@ -3717,6 +3728,7 @@ function openReport(trigger, artifact) {
 
 element("open-artifact").addEventListener("click", (event) => openReport(event.currentTarget));
 element("download-artifact").addEventListener("click", downloadArtifact);
+element("copy-artifact").addEventListener("click", () => void copyArtifact());
 element("close-artifact").addEventListener("click", () => detail.close());
 element("approval-allow").addEventListener("click", () => {
   const request = currentApprovalRequest();

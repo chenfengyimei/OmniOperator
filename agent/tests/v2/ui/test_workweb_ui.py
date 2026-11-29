@@ -1672,6 +1672,7 @@ def wait_dispatch_delivery(page, base, headers, session_id, timeout=30, goal_ver
 def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatch_server):
     origin, token = workweb_dispatch_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    context.grant_permissions(["clipboard-read", "clipboard-write"])
     try:
         page = context.new_page()
         headers = {"Authorization": f"Bearer {token}"}
@@ -1705,6 +1706,9 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         assert downloaded.suggested_filename == "report.txt"
         with open(downloaded.path(), encoding="utf-8") as handle:
             assert "交付正文" in handle.read()
+        page.get_by_role("button", name="复制", exact=True).click()
+        expect(page.locator("#artifacts-status")).to_contain_text("已复制")
+        assert "交付正文" in page.evaluate("navigator.clipboard.readText()")
         delivery = wait_dispatch_delivery(page, base, headers, session_id)
         artifacts = delivery["omniweave_delivery"]["artifacts"]
         assert len(artifacts) == 1 and artifacts[0]["name"] == "report"
