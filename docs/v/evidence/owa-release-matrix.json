@@ -36,9 +36,11 @@
   "matrix": {
     "T01": {
       "title": "单会话",
-      "status": "tests_pass_unmapped",
+      "status": "verified_tagged",
       "entry": "真实 HTTP + 工作台离线替身；OWA 主会话选择与绑定",
       "tests": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py::test_private_worker_bodies_stay_off_public_list_detail_search_and_stream",
+        "agent/tests/v2/core/test_v2_session_search.py::test_internal_delegation_session_stays_out_of_every_search_mode",
         "agent/tests/v2/http/test_v2_omniweave_http.py::test_owner_web_admission_keeps_normal_receipt_and_work",
         "agent/tests/v2/http/test_v2_omniweave_http.py::test_enabled_requires_explicit_selection_and_keeps_one_private_main_after_restart",
         "agent/tests/v2/http/test_v2_omniweave_http.py::test_web_scope_rejects_cross_agent_and_cross_main_session_references",
@@ -50,22 +52,26 @@
         "docs/v/evidence/owa-phase2-2026-11-26.json",
         "docs/v/evidence/owa-main-session-2026-11-27.json"
       ],
-      "gaps": [
-        "未按 T01 可判定标准逐条对照登记；『私有报告在搜索中不可见』一项未核对"
+      "gaps": [],
+      "tagged_evidence": [
+        "docs/v/evidence/owa-closeout-macos-candidate-2026-11-30.json"
       ]
     },
     "T02": {
       "title": "并行与响应",
-      "status": "tests_pass_unmapped",
+      "status": "verified_tagged",
       "entry": "Router 执行位 + OWA Worker 并行",
       "tests": [
+        "agent/tests/v2/http/test_v2_omniweave_http.py::test_mailbox_delivers_pending_peer_requests_in_order_after_the_worker_turn",
+        "agent/tests/v2/http/test_v2_omniweave_http.py::test_legacy_children_keep_their_own_pool_while_owa_workers_saturate_capacity",
         "agent/tests/v2/http/test_v2_omniweave_http.py::test_router_accepts_new_input_while_three_workers_run_and_waits_for_dependencies"
       ],
       "untagged_evidence_files": [
         "docs/v/evidence/owa-phase2-2026-11-26.json"
       ],
-      "gaps": [
-        "未按 T02 逐条对照登记；『同一 Worker FIFO、旧 Run 公平性和限额』未核对"
+      "gaps": [],
+      "tagged_evidence": [
+        "docs/v/evidence/owa-closeout-macos-candidate-2026-11-30.json"
       ]
     },
     "T03": {
@@ -110,13 +116,13 @@
         "docs/v/evidence/owa-phase6-proactive-rules-2026-11-29.json"
       ],
       "tests": [
+        "agent/tests/v2/core/test_v2_schedule_review_blocker.py::test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn",
         "agent/tests/v2/http/test_v2_omniweave_http.py::test_concurrent_replays_and_payload_conflict_keep_one_admission",
         "agent/tests/v2/integrations/test_v2_qq.py",
         "agent/tests/v2/core/test_v2_schedule_review_blocker.py"
       ],
       "gaps": [
-        "多 Trigger 推进同一 Ticket（订阅匹配与补充上下文递送）未实现",
-        "调度桥 auto 接管未实现（auto 只记录判定）",
+        "多 Trigger 订阅递送（两条有效 Trigger 推进同 Ticket 的补充上下文）仍未实现",
         "真实 QQ 账号取证待外部条件"
       ]
     },
@@ -153,12 +159,15 @@
         "docs/v/evidence/owa-phase5-macos-terminal-interrupt-2026-11-29.json"
       ],
       "tests": [
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_dispatches_one_desktop_body_write",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_body_tools_require_a_write_capable_profile",
         "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
         "agent/tests/v2/integrations/test_v2_android.py"
       ],
       "gaps": [
         "Windows 桌面真机（真实 Win32 helper）、真实 Android 设备、真实 Playwright worker 取证待外部条件；Windows 侧只有离线替身链路",
-        "macOS 已登记本机执行器中断和同资源恢复。Android 真机断连/重连及同设备双写者专项仍待补。"
+        "macOS 已登记本机执行器中断和同资源恢复。Android 真机断连/重连及同设备双写者专项仍待补。",
+        "Worker→终端/浏览器/Android Body 的垂直链路（本次仅桌面）待后续批次"
       ]
     },
     "T08": {
@@ -244,12 +253,13 @@
         "docs/v/evidence/owa-phase5-macos-terminal-interrupt-2026-11-29.json"
       ],
       "tests": [
+        "agent/tests/v2/http/test_v2_omniweave_watchdog.py::test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim",
         "agent/tests/v2/http/test_v2_omniweave_watchdog.py",
         "agent/tests/v2/http/test_v2_omniweave_jobs.py",
         "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py"
       ],
       "gaps": [
-        "d85288b2 的 Watchdog 和作业各一项失败，隔离复验通过，最终候选全量门槛待补。"
+        "间歇失败根因已查清（测试同步竞态：门闩武装晚于领取、过期 SQL 命中新代次租约），确定性修复后原 nodeid 连续 10 次通过（b948b7f6）；最终候选全量门槛待补。"
       ]
     },
     "T13": {
@@ -261,14 +271,16 @@
         "d85288b2 已执行一次离线全量（3556.37 秒，8719 通过、151 失败、28 跳过）。",
         "1132ba54 的 Windows wheel 与 99 个锁定依赖，已完成本机独立安装、v2_0067→v2_0068 升级、备份、恢复演练和保留数据卸载。",
         "同源 Windows 生命周期回执通过候选闸门的对应检查。部分清单评估 ready_for_windows_offline_review=false。",
-        "macOS 部署实例官方升级 v2_0064→v2_0066→v2_0068，启动演练与预检已取证。"
+        "macOS 部署实例官方升级 v2_0064→v2_0066→v2_0068，启动演练与预检已取证。",
+        "7c 三方案配对基准（V2 默认/V2 delegate_task/OWA）各 30 固定种子离线完成：完成率 1.0、控制响应 p95 55.8ms、并行效率 0.579、成本比 1.0、零违规；离线替身档判定见 7c 回执。",
+        "Mac 同源候选链路：arm64 helper（两组 Swift 门禁、严格签名）+ wheel 41c018a6… + 104 wheel 依赖包 + 离线新装检查 verified + 预检六项全绿；72h 采样 2026-11-30 00:36 UTC+8 起采。"
       ],
       "gaps": [
-        "按簇核对 UI 失败并补齐 28 项跳过的前置条件。最终候选补一次完整离线全量以及候选闸门其余同源回执。",
-        "技术规格 §19 三方案配对基准，每方案至少 30 个种子。",
-        "最终候选的干净 Windows 交付、尚待验的真机/账号场景和 72 小时常驻采样。"
+        "最终候选补一次完整离线全量以及候选闸门其余同源回执。",
+        "干净 Windows、真实平台账号场景与最终候选 72 小时常驻验收（新候选 72h 窗口至 2026-12-03）。"
       ],
       "tagged_evidence": [
+        "docs/v/evidence/owa-7c-paired-baseline-2026-11-30.json",
         "docs/v/evidence/owa-phase7-full-suite-2026-11-29.json",
         "docs/v/evidence/owa-phase7-windows-lifecycle-2026-11-29.json",
         "docs/v/evidence/owa-macos-8h-2026-11-29.json"
@@ -283,5 +295,21 @@
     "多 Trigger 订阅递送与调度桥 auto 接管",
     "72 小时常驻验收"
   ],
-  "mapping_baseline_sha": "f6049f3a"
+  "mapping_baseline_sha": "f6049f3a",
+  "closeout_2026_11_30": {
+    "branch": "owa-completion",
+    "batch": "OWA V1.0 收口 A/B/C 批 + 7c 配对基准 + Mac 同源候选链路",
+    "commits": {
+      "watchdog_test_race_fix": "b948b7f6",
+      "t01_isolation": "84fb9f1c",
+      "t02_fifo_fairness": "e0d6b374",
+      "worker_body_chain": "f4a72008",
+      "schedule_takeover": "8686ccb8",
+      "paired_baseline_7c": "0d88c4ea"
+    },
+    "evidence": [
+      "docs/v/evidence/owa-7c-paired-baseline-2026-11-30.json",
+      "docs/v/evidence/owa-closeout-macos-candidate-2026-11-30.json"
+    ]
+  }
 }

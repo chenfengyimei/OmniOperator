@@ -1,0 +1,71 @@
+{
+ "date": "2026-11-30",
+ "candidate": {
+  "branch": "owa-completion",
+  "wheel": "omnioperator-0.1.0-py3-none-any.whl",
+  "wheel_sha256": "41c018a60526e85d0b2b09f15f0337cf1151311db56120b2b8fb8fdac237e3a7",
+  "schema_head": "v2_0068",
+  "note": "文档/台账提交与被测源码的核对见台账行；wheel 构建于 0d88c4ea。"
+ },
+ "helper": {
+  "arch": "arm64",
+  "executable_sha256": "837242c9eb27da00cf787930d5e59d89cbc61ed6add87f3fbeebbb4fefd80ea5",
+  "swift_gates": {
+   "foreground_core": 9,
+   "registration_paths": 8
+  },
+  "signing": "ad_hoc（严格校验通过）",
+  "codesign_strict_verified": true,
+  "build": "agent/scripts/build_macos_helper.py --arch arm64"
+ },
+ "dependency_bundle": {
+  "wheels": 104,
+  "manifest_sha256": "6bd0eb9433a5fa622d0f24f4858ac40d8b875a7931be051c57a77c7ce6349ea2",
+  "note": "依赖 wheel 按 uv.lock 本平台显式联网获取（打包手册允许的显式联网步骤），打包/安装检查离线。"
+ },
+ "installation_check": {
+  "verified": true,
+  "platform": "darwin",
+  "entry": "scripts/check_v2_installation.py（离线新装、启动、状态、备份与保留数据卸载）"
+ },
+ "preflight": {
+  "checks": {
+   "helper_build": "ok",
+   "fixed_helper": "ok",
+   "wheel": "ok",
+   "dependency_bundle": "ok",
+   "installation": "ok",
+   "runtime": "ok"
+  },
+  "pending": [],
+  "runtime_same_wheel_as_candidate": true,
+  "schema_aligned_with_repo": true
+ },
+ "soak_72h": {
+  "started_at": "2026-11-30 00:36 (UTC+8)",
+  "expected_end": "2026-12-03 00:36 (UTC+8)",
+  "home": "temp/build/owa-closeout/managed-home",
+  "url": "http://127.0.0.1:8791",
+  "limits": "temp/build/owa-closeout/soak-limits.json（所有者阈值；new_failed_runs/new_unknown_model_calls 均为 0）",
+  "output": "temp/build/owa-closeout/soak-72h（本机，不入库）",
+  "entry": "scripts/v2_soak.py run --hours 72 --interval 60",
+  "note": "到期读取最终报告并核对候选与连续样本；旧候选 omni-mac-20261128 的采样按原配置继续运行。"
+ },
+ "pending_owner_actions": [
+  "固定安装路径 ~/Applications 的 helper 仍为旧候选（463599d1…），更新到本候选需所有者按系统流程执行并重做 TCC 授权。",
+  "真实 QQ 账号、干净 Windows、Android 真机等外部回执按各自台账条件另行取证。"
+ ],
+ "kept_local": [
+  "temp/build/owa-closeout/*（原始日志、样本与产物哈希保留本机）"
+ ],
+ "full_suite_mac": {
+  "command": "PYTEST_XDIST_AUTO_NUM_WORKERS=4 uv run --no-sync pytest -q",
+  "result": "8906 passed, 28 failed, 15 skipped",
+  "elapsed_s": 1654,
+  "classification": [
+   "27 项失败为 Windows 专属 V1 平台测试在本机 macOS 的环境差异：基线 69adac5b 的临时 worktree 以相同 venv 复跑代表性 nodeid 同样失败（test_service_registration、test_updates CRLF）；失败族均为 D:/ 路径、Windows 服务身份、CRLF、凭据文件类。",
+   "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_peer_gone_before_connect_denies_dispatch_without_a_frame 在 4 worker 全量并发下失败，隔离复跑 3/3 通过（负载敏感，与本轮 Watchdog 间歇失败同型）。",
+   "受本轮改动影响的 omniweave/session_search/history/scheduling/delegation/bodies 面全部通过；候选闸门的全量零失败门槛仍以 Windows 集成会话为准。"
+  ]
+ }
+}

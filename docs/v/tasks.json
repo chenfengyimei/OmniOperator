@@ -1,5 +1,5 @@
 {
-  "summary": "最终晋级核对已登记。被测源码 7022d6fb 和本次拟晋级提交 1b61bb1b 的程序、测试、依赖与打包输入一致。Windows 离线全量 8915 通过、0 失败、28 跳过，隔离包生命周期已验证。候选零跳过闸门、同源平台回执与 72 小时验收仍阻塞晋级。",
+  "summary": "OWA 收口 A/B/C 批与 7c 配对基准完成；冻结候选 owa-completion 0d88c4ea 的 Mac 同源 helper/wheel/依赖包/离线新装/预检全绿，72 小时采样进行中（2026-11-30 00:36 起采，截止 2026-12-03）。Mac 本机全量 8906 通过、28 失败均归因平台环境（基线可复现）或并发抖动（隔离复跑通过）。Windows 候选闸门、多 Trigger 订阅递送、真实 QQ/干净 Windows/真机回执仍待完成。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 7022d6fb 在本机隔离实例完成新装、跨 schema 升级、备份恢复和保留数据卸载。Windows 用户域服务的 14 步注册、启动、状态、停止、卸载回执属于 30bea914。干净机仍需使用最终产物复验，登记 wheel SHA、PID 和就绪回执。"
@@ -57,7 +57,7 @@
       "id": "MAC",
       "title": "macOS 交付",
       "status": "implemented_scoped_passed",
-      "next": "历史部署已升级至 v2_0068，wheel dec4e828… 对应官方生命周期、预检和锁屏恢复回执。Gitee 晋级核对仍缺 7022d6fba124059e62d28fb2dd0eb868fd8889e8 的 arm64 helper、TCC、终端/传输和官方安装链回执。Mac 回执在 v2 登记。",
+      "next": "owa-completion 候选 0d88c4ea 的同源 arm64 helper（双 Swift 门禁 9+8 通过、严格签名、cdhash 留档）、wheel 41c018a6…、104 wheel 依赖包、离线新装 verified 与预检六项全绿已登记；该候选 72h 采样 2026-11-30 00:36 UTC+8 起采（截止 2026-12-03 00:36），输出本机 temp/build/owa-closeout/soak-72h。固定路径 ~/Applications helper 仍为旧候选，更新与 TCC 重授权待所有者执行；旧候选采样按原配置继续。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-scope-2026-11-24.json",
         "docs/v/evidence/v2-macos-candidate-2026-11-28.json",
@@ -65,7 +65,8 @@
         "docs/v/evidence/owa-phase5-macos-terminal-interrupt-2026-11-29.json",
         "docs/v/evidence/owa-macos-8h-2026-11-29.json",
         "docs/v/MACOS-CLOSEOUT-2026-11-29.md",
-        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json",
+        "docs/v/evidence/owa-closeout-macos-candidate-2026-11-30.json"
       ]
     },
     {
@@ -121,7 +122,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "Phase 7 已汇总至 Windows 集成候选，迁移头 v2_0068、169 张声明表。隔离实例完成候选新装、跨 schema 升级、备份恢复和保留数据卸载。历史 d85288b2 的失败分类和 1132ba54 安装记录保留在各自证据。继续 T01/T02 逐项映射、7c 配对基准、7e 干净机与平台实测及最终候选 72 小时采样。",
+      "next": "A/B/C 批已收口：Watchdog 间歇失败查清为测试同步竞态并确定性修复（b948b7f6，原 nodeid 10 连过）；T01 私有正文隔离收口——事件流排除改为全部 Worker 尝试、搜索 scroll/read 拒绝委派私有会话（84fb9f1c）；T02 同 Worker FIFO 与旧 Run 公平性补齐（e0d6b374）；Worker→桌面 Body 生产垂直链路接通（f4a72008）；调度桥 auto 接管落地为同一 occurrence 单一派发入口（8686ccb8）。7c 三方案配对基准 30 种子完成并判定（0d88c4ea）。冻结候选 owa-completion 分支源码 0d88c4ea 的 Mac 同源链路：helper 双 Swift 门禁、wheel 41c018a6…、104 wheel 依赖包、离线新装 verified、预检六项全绿，72h 采样 2026-11-30 00:36 UTC+8 起采（截止 2026-12-03）。余项：最终候选全量与候选闸门、多 Trigger 订阅递送、真实 QQ/干净 Windows/真机回执、固定路径 helper 更新（所有者授权）。 Mac 本机同源离线全量：8906 通过、28 失败、15 跳过（27:34，4 worker）；27 项为基线 worktree 可复现的 Windows 专属 V1 平台测试（D:/ 路径、CRLF、Windows 服务身份、凭据文件），1 项 macos 传输替身在 4 worker 并发下负载敏感、隔离 3/3 通过；候选闸门全量零失败仍以 Windows 集成会话按 v2_candidate_gate 执行为准。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",
@@ -150,7 +151,9 @@
         "docs/v/evidence/owa-phase7-windows-lifecycle-2026-11-29.json",
         "docs/v/evidence/owa-release-matrix.json",
         "docs/v/evidence/owa-phase7-full-suite-2026-11-29.json",
-        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json",
+        "docs/v/evidence/owa-7c-paired-baseline-2026-11-30.json",
+        "docs/v/evidence/owa-closeout-macos-candidate-2026-11-30.json"
       ]
     },
     {
