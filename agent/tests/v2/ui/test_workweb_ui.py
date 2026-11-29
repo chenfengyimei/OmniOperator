@@ -242,8 +242,11 @@ class DispatchSecondArtifactModel(DispatchArtifactModel):
                 payload = _worker_payload(messages)
                 key = payload.get("task_key")
                 readers = payload.get("artifact_readers")
+                prior = payload.get("prior_artifacts") or []
                 if not key or not readers:
                     return ModelReply("Worker prompt is missing artifact task metadata", cost_micro=0)
+                if not any(item.get("name") == "report" and item.get("version") == 1 for item in prior):
+                    return ModelReply("Worker prompt is missing the prior artifact", cost_micro=0)
                 return ModelReply(
                     "Publish v2",
                     (
@@ -255,7 +258,7 @@ class DispatchSecondArtifactModel(DispatchArtifactModel):
                                 "key": key,
                                 "expected_version": 0,
                                 "readers": readers,
-                                "text": "第二版正文：会议改到下午，资料已经归档。",
+                                "text": "第二版正文（基于第 1 版）：会议改到下午，资料已经归档。",
                             },
                         ),
                     ),
@@ -1821,6 +1824,7 @@ def test_dispatch_second_artifact_replaces_delivery(ui_browser, workweb_second_d
         expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=30000)
         expect(page.locator("#artifact-title")).to_have_text("report")
         expect(page.locator("#artifact-body")).to_contain_text("第二版正文", timeout=30000)
+        expect(page.locator("#artifact-body")).to_contain_text("基于第 1 版")
         expect(page.locator("#artifact-body")).not_to_contain_text("交付正文：明天")
         expect(page.locator("#artifact-empty")).to_be_hidden()
 

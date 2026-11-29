@@ -75,6 +75,7 @@ class DelegationRepositories(ContextRepositories):
         worker_profile: WorkerProfile | None = None,
         task_key: str | None = None,
         artifact_readers: tuple[str, ...] = (),
+        prior_artifacts: tuple[Mapping[str, object], ...] = (),
     ) -> Record:
         unit = cast(UnitOfWork, self)
         unit.assert_run_authorized(agent_id, parent_id)
@@ -162,6 +163,8 @@ class DelegationRepositories(ContextRepositories):
             task_payload["task_key"] = task_key
         if artifact_readers:
             task_payload["artifact_readers"] = list(artifact_readers)
+        if prior_artifacts:
+            task_payload["prior_artifacts"] = [dict(row) for row in prior_artifacts]
         task_input = (
             child_message(parsed)
             if worker_profile is None
