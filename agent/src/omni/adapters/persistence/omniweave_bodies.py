@@ -9,6 +9,7 @@ from sqlalchemy import select, update
 from ...application.ports import Record
 from ...domain.contracts import BusinessError
 from . import schema as s
+from .omniweave_authority import mandate
 from .repository_base import RepositoryBase
 
 _ENDPOINTS = s.owa_body_endpoints
@@ -88,6 +89,21 @@ class OmniWeaveBodyRepositories(RepositoryBase):
         )
         self.audit(agent_id, "owa_body.registered", body_id, {"scope": physical_scope, "writable": writable})
         return self._body_view(cast(Record, self._body_by_id(agent_id, body_id)))
+
+    def omniweave_body_gate(self, agent_id: str, run_id: str) -> Record:
+        """Pre-dispatch gate for a Worker body call: a live, authorized Worker task whose
+        goal is still current (Agent, root Ticket, target version, mandate expiry)."""
+        captured = mandate(self, agent_id, run_id)
+        if captured is None or captured["task_id"] is None:
+            raise BusinessError(
+                "owa_body_denied", "Body dispatch is only available inside an authorized Worker task", status=403
+            )
+        if str(captured["expires_at"]) <= self.clock.now():
+            raise BusinessError("owa_mandate_expired", "OmniWeave task authorization expired")
+        current = self._job_current_goal_version(agent_id, str(captured["ticket_id"]))
+        if int(str(captured["goal_version"])) != current:
+            raise BusinessError("owa_goal_superseded", "A newer goal revision superseded this Worker task", status=409)
+        return {"goal_version": current, "ticket_id": str(captured["ticket_id"])}
 
     def omniweave_body_public(self, agent_id: str, body_id: str) -> Record:
         row = self._body_by_id(agent_id, body_id)

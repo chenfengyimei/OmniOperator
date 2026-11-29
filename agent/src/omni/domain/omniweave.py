@@ -24,6 +24,45 @@ RULE_MODES = ("off", "observe", "auto")
 RULE_SOURCES = ("qq", "schedule")
 WORKER_READ_TOOLS = ("files_list", "files_read", "files_search")
 WORKER_TOOLS = (*WORKER_READ_TOOLS, "files_write", "files_patch")
+BODY_EXECUTE_ARGUMENTS: dict[str, JSON] = {
+    "type": "object",
+    "properties": {
+        "consent": {"type": "boolean"},
+        "view_id": {"type": "string"},
+        "snapshot_id": {"type": "string"},
+        "target_id": {"type": "string"},
+        "observation_id": {"type": "string"},
+        "node_id": {"type": "string"},
+        "session_id": {"type": "string"},
+        "request_id": {"type": "string"},
+        "kind": {"type": "string"},
+        "text": {"type": "string"},
+    },
+    "required": ["consent", "observation_id", "node_id", "session_id", "request_id", "kind"],
+    "additionalProperties": False,
+}
+
+OWA_BODY_OBSERVE = ToolSpec(
+    "owa_body_observe",
+    "Observe the registered desktop body through its consent-checked observation contract: "
+    "returns the observation id and the actionable nodes for one approved window. The view "
+    "stays time limited and nothing is written.",
+    {"type": "object", "additionalProperties": True},
+    resource="omniweave",
+)
+OWA_BODY_EXECUTE = ToolSpec(
+    "owa_body_execute",
+    "Submit one desktop body write through the owner approval pipeline: per-action approval, "
+    "the action ledger, the (agent, resource) lease and the body epoch gate stay with the "
+    "desktop pipeline. Finish this turn at a safe boundary after submitting; the dispatch "
+    "receipt arrives as this tool result and unknown effects enter the existing review flow.",
+    BODY_EXECUTE_ARGUMENTS,
+    writes=True,
+    resource="omniweave",
+)
+BODY_WORKER_TOOLS = (OWA_BODY_OBSERVE.name, OWA_BODY_EXECUTE.name)
+
+
 WORKER_TASK_LIMIT = 8
 WORKER_CONCURRENCY = 3
 ROOT_DEADLINE_S = 24 * 60 * 60
@@ -64,9 +103,16 @@ WORKER_PROFILES = {
     profile.name: profile
     for profile in (
         WorkerProfile("research", 1, WORKER_READ_TOOLS, "Cite evidence, its limits, and open questions."),
-        WorkerProfile("coding", 1, WORKER_TOOLS, "Report the patch or version and how you checked it."),
+        WorkerProfile(
+            "coding", 1, (*WORKER_TOOLS, *BODY_WORKER_TOOLS), "Report the patch or version and how you checked it."
+        ),
         WorkerProfile("verification", 1, WORKER_READ_TOOLS, "Report independent checks and the version they cover."),
-        WorkerProfile("documentation", 1, WORKER_TOOLS, "Report the document version, dependencies, and gaps."),
+        WorkerProfile(
+            "documentation",
+            1,
+            (*WORKER_TOOLS, *BODY_WORKER_TOOLS),
+            "Report the document version, dependencies, and gaps.",
+        ),
     )
 }
 
@@ -131,7 +177,7 @@ OWA_PLAN = ToolSpec(
                         "tools": {
                             "type": "array",
                             "uniqueItems": True,
-                            "items": {"type": "string", "enum": list(WORKER_TOOLS)},
+                            "items": {"type": "string", "enum": list((*WORKER_TOOLS, *BODY_WORKER_TOOLS))},
                         },
                         "reuse": {
                             "type": "object",
@@ -337,7 +383,7 @@ def _checked_task(value: JSON, reservation: int) -> WorkerTask:
         or not isinstance(readers, list)
         or not all(isinstance(item, str) and re.fullmatch(_KEY, item) for item in readers)
         or not isinstance(tools, list)
-        or not all(isinstance(item, str) and item in WORKER_TOOLS for item in tools)
+        or not all(isinstance(item, str) and item in (*WORKER_TOOLS, *BODY_WORKER_TOOLS) for item in tools)
         or not isinstance(profile, str)
         or profile not in WORKER_PROFILES
         or (deadline is not None and (type(deadline) is not int or not 1 <= deadline <= ROOT_DEADLINE_S))

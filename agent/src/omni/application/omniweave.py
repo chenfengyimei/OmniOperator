@@ -11,7 +11,10 @@ from typing import cast
 from ..domain.contracts import JSON, ActionResult, BusinessError, InvocationContext, Outcome, ToolSpec
 from ..domain.objects import Blob
 from ..domain.omniweave import (
+    BODY_WORKER_TOOLS,
     JOB_LIVE_STATES,
+    OWA_BODY_EXECUTE,
+    OWA_BODY_OBSERVE,
     OWA_JOB_START,
     OWA_PLAN,
     OWA_STATUS,
@@ -32,6 +35,7 @@ from ..domain.omniweave_artifacts import (
     SUBSCRIBE_ARTIFACTS,
     checked_artifact,
 )
+from .body_runtime import BodyRuntime
 from .objects import ObjectService
 from .ports import DatabasePort, Record, TurnAdmissionObserver, TurnCancellation, UnitOfWork
 from .watchdog import Watchdog
@@ -45,6 +49,7 @@ class OmniWeaveService:
     objects: ObjectService
     cancel_run: Callable[[str, str], Awaitable[None]]
     worker_tool_specs: tuple[ToolSpec, ...] = ()
+    body: BodyRuntime | None = None
     watchdog: Watchdog | None = None
 
     def _worker_catalog(self) -> dict[str, ToolSpec]:
@@ -53,7 +58,12 @@ class OmniWeaveService:
             for spec in self.worker_tool_specs
             if spec.name in WORKER_TOOLS and spec.writes == (spec.name not in WORKER_READ_TOOLS)
         }
-        return {**workspace, **{spec.name: spec for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START)}}
+        catalog = {**workspace, **{spec.name: spec for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START)}}
+        if self.body is not None:
+            # Registered body capabilities join the worker plan vocabulary; the root
+            # Mandate capture and the plan admission still gate every grant by policy.
+            catalog.update({OWA_BODY_OBSERVE.name: OWA_BODY_OBSERVE, OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE})
+        return catalog
 
     async def set_rule(
         self,
@@ -131,6 +141,27 @@ class OmniWeaveService:
 
         return observe
 
+    async def _body_dispatch(self, agent_id: str, run_id: str, name: str, arguments: Record) -> ActionResult:
+        if self.body is None:
+            return ActionResult(Outcome.DENIED, "The body runtime is unavailable", error_code="owa_body_unavailable")
+        # The pre-dispatch gate re-checks the Worker Mandate, the root Ticket and the
+        # current goal version; registration, the epoch stamp, the lease chain and the
+        # owner approval stay with the body pipelines (spec §13).
+        await self.database.write(lambda unit: unit.omniweave_body_gate(agent_id, run_id))
+        if name == OWA_BODY_OBSERVE.name:
+            view = await self.body.observe(agent_id, arguments)
+            nodes = view.get("nodes") if isinstance(view, dict) else []
+            pointers = {
+                "observation_id": str(view.get("observation_id", "")),
+                "node_ids": [
+                    str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")
+                ],
+            }
+            return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
+        receipt = await self.body.execute(agent_id, arguments)
+        summary = {key: receipt[key] for key in ("body_id", "body_epoch", "run_id") if key in receipt}
+        return ActionResult(Outcome.OK, json.dumps(summary, ensure_ascii=False), data=receipt)
+
     async def tools_for_run(self, agent_id: str, run_id: str) -> tuple[ToolSpec, ...]:
         if self.mode != "dispatch":
             return ()
@@ -185,6 +216,9 @@ class OmniWeaveService:
                     lambda unit: unit.omniweave_job_start(agent_id, run_id, dict(arguments))
                 )
                 self.notify()
+            elif name in BODY_WORKER_TOOLS:
+                # The body dispatch renders its own machine-readable receipt text.
+                return await self._body_dispatch(agent_id, run_id, name, dict(arguments))
             elif name == PUBLISH_ARTIFACT.name:
                 result = await self._publish_artifact(agent_id, run_id, operation_id, dict(arguments))
                 self.notify()

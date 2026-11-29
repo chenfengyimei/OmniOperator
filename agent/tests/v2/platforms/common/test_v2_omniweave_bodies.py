@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import time
 import uuid
 from contextlib import asynccontextmanager
 
 import pytest
+from fastapi.testclient import TestClient
 from omni_test_support.v2.desktop import begin, listed, verification
 from omni_test_support.v2.desktop_actions import (
     ActionsBackend,
@@ -16,12 +19,23 @@ from omni_test_support.v2.desktop_actions import (
     queued,
     wait_state,
 )
+from omni_test_support.v2.mcp_flow import wait_run
 from omni_test_support.v2.v2_terminal_helpers import FixtureTerminalBackend, configure_workspace, open_request
 from sqlalchemy import select
 
 from omni.adapters.persistence import schema as s
+from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.application.body_runtime import BROWSER_BODY_ID, DESKTOP_BODY_ID, TERMINAL_BODY_ID
-from omni.domain.contracts import ActionResult, BusinessError, Effect, Outcome
+from omni.composition.http import http_app
+from omni.domain.contracts import (
+    ActionResult,
+    BusinessError,
+    Effect,
+    Invocation,
+    ModelReply,
+    Outcome,
+)
+from omni.domain.omniweave import checked_plan
 
 
 async def _second_session(instance, agent):
@@ -442,3 +456,175 @@ def test_two_writers_contend_on_one_browser_body_lease(tmp_path):
             assert await body.cancel_browser(agent) == {"cancelled": True, "quiescent": True}
 
     asyncio.run(scenario())
+
+
+def _owner_base(client, home):
+    client.headers["Authorization"] = "Bearer " + (home / "run/owner.token").read_text(encoding="utf-8")
+    agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+    base = f"/api/v1/agents/{agent}"
+    settings = client.get(base + "/settings").json()
+    url = base + "/configurations/" + settings["value"]["model_profile_id"]
+    profile = client.get(url).json()
+    response = client.put(
+        url,
+        json={
+            "name": profile["name"],
+            "enabled": True,
+            "revision": profile["revision"],
+            "value": {**profile["value"], "model": "fixture"},
+        },
+    )
+    assert response.status_code == 200, response.text
+    return base
+
+
+def _body_rows(home, query, args=()):
+    with sqlite_connection(home / "data/omni.db") as connection:
+        return connection.execute(query, args).fetchall()
+
+
+def test_body_tools_require_a_write_capable_profile():
+    """Body dispatch is a write: read-only Worker Profiles cannot declare the body tools."""
+
+    good = {"tasks": [{"key": "writer", "goal": "g", "profile": "coding", "tools": ["owa_body_execute"]}]}
+    assert checked_plan(good, 1)
+    bad = {"tasks": [{"key": "watcher", "goal": "g", "profile": "research", "tools": ["owa_body_execute"]}]}
+    with pytest.raises(BusinessError, match="does not allow these tools"):
+        checked_plan(bad, 1)
+
+
+def test_worker_plan_dispatches_one_desktop_body_write(tmp_path):
+    """First Worker→Body vertical chain (spec §13): a planned Worker observes and writes
+    through the registered desktop body. The Worker Mandate gate, the engine's per-action
+    approval, the owner-command approval, the lease chain and the action ledger all stay
+    with the existing pipelines."""
+
+    class Model:
+        def __init__(self):
+            self.verification = None
+            self.session = None
+            self.execute_request = None
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                if messages[-1]["role"] == "tool":
+                    content = str(messages[-1]["content"])
+                    if content.startswith("{") and "observation_id" in content:
+                        pointers = json.loads(content)
+                        request = {
+                            **self.verification,
+                            "observation_id": pointers["observation_id"],
+                            "node_id": pointers["node_ids"][0],
+                            "session_id": self.session,
+                            "request_id": str(uuid.uuid4()),
+                            "kind": "set_text",
+                            "text": "worker body write",
+                        }
+                        self.execute_request = request
+                        return ModelReply("dispatch", (Invocation("write", "owa_body_execute", request),), cost_micro=0)
+                    return ModelReply("body receipt recorded", cost_micro=0)
+                return ModelReply("observe", (Invocation("obs", "owa_body_observe", self.verification),), cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {
+                    "key": "writer",
+                    "goal": "write through the body",
+                    "profile": "coding",
+                    "tools": ["owa_body_observe", "owa_body_execute"],
+                }
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    backend = ActionsBackend()
+    model = Model()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch", desktop_backend=backend)) as client:
+        base = _owner_base(client, tmp_path)
+        desktop = client.app.state.runtime.feature_services.get("desktop").observations
+        view = client.portal.call(begin, desktop, base.split("/")[-1])
+        snapshot = client.portal.call(listed, desktop, base.split("/")[-1], view)
+        model.verification = verification(view, snapshot)
+        selection = client.put(base + "/omniweave/main-session", json={"session_id": None})
+        assert selection.status_code == 200, selection.text
+        selected = selection.json()["session_id"]
+        model.session = selected
+
+        receipt = client.post(
+            base + "/turns", json={"key": "chain", "message": "Write through the body", "session_id": selected}
+        )
+        assert receipt.status_code == 202, receipt.text
+        worker_rows: list = []
+        for _ in range(400):
+            worker_rows = _body_rows(
+                tmp_path,
+                "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
+                "WHERE t.task_key='writer'",
+            )
+            if worker_rows:
+                break
+            time.sleep(0.025)
+        [(worker_run,)] = worker_rows
+
+        def pending():
+            return client.get(base + "/approvals").json()["items"]
+
+        engine_approval = None
+        for _ in range(400):
+            engine_approval = next((item for item in pending() if item["run_id"] == worker_run), None)
+            if engine_approval is not None:
+                break
+            time.sleep(0.025)
+        assert engine_approval is not None, "the engine never gated the body write"
+        allowed = client.post(
+            base + f"/approvals/{engine_approval['id']}",
+            json={"allowed": True, "policy_revision": engine_approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+
+        desktop_approval = None
+        for _ in range(400):
+            desktop_approval = next((item for item in pending() if item["run_id"] != worker_run), None)
+            if desktop_approval is not None:
+                break
+            time.sleep(0.025)
+        assert desktop_approval is not None, "the desktop pipeline never requested its owner approval"
+        allowed = client.post(
+            base + f"/approvals/{desktop_approval['id']}",
+            json={"allowed": True, "policy_revision": desktop_approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+
+        desktop_run = desktop_approval["run_id"]
+        assert wait_run(client, base, desktop_run)["state"] == "succeeded"
+        assert len(backend.action_calls) == 1, backend.action_calls
+        assert "worker body write" in json.dumps(backend.action_calls), backend.action_calls
+        worker_state = []
+        for _ in range(400):
+            worker_state = _body_rows(tmp_path, "SELECT state FROM runs WHERE id=?", (worker_run,))
+            if worker_state == [("succeeded",)]:
+                break
+            time.sleep(0.025)
+        assert worker_state == [("succeeded",)]
+        assert _body_rows(
+            tmp_path,
+            "SELECT tool, state FROM actions WHERE run_id=? ORDER BY created_at",
+            (worker_run,),
+        ) == [("owa_body_observe", "ok"), ("owa_body_execute", "ok")]
+        [(epoch,)] = _body_rows(
+            tmp_path,
+            "SELECT json_extract(arguments,'$.body_epoch') FROM actions WHERE run_id=?",
+            (desktop_run,),
+        )
+        assert epoch == 1
+        view = None
+        for _ in range(400):
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            view = response.json()
+            if {task["key"]: task["state"] for task in view["tasks"]} == {"writer": "succeeded"}:
+                break
+            time.sleep(0.025)
+        assert {task["key"]: task["state"] for task in view["tasks"]} == {"writer": "succeeded"}

@@ -13,6 +13,8 @@ from sqlalchemy import func, or_, select, union, update
 from ...application.ports import Record, UnitOfWork
 from ...domain.contracts import JSON, BusinessError, ToolSpec
 from ...domain.omniweave import (
+    OWA_BODY_EXECUTE,
+    OWA_BODY_OBSERVE,
     OWA_JOB_START,
     PEER_CAUSAL_DEPTH,
     PEER_DEADLINE_S,
@@ -322,7 +324,9 @@ class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
             return ()
         tools = cast(Record, captured["tools"])
         return tuple(
-            spec for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START) if tools.get(spec.name) == mandate_tool(spec)
+            spec
+            for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START, OWA_BODY_OBSERVE, OWA_BODY_EXECUTE)
+            if tools.get(spec.name) == mandate_tool(spec)
         )
 
     def omniweave_peer_command(self, agent_id: str, run_id: str, name: str, arguments: Record) -> Record:

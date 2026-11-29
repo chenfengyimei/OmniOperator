@@ -22,6 +22,7 @@ from ...domain.delegation import (
     tool_hash,
 )
 from ...domain.omniweave import (
+    BODY_WORKER_TOOLS,
     OWA_PLAN,
     OWA_STATUS,
     ROOT_CALL_LIMIT,
@@ -138,7 +139,7 @@ class DelegationRepositories(ContextRepositories):
                 or execution["cancelled_at"]
                 or not execution["plan_sha256"]
                 or offered[source_tool.name] != tool_hash(source_tool)
-                or set(worker_tools) - (set(WORKER_TOOLS) | WORKER_INTERNAL_TOOL_NAMES)
+                or set(worker_tools) - (set(WORKER_TOOLS) | WORKER_INTERNAL_TOOL_NAMES | set(BODY_WORKER_TOOLS))
                 or worker_tools.keys() & disabled
                 or worker_profile is None
                 or set(worker_tools) - (set(worker_profile.tools) | WORKER_INTERNAL_TOOL_NAMES)
