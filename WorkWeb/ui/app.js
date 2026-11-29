@@ -3063,6 +3063,7 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
       element("artifact-body").textContent = content.length > 920 ? content.slice(0, 920) + "…" : content;
       element("artifact-preview").hidden = false;
       element("revoke-artifact").hidden = !client;
+      void refreshArtifactShares();
       element("artifacts-status").textContent = "";
       return true;
     } catch (error) {
@@ -3691,6 +3692,29 @@ for (const name of ["sessions", "artifacts"]) {
   });
 }
 element("session-search").addEventListener("input", () => renderSessions());
+async function refreshArtifactShares() {
+  const api = client;
+  const current = selection;
+  const node = element("artifact-shares");
+  if (!api || !current?.artifactId) {
+    node.textContent = "";
+    return;
+  }
+  node.textContent = "正在读取分享…";
+  try {
+    const readers = await api.artifactShares(current.id, current.artifactId, AbortSignal.timeout(10000));
+    if (api !== client || current !== selection) return;
+    node.textContent = readers.length ? "分享给：" + readers.join("、") : "未分享给其他读者";
+  } catch (error) {
+    if (api !== client || current !== selection) return;
+    if (error instanceof RequestError && error.status === 401) {
+      node.textContent = "";
+      return;
+    }
+    node.textContent = "分享状态暂时不可用";
+  }
+}
+
 async function openArtifactRevoke() {
   const api = client;
   const current = selection;
@@ -3737,6 +3761,7 @@ async function confirmArtifactRevoke() {
     if (api !== client) return;
     element("artifact-revoke-dialog").close();
     element("artifacts-status").textContent = "已撤销对「" + reader + "」的分享。";
+    void refreshArtifactShares();
   } catch (error) {
     if (api !== client) return;
     if (error instanceof RequestError && error.status === 401) {

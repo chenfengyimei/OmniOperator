@@ -1752,6 +1752,7 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         expect(page.locator("#thread-log")).to_contain_text("OmniWeave 交付", timeout=30000)
         expect(page.locator("#artifact-title")).to_have_text("report", timeout=30000)
         expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=30000)
+        expect(page.locator("#artifact-shares")).to_contain_text("分享给：check")
         with page.expect_download() as download_info:
             page.get_by_role("button", name="下载", exact=True).click()
         downloaded = download_info.value
@@ -1775,6 +1776,7 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         page.locator("#artifact-revoke-confirm").click()
         expect(page.locator("#artifacts-status")).to_contain_text("已撤销对「check」的分享")
         assert page.request.get(shares_url, headers=headers).json()["items"] == []
+        expect(page.locator("#artifact-shares")).to_contain_text("未分享给其他读者")
 
         ticket = page.request.get(base + f"/omniweave/sessions/{session_id}/tickets", headers=headers).json()
         assert ticket["goal_version"] == 1
