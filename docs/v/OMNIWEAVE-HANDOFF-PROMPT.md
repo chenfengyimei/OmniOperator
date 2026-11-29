@@ -2,26 +2,20 @@
 
 ## 当前接续提示词
 
-将下方代码块全文复制到 Mac mini 的开发会话。手册包含分批入口、T01–T13、复验命令和交付条件。[OWA 收口开发手册](OMNIWEAVE-COMPLETION.md)
+将下方代码块复制到 Mac mini 的开发会话。当前按功能闭环交付。后续正式发布流程见收口手册。[OWA 收口开发手册](OMNIWEAVE-COMPLETION.md)
 
 ```text
-我把 OmniOperator v2 的 OmniWeave Architecture（OWA）V1.0 收口开发交给当前 Mac mini 会话。请实际实现、测试、提交和交付本轮工作。按依赖连续推进共享架构、离线回归和 macOS 原生验收。遇到需用户授权、外部机器、测试账号或实测时间窗的事项，给出对应条件并继续所有独立工作。交付到 v2，master 按仓库的最终晋级流程处理。
+请接手 OmniOperator v2 的 OWA 下一轮功能迭代。当前交付标准是走现有项目入口，跑通被改动的调用链，核对模块协作、实际结果和关键状态。请分小批实现、验证、提交，然后接着做下一项。
 
-先读 AGENTS.md、docs/v/HANDOFF.md、docs/v/reference/ARCHITECTURE.md、CONTRIBUTING.md、docs/v/OMNIWEAVE-COMPLETION.md，以及 OWA V1.0 规格 §8、§11–§14、§18–§20。再读 docs/v/STATUS.md、docs/v/evidence/owa-release-matrix.json 和 docs/v/evidence/v2-windows-integration-2026-11-29.json。用 git status、git worktree list 和 Git 回读核对两个远端、所有在途改动与最新 origin/v2。保全别的会话及运行中的服务。从最新共同基线接续短名任务分支 owa-completion，已有有效工作先做祖先和补丁核对。按 HANDOFF 配置 GitHub 和 Gitee 同步。用项目索引 --feature OWA 定位实际代码。
+先读 AGENTS.md、docs/v/HANDOFF.md、docs/v/reference/ARCHITECTURE.md、CONTRIBUTING.md，再查收口手册和 OWA V1.0 规格的相关章节。执行 git fetch origin 并核对两个远端和工作树，从最新 owa-completion 接续，保全本机在途改动。交接时已核对的任务提交是 f9f2f41abf5910cc467e9734edd39e98b2691c6d，Watchdog、T01、T02 和已有桌面、调度主路径的 Windows 专项共 8 项通过。用项目索引 --feature OWA 定位实际生产路径。
 
-交接起草时两库 v2 为 04f6e116b9ed27d508e398377fa20d58af9f7f8b，迁移 v2_0068，169 张声明表。Windows 冻结源码 7022d6fba124059e62d28fb2dd0eb868fd8889e8 的全量为 8915 通过、0 失败、0 错误、28 跳过，隔离包生命周期通过，零跳过闸门阻塞。151 项失败来自历史候选 d85288b2。随后当前版本的 OWA 专项首轮 90 通过、1 失败，失败是 test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim，作业重排后以 run_lease_lost 进入 interrupted，原 nodeid 隔离复跑通过。当前已具备主会话、Router、多 Worker、持久邮箱、版本化产物、目标修订、作业和 Watchdog。四类 Body 已装配，Worker 计划仍只允许工作区工具。QQ 和调度已有观察，auto 当前只记判定。
+1. 收紧调度 auto。当前生产装配会把 files_patch、files_write 和 owa_body_execute 写入外部自动触发的根 Mandate。沿现有调度、OWA 授权和入队事务修成只读，核对实际写入的根与 Worker 授权，同时验证一个 occurrence 只派发一次，普通所有者会话与旧调度的相关调用仍能使用。
+2. 修复桌面动作完成判定。当前 Worker 可在桌面命令才受理时进入 succeeded。沿现有动作/作业回执与归约机制，把底层终态接回 Worker 和 Ticket。需等待时保持可续接的等待状态。用现成隔离后端跑通审批、执行、落账、交付，覆盖本次修复直接涉及的拒绝、取消或结果未知。
+3. 上述两点通过后，按小批补多 Trigger 订阅续接，以及 Worker 到受管终端、浏览器和 Android 的调用。每次先完成一条真实项目入口到结果的纵向链路。复用现有 Thread、邮箱、BodyRuntime、适配器、审批和租约。多 Trigger 核对同一 Ticket、去重和订阅权限。Body 核对目标、回执、资源归属和失败状态。
 
-第一批先收 Watchdog 与 T01/T02。按原 nodeid 确定性验证丢失执行者、重排、过期 lease 和新 fence，分清测试竞态与实际所有权错误，保留断言、超时及未知结果合同。补 T01 私有报告搜索隔离和 202 兼容。补 T02 三 Worker 活动期间 Router 实际响应、同一 Worker FIFO、旧 Run 公平性与现行限额。每个判据对照真实入口和可回读的用例。
+每小批用 uv run --no-sync pytest -q -n 0 跑受影响的测试文件或 nodeid，跨模块改动覆盖直接调用方。已有用例优先复用，按需要用临时库和外部适配器替身做一次本地联调。确认实际返回值、落库记录、产物或终态。候选全量、完整基准、打包、跨平台真机和 72 小时采样到正式发布准备时集中安排。
 
-第二批把 Worker 的受控派发接到现有 BodyRuntime。用现有 FeaturePlugin、V2 dispatcher、Mandate、能力快照、逐次审批、资源租约和动作账本。派发前复核 Agent、根 Ticket、目标版本、Body/资源身份、授权、观测代次和 fence。先完成一条生产入口到隔离 Body 的闭环，再覆盖桌面、终端、浏览器和 Android。验证双写者、失联等待、重连再授权、清理、旧执行者过期和未知结果。对已派发未知保持原核查路径。真实 Mac helper 按同一候选取证，平台替身和原生回执按实际范围登记。
-
-第三批完成多 Trigger 续接与调度桥。按现有 Thread 绑定、可信来源、当前版本和订阅做准入及消费复核，使用持久回执、同键同载荷复用和异载荷冲突。验证外部补充、并发、撤权、取消和重启。将同一 occurrence 的接管选择落到原事务里。具备显式启用的规则、频率、可信作用域和只读授权后，同一出现只可走一个派发入口。保留默认 off、观察零 Worker、旧 QQ/调度、delegate_task、HTTP/SSE、来源与预算合同。沿用 V2 四层、同一 omni.db 与原账本。新增迁移从实测单头接续，验证空库、脱敏旧库、完整性、外键、备份和恢复。
-
-第四批按手册逐条核对 T01–T13，更新发布矩阵的实际用例、平台、候选和证据。完成规格 §19 的 V2 默认、V2 显式 delegate_task、OWA 三方案配对基准，每方案至少 30 次固定种子，保存逐种子测量和阈值判定。每个小批只跑相关模块与调用方，优先指定失败 nodeid，用 uv run --no-sync 和默认离线闸门，数据与服务用隔离实例。集成时重新取最新 v2，处理新增有效改动并回归。冻结后协调一次同源离线全量，记录收集清单、JUnit、原始报告和适用候选闸门。需要云端缺口时按仓库流程手动运行 V2 full validation。
-
-第五批以最终候选执行 Mac arm64 helper、两组 Swift 门禁、严格签名/cdhash、固定安装、TCC、原生桌面和终端、锁屏/睡眠和部署服务。用相同源码和锁定依赖构建 wheel，完成独立新装、跨 schema 升级、备份恢复、切换、回滚与保留数据卸载，记录预检及产物哈希。按验收合同对实际冻结产物启动 72 小时采样并保留开始与截止时间。干净 Windows、Linux 图形会话、真实 Android/浏览器/QQ 和授权操作由有相应资源的环境完成，回执必须对应同一最终源码和平台产物。等待这些项时保留当前候选与进度。旧 wheel、短冒烟和单平台回执各自按实际身份使用。
-
-每批把实际源码 SHA、迁移、命令、范围、结果、耗时、哈希及余项登记到 docs/v/tasks.json 的 OMNIWEAVE 和受影响任务行，在 docs/v/evidence 保存脱敏回执。生成 STATUS.md，增删文件后再生索引。普通推送同名任务分支到两库，按 Gitee PR 合入 v2，核对 Gitee 和 GitHub 的分支完整 SHA。按源码、测试、依赖和打包输入的一致性核对后续文档提交。最终回报双库分支、源码和产物身份、T01–T13 与 7c 结果、全量和候选闸门、同源原生及 72 小时回执。仍待外部条件的项列明具体证据与接续点，其余范围继续做到可交付。
+每批简要记录跑通的入口、结果、专项范围和提交 SHA。阶段有进展时更新 docs/v/tasks.json 的 OMNIWEAVE 并生成状态页。普通推送 owa-completion 到 Gitee 和 GitHub，回读两库 SHA。具备集成条件后按 Gitee PR 流程交付 v2。遇到外部资源或权限缺口时记录具体接续点，继续可独立完成的功能。
 ```
 
 ## 历史提示词（1132ba54）
