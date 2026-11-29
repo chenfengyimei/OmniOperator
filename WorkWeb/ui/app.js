@@ -1,5 +1,12 @@
-import { RequestError, WorkbenchClient } from "./api.js?v=7";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=6";
+import {
+  BootstrapError,
+  ProtocolError,
+  RequestError,
+  TransportError,
+  WorkbenchClient,
+  bootstrapLocalToken,
+} from "./api.js?v=37";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
 
 const element = (id) => document.getElementById(id);
@@ -12,26 +19,95 @@ const activitySummaryList = element("activity-summary-list");
 const send = element("send");
 const settings = element("settings-dialog");
 const detail = element("artifact-dialog");
+const approvalDialog = element("approval-dialog");
 const narrow = matchMedia("(max-width: 900px)");
 const drafts = new Map();
 const positions = new Map();
 const artifactSelections = new Map();
+const uncertainSends = new Map();
 
 const terminalRuns = new Set(["succeeded", "failed", "cancelled", "interrupted"]);
 const dateFormat = new Intl.DateTimeFormat("zh-CN", { month: "short", day: "numeric" });
 const timeFormat = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-let workspace = demoWorkspace;
+// The same-origin development entry is mounted under /workweb/. Any other
+// location is the static preview: it serves demo.js only and never calls the API.
+const runtime = /^\/workweb(?:\/|$)/.test(location.pathname) ? "instance" : "preview";
+const mode = runtime;
+const ownerNameKey = "workweb.ownerName";
+function readOwnerName() {
+  try {
+    return (localStorage.getItem(ownerNameKey) || "").trim().slice(0, 20);
+  } catch {
+    return "";
+  }
+}
+let ownerDisplayName = readOwnerName();
+let modelChoices = [];
+let currentModelId = "";
+let modelCreateBusy = false;
+let modelDisableBusy = false;
+let modelDisableTarget = null;
+let modelEditTarget = null;
+const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
+
 let client;
+let workspace = blankWorkspace;
 let selection;
 let artifactRequest;
 let receiptCheck;
 let connectionAttempt;
-let uncertain;
+let manualStarted = false;
+let restoreDrafts = false;
+let lastToken = "";
 let sending = false;
+let sendingSelection;
 let page = "conversation";
 let workRevision = 0;
+let approvalDecision = null;
+let approvalConfirm = null;
+let clarificationBusy = false;
+let renderedClarification = "";
+let renderedClarificationRequest = null;
+let bindingBusy = false;
+let reviseBusy = false;
+let revisionAwaiting = null;
+let memoryBusy = false;
+let memoryForget = null;
+let memorySearchToken = 0;
+let scheduleBusy = false;
+let scheduleRows = [];
+let scheduleToggleBusy = false;
+let scheduleToggleTarget = null;
+let scheduleDeleteBusy = false;
+let scheduleDeleteTarget = null;
+let scheduleEditTarget = null;
+let documentBusy = false;
+let documentEdit = null;
+let documentReading = null;
+let documentForget = null;
+let documentReadToken = 0;
+let documentReadLatest = null;
+let documentHistoryRows = [];
+let documentIndexData = null;
+let documentSearchToken = 0;
+let ticketTimer;
+let ticketPollUntil = 0;
+let ticketTailUntil = 0;
+let stoppingRun = null;
+let demoApprovalResolved = false;
 let openedPane;
 let paneTrigger;
+let connection = {
+  phase: runtime === "instance" ? "boot" : "preview",
+  problem: null,
+  agents: [],
+  agentId: "",
+  model: null,
+};
+
+function isReady() {
+  return connection.phase === "ready" || connection.phase === "preview";
+}
 
 function child(tag, content, className) {
   const node = document.createElement(tag);
@@ -124,25 +200,2107 @@ function openPane(name, trigger) {
 function showDialog(dialog, trigger) {
   if (dialog.open) return;
   dialog.addEventListener("close", () => {
-    if (trigger.isConnected) trigger.focus();
+    if (trigger?.isConnected) trigger.focus();
   }, { once: true });
   dialog.showModal();
 }
 
+/* ── Connection lifecycle ───────────────────────────────────────────────
+ * One phase drives the capsule, the center gate, the settings summary and
+ * the composer. `preview` is a runtime mode, not a connection state. */
+
+const failures = {
+  manual: {
+    title: "需要手动连接",
+    description: "这个实例没有提供本机自动连接，或自动连接被关闭了。用所有者令牌连接；令牌只留在当前页面的内存里。",
+    detail: "本机自动连接不可用。",
+    action: "连接实例",
+  },
+  auth: {
+    title: "凭据未通过验证",
+    description: "令牌可能已经轮换。重新填入所有者令牌后再连接；已读取的内容已经撤下。",
+    detail: "服务端拒绝了这次认证。",
+    action: "重新填写令牌",
+  },
+  unreachable: {
+    title: "暂时连不上实例",
+    description: "实例可能没有启动，或这个页面不是从它的同源入口打开的。确认实例可用后可以重试。",
+    detail: "没有收到实例的响应。",
+    action: "重试连接",
+  },
+  expired: {
+    title: "连接已失效",
+    description: "服务端没有接受当前令牌。重新连接后可以继续；旧内容不会再显示。",
+    detail: "这次请求需要重新认证。",
+    action: "重新连接",
+  },
+  startup: {
+    title: "实例没有完成启动",
+    description: "服务端返回了无法读取的状态。可以重试；如果持续出现，查看实例日志确认启动情况。",
+    detail: "读取实例信息时失败。",
+    action: "重试连接",
+  },
+};
+
+function connectionPanel() {
+  switch (connection.phase) {
+    case "preview":
+    case "ready":
+      return null;
+    case "boot":
+    case "connecting":
+      return {
+        title: "正在连接本机实例",
+        description: "打开的是同源联调入口，只读取这个实例里的会话与产物，不会载入演示内容。",
+        detail: "正在读取实例信息…",
+      };
+    case "disconnected":
+      return {
+        title: "还没有连接实例",
+        description: "这是同源联调入口。连接后会读取真实会话、运行和产物；演示内容只在静态预览出现。",
+        detail: "",
+        action: "连接实例",
+      };
+    case "needs_agent":
+      return {
+        title: "实例里还没有 Agent 空间",
+        description: "先在实例管理里创建一个 Agent 空间，再回来继续。这个页面不会替你创建空间。",
+        detail: "",
+        retry: "重新检查",
+        admin: true,
+      };
+    case "failed":
+      return {
+        ...(failures[connection.problem] || failures.startup),
+        admin: false,
+      };
+    default:
+      return null;
+  }
+}
+
+function connectionLabel() {
+  if (connection.phase === "preview") return "本地演示";
+  if (connection.phase === "ready") return "已连接实例";
+  if (connection.phase === "needs_agent") return "等待创建 Agent";
+  if (connection.phase === "failed") return "未连接";
+  if (connection.phase === "disconnected") return "未连接";
+  return "正在连接…";
+}
+
+function connectionTone() {
+  if (connection.phase === "preview") return "demo";
+  if (connection.phase === "ready") return "connected";
+  if (connection.phase === "connecting" || connection.phase === "boot") return "connecting";
+  if (connection.phase === "needs_agent") return "attention";
+  return "offline";
+}
+
+function renderConnection() {
+  const ready = isReady();
+  document.body.dataset.runtime = runtime;
+  document.body.dataset.connection = connection.phase;
+  element("workspace").dataset.ready = String(ready);
+  const capsule = element("connection-status");
+  capsule.textContent = connectionLabel();
+  capsule.dataset.state = connectionTone();
+  element("connection-view").hidden = ready;
+  element("session-head").hidden = !ready;
+  element("conversation-view").hidden = !ready || page !== "conversation";
+  element("work-view").hidden = !ready || page === "conversation";
+  for (const control of document.querySelectorAll("[data-page]")) control.disabled = !ready;
+  element("session-search").disabled = !ready;
+  element("workspace-persona").textContent = ready ? workspace.name : "本机实例";
+  element("session-footer").textContent = ready ? "草稿仅保留在当前页面" : "连接后可读取会话";
+  const empty = element("artifact-empty");
+  empty.querySelector("p").textContent = ready ? "这段会话还没有产物。" : "还没有连接实例。";
+  empty.querySelector("span").textContent = ready ?
+    "完成的清单、文档或其他交付物会显示在这里。" : "连接后可以读取这个实例的产物。";
+  if (!ready) {
+    page = "conversation";
+    element("view-location").textContent = "主会话";
+    element("artifacts-status").textContent = "";
+  }
+  renderConnectionPanel();
+  renderSettings();
+  setSendState();
+}
+
+function renderConnectionPanel() {
+  const copy = connectionPanel();
+  const panel = element("connection-view");
+  if (!copy) return;
+  element("connection-title").textContent = copy.title || "";
+  element("connection-description").textContent = copy.description || "";
+  element("connection-detail").textContent = copy.detail || "";
+  const primary = element("connection-action");
+  primary.hidden = !copy.action;
+  primary.textContent = copy.action || "";
+  const retry = element("connection-retry");
+  retry.hidden = !copy.retry;
+  retry.textContent = copy.retry || "重新检查";
+  element("connection-admin").hidden = !copy.admin;
+  panel.hidden = false;
+}
+
+function setPhase(phase, problem = null) {
+  connection.phase = phase;
+  connection.problem = problem;
+  renderConnection();
+  if (phase === "failed" || phase === "disconnected" || phase === "needs_agent") {
+    // Put keyboard focus on the one action that can move the gate forward.
+    const primary = element("connection-action");
+    const target = primary.hidden ? element("connection-retry") : primary;
+    if (!settings.open) target.focus({ preventScroll: true });
+  }
+}
+
+function clearSessionSurface() {
+  workspace = blankWorkspace;
+  selection = undefined;
+  stopTicketPoll();
+  approvalDecision = null;
+  clarificationBusy = false;
+  renderedClarification = "";
+  renderedClarificationRequest = null;
+  stoppingRun = null;
+  demoApprovalResolved = false;
+  if (approvalDialog.open) approvalDialog.close();
+  notifySession("");
+  element("stop").hidden = true;
+  element("session-clarification").hidden = true;
+  element("session-title").textContent = "主会话";
+  element("session-context").textContent = "";
+  element("session-state").textContent = "";
+  element("session-state").removeAttribute("data-state");
+  element("session-ticket").textContent = "";
+  element("session-work-meta").hidden = true;
+  element("worker-total").hidden = true;
+  element("task-total").hidden = true;
+  element("session-activity").hidden = true;
+  activitySummaryList.replaceChildren();
+  element("session-approval").hidden = true;
+  element("approval-count").hidden = true;
+  element("session-approval-link").hidden = true;
+  element("artifact-list").replaceChildren();
+  element("artifact-preview").hidden = true;
+  element("artifact-empty").hidden = false;
+  element("artifacts-status").textContent = "";
+  element("artifacts-status").hidden = true;
+  sessionActivity.hidden = true;
+  messageEmpty.hidden = false;
+  messageEmpty.textContent = "让人物在数字具身中真实地生活。";
+  renderMessages([], false);
+  updateTranscriptExport();
+  renderSessions();
+}
+
+function adoptWorkspace(api, nextWorkspace, { keepDrafts = false } = {}) {
+  receiptCheck?.abort();
+  receiptCheck = undefined;
+  selection?.controller.abort();
+  artifactRequest?.controller.abort();
+  artifactRequest = undefined;
+  selection = undefined;
+  sending = false;
+  sendingSelection = undefined;
+  if (!keepDrafts) {
+    drafts.clear();
+    uncertainSends.clear();
+  }
+  positions.clear();
+  artifactSelections.clear();
+  client = api;
+  workspace = { ...nextWorkspace, ownerDisplayName };
+  element("workspace-persona").textContent = workspace.name || "";
+  element("session-search").value = "";
+  element("session-empty").hidden = true;
+  element("artifacts-status").hidden = false;
+  page = "conversation";
+  element("view-location").textContent = "主会话";
+  setPhase(api ? "ready" : "preview");
+  const preferred = workspace.workflow?.enabled && !workspace.mainId ? undefined :
+    workspace.sessions.find((session) => session.id === workspace.mainId) ?? workspace.sessions[0];
+  openSession(preferred);
+  if (settings.open && client) {
+    void loadModelChoices();
+    void loadPersona();
+  }
+}
+
+function preserveDraft() {
+  if (selection && draft.value.trim()) drafts.set(selection.id, draft.value);
+}
+
+function expireConnection() {
+  if (mode !== "instance" || !isReady()) return;
+  preserveDraft();
+  restoreDrafts = true;
+  receiptCheck?.abort();
+  receiptCheck = undefined;
+  selection?.controller.abort();
+  artifactRequest?.controller.abort();
+  artifactRequest = undefined;
+  client = undefined;
+  connection.agents = [];
+  connection.model = null;
+  connection.agentId = "";
+  sending = false;
+  sendingSelection = undefined;
+  clearSessionSurface();
+  setPhase("failed", "expired");
+}
+
+function retryConnection() {
+  if (connectionAttempt) return;
+  manualStarted = false;
+  if (lastToken) void connectWith(lastToken);
+  else void bootInstance();
+}
+
+function runConnectionPrimary() {
+  if (connection.phase === "failed" &&
+      (connection.problem === "unreachable" || connection.problem === "startup")) {
+    retryConnection();
+    return;
+  }
+  openConnectionDialog({ focusToken: mode === "instance" && !isReady() });
+}
+
+async function bootInstance() {
+  if (manualStarted) return;
+  setPhase("connecting");
+  let token;
+  try {
+    token = await bootstrapLocalToken();
+  } catch (error) {
+    if (manualStarted) return;
+    if (error instanceof BootstrapError) {
+      setPhase("failed", error.reason === "unreachable" ? "unreachable" : "manual");
+    } else {
+      setPhase("failed", "startup");
+    }
+    return;
+  }
+  if (manualStarted) return;
+  lastToken = token;
+  await connectWith(token);
+}
+
+function connectionMessage(error) {
+  if (error instanceof RequestError && error.status === 401) return "凭据未通过验证。请检查后再试。";
+  if (error instanceof RequestError && error.status === 403) return "这个令牌没有访问该实例的权限。";
+  if (error instanceof TransportError) return "暂时无法连接实例。确认实例已启动后再试。";
+  if (error?.name === "TimeoutError") return "实例响应超时。确认实例已启动后再试。";
+  if (error instanceof ProtocolError) return "实例返回了无法读取的响应。刷新或重试后再看。";
+  return "暂时无法连接实例。";
+}
+
+async function connectWith(token) {
+  if (connectionAttempt) return false;
+  const attempt = connectionAttempt = new AbortController();
+  const hadWorkspace = isReady();
+  const api = new WorkbenchClient(token);
+  if (!hadWorkspace) setPhase("connecting");
+  const signal = () => AbortSignal.any([attempt.signal, AbortSignal.timeout(15000)]);
+  try {
+    await api.version(signal());
+    const agents = await api.agents(signal());
+    if (attempt.signal.aborted) return false;
+    lastToken = token;
+    if (!agents.length) {
+      connection.agents = [];
+      connection.agentId = "";
+      connection.model = null;
+      setPhase("needs_agent");
+      return false;
+    }
+    const chosen = agents.find((agent) => agent.id === connection.agentId) ?? agents[0];
+    api.select(chosen);
+    const meta = await api.workspace(signal());
+    if (attempt.signal.aborted) return false;
+    connection.agents = agents;
+    connection.agentId = chosen.id;
+    connection.model = meta.model;
+    adoptWorkspace(api, meta, { keepDrafts: hadWorkspace || restoreDrafts });
+    restoreDrafts = false;
+    return true;
+  } catch (error) {
+    if (attempt.signal.aborted) return false;
+    element("connection-error").textContent = connectionMessage(error);
+    if (hadWorkspace) return false;
+    if (error instanceof RequestError && error.status === 401) {
+      lastToken = "";
+      setPhase("failed", "auth");
+    } else if (error instanceof TransportError || error?.name === "TimeoutError") {
+      setPhase("failed", "unreachable");
+    } else {
+      setPhase("failed", "startup");
+    }
+    return false;
+  } finally {
+    if (connectionAttempt === attempt) connectionAttempt = undefined;
+    element("connect").disabled = false;
+  }
+}
+
+function disconnect() {
+  connectionAttempt?.abort();
+  connectionAttempt = undefined;
+  manualStarted = false;
+  restoreDrafts = false;
+  lastToken = "";
+  receiptCheck?.abort();
+  receiptCheck = undefined;
+  selection?.controller.abort();
+  artifactRequest?.controller.abort();
+  artifactRequest = undefined;
+  client = undefined;
+  selection = undefined;
+  connection.agents = [];
+  connection.agentId = "";
+  connection.model = null;
+  drafts.clear();
+  positions.clear();
+  artifactSelections.clear();
+  uncertainSends.clear();
+  sending = false;
+  sendingSelection = undefined;
+  clearSessionSurface();
+  element("workspace-persona").textContent = "";
+  element("session-search").value = "";
+  settings.close();
+  setPhase("disconnected");
+}
+
+async function switchAgent(id) {
+  const agent = connection.agents.find((item) => item.id === id);
+  if (!agent || !client || connectionAttempt) {
+    renderSettings();
+    return;
+  }
+  element("agent-select").disabled = true;
+  element("connection-error").textContent = "正在切换到 " + agent.name + "…";
+  // Read the new agent on a separate client so a failed switch cannot leave the
+  // live client pointing at another agent than the workspace on screen.
+  const candidate = new WorkbenchClient(lastToken);
+  candidate.select(agent);
+  const live = client;
+  try {
+    const meta = await candidate.workspace(AbortSignal.timeout(15000));
+    if (client !== live) return;
+    connection.agentId = agent.id;
+    connection.model = meta.model;
+    // Switching agents drops drafts, positions, artifacts and in-flight reads
+    // so nothing from the previous agent can be written back.
+    adoptWorkspace(candidate, meta);
+    restoreDrafts = false;
+    element("connection-error").textContent = "";
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    element("connection-error").textContent = "切换 Agent 没有完成。可以再选一次。";
+  } finally {
+    element("agent-select").disabled = false;
+    renderSettings();
+  }
+}
+
+function renderSettings() {
+  const preview = mode === "preview";
+  const connected = Boolean(client) && isReady();
+  element("preview-note").hidden = !preview;
+  element("preview-facts").hidden = !preview;
+  element("preview-close").hidden = !preview;
+  element("token-field").hidden = preview;
+  element("connect").hidden = preview;
+  element("connect").textContent = connected ? "重新连接" : "连接";
+  element("disconnect").hidden = preview || !connected;
+  element("connection-summary").hidden = preview || !client;
+  element("model-section").hidden = preview || !connected;
+  element("persona-section").hidden = preview || !connected;
+  element("owner-token").placeholder = connected ?
+    "输入新令牌以重新连接" : "输入令牌以连接真实空间";
+  const title = element("settings-title");
+  const description = element("settings-description");
+  if (preview) {
+    title.textContent = "静态预览";
+    description.textContent = "这里只展示演示数据，不连接任何实例。";
+  } else if (connected) {
+    title.textContent = "实例连接";
+    description.textContent = "当前页面已连接这个实例。令牌只留在内存里，关闭页面后需要重新连接。";
+  } else {
+    title.textContent = "连接你的空间";
+    description.textContent = "令牌只留在当前页面的内存里，关闭后不会保存。";
+  }
+  if (!client) return;
+  const agent = connection.agents.find((item) => item.id === connection.agentId);
+  element("connection-agent").textContent = agent?.name || workspace.name || "未命名 Agent";
+  const model = connection.model;
+  element("connection-model").textContent =
+    model?.ready === false ? "未配置可用模型" : model?.ready === true ? (model.name || "可用") : "未能读取";
+  const field = element("agent-field");
+  const select = element("agent-select");
+  field.hidden = connection.agents.length < 2;
+  if (!field.hidden) {
+    select.replaceChildren(...connection.agents.map((item) => new Option(item.name, item.id)));
+    select.value = connection.agentId;
+  }
+}
+
+function openConnectionDialog({ focusToken = false, trigger } = {}) {
+  renderSettings();
+  element("owner-name").value = ownerDisplayName;
+  element("owner-name-status").textContent = "";
+  delete element("owner-name-status").dataset.tone;
+  showDialog(settings, trigger || element("open-settings"));
+  if (client && isReady() && mode !== "preview") {
+    void loadModelChoices();
+    void loadPersona();
+  }
+  if (focusToken && mode !== "preview") element("owner-token").focus();
+  else element("settings-title").focus();
+}
+
+function saveOwnerName() {
+  const value = element("owner-name").value.trim().slice(0, 20);
+  ownerDisplayName = value;
+  try {
+    if (value) localStorage.setItem(ownerNameKey, value);
+    else localStorage.removeItem(ownerNameKey);
+  } catch {
+    // The name still applies to this page when storage is unavailable.
+  }
+  if (workspace) workspace = { ...workspace, ownerDisplayName: value };
+  const shown = value || "你";
+  for (const sender of document.querySelectorAll(".message-sender")) {
+    sender.textContent = shown;
+    sender.title = shown;
+  }
+  element("owner-name-status").textContent = value ?
+    "已保存为「" + value + "」。" : "已恢复默认署名「你」。";
+  element("owner-name-status").dataset.tone = "success";
+}
+
+async function loadModelChoices() {
+  const api = client;
+  const section = element("model-section");
+  if (!api || !isReady()) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const status = element("model-status");
+  const select = element("model-select");
+  const switchButton = element("switch-model");
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取模型…";
+  select.disabled = true;
+  switchButton.disabled = true;
+  try {
+    const [models, settings] = await Promise.all([
+      api.models(AbortSignal.timeout(10000)),
+      api.settings(AbortSignal.timeout(10000)),
+    ]);
+    if (api !== client) return;
+    modelChoices = models;
+    currentModelId = settings.value && typeof settings.value === "object" ?
+      String(settings.value.model_profile_id || "") : "";
+    select.replaceChildren(...models.map((model) => {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = model.name;
+      return option;
+    }));
+    if (models.some((model) => model.id === currentModelId)) select.value = currentModelId;
+    const canSwitch = models.length > 1;
+    select.disabled = !canSwitch;
+    switchButton.disabled = !canSwitch;
+    status.textContent = models.length === 0 ? "还没有可用模型。" :
+      canSwitch ? "" : "当前只有一个可用模型。";
+    status.dataset.tone = canSwitch ? "" : "muted";
+    if (canSwitch) delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    select.replaceChildren();
+    select.disabled = true;
+    switchButton.disabled = true;
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取模型列表。";
+  }
+}
+
+async function loadPersona() {
+  const api = client;
+  const section = element("persona-section");
+  if (!api || !isReady()) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  const status = element("persona-status");
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取人物设定…";
+  try {
+    const settings = await api.settings(AbortSignal.timeout(10000));
+    if (api !== client) return;
+    const persona = settings.value && typeof settings.value === "object" ?
+      String(settings.value.persona || "") : "";
+    element("persona-draft").value = persona;
+    status.textContent = "";
+    delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取人物设定。";
+  }
+}
+
+async function savePersona() {
+  const api = client;
+  if (!api || !isReady()) return;
+  const text = element("persona-draft").value.trim();
+  const status = element("persona-status");
+  const button = element("save-persona");
+  if (text.length > 4000) {
+    status.textContent = "人物设定太长了。";
+    return;
+  }
+  status.dataset.tone = "muted";
+  button.disabled = true;
+  status.textContent = "正在保存人物设定…";
+  try {
+    await api.saveSettings({ persona: text }, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    status.textContent = "人物设定已保存。";
+    status.dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      await loadPersona();
+      element("persona-status").textContent = "设置已经变化，已重新读取。";
+      element("persona-status").dataset.tone = "muted";
+    } else if (error instanceof RequestError && (error.status === 403 || error.status === 422)) {
+      delete status.dataset.tone;
+      status.textContent = "人物设定不符合要求。";
+    } else {
+      delete status.dataset.tone;
+      status.textContent = "暂时无法保存人物设定。可以再试一次。";
+    }
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function updateModelDialogControls() {
+  for (const id of ["model-name", "model-identifier", "model-base-url",
+    "model-create", "model-dialog-cancel", "close-model-dialog"]) {
+    element(id).disabled = modelCreateBusy;
+  }
+}
+
+async function openModelDialog() {
+  const api = client;
+  if (!api || !isReady()) return;
+  modelEditTarget = null;
+  element("model-dialog-title").textContent = "新建模型";
+  element("model-dialog-copy").textContent = "其余参数沿用当前模型；不会复制凭据值。";
+  element("model-create").textContent = "创建";
+  element("model-dialog-note").textContent = "保存后可在模型下拉中选择并切换；不会自动切换。";
+  const status = element("model-dialog-status");
+  element("model-name").value = "";
+  element("model-identifier").value = "";
+  element("model-base-url").value = "";
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取当前模型…";
+  modelCreateBusy = true;
+  updateModelDialogControls();
+  element("model-dialog").showModal();
+  element("model-name").focus();
+  try {
+    const settings = await api.settings(AbortSignal.timeout(10000));
+    const currentId = settings.value && typeof settings.value === "object" ?
+      String(settings.value.model_profile_id || "") : "";
+    if (!currentId) throw new ProtocolError("settings");
+    const profile = await api.modelProfile(currentId, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("model-identifier").value = String(profile.value.model || "");
+    element("model-base-url").value = String(profile.value.base_url || "");
+    status.textContent = "";
+    delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取当前模型。可以关闭后再试。";
+  } finally {
+    modelCreateBusy = false;
+    updateModelDialogControls();
+  }
+}
+
+function closeModelDialog() {
+  if (modelCreateBusy) return;
+  if (element("model-dialog").open) element("model-dialog").close();
+}
+
+async function openModelEdit() {
+  const api = client;
+  if (!api || !isReady()) return;
+  const id = element("model-select").value;
+  const choice = modelChoices.find((row) => row.id === id);
+  if (!id || !choice) {
+    element("model-status").textContent = "先选择一个模型。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  modelEditTarget = choice;
+  element("model-dialog-title").textContent = "编辑模型";
+  element("model-dialog-copy").textContent = "只修改名称、模型 ID 与 Base URL；其余参数与凭据引用沿用。";
+  element("model-create").textContent = "保存";
+  element("model-dialog-note").textContent = "保存只修改这个模型的配置；不会自动切换当前模型。";
+  element("model-name").value = choice.name;
+  element("model-identifier").value = "";
+  element("model-base-url").value = "";
+  const status = element("model-dialog-status");
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取模型…";
+  modelCreateBusy = true;
+  updateModelDialogControls();
+  element("model-dialog").showModal();
+  element("model-name").focus();
+  try {
+    const profile = await api.modelProfile(choice.id, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("model-name").value = profile.name || choice.name;
+    element("model-identifier").value = String(profile.value.model || "");
+    element("model-base-url").value = String(profile.value.base_url || "");
+    status.textContent = "";
+    delete status.dataset.tone;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取这个模型。可以关闭后再试。";
+  } finally {
+    modelCreateBusy = false;
+    updateModelDialogControls();
+  }
+}
+
+async function submitNewModel() {
+  const api = client;
+  if (!api || modelCreateBusy) return;
+  const target = modelEditTarget;
+  const name = element("model-name").value.trim();
+  const model = element("model-identifier").value.trim();
+  const baseUrl = element("model-base-url").value.trim();
+  const status = element("model-dialog-status");
+  if (!name || !model) {
+    status.textContent = "名称和模型 ID 都要有。";
+    element(!name ? "model-name" : "model-identifier").focus();
+    return;
+  }
+  modelCreateBusy = true;
+  updateModelDialogControls();
+  status.dataset.tone = "muted";
+  status.textContent = target ? "正在保存…" : "正在创建…";
+  try {
+    const saved = target ?
+      await api.saveModel(target.id, { name, model, baseUrl }, AbortSignal.timeout(15000)) :
+      await api.createModel({ name, model, baseUrl }, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("model-dialog").close();
+    await loadModelChoices();
+    element("model-status").textContent = target ?
+      "已保存「" + saved.name + "」。" :
+      "已创建「" + saved.name + "」，可在下拉中选择并切换。";
+    element("model-status").dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (target && error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("model-dialog").close();
+      await loadModelChoices();
+      element("model-status").textContent = "模型已经变化，已重新读取。";
+      element("model-status").dataset.tone = "muted";
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "这个名称已经有模型使用。可以换一个名称。";
+    } else if (error instanceof RequestError && error.status === 422) {
+      status.textContent = "名称、模型 ID 或 Base URL 不符合要求。";
+    } else {
+      status.textContent = target ? "暂时无法保存模型。可以再试一次。" : "暂时无法创建模型。可以再试一次。";
+    }
+  } finally {
+    modelCreateBusy = false;
+    modelEditTarget = null;
+    updateModelDialogControls();
+  }
+}
+
+function updateModelDisableControls() {
+  for (const id of ["model-disable-confirm", "model-disable-cancel", "close-model-disable"]) {
+    element(id).disabled = modelDisableBusy;
+  }
+}
+
+function openModelDisable() {
+  if (!client || !isReady()) return;
+  const id = element("model-select").value;
+  const choice = modelChoices.find((row) => row.id === id);
+  if (!id || !choice) {
+    element("model-status").textContent = "先选择一个模型。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  if (id === currentModelId) {
+    element("model-status").textContent = "当前模型不能停用；先切换到另一个模型。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  if (!Number.isInteger(choice.revision)) {
+    element("model-status").textContent = "这个模型缺少修订号，暂时不能停用。";
+    delete element("model-status").dataset.tone;
+    return;
+  }
+  modelDisableTarget = choice;
+  element("model-disable-name").textContent = "「" + choice.name + "」";
+  element("model-disable-status").textContent = "";
+  modelDisableBusy = false;
+  updateModelDisableControls();
+  element("model-disable-dialog").showModal();
+  element("model-disable-cancel").focus();
+}
+
+function closeModelDisable() {
+  if (modelDisableBusy) return;
+  if (element("model-disable-dialog").open) element("model-disable-dialog").close();
+}
+
+async function confirmModelDisable() {
+  const api = client;
+  const target = modelDisableTarget;
+  if (!api || !target || modelDisableBusy) return;
+  const status = element("model-disable-status");
+  modelDisableBusy = true;
+  updateModelDisableControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在停用…";
+  try {
+    await api.archiveModel(target.id, target.revision, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("model-disable-dialog").close();
+    await loadModelChoices();
+    element("model-status").textContent = "已停用「" + target.name + "」。";
+    element("model-status").dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("model-disable-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("model-disable-dialog").close();
+      await loadModelChoices();
+      element("model-status").textContent = "模型已经变化，已重新读取。";
+      element("model-status").dataset.tone = "muted";
+      return;
+    }
+    status.textContent = "暂时无法停用这个模型。可以再试一次。";
+  } finally {
+    modelDisableBusy = false;
+    modelDisableTarget = null;
+    updateModelDisableControls();
+  }
+}
+
+async function switchSelectedModel() {  const api = client;
+  const select = element("model-select");
+  const target = select.value;
+  const status = element("model-status");
+  if (!api || !isReady() || !target) return;
+  if (target === currentModelId) {
+    status.textContent = "已经是当前模型。";
+    return;
+  }
+  const targetName = modelChoices.find((model) => model.id === target)?.name || "新模型";
+  select.disabled = true;
+  element("switch-model").disabled = true;
+  status.dataset.tone = "muted";
+  status.textContent = "正在切换到「" + targetName + "」…";
+  try {
+    const result = await api.switchModel(target, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    currentModelId = target;
+    connection.model = result.model;
+    if (workspace) workspace = { ...workspace, model: result.model };
+    renderSettings();
+    renderModelBanner();
+    setSendState();
+    status.textContent = "已切换到「" + targetName + "」。";
+    status.dataset.tone = "success";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      await loadModelChoices();
+      element("model-status").textContent = "设置已经变化，已重新读取。";
+      element("model-status").dataset.tone = "muted";
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 403 || error.status === 422)) {
+      delete status.dataset.tone;
+      status.textContent = "这个模型不能切换。可以到实例设置核对。";
+    } else {
+      delete status.dataset.tone;
+      status.textContent = "暂时无法切换模型。可以再试一次。";
+    }
+  } finally {
+    const canSwitch = modelChoices.length > 1;
+    select.disabled = !canSwitch;
+    element("switch-model").disabled = !canSwitch;
+  }
+}
+
+function renderMemoryRows(rows) {
+  element("memory-list").replaceChildren(...rows.map(memoryRecord));
+}
+
+function integrationStateLabel(value) {
+  return { ready: "已连接", starting: "连接中", idle: "未连接", failed: "连接失败", unknown: "状态未知" }[
+    String(value || "")
+  ] || "状态未知";
+}
+
+async function loadIntegration() {
+  const api = client;
+  if (!api) return;
+  const extensionsNode = element("extensions-state");
+  const mcpNode = element("mcp-state");
+  const runtimeNode = element("mcp-runtime");
+  extensionsNode.textContent = "正在读取…";
+  mcpNode.textContent = "正在读取…";
+  runtimeNode.textContent = "";
+  const [extensionsResult, mcpResult] = await Promise.allSettled([
+    api.extensions(AbortSignal.timeout(10000)),
+    api.mcpServers(AbortSignal.timeout(10000)),
+  ]);
+  if (api !== client) return;
+  for (const result of [extensionsResult, mcpResult]) {
+    if (result.status === "rejected" && result.reason instanceof RequestError && result.reason.status === 401) {
+      expireConnection();
+      return;
+    }
+  }
+  if (extensionsResult.status === "fulfilled") {
+    const rows = extensionsResult.value;
+    extensionsNode.textContent = rows.length ?
+      rows.map((row) => row.name + (row.version ? " · " + row.version : "") +
+        (row.enabled ? "" : " · 已停用")).join("；") :
+      "没有安装扩展。扩展由实例设置管理。";
+  } else {
+    extensionsNode.textContent = "暂时无法读取扩展。可以稍后刷新。";
+  }
+  if (mcpResult.status === "fulfilled") {
+    const data = mcpResult.value;
+    mcpNode.textContent = data.items.length ?
+      data.items.map((row) => row.name + " · " + integrationStateLabel(row.state) +
+        (row.tools != null ? " · " + row.tools + " 个工具" : "")).join("；") :
+      "没有配置 MCP 服务器。在实例设置添加后，这里会显示连接状态。";
+    const parts = [];
+    if (data.runtime.resident != null) parts.push("运行时 " + data.runtime.resident + " 个会话");
+    if (data.runtime.pending != null) parts.push(data.runtime.pending + " 个等待");
+    if (data.runtime.maxSessions != null) parts.push("上限 " + data.runtime.maxSessions);
+    runtimeNode.textContent = parts.length ? parts.join(" · ") : "";
+  } else {
+    mcpNode.textContent = "暂时无法读取 MCP 服务器。可以稍后刷新。";
+  }
+}
+
+function updateScheduleControls() {
+  for (const id of ["schedule-create", "schedule-dialog-cancel", "close-schedule-dialog"]) {
+    element(id).disabled = scheduleBusy;
+  }
+}
+
+function openScheduleAdd() {
+  if (!client || page !== "files") return;
+  scheduleEditTarget = null;
+  element("schedule-dialog-title").textContent = "新建计划";
+  element("schedule-dialog-copy").textContent = "创建一个每天固定时间的提醒；默认未启用，启用后才会运行。";
+  element("schedule-create").textContent = "创建";
+  element("schedule-dialog-note").textContent = "创建后默认未启用；启用后才会运行。";
+  element("schedule-name").value = "";
+  element("schedule-time").value = "09:00";
+  element("schedule-prompt").value = "";
+  element("schedule-dialog-status").textContent = "";
+  scheduleBusy = false;
+  updateScheduleControls();
+  element("schedule-dialog").showModal();
+  element("schedule-name").focus();
+}
+
+function openScheduleEdit(row) {
+  if (!client || page !== "files" || !row) return;
+  const match = /^(\d{1,2}) (\d{1,2}) \* \* \*$/.exec(String(row.value.expression || ""));
+  if (row.value.kind !== "cron" || !match) {
+    element("schedule-status").textContent = "这条计划的周期不是每天固定时间，暂不能在这里编辑。";
+    return;
+  }
+  const hour = Number(match[2]);
+  const minute = Number(match[1]);
+  if (hour > 23 || minute > 59) {
+    element("schedule-status").textContent = "这条计划的时间格式暂不支持编辑。";
+    return;
+  }
+  scheduleEditTarget = row;
+  element("schedule-dialog-title").textContent = "编辑计划";
+  element("schedule-dialog-copy").textContent = "修改名称、每天时间与提醒内容；启用状态与周期类型不变。";
+  element("schedule-create").textContent = "保存";
+  element("schedule-dialog-note").textContent = "保存不会改变启用状态；启用后才会运行。";
+  element("schedule-name").value = row.name;
+  element("schedule-time").value = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0");
+  element("schedule-prompt").value = String(row.value.prompt || "");
+  element("schedule-dialog-status").textContent = "";
+  scheduleBusy = false;
+  updateScheduleControls();
+  element("schedule-dialog").showModal();
+  element("schedule-name").focus();
+}
+
+function closeScheduleAdd() {
+  if (scheduleBusy) return;
+  if (element("schedule-dialog").open) element("schedule-dialog").close();
+}
+
+async function submitSchedule() {
+  const api = client;
+  if (!api || scheduleBusy) return;
+  const target = scheduleEditTarget;
+  const name = element("schedule-name").value.trim();
+  const prompt = element("schedule-prompt").value.trim();
+  const time = element("schedule-time").value;
+  const status = element("schedule-dialog-status");
+  if (!name || !prompt || !time) {
+    status.textContent = "名称、时间和提醒内容都要有。";
+    element(!name ? "schedule-name" : !time ? "schedule-time" : "schedule-prompt").focus();
+    return;
+  }
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  scheduleBusy = true;
+  updateScheduleControls();
+  status.dataset.tone = "muted";
+  status.textContent = target ? "正在保存…" : "正在创建…";
+  try {
+    let savedName = name;
+    if (target) {
+      const [hour, minute] = time.split(":").map((value) => Number(value));
+      const value = { ...target.value, expression: `${minute} ${hour} * * *`, prompt };
+      const saved = await api.saveSchedule(
+        { ...target, name, value }, target.enabled, AbortSignal.timeout(15000),
+      );
+      savedName = String(saved.name || name);
+    } else {
+      await api.createSchedule({ name, prompt, time, timezone }, AbortSignal.timeout(15000));
+    }
+    if (api !== client) return;
+    element("schedule-dialog").close();
+    await loadSchedules();
+    element("schedule-status").textContent = (target ? "已保存「" : "已创建「") + savedName +
+      "」" + (target ? "。" : "，每天 " + time + "，默认未启用。");
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (target && error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("schedule-dialog").close();
+      await loadSchedules();
+      element("schedule-status").textContent = "计划已经变化，已重新读取。";
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = error instanceof RequestError && error.status === 422 ?
+      "名称、时间或提醒内容不符合要求。" : "暂时无法保存计划。可以再试一次。";
+  } finally {
+    scheduleBusy = false;
+    scheduleEditTarget = null;
+    updateScheduleControls();
+  }
+}
+
+function formatMoment(value) {
+  const date = new Date(String(value || ""));
+  if (Number.isNaN(date.getTime())) return String(value || "");
+  return date.toLocaleString("zh-CN", {
+    hour12: false, month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+function schedulePattern(value) {
+  if (value.kind === "interval" && Number.isInteger(value.interval_seconds)) {
+    return "每 " + Math.max(1, Math.round(value.interval_seconds / 60)) + " 分钟";
+  }
+  if (value.kind === "once" && value.start_at) return "一次 · " + formatMoment(value.start_at);
+  const expression = String(value.expression || "");
+  return expression + (value.timezone ? " · " + String(value.timezone) : "");
+}
+
+async function loadSchedules() {
+  const api = client;
+  if (!api) return;
+  const status = element("schedule-status");
+  status.textContent = "正在读取…";
+  try {
+    const rows = await api.schedules(AbortSignal.timeout(10000));
+    if (api !== client) return;
+    scheduleRows = rows;
+    element("schedule-list").replaceChildren(...rows.map((row) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const name = document.createElement("strong");
+      name.textContent = row.name;
+      const side = document.createElement("div");
+      side.className = "schedule-side";
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      detail.textContent = (row.enabled ? "已启用" : "未启用") + " · " + schedulePattern(row.value);
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "inline-button";
+      toggle.textContent = row.enabled ? "停用" : "启用";
+      toggle.addEventListener("click", () => openScheduleToggle(row));
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "inline-button";
+      edit.textContent = "编辑";
+      edit.addEventListener("click", () => openScheduleEdit(row));
+      const history = document.createElement("button");
+      history.type = "button";
+      history.className = "inline-button";
+      history.textContent = "历史";
+      history.addEventListener("click", () => void openScheduleHistory(row));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "inline-button danger-text";
+      remove.textContent = "删除";
+      remove.addEventListener("click", () => openScheduleDelete(row));
+      side.append(detail, edit, history, toggle, remove);
+      item.append(name, side);
+      return item;
+    }));
+    element("schedule-empty").hidden = rows.length > 0;
+    status.textContent = "";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取计划。可以稍后刷新。";
+  }
+}
+
+async function openScheduleHistory(row) {
+  const api = client;
+  if (!api || !row) return;
+  element("schedule-history-list").replaceChildren();
+  element("schedule-occurrence-list").replaceChildren();
+  element("schedule-history-status").textContent = "正在读取…";
+  element("schedule-occurrence-status").textContent = "正在读取…";
+  element("schedule-history-dialog").showModal();
+  element("schedule-history-done").focus();
+  const [historyResult, occurrenceResult] = await Promise.allSettled([
+    api.scheduleHistory(row.id, AbortSignal.timeout(10000)),
+    api.scheduleOccurrences(row.id, AbortSignal.timeout(10000)),
+  ]);
+  if (api !== client) return;
+  for (const result of [historyResult, occurrenceResult]) {
+    if (result.status === "rejected" && result.reason instanceof RequestError && result.reason.status === 401) {
+      element("schedule-history-dialog").close();
+      expireConnection();
+      return;
+    }
+  }
+  if (historyResult.status === "fulfilled") {
+    const revisions = [...historyResult.value].sort((left, right) => right.revision - left.revision);
+    element("schedule-history-list").replaceChildren(...revisions.map((revision) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const label = document.createElement("strong");
+      label.textContent = "修订 " + revision.revision;
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      detail.textContent = revision.name + " · " + (revision.enabled ? "已启用" : "未启用") +
+        " · " + schedulePattern(revision.value);
+      item.append(label, detail);
+      return item;
+    }));
+    element("schedule-history-status").textContent = revisions.length ? "" : "还没有修订记录。";
+  } else {
+    element("schedule-history-status").textContent = "暂时无法读取修订历史。可以稍后重试。";
+  }
+  if (occurrenceResult.status === "fulfilled") {
+    const occurrences = occurrenceResult.value;
+    element("schedule-occurrence-list").replaceChildren(...occurrences.map((occurrence) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const label = document.createElement("strong");
+      label.textContent = "第 " + occurrence.sequence + " 次";
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      const states = {
+        pending: "等待", enqueued: "已排队", blocked: "阻塞", cancelled: "已取消", legacy: "旧记录",
+      };
+      const runStates = {
+        queued: "排队中", running: "运行中", succeeded: "已完成", failed: "失败", cancelled: "已取消",
+      };
+      detail.textContent = (occurrence.localTime ? formatMoment(occurrence.localTime) : "时间未知") + " · " +
+        (states[occurrence.state] || occurrence.state) +
+        (occurrence.runState ? " · 运行 " + (runStates[occurrence.runState] || occurrence.runState) : "");
+      item.append(label, detail);
+      return item;
+    }));
+    element("schedule-occurrence-status").textContent = occurrences.length ? "" : "还没有运行记录。";
+  } else {
+    element("schedule-occurrence-status").textContent = "暂时无法读取运行记录。可以稍后重试。";
+  }
+}
+
+function closeScheduleHistory() {
+  if (element("schedule-history-dialog").open) element("schedule-history-dialog").close();
+}
+
+function updateScheduleDeleteControls() {
+  for (const id of ["schedule-delete-confirm", "schedule-delete-cancel", "close-schedule-delete"]) {
+    element(id).disabled = scheduleDeleteBusy;
+  }
+}
+
+function openScheduleDelete(row) {
+  if (!client || !row || !Number.isInteger(row.revision)) return;
+  scheduleDeleteTarget = row;
+  element("schedule-delete-name").textContent =
+    "「" + row.name + "」 · " + schedulePattern(row.value);
+  element("schedule-delete-status").textContent = "";
+  scheduleDeleteBusy = false;
+  updateScheduleDeleteControls();
+  element("schedule-delete-dialog").showModal();
+  element("schedule-delete-cancel").focus();
+}
+
+function closeScheduleDelete() {
+  if (scheduleDeleteBusy) return;
+  if (element("schedule-delete-dialog").open) element("schedule-delete-dialog").close();
+}
+
+async function confirmScheduleDelete() {
+  const api = client;
+  const target = scheduleDeleteTarget;
+  if (!api || !target || scheduleDeleteBusy) return;
+  const status = element("schedule-delete-status");
+  scheduleDeleteBusy = true;
+  updateScheduleDeleteControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在删除…";
+  try {
+    await api.archiveSchedule(target.id, target.revision, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("schedule-delete-dialog").close();
+    await loadSchedules();
+    element("schedule-status").textContent = "已删除「" + target.name + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-delete-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("schedule-delete-dialog").close();
+      await loadSchedules();
+      element("schedule-status").textContent = "计划已经变化，已重新读取。";
+      return;
+    }
+    status.textContent = "暂时无法删除这个计划。可以再试一次。";
+  } finally {
+    scheduleDeleteBusy = false;
+    scheduleDeleteTarget = null;
+    updateScheduleDeleteControls();
+  }
+}
+
+function updateScheduleToggleControls() {
+  for (const id of ["schedule-toggle-confirm", "schedule-toggle-cancel", "close-schedule-toggle"]) {
+    element(id).disabled = scheduleToggleBusy;
+  }
+}
+
+function openScheduleToggle(row) {
+  if (!client || !row || !Number.isInteger(row.revision)) return;
+  scheduleToggleTarget = row;
+  const enable = !row.enabled;
+  element("schedule-toggle-title").textContent = enable ? "启用计划？" : "停用计划？";
+  element("schedule-toggle-copy").textContent = enable ?
+    "启用后，角色会在设定时间自动运行这条例行提醒。" :
+    "停用后，这条计划不再自动运行；已发生的运行保持。";
+  element("schedule-toggle-name").textContent =
+    "「" + row.name + "」 · " + schedulePattern(row.value);
+  element("schedule-toggle-confirm").textContent = enable ? "启用" : "停用";
+  element("schedule-toggle-confirm").dataset.enable = enable ? "true" : "false";
+  element("schedule-toggle-status").textContent = "";
+  scheduleToggleBusy = false;
+  updateScheduleToggleControls();
+  element("schedule-toggle-dialog").showModal();
+  element("schedule-toggle-cancel").focus();
+}
+
+function closeScheduleToggle() {
+  if (scheduleToggleBusy) return;
+  if (element("schedule-toggle-dialog").open) element("schedule-toggle-dialog").close();
+}
+
+async function confirmScheduleToggle() {
+  const api = client;
+  const target = scheduleToggleTarget;
+  if (!api || !target || scheduleToggleBusy) return;
+  const enable = !target.enabled;
+  const status = element("schedule-toggle-status");
+  scheduleToggleBusy = true;
+  updateScheduleToggleControls();
+  status.dataset.tone = "muted";
+  status.textContent = enable ? "正在启用…" : "正在停用…";
+  try {
+    await api.saveSchedule(target, enable, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("schedule-toggle-dialog").close();
+    await loadSchedules();
+    element("schedule-status").textContent = (enable ? "已启用「" : "已停用「") + target.name + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("schedule-toggle-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      element("schedule-toggle-dialog").close();
+      await loadSchedules();
+      element("schedule-status").textContent = "计划已经变化，已重新读取。";
+      return;
+    }
+    status.textContent = "暂时无法更新计划。可以再试一次。";
+  } finally {
+    scheduleToggleBusy = false;
+    scheduleToggleTarget = null;
+    updateScheduleToggleControls();
+  }
+}
+
+async function loadChannels() {
+  const api = client;
+  if (!api) return;
+  const status = element("channel-status");
+  status.textContent = "正在读取…";
+  try {
+    const rows = await api.channels(AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("channel-list").replaceChildren(...rows.map((row) => {
+      const item = document.createElement("li");
+      item.className = "schedule-row";
+      const name = document.createElement("strong");
+      name.textContent = row.name;
+      const detail = document.createElement("span");
+      detail.className = "work-detail";
+      detail.textContent = (row.driver || "渠道") + " · " +
+        (row.available ? "可用" : row.error ? "不可用" : "未启用");
+      item.append(name, detail);
+      return item;
+    }));
+    element("channel-empty").hidden = rows.length > 0;
+    status.textContent = "";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取渠道。可以稍后刷新。";
+  }
+}
+
+async function loadMemory() {
+  const api = client;
+  if (!api || page !== "files") return false;
+  const status = element("memory-status");
+  status.textContent = "正在读取长期记忆…";
+  element("memory-empty").hidden = true;
+  try {
+    const rows = await api.memories(AbortSignal.timeout(10000));
+    if (api !== client || page !== "files") return false;
+    renderMemoryRows(rows);
+    element("memory-empty").hidden = rows.length > 0;
+    status.textContent = "";
+    return true;
+  } catch (error) {
+    if (api !== client) return false;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return false;
+    }
+    status.textContent = "暂时无法读取长期记忆。可以重新打开这个页面再试。";
+    return false;
+  }
+}
+
+function memoryRecord(row) {
+  const item = child("li", "");
+  const body = child("div", "");
+  body.append(child("p", row.content, "memory-content"));
+  const kinds = { fact: "事实", preference: "偏好", event: "事件", relationship: "关系", identity: "身份" };
+  const meta = [kinds[row.kind] || row.kind, row.pinned ? "置顶" : "", formatDate(row.at, timeFormat)]
+    .filter(Boolean).join(" · ");
+  if (meta) body.append(child("p", meta, "memory-meta"));
+  const forget = child("button", "忘记", "work-action");
+  forget.type = "button";
+  forget.addEventListener("click", () => openMemoryForget(row));
+  item.append(body, forget);
+  return item;
+}
+
+async function searchMemories(event) {
+  event?.preventDefault();
+  const api = client;
+  const query = element("memory-search").value.trim();
+  if (!api || page !== "files") return;
+  if (!query) {
+    clearMemorySearch(true);
+    return;
+  }
+  const token = ++memorySearchToken;
+  const status = element("memory-search-status");
+  element("memory-search-clear").hidden = false;
+  status.textContent = "正在搜索…";
+  try {
+    const rows = await api.searchMemories(query, AbortSignal.timeout(10000));
+    if (token !== memorySearchToken || api !== client) return;
+    renderMemoryRows(rows);
+    element("memory-empty").hidden = true;
+    element("memory-status").textContent = "";
+    const shown = query.length > 40 ? query.slice(0, 40) + "…" : query;
+    status.textContent = rows.length ?
+      "“" + shown + "” 找到 " + rows.length + " 条" :
+      "没有找到与“" + shown + "” 匹配的记忆。";
+  } catch (error) {
+    if (token !== memorySearchToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法搜索记忆。可以再试一次。";
+  }
+}
+
+function clearMemorySearch(reload = false) {
+  memorySearchToken += 1;
+  element("memory-search").value = "";
+  element("memory-search-clear").hidden = true;
+  element("memory-search-status").textContent = "";
+  if (reload && client && page === "files") void loadMemory();
+}
+
+function updateMemoryControls() {
+  for (const id of ["memory-add", "memory-add-submit", "memory-add-cancel", "close-memory-add",
+    "memory-delete-confirm", "memory-delete-cancel", "close-memory-delete"]) {
+    element(id).disabled = memoryBusy;
+  }
+  element("memory-draft").readOnly = memoryBusy;
+}
+
+function openMemoryAdd() {
+  if (!client || memoryBusy) return;
+  element("memory-add-status").textContent = "";
+  element("memory-draft").value = "";
+  updateMemoryControls();
+  element("memory-add-dialog").showModal();
+  element("memory-draft").focus();
+}
+
+function closeMemoryAdd() {
+  if (memoryBusy) return;
+  if (element("memory-add-dialog").open) element("memory-add-dialog").close();
+}
+
+async function submitMemory() {
+  const api = client;
+  if (!api || memoryBusy) return;
+  const text = element("memory-draft").value.trim();
+  const status = element("memory-add-status");
+  if (!text) {
+    status.textContent = "先写一句要记住的内容。";
+    element("memory-draft").focus();
+    return;
+  }
+  memoryBusy = true;
+  updateMemoryControls();
+  status.textContent = "正在记住…";
+  try {
+    await api.remember(text, AbortSignal.timeout(12000));
+    if (api !== client) return;
+    element("memory-draft").value = "";
+    element("memory-add-dialog").close();
+    clearMemorySearch();
+    if (await loadMemory()) element("memory-status").textContent = "已记住一条。";
+    element("memory-add").focus();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("memory-add-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 422)) {
+      status.textContent = "这条内容没有被接受。可以修改后再试。";
+    } else {
+      status.textContent = "暂时没有记住。内容还在，可以再试一次。";
+    }
+  } finally {
+    memoryBusy = false;
+    updateMemoryControls();
+  }
+}
+
+function openMemoryForget(row) {
+  if (!client || memoryBusy || !Number.isInteger(row.revision)) return;
+  memoryForget = row;
+  element("memory-delete-content").textContent = row.content;
+  element("memory-delete-status").textContent = "";
+  updateMemoryControls();
+  element("memory-delete-dialog").showModal();
+  element("memory-delete-cancel").focus();
+}
+
+function closeMemoryForget() {
+  if (memoryBusy) return;
+  memoryForget = null;
+  if (element("memory-delete-dialog").open) element("memory-delete-dialog").close();
+}
+
+async function confirmMemoryForget() {
+  const api = client;
+  const target = memoryForget;
+  if (!api || !target || memoryBusy) return;
+  const status = element("memory-delete-status");
+  memoryBusy = true;
+  updateMemoryControls();
+  status.textContent = "正在忘记…";
+  try {
+    await api.forgetMemory(target.id, target.revision, AbortSignal.timeout(12000));
+    if (api !== client) return;
+    memoryForget = null;
+    element("memory-delete-dialog").close();
+    clearMemorySearch();
+    if (await loadMemory()) element("memory-status").textContent = "已忘记这条。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("memory-delete-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      memoryForget = null;
+      element("memory-delete-dialog").close();
+      clearMemorySearch();
+      if (await loadMemory()) {
+        element("memory-status").textContent = "记忆已经变化，已重新读取。";
+      }
+      return;
+    }
+    status.textContent = "暂时无法忘记。可以关闭后再试。";
+  } finally {
+    memoryBusy = false;
+    updateMemoryControls();
+  }
+}
+
+async function loadDocuments() {
+  const api = client;
+  if (!api || page !== "files") return false;
+  const status = element("documents-status");
+  status.textContent = "正在读取资料…";
+  element("document-empty").hidden = true;
+  try {
+    const rows = await api.documents(AbortSignal.timeout(10000));
+    if (api !== client || page !== "files") return false;
+    element("document-list").replaceChildren(...rows.map(documentRecord));
+    element("document-empty").hidden = rows.length > 0;
+    status.textContent = "";
+    return true;
+  } catch (error) {
+    if (api !== client) return false;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return false;
+    }
+    status.textContent = "暂时无法读取来源资料。可以重新打开这个页面再试。";
+    return false;
+  }
+}
+
+function documentRecord(row) {
+  const item = child("li", "");
+  const body = child("div", "");
+  body.append(child("strong", row.title, "document-title"));
+  const meta = ["第 " + (row.revision ?? 1) + " 版", formatDate(row.at, timeFormat)].filter(Boolean).join(" · ");
+  body.append(child("p", meta, "memory-meta"));
+  const actions = child("div", "", "document-actions");
+  const open = child("button", "打开", "work-action");
+  open.type = "button";
+  open.addEventListener("click", () => void openDocumentRead(row));
+  const remove = child("button", "删除", "work-action");
+  remove.type = "button";
+  remove.addEventListener("click", () => openDocumentForget(row));
+  actions.append(open, remove);
+  item.append(body, actions);
+  return item;
+}
+
+function updateDocumentControls() {
+  for (const id of ["document-import", "document-import-file", "document-save", "document-cancel", "close-document",
+    "document-delete-confirm", "document-delete-cancel", "close-document-delete",
+    "document-read-edit", "document-rebuild-index"]) {
+    element(id).disabled = documentBusy;
+  }
+  element("document-name").readOnly = documentBusy;
+  element("document-content").readOnly = documentBusy;
+}
+
+function openDocumentForm(doc = null) {
+  if (!client || documentBusy) return;
+  documentEdit = doc;
+  element("document-dialog-title").textContent = doc ? "编辑资料" : "新建资料";
+  element("document-dialog-copy").textContent = doc ?
+    "保存会生成新版本；已有引用与记忆保持原样。" :
+    "资料会作为来源保存，之后的检索与引用可以使用它。";
+  element("document-name").value = doc?.title || "";
+  element("document-content").value = doc?.content || "";
+  element("document-form-status").textContent = "";
+  updateDocumentControls();
+  element("document-dialog").showModal();
+  element("document-name").focus();
+}
+
+function closeDocumentForm() {
+  if (documentBusy) return;
+  if (element("document-dialog").open) element("document-dialog").close();
+}
+
+async function submitDocument() {
+  const api = client;
+  if (!api || documentBusy) return;
+  const title = element("document-name").value.trim();
+  const content = element("document-content").value.trim();
+  const status = element("document-form-status");
+  if (!title || !content) {
+    status.textContent = "标题和正文都要有。";
+    element(!title ? "document-name" : "document-content").focus();
+    return;
+  }
+  const target = documentEdit;
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在保存…";
+  try {
+    await api.saveDocument(
+      { id: target?.id, title, content, revision: target?.revision ?? 0 },
+      AbortSignal.timeout(15000),
+    );
+    if (api !== client) return;
+    element("document-dialog").close();
+    clearDocumentSearch();
+    if (await loadDocuments()) {
+      element("documents-status").textContent = target ? "资料已更新。" : "资料已保存。";
+    }
+    element("document-add").focus();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("document-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      element("document-dialog").close();
+      clearDocumentSearch();
+      if (await loadDocuments()) element("documents-status").textContent = "资料已经变化，已重新读取。";
+      return;
+    }
+    if (error instanceof RequestError && error.status === 422) {
+      status.textContent = "标题或正文不符合要求。可以修改后再试。";
+    } else {
+      status.textContent = "暂时没有保存。内容还在，可以再试一次。";
+    }
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
+function renderDocumentHistory(rows, latestRevision) {
+  const wrap = element("document-history-wrap");
+  const list = element("document-history");
+  wrap.hidden = rows.length === 0;
+  list.replaceChildren(...[...rows].sort((left, right) => right.revision - left.revision).map((row) => {
+    const item = child("li", "");
+    const date = formatDate(row.at, timeFormat);
+    item.append(child("span", "第 " + row.revision + " 版" + (date ? " · " + date : "")));
+    if (row.revision === latestRevision) {
+      item.append(child("span", "当前", "state-pill"));
+    } else {
+      const view = child("button", "查看第 " + row.revision + " 版", "work-action");
+      view.type = "button";
+      view.addEventListener("click", () => void showDocumentVersion(row));
+      item.append(view);
+    }
+    return item;
+  }));
+}
+
+function renderDocumentIndex() {
+  const status = element("document-index-status");
+  const vector = element("document-index-vector");
+  const rebuild = element("document-rebuild-index");
+  const latest = documentReadLatest;
+  if (!documentIndexData) {
+    status.textContent = "索引状态未读取。";
+    vector.textContent = "";
+    rebuild.hidden = true;
+    return;
+  }
+  const full = documentIndexData.fullText;
+  status.textContent = full ?
+    "全文索引已就绪" + (full.version ? " · " + full.version : "") : "全文索引尚未建立";
+  vector.textContent = documentIndexData.vectorAvailable ? "" : "语义索引暂不可用，搜索使用全文检索。";
+  vector.title = documentIndexData.vectorReason || "";
+  rebuild.hidden = !latest || documentReading?.revision !== latest.revision;
+  rebuild.disabled = documentBusy;
+}
+
+async function rebuildDocumentIndex() {
+  const api = client;
+  const latest = documentReadLatest;
+  if (!api || !latest || documentBusy) return;
+  const status = element("document-index-status");
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在重建全文索引…";
+  try {
+    await api.rebuildDocumentIndex(latest.id, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    documentIndexData = await api.documentIndexes(latest.id, AbortSignal.timeout(10000))
+      .catch(() => documentIndexData);
+    renderDocumentIndex();
+    status.textContent = "全文索引已重建。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法重建索引。可以稍后再试。";
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
+function downloadDocument() {  const doc = documentReading;
+  if (!doc || typeof doc.content !== "string") return;
+  const base = String(doc.title || "资料").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "资料";
+  const blob = new Blob([doc.content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = /\.(txt|md|markdown)$/i.test(base) ? base : base + ".txt";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  element("document-read-status").textContent = "已开始下载「" + (doc.title || "资料") + "」。";
+}
+
+async function compareDocument() {
+  const api = client;
+  const doc = documentReading;
+  const latest = documentReadLatest;
+  if (!api || !doc || !latest || doc.revision === latest.revision) return;
+  const status = element("document-compare-status");
+  element("document-compare-old-title").textContent = "第 " + (doc.revision ?? 1) + " 版";
+  element("document-compare-old").textContent = doc.content;
+  element("document-compare-new-title").textContent = "第 " + latest.revision + " 版（最新）";
+  element("document-compare-new").textContent = "";
+  status.textContent = "正在读取最新版…";
+  element("document-compare-dialog").showModal();
+  element("document-compare-done").focus();
+  try {
+    const latestDoc = await api.document(latest.id, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("document-compare-new").textContent = latestDoc.content;
+    status.textContent = "";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("document-compare-dialog").close();
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取最新版。可以关闭后再试。";
+  }
+}
+
+function closeDocumentCompare() {
+  if (element("document-compare-dialog").open) element("document-compare-dialog").close();
+}
+
+function renderDocumentRead(doc) {
+  const latest = documentReadLatest;
+  const isLatest = !latest || doc.revision === latest.revision;
+  element("document-read-title").textContent = doc.title;
+  element("document-read-meta").textContent = "第 " + (doc.revision ?? 1) + " 版" +
+    (formatDate(doc.at, timeFormat) ? " · " + formatDate(doc.at, timeFormat) : "");
+  element("document-read-content").textContent = doc.content;
+  element("document-read-note").hidden = isLatest;
+  element("document-read-note").textContent = isLatest ? "" : "正在查看第 " + doc.revision + " 版，只读。";
+  element("document-read-edit").hidden = !isLatest;
+  element("document-read-compare").hidden = isLatest;
+  element("document-read-latest").hidden = isLatest;
+  element("document-read-edit").disabled = documentBusy;
+  element("document-read-compare").disabled = documentBusy;
+  renderDocumentHistory(documentHistoryRows, latest?.revision ?? doc.revision);
+  renderDocumentIndex();
+}
+
+async function showDocumentVersion(row) {
+  const api = client;
+  const latest = documentReadLatest;
+  if (!api || !latest) return;
+  const token = documentReadToken;
+  element("document-read-status").textContent = "正在读取第 " + row.revision + " 版…";
+  try {
+    const doc = await api.document(latest.id, AbortSignal.timeout(10000), row.revisionId);
+    if (token !== documentReadToken) return;
+    documentReading = doc;
+    renderDocumentRead(doc);
+    element("document-read-status").textContent = "";
+  } catch (error) {
+    if (token !== documentReadToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    element("document-read-status").textContent = "暂时无法读取这个版本。";
+  }
+}
+
+async function openDocumentRead(row) {
+  if (!client || documentBusy) return;
+  documentReading = row;
+  documentReadLatest = null;
+  documentHistoryRows = [];
+  documentIndexData = null;
+  const token = ++documentReadToken;
+  element("document-read-title").textContent = row.title;
+  element("document-read-meta").textContent = "正在读取…";
+  element("document-read-content").textContent = "";
+  element("document-read-note").hidden = true;
+  element("document-read-note").textContent = "";
+  element("document-history-wrap").hidden = true;
+  element("document-index-status").textContent = "正在读取索引…";
+  element("document-index-vector").textContent = "";
+  element("document-rebuild-index").hidden = true;
+  element("document-read-status").textContent = "";
+  element("document-read-edit").hidden = false;
+  element("document-read-edit").disabled = true;
+  element("document-read-latest").hidden = true;
+  element("document-read-dialog").showModal();
+  try {
+    const [doc, history, indexes] = await Promise.all([
+      client.document(row.id, AbortSignal.timeout(10000)),
+      client.documentHistory(row.id, AbortSignal.timeout(10000)).catch(() => []),
+      client.documentIndexes(row.id, AbortSignal.timeout(10000)).catch(() => null),
+    ]);
+    if (token !== documentReadToken) return;
+    documentReadLatest = doc;
+    documentReading = doc;
+    documentHistoryRows = history;
+    documentIndexData = indexes;
+    renderDocumentRead(doc);
+  } catch (error) {
+    if (token !== documentReadToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    element("document-read-meta").textContent = "";
+    element("document-read-status").textContent = "暂时无法读取这份资料。可以关闭后再试。";
+    element("document-index-status").textContent = "索引状态未读取。";
+  }
+}
+
+function closeDocumentRead() {
+  documentReadToken += 1;
+  documentReading = null;
+  documentReadLatest = null;
+  documentHistoryRows = [];
+  documentIndexData = null;
+  element("document-read-note").hidden = true;
+  element("document-history-wrap").hidden = true;
+  element("document-rebuild-index").hidden = true;
+  if (element("document-read-dialog").open) element("document-read-dialog").close();
+}
+
+function openDocumentForget(row) {
+  if (!client || documentBusy) return;
+  documentForget = row;
+  element("document-delete-name").textContent = row.title;
+  element("document-delete-status").textContent = "";
+  updateDocumentControls();
+  element("document-delete-dialog").showModal();
+  element("document-delete-cancel").focus();
+}
+
+function closeDocumentForget() {
+  if (documentBusy) return;
+  documentForget = null;
+  if (element("document-delete-dialog").open) element("document-delete-dialog").close();
+}
+
+async function confirmDocumentForget() {
+  const api = client;
+  const target = documentForget;
+  if (!api || !target || documentBusy) return;
+  const status = element("document-delete-status");
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在删除…";
+  try {
+    await api.forgetDocument(target.id, target.revision, AbortSignal.timeout(12000));
+    if (api !== client) return;
+    documentForget = null;
+    element("document-delete-dialog").close();
+    clearDocumentSearch();
+    if (await loadDocuments()) element("documents-status").textContent = "已删除这份资料。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("document-delete-dialog").close();
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      documentForget = null;
+      element("document-delete-dialog").close();
+      clearDocumentSearch();
+      if (await loadDocuments()) element("documents-status").textContent = "资料已经变化，已重新读取。";
+      return;
+    }
+    status.textContent = "暂时无法删除。可以关闭后再试。";
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
+async function importDocumentFile(event) {
+  const api = client;
+  const file = event.target.files?.[0];
+  event.target.value = "";
+  if (!api || !file) return;
+  const status = element("documents-status");
+  if (file.size > 200_000) {
+    status.textContent = "文件超过 200 KB，暂时只能导入更小的文本。";
+    return;
+  }
+  const extension = (file.name.split(".").pop() || "").toLowerCase();
+  const media = file.type || (extension === "md" || extension === "markdown" ? "text/markdown" : "text/plain");
+  const textExtensions = ["txt", "md", "markdown", "json", "csv", "log", "yaml", "yml", "py", "js", "html", "css"];
+  if (!(media.startsWith("text/") || textExtensions.includes(extension))) {
+    status.textContent = "只支持文本文件。";
+    return;
+  }
+  documentBusy = true;
+  updateDocumentControls();
+  status.textContent = "正在导入…";
+  try {
+    const content = await file.text();
+    if (!content.trim()) {
+      status.textContent = "这个文件是空的。";
+      return;
+    }
+    const title = file.name.replace(/\.[^.]+$/, "").trim().slice(0, 200) || "导入资料";
+    const objectId = await api.uploadObject(content, media, AbortSignal.timeout(15000));
+    await api.importDocument(title, objectId, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    clearDocumentSearch();
+    if (await loadDocuments()) status.textContent = "已导入「" + title + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 413) {
+      status.textContent = "文件太大，实例没有接受。";
+    } else if (error instanceof RequestError && (error.status === 409 || error.status === 422)) {
+      status.textContent = "实例没有接受这个文件。可以换一个文本文件再试。";
+    } else {
+      status.textContent = "暂时无法导入。可以再试一次。";
+    }
+  } finally {
+    documentBusy = false;
+    updateDocumentControls();
+  }
+}
+
+function documentResult(row) {
+  const item = child("li", "");
+  const body = child("div", "");
+  body.append(child("strong", row.title, "document-title"));
+  const snippet = row.content.length > 220 ? row.content.slice(0, 220) + "…" : row.content;
+  body.append(child("p", snippet, "document-result-snippet"));
+  const actions = child("div", "", "document-actions");
+  const open = child("button", "打开", "work-action");
+  open.type = "button";
+  open.addEventListener("click", () => void openDocumentRead({
+    id: row.documentId, title: row.title, revision: row.revision,
+  }));
+  actions.append(open);
+  item.append(body, actions);
+  return item;
+}
+
+function clearDocumentSearch() {
+  documentSearchToken += 1;
+  element("document-search").value = "";
+  element("document-results").replaceChildren();
+  element("document-results").hidden = true;
+  element("document-list").hidden = false;
+  element("document-search-status").textContent = "";
+  element("document-search-clear").hidden = true;
+  element("document-empty").hidden = element("document-list").children.length > 0;
+}
+
+async function searchDocuments(event) {
+  event?.preventDefault();
+  const api = client;
+  const query = element("document-search").value.trim();
+  if (!api) return;
+  if (!query) {
+    clearDocumentSearch();
+    return;
+  }
+  const token = ++documentSearchToken;
+  const status = element("document-search-status");
+  element("document-results").hidden = true;
+  element("document-list").hidden = true;
+  element("document-empty").hidden = true;
+  element("document-search-clear").hidden = false;
+  status.textContent = "正在搜索…";
+  try {
+    const result = await api.searchDocuments(query, AbortSignal.timeout(10000));
+    if (token !== documentSearchToken || api !== client) return;
+    const results = element("document-results");
+    results.replaceChildren(...result.items.map(documentResult));
+    results.hidden = false;
+    element("document-list").hidden = true;
+    element("document-empty").hidden = true;
+    const shown = query.length > 40 ? query.slice(0, 40) + "…" : query;
+    const degraded = result.degradedReason ? " · 语义检索暂不可用，使用全文检索" : "";
+    status.textContent = result.items.length ?
+      "“" + shown + "” 找到 " + result.items.length + " 条" + degraded :
+      "没有找到与“" + shown + "” 匹配的资料。";
+  } catch (error) {
+    if (token !== documentSearchToken) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法搜索资料。可以再试一次。";
+    element("document-list").hidden = false;
+    element("document-empty").hidden = element("document-list").children.length > 0;
+  }
+}
+
 function refreshWork(name) {
+  if (!isReady()) return;
   const current = selection;
   const api = client;
   const revision = ++workRevision;
   const active = () => current === selection && revision === workRevision && page === name;
+  const files = name === "files" && Boolean(client);
+  element("memory-section").hidden = !files;
+  element("document-section").hidden = !files;
+  element("integration-section").hidden = !files;
+  element("schedule-section").hidden = !files;
+  element("channel-section").hidden = !files;
+  if (files) {
+    clearDocumentSearch();
+    clearMemorySearch();
+    void loadMemory();
+    void loadDocuments();
+    void loadIntegration();
+    void loadSchedules();
+    void loadChannels();
+  }
   void showWorkPage(name, current, client, active, async (artifact, trigger) => {
     const loaded = await showArtifact(current, artifact, false, true);
     if (loaded && active()) openReport(trigger, artifact);
   }, () => {
-    if (api === client) void refreshApprovalSummary(selection);
-  });
+    if (api === client && selection) void loadConversation(selection);
+  }, confirmApproval);
 }
 
 function showPage(name) {
+  if (!isReady()) return;
   if (page === "conversation" && name !== "conversation") rememberReadingPosition();
   if (page === "workers" && name === "conversation") clearWorkerDetail();
   page = name;
@@ -167,11 +2325,11 @@ function renderSessions(keepFocus = false) {
   const list = element("session-list");
   const query = element("session-search").value.trim().toLowerCase();
   const filtered = workspace.sessions.filter(({ title }) => title.toLowerCase().includes(query));
-  list.replaceChildren(...filtered.map((session) => {
+  list.replaceChildren(...(isReady() ? filtered : []).map((session) => {
     const item = buttonRow(session.title, () => {
       openSession(session);
       if (!narrow.matches) renderSessions(true);
-    }, session.id === selection.id);
+    }, session.id === selection?.id);
     const control = item.firstElementChild;
     control.setAttribute("aria-label", session.title);
     const heading = child("span", "", "session-top");
@@ -184,7 +2342,17 @@ function renderSessions(keepFocus = false) {
     control.append(child("span", meta, "session-meta"));
     return item;
   }));
-  element("session-empty").hidden = filtered.length > 0;
+  const empty = element("session-empty");
+  if (!isReady()) {
+    empty.hidden = true;
+  } else if (!workspace.sessions.length) {
+    empty.hidden = false;
+    empty.textContent = workspace.workflow?.enabled === true && !workspace.mainId ?
+      "绑定主会话后即可开始。" : "还没有会话。发送第一条消息即可创建。";
+  } else {
+    empty.hidden = filtered.length > 0;
+    empty.textContent = "没有找到相符的会话，换一个词试试。";
+  }
   if (keepFocus) list.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
 
@@ -225,6 +2393,92 @@ function jumpToLatest() {
   messages.focus({ preventScroll: true });
 }
 
+function appendInlineMarkdown(parent, line) {
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let last = 0;
+  for (const match of line.matchAll(pattern)) {
+    if (match.index > last) parent.append(document.createTextNode(line.slice(last, match.index)));
+    const token = match[0];
+    if (token.startsWith("**")) parent.append(child("strong", token.slice(2, -2)));
+    else parent.append(child("code", token.slice(1, -1)));
+    last = match.index + token.length;
+  }
+  if (last < line.length) parent.append(document.createTextNode(line.slice(last)));
+}
+
+function renderRichMessage(text) {
+  const container = child("div", "", "message-text rich");
+  const lines = String(text).split("\n");
+  let list = null;
+  let code = null;
+  const closeList = () => {
+    list = null;
+  };
+  const closeCode = () => {
+    if (code) container.append(code);
+    code = null;
+  };
+  for (const line of lines) {
+    if (line.startsWith("```")) {
+      if (code) closeCode();
+      else {
+        closeList();
+        code = child("pre", "", "message-code");
+        code.append(child("code"));
+      }
+      continue;
+    }
+    if (code) {
+      const body = code.firstChild;
+      body.textContent += (body.textContent ? "\n" : "") + line;
+      continue;
+    }
+    if (!line.trim()) {
+      closeList();
+      continue;
+    }
+    const heading = line.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      closeList();
+      container.append(child(heading[1].length === 1 ? "h3" : "h4", heading[2], "message-heading"));
+      continue;
+    }
+    const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+    if (bullet) {
+      if (!list || list.tagName !== "UL") {
+        list = child("ul", "", "message-list");
+        container.append(list);
+      }
+      const item = child("li");
+      appendInlineMarkdown(item, bullet[1]);
+      list.append(item);
+      continue;
+    }
+    const ordered = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    if (ordered) {
+      if (!list || list.tagName !== "OL") {
+        list = child("ol", "", "message-list");
+        container.append(list);
+      }
+      const item = child("li");
+      appendInlineMarkdown(item, ordered[1]);
+      list.append(item);
+      continue;
+    }
+    closeList();
+    const paragraph = child("p");
+    appendInlineMarkdown(paragraph, line);
+    container.append(paragraph);
+  }
+  closeCode();
+  return container;
+}
+
+function messageText(text, isUser) {
+  if (isUser) return child("p", text, "message-text");
+  return renderRichMessage(text);
+}
+
 function renderMessages(rows, follow, position) {
   const top = messages.scrollTop;
   threadLog.replaceChildren(messageEmpty, ...rows.map((row) => {
@@ -234,13 +2488,13 @@ function renderMessages(rows, follow, position) {
     const bubble = child("div", "", "message-bubble");
     const metadata = child("header", "", "message-meta");
     if (isUser) {
-      const name = workspace.ownerDisplayName || "你";
+      const name = workspace.ownerDisplayName || ownerDisplayName || "你";
       const sender = child("strong", name, "message-sender");
       sender.title = name;
       sender.dir = "auto";
       article.append(sender);
     } else {
-      metadata.append(child("strong", workspace.name, "message-author"), child("span", "主 Agent", "message-role"));
+      metadata.append(child("strong", workspace.name || "OmniOperator", "message-author"), child("span", "主 Agent", "message-role"));
     }
     const formatted = client ? formatDate(row.at, timeFormat) : row.at;
     if (formatted) {
@@ -248,7 +2502,7 @@ function renderMessages(rows, follow, position) {
       time.dateTime = row.at;
       metadata.append(time);
     }
-    bubble.append(metadata, child("p", row.text, "message-text"));
+    bubble.append(metadata, messageText(row.text, isUser));
     article.append(bubble);
     return article;
   }));
@@ -258,6 +2512,7 @@ function renderMessages(rows, follow, position) {
 
 function renderActivitySummary(current) {
   const follow = isFollowingMessages();
+  const awaiting = new Set(scopedClarifications(current).map((request) => request.runId));
   const recent = client ? current.runs.slice(-3).reverse() : [...current.runs];
   if (!client && current.approvals?.length) {
     const request = current.approvals[0];
@@ -280,8 +2535,9 @@ function renderActivitySummary(current) {
     const label = row.label || (input && input.split("\n", 1)[0].slice(0, 96)) || "会话中的工作";
     const content = child("div", "");
     const state = known ? runLabels[row.state] : "状态待确认";
+    const display = row.state === "waiting_approval" && awaiting.has(row.id) ? "等待回答" : state;
     content.append(child("strong", label, "activity-label"),
-      child("span", row.detail ? state + " · " + row.detail : state, "activity-note"));
+      child("span", row.detail ? display + " · " + row.detail : display, "activity-note"));
     item.append(mark, content);
     const at = client ? formatDate(row.at, timeFormat) : row.at;
     if (at) item.append(child("time", at, "activity-time"));
@@ -289,19 +2545,23 @@ function renderActivitySummary(current) {
   }));
   element("activity-total").textContent = recent.length + " 项";
   sessionActivity.hidden = !recent.length;
+  renderStopControl();
+  setSendState();
   if (client && follow && current === selection && conversationVisible() && current.loaded) followLatestMessages();
   else syncJumpLatest();
 }
 
 function renderSessionState(current) {
+  const awaiting = Boolean(client) && scopedClarifications(current).length > 0;
   const latest = current.runs.at(-1)?.state;
   const state = element("session-state");
-  state.dataset.state = Object.hasOwn(runLabels, latest) ? latest : "";
-  state.textContent = Object.hasOwn(runLabels, latest) ? runLabels[latest] :
-    current.id && current.id === workspace.mainId ? "主会话已选定" : "会话记录";
+  state.dataset.state = awaiting ? "waiting_approval" : Object.hasOwn(runLabels, latest) ? latest : "";
+  state.textContent = awaiting ? "等待你的回答" : Object.hasOwn(runLabels, latest) ? runLabels[latest] :
+    !current.id ? "新会话" : current.id === workspace.mainId ? "主会话已选定" : "会话记录";
 }
 
 function renderApprovalSummary(current) {
+  if (!current) return;
   const follow = isFollowingMessages();
   const waiting = current.approvals || [];
   const runIds = new Set(current.runs.map((run) => run.id));
@@ -313,12 +2573,25 @@ function renderApprovalSummary(current) {
   link.hidden = !scoped.length;
   link.textContent = scoped.length + " 项待审批";
   link.dataset.state = "waiting_approval";
-  element("session-approval").hidden = !scoped.length;
-  if (scoped.length) {
-    const request = scoped[0];
+  const panel = element("session-approval");
+  const request = scoped[0];
+  const resolved = !client && demoApprovalResolved;
+  panel.hidden = !request || resolved;
+  if (request && !resolved) {
     const target = request.arguments?.文件 ?? request.arguments?.path;
     element("session-approval-description").textContent = approvalLabel(request) +
       (typeof target === "string" ? " · " + target : "");
+    const expires = request.expiresAt ? formatDate(request.expiresAt, timeFormat) : "";
+    element("session-approval-scope").textContent = "只执行这一次" +
+      (expires ? " · " + expires + " 前有效" : "") +
+      (scoped.length > 1 ? " · 本会话还有 " + (scoped.length - 1) + " 项" : "");
+    const busy = approvalDecision === request.id;
+    const allow = element("approval-allow");
+    const deny = element("approval-deny");
+    allow.disabled = busy;
+    deny.disabled = busy;
+    allow.textContent = busy ? "正在提交…" : "允许一次";
+    deny.textContent = busy ? "正在提交…" : "拒绝";
   }
   if (current === selection && client && follow && conversationVisible() && current.loaded) {
     followLatestMessages();
@@ -328,23 +2601,397 @@ function renderApprovalSummary(current) {
 }
 
 async function refreshApprovalSummary(current) {
+  if (!current) return;
   const revision = ++current.approvalRevision;
   try {
-    const approvals = await readApprovals(current, client);
+    const signal = current.controller.signal;
+    const [approvals, clarifications] = await Promise.all([
+      readApprovals(current, client),
+      client ? client.clarifications(signal).catch((error) => {
+        if (error instanceof RequestError && error.status === 401) throw error;
+        return null;
+      }) : [],
+    ]);
     if (current !== selection || revision !== current.approvalRevision) return;
     current.approvals = approvals;
+    current.clarifications = clarifications;
     renderApprovalSummary(current);
+    renderClarificationSummary(current);
+    renderSessionState(current);
+    if (current === selection) setSendState();
     if (!client) renderActivitySummary(current);
-  } catch {
-    if (current === selection && revision === current.approvalRevision) {
-      current.approvals = null;
-      renderApprovalSummary(current);
+  } catch (error) {
+    if (current !== selection || revision !== current.approvalRevision) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
     }
+    current.approvals = null;
+    current.clarifications = null;
+    renderApprovalSummary(current);
+    renderClarificationSummary(current);
   }
+}
+
+function notifySession(message) {
+  const notice = element("session-notice");
+  notice.textContent = message || "";
+  notice.hidden = !notice.textContent;
+}
+
+function scopedClarifications(current) {
+  const waiting = current.clarifications || [];
+  if (!client) return waiting;
+  const runIds = new Set(current.runs.map((run) => run.id));
+  return waiting.filter((request) => runIds.has(request.runId));
+}
+
+function currentClarification() {
+  return selection ? scopedClarifications(selection)[0] : undefined;
+}
+
+function clarificationName(question, index) {
+  return question.qid || "q" + index;
+}
+
+function clarificationFields(question, index) {
+  return [...element("clarification-questions").querySelectorAll(`[name="${clarificationName(question, index)}"]`)];
+}
+
+function renderClarificationQuestions(request) {
+  const container = element("clarification-questions");
+  container.replaceChildren(...request.questions.map((question, index) => {
+    const fieldset = child("fieldset", "", "clarification-question");
+    fieldset.append(child("legend", question.question || "请补充信息"));
+    if (question.choices?.length) {
+      const type = question.multiSelect ? "checkbox" : "radio";
+      for (const choice of question.choices) {
+        const label = child("label", "", "clarification-choice");
+        const input = document.createElement("input");
+        input.type = type;
+        input.name = clarificationName(question, index);
+        input.value = choice;
+        label.append(input, child("span", choice));
+        fieldset.append(label);
+      }
+    } else {
+      const input = document.createElement("textarea");
+      input.name = clarificationName(question, index);
+      input.rows = 2;
+      input.setAttribute("aria-label", question.question || "回答");
+      fieldset.append(input);
+    }
+    return fieldset;
+  }));
+}
+
+function clarificationHasAnswer() {
+  const request = renderedClarificationRequest;
+  if (!request) return false;
+  return request.questions.some((question, index) => {
+    const fields = clarificationFields(question, index);
+    return question.choices?.length ?
+      fields.some((field) => field.checked) : fields.some((field) => field.value.trim());
+  });
+}
+
+function updateClarificationSubmit() {
+  element("clarification-submit").disabled = clarificationBusy || !clarificationHasAnswer();
+}
+
+function collectClarificationAnswers(request) {
+  const answers = {};
+  request.questions.forEach((question, index) => {
+    const name = clarificationName(question, index);
+    const fields = clarificationFields(question, index);
+    if (!question.choices?.length) {
+      const value = fields[0]?.value.trim();
+      if (value) answers[name] = value;
+    } else if (question.multiSelect) {
+      const values = fields.filter((field) => field.checked).map((field) => field.value);
+      if (values.length) answers[name] = JSON.stringify(values);
+    } else {
+      const selected = fields.find((field) => field.checked);
+      if (selected) answers[name] = selected.value;
+    }
+  });
+  return answers;
+}
+
+function renderClarificationSummary(current) {
+  if (!current) return;
+  const follow = isFollowingMessages();
+  const panel = element("session-clarification");
+  const scoped = scopedClarifications(current);
+  const request = scoped[0];
+  if (!request) {
+    panel.hidden = true;
+    renderedClarification = "";
+    renderedClarificationRequest = null;
+    element("clarification-questions").replaceChildren();
+    element("clarification-status").textContent = "";
+    syncJumpLatest();
+    return;
+  }
+  panel.hidden = false;
+  const expires = request.expiresAt ? formatDate(request.expiresAt, timeFormat) : "";
+  element("session-clarification-scope").textContent = "请回答后继续" +
+    (expires ? " · " + expires + " 前有效" : "") +
+    (scoped.length > 1 ? " · 本会话还有 " + (scoped.length - 1) + " 项" : "");
+  const key = request.id + ":" + request.revision;
+  if (key !== renderedClarification) {
+    renderedClarification = key;
+    renderedClarificationRequest = request;
+    renderClarificationQuestions(request);
+    element("clarification-status").textContent = "";
+  }
+  element("clarification-skip").disabled = clarificationBusy;
+  element("clarification-submit").textContent = clarificationBusy ? "正在提交…" : "提交回答";
+  updateClarificationSubmit();
+  if (current === selection && client && follow && conversationVisible() && current.loaded) {
+    followLatestMessages();
+  } else {
+    syncJumpLatest();
+  }
+}
+
+function handleClarificationFailure(api, error, fallback) {
+  if (api !== client) return;
+  if (error instanceof RequestError && error.status === 401) {
+    expireConnection();
+    return;
+  }
+  if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+    notifySession("这次提问已经更新，已重新读取。");
+    if (selection) {
+      void refreshApprovalSummary(selection);
+      void refreshActivitySummary(selection).catch(() => {});
+    }
+    return;
+  }
+  notifySession(fallback + "。可以再试一次。");
+}
+
+async function settleClarification(api, request, receipt) {
+  const state = await settleRunAfterDecision(api, request.runId);
+  if (api !== client) return;
+  notifySession(receipt);
+  if (state === "unavailable") notifySession(receipt + " 暂时无法读取后续进度。");
+  if (!selection) return;
+  try {
+    await loadConversation(selection);
+    await refreshApprovalSummary(selection);
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) expireConnection();
+  }
+}
+
+async function submitClarification() {
+  const request = currentClarification();
+  if (!request || !client || clarificationBusy) return;
+  const answers = collectClarificationAnswers(request);
+  if (!Object.keys(answers).length) {
+    element("clarification-status").textContent = "请先回答至少一个问题。";
+    return;
+  }
+  const api = client;
+  clarificationBusy = true;
+  element("clarification-status").textContent = "正在提交回答…";
+  renderClarificationSummary(selection);
+  try {
+    await api.respondClarification(request, answers, AbortSignal.timeout(15000));
+    await settleClarification(api, request, "回答已提交。");
+  } catch (error) {
+    handleClarificationFailure(api, error, "回答没有提交");
+  } finally {
+    clarificationBusy = false;
+    if (selection) renderClarificationSummary(selection);
+  }
+}
+
+async function skipClarification() {
+  const request = currentClarification();
+  if (!request || !client || clarificationBusy) return;
+  const api = client;
+  clarificationBusy = true;
+  element("clarification-status").textContent = "正在跳过…";
+  renderClarificationSummary(selection);
+  try {
+    await api.cancelClarification(request, "用户跳过了这次提问", AbortSignal.timeout(15000));
+    await settleClarification(api, request, "已跳过这次提问。");
+  } catch (error) {
+    handleClarificationFailure(api, error, "这次提问没有跳过");
+  } finally {
+    clarificationBusy = false;
+    if (selection) renderClarificationSummary(selection);
+  }
+}
+
+function currentApprovalRequest() {
+  const waiting = selection?.approvals || [];
+  if (!client) return waiting[0];
+  const runIds = new Set((selection?.runs || []).map((run) => run.id));
+  return waiting.find((request) => runIds.has(request.runId));
+}
+
+function confirmApproval(request) {
+  if (approvalDialog.open) approvalDialog.close();
+  const label = approvalLabel(request);
+  element("approval-dialog-summary").textContent = "将执行 " + label + "，只会这一次。";
+  element("approval-dialog-tool").textContent = label + (label === request.tool ? "" : " · " + request.tool);
+  const payload = JSON.stringify(request.arguments ?? {}, null, 2);
+  element("approval-dialog-arguments").textContent = payload.length > 4000 ? payload.slice(0, 4000) + "…" : payload;
+  element("approval-dialog-error").textContent = "";
+  element("approval-confirm").disabled = false;
+  element("approval-cancel").disabled = false;
+  return new Promise((resolve) => {
+    approvalConfirm = resolve;
+    showDialog(approvalDialog, document.activeElement);
+    element("approval-cancel").focus();
+  });
+}
+
+async function settleRunAfterDecision(api, runId) {
+  const deadline = performance.now() + 20000;
+  let state = "waiting_approval";
+  let leftWaiting = false;
+  while (api === client && performance.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    try {
+      state = await api.run(runId, AbortSignal.timeout(8000));
+    } catch {
+      return "unavailable";
+    }
+    if (api !== client) return "unavailable";
+    if (terminalRuns.has(state)) return state;
+    if (state !== "waiting_approval") leftWaiting = true;
+    else if (leftWaiting) return "waiting_approval";
+  }
+  return state;
+}
+
+async function decideApproval(request, allowed) {
+  if (!request || approvalDecision) return;
+  if (!client) {
+    demoApprovalResolved = true;
+    notifySession(allowed ? "演示中已记录这次允许。" : "演示中已记录这次拒绝。");
+    renderApprovalSummary(selection);
+    return;
+  }
+  if (allowed && !(await confirmApproval(request))) return;
+  const api = client;
+  approvalDecision = request.id;
+  renderApprovalSummary(selection);
+  try {
+    await api.decide(request, allowed, AbortSignal.timeout(15000));
+    const state = await settleRunAfterDecision(api, request.runId);
+    if (api !== client) return;
+    notifySession(allowed ? "已记录这次允许。" : "已记录这次拒绝。");
+    if (state === "unavailable") notifySession("决定已提交，暂时无法读取后续进度。");
+    if (selection) {
+      try {
+        await loadConversation(selection);
+        await refreshApprovalSummary(selection);
+      } catch (error) {
+        if (error instanceof RequestError && error.status === 401) expireConnection();
+      }
+    }
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+      notifySession(error.status === 409 ? "审批的策略已更新，已重新读取当前请求。" : "这项审批已经处理过，已重新读取。");
+      if (selection) {
+        await refreshApprovalSummary(selection);
+        await refreshActivitySummary(selection).catch(() => {});
+      }
+    } else {
+      notifySession("暂时无法确认决定。可以再试一次；同一请求不会重复执行。");
+    }
+  } finally {
+    approvalDecision = null;
+    if (selection) renderApprovalSummary(selection);
+  }
+}
+
+const activeRunStates = new Set(["queued", "running", "waiting_approval", "cancelling"]);
+
+function activeRun(current = selection) {
+  if (!current?.runs) return undefined;
+  return [...current.runs].reverse().find((run) => activeRunStates.has(run.state));
+}
+
+function renderStopControl() {
+  const button = element("stop");
+  const run = activeRun();
+  const stopping = Boolean(run && stoppingRun === run.id);
+  button.hidden = !run || !client;
+  button.disabled = !run || !client || stopping || run.state === "cancelling";
+  button.textContent = stopping || run?.state === "cancelling" ? "正在停止…" : "停止";
+  button.setAttribute("aria-label", run ? "停止这次运行" : "停止");
+}
+
+async function stopRun() {
+  const current = selection;
+  const run = activeRun(current);
+  const api = client;
+  if (!api || !run || stoppingRun) return;
+  stoppingRun = run.id;
+  renderStopControl();
+  setSendState("正在停止…");
+  let state = run.state;
+  try {
+    await api.cancel(run.id, AbortSignal.timeout(12000));
+    const deadline = performance.now() + 15000;
+    while (api === client && current === selection && !terminalRuns.has(state) && performance.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 350));
+      state = await api.run(run.id, AbortSignal.timeout(8000));
+      if (api !== client || current !== selection) return;
+      setSendState(terminalRuns.has(state) ? "" : (runLabels[state] || "正在停止…"));
+    }
+    if (api !== client || current !== selection) return;
+    notifySession(terminalRuns.has(state) ? "已停止。" : "停止请求已提交，稍后确认终态。");
+    setSendState("");
+    if (current === selection) {
+      try {
+        await loadConversation(current);
+      } catch (error) {
+        if (error instanceof RequestError && error.status === 401) expireConnection();
+      }
+    }
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    await refreshActivitySummary(current).catch(() => {});
+    notifySession("停止请求没有完成。已重新读取运行状态。");
+    if (current === selection) setSendState("");
+  } finally {
+    stoppingRun = null;
+    renderStopControl();
+  }
+}
+
+function renderReviseButton() {
+  const button = element("revise-goal");
+  const ticket = selection?.ticket;
+  button.hidden = !(client && ticket?.id && selection?.id === workspace.mainId &&
+    !selection.ticketActive && !sending && !reviseBusy);
 }
 
 function renderCoordination(snapshot) {
   const ticket = snapshot?.ticket;
+  if (selection) {
+    selection.ticket = ticket?.id ? ticket : null;
+    const ticketTasks = Array.isArray(snapshot?.workers) ? snapshot.workers : [];
+    selection.ticketActive = ticketTasks.some((worker) => worker.kind === "ticket" &&
+      ["queued", "running", "waiting_peer", "waiting_approval", "cancelling"].includes(worker.state));
+  }
   const label = element("session-ticket");
   label.textContent = ticket?.id ? "Ticket " + ticket.id.slice(0, 8) +
     (Number.isInteger(ticket.version) ? " · 目标 v" + ticket.version : "") : "";
@@ -355,21 +3002,98 @@ function renderCoordination(snapshot) {
   if (!workers.hidden) workers.textContent = snapshot.workers.length + " 个 Worker";
   if (!tasks.hidden) tasks.textContent = snapshot.tasks.length + " 项任务";
   element("session-work-meta").hidden = workers.hidden && tasks.hidden;
+  renderReviseButton();
+}
+
+function stopTicketPoll() {
+  clearTimeout(ticketTimer);
+  ticketTimer = undefined;
+  ticketPollUntil = 0;
+  ticketTailUntil = 0;
+}
+
+function scheduleTicketPoll(current, coordination) {
+  if (!client || !coordination || !workspace.workflow?.enabled || current.id !== workspace.mainId) {
+    stopTicketPoll();
+    return;
+  }
+  if (ticketPollUntil === -1) return;
+  const tasks = Array.isArray(coordination.workers) ?
+    coordination.workers.filter((worker) => worker.kind === "ticket") : [];
+  const active = tasks.some((task) =>
+    ["queued", "running", "waiting_peer", "waiting_approval", "cancelling"].includes(task.state)) ||
+    (Boolean(coordination.ticket) && tasks.length === 0);
+  if (!active) {
+    const version = Number.isInteger(coordination.ticket?.version) ? coordination.ticket.version : null;
+    const delivered = version !== null && Number.isInteger(current.deliveryVersion) &&
+      current.deliveryVersion >= version;
+    if (version !== null && !delivered) {
+      if (!ticketTailUntil) ticketTailUntil = performance.now() + 12000;
+      if (performance.now() >= ticketTailUntil) {
+        ticketTailUntil = 0;
+        ticketPollUntil = 0;
+        return;
+      }
+      if (ticketTimer) return;
+      ticketTimer = setTimeout(() => {
+        ticketTimer = undefined;
+        if (client && current === selection) void loadConversation(current);
+        else stopTicketPoll();
+      }, 800);
+      return;
+    }
+    ticketTailUntil = 0;
+    if (ticketTimer) return;
+    ticketPollUntil = 0;
+    return;
+  }
+  ticketTailUntil = 0;
+  if (ticketTimer) return;
+  if (!ticketPollUntil) ticketPollUntil = performance.now() + 120000;
+  if (performance.now() >= ticketPollUntil) {
+    ticketPollUntil = -1;
+    return;
+  }
+  ticketTimer = setTimeout(() => {
+    ticketTimer = undefined;
+    if (client && current === selection) void loadConversation(current);
+    else stopTicketPoll();
+  }, 2000);
 }
 
 async function refreshActivitySummary(current) {
+  if (!current) return;
   const revision = ++current.activityRevision;
   const api = client;
   const isExample = current.id === demoWorkspace.mainId;
-  const rows = api ? await api.runs(current.id, current.controller.signal) : isExample ? demoWork.activity : [];
+  let rows;
+  try {
+    rows = api ? await api.runs(current.id, current.controller.signal) : isExample ? demoWork.activity : [];
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) expireConnection();
+    throw error;
+  }
   if (current !== selection || revision !== current.activityRevision) return;
   current.runs = rows;
   renderSessionState(current);
   renderApprovalSummary(current);
+  renderClarificationSummary(current);
   renderActivitySummary(current);
-  const coordination = api ? await api.coordination(current.id, rows.at(-1), current.controller.signal) :
-    isExample ? demoWork : null;
-  if (current === selection && revision === current.activityRevision) renderCoordination(coordination);
+  let coordination = null;
+  if (api) {
+    try {
+      coordination = await api.coordination(current.id, rows.at(-1), current.controller.signal);
+    } catch (error) {
+      if (error instanceof RequestError && error.status === 401) expireConnection();
+      coordination = null;
+    }
+  } else if (isExample) {
+    coordination = demoWork;
+  }
+  if (current === selection && revision === current.activityRevision) {
+    renderCoordination(coordination);
+    scheduleTicketPoll(current, coordination);
+  }
 }
 
 function renderArtifactChoices(current) {
@@ -425,10 +3149,16 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
       element("artifact-meta").hidden = !element("artifact-meta").textContent;
       element("artifact-body").textContent = content.length > 920 ? content.slice(0, 920) + "…" : content;
       element("artifact-preview").hidden = false;
+      element("revoke-artifact").hidden = !client;
+      void refreshArtifactShares();
       element("artifacts-status").textContent = "";
       return true;
-    } catch {
+    } catch (error) {
       if (current === selection && request === artifactRequest && !request.controller.signal.aborted) {
+        if (error instanceof RequestError && error.status === 401) {
+          expireConnection();
+          return false;
+        }
         current.artifactFailure = key;
         element("artifacts-status").textContent = "暂时打不开这份产物。可以再选一次试试。";
       }
@@ -440,9 +3170,40 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
   return request.promise;
 }
 
+function updateTranscriptExport() {
+  element("export-transcript").hidden = !selection || !Array.isArray(selection.rows) || selection.rows.length === 0;
+}
+
+function downloadTranscript() {
+  const current = selection;
+  if (!current || !Array.isArray(current.rows) || current.rows.length === 0) {
+    element("composer-status").textContent = "还没有可导出的对话。";
+    return;
+  }
+  const title = element("session-title").textContent.trim() || "对话";
+  const lines = ["# " + title, ""];
+  for (const row of current.rows) {
+    const when = row.at ? formatDate(row.at, timeFormat) : "";
+    const who = row.role === "user" ? (ownerDisplayName || "你") : "Agent";
+    lines.push("## " + who + (when ? " · " + when : ""), "", row.text || "", "");
+  }
+  const base = title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "对话";
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = base + ".md";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  element("composer-status").textContent = "已开始导出对话。";
+}
+
 async function loadConversation(current, follow = false) {
+  const revision = ++current.loadRevision;
   const rows = client ? await client.messages(current.id, current.controller.signal) : demoThreads[current.id] ?? [];
-  if (current !== selection) return;
+  if (current !== selection || revision !== current.loadRevision) return;
   messages.removeAttribute("aria-busy");
   const firstLoad = !current.loaded;
   const visible = conversationVisible();
@@ -456,19 +3217,36 @@ async function loadConversation(current, follow = false) {
   }
   current.rows = rows;
   current.loaded = true;
+  updateTranscriptExport();
   rememberReadingPosition();
   syncJumpLatest();
   void refreshApprovalSummary(current);
   void refreshActivitySummary(current).catch(() => {
     // The conversation remains readable when its supplemental work history is unavailable.
   });
-  const latest = new Map();
-  for (const row of [...rows].reverse()) {
-    for (const report of row.artifacts) {
-      if (!latest.has(report.id)) latest.set(report.id, report);
+  let reports;
+  const deliveries = client ? rows.filter((row) => row.delivery) : [];
+  if (client) {
+    // The latest OmniWeave delivery owns the session's artifact set. A newer
+    // goal version can drop or revoke an artifact; old deliveries must not keep
+    // its body on screen.
+    current.deliveryVersion = deliveries.length ? deliveries.at(-1).deliveryVersion ?? null : null;
+    if (revisionAwaiting && revisionAwaiting.sessionId === current.id &&
+        Number.isInteger(current.deliveryVersion) && current.deliveryVersion >= revisionAwaiting.version) {
+      const delivered = current.deliveryVersion;
+      revisionAwaiting = null;
+      if (current === selection) notifySession("第 " + delivered + " 版已交付。");
     }
+    reports = deliveries.length ? [...deliveries.at(-1).artifacts] : [];
+  } else {
+    const latest = new Map();
+    for (const row of [...rows].reverse()) {
+      for (const report of row.artifacts) {
+        if (!latest.has(report.id)) latest.set(report.id, report);
+      }
+    }
+    reports = [...latest.values()];
   }
-  const reports = [...latest.values()];
   if (reports.length !== current.artifacts.length ||
       reports.some((report, index) => report.id !== current.artifacts[index].id ||
         report.version !== current.artifacts[index].version || report.name !== current.artifacts[index].name)) {
@@ -477,7 +3255,7 @@ async function loadConversation(current, follow = false) {
     if (page === "files") refreshWork(page);
   }
   element("artifact-empty").hidden = reports.length > 0;
-  const preferred = latest.get(current.artifactId) ?? current.artifacts[0];
+  const preferred = reports.find((report) => report.id === current.artifactId) ?? reports[0];
   if (!preferred) {
     artifactRequest?.controller.abort();
     artifactRequest = undefined;
@@ -486,6 +3264,9 @@ async function loadConversation(current, follow = false) {
     current.artifactFailure = null;
     artifactSelections.delete(current.id);
     element("artifact-preview").hidden = true;
+    element("artifact-title").textContent = "";
+    element("artifact-meta").textContent = "";
+    element("artifact-body").textContent = "";
     element("artifacts-status").textContent = "";
   } else if (preferred.id !== current.artifactId ||
       (preferred.version ?? null) !== current.artifactVersion || current.content === null) {
@@ -493,17 +3274,121 @@ async function loadConversation(current, follow = false) {
   }
 }
 
+function renderWorkflowBanner() {
+  const enabled = isReady() && Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
+  element("workflow-banner").hidden = !enabled;
+  if (!enabled) return;
+  const button = element("bind-main-session");
+  button.textContent = selection?.id ? "把当前会话设为主会话" : "新建主会话并绑定";
+  button.disabled = bindingBusy;
+}
+
+async function bindCurrentSession() {
+  const api = client;
+  if (!api || bindingBusy) return;
+  const current = selection;
+  const requested = current?.id || null;
+  const button = element("bind-main-session");
+  const previousLabel = button.textContent;
+  bindingBusy = true;
+  button.textContent = "正在绑定…";
+  renderWorkflowBanner();
+  try {
+    const bound = await api.bindMainSession(requested, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    workspace = { ...workspace, mainId: bound, canStart: false, workflow: { enabled: true, bound: true } };
+    if (current?.id === bound) {
+      renderSessions();
+      renderSessionState(current);
+      void loadConversation(current);
+      setSendState();
+    } else {
+      let sessions = workspace.sessions;
+      try {
+        const fresh = await api.sessions(AbortSignal.timeout(8000));
+        if (api === client) sessions = fresh;
+      } catch {
+        // The binding response is authoritative; the list catches up on the next read.
+      }
+      if (api !== client) return;
+      if (!sessions.some((session) => session.id === bound)) {
+        sessions = [{ id: bound, title: "主会话", at: "" }, ...sessions];
+      }
+      workspace = { ...workspace, sessions };
+      openSession(sessions.find((session) => session.id === bound));
+    }
+    notifySession("已绑定主会话。");
+    renderWorkflowBanner();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      notifySession("实例没有开启协作模式，暂时不能绑定主会话。");
+    } else if (error instanceof RequestError && (error.status === 403 || error.status === 404)) {
+      notifySession("这个会话不能作为主会话。可以换一个会话再试。");
+    } else {
+      notifySession("主会话没有绑定。可以再试一次。");
+    }
+  } finally {
+    bindingBusy = false;
+    button.textContent = previousLabel;
+    renderWorkflowBanner();
+  }
+}
+
+function renderModelBanner() {
+  const ready = isReady() && Boolean(client);
+  element("model-banner").hidden = !(ready && connection.model?.ready === false);
+  renderWorkflowBanner();
+}
+
 function setSendState(status) {
-  const historical = selection.id !== workspace.mainId || (!selection.id && !workspace.canStart);
-  draft.disabled = historical || sending;
-  send.disabled = historical || sending || !draft.value.trim();
+  const current = selection;
+  const ready = isReady();
+  const model = Boolean(client) && connection.model?.ready === false;
+  const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
+  const historical = Boolean(current) &&
+    (current.id !== workspace.mainId || (!current.id && !workspace.canStart));
+  const busy = Boolean(current) && sending && sendingSelection === current;
+  draft.disabled = !ready || !current || historical || busy || unbound;
+  send.disabled = !ready || !current || historical || busy || !draft.value.trim() || model || unbound;
   element("send-label").textContent = client ? "发送" : "保存草稿";
-  element("composer-status").textContent = status ?? (historical ?
-    (workspace.mainId ? "你可以在主会话里继续交谈。" : "请先在实例中选定主会话。") :
-    client ? "" : "草稿保留在此页");
+  let message = status ?? "";
+  if (!message) {
+    const run = activeRun(current);
+    const awaiting = Boolean(client) && Boolean(current) && scopedClarifications(current).length > 0;
+    if (!ready) message = "";
+    else if (busy) message = "正在发送…";
+    else if (unbound) message = "协作模式已开启，但还没有绑定主会话。";
+    else if (model) message = "";
+    else if (awaiting) message = "正在等待你的回答。";
+    else if (run?.state === "waiting_approval") message = "正在等待你的决定。";
+    else if (stoppingRun || run?.state === "cancelling") message = "正在停止…";
+    else if (run) message = "正在处理，可继续输入或停止。";
+    else if (historical) message = workspace.mainId ? "你可以在主会话里继续交谈。" : "请先在实例中选定主会话。";
+    else if (!client) message = "草稿保留在此页";
+  }
+  element("composer-status").textContent = message;
+  renderModelBanner();
+  renderStopControl();
+  renderReviseButton();
 }
 
 function openSession(session) {
+  if (!isReady()) return;
+  stopTicketPoll();
+  if (element("revise-dialog").open) element("revise-dialog").close();
+  notifySession("");
+  demoApprovalResolved = false;
+  clarificationBusy = false;
+  renderedClarification = "";
+  renderedClarificationRequest = null;
+  element("session-clarification").hidden = true;
+  element("clarification-questions").replaceChildren();
+  element("clarification-status").textContent = "";
   if (selection) {
     drafts.set(selection.id, draft.value);
     rememberReadingPosition();
@@ -526,9 +3411,17 @@ function openSession(session) {
     approvalRevision: 0,
     runs: [],
     approvals: null,
+    clarifications: null,
+    ticket: null,
+    ticketActive: false,
+    deliveryVersion: null,
+    loadRevision: 0,
   };
-  element("session-title").textContent = session?.title || "和 " + workspace.name + " 聊聊";
-  const context = requested.id === workspace.mainId ? workspace.name + " · 主会话" : "会话记录";
+  element("session-title").textContent = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
+  const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
+  const context = !requested.id ?
+    (client ? (unbound ? "先绑定主会话，才能在这里发令" : "发送第一条消息后由实例创建") : "演示会话 · " + workspace.name) :
+    requested.id === workspace.mainId ? workspace.name + " · 主会话" : "会话记录";
   element("session-context").textContent = client ? context : "演示会话 · " + workspace.name;
   renderSessionState(requested);
   renderApprovalSummary(requested);
@@ -540,6 +3433,7 @@ function openSession(session) {
   sessionActivity.hidden = true;
   activitySummaryList.replaceChildren();
   renderMessages([], false);
+  updateTranscriptExport();
   if (client && requested.id) {
     element("artifact-empty").hidden = true;
     messageEmpty.hidden = true;
@@ -552,17 +3446,21 @@ function openSession(session) {
     closePane(false);
     element("workspace").focus();
   }
-  void loadConversation(requested, true).catch(() => {
-    if (requested === selection) {
-      messages.removeAttribute("aria-busy");
-      messageEmpty.hidden = false;
-      messageEmpty.textContent = "会话暂时无法读取。可以重新选择会话。";
-      element("artifacts-status").textContent = "暂时无法查看这段会话的产物。";
+  void loadConversation(requested, true).catch((error) => {
+    if (requested !== selection) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
     }
+    messages.removeAttribute("aria-busy");
+    messageEmpty.hidden = false;
+    messageEmpty.textContent = "会话暂时无法读取。可以重新选择会话。";
+    element("artifacts-status").textContent = "暂时无法查看这段会话的产物。";
   });
 }
 
 function openWorkPage(name) {
+  if (!isReady()) return;
   showPage(name);
   element("work-title").focus();
 }
@@ -573,133 +3471,326 @@ for (const shortcut of document.querySelectorAll("[data-open-page]")) {
   shortcut.addEventListener("click", () => openWorkPage(shortcut.dataset.openPage));
 }
 
-function useWorkspace(api, nextWorkspace) {
-  receiptCheck?.abort();
-  selection?.controller.abort();
-  selection = undefined;
-  artifactRequest?.controller.abort();
-  artifactRequest = undefined;
-  uncertain = undefined;
-  sending = false;
-  drafts.clear();
-  positions.clear();
-  artifactSelections.clear();
-  client = api;
-  workspace = nextWorkspace;
-  element("workspace-persona").textContent = workspace.name;
-  const connection = element("connection-status");
-  connection.textContent = api ? "已连接实例" : "本地演示";
-  connection.dataset.state = api ? "connected" : "demo";
-  element("disconnect").hidden = !api;
-  element("session-search").value = "";
-  openSession(workspace.sessions.find((session) => session.id === workspace.mainId) ?? workspace.sessions[0]);
-}
-
 async function watchReply(api, receipt, check) {
   let state = "queued";
   while (!terminalRuns.has(state) && !check.signal.aborted) {
     const previous = state;
     state = await api.run(receipt.runId, check.signal);
     if (check.signal.aborted || api !== client) return;
-    if (selection.id === receipt.sessionId && previous !== state) {
-      setSendState(runLabels[state] || "正在确认处理进度");
+    if (selection?.id === receipt.sessionId && previous !== state) {
+      if (!terminalRuns.has(state)) setSendState(runLabels[state] || "正在确认处理进度");
       await loadConversation(selection);
+      if (terminalRuns.has(state) && selection?.id === receipt.sessionId) setSendState();
     }
     if (terminalRuns.has(state) || !Object.hasOwn(runLabels, state)) return;
     await new Promise((resolve) => setTimeout(resolve, state === "waiting_approval" ? 2000 : 900));
   }
 }
 
+async function acceptReceipt(api, sender, receipt, pending) {
+  const targetId = receipt.sessionId;
+  let sessions = workspace.sessions;
+  try {
+    const fresh = await api.sessions(AbortSignal.timeout(8000));
+    if (api === client) sessions = fresh;
+  } catch {
+    // The receipt is authoritative; the session list catches up on the next read.
+  }
+  if (api !== client) return;
+  if (!sessions.some((session) => session.id === targetId)) {
+    sessions = [{
+      id: targetId,
+      title: pending.text.split("\n", 1)[0].slice(0, 56) || "新会话",
+      at: "",
+    }, ...sessions];
+  }
+  workspace = { ...workspace, sessions, mainId: workspace.mainId || targetId };
+  const server = sessions.find((session) => session.id === targetId);
+  const sameConversation = selection === sender || selection?.id === targetId;
+  if (!sameConversation) {
+    renderSessions();
+    return;
+  }
+  if (!pending.goalUpdate) {
+    draft.value = "";
+    drafts.delete(targetId);
+  }
+  if (sender.id !== targetId && selection === sender) {
+    openSession(server);
+  } else if (selection?.id === targetId) {
+    renderSessions();
+    void loadConversation(selection);
+    setSendState("消息已送出。");
+  }
+}
+
 const connectionForm = element("connection-form");
-const connectButton = connectionForm.querySelector('button[type="submit"]');
+const connectButton = element("connect");
 const password = element("owner-token");
+
+function beginManualConnect() {
+  if (mode !== "instance") return;
+  manualStarted = true;
+  if (connectionAttempt) {
+    connectionAttempt.abort();
+    connectionAttempt = undefined;
+  }
+}
+
+for (const type of ["input", "pointerdown"]) {
+  password.addEventListener(type, beginManualConnect);
+}
 
 connectionForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (mode === "preview") return;
   const token = password.value.trim();
-  if (connectionAttempt || !token) return;
-  const attempt = connectionAttempt = new AbortController();
+  if (!token) {
+    element("connection-error").textContent = "请填入所有者令牌。";
+    password.focus();
+    return;
+  }
+  beginManualConnect();
+  const hadWorkspace = isReady();
   connectButton.disabled = true;
   element("connection-error").textContent = "正在连接…";
-  const api = new WorkbenchClient(token);
-  try {
-    const signal = AbortSignal.any([attempt.signal, AbortSignal.timeout(12000)]);
-    const metadata = await api.workspace(signal);
-    if (attempt.signal.aborted) return;
-    useWorkspace(api, metadata);
+  const connected = await connectWith(token);
+  if (connected) {
+    element("connection-error").textContent = "";
     settings.close();
-  } catch (error) {
-    if (!attempt.signal.aborted) {
-      element("connection-error").textContent = error instanceof RequestError && error.status === 401 ?
-        "凭据未通过验证。请检查后再试。" : "暂时无法连接实例。你仍可查看本地演示。";
-    }
-  } finally {
-    if (connectionAttempt === attempt) {
-      connectionAttempt = undefined;
-      connectButton.disabled = false;
-      password.value = "";
+    element("workspace").focus({ preventScroll: true });
+  } else if (!isReady() || hadWorkspace) {
+    if (!element("connection-error").textContent) {
+      element("connection-error").textContent = "暂时无法连接实例。";
     }
   }
+  password.value = "";
 });
 
+element("save-owner-name").addEventListener("click", saveOwnerName);
+element("save-persona").addEventListener("click", () => void savePersona());
+element("new-model").addEventListener("click", () => void openModelDialog());
+element("edit-model").addEventListener("click", () => void openModelEdit());
+element("disable-model").addEventListener("click", openModelDisable);
+element("model-disable-confirm").addEventListener("click", () => void confirmModelDisable());
+element("model-disable-cancel").addEventListener("click", closeModelDisable);
+element("close-model-disable").addEventListener("click", closeModelDisable);
+element("model-disable-dialog").addEventListener("cancel", (event) => {
+  if (modelDisableBusy) event.preventDefault();
+});
+element("model-disable-dialog").addEventListener("close", () => {
+  if (!modelDisableBusy) {
+    element("model-disable-status").textContent = "";
+    modelDisableTarget = null;
+  }
+});
+element("model-create").addEventListener("click", () => void submitNewModel());
+element("model-dialog-cancel").addEventListener("click", closeModelDialog);
+element("close-model-dialog").addEventListener("click", closeModelDialog);
+element("model-dialog").addEventListener("cancel", (event) => {
+  if (modelCreateBusy) event.preventDefault();
+});
+element("model-dialog").addEventListener("close", () => {
+  if (!modelCreateBusy) {
+    element("model-dialog-status").textContent = "";
+    modelEditTarget = null;
+  }
+});
+element("switch-model").addEventListener("click", () => void switchSelectedModel());
+element("model-select").addEventListener("change", () => {
+  if (!modelChoices.length) return;
+  element("model-status").textContent = "";
+});
+element("owner-name").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter") return;
+  event.preventDefault();
+  saveOwnerName();
+});
+element("connection-status").addEventListener("click", (event) => {
+  openConnectionDialog({ focusToken: mode === "instance" && !isReady(), trigger: event.currentTarget });
+});
+element("open-settings").addEventListener("click", (event) => {
+  openConnectionDialog({ focusToken: mode === "instance" && !isReady(), trigger: event.currentTarget });
+});
+element("connection-action").addEventListener("click", runConnectionPrimary);
+element("connection-retry").addEventListener("click", retryConnection);
+element("close-settings").addEventListener("click", () => settings.close());
+element("preview-close").addEventListener("click", () => settings.close());
+element("agent-select").addEventListener("change", () => void switchAgent(element("agent-select").value));
+element("disconnect").addEventListener("click", disconnect);
+
 settings.addEventListener("close", () => {
-  connectionAttempt?.abort();
-  connectionAttempt = undefined;
+  const interrupted = Boolean(connectionAttempt);
+  if (interrupted && mode !== "preview") {
+    connectionAttempt.abort();
+    connectionAttempt = undefined;
+  }
   connectButton.disabled = false;
   password.value = "";
   element("connection-error").textContent = "";
+  if (interrupted && !isReady() && connection.phase === "connecting") {
+    setPhase("disconnected");
+  }
 });
+
+async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
+  sending = true;
+  sendingSelection = sender;
+  setSendState("正在发送…");
+  try {
+    const receipt = await api.send(
+      pending.id, pending.text, pending.key, AbortSignal.timeout(15000), pending.goalUpdate,
+    );
+    if (api !== client) return null;
+    uncertainSends.delete(sender.id);
+    sending = false;
+    sendingSelection = undefined;
+    if (clearDraft) drafts.delete(sender.id);
+    await acceptReceipt(api, sender, receipt, pending);
+    receiptCheck?.abort();
+    const check = receiptCheck = new AbortController();
+    void watchReply(api, receipt, check).catch((error) => {
+      if (check.signal.aborted) return;
+      if (error instanceof RequestError && error.status === 401) {
+        expireConnection();
+        return;
+      }
+      if (client === api && selection?.id === receipt.sessionId) {
+        setSendState("消息已送出，暂时无法读取进度。");
+      }
+    });
+    return receipt;
+  } catch (error) {
+    if (api !== client) return null;
+    sending = false;
+    sendingSelection = undefined;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      throw error;
+    }
+    const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
+    if (rejected) uncertainSends.delete(sender.id);
+    else uncertainSends.set(sender.id, pending);
+    if (selection === sender) {
+      setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
+    }
+    throw error;
+  }
+}
+
+function updateReviseControls() {
+  element("revise-submit").disabled = reviseBusy;
+  element("revise-cancel").disabled = reviseBusy;
+  element("close-revise").disabled = reviseBusy;
+  element("revise-draft").readOnly = reviseBusy;
+}
+
+function openReviseDialog() {
+  if (!client || !selection?.ticket?.id || selection.ticketActive || sending) return;
+  reviseBusy = false;
+  element("revise-status").textContent = "";
+  element("revise-draft").value = "";
+  updateReviseControls();
+  element("revise-dialog").showModal();
+  element("revise-draft").focus();
+}
+
+function closeReviseDialog() {
+  if (reviseBusy) return;
+  if (element("revise-dialog").open) element("revise-dialog").close();
+}
+
+async function submitRevision() {
+  const api = client;
+  const sender = selection;
+  const ticket = sender?.ticket;
+  if (!api || !ticket?.id || reviseBusy) return;
+  const text = element("revise-draft").value.trim();
+  const status = element("revise-status");
+  if (!text) {
+    status.textContent = "先写一句要改什么。";
+    element("revise-draft").focus();
+    return;
+  }
+  if (!Number.isInteger(ticket.version)) {
+    status.textContent = "还没有读到 Ticket 版本，请稍后再试。";
+    return;
+  }
+  const previous = uncertainSends.get(sender.id);
+  if (previous && (previous.text !== text || !previous.goalUpdate)) {
+    status.textContent = previous.goalUpdate ?
+      "上一条修订仍待确认，请稍后再试。" : "上一条发送仍待确认，请稍后再试。";
+    return;
+  }
+  const pending = previous ?? {
+    id: sender.id,
+    text,
+    key: crypto.randomUUID(),
+    goalUpdate: { ticketId: ticket.id, version: ticket.version },
+  };
+  reviseBusy = true;
+  updateReviseControls();
+  status.textContent = "正在提交修订…";
+  try {
+    const receipt = await transmitTurn(api, sender, pending, { clearDraft: false });
+    if (!receipt || api !== client) return;
+    element("revise-draft").value = "";
+    status.textContent = "";
+    element("revise-dialog").close();
+    revisionAwaiting = { sessionId: sender.id, version: ticket.version + 1 };
+    notifySession("目标修订已提交，等待第 " + (ticket.version + 1) + " 版。");
+    void refreshActivitySummary(sender);
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("revise-dialog").close();
+      return;
+    }
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "目标已经变化，已重新读取 Ticket；确认版本后再提交。";
+      void refreshActivitySummary(sender);
+    } else if (error instanceof RequestError && error.status >= 400 && error.status < 500) {
+      status.textContent = "这次修订未被接受，内容仍在。";
+    } else {
+      status.textContent = "修订结果待确认；可以用同一内容重试，不会重复执行。";
+    }
+  } finally {
+    reviseBusy = false;
+    updateReviseControls();
+    renderReviseButton();
+  }
+}
+
 element("composer").addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (send.disabled) return;
+  if (send.disabled || !isReady()) return;
   if (!client) {
     drafts.set(selection.id, draft.value);
     setSendState("草稿已保留在当前体验中。");
     return;
   }
-  const text = draft.value.trim();
-  if (uncertain && (uncertain.id !== selection.id || uncertain.text !== text)) {
-    setSendState("上一条发送仍待确认，请用原内容再试一次。");
-    return;
-  }
+  const body = draft.value.trim();
+  if (!body) return;
+  notifySession("");
   const api = client;
   const sender = selection;
-  const pending = uncertain ?? { id: sender.id, text, key: crypto.randomUUID() };
-  sending = true;
-  setSendState("正在发送…");
+  const previous = uncertainSends.get(sender.id);
+  if (previous && (previous.text !== body || previous.goalUpdate)) {
+    setSendState(previous.goalUpdate ?
+      "上一条目标修订仍待确认，请稍后再试。" : "上一条发送仍待确认，请用原内容再试一次。");
+    return;
+  }
+  const pending = previous ?? { id: sender.id, text: body, key: crypto.randomUUID(), goalUpdate: null };
   try {
-    const receipt = await api.send(pending.id, pending.text, pending.key, AbortSignal.timeout(12000));
-    if (api !== client) return;
-    uncertain = undefined;
-    sending = false;
-    drafts.delete(sender.id);
-    if (!workspace.mainId) {
-      const created = { id: receipt.sessionId, title: text.slice(0, 56) };
-      workspace = { ...workspace, mainId: created.id, sessions: [created, ...workspace.sessions] };
-      if (selection === sender) {
-        draft.value = "";
-        openSession(created);
-      }
-    } else if (selection === sender) {
-      draft.value = "";
-      setSendState("消息已送出。");
-    }
-    receiptCheck?.abort();
-    const check = receiptCheck = new AbortController();
-    void watchReply(api, receipt, check).catch(() => {
-      if (!check.signal.aborted && client === api && selection.id === receipt.sessionId) setSendState("消息已送出，暂时无法读取进度。");
-    });
-  } catch (error) {
-    if (api !== client) return;
-    sending = false;
-    const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
-    if (!rejected) uncertain = pending;
-    setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
+    await transmitTurn(api, sender, pending);
+  } catch {
+    // transmitTurn reports the status and keeps the pending key for a safe retry.
   }
 });
 
 for (const action of document.querySelectorAll("[data-page]")) {
   action.addEventListener("click", () => {
+    if (!isReady()) return;
     showPage(action.dataset.page);
     if (openedPane) {
       closePane(false);
@@ -720,12 +3811,117 @@ for (const name of ["sessions", "artifacts"]) {
   });
 }
 element("session-search").addEventListener("input", () => renderSessions());
-element("open-settings").addEventListener("click", (event) => showDialog(settings, event.currentTarget));
-element("close-settings").addEventListener("click", () => settings.close());
-element("disconnect").addEventListener("click", () => {
-  useWorkspace(undefined, demoWorkspace);
-  settings.close();
-});
+async function refreshArtifactShares() {
+  const api = client;
+  const current = selection;
+  const node = element("artifact-shares");
+  if (!api || !current?.artifactId) {
+    node.textContent = "";
+    return;
+  }
+  node.textContent = "正在读取分享…";
+  try {
+    const readers = await api.artifactShares(current.id, current.artifactId, AbortSignal.timeout(10000));
+    if (api !== client || current !== selection) return;
+    node.textContent = readers.length ? "分享给：" + readers.join("、") : "未分享给其他读者";
+  } catch (error) {
+    if (api !== client || current !== selection) return;
+    if (error instanceof RequestError && error.status === 401) {
+      node.textContent = "";
+      return;
+    }
+    node.textContent = "分享状态暂时不可用";
+  }
+}
+
+async function openArtifactRevoke() {
+  const api = client;
+  const current = selection;
+  if (!api || !current?.artifactId) return;
+  const status = element("artifact-revoke-status");
+  const select = element("artifact-revoke-reader");
+  select.replaceChildren();
+  status.textContent = "正在读取分享读者…";
+  element("artifact-revoke-confirm").disabled = true;
+  element("artifact-revoke-dialog").showModal();
+  element("artifact-revoke-cancel").focus();
+  try {
+    const readers = await api.artifactShares(current.id, current.artifactId, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    select.replaceChildren(...readers.map((reader) => new Option(reader, reader)));
+    status.textContent = readers.length ? "" : "没有仍在生效的分享读者。";
+    element("artifact-revoke-confirm").disabled = readers.length === 0;
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("artifact-revoke-dialog").close();
+      expireConnection();
+      return;
+    }
+    status.textContent = "暂时无法读取分享读者。可以关闭后再试。";
+  }
+}
+
+function closeArtifactRevoke() {
+  if (element("artifact-revoke-dialog").open) element("artifact-revoke-dialog").close();
+}
+
+async function confirmArtifactRevoke() {
+  const api = client;
+  const current = selection;
+  const reader = element("artifact-revoke-reader").value;
+  if (!api || !current?.artifactId || !reader) return;
+  const status = element("artifact-revoke-status");
+  element("artifact-revoke-confirm").disabled = true;
+  status.dataset.tone = "muted";
+  status.textContent = "正在撤销…";
+  try {
+    await api.revokeArtifactShare(current.id, current.artifactId, reader, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("artifact-revoke-dialog").close();
+    element("artifacts-status").textContent = "已撤销对「" + reader + "」的分享。";
+    void refreshArtifactShares();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      element("artifact-revoke-dialog").close();
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = error instanceof RequestError && error.status === 404 ?
+      "这个读者已经不在分享范围内。" : "暂时无法撤销分享。可以再试一次。";
+    element("artifact-revoke-confirm").disabled = false;
+  }
+}
+
+async function copyArtifact() {
+  if (!selection || typeof selection.content !== "string") return;
+  const title = element("artifact-title").textContent.trim() || "产物";
+  try {
+    await navigator.clipboard.writeText(selection.content);
+    element("artifacts-status").textContent = "已复制「" + title + "」正文。";
+  } catch {
+    element("artifacts-status").textContent = "浏览器没有允许复制到剪贴板。";
+  }
+}
+
+function downloadArtifact() {
+  if (!selection || typeof selection.content !== "string") return;
+  const title = element("artifact-title").textContent.trim() || "artifact";
+  const base = title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "artifact";
+  const blob = new Blob([selection.content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = /\.(txt|md|markdown)$/i.test(base) ? base : base + ".txt";
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  element("artifacts-status").textContent = "已开始下载「" + title + "」。";
+}
+
 function openReport(trigger, artifact) {
   if (selection.content === null) return;
   if (artifact && (selection.artifactId !== artifact.id ||
@@ -736,7 +3932,176 @@ function openReport(trigger, artifact) {
 }
 
 element("open-artifact").addEventListener("click", (event) => openReport(event.currentTarget));
+element("download-artifact").addEventListener("click", downloadArtifact);
+element("copy-artifact").addEventListener("click", () => void copyArtifact());
+element("revoke-artifact").addEventListener("click", () => void openArtifactRevoke());
+element("artifact-revoke-confirm").addEventListener("click", () => void confirmArtifactRevoke());
+element("artifact-revoke-cancel").addEventListener("click", closeArtifactRevoke);
+element("close-artifact-revoke").addEventListener("click", closeArtifactRevoke);
 element("close-artifact").addEventListener("click", () => detail.close());
+element("approval-allow").addEventListener("click", () => {
+  const request = currentApprovalRequest();
+  if (request) void decideApproval(request, true);
+});
+element("approval-deny").addEventListener("click", () => {
+  const request = currentApprovalRequest();
+  if (request) void decideApproval(request, false);
+});
+element("stop").addEventListener("click", () => void stopRun());
+element("bind-main-session").addEventListener("click", () => void bindCurrentSession());
+element("revise-goal").addEventListener("click", openReviseDialog);
+element("export-transcript").addEventListener("click", downloadTranscript);
+element("close-revise").addEventListener("click", closeReviseDialog);
+element("revise-cancel").addEventListener("click", closeReviseDialog);
+element("revise-submit").addEventListener("click", () => void submitRevision());
+element("revise-dialog").addEventListener("cancel", (event) => {
+  if (reviseBusy) {
+    event.preventDefault();
+    return;
+  }
+  element("revise-draft").value = "";
+});
+element("revise-dialog").addEventListener("close", () => {
+  if (!reviseBusy) element("revise-draft").value = "";
+});
+element("memory-add").addEventListener("click", openMemoryAdd);
+element("memory-search-form").addEventListener("submit", (event) => void searchMemories(event));
+element("memory-search").addEventListener("input", () => {
+  const value = element("memory-search").value;
+  element("memory-search-clear").hidden = !value;
+  if (!value) clearMemorySearch(true);
+});
+element("memory-search-clear").addEventListener("click", () => clearMemorySearch(true));
+element("schedule-add").addEventListener("click", openScheduleAdd);
+element("schedule-create").addEventListener("click", () => void submitSchedule());
+element("schedule-dialog-cancel").addEventListener("click", closeScheduleAdd);
+element("close-schedule-dialog").addEventListener("click", closeScheduleAdd);
+element("schedule-dialog").addEventListener("cancel", (event) => {
+  if (scheduleBusy) event.preventDefault();
+});
+element("schedule-dialog").addEventListener("close", () => {
+  if (!scheduleBusy) {
+    element("schedule-dialog-status").textContent = "";
+    scheduleEditTarget = null;
+  }
+});
+element("schedule-toggle-confirm").addEventListener("click", () => void confirmScheduleToggle());
+element("schedule-toggle-cancel").addEventListener("click", closeScheduleToggle);
+element("close-schedule-toggle").addEventListener("click", closeScheduleToggle);
+element("schedule-toggle-dialog").addEventListener("cancel", (event) => {
+  if (scheduleToggleBusy) event.preventDefault();
+});
+element("schedule-toggle-dialog").addEventListener("close", () => {
+  if (!scheduleToggleBusy) {
+    element("schedule-toggle-status").textContent = "";
+    scheduleToggleTarget = null;
+  }
+});
+element("schedule-delete-confirm").addEventListener("click", () => void confirmScheduleDelete());
+element("schedule-delete-cancel").addEventListener("click", closeScheduleDelete);
+element("close-schedule-delete").addEventListener("click", closeScheduleDelete);
+element("schedule-delete-dialog").addEventListener("cancel", (event) => {
+  if (scheduleDeleteBusy) event.preventDefault();
+});
+element("schedule-delete-dialog").addEventListener("close", () => {
+  if (!scheduleDeleteBusy) {
+    element("schedule-delete-status").textContent = "";
+    scheduleDeleteTarget = null;
+  }
+});
+element("schedule-history-done").addEventListener("click", closeScheduleHistory);
+element("close-schedule-history").addEventListener("click", closeScheduleHistory);
+element("memory-add-submit").addEventListener("click", () => void submitMemory());
+element("memory-add-cancel").addEventListener("click", closeMemoryAdd);
+element("close-memory-add").addEventListener("click", closeMemoryAdd);
+element("memory-delete-confirm").addEventListener("click", () => void confirmMemoryForget());
+element("memory-delete-cancel").addEventListener("click", closeMemoryForget);
+element("close-memory-delete").addEventListener("click", closeMemoryForget);
+element("memory-add-dialog").addEventListener("cancel", (event) => {
+  if (memoryBusy) event.preventDefault();
+});
+element("memory-add-dialog").addEventListener("close", () => {
+  if (!memoryBusy) element("memory-draft").value = "";
+});
+element("memory-delete-dialog").addEventListener("cancel", (event) => {
+  if (memoryBusy) event.preventDefault();
+});
+element("memory-delete-dialog").addEventListener("close", () => {
+  if (!memoryBusy) memoryForget = null;
+});
+element("document-add").addEventListener("click", () => openDocumentForm());
+element("document-import").addEventListener("click", () => element("document-import-file").click());
+element("document-import-file").addEventListener("change", (event) => void importDocumentFile(event));
+element("document-save").addEventListener("click", () => void submitDocument());
+element("document-cancel").addEventListener("click", closeDocumentForm);
+element("close-document").addEventListener("click", closeDocumentForm);
+element("document-read-close").addEventListener("click", closeDocumentRead);
+element("close-document-read").addEventListener("click", closeDocumentRead);
+element("document-read-download").addEventListener("click", downloadDocument);
+element("document-read-compare").addEventListener("click", () => void compareDocument());
+element("document-compare-done").addEventListener("click", closeDocumentCompare);
+element("close-document-compare").addEventListener("click", closeDocumentCompare);
+element("document-read-edit").addEventListener("click", () => {
+  const doc = documentReading;
+  const latest = documentReadLatest;
+  if (!doc || documentBusy || (latest && doc.revision !== latest.revision)) return;
+  closeDocumentRead();
+  openDocumentForm(doc);
+});
+element("document-read-latest").addEventListener("click", () => {
+  if (!documentReadLatest) return;
+  documentReading = documentReadLatest;
+  renderDocumentRead(documentReadLatest);
+  element("document-read-status").textContent = "";
+});
+element("document-rebuild-index").addEventListener("click", () => void rebuildDocumentIndex());
+element("document-search-form").addEventListener("submit", (event) => void searchDocuments(event));
+element("document-search").addEventListener("input", () => {
+  const value = element("document-search").value;
+  element("document-search-clear").hidden = !value;
+  if (!value) clearDocumentSearch();
+});
+element("document-search-clear").addEventListener("click", clearDocumentSearch);
+element("document-delete-confirm").addEventListener("click", () => void confirmDocumentForget());
+element("document-delete-cancel").addEventListener("click", closeDocumentForget);
+element("close-document-delete").addEventListener("click", closeDocumentForget);
+element("document-dialog").addEventListener("cancel", (event) => {
+  if (documentBusy) event.preventDefault();
+});
+element("document-dialog").addEventListener("close", () => {
+  if (!documentBusy) documentEdit = null;
+});
+element("document-read-dialog").addEventListener("cancel", (event) => {
+  event.preventDefault();
+  closeDocumentRead();
+});
+element("document-delete-dialog").addEventListener("cancel", (event) => {
+  if (documentBusy) event.preventDefault();
+});
+element("document-delete-dialog").addEventListener("close", () => {
+  if (!documentBusy) documentForget = null;
+});
+element("clarification-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  void submitClarification();
+});
+element("clarification-skip").addEventListener("click", () => void skipClarification());
+element("clarification-questions").addEventListener("input", updateClarificationSubmit);
+element("clarification-questions").addEventListener("change", updateClarificationSubmit);
+element("close-approval").addEventListener("click", () => approvalDialog.close());
+element("approval-cancel").addEventListener("click", () => approvalDialog.close());
+element("approval-confirm").addEventListener("click", () => {
+  const resolve = approvalConfirm;
+  approvalConfirm = null;
+  approvalDialog.close();
+  resolve?.(true);
+});
+approvalDialog.addEventListener("close", () => {
+  element("approval-dialog-error").textContent = "";
+  const resolve = approvalConfirm;
+  approvalConfirm = null;
+  resolve?.(false);
+});
 draft.addEventListener("input", () => setSendState());
 messages.addEventListener("scroll", () => {
   rememberReadingPosition();
@@ -756,7 +4121,7 @@ document.addEventListener("keydown", (event) => {
       .filter((control) => !control.closest("[hidden]"));
     const first = choices[0];
     const last = choices.at(-1);
-    if (!pane.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+    if (!pane.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
       event.preventDefault();
       (event.shiftKey ? last : first)?.focus();
     }
@@ -768,4 +4133,9 @@ narrow.addEventListener("change", () => {
 });
 syncPaneVisibility();
 bindThemeControls();
-useWorkspace(undefined, demoWorkspace);
+renderConnection();
+if (mode === "preview") {
+  adoptWorkspace(undefined, demoWorkspace);
+} else {
+  void bootInstance();
+}

@@ -83,6 +83,14 @@ def omniweave_router(runtime: RuntimeLookup) -> APIRouter:
             },
         )
 
+    @router.get("/sessions/{session_id}/artifacts/{artifact_id}/shares")
+    async def artifact_shares(agent_id: UUID, session_id: UUID, artifact_id: UUID, request: Request):
+        return {
+            "items": await runtime(request).omniweave.owner_artifact_shares(
+                str(agent_id), str(session_id), str(artifact_id), request.headers.get("authorization", "")[7:]
+            )
+        }
+
     @router.delete("/sessions/{session_id}/artifacts/{artifact_id}/shares/{reader_key}", status_code=204)
     async def revoke_artifact(agent_id: UUID, session_id: UUID, artifact_id: UUID, reader_key: str, request: Request):
         await runtime(request).omniweave.revoke_artifact(

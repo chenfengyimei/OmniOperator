@@ -7,7 +7,7 @@ from typing import cast
 
 from sqlalchemy import and_, func, insert, literal, or_, select, update
 
-from ...application.ports import Record
+from ...application.ports import Record, TurnAdmissionObserver, UnitOfWork
 from ...domain.contracts import BusinessError
 from ...domain.scheduling import MAX_CONTEXT_DEPTH, MAX_CONTEXT_NODES
 from ...domain.skills import PLATFORMS
@@ -547,7 +547,7 @@ class ScheduleRepositories(LeaseRepositories):
         self,
         occurrence: Mapping[str, object],
         accept: Callable[[Mapping[str, object], str], Record],
-        admission_observer: Callable[[object, Record], object] | None = None,
+        admission_observer: TurnAdmissionObserver | None = None,
     ) -> Record | None:
         """A savepoint keeps the due ledger even when admission fails before commit."""
         agent, key = cast(str, occurrence["agent_id"]), cast(str, occurrence["id"])
@@ -555,7 +555,7 @@ class ScheduleRepositories(LeaseRepositories):
             with self.connection.begin_nested():
                 receipt = accept(cast(Mapping[str, object], occurrence["value"]), "schedule:" + key)
                 if admission_observer is not None:
-                    cancellation = admission_observer(self, receipt)
+                    cancellation = admission_observer(cast(UnitOfWork, self), receipt)
                     # Scheduled observations never carry goal updates, so no cancellation follows.
                     if cancellation is not None:
                         raise BusinessError(

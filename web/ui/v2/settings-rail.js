@@ -96,8 +96,7 @@ export function mountSettingsRail({ getPage }) {
         const top = link.offsetTop;
         const bottom = top + link.offsetHeight;
         if (top < host.scrollTop + 4) host.scrollTop = Math.max(0, top - 4);
-        else if (bottom > host.scrollTop + host.clientHeight - 4)
-          host.scrollTop = bottom - host.clientHeight + 4;
+        else if (bottom > host.scrollTop + host.clientHeight - 4) host.scrollTop = bottom - host.clientHeight + 4;
       }
     },
     reset() {

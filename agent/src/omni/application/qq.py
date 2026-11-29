@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Protocol, cast
 
 from ..domain.contracts import BusinessError
 from ..domain.qq import QQEvent, connection_value, parse_event
-from .ports import DatabasePort, DeliveryPort, Record
+from .ports import DatabasePort, DeliveryPort, Record, TurnAdmissionObserver, TurnCancellation, UnitOfWork
 
 if TYPE_CHECKING:
     from .omniweave import OmniWeaveService
@@ -93,7 +93,7 @@ class QQService:
         self._notify()
         return result
 
-    def qq_admission(self, agent_id: str, event: QQEvent):
+    def qq_admission(self, agent_id: str, event: QQEvent) -> TurnAdmissionObserver | None:
         """Rule-driven admission for QQ events, decoupled from the OWA mode (spec §8).
 
         An explicit proactive rule for ``qq:<account>`` decides the outcome on
@@ -109,7 +109,7 @@ class QQService:
         # thread per (agent, account, scene, peer) survives reconnects and regrants.
         external_thread_key = sha256(f"{event.account}|{event.scene}|{event.peer_id}".encode()).hexdigest()
 
-        def observe(unit, receipt):
+        def observe(unit: UnitOfWork, receipt: Record) -> TurnCancellation | None:
             rule = unit.omniweave_rule_get(agent_id, "qq", source_key)
             if rule is not None:
                 if rule["mode"] == "off":

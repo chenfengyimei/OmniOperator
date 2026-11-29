@@ -59,7 +59,7 @@ class OmniWeaveService:
         self,
         agent_id: str,
         source: str,
-        source_key: str,
+        source_key: object,
         mode: str,
         external_thread_key: str | None = None,
     ) -> Record:
@@ -84,7 +84,8 @@ class OmniWeaveService:
         return {"rule_id": str(rule["id"]), "mode": str(rule["mode"]), "revision": int(str(rule["revision"]))}
 
     async def rules(self, agent_id: str) -> Record:
-        return {"items": await self.database.read(lambda unit: unit.omniweave_rules(agent_id))}
+        rows = await self.database.read(lambda unit: unit.omniweave_rules(agent_id))
+        return {"items": list(rows)}
 
     async def main_session(self, agent_id: str) -> Record:
         session_id = await self.database.read(lambda unit: unit.omniweave_main_session(agent_id))
@@ -265,6 +266,12 @@ class OmniWeaveService:
             {**row, "omniweave_delivery": receipts[str(row["id"])]} if str(row["id"]) in receipts else row
             for row in rows
         ]
+
+    async def owner_artifact_shares(
+        self, agent_id: str, session_id: str, artifact_id: str, owner_token: str
+    ) -> list[str]:
+        await self.owner_artifact(agent_id, session_id, artifact_id, owner_token)
+        return await self.database.read(lambda unit: unit.omniweave_artifact_reader_keys(agent_id, artifact_id))
 
     async def revoke_artifact(
         self, agent_id: str, session_id: str, artifact_id: str, reader: str, owner_token: str

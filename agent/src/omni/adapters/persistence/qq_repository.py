@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import datetime as dt
-from collections.abc import Callable
 from typing import TYPE_CHECKING, cast
 
 from sqlalchemy import func, select, update
 
-from ...application.ports import Record
+from ...application.ports import Record, TurnAdmissionObserver
 from ...domain.contracts import BusinessError
 from ...domain.delivery import OutboundMessage
 from ...domain.qq import ADAPTER, QQEvent, binding_value, connection_value
@@ -130,7 +129,7 @@ class QQRepositories(PeopleRepositories):
         revision_id: str,
         event: QQEvent,
         transport_revision: str = "",
-        admission_observer: Callable[[object, Record], object] | None = None,
+        admission_observer: TurnAdmissionObserver | None = None,
     ) -> Record:
         config = self.qq_connection_authorized(agent_id, config_id, revision_id)
         if transport_revision and config["transport_revision"] != transport_revision:

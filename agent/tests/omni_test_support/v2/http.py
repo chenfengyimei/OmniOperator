@@ -14,6 +14,9 @@ from omni.system.catalog import build_index
 
 class LocalModel:
     async def complete(self, messages, tools, settings):
+        text = str(next((message["content"] for message in reversed(messages) if message["role"] == "user"), ""))
+        if "markdown" in text.lower():
+            return ModelReply("**重点** 和 `code`\n\n- 第一项\n- 第二项", cost_micro=0)
         return ModelReply("verified reply", cost_micro=0)
 
 

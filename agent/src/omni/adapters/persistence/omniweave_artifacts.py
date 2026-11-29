@@ -193,6 +193,21 @@ class OmniWeaveArtifactRepositories(OmniWeaveAttemptRepositories):
             "version": latest + 1,
         }, recipients
 
+    def omniweave_artifact_reader_keys(self, agent_id: str, artifact_id: str) -> list[str]:
+        rows = self.connection.execute(
+            select(s.owa_tasks.c.task_key)
+            .select_from(owa_grants)
+            .join(owa_links, owa_links.c.id == owa_grants.c.link_id)
+            .join(s.owa_tasks, s.owa_tasks.c.id == owa_links.c.reader_id)
+            .where(
+                owa_grants.c.agent_id == agent_id,
+                owa_grants.c.artifact_id == artifact_id,
+                owa_grants.c.revoked_at.is_(None),
+            )
+            .distinct()
+        ).scalars()
+        return sorted(str(key) for key in rows)
+
     def omniweave_artifact_prepare(self, agent_id: str, run_id: str, draft: ArtifactDraft) -> Record:
         return self._owa_publish_info(agent_id, run_id, draft)[0]
 

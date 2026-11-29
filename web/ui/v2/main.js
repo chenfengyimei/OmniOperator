@@ -38,7 +38,7 @@ import {
   resumeNote,
   CAPABILITIES,
 } from './lifecycle.js?v=20261128merge1';
-import { mountSettingsRail } from './settings-rail.js?v=20261121v173';
+import { mountSettingsRail } from './settings-rail.js?v=20261129integration';
 import { mountEventStream } from './event-stream.js?v=20261121v173';
 // 直接复用 V1 的 rail 提示浮层模块（data-tip → #tip-layer），不自创实现
 import '../app/tips.js?v=20261103u6';
@@ -342,6 +342,11 @@ const PAGE_META = {
 function syncPageChrome(next) {
   document.body.dataset.page = next;
   document.body.classList.toggle('chat-mode', next === 'chat');
+  // 窄屏离开对话时收起会话抽屉；抽屉只服务会话选择，不应覆盖设置/工具页。
+  if (next !== 'chat' && window.matchMedia('(max-width: 760px)').matches) {
+    setDrawer(false);
+    setInspectorDrawer(false);
+  }
   for (const button of document.querySelectorAll('[data-page]')) {
     if (button.dataset.page === next) {
       button.setAttribute('aria-current', 'page');

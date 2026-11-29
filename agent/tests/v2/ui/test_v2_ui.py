@@ -363,8 +363,19 @@ def test_summary_and_erasure_are_visible_in_the_workbench(ui_browser, v2_server,
         page.locator("#message").fill("continue using the summary")
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#context-status")).to_contain_text("已登记持久摘要", timeout=15000)
-        page.get_by_role("button", name="查看当前摘要", exact=True).click()
+        if width <= 760:
+            box = page.locator("#show-summary").bounding_box()
+            page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        else:
+            page.get_by_role("button", name="查看当前摘要", exact=True).click()
         expect(page.locator("#summary-body")).to_contain_text("已覆盖")
+        # 检查器在发送后自动展开；窄屏用 Escape 关闭抽屉，宽屏点关闭。
+        if width <= 760:
+            page.keyboard.press("Escape")
+            expect(page.locator("#inspector-panel")).to_have_attribute("data-open", "false")
+        elif page.locator("#inspector-close").is_visible():
+            page.locator("#inspector-close").click()
+            expect(page.locator("#inspector-panel")).to_have_attribute("data-open", "false")
         if width in {390, 1440}:
             output = REPOSITORY_ROOT / "temp/build/v2-ui"
             output.mkdir(parents=True, exist_ok=True)
@@ -958,5 +969,24 @@ def test_operational_metrics_and_diagnostic_download(ui_browser, v2_server, widt
             page.screenshot(path=str(artifact), full_page=True)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         assert errors == []
+    finally:
+        context.close()
+
+
+def test_narrow_settings_navigation_closes_sessions_drawer(ui_browser, v2_server):
+    url, token = v2_server
+    context = ui_browser.new_context(viewport={"width": 760, "height": 1000})
+    try:
+        page = context.new_page()
+        page.goto(url)
+        page.locator("#token").fill(token)
+        page.get_by_role("button", name="连接实例").click()
+        expect(page.locator("#agents option")).to_have_count(1)
+        panel = page.locator("#sessions-panel")
+        expect(panel).to_have_attribute("data-open", "true")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(panel).to_have_attribute("data-open", "false")
+        page.get_by_role("button", name="对话", exact=True).click()
+        expect(panel).to_have_attribute("data-open", "false")
     finally:
         context.close()

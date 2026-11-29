@@ -56,13 +56,13 @@ def digest(value: object) -> str:
 ANDROID_BODY_PREFIX = "android/"
 
 
-def body_scope(device_sha256: str) -> str:
+def body_scope(device_sha256: object) -> str:
     if not isinstance(device_sha256, str) or re.fullmatch(r"[0-9a-f]{64}", device_sha256) is None:
         raise invalid()
     return ANDROID_BODY_PREFIX + device_sha256
 
 
-def body_scope_of(value: str) -> str | None:
+def body_scope_of(value: object) -> str | None:
     """Return the scope when value is one, else None (legacy keys pass through)."""
     if (
         isinstance(value, str)

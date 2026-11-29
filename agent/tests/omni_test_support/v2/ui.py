@@ -253,6 +253,12 @@ def delivery_scenario(ui_browser, v2_server, width, theme):
         page.locator("#message").fill("generate delivery source")
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15000)
+        # 发送后检查器自动展开；窄屏用 Escape 关闭抽屉，宽屏点关闭。
+        if width <= 760:
+            for _ in range(3):
+                page.keyboard.press("Escape")
+        elif page.locator("#inspector-close").is_visible():
+            page.locator("#inspector-close").click()
         page.get_by_role("button", name="建立投递草稿", exact=True).click()
         expect(page.locator("#delivery-fields")).to_be_enabled()
         page.locator("#delivery-channel").select_option(channel["id"])

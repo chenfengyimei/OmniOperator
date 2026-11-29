@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 from omni_test_support.v2.isolated_environment import (
     BusinessError as BusinessError,
 )
@@ -275,7 +277,10 @@ def test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_bac
     stage = paths.home / "updates" / digest[:16]
     assert "include-system-site-packages = false" in (stage / "venv/pyvenv.cfg").read_text().lower()
     executable = stage / "venv" / ("Scripts/omni-v2.exe" if sys.platform == "win32" else "bin/omni-v2")
-    console = subprocess.run([str(executable)], capture_output=True, text=True, timeout=30, check=False)
+    isolated_env = {k: v for k, v in os.environ.items() if k not in {"PYTHONPATH", "PYTHONHOME"}}
+    console = subprocess.run(
+        [str(executable)], capture_output=True, text=True, timeout=30, check=False, env=isolated_env
+    )
     assert console.returncode == 0, console.stderr
     assert json.loads(console.stdout) == {"dependency": "pinned local value", "prefix": str(stage / "venv")}
     assert (
@@ -298,7 +303,12 @@ def test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_bac
     proof.write_bytes(saved)
     assert switch_candidate(paths, digest)["python"] == result["python"]
     launch = subprocess.run(
-        [sys.executable, str(paths.home / "runtime/launch.py")], capture_output=True, text=True, timeout=30, check=False
+        [sys.executable, str(paths.home / "runtime/launch.py")],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+        env=isolated_env,
     )
     assert launch.returncode == 0 and json.loads(launch.stdout)["dependency"] == "pinned local value"
     before = paths.database.read_bytes()

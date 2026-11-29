@@ -515,6 +515,28 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 agent_id, ticket_id, root_id, cast(int, execution["goal_version"]), task
             )
         now = datetime.fromisoformat(self.clock.now())
+        version = cast(int, execution["goal_version"])
+        prior_artifacts: dict[str, list[Record]] = {}
+        if version > 1:
+            rows = self.connection.execute(
+                select(
+                    s.owa_artifacts.c.name,
+                    s.owa_artifacts.c.command_key,
+                    s.owa_artifacts.c.version,
+                    s.owa_tasks.c.task_key,
+                )
+                .join(s.owa_tasks, s.owa_tasks.c.id == s.owa_artifacts.c.producer_id)
+                .join(s.owa_tickets, s.owa_tickets.c.id == s.owa_artifacts.c.ticket_id)
+                .where(
+                    s.owa_artifacts.c.agent_id == agent_id,
+                    func.coalesce(s.owa_tickets.c.root_ticket_id, s.owa_tickets.c.id) == root_id,
+                    s.owa_artifacts.c.goal_version == version - 1,
+                )
+            ).mappings()
+            for row in rows:
+                prior_artifacts.setdefault(str(row["task_key"]), []).append(
+                    {"name": row["name"], "key": row["command_key"], "version": row["version"]}
+                )
         for task in tasks:
             if task.reuse is not None:
                 continue
@@ -525,6 +547,9 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 task.request,
                 worker_tools={name: tool_hash(catalog[name]) for name in toolsets[task.key]},
                 worker_profile=profile,
+                task_key=task.key,
+                artifact_readers=task.artifact_readers,
+                prior_artifacts=tuple(prior_artifacts.get(task.key, ())),
             )
             records[task.key] = self._record(
                 s.owa_tasks, {"ticket_id": ticket_id, "run_id": child["run_id"], "task_key": task.key}, agent_id

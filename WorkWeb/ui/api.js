@@ -2,8 +2,11 @@
 /** @typedef {{ id: string, name: string, version: number | null }} Artifact */
 /** @typedef {{ id: string, role: "user" | "assistant", text: string, at: string, artifacts: Artifact[] }} Message */
 /** @typedef {{ id: string, inputId: string, label: string, state: string, at: string }} Run */
+/** @typedef {{ id: string, name: string }} Agent */
+/** @typedef {{ ready: boolean | null, name: string }} Model */
 
 const root = "/api/v1";
+const API_VERSION = 1;
 const record = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const text = (value) => typeof value === "string" ? value : "";
 const items = (value) => record(value) && Array.isArray(value.items) ? value.items.filter(record) : [];
@@ -20,6 +23,7 @@ function artifacts(value) {
   });
 }
 
+/** The request reached the instance but was refused. */
 export class RequestError extends Error {
   constructor(status) {
     super("请求未完成");
@@ -27,9 +31,98 @@ export class RequestError extends Error {
   }
 }
 
+/** The browser could not reach the instance at all. */
+export class TransportError extends Error {
+  constructor() {
+    super("无法连接实例");
+  }
+}
+
+/** The instance answered with a shape this build does not understand. */
+export class ProtocolError extends Error {
+  constructor(reason) {
+    super("实例响应不符合预期");
+    this.reason = reason;
+  }
+}
+
+/** Local owner-token bootstrap is unavailable; the UI falls back to a manual token. */
+export class BootstrapError extends Error {
+  constructor(reason) {
+    super("本机自动连接不可用");
+    this.reason = reason;
+  }
+}
+
+async function json(response) {
+  try {
+    return await response.json();
+  } catch {
+    throw new ProtocolError("json");
+  }
+}
+
+async function reachable(url, options) {
+  try {
+    return await fetch(url, options);
+  } catch (error) {
+    if (options?.signal?.aborted) throw error;
+    throw new TransportError();
+  }
+}
+
+const loopback = new Set(["127.0.0.1", "localhost", "[::1]", "::1"]);
+
+/**
+ * Ask the same-origin instance for its local owner token.
+ *
+ * Mirrors the V2 entry: probe the public OpenAPI document first so an older
+ * instance produces no failing request, then use the existing three-gate
+ * bootstrap endpoint. The token is returned to the caller and never stored.
+ */
+export async function bootstrapLocalToken() {
+  if (!loopback.has(location.hostname)) throw new BootstrapError("remote");
+  const options = { signal: AbortSignal.timeout(15000) };
+  let schema;
+  try {
+    schema = await reachable("/openapi.json", {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      ...options,
+    });
+  } catch {
+    throw new BootstrapError("unreachable");
+  }
+  if (!schema.ok) throw new BootstrapError("unavailable");
+  const spec = await json(schema).catch(() => null);
+  if (!record(spec) || !record(spec.paths) || !spec.paths["/api/v1/owner-token/local"]) {
+    throw new BootstrapError("absent");
+  }
+  let response;
+  try {
+    response = await reachable(root + "/owner-token/local", {
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      redirect: "error",
+      ...options,
+    });
+  } catch {
+    throw new BootstrapError("unreachable");
+  }
+  if (response.status === 403) throw new BootstrapError("remote");
+  if (!response.ok) throw new BootstrapError("unavailable");
+  const payload = await json(response);
+  const token = text(payload.token);
+  if (!token) throw new BootstrapError("empty");
+  return token;
+}
+
 export class WorkbenchClient {
   #token;
   #agent;
+  #agentName;
   #mainId;
   #workflow;
 
@@ -37,15 +130,16 @@ export class WorkbenchClient {
     this.#token = token;
   }
 
-  async #request(path, signal, body) {
-    const headers = { Authorization: "Bearer " + this.#token };
+  async #request(path, signal, body, method) {
+    const headers = { Authorization: "Bearer " + this.#token, Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    const response = await fetch(root + path, {
-      method: body === undefined ? "GET" : "POST",
+    const response = await reachable(root + path, {
+      method: method || (body === undefined ? "GET" : "POST"),
       body: body === undefined ? undefined : JSON.stringify(body),
       headers,
       signal,
       cache: "no-store",
+      credentials: "same-origin",
       redirect: "error",
     });
     if (!response.ok) throw new RequestError(response.status);
@@ -56,29 +150,168 @@ export class WorkbenchClient {
     return "/agents/" + encodeURIComponent(this.#agent) + path;
   }
 
+  async version(signal) {
+    const payload = await json(await this.#request("/version", signal));
+    if (!record(payload) || payload.api_version !== API_VERSION) throw new ProtocolError("api_version");
+    return { apiVersion: payload.api_version, build: text(payload.build_id) };
+  }
+
+  /** @returns {Promise<Agent[]>} */
+  async agents(signal) {
+    const payload = await json(await this.#request("/agents", signal));
+    return items(payload).filter((row) => text(row.id)).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || "未命名 Agent",
+    }));
+  }
+
+  select(agent) {
+    this.#agent = text(agent?.id);
+    this.#agentName = text(agent?.name) || "我的 Agent";
+    this.#mainId = "";
+    this.#workflow = false;
+  }
+
+  /** Read one model profile to decide whether a turn can run. */
+  async #model(signal) {
+    try {
+      const settings = await json(await this.#request(this.#scope("/settings"), signal));
+      const profileId = record(settings.value) ? text(settings.value.model_profile_id) : "";
+      if (!profileId) return { ready: false, name: "" };
+      const profile = await json(await this.#request(
+        this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
+      ));
+      const name = text(profile.name);
+      const model = record(profile.value) ? text(profile.value.model) : "";
+      return { ready: profile.enabled === true && Boolean(model), name };
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (error instanceof RequestError && (error.status === 401 || error.status === 403)) throw error;
+      // Older instances may not expose settings here. Keep the state unknown
+      // instead of blocking a workspace that can still run a turn.
+      return { ready: null, name: "" };
+    }
+  }
+
   async workspace(signal) {
-    const agents = items(await (await this.#request("/agents", signal)).json());
-    const agent = agents.find((entry) => text(entry.id));
-    if (!agent) throw new RequestError(404);
-    this.#agent = text(agent.id);
-    const [sessions, binding] = await Promise.all([
+    const [sessions, binding, model] = await Promise.all([
       this.sessions(signal),
-      this.#request(this.#scope("/omniweave/main-session"), signal).then((response) => response.json()),
+      this.#request(this.#scope("/omniweave/main-session"), signal).then(json).catch((error) => {
+        if (signal?.aborted || error instanceof TransportError) throw error;
+        if (error instanceof RequestError && error.status === 401) throw error;
+        return {};
+      }),
+      this.#model(signal),
     ]);
-    const mainId = this.#mainId = text(binding.session_id);
-    this.#workflow = binding.enabled === true;
+    const bound = record(binding) ? binding : {};
+    const mainId = this.#mainId = text(bound.session_id);
+    this.#workflow = bound.enabled === true;
     return {
-      name: text(agent.name) || "我的 Agent",
+      name: this.#agentName,
       sessions,
-      mainId: mainId || (binding.enabled === true ? "" : sessions[0]?.id || ""),
-      canStart: binding.enabled !== true,
+      mainId: mainId || (bound.enabled === true ? "" : sessions[0]?.id || ""),
+      canStart: bound.enabled !== true,
+      workflow: { enabled: bound.enabled === true, bound: Boolean(mainId) },
+      model,
     };
+  }
+
+  async settings(signal) {
+    return json(await this.#request(this.#scope("/settings"), signal));
+  }
+
+  async saveSettings(patch, signal) {
+    const settings = await this.settings(signal);
+    if (!record(settings.value)) throw new ProtocolError("settings");
+    const value = { ...settings.value, ...patch };
+    const response = await this.#request(
+      this.#scope("/settings"), signal, { revision: settings.revision, value }, "PUT",
+    );
+    return json(response);
+  }
+
+  async models(signal) {
+    const response = await this.#request(this.#scope("/configurations"), signal);
+    return items(await json(response)).filter((row) => record(row) &&
+      row.kind === "model" && row.enabled === true && !row.deleted_at)
+      .map((row) => ({
+        id: text(row.id),
+        name: text(row.name) || "未命名模型",
+        revision: Number.isInteger(row.revision) ? row.revision : null,
+      })).filter((row) => row.id);
+  }
+
+  async modelProfile(profileId, signal) {
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
+    );
+    const row = await json(response);
+    return {
+      id: text(row.id),
+      name: text(row.name),
+      enabled: row.enabled === true,
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      value: record(row.value) ? row.value : {},
+    };
+  }
+
+  async createModel({ name, model, baseUrl }, signal) {
+    const settings = await this.settings(signal);
+    const currentId = settings.value && typeof settings.value === "object" ?
+      text(settings.value.model_profile_id) : "";
+    if (!currentId) throw new ProtocolError("settings");
+    const profile = await this.modelProfile(currentId, signal);
+    const response = await this.#request(this.#scope("/configurations"), signal, {
+      kind: "model",
+      name,
+      enabled: true,
+      value: { ...profile.value, model, base_url: baseUrl || "" },
+    });
+    const row = await json(response);
+    const id = text(row.id);
+    if (!id) throw new ProtocolError("model");
+    return { id, name: text(row.name) || name };
+  }
+
+  async archiveModel(profileId, revision, signal) {
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId) +
+        "?revision=" + encodeURIComponent(revision)),
+      signal, undefined, "DELETE",
+    );
+    const row = await json(response);
+    if (row.archived !== true) throw new ProtocolError("model");
+    return true;
+  }
+
+  async saveModel(profileId, { name, model, baseUrl }, signal) {
+    const profile = await this.modelProfile(profileId, signal);
+    const revision = Number.isInteger(profile.revision) ? profile.revision : null;
+    if (!revision) throw new ProtocolError("model");
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
+      {
+        name,
+        enabled: profile.enabled,
+        revision,
+        value: { ...profile.value, model, base_url: baseUrl || "" },
+      },
+      "PUT",
+    );
+    const row = await json(response);
+    return { id: profileId, name: text(row.name) || name, revision: row.revision ?? null };
+  }
+
+  async switchModel(profileId, signal) {
+    const saved = await this.saveSettings({ model_profile_id: profileId }, signal);
+    const model = await this.#model(signal);
+    return { model, revision: saved.revision, value: saved.value };
   }
 
   /** @returns {Promise<Session[]>} */
   async sessions(signal) {
     const response = await this.#request(this.#scope("/sessions"), signal);
-    return items(await response.json()).filter((row) => text(row.id))
+    return items(await json(response)).filter((row) => text(row.id))
       .map((row) => ({ id: row.id, title: text(row.title) || "未命名会话", at: text(row.updated_at) || text(row.created_at) }));
   }
 
@@ -86,14 +319,34 @@ export class WorkbenchClient {
   async messages(session, signal) {
     if (!session) return [];
     const response = await this.#request(this.#scope("/sessions/" + encodeURIComponent(session) + "/messages"), signal);
-    return items(await response.json()).filter((row) => row.role === "user" || row.role === "assistant")
-      .map((row) => ({
-        id: text(row.id),
-        role: row.role,
-        text: text(row.content),
-        at: text(row.created_at),
-        artifacts: artifacts(row.omniweave_delivery?.artifacts),
-      }));
+    return items(await json(response)).filter((row) => row.role === "user" || row.role === "assistant")
+      .map((row) => {
+        const delivery = record(row.omniweave_delivery) ? row.omniweave_delivery : null;
+        return {
+          id: text(row.id),
+          role: row.role,
+          text: text(row.content),
+          at: text(row.created_at),
+          artifacts: delivery ? artifacts(delivery.artifacts) : [],
+          delivery: delivery !== null,
+          deliveryVersion: delivery && Number.isInteger(delivery.goal_version) ? delivery.goal_version : null,
+        };
+      });
+  }
+
+  async artifactShares(session, artifactId, signal) {
+    const path = "/omniweave/sessions/" + encodeURIComponent(session) +
+      "/artifacts/" + encodeURIComponent(artifactId) + "/shares";
+    const response = await this.#request(this.#scope(path), signal);
+    const payload = await json(response);
+    const rows = record(payload) && Array.isArray(payload.items) ? payload.items : [];
+    return rows.map((row) => text(row)).filter(Boolean);
+  }
+
+  async revokeArtifactShare(session, artifactId, readerKey, signal) {
+    const path = "/omniweave/sessions/" + encodeURIComponent(session) +
+      "/artifacts/" + encodeURIComponent(artifactId) + "/shares/" + encodeURIComponent(readerKey);
+    await this.#request(this.#scope(path), signal, undefined, "DELETE");
   }
 
   async artifact(session, artifactId, signal) {
@@ -101,27 +354,323 @@ export class WorkbenchClient {
     return (await this.#request(this.#scope(path), signal)).text();
   }
 
+  /** @returns {Promise<Memory[]>} */
+  async extensions(signal) {
+    const response = await this.#request(this.#scope("/extensions"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || text(row.title) || "未命名扩展",
+      version: text(row.version),
+      enabled: row.enabled !== false,
+    })).filter((row) => row.id);
+  }
+
+  async mcpServers(signal) {
+    const response = await this.#request(this.#scope("/mcp/servers"), signal);
+    const payload = await json(response);
+    const runtime = record(payload.runtime) ? payload.runtime : {};
+    return {
+      items: items(payload).filter(record).map((row) => ({
+        id: text(row.id) || text(row.config_id),
+        name: text(row.name) || text(row.config_name) || "未命名服务器",
+        state: text(row.state) || "unknown",
+        tools: Number.isInteger(row.tool_count) ? row.tool_count : null,
+        error: text(row.error_code),
+      })).filter((row) => row.id || row.name),
+      runtime: {
+        resident: Number.isInteger(runtime.resident) ? runtime.resident : null,
+        pending: Number.isInteger(runtime.pending) ? runtime.pending : null,
+        maxSessions: Number.isInteger(runtime.max_sessions) ? runtime.max_sessions : null,
+      },
+    };
+  }
+
+  async schedules(signal) {
+    const response = await this.#request(this.#scope("/schedules"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || "未命名计划",
+      enabled: row.enabled === true,
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      value: record(row.value) ? row.value : {},
+      nextDue: text(row.next_due) || text(row.next_run_at),
+    })).filter((row) => row.id);
+  }
+
+  async channels(signal) {
+    const response = await this.#request(this.#scope("/deliveries/channels"), signal);
+    return items(await json(response)).filter(record).map((row) => {
+      const value = record(row.value) ? row.value : {};
+      return {
+        id: text(row.id),
+        name: text(row.name) || "未命名渠道",
+        driver: text(row.driver) || text(value.driver),
+        available: row.available === true,
+        error: text(row.error_code),
+      };
+    }).filter((row) => row.id);
+  }
+
+  async createSchedule({ name, prompt, time, timezone }, signal) {
+    const [hour, minute] = time.split(":").map((value) => Number(value));
+    const expression = `${minute} ${hour} * * *`;
+    const response = await this.#request(this.#scope("/schedules"), signal, {
+      name,
+      enabled: false,
+      value: { kind: "cron", expression, timezone, prompt },
+    });
+    const row = await json(response);
+    const id = text(row.id);
+    if (!id) throw new ProtocolError("schedule");
+    return { id, name: text(row.name) || name, expression };
+  }
+
+  async saveSchedule(row, enabled, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(row.id)), signal,
+      { name: row.name, enabled, revision: row.revision, value: row.value },
+      "PUT",
+    );
+    return json(response);
+  }
+
+  async archiveSchedule(scheduleId, revision, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(scheduleId) +
+        "?revision=" + encodeURIComponent(revision)),
+      signal, undefined, "DELETE",
+    );
+    const row = await json(response);
+    if (row.archived !== true) throw new ProtocolError("schedule");
+    return true;
+  }
+
+  async scheduleHistory(scheduleId, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(scheduleId) + "/history"), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      name: text(row.name) || "未命名计划",
+      enabled: row.enabled === true,
+      value: record(row.value) ? row.value : row,
+      at: text(row.created_at),
+    })).filter((row) => row.revision !== null);
+  }
+
+  async scheduleOccurrences(scheduleId, signal) {
+    const response = await this.#request(
+      this.#scope("/schedules/" + encodeURIComponent(scheduleId) + "/occurrences"), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      sequence: Number.isInteger(row.sequence) ? row.sequence : null,
+      localTime: text(row.local_time),
+      state: text(row.state) || "unknown",
+      runState: text(row.run_state),
+      error: text(row.error_code),
+    })).filter((row) => row.sequence !== null);
+  }
+
+  async memories(signal) {    const response = await this.#request(this.#scope("/memory"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      content: text(row.content),
+      kind: text(row.kind) || "fact",
+      at: text(row.created_at),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      importance: Number.isInteger(row.importance) ? row.importance : null,
+      pinned: row.pinned === true,
+    })).filter((row) => row.id && row.content);
+  }
+
+  async searchMemories(query, signal) {
+    const response = await this.#request(
+      this.#scope("/memory?q=" + encodeURIComponent(query)), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id),
+      content: text(row.content),
+      kind: text(row.kind) || "fact",
+      at: text(row.created_at),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      importance: Number.isInteger(row.importance) ? row.importance : null,
+      pinned: row.pinned === true,
+    })).filter((row) => row.id && row.content);
+  }
+
+  async remember(content, signal) {
+    const response = await this.#request(this.#scope("/memory"), signal, { content });
+    const item = await json(response);
+    if (!text(item.id)) throw new ProtocolError("memory");
+    return text(item.id);
+  }
+
+  async forgetMemory(memoryId, revision, signal) {
+    const path = "/memory/" + encodeURIComponent(memoryId) + "?revision=" + encodeURIComponent(revision);
+    const response = await this.#request(this.#scope(path), signal, undefined, "DELETE");
+    if ((await json(response)).deleted !== true) throw new ProtocolError("memory_forget");
+  }
+
+  /** @returns {Promise<Document[]>} */
+  async documents(signal) {
+    const response = await this.#request(this.#scope("/documents"), signal);
+    return items(await json(response)).filter(record).map((row) => ({
+      id: text(row.id) || text(row.document_id),
+      title: text(row.title),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      at: text(row.created_at),
+    })).filter((row) => row.id && row.title);
+  }
+
+  async searchDocuments(query, signal) {
+    const path = "/documents/search?q=" + encodeURIComponent(query);
+    const payload = await json(await this.#request(this.#scope(path), signal));
+    return {
+      items: items(payload).filter(record).map((row) => ({
+        documentId: text(row.document_id),
+        title: text(row.title),
+        content: text(row.content),
+        revision: Number.isInteger(row.revision) ? row.revision : null,
+      })).filter((row) => row.documentId && row.title),
+      mode: text(payload.mode),
+      degradedReason: text(payload.degraded_reason),
+    };
+  }
+
+  async document(documentId, signal, revisionId) {
+    let path = "/documents/" + encodeURIComponent(documentId);
+    if (revisionId) path += "?revision_id=" + encodeURIComponent(revisionId);
+    const response = await this.#request(this.#scope(path), signal);
+    const row = await json(response);
+    const id = text(row.id) || text(row.document_id);
+    if (!id) throw new ProtocolError("document");
+    return {
+      id,
+      title: text(row.title),
+      content: text(row.content),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      at: text(row.created_at),
+    };
+  }
+
+  async documentHistory(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId) + "/revisions"), signal,
+    );
+    return items(await json(response)).filter(record).map((row) => ({
+      revisionId: text(row.id),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      at: text(row.created_at),
+    })).filter((row) => row.revisionId && row.revision !== null);
+  }
+
+  async documentIndexes(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId) + "/indexes"), signal,
+    );
+    const payload = await json(response);
+    const full = items(payload).filter(record).find((row) => text(row.kind) === "full_text");
+    const vector = record(payload.vector) ? payload.vector : {};
+    return {
+      fullText: full ? {
+        state: text(full.state),
+        version: text(full.version),
+        at: text(full.completed_at),
+      } : null,
+      vectorAvailable: vector.available === true,
+      vectorReason: text(vector.reason),
+    };
+  }
+
+  async rebuildDocumentIndex(documentId, signal) {
+    const response = await this.#request(
+      this.#scope("/documents/" + encodeURIComponent(documentId) + "/indexes"), signal,
+      { kind: "full_text" },
+    );
+    const row = await json(response);
+    return { state: text(row.state), version: text(row.version) };
+  }
+
+  async saveDocument(document, signal) {
+    const path = document.id ? "/documents/" + encodeURIComponent(document.id) : "/documents";
+    const body = {
+      title: document.title,
+      content: document.content,
+      revision: document.revision || 0,
+    };
+    const response = await this.#request(this.#scope(path), signal, body, document.id ? "PUT" : "POST");
+    const row = await json(response);
+    const id = text(row.id) || text(row.document_id);
+    if (!id) throw new ProtocolError("document");
+    return text(row.id) || text(row.document_id);
+  }
+
+  async forgetDocument(documentId, revision, signal) {
+    const path = "/documents/" + encodeURIComponent(documentId) + "?revision=" + encodeURIComponent(revision);
+    const response = await this.#request(this.#scope(path), signal, undefined, "DELETE");
+    if ((await json(response)).erased !== true) throw new ProtocolError("document_erase");
+  }
+
+  async uploadObject(content, mediaType, signal) {
+    const response = await reachable(root + this.#scope("/objects"), {
+      method: "POST",
+      body: content,
+      headers: {
+        Authorization: "Bearer " + this.#token,
+        "Content-Type": mediaType || "text/plain",
+        Accept: "application/json",
+      },
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+    });
+    if (!response.ok) throw new RequestError(response.status);
+    const objectId = text((await json(response)).id);
+    if (!objectId) throw new ProtocolError("object");
+    return objectId;
+  }
+
+  async importDocument(title, objectId, signal) {
+    const response = await this.#request(this.#scope("/documents/import"), signal, {
+      title,
+      object_id: objectId,
+      revision: 0,
+    });
+    const row = await json(response);
+    const id = text(row.id) || text(row.document_id);
+    if (!id) throw new ProtocolError("document");
+    return id;
+  }
+
   /** @returns {Promise<Run[]>} */
   async runs(session, signal) {
     if (!session) return [];
     const response = await this.#request(this.#scope("/runs"), signal);
-    return items(await response.json()).filter((row) => row.session_id === session && text(row.id))
+    return items(await json(response)).filter((row) => row.session_id === session && text(row.id))
       .map((row) => ({
         id: row.id, inputId: text(row.input_message_id), label: text(row.title), state: text(row.state),
         at: text(row.ended_at) || text(row.created_at),
       }));
   }
 
-  async send(session, message, key, signal) {
-    const response = await this.#request(this.#scope("/turns"), signal, { session_id: session || null, key, message });
-    const receipt = await response.json();
-    if (!text(receipt.session_id) || !text(receipt.run_id)) throw new RequestError(502);
+  async send(session, message, key, signal, goalUpdate) {
+    const body = { session_id: session || null, key, message };
+    if (goalUpdate) {
+      body.goal_update = {
+        ticket_id: goalUpdate.ticketId,
+        expected_goal_version: goalUpdate.version,
+      };
+    }
+    const response = await this.#request(this.#scope("/turns"), signal, body);
+    const receipt = await json(response);
+    if (!text(receipt.session_id) || !text(receipt.run_id)) throw new ProtocolError("receipt");
     return { sessionId: receipt.session_id, runId: receipt.run_id };
   }
 
   async run(runId, signal) {
     const response = await this.#request(this.#scope("/runs/" + encodeURIComponent(runId)), signal);
-    return text((await response.json()).state);
+    return text((await json(response)).state);
   }
 
   async #ticket(session, signal) {
@@ -129,7 +678,7 @@ export class WorkbenchClient {
     const path = "/omniweave/sessions/" + encodeURIComponent(session) + "/tickets";
     try {
       const response = await this.#request(this.#scope(path), signal);
-      return await response.json();
+      return await json(response);
     } catch (error) {
       if (error instanceof RequestError && error.status === 404) return null;
       throw error;
@@ -161,7 +710,7 @@ export class WorkbenchClient {
     if (!parent) return [];
     const path = "/runs/" + encodeURIComponent(parent.id) + "/delegations";
     const response = await this.#request(this.#scope(path), signal);
-    return items(await response.json()).map((row, index) => ({
+    return items(await json(response)).map((row, index) => ({
       label: "协作 Worker " + (index + 1),
       state: text(row.state),
       detail: row.summary_redacted === true ? "" : text(row.summary),
@@ -203,7 +752,7 @@ export class WorkbenchClient {
     if (!childId || !parentId) return empty();
     let child;
     try {
-      child = await (await this.#request(this.#scope("/runs/" + encodeURIComponent(childId)), signal)).json();
+      child = await json(await this.#request(this.#scope("/runs/" + encodeURIComponent(childId)), signal));
     } catch (error) {
       if (signal?.aborted) throw error;
       return empty();
@@ -214,13 +763,13 @@ export class WorkbenchClient {
       session
         ? this.#detail(async () => (await this.messages(session, signal)).map(({ role, text: body, at }) => ({ role, text: body, at })), signal)
         : Promise.resolve(null),
-      this.#detail(async () => items(await (await this.#request(
+      this.#detail(async () => items(await json(await this.#request(
         this.#scope("/runs/" + encodeURIComponent(childId) + "/events?limit=100"), signal,
-      )).json()).map((event) => ({ kind: text(event.kind), at: text(event.created_at) })), signal),
+      ))).map((event) => ({ kind: text(event.kind), at: text(event.created_at) })), signal),
       this.#detail(async () => {
-        const report = await (await this.#request(
+        const report = await json(await this.#request(
           this.#scope("/runs/" + encodeURIComponent(childId) + "/routing"), signal,
-        )).json();
+        ));
         const names = new Set();
         for (const call of Array.isArray(report?.calls) ? report.calls.filter(record) : []) {
           for (const tool of Array.isArray(call.tools) ? call.tools.filter(record) : []) {
@@ -236,7 +785,7 @@ export class WorkbenchClient {
 
   async #tasks(session, ticket, signal) {
     const response = await this.#request(this.#scope("/sessions/" + encodeURIComponent(session) + "/todos"), signal);
-    const snapshot = await response.json();
+    const snapshot = await json(response);
     const todos = Array.isArray(snapshot.todos) ? snapshot.todos.filter(record) : [];
     const ticketTasks = Array.isArray(ticket?.tasks) ? ticket.tasks.filter(record) : [];
     return [
@@ -266,13 +815,16 @@ export class WorkbenchClient {
 
   async approvals(signal) {
     const response = await this.#request(this.#scope("/approvals"), signal);
-    return items(await response.json()).filter((row) => text(row.id) && Number.isInteger(row.policy_revision))
+    return items(await json(response)).filter((row) => text(row.id) && Number.isInteger(row.policy_revision))
       .map((row) => ({
         id: row.id,
         runId: text(row.run_id),
         tool: text(row.tool),
         arguments: record(row.arguments) ? row.arguments : null,
         version: row.policy_revision,
+        state: text(row.state),
+        createdAt: text(row.created_at),
+        expiresAt: text(row.expires_at),
       }));
   }
 
@@ -281,13 +833,75 @@ export class WorkbenchClient {
     const response = await this.#request(this.#scope(path), signal, {
       allowed, policy_revision: request.version,
     });
-    if (!(await response.json()).resolved) throw new RequestError(502);
+    if (!(await json(response)).resolved) throw new ProtocolError("approval");
+  }
+
+  async clarifications(signal) {
+    const response = await this.#request(this.#scope("/clarifications"), signal);
+    return items(await json(response))
+      .filter((row) => text(row.id) && Array.isArray(row.questions) && Number.isInteger(row.revision))
+      .map((row) => ({
+        id: text(row.id),
+        runId: text(row.run_id),
+        state: text(row.state),
+        revision: row.revision,
+        policyRevision: Number.isInteger(row.policy_revision) ? row.policy_revision : row.revision,
+        expiresAt: text(row.expires_at),
+        questions: row.questions.filter(record).map((question) => ({
+          qid: text(question.qid),
+          question: text(question.question),
+          choices: Array.isArray(question.choices) ? question.choices.filter((item) => typeof item === "string") : null,
+          multiSelect: question.multi_select === true,
+        })),
+      }));
+  }
+
+  async respondClarification(request, answers, signal) {
+    const path = "/clarifications/" + encodeURIComponent(request.id) + "/respond";
+    const response = await this.#request(this.#scope(path), signal, {
+      answers, revision: request.revision, policy_revision: request.policyRevision,
+    });
+    if (!(await json(response)).resolved) throw new ProtocolError("clarification");
+  }
+
+  async cancelClarification(request, notice, signal) {
+    const path = "/clarifications/" + encodeURIComponent(request.id) + "/cancel";
+    const response = await this.#request(this.#scope(path), signal, { revision: request.revision, notice });
+    if (!(await json(response)).resolved) throw new ProtocolError("clarification");
+  }
+
+  async cancel(runId, signal) {
+    const path = "/runs/" + encodeURIComponent(runId) + "/cancel";
+    const response = await this.#request(this.#scope(path), signal, {});
+    if ((await json(response)).accepted !== true) throw new ProtocolError("cancel");
+  }
+
+  async bindMainSession(sessionId, signal) {
+    const response = await this.#request(
+      this.#scope("/omniweave/main-session"), signal, { session_id: sessionId || null }, "PUT",
+    );
+    const payload = await json(response);
+    const bound = text(payload.session_id);
+    if (payload.enabled !== true || !bound) throw new ProtocolError("main_session");
+    this.#mainId = bound;
+    this.#workflow = true;
+    return bound;
+  }
+
+  async events(runId, signal) {
+    const path = "/runs/" + encodeURIComponent(runId) + "/events?limit=100";
+    const response = await this.#request(this.#scope(path), signal);
+    return items(await json(response)).map((event) => ({
+      kind: text(event.kind),
+      at: text(event.created_at),
+    }));
   }
 
   async capabilities(signal) {
     const response = await this.#request("/capabilities", signal);
-    const value = await response.json();
+    const value = await json(response);
     if (!Array.isArray(value.areas)) return [];
     return value.areas.filter(record).filter((area) => text(area.name))
       .map((area) => ({ label: area.name, state: text(area.state) }));
-  }}
+  }
+}

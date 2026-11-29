@@ -1885,6 +1885,9 @@ body[data-ui-page="workbench-v2"].chat-mode #chat.page {
   body[data-ui-page="workbench-v2"].chat-mode > main > aside.inspector[data-open="true"] .inspector-body {
     overflow-y: auto;
   }
+  body[data-ui-page="workbench-v2"].chat-mode > main > aside.inspector[data-open="true"] {
+    padding-top: 124px;
+  }
   body[data-ui-page="workbench-v2"].chat-mode > main > section[aria-label="工作区"] {
     flex: 1 1 auto;
     min-height: 0;

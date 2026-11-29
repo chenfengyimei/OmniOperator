@@ -49,7 +49,7 @@ MODULES = (
         ("domain/",),
         "纯领域状态机、结构化结果与配置校验；不依赖旧运行时。",
         ("V2_REFACTOR.md",),
-        ('v2/core/test_v2_architecture.py',),
+        ("v2/core/test_v2_architecture.py",),
     ),
     Module(
         "v2-application",
@@ -58,7 +58,7 @@ MODULES = (
         ("application/",),
         "单实例调度、会话顺序、审批、取消与费用结算；仍在开发。",
         ("V2_REFACTOR.md",),
-        ('v2/core/test_v2_execution.py',),
+        ("v2/core/test_v2_execution.py",),
     ),
     Module(
         "v2-adapters",
@@ -67,7 +67,12 @@ MODULES = (
         ("adapters/",),
         "单库事务、HTTP 功能路由、外部服务、平台桌面与受管工作进程。",
         ("V2_REFACTOR.md",),
-        ('v2/core/test_v2_kernel.py', 'v2/core/test_v2_reliability.py', 'v2/core/test_v2_diagnostics.py', 'v2/core/test_v2_workers.py'),
+        (
+            "v2/core/test_v2_kernel.py",
+            "v2/core/test_v2_reliability.py",
+            "v2/core/test_v2_diagnostics.py",
+            "v2/core/test_v2_workers.py",
+        ),
     ),
     Module(
         "v2-composition",
@@ -76,7 +81,7 @@ MODULES = (
         ("composition/", "__main__.py"),
         "独立新目录、生命周期和开发入口，不读取旧库。",
         ("V2_REFACTOR.md",),
-        ('v2/core/test_v2_kernel.py',),
+        ("v2/core/test_v2_kernel.py",),
     ),
     Module(
         "v2-workbench",
@@ -85,7 +90,7 @@ MODULES = (
         ("web/ui/v2/",),
         "V2 工作台的功能页面、交互与样式。",
         ("V2_REFACTOR.md",),
-        ('v2/http/test_v2_http.py',),
+        ("v2/http/test_v2_http.py",),
     ),
     Module(
         "updates",

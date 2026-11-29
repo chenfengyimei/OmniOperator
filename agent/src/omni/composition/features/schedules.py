@@ -1,8 +1,11 @@
 """Bind scheduling to run notifications, cancellation and late startup."""
 
+from typing import cast
+
 from ...adapters.timezones import PinnedTimezones
 from ...application.capabilities import Capability
 from ...application.cronjob import CronjobCapabilities
+from ...application.omniweave import OmniWeaveService
 from ...application.scheduling import SchedulingService
 from ...domain.cronjob import CRONJOB_MANAGE
 from . import FeatureBinding, KernelFeatureContext
@@ -18,7 +21,7 @@ async def install_schedules(context: KernelFeatureContext) -> FeatureBinding:
         context.cancel_run,
         base.skill_platform,
         redact=context.sink.redactor.text,
-        omniweave=base.services.get("omniweave"),
+        omniweave=cast(OmniWeaveService | None, base.services.get("omniweave")),
     )
     base.lifetime.own("scheduler", 0, service.close, service.stop_accepting)
     tools = (

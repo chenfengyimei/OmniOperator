@@ -22,7 +22,9 @@ def render_documents(index: dict) -> dict[str, str]:
         modules += "| 文件 | 归属 | 行数 | 职责 |\n|---|---|---:|---|\n"
         for file in index["files"]:
             if file["module"] == module["id"]:
-                modules += f"| {_link(file['path'])} | {file['version']} | {file['lines']} | {_cell(file['summary'])} |\n"
+                modules += (
+                    f"| {_link(file['path'])} | {file['version']} | {file['lines']} | {_cell(file['summary'])} |\n"
+                )
         modules += "\n文档：" + "、".join(_link(path) for path in module["docs"]) + "\n\n"
         modules += "测试：" + ("、".join(_link(path) for path in module["tests"]) or "关联模块集成验证") + "\n\n"
         modules += (

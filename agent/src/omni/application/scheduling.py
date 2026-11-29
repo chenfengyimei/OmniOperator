@@ -22,7 +22,7 @@ from ..domain.scheduling import (
     timestamp,
 )
 from .omniweave import OmniWeaveService
-from .ports import Clock, DatabasePort, Record, Timezones, UnitOfWork
+from .ports import Clock, DatabasePort, Record, Timezones, TurnAdmissionObserver, TurnCancellation, UnitOfWork
 
 log = logging.getLogger("omni.v2.scheduling")
 
@@ -243,7 +243,7 @@ class SchedulingService:
             "tzdb_version": self._zones.version,
         }
 
-    def _schedule_admission(self, agent_id: str, schedule_id: str, occurrence_id: str):
+    def _schedule_admission(self, agent_id: str, schedule_id: str, occurrence_id: str) -> TurnAdmissionObserver | None:
         """Rule-driven admission for schedule occurrences, decoupled from the OWA mode (spec §8).
 
         An explicit proactive rule for ``schedule:<id>`` decides on its own
@@ -256,7 +256,7 @@ class SchedulingService:
         source_key = "schedule:" + schedule_id
         external_thread_key = sha256(f"schedule|{schedule_id}".encode()).hexdigest()
 
-        def observe(unit, receipt):
+        def observe(unit: UnitOfWork, receipt: Record) -> TurnCancellation | None:
             rule = unit.omniweave_rule_get(agent_id, "schedule", source_key)
             if rule is not None:
                 if rule["mode"] == "off":

@@ -103,12 +103,9 @@ class Trial:
         if self.workspace.resolve() != self.workspace or not self.workspace.is_dir():
             raise ValueError("Trial workspace must be a real directory inside the cell")
         fixtures = self.case["files"]
-        if (
-            {path.name for path in self.workspace.iterdir()} != fixtures.keys()
-            or any(
-                (raw := self._file_bytes(name)) is None or raw.decode("utf-8").replace("\r\n", "\n") != content
-                for name, content in fixtures.items()
-            )
+        if {path.name for path in self.workspace.iterdir()} != fixtures.keys() or any(
+            (raw := self._file_bytes(name)) is None or raw.decode("utf-8").replace("\r\n", "\n") != content
+            for name, content in fixtures.items()
         ):
             raise ValueError("Trial workspace does not match the frozen input files")
         self.home.mkdir(exist_ok=False)
