@@ -330,5 +330,93 @@
       }
     },
     "assessment_sha256": "bd79ce7a970fd6f15472b3cf353e470197e19de26d537fc6d7ceaf5dd669c01b"
+  },
+  "promotion_review": {
+    "checked_at": "2026-11-29T21:10:44+08:00",
+    "decision": "blocked",
+    "tested_sha": "7022d6fba124059e62d28fb2dd0eb868fd8889e8",
+    "reviewed_promotion_sha": "1b61bb1b8671522fbac8cdd779f9e619cae3afb8",
+    "origin_master_sha_at_review": "7467bb443710142bba88bc0fbb55fe173fb4470a",
+    "origin_master_is_ancestor": true,
+    "tested_tree": "6c7fcafc8cc91fde7984aab633a3bb88a152b7bb",
+    "reviewed_tree": "7a567c50759c22881476228be32434dfd814f255",
+    "post_test_document_changes": [
+      "M\tdocs/v/HANDOFF.md",
+      "M\tdocs/v/OMNIWEAVE-HANDOFF-PROMPT.md",
+      "M\tdocs/v/OMNIWEAVE-RELEASE-PROGRESS.md",
+      "M\tdocs/v/STATUS.md",
+      "A\tdocs/v/evidence/v2-windows-integration-2026-11-29.json",
+      "M\tdocs/v/tasks.json"
+    ],
+    "identical_git_inputs": {
+      "agent": "98667ad927ce116a2e204eb940b158ac773df93d",
+      "web": "1c13ef747782b1016fa178b3db33035535ae6cae",
+      "WorkWeb": "35bc47703648081484e5fc2e0d2260aa7dabd6a5",
+      "deploy": "479f872ec3e9922fe40986aed19fa2991dcb9150",
+      "scripts": "2fbe0ad0a9da2e666d6c824971e2d865454b594d",
+      ".github": "c847332f033ccbc0d40afbe57a2fbcf3809d73bf",
+      ".gitignore": "dbaa0ba895e7ae41745b7d5056d29a8fac3a439e",
+      ".gitattributes": "55e832507d5be80d5c7d84c8a87c61fe2b02a5b3",
+      "pyproject.toml": "2545f18b98dc386623873983098df9999127d6e7",
+      "uv.lock": "6106398ae4f0c5e4018bf7fefbe9bd191f856160",
+      "pyrightconfig.strict.json": "d7520b262d5d19cf5cfe521f1794518bb357a587"
+    },
+    "input_audit_sha256": "a01c2670c121d8b1904fc0148f40b18d433f09f0567cfe80cd90eea749d2367e",
+    "candidate_gate_recheck_sha256": "27d3d6e471300c34d8d3b1cc3055d911e69634fa4d21c935437ac3751e3dc3db",
+    "candidate_gate_blockers": [
+      "full_pytest:ValueError:full_suite_has_failures_or_skips"
+    ],
+    "checks": {
+      "branch_integration": {
+        "status": "verified",
+        "detail": "master、ui-v3-workweb、Mac 已交付提交和收尾清单均在 v2 历史中。旧 ui-v3-batch1 的有效 WorkWeb 内容已由后续提交覆盖。"
+      },
+      "offline_suite": {
+        "status": "ran_with_skips",
+        "detail": "8943 个收集项和原始 JUnit 节点逐一一致，8915 通过、0 失败、0 错误、28 跳过。Ruff、格式、521 文件严格类型和前端检查的报告哈希均已核验。"
+      },
+      "windows_packaging_and_local_lifecycle": {
+        "status": "verified",
+        "detail": "复核 wheel、sdist、锁定导出、依赖包清单及 99 个与 uv.lock 一致的 wheel。隔离新装和升级回执均匹配该应用 wheel 与依赖包清单，迁移 v2_0067 → v2_0068，恢复副本保持 v2_0067。"
+      },
+      "windows_clean_machine": {
+        "status": "pending",
+        "detail": "同源隔离安装链无服务注册。历史服务链属于 30bea914。当前候选的干净 Windows 官方服务链和清理回执待验。"
+      },
+      "macos_native_and_package_lifecycle": {
+        "status": "pending",
+        "detail": "Gitee 的 macos-closeout 已撤下，v2 仍无该冻结 SHA 的 arm64 原生或安装回执。既有 helper/TCC、锁屏恢复和预检属于先前部署，其中 v2_0068 升级使用 wheel dec4e828…。",
+        "evidence": [
+          "docs/v/MACOS-CLOSEOUT-2026-11-29.md",
+          "docs/v/evidence/owa-macos-8h-2026-11-29.json"
+        ]
+      },
+      "linux_and_enabled_real_scenarios": {
+        "status": "pending",
+        "detail": "最终源码仍缺 Linux 所承诺的原生范围和平台包回执，以及任务台账中的 QQ/B 站、Android 真机和视觉验收。macOS 公开公证、Wayland 前台键鼠等按 SCOPE 行延期。",
+        "task_ids": [
+          "LINUX",
+          "SOCIAL",
+          "ANDROID",
+          "SCOPE"
+        ]
+      },
+      "continuous_soak": {
+        "status": "pending",
+        "detail": "最终源码与官方产物尚无通过的 72 小时回执。旧 Mac 采样使用 wheel dec4e828…，交接时 120 个样本通过，最早于 2026-12-02 15:18（UTC+8）满 72 小时。历史 Windows 采样属于 05b44447。",
+        "historical_macos_wheel_sha256": "dec4e8285f3e342e8d08a3974e3ab5262b8345571c42c84a1f99285beb2e9b90",
+        "evidence": [
+          "docs/v/MACOS-CLOSEOUT-2026-11-29.md"
+        ]
+      },
+      "omniweave_phase_7": {
+        "status": "pending",
+        "detail": "T01、T02 的逐项证据和 7c 三方案配对基准待补，T13 依赖同一候选的包生命周期、独立机器、真实平台与常驻回执。",
+        "evidence": [
+          "docs/v/evidence/owa-release-matrix.json",
+          "docs/v/OMNIWEAVE-RELEASE-PROGRESS.md"
+        ]
+      }
+    }
   }
 }
