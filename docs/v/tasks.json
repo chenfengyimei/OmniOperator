@@ -120,7 +120,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "已合并到 master。test_v2_ui.py 74 passed（15:01，窄屏抽屉测试稳定化）；WorkWeb 60、Worker prompt task key/readers/prior_artifacts、产物复制/下载/分享/撤权。仍待：全量 UI 其他文件（Android 等）、真实供应商。",
+      "next": "已合并到 master。全量 UI 311 passed（38:20）；非 UI 8567 passed、1 isolated-venv、11 skipped；WorkWeb 60；Worker prompt task key/readers/prior_artifacts；产物复制/下载/分享/撤权；会话导出。仍待：isolated-venv 环境修复、真实模型供应商验收与发布收尾。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",

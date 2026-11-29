@@ -99,6 +99,8 @@ def test_assistant_output_opens_publication_and_exact_target_is_visible_before_a
         page.locator("#send button[type=submit]").click()
         publish = page.locator("#messages").get_by_role("button", name="准备 B站发布")
         expect(publish).to_be_visible()
+        if page.locator("#inspector-close").is_visible():
+            page.locator("#inspector-close").click()
         publish.click()
         expect(page.locator("#bilibili")).to_be_visible()
         assert len(page.locator("#bili-message").input_value()) == 36
