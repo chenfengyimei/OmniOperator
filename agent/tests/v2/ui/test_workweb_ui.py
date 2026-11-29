@@ -148,11 +148,15 @@ class TwoSessionClarifyModel:
         return ModelReply("已经收到你的选择。", cost_micro=0)
 
 
-def _worker_goal(messages):
+def _worker_payload(messages):
     text = str(next(message["content"] for message in reversed(messages) if message["role"] == "user"))
     if text.startswith("OmniWeave Worker."):
-        return json.loads(text.split("\n", 1)[1]).get("goal")
-    return None
+        return json.loads(text.split("\n", 1)[1])
+    return {}
+
+
+def _worker_goal(messages):
+    return _worker_payload(messages).get("goal")
 
 
 class DispatchArtifactModel:
@@ -163,6 +167,11 @@ class DispatchArtifactModel:
         if goal == "write report":
             results = [message for message in messages if message["role"] == "tool"]
             if not results:
+                payload = _worker_payload(messages)
+                key = payload.get("task_key")
+                readers = payload.get("artifact_readers")
+                if not key or not readers:
+                    return ModelReply("Worker prompt is missing artifact task metadata", cost_micro=0)
                 return ModelReply(
                     "Publish",
                     (
@@ -170,10 +179,10 @@ class DispatchArtifactModel:
                             "publish",
                             "publish_artifact",
                             {
-                                "name": "report",
-                                "key": "report",
+                                "name": key,
+                                "key": key,
                                 "expected_version": 0,
-                                "readers": ["check"],
+                                "readers": readers,
                                 "text": "交付正文：明天的安排已经整理好。",
                             },
                         ),
@@ -230,6 +239,11 @@ class DispatchSecondArtifactModel(DispatchArtifactModel):
         if _worker_goal(messages) == "update report":
             results = [message for message in messages if message["role"] == "tool"]
             if not results:
+                payload = _worker_payload(messages)
+                key = payload.get("task_key")
+                readers = payload.get("artifact_readers")
+                if not key or not readers:
+                    return ModelReply("Worker prompt is missing artifact task metadata", cost_micro=0)
                 return ModelReply(
                     "Publish v2",
                     (
@@ -237,10 +251,10 @@ class DispatchSecondArtifactModel(DispatchArtifactModel):
                             "publish-v2",
                             "publish_artifact",
                             {
-                                "name": "report",
-                                "key": "report",
+                                "name": key,
+                                "key": key,
                                 "expected_version": 0,
-                                "readers": ["check"],
+                                "readers": readers,
                                 "text": "第二版正文：会议改到下午，资料已经归档。",
                             },
                         ),

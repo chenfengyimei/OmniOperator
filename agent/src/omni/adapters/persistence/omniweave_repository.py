@@ -375,6 +375,8 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 task.request,
                 worker_tools={name: tool_hash(catalog[name]) for name in toolsets[task.key]},
                 worker_profile=profile,
+                task_key=task.key,
+                artifact_readers=task.artifact_readers,
             )
             records[task.key] = self._record(
                 s.owa_tasks, {"ticket_id": ticket_id, "run_id": child["run_id"], "task_key": task.key}, agent_id
