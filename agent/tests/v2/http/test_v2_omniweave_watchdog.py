@@ -5,6 +5,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -189,6 +190,22 @@ def _scan(home, boot="watchdog-probe"):
             result = unit.omniweave_watchdog_scan()
             connection.commit()
             return result
+    finally:
+        engine.dispose()
+
+
+@contextmanager
+def _lost_executor(home, boot_id):
+    """A separate unit of work standing in for the executor that lost its claim.
+
+    It shares the lost claim's boot, so an ownership rejection can only come from
+    the claim token and fence, never from a boot mismatch. Nothing it writes commits.
+    """
+    engine = database_engine(home / "data/omni.db")
+    try:
+        with engine.connect() as connection:
+            connection.info["omni_write"] = True
+            yield Repositories(connection, SystemClock(), UUIDs(), boot_id)
     finally:
         engine.dispose()
 
@@ -482,6 +499,16 @@ def test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim(tmp_pat
     release = threading.Event()
     target: list[str] = []
     original_manifest = Repositories.omniweave_job_manifest
+    original_claim = LeaseRepositories.claim_runs
+
+    def blocked_job_claims(self, limit, *, include_owa_deliveries=False, include_owa_jobs=True):
+        return original_claim(self, limit, include_owa_deliveries=include_owa_deliveries, include_owa_jobs=False)
+
+    def open_claims() -> None:
+        monkeypatch.setattr(LeaseRepositories, "claim_runs", original_claim)
+
+    def close_claims() -> None:
+        monkeypatch.setattr(LeaseRepositories, "claim_runs", blocked_job_claims)
 
     def gated_manifest(self, agent_id, run_id, token, fence):
         if target and run_id == target[0] and not release.is_set():
@@ -490,6 +517,9 @@ def test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim(tmp_pat
         return original_manifest(self, agent_id, run_id, token, fence)
 
     Repositories.omniweave_job_manifest = gated_manifest
+    # Job claims stay closed until the gate is armed on the exact Run that will be
+    # lost. Arming after a polled claim let a fast executor pass the manifest first.
+    close_claims()
     try:
         model = JobFlowModel()
         with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
@@ -498,34 +528,70 @@ def test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim(tmp_pat
             receipt = _submit(client, base, tmp_path)
             view = _wait_tasks(client, base, receipt, {"build": "waiting_external"})
             job_id = view["tasks"][0]["job"]["job_id"]
-            [(run_id, token, fence)] = _wait_rows(
-                tmp_path,
-                "SELECT owa_jobs.run_id, work_items.claim_token, work_items.lease_fence "
-                "FROM owa_jobs JOIN work_items ON work_items.run_id=owa_jobs.run_id "
-                "WHERE owa_jobs.id=? AND work_items.state='claimed'",
-                (job_id,),
-            )
+            [(run_id,)] = _rows(tmp_path, "SELECT run_id FROM owa_jobs WHERE id=?", (job_id,))
             target.append(run_id)
+            open_claims()
             assert entered.wait(timeout=10), "the executor never reached its manifest gate"
-            # The executor is parked between its claim and the dispatch gate:
-            # lose it with zero side effects, then let it give up without a receipt.
+            [(token, fence)] = _rows(
+                tmp_path,
+                "SELECT claim_token, lease_fence FROM work_items WHERE run_id=? AND state='claimed'",
+                (run_id,),
+            )
+            # The executor stays parked between its claim and the dispatch gate while
+            # the loss, the requeue and the lease cleanup are observed. Job claims stay
+            # closed across that window, so no fresh claim can race the lost one.
+            close_claims()
+            # Lose it with zero side effects, then let it give up without a receipt.
             _fail_run(tmp_path, run_id)
-            release.set()
-
-            # The real loop requeues the proven-undispatched failure exactly once;
-            # the dead claim's session lease must expire before the fresh claim
-            # fences over it with a monotonic +1.
+            # The real loop requeues the proven-undispatched failure exactly once and
+            # releases the lost claim's session lease in that same transaction, so the
+            # fresh claim never waits on a dead lease and fences over it with a +1.
             _wait_rows(tmp_path, "SELECT state, resumes FROM owa_jobs WHERE id=?", (job_id,), expected=[("queued", 1)])
+            [(lost_boot,)] = _rows(tmp_path, "SELECT boot_id FROM leases WHERE token=?", (token,))
+            assert _rows(tmp_path, "SELECT token, fence, state FROM leases WHERE token=?", (token,)) == [
+                (token, fence, "released")
+            ]
+            # Cleanup is bound to the lost generation only: expiring the lost token is a
+            # no-op after the requeue, while a Run-wide expiry that lands after the fresh
+            # claim expires the new lease instead (the intermittent run_lease_lost).
             _write(
                 tmp_path,
                 [
                     (
-                        "UPDATE leases SET expires_at=:past WHERE run_id=:run AND state='held'",
-                        {"past": (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(), "run": run_id},
+                        "UPDATE leases SET expires_at=:past WHERE token=:token AND fence=:fence AND state='held'",
+                        {
+                            "past": (datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat(),
+                            "token": token,
+                            "fence": fence,
+                        },
                     ),
                 ],
             )
+            release.set()
+            open_claims()
             _wait_rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,), expected=[("running",)])
+            [(fresh_token, fresh_fence)] = _rows(
+                tmp_path,
+                "SELECT claim_token, lease_fence FROM work_items WHERE run_id=? AND state IN ('claimed','running')",
+                (run_id,),
+            )
+            assert fresh_token != token and fresh_fence == fence + 1
+            # While the fresh executor is live, the lost claim — even from the same
+            # boot — can neither settle the job nor release the new claim or its lease.
+            with pytest.raises(BusinessError, match="stale executor"), _lost_executor(tmp_path, lost_boot) as stale:
+                stale.omniweave_job_settle(agent, run_id, token, fence, "succeeded", "", {"status": "ok"})
+            with pytest.raises(BusinessError, match="stale executor"), _lost_executor(tmp_path, lost_boot) as stale:
+                stale.omniweave_job_defer(agent, run_id, token, fence)
+            [(work_token, work_fence, work_state)] = _rows(
+                tmp_path,
+                "SELECT claim_token, lease_fence, state FROM work_items WHERE run_id=?",
+                (run_id,),
+            )
+            assert (work_token, work_fence) == (fresh_token, fresh_fence)
+            assert work_state in ("claimed", "running")
+            assert _rows(
+                tmp_path, "SELECT token, fence, state FROM leases WHERE run_id=? AND state='held'", (run_id,)
+            ) == [(fresh_token, fresh_fence, "held")]
             approvals: list = []
             for _ in range(400):
                 approvals = client.get(base + "/approvals").json()["items"]
