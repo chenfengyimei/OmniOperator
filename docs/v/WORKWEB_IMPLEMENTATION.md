@@ -74,7 +74,7 @@ uv run --no-sync python WorkWeb/dev.py --home $workwebDevHome --port 8774
 
 - WorkWeb 专项：45 passed。
 - 文档、任务状态、社区规范与项目目录调用方专项：31 passed。
-- 非 UI 全量：8567 passed、1 failed、11 skipped（35:58）。唯一失败是 `test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup`，在隔离 venv 中缺 `omni.fixture_console`，属安装/夹具环境问题。
+- 非 UI 全量：**8567 passed、1 failed、11 skipped（32:00）**。唯一失败仍是 `test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup`（隔离 venv 缺 `omni.fixture_console`，安装/夹具环境问题）；Worker prompt 的 task key/readers/prior_artifacts 改动未引入新失败。
 - 既有 V2 UI 全量在当前机器不绿：并行时大量 UI 用例失败；串行复跑 `test_workbench_chat_memory_and_theme[light-760]` 也在 **master 7467bb44 基线**上失败。已定位到 760 宽时 `#sessions-panel` 以 `data-open="true"` 覆盖发送按钮，点击被拦截；该文件与 `web/ui` 均未被本分支修改。
 - V2 UI 专项全量串行基线：**64 passed、10 failed、19:43**；失败集中在 summary/erasure 与 delivery 的窄屏变体。summary 的 1024/1440 变体在用例先收起检查器后通过；delivery 场景同样先收起检查器后，1024 light/dark 通过。剩余 760/390 的 summary 4 个与 delivery 4 个仍被窄屏抽屉/导航层叠拦截。全量 UI 仍未绿；WorkWeb 专项与夹具不受影响。
 - 结论：WorkWeb 合入主线的代码路径有专项与非 UI 全量证据；全量 UI 绿色与 isolated-venv 修复是独立后续项，不在本分支范围内宣称通过。
