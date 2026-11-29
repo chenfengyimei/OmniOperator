@@ -1,5 +1,5 @@
 {
-  "summary": "OWA 收口 A/B/C 批与 7c 配对基准完成；冻结候选 owa-completion 0d88c4ea 的 Mac 同源 helper/wheel/依赖包/离线新装/预检全绿，72 小时采样进行中（2026-11-30 00:36 起采，截止 2026-12-03）。Mac 本机全量 8906 通过、28 失败均归因平台环境（基线可复现）或并发抖动（隔离复跑通过）。Windows 候选闸门、多 Trigger 订阅递送、真实 QQ/干净 Windows/真机回执仍待完成。",
+  "summary": "OWA 功能闭环迭代进行中：调度 auto 只读授权与桌面动作回执落账两项已提交（54a3a323、891c4f09）并验证；72 小时采样持续运行。下一项为多 Trigger 订阅续接与终端/浏览器/Android Body 链路。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 7022d6fb 在本机隔离实例完成新装、跨 schema 升级、备份恢复和保留数据卸载。Windows 用户域服务的 14 步注册、启动、状态、停止、卸载回执属于 30bea914。干净机仍需使用最终产物复验，登记 wheel SHA、PID 和就绪回执。"
@@ -122,7 +122,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "A/B/C 批已收口：Watchdog 间歇失败查清为测试同步竞态并确定性修复（b948b7f6，原 nodeid 10 连过）；T01 私有正文隔离收口——事件流排除改为全部 Worker 尝试、搜索 scroll/read 拒绝委派私有会话（84fb9f1c）；T02 同 Worker FIFO 与旧 Run 公平性补齐（e0d6b374）；Worker→桌面 Body 生产垂直链路接通（f4a72008）；调度桥 auto 接管落地为同一 occurrence 单一派发入口（8686ccb8）。7c 三方案配对基准 30 种子完成并判定（0d88c4ea）。冻结候选 owa-completion 分支源码 0d88c4ea 的 Mac 同源链路：helper 双 Swift 门禁、wheel 41c018a6…、104 wheel 依赖包、离线新装 verified、预检六项全绿，72h 采样 2026-11-30 00:36 UTC+8 起采（截止 2026-12-03）。余项：最终候选全量与候选闸门、多 Trigger 订阅递送、真实 QQ/干净 Windows/真机回执、固定路径 helper 更新（所有者授权）。 Mac 本机同源离线全量：8906 通过、28 失败、15 跳过（27:34，4 worker）；27 项为基线 worktree 可复现的 Windows 专属 V1 平台测试（D:/ 路径、CRLF、Windows 服务身份、凭据文件），1 项 macos 传输替身在 4 worker 并发下负载敏感、隔离 3/3 通过；候选闸门全量零失败仍以 Windows 集成会话按 v2_candidate_gate 执行为准。",
+      "next": "功能闭环迭代（owa-completion，基线 f9f2f41a + v2 交接 d4ce97ea 合入 420835cd）：调度 auto 接管收紧为只读授权——外部自动源根 Mandate 从只读计划目录捕获、Worker 写工具计划被拒、occurrence 单次派发、只读计划沿真实准入跑通（54a3a323，调度专项 8/8 + 调用方 91 通过）；桌面动作完成判定改为回执落账——受理登记为无独立 Run 的回执槽位，Worker 在安全边界等待 waiting_external，邮箱 tick 按桌面动作账本结算，批准/拒绝/取消三态经邮箱续接第二 Worker 轮后任务完成，结果未知保持 interrupted+needs_review 且核查前零续接（891c4f09，四态场景 + bodies/jobs/receipt_resume 32 通过）。下一项：多 Trigger 订阅续接与 Worker→受管终端/浏览器/Android Body 链路。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",
