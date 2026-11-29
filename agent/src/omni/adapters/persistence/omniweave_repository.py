@@ -335,6 +335,15 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             }
         else:
             prior = None
+        # Multiple Triggers advance one Ticket (spec §8): when a Thread's root Ticket
+        # already carries a submitted, live plan, a subsequent external admission also
+        # delivers its event as supplementary context to that Ticket's authorized Worker
+        # scope through the mailbox (read-only pilot cites the trigger; the formal
+        # Ticket/Trigger records stay bound to their own admission runs per the frozen
+        # owa_trigger_binding contract).
+        continuation: Record | None = None
+        if external and goal_update is None and decision != AUTO_DECISION:
+            continuation = self._owa_live_continuation(agent_id, thread_id)
         ticket = self._record(s.owa_tickets, {"thread_id": thread_id, "run_id": run_id, **goal}, agent_id)
         trigger: Record = {
             "ticket_id": ticket["id"],
@@ -352,6 +361,18 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             trigger["source_key"] = str(source_key)
             trigger["external_thread_key"] = str(external_thread_key)
         self._record(s.owa_triggers, trigger, agent_id)
+        if continuation is not None:
+            self.omniweave_trigger_context_deliver(
+                agent_id,
+                str(continuation["ticket_id"]),
+                [
+                    {
+                        "type": "trigger.context",
+                        "source": source,
+                        "source_key": str(source_key),
+                    }
+                ],
+            )
         if prior is not None and goal_update is not None:
             prior_run = str(prior["run_id"])
             children = unit.delegation_children(agent_id, prior_run)
@@ -403,6 +424,33 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         if dispatch:
             self._record(s.owa_executions, {"ticket_id": ticket["id"], "mandate_required": True}, agent_id)
         return cancellation
+
+    def _owa_live_continuation(self, agent_id: str, thread_id: str) -> Record | None:
+        """The Thread's latest root Ticket that already carries a submitted, live plan."""
+        tickets = s.owa_tickets
+        row = (
+            self.connection.execute(
+                select(
+                    tickets.c.id.label("ticket_id"),
+                    tickets.c.run_id,
+                    tickets.c.goal_version,
+                    s.owa_executions.c.plan_sha256,
+                )
+                .join(s.owa_executions, s.owa_executions.c.ticket_id == tickets.c.id)
+                .where(
+                    tickets.c.agent_id == agent_id,
+                    tickets.c.thread_id == thread_id,
+                    tickets.c.root_ticket_id.is_(None),
+                    s.owa_executions.c.plan_sha256.is_not(None),
+                    s.owa_executions.c.cancelled_at.is_(None),
+                )
+                .order_by(tickets.c.goal_version.desc())
+                .limit(1)
+            )
+            .mappings()
+            .first()
+        )
+        return cast(Record, dict(row)) if row is not None else None
 
     def _owa_goal(self, agent_id: str, thread_id: str, update: GoalUpdate) -> Record:
         tickets, root = s.owa_tickets, s.owa_tickets.alias("goal_origin")

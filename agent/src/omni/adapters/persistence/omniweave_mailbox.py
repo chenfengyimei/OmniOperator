@@ -609,6 +609,68 @@ class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
         for job_id, task_id, agent_id in receipts:
             self._owa_deliver_job(agent_id, task_id, job_id)
 
+    def omniweave_trigger_context_deliver(self, agent_id: str, ticket_id: str, events: list[Record]) -> list[str]:
+        """Deliver supplementary external-trigger context to the Ticket's Worker scope.
+
+        The delivery reuses the mailbox attempt machinery: only Worker tasks of the same
+        ticket family at the current goal version, with a succeeded latest attempt and no
+        held resources, receive one queued follow-up turn whose payload cites the trigger
+        — external message bodies stay outside the Worker context (read-only pilot).
+        """
+        tickets = s.owa_tickets
+        family = (
+            select(tickets.c.id)
+            .where(
+                tickets.c.agent_id == agent_id,
+                (tickets.c.id == ticket_id) | (tickets.c.root_ticket_id == ticket_id),
+            )
+            .scalar_subquery()
+        )
+        tasks = self.connection.execute(
+            select(s.owa_tasks.c.id, s.owa_tasks.c.agent_id)
+            .where(s.owa_tasks.c.agent_id == agent_id, s.owa_tasks.c.ticket_id == family)
+            .order_by(s.owa_tasks.c.created_at, s.owa_tasks.c.id)
+            .limit(8)
+        ).all()
+        unit = cast(UnitOfWork, self)
+        resumed: list[str] = []
+        for task_id, task_agent in tasks:
+            run_id = self.connection.execute(select(latest_run_id(str(task_id)))).scalar_one_or_none()
+            if run_id is None:
+                continue
+            previous = unit.get_run(task_agent, str(run_id))
+            captured = mandate(self, task_agent, str(run_id))
+            if captured is None or int(str(captured["goal_version"])) != int(
+                str(
+                    self.connection.execute(
+                        select(tickets.c.goal_version).where(tickets.c.id == ticket_id)
+                    ).scalar_one()
+                )
+            ):
+                continue
+            try:
+                authorize(self, task_agent, str(run_id))
+                unit.assert_model_authorized(task_agent, str(run_id))
+            except BusinessError:
+                continue
+            if previous["state"] != "succeeded" or self._owa_mailbox_hold(task_agent, str(run_id)):
+                continue
+            text = _MAILBOX_TURN_HEAD + "\n" + json.dumps({"events": events}, ensure_ascii=False)
+            try:
+                unit.require_turn_capacity(1)
+                unit.delegation_check_budget(
+                    task_agent,
+                    str(run_id),
+                    cast(int, unit.run_settings(task_agent, str(run_id))["call_reservation_micro"]),
+                )
+            except BusinessError:
+                continue
+            resumed_id = self._enqueue_owa_attempt(
+                task_agent, str(task_id), previous, text, cast(int, captured["goal_version"])
+            )
+            resumed.append(resumed_id)
+        return resumed
+
     def _owa_mailbox_hold(self, agent_id: str, run_id: str) -> bool:
         unit = cast(UnitOfWork, self)
         previous = unit.get_run(agent_id, run_id)

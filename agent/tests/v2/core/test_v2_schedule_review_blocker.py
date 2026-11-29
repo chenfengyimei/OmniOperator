@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 
 from omni_test_support.v2.scheduling import SchedulingService, interval, setup
 from sqlalchemy import func, select, update
@@ -491,6 +492,144 @@ def test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn(tmp_path
                 ).fetchall()
             )
             assert following_tickets == 1
+        finally:
+            await db.close()
+
+    asyncio.run(scenario())
+
+
+def test_following_observe_occurrence_continues_the_live_ticket(tmp_path):
+    """T05 multi-Trigger continuation: a later observe occurrence on the same Thread
+    advances the live Ticket instead of opening another one, and the Worker scope
+    receives one supplementary-context mailbox turn citing the trigger."""
+
+    async def scenario():
+        db, agent, clock, _plain = await setup(tmp_path)
+        try:
+            omniweave = OmniWeaveService(
+                mode="dispatch",
+                database=db,
+                notify=lambda: None,
+                objects=None,
+                cancel_run=None,
+                worker_tool_specs=(ToolSpec("files_read", "read files", {"type": "object"}),),
+            )
+
+            async def cancel(a, r):
+                await db.write(lambda u: u.cancel(a, r))
+
+            service = SchedulingService(
+                db,
+                clock,
+                PinnedTimezones(),
+                lambda: None,
+                cancel,
+                redact=lambda t: t,
+                omniweave=omniweave,
+            )
+            await db.write(
+                lambda u: u.configuration_put(
+                    agent,
+                    (model_row := u.configuration_get(agent, u.settings(agent)["value"]["model_profile_id"]))["id"],
+                    model_row["name"],
+                    True,
+                    {**model_row["value"], "model": "fixture"},
+                    model_row["revision"],
+                )
+            )
+            job = await service.save(agent, "nightly", True, interval())
+
+            # The first occurrence is taken over by the auto rule and plans for real.
+            await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "auto")
+            taken = await enqueue(service, agent, clock, job["id"])
+            await db.write(lambda u: u.claim_runs(8))
+            await db.write(lambda u: u.transition(agent, taken, "running"))
+            from omni_test_support.v2.context import Observer
+
+            from omni.adapters.token_counter import ConservativeTokenCounter
+            from omni.application.context import ContextService
+            from omni.application.model_calls import ModelCalls
+            from omni.domain.contracts import ModelReply
+            from omni.domain.omniweave import OWA_PLAN
+
+            class Source:
+                async def complete(self, messages, tools, settings):
+                    return ModelReply("scheduled router ready", cost_micro=7)
+
+            settings = await db.read(lambda u: u.run_settings(agent, taken))
+            calls = ModelCalls(db, Source(), Observer(), ConservativeTokenCounter())
+            contexts = ContextService(db, calls)
+            prepared = await contexts.prepare(agent, taken, settings, (OWA_PLAN,))
+            await calls.invoke(agent, taken, prepared["request"], (OWA_PLAN,), settings, baseline_tools=(OWA_PLAN,))
+            catalog = omniweave.worker_readonly_catalog()
+            await db.write(
+                lambda u: u.omniweave_plan(
+                    agent,
+                    taken,
+                    {"tasks": [{"key": "reader", "goal": "read the schedule", "profile": "research"}]},
+                    catalog,
+                )
+            )
+            [(root_ticket,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_tickets.c.id).where(s.owa_tickets.c.run_id == taken)
+                ).fetchall()
+            )
+            [(worker_run,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_task_attempts.c.run_id).where(s.owa_task_attempts.c.attempt_no == 1)
+                ).fetchall()
+            )
+            # Finish the Worker attempt and the Router turn so the family is idle.
+            await db.write(lambda u: u.claim_delegated_runs(4, include_owa=True, include_legacy=False))
+            await db.write(lambda u: u.transition(agent, worker_run, "running"))
+            await db.write(lambda u: u.finish(agent, worker_run, "read-only worker output"))
+            await db.write(lambda u: u.finish(agent, taken, "scheduled takeover output"))
+
+            # The follow-up occurrence runs under the observe decision: it keeps its own
+            # schema-conformant Ticket/Trigger pair (the frozen binding contract ties a
+            # Trigger to its own admission run) while the live first Ticket receives the
+            # supplementary context delivery into the Worker scope.
+            await omniweave.set_rule(agent, "schedule", "schedule:" + job["id"], "observe")
+            following = await enqueue(service, agent, clock, job["id"])
+            await db.write(lambda u: u.claim_runs(8))
+            await db.write(lambda u: u.transition(agent, following, "running"))
+            await db.write(lambda u: u.finish(agent, following, "legacy route output"))
+
+            [(ticket_count,)] = await db.read(
+                lambda u: u.connection.execute(select(func.count()).select_from(s.owa_tickets)).fetchall()
+            )
+            assert ticket_count == 2
+            [(first_ticket,), (second_ticket,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_triggers.c.ticket_id).order_by(s.owa_triggers.c.created_at)
+                ).fetchall()
+            )
+            assert first_ticket == root_ticket and second_ticket != first_ticket
+            [(attempts,)] = await db.read(
+                lambda u: u.connection.execute(select(func.count()).select_from(s.owa_task_attempts)).fetchall()
+            )
+            assert attempts == 2
+            [(continuation_run,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_task_attempts.c.run_id).where(s.owa_task_attempts.c.attempt_no == 2)
+                ).fetchall()
+            )
+            [(continuation_text,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.messages.c.content).where(
+                        s.messages.c.run_id == continuation_run, s.messages.c.role == "user"
+                    )
+                ).fetchall()
+            )
+            payload = json.loads(str(continuation_text).split("\n", 1)[1])
+            assert payload["events"][0]["type"] == "trigger.context"
+            assert payload["events"][0]["source"] == "schedule"
+            assert payload["events"][0]["source_key"] == "schedule:" + job["id"]
+            [(state,)] = await db.read(
+                lambda u: u.connection.execute(select(s.runs.c.state).where(s.runs.c.id == continuation_run)).fetchall()
+            )
+            assert state == "queued"
         finally:
             await db.close()
 
