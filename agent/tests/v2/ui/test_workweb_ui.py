@@ -223,6 +223,35 @@ class DispatchArtifactModel:
         return ModelReply("好的。", cost_micro=0)
 
 
+class DispatchSecondArtifactModel(DispatchArtifactModel):
+    """Publish a second report artifact when the goal is revised."""
+
+    async def complete(self, messages, tools, settings):
+        if _worker_goal(messages) == "update report":
+            results = [message for message in messages if message["role"] == "tool"]
+            if not results:
+                return ModelReply(
+                    "Publish v2",
+                    (
+                        Invocation(
+                            "publish-v2",
+                            "publish_artifact",
+                            {
+                                "name": "report",
+                                "key": "report",
+                                "expected_version": 0,
+                                "readers": ["check"],
+                                "text": "第二版正文：会议改到下午，资料已经归档。",
+                            },
+                        ),
+                    ),
+                    cost_micro=0,
+                    completion_reason="tool_calls",
+                )
+            return ModelReply("第二版已发布。", cost_micro=0)
+        return await super().complete(messages, tools, settings)
+
+
 class SlowModel:
     """Keep the run alive long enough for the view to stop it."""
 
@@ -328,6 +357,12 @@ def workweb_two_session_server(tmp_path):
 @pytest.fixture
 def workweb_dispatch_server(tmp_path):
     with _serve_workweb(tmp_path, DispatchArtifactModel(), omniweave_mode="dispatch") as value:
+        yield value
+
+
+@pytest.fixture
+def workweb_second_dispatch_server(tmp_path):
+    with _serve_workweb(tmp_path, DispatchSecondArtifactModel(), omniweave_mode="dispatch") as value:
         yield value
 
 
@@ -1742,6 +1777,42 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         page.get_by_role("button", name="任务", exact=True).click()
         expect(page.locator("#work-list")).to_contain_text("report")
         expect(page.locator("#work-list")).to_contain_text("check")
+    finally:
+        context.close()
+
+
+def test_dispatch_second_artifact_replaces_delivery(ui_browser, workweb_second_dispatch_server):
+    origin, token = workweb_second_dispatch_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.locator("#bind-main-session").click()
+        expect(page.locator("#session-notice")).to_contain_text("已绑定主会话")
+        session_id = page.request.get(
+            base + "/omniweave/main-session", headers=headers
+        ).json()["session_id"]
+
+        page.locator("#draft").fill("整理一份交付")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=30000)
+        page.locator("#revise-goal").click()
+        expect(page.locator("#revise-dialog")).to_be_visible()
+        page.locator("#revise-draft").fill("更新交付")
+        page.locator("#revise-submit").click()
+        expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=30000)
+        expect(page.locator("#artifact-title")).to_have_text("report")
+        expect(page.locator("#artifact-body")).to_contain_text("第二版正文", timeout=30000)
+        expect(page.locator("#artifact-body")).not_to_contain_text("交付正文：明天")
+        expect(page.locator("#artifact-empty")).to_be_hidden()
+
+        revised = wait_dispatch_delivery(page, base, headers, session_id, goal_version=2)
+        artifacts = revised["omniweave_delivery"]["artifacts"]
+        assert len(artifacts) == 1 and artifacts[0]["name"] == "report"
     finally:
         context.close()
 
