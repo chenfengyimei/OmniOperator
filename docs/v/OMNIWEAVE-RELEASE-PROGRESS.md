@@ -2,6 +2,8 @@
 
 2026-11-29 · Windows 集成
 
+集成候选 7022d6fba124059e62d28fb2dd0eb868fd8889e8 的全量为 8915 通过、0 失败、0 错误、28 跳过。Windows 候选闸门暂未通过，阻塞见候选回执。Windows 包生命周期和 Mac 复验已登记。下方 7a–7e 保留各批次的原验证记录。[当前候选交接](HANDOFF.md#windows-集成候选与-mac-复验)
+
 核对时 Windows 的 `v2` 与 Gitee `origin/v2` 同为 `1132ba54`，迁移头 `v2_0068`，169 张声明表。OWA 的最后一批生产变更是 `f6049f3a`，`5b5e66c5` 随后修正迁移守卫。交接应从发布收尾继续。[任务台账](STATUS.md) · [可复制交接提示词](OMNIWEAVE-HANDOFF-PROMPT.md#当前接续提示词)
 
 | 批次 | 当前进度 |

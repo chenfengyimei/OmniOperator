@@ -2,7 +2,9 @@
 
 ## 当前接续提示词
 
-复制下方代码块到下一会话。现场状态与证据见 [Phase 7 当前进度](OMNIWEAVE-RELEASE-PROGRESS.md)。
+接手前核对当前集成 SHA、Windows 回执及 Mac 待验清单。[当前候选交接](HANDOFF.md#windows-集成候选与-mac-复验)
+
+下方代码块保留 1132ba54 的收尾上下文。[Phase 7 进度](OMNIWEAVE-RELEASE-PROGRESS.md)
 
 ```text
 请接手 OmniOperator v2 的 OmniWeave Phase 7 发布收尾。先读 AGENTS.md、docs/v/HANDOFF.md、docs/v/reference/ARCHITECTURE.md、CONTRIBUTING.md，再读 docs/v/OMNIWEAVE-RELEASE-PROGRESS.md 和技术规格 §19。用 git worktree list 找到 v2 工作树，核对 git status、HEAD、origin/v2 和迁移头，保留其他会话的改动。

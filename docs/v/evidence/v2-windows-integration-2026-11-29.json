@@ -1,0 +1,334 @@
+{
+  "source_commit": "7022d6fba124059e62d28fb2dd0eb868fd8889e8",
+  "source_sha256": "3ec41c7c36d1ec5919ca4e065ff31594d1298d4b65309c96c9bd3d0cdba2930a",
+  "git_tree": "6c7fcafc8cc91fde7984aab633a3bb88a152b7bb",
+  "workweb_tree": "35bc47703648081484e5fc2e0d2260aa7dabd6a5",
+  "uv_lock_sha256_of_git_blob": "3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "integration_base": "1f9a48cf2b9c35771ef3c6e7ff29ffd153a6069e",
+  "branch_review": {
+    "origin/master": "7467bb44 already an ancestor of origin/v2 and local master",
+    "master": "c9418573 merged: 54 unique commits including b9233153 and 2 later commits",
+    "ui-v3-workweb": "ad763527 already an ancestor of b9233153",
+    "ui-v3-batch1": "9ce99d42 has a different base and patch id; current WorkWeb tree and relocated design docs supersede it; first integration rebuilt as 6149768b",
+    "origin/macos-helper-tcc": "c9c27acf already an ancestor of origin/v2",
+    "origin/macos-closeout": "f434ab4c included; remote removed; 1f9a48cf moved new reports to v2",
+    "Mac local history": {
+      "378456c9, 32d35898, a85ac83c": "ancestors of origin/v2",
+      "5e50abe8": "1 equivalent patch in origin/v2 (c0ee07d7)",
+      "983daba5": "27 equivalent patches; 3 rewritten code patches and 1 superseded generated index",
+      "3b2dbc74": "24 equivalent patches; the same 3 rewritten code patches and superseded generated index",
+      "rewritten_code_verified": [
+        "45fdd1ca -> 233d9499",
+        "87155395 -> 83035f50",
+        "ae2b41ae -> 46d0b710"
+      ]
+    },
+    "github/v2": "19683d98 already an ancestor of origin/v2",
+    "v1_and_origin/v1": "8184ff31 already an ancestor of origin/v2"
+  },
+  "intake": {
+    "source_commit": "1132ba5442d975422f2b9c92a057ba3b1875c8d7",
+    "retained_originals": 10,
+    "tracked_modifications": 8,
+    "untracked_documents": 2,
+    "applied_commit": "e819fe019cdf2923845246e63aca0fef3be40177"
+  },
+  "alembic_head": "v2_0068",
+  "declared_tables": 169,
+  "owner_route_assertion": 231,
+  "scoped": {
+    "intake_tasks_layout_navigation_gate": {
+      "passed": 49,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 17.052,
+      "junit_sha256": "6924707233b41909bc6d3187c0a44c9f434815cf68ea0d60d68f9092a2409ee6"
+    },
+    "worker_artifacts_delegation_qq_schedules_installation_navigation": {
+      "passed": 89,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 220.186,
+      "junit_sha256": "fd02da664efb7a2e5a1855187e1ccdb80b034500a1f011869cf92c81fcf2edf8"
+    },
+    "schema_release_owa_migrations_terminal_android": {
+      "passed": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 192.075,
+      "junit_sha256": "b5013680e306528ede23a7daf82a8526fa3b35344c72c159f582bfab10e15038"
+    },
+    "workweb_and_v2_browser": {
+      "passed": 94,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 874.845,
+      "junit_sha256": "b692ea593a2a3711f22f05df8091bb8e9b73729aba6df1941fa976a36712dcb7",
+      "workweb": 61
+    },
+    "edge": {
+      "viewport_widths": [
+        1440,
+        1024,
+        760,
+        390
+      ],
+      "themes": [
+        "light",
+        "dark"
+      ],
+      "local_screenshots": 20
+    }
+  },
+  "offline_full_suite": {
+    "passed": 8915,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 28,
+    "collected": 8943,
+    "reported": 8943,
+    "elapsed_s": 3259.42,
+    "returncode": 0,
+    "xdist_workers": 4,
+    "collection_matches_junit": true,
+    "skip_reasons": {
+      "could not import 'dbus_next': No module named 'dbus_next'": 1,
+      "file symlinks require extra Windows privileges": 1,
+      "Darwin/POSIX socket transport": 17,
+      "macOS candidate preflight": 8,
+      "POSIX directory descriptors": 1
+    },
+    "problem_nodes": [],
+    "artifacts": {
+      "junit": "f235e9e9b2b698115ce6a0b73a4caee66c6a1d8377cfdc47611ced04adf15764",
+      "collected": "cd27217dd3edca14b106f195971673328ec5cf7d263471edb46d7048dca37f0c",
+      "log": "d9307fe82ef9e070ce82f7fdd9626976d1c1a9a1e33f9b62b31f431e8f01baa3",
+      "collection_log": "464034ad45074f5ba5864fa7b2ca1c30ae21e88b748c8cfad89d46fb04f190ab",
+      "summary": "3b42e30c389e11fff9e395ba1fe9b34a35c52b35a2a077fe5ffc80fbf23c6cbb"
+    }
+  },
+  "strict_type_scope": {
+    "filesAnalyzed": 521,
+    "errorCount": 0,
+    "warningCount": 0,
+    "informationCount": 0,
+    "timeInSec": 23.986
+  },
+  "artifact_files": {
+    "wheel": {
+      "path": "packaging/direct/omnioperator-0.1.0-py3-none-any.whl",
+      "sha256": "80839c98e9e067eac8ffe40bdf7bc59f695c0ee57aa9f73ca53562ad216aa4d6"
+    },
+    "sdist": {
+      "path": "packaging/sdist/omnioperator-0.1.0.tar.gz",
+      "sha256": "ba9e63801c0446d2430664fe829c5fc4406384cd3cf06ff99970115d9ccb410c"
+    },
+    "locked_requirements": {
+      "path": "locked-requirements.txt",
+      "sha256": "8c669e233991a3fea17bc176c6653176052c3f247caf8d65532f70b56705530d"
+    },
+    "dependency_manifest": {
+      "path": "dependency-bundle/manifest.json",
+      "sha256": "71f8e4b206133b948bf9f400b49f53fb4be5c1587270fdfe4870b839f9a1a898"
+    },
+    "dependency_wheels": 99,
+    "previous_wheel_sha256": "41f5ec105f0450ab0d8b39ffd88be58606fb98d19bc7e77c928a51b0b322cd41"
+  },
+  "windows_lifecycle": {
+    "fresh_verified": true,
+    "fresh_uninstall_attempts": [
+      {
+        "attempt": 1,
+        "state": "failed",
+        "error_code": "uninstall_cleanup_pending"
+      },
+      {
+        "attempt": 2,
+        "state": "verified"
+      }
+    ],
+    "upgrade_verified": true,
+    "from_schema": "v2_0067",
+    "to_schema": "v2_0068",
+    "restored_schema": "v2_0067",
+    "upgrade_uninstall_attempts": 4,
+    "live_rollback_refusal": "rollback_schema_mismatch",
+    "fresh_report_sha256": "0bffe5dfe173aab9642c9e6473567c292ab96bbf85d59744d4507b154574c6ce",
+    "upgrade_report_sha256": "876cd3774eb8aa938a911669f948b10605026c6333eb9989e0f09d9489a013b7"
+  },
+  "windows_candidate_gate": {
+    "ready_for_windows_offline_review": false,
+    "blockers": [
+      "full_pytest:ValueError:full_suite_has_failures_or_skips"
+    ],
+    "assessment_sha256": "27d3d6e471300c34d8d3b1cc3055d911e69634fa4d21c935437ac3751e3dc3db",
+    "manifest_sha256": "1e44bc3be764a1f2f24e3516691e57dbf8e1e0c69752164d9f8fcc46b010850c",
+    "checks": {
+      "full_pytest": {
+        "returncode": 0,
+        "elapsed_s": 3259.42,
+        "report_sha256": "2cc9c66ef2da5ec09103eb4d58ccc3ef02988a82ec6e1c2bdb6e39dfd73c6277"
+      },
+      "strict_types": {
+        "returncode": 0,
+        "elapsed_s": 25.2,
+        "report_sha256": "bf916ee1a01e907edf781083f1769672d0dfdd63ab8c0335070da5532e789abc"
+      },
+      "ruff": {
+        "returncode": 0,
+        "elapsed_s": 0.2,
+        "report_sha256": "788f0c4d90255b7468f944ef17d2cbe45079a8fdb5c372f0f2812c46a8af8a19"
+      },
+      "python_format": {
+        "returncode": 0,
+        "elapsed_s": 0.2,
+        "report_sha256": "32fae922e396600732600583e611cf192cccf892637c58f064a56609ead57c08"
+      },
+      "frontend": {
+        "returncode": 0,
+        "elapsed_s": 7.28,
+        "report_sha256": "4a64abb73644b3505f7e9d73bca7e591dddd44121a0ee7e086d99997ad443206"
+      },
+      "package": {
+        "returncode": 0,
+        "elapsed_s": 42.62,
+        "report_sha256": "b53bb5c98ad2c1f0e20c7e7f41ed5dd5f028d3ac516c0cb6e2a0f1f1cc292f55"
+      },
+      "windows_lifecycle": {
+        "returncode": 0,
+        "elapsed_s": 255.92,
+        "report_sha256": "efb9ddf7ce6ad61ba570171d1411f5583a08139a04b75d6a077e4bcae6a78e8a"
+      },
+      "business_ui": {
+        "returncode": 0,
+        "elapsed_s": 874.845,
+        "report_sha256": "963d1090bc3eeff7a1e40042875d7575f89e6c9014509f5656699ce21771afc1"
+      }
+    }
+  },
+  "macos_handoff": {
+    "expected_source_commit": "7022d6fba124059e62d28fb2dd0eb868fd8889e8",
+    "platform": "macOS arm64",
+    "report_status": "pending",
+    "return_path": "docs/v/evidence/",
+    "remote": "origin/v2 per Mac handoff section 10; origin/macos-closeout if restored"
+  },
+  "prior_integrated_suite": {
+    "source_commit": "c00d2c0ef943d6ea02423fd5c3c882a54f3b86da",
+    "counts": {
+      "passed": 8898,
+      "skipped": 28,
+      "failure": 17
+    },
+    "problem_nodes": [
+      {
+        "nodeid": "agent/tests/v2/http/test_v2_omniweave_jobs.py::test_defer_releases_claim_of_terminal_job",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_target_specific_read_capabilities_disable_unsupported_buttons",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_capture_is_explicit_persistent_preview_is_released_and_late_capture_stays_in_history[390-dark]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_capture_is_explicit_persistent_preview_is_released_and_late_capture_stays_in_history[1440-light]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_ui_observation_is_explicit_text_only_and_late_content_cannot_reappear",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_desktop_requires_explicit_native_queries_and_releases_observations_on_panel_leave",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_late_agent_and_panel_responses_cannot_clear_a_new_view_snapshot[two_agents]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_ui.py::test_unavailable_permissions_expired_observations_and_errors_recover_without_hidden_polling",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_owner_selects_queries_captures_and_leaving_revokes_without_implicit_pixels",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_pending_audit_is_not_authorized_until_explicit_refresh[dark-390]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_pending_audit_is_not_authorized_until_explicit_refresh[dark-1024]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_pending_audit_is_not_authorized_until_explicit_refresh[light-390]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_pending_audit_is_not_authorized_until_explicit_refresh[light-1024]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_failed_authorization_audit_stays_unavailable_and_reclaims_helper",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_control_ui.py::test_explicit_device_scope_is_separate_from_share_and_never_reports_input_enabled[390-dark]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_control_ui.py::test_explicit_device_scope_is_separate_from_share_and_never_reports_input_enabled[1080-light]",
+        "status": "failure"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_desktop_control_ui.py::test_leaving_the_view_during_audit_discards_late_response_and_never_opens_system_consent",
+        "status": "failure"
+      }
+    ],
+    "junit_sha256": "39e749d7a8201ac6bebb46cf719b29ae817e578f13ff0dc73028949e7646858c",
+    "elapsed_s": 2942.77,
+    "root_causes": {
+      "job_fixture": "A later Run may reuse the cancelled job's session; the fixture now acquires the current lease and fence.",
+      "desktop_fixture": "The injected backend now implements the BodyRuntime quiescence and reclaim contract.",
+      "portal_fixture": "The focused recheck exposed asynchronous capture readiness after authorization; the existing readiness poll now observes both signals before the explicit UI refresh."
+    },
+    "fixture_rechecks": {
+      "jobs_and_watchdog": {
+        "passed": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_s": 34.694,
+        "junit_sha256": "4fc3453d9d07e3ebcbd34fecded73ff240d6bb95dc462cedeadf813f2aeea62b"
+      },
+      "desktop_portal_control_http_body_first_recheck": {
+        "passed": 27,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_s": 229.897,
+        "junit_sha256": "a826fba23a82b4719b61a2f1c6977b444be11d36145f98985ccadc2a0dabf1f4"
+      },
+      "portal_after_capture_readiness": {
+        "passed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_s": 48.334,
+        "junit_sha256": "219b9c29ab725843d583ce258c24fe626b3b022388dc51293a2ec9afa02c76b2"
+      }
+    },
+    "assessment_sha256": "bd79ce7a970fd6f15472b3cf353e470197e19de26d537fc6d7ceaf5dd669c01b"
+  }
+}

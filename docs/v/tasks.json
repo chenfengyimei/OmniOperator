@@ -1,37 +1,40 @@
 {
-  "summary": "WorkWeb 与两端 OmniWeave Phase 7 工作已汇入 V2 集成候选。迁移头 v2_0068，169 张声明表。候选离线结果、官方包生命周期和平台原生回执按对应源码登记。",
+  "summary": "WorkWeb 与两端 OmniWeave Phase 7 已汇入 V2 候选 7022d6fb（v2_0068、169 表）。Windows 离线全量 8915 通过、0 失败、0 错误、28 跳过。Windows 候选闸门暂未通过，阻塞见候选回执。Mac 原生回执待回传。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
-    "summary": "Windows 用户域服务在 `30bea914` 构建的 wheel 上完成注册、启动、只读状态、停止、卸载共 14 步。干净机仍须对最终产物验证安装、升级、回滚和卸载，记录 wheel SHA、PID 与就绪回执。"
+    "summary": "候选 7022d6fb 在本机隔离实例完成新装、跨 schema 升级、备份恢复和保留数据卸载。Windows 用户域服务的 14 步注册、启动、状态、停止、卸载回执属于 30bea914。干净机仍需使用最终产物复验，登记 wheel SHA、PID 和就绪回执。"
   },
   "requirements": [
     {
       "id": "RC",
       "title": "候选与离线回归",
       "status": "waiting_for_development_completion",
-      "next": "架构冻结源码 `1a2810ea` 的完整离线结果已归档。正式发布时核对源码与测试边界，构建 wheel 和依赖包并登记产物哈希。源码、测试、依赖和配置一致时引用本次结果。",
+      "next": "冻结源码 7022d6fba124059e62d28fb2dd0eb868fd8889e8 的 Windows 全量 8915 通过、0 失败、0 错误、28 跳过，用时 3259.42 秒。Windows 候选闸门暂未通过，阻塞见候选回执。官方产物使用同源 wheel 与锁定依赖包。Mac 原生证据与最终发布范围继续按任务验收。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-candidate-05b44447-2026-11-24.json",
-        "docs/v/evidence/plugin-architecture-final-2026-11-25.json"
+        "docs/v/evidence/plugin-architecture-final-2026-11-25.json",
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
       ]
     },
     {
       "id": "SOAK",
       "title": "连续 72 小时",
       "status": "waiting_for_external_acceptance",
-      "next": "已有采样属于 05b44447。保留这轮原始日志；对最终交付源码重新计时，核对采样连续性、失败计数和资源阈值。",
+      "next": "保留 05b44447 的历史采样以及 Mac wheel dec4e828… 自 2026-11-29 15:18 起的 72 小时采样。Mac 采样原交接记录为前 120 个样本通过。最终交付候选需要独立计时，并核对采样连续性、失败计数和资源阈值。",
       "evidence": [
-        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-candidate-05b44447-2026-11-24.json"
+        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-candidate-05b44447-2026-11-24.json",
+        "docs/v/MACOS-CLOSEOUT-2026-11-29.md"
       ]
     },
     {
       "id": "WIN",
       "title": "Windows 干净机",
       "status": "waiting_for_external_acceptance",
-      "next": "在独立机器执行安装→升级→回滚→卸载，复核数据保留与服务、端口清理。",
+      "next": "统一候选已在 Windows 本机隔离目录复验官方包生命周期。干净 Windows 仍需复验实际服务注册、启动、停止、卸载、端口清理及数据保留。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-clean-machine-kit-dae24cf7-2026-11-24.json",
-        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-service-chain-current-30bea914-2026-11-24.json"
+        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-service-chain-current-30bea914-2026-11-24.json",
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
       ]
     },
     {
@@ -54,14 +57,15 @@
       "id": "MAC",
       "title": "macOS 交付",
       "status": "implemented_scoped_passed",
-      "next": "Mac mini 的 helper 传输与回收、终端代次门与预检已汇入 V2。历史部署两次升级至 v2_0068，wheel dec4e828… 有官方生命周期、预检和锁屏恢复实写回执。冻结候选须在 arm64 隔离实例重跑 helper/TCC、包生命周期、终端和传输调用方，向 macos-closeout 回传完整源码 SHA 和产物哈希。仍待干净机 Gatekeeper、睡眠恢复及最终候选长跑。",
+      "next": "Mac mini 的 helper 传输与回收、终端代次门与预检已汇入 V2。历史部署两次升级至 v2_0068，wheel dec4e828… 有官方生命周期、预检和锁屏恢复实写回执。冻结候选须在 arm64 隔离实例重跑 helper/TCC、包生命周期、终端和传输调用方，在 Gitee v2 回传完整源码 SHA 和产物哈希。仍待干净机 Gatekeeper、睡眠恢复及最终候选长跑。 复验完整候选 7022d6fba124059e62d28fb2dd0eb868fd8889e8。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-scope-2026-11-24.json",
         "docs/v/evidence/v2-macos-candidate-2026-11-28.json",
         "docs/v/evidence/owa-phase5-macos-body-2026-11-29.json",
         "docs/v/evidence/owa-phase5-macos-terminal-interrupt-2026-11-29.json",
         "docs/v/evidence/owa-macos-8h-2026-11-29.json",
-        "docs/v/MACOS-CLOSEOUT-2026-11-29.md"
+        "docs/v/MACOS-CLOSEOUT-2026-11-29.md",
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
       ]
     },
     {
@@ -117,7 +121,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "Phase 7 收尾中。`1132ba54`（v2_0068、169 表）Windows wheel 和 99 个锁定依赖已构建。本机独立新装、v2_0067→v2_0068 升级、备份恢复演练和保留数据卸载已验。`d85288b2` 离线全量 8719 通过、151 失败、28 跳过，失败分布为 119 UI、29 迁移守卫、1 隔离安装、2 作业/Watchdog。`5b5e66c5` 已修迁移守卫，隔离安装在 `1132ba54` 专项复验通过。候选闸门仍阻塞。继续补 UI 与跳过项、同源码全量与闸门报告、T01/T02 逐项验收、7c 配对基准、7e 干净 Windows/真机取证与 72 小时采样。",
+      "next": "Phase 7 已汇总至 Windows 集成候选，迁移头 v2_0068、169 张声明表。隔离实例完成候选新装、跨 schema 升级、备份恢复和保留数据卸载。历史 d85288b2 的失败分类和 1132ba54 安装记录保留在各自证据。继续 T01/T02 逐项映射、7c 配对基准、7e 干净机与平台实测及最终候选 72 小时采样。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",
@@ -145,14 +149,15 @@
         "docs/v/OMNIWEAVE-RELEASE-PROGRESS.md",
         "docs/v/evidence/owa-phase7-windows-lifecycle-2026-11-29.json",
         "docs/v/evidence/owa-release-matrix.json",
-        "docs/v/evidence/owa-phase7-full-suite-2026-11-29.json"
+        "docs/v/evidence/owa-phase7-full-suite-2026-11-29.json",
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
       ]
     },
     {
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "Windows master 的联调与测试修复已合入 V2。OpenCode Go 已实测回合 succeeded、Worker 发布 report v1、分享列表与撤销 204。隔离浏览器覆盖同键产物第 2 版替换、Markdown 导出和安全富文本。继续验证真实最终 delivery，完成正式入口打包和发布收尾。",
+      "next": "Windows master 的联调与测试修复已合入 V2。OpenCode Go 已实测回合 succeeded、Worker 发布 report v1、分享列表与撤销 204。隔离浏览器覆盖同键产物第 2 版替换、Markdown 导出和安全富文本。继续验证真实最终 delivery，完成正式入口打包和发布收尾。 同源 WorkWeb 浏览器 61 项通过，含受影响 V2 页面合计 94 项。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",
@@ -160,7 +165,8 @@
         "docs/v/WORKWEB_HANDOFF_PROMPT.md",
         "../../agent/tests/v2/ui/test_workweb_ui.py",
         "docs/v/design/workweb/PRODUCT_SPEC.md",
-        "docs/v/design/workweb/UI_ARCHITECTURE.md"
+        "docs/v/design/workweb/UI_ARCHITECTURE.md",
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
       ]
     },
     {
