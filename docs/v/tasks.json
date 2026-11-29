@@ -120,7 +120,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "真实 OpenCode Go 已验收：WorkWeb 回合 succeeded；真实 Worker 发布 report v1（readers check）；真实 shares 列表/撤销 204/空。仍待：真实最终 delivery（本轮 check 被模型规划取消）、发布收尾。",
+      "next": "真实 OpenCode Go 已验收：WorkWeb 回合 succeeded；真实 Worker 发布 report v1（readers check）；真实 shares 列表/撤销 204/空；WorkWeb 61 含 Markdown 富文本。仍待：真实最终 delivery（check 被模型规划取消）、发布收尾。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_IMPLEMENTATION.md",
