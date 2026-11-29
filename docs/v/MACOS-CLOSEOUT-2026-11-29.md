@@ -67,10 +67,13 @@
 | `macos-release-closeout`（`a85ac83c`） | 已合入 v2 | 保留；检出在 worktree `/Users/chenfeng/Developer/omni-release-closeout` |
 | `macos-pty-reclaim`（`3b2dbc74`，28 ahead，19 个源码文件差异） | 旧候选时代（runtime `d9da1ec1`/v0052）历史分支，其证据与源码改动均针对已被取代的 runtime | **不推送**（避免向当前 v2 回灌旧语义），本机保留 |
 | worktree `temp/build/base-check`（`18b75b75` detached） | 提交已在 `origin/v2` 历史中 | git-ignored 目录内遗留只读检查工作树，保留 |
+| stash `stash@{0}`（linux-container-g3 会话） | 生成的 docs/index 缓存（2026-11-28，可由 `project_index.py` 再生） | 其他会话的改动，**保留不动** |
+
+未提交改动盘点：主检出仅 `?? .zcode/`（本机会话配置，不入库）；无其他会话未提交修改需要保留到提交里。
 
 ## 6. 运行中的长验收（收尾时点 2026-11-29 15:40）
 
-- **72 小时正式采样**：soak PID 52892（15:18 起，`--hours 72 --interval 60`，V2 八键限额），判据到期 **2026-12-02 15:18**；实例常驻 serve PID 52863（`dec4e828…` venv，`127.0.0.1:8896`）。中途查报告：`uv run --no-sync python scripts/v2_soak.py report --output …`。原始输出 `temp/build/omni-mac-8h/soak-72h/`。
+- **72 小时正式采样**：soak PID 52892（15:18 起，`--hours 72 --interval 60`，V2 八键限额），判据到期 **2026-12-02 15:18**；收尾时点已 120 样本全 ok（前 2 小时零失败）。实例常驻 serve PID 52863（`dec4e828…` venv，`127.0.0.1:8896`）。中途查报告：`uv run --no-sync python scripts/v2_soak.py report --output …`。原始输出 `temp/build/omni-mac-8h/soak-72h/`。
 - 原始回执目录：`temp/build/omni-mac-8h/`（upgrade-receipts/、preflight-20261129.json、preflight-post-v0068.json、lock-probe.jsonl、lock-recovery-watch.jsonl、recovery-write/receipts.json）——不入库，仅本机。
 
 ## 7. 剩余阻塞与待验
