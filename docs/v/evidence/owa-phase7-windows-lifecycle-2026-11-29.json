@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-29",
+  "platform": "Windows x64",
+  "python": "3.12.14",
+  "branch": "v2",
+  "source_commit": "1132ba5442d975422f2b9c92a057ba3b1875c8d7",
+  "previous_commit": "be038549",
+  "source_snapshot_sha256": "f5068c2ef0798dd0ababf452762e3db3348ff839891c0f05ed43bb8a7203d016",
+  "acceptance": {
+    "T13": "本机隔离包生命周期及候选证据检查，干净 Windows 机器与最终发布验收待补。"
+  },
+  "build": {
+    "command": "uv build --offline --package omnioperator --wheel",
+    "input": "各提交的 git archive 源码",
+    "application_wheel": "omnioperator-0.1.0-py3-none-any.whl",
+    "application_sha256": "4e380e4b3ddaf6e7da1c595ce8548c9a89bb2839de6dedc102eb6a4d22af0550",
+    "previous_application_sha256": "41f5ec105f0450ab0d8b39ffd88be58606fb98d19bc7e77c928a51b0b322cd41",
+    "uv_lock_sha256": "73fa6cbead86a3fe1e1f5f530521374e9374ed6213a80535bd03629c944c61c5",
+    "locked_requirements_sha256": "8c669e233991a3fea17bc176c6653176052c3f247caf8d65532f70b56705530d",
+    "dependency_manifest_sha256": "71f8e4b206133b948bf9f400b49f53fb4be5c1587270fdfe4870b839f9a1a898",
+    "dependency_wheels": 99,
+    "dependency_origin": "用当前 uv.lock 导出校验哈希，pip download --no-index 从本机历史包选取，再用 build_v2_dependencies.py 生成固定依赖包。"
+  },
+  "fresh_install": {
+    "command": "scripts/check_v2_installation.py",
+    "verified": true,
+    "isolated_environments": true,
+    "launcher_verified": true,
+    "uninstall_attempts": [
+      {
+        "attempt": 1,
+        "state": "failed",
+        "error_code": "uninstall_cleanup_pending"
+      },
+      {
+        "attempt": 2,
+        "state": "verified"
+      }
+    ],
+    "data_and_backup_sha256_preserved": true,
+    "report": "fresh/report.json",
+    "report_sha256": "c58f06421ae90dc907f8124b96f9673466fc993bc89a73c5899af71d9e894791"
+  },
+  "upgrade": {
+    "verified": true,
+    "source_commit": "1132ba54",
+    "previous_commit": "be038549",
+    "wheel_sha256": "4e380e4b3ddaf6e7da1c595ce8548c9a89bb2839de6dedc102eb6a4d22af0550",
+    "previous_wheel_sha256": "41f5ec105f0450ab0d8b39ffd88be58606fb98d19bc7e77c928a51b0b322cd41",
+    "dependency_bundle_sha256": "71f8e4b206133b948bf9f400b49f53fb4be5c1587270fdfe4870b839f9a1a898",
+    "before": {
+      "schema": "v2_0067",
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    },
+    "after": {
+      "schema": "v2_0068",
+      "integrity": "ok",
+      "foreign_key_errors": 0
+    },
+    "restored_schema": "v2_0067",
+    "premature_switch_refusal": "switch_migration_required",
+    "live_rollback_refusal": "rollback_schema_mismatch",
+    "launcher_integrity": "ok",
+    "restored_doctor_integrity": "ok",
+    "uninstall_attempts": 2,
+    "data_sha256_after_uninstall": "5463b07dff1e3bc917e4aa59539e5b67e346e81b3eb602deea6dc0579a3b78bc",
+    "backup_manifest_sha256_after_uninstall": "ec76cde92e2a7eb09d2272eae2465c712c6449ef4b294718a23978452cab7333",
+    "services_registered": false,
+    "uninstall_first_attempt": "uninstall_cleanup_pending",
+    "scope": "官方安装与维护命令。备份在独立目录通过恢复验证，跨 schema 代码回滚按合同拒绝。",
+    "report": "upgrade/report.json",
+    "report_sha256": "eb20b4dc2ee6ec0d19f94cd2a0e50ad2d8212802b99f3ef3c21fe822ad21847e"
+  },
+  "candidate_assessment": {
+    "exit_code": 1,
+    "partial_manifest": "candidate-manifest-partial.json",
+    "ready_for_windows_offline_review": false,
+    "windows_lifecycle_report_accepted": true,
+    "missing_same_source_reports": [
+      "full_pytest",
+      "strict_types",
+      "ruff",
+      "python_format",
+      "frontend",
+      "package",
+      "business_ui"
+    ],
+    "report": "candidate-assessment.json",
+    "report_sha256": "64a9e41fa37b7110b286670dd1f04dd8fcdc11d3aa387174420ce448b52c88f1"
+  },
+  "services_registered": false,
+  "real_account_model_device_actions": false,
+  "full_suite_run_for_source": false,
+  "follow_up": [
+    "在最终候选上准备同源报告，完成 Windows 离线候选评审。",
+    "在干净 Windows 机器复验官方全链与实际服务、端口清理。"
+  ],
+  "handoff_validation": {
+    "passed": 33,
+    "scope": [
+      "任务状态",
+      "仓库布局",
+      "候选闸门",
+      "独立安装 nodeid"
+    ],
+    "junit": "handoff-v2-validation.xml",
+    "junit_sha256": "3822f0c022ae85aa77b9c1ccdb2299859c4262ba33f8a14aa910d6de2cb5fca8"
+  }
+}

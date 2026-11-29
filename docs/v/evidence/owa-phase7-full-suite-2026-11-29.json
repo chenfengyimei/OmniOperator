@@ -15,39 +15,76 @@
   "skipped": 28,
   "failure_classification": {
     "ui_browser_family": {
-      "count": 128,
-      "files": "agent/tests/v2/ui/test_v2_*_ui.py（41+7+6+5+4×8+3×2+2×3+1×18 分布）",
-      "cause": "本机 Playwright chromium-1248 交互超时（Locator.click 30s）——环境既有退化",
-      "baseline_check": "改动前基线 be038549 临时 worktree 上同款失败（persona/audit_retention 抽样对照）——非候选引入",
-      "recovery": "按 AGENTS.md 本机 UI 验收需 --browser msedge 或修复 chromium 交互环境后复跑"
+      "count": 119,
+      "files": "agent/tests/v2/ui/ 下的 34 个文件",
+      "baseline_check": {
+        "test": "agent/tests/v2/ui/test_v2_ui.py::test_workbench_chat_memory_and_theme[light-760]",
+        "source_shas": [
+          "19683d98",
+          "1132ba54"
+        ],
+        "workers": 0,
+        "result": "两端均超时。760px 时 #sessions-panel 保持 data-open=true 并拦截发送按钮点击。该样本在任务开始前已复现。",
+        "junit_sha256": {
+          "19683d98": "510e4474fd5a88d0554708cfce991592b787c9ead3ca9ee2c7094f1f0b055457",
+          "1132ba54": "c4caefd7b1e7950e49702f0562cd7614e51a59b15100b39941eb158c35c02f82"
+        }
+      },
+      "recovery": "按失败簇核对实际点击目标、抽屉和焦点。master 的 aed82569、b63a5764、bd11ed27 有可参考的测试修订。剩余失败逐类定因。"
     },
     "migration_guards": {
-      "count": 20,
-      "files": "memory_organization/action_review/maintenance/terminals/android/terminal_review/audit_plan/event_plan/extensions 迁移测试 + desktop_capture + isolated_environment 之外的守卫断言",
-      "cause": "候选 bump 清单遗漏这批文件的 len(s.metadata.tables)==168 断言——真实缺口，候选修复 5b5e66c5 已提交",
-      "recovery": "修复后迁移族专项 11 文件 -n 0：113 通过 / 1 失败（isolated_environment 见下，环境既有）"
+      "count": 29,
+      "files": "10 个测试文件，含 memory_organization、action_review、maintenance、terminals、android、terminal_review、audit_plan、event_plan、extensions 迁移用例及 desktop_capture",
+      "cause": "迁移 v2_0068 将声明表数推进为 169，部分测试仍固定为 168。",
+      "recovery": "5b5e66c5 已修正 10 个测试或共享夹具文件。历史 11 文件专项 113 通过，隔离安装用例 1 失败。下方另记该用例的独立复验。"
     },
     "isolated_environment": {
       "count": 1,
-      "file": "test_v2_isolated_environment.py::test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup",
-      "cause": "隔离 venv 的 fixture console 缺 platformdirs 解析——基线 be038549 上同款失败，环境既有",
-      "recovery": "与安装器生命周期（批次 7d）验收一并排查本机 venv/依赖环境"
+      "file": "agent/tests/v2/core/test_v2_isolated_environment.py::test_real_isolated_venv_console_smoke_switch_and_uninstall_keep_data_and_backup",
+      "historical_observation": "旧运行曾报缺少 platformdirs，be038549 的样本也出现同类现象。",
+      "recheck_sha": "1132ba54",
+      "recovery": "用 pytest pythonpath 指定检出目录，保持子进程的仓库源码路径隔离。",
+      "recheck": {
+        "without_source_in_environment_pythonpath": {
+          "result": "passed",
+          "pytest_options": "-c pyproject.toml -n 0 -o 'pythonpath=agent/src agent/tests'",
+          "test_time_s": 11.008,
+          "junit": "handoff-v2-validation.xml",
+          "junit_sha256": "3822f0c022ae85aa77b9c1ccdb2299859c4262ba33f8a14aa910d6de2cb5fca8"
+        },
+        "with_source_in_environment_pythonpath": {
+          "result": "failed",
+          "elapsed_s": 12.59,
+          "observed": "sitecustomize 缺少 platformdirs，Console 又因源码抢占包路径无法导入 omni.fixture_console。",
+          "junit_sha256": "feed689c55405afaf2f2e4d9ff67426a3395c1b1690b4a7558b36119f614cef6"
+        }
+      }
     },
     "transient": {
       "count": 2,
       "files": "test_v2_omniweave_jobs.py::test_defer_releases_claim_of_terminal_job、test_v2_omniweave_watchdog.py::test_watchdog_loop_recovers_a_lost_executor_and_fences_the_old_claim",
-      "cause": "4-worker 负载下偶发（与历史『固定 41 秒失败是环境假象』同族）",
+      "cause": "全量并行运行失败，随后隔离 -n 0 复跑均通过，触发条件仍待确认。",
       "recovery": "隔离 -n 0 复跑均通过（watchdog 11.46s）"
     }
   },
   "static_checks": {
-    "note": "候选 d85288b2 上全部专项此前已绿（见各 evidence json）；本全量为候选冻结后的一次完整离线验证"
+    "note": "各阶段的专项与静态检查绑定各自源码 SHA。本次全量覆盖 d85288b2。1132ba54 与该全量之间包含 5b5e66c5 的测试守卫修订。"
   },
-  "candidate_gate_note": "v2_candidate_gate 的 full_pytest 检查要求零失败零跳过——UI 浏览器族环境问题修复（msedge/chromium）并复跑全量前无法判定 ready_for_windows_offline_review；该前置条件显式登记",
+  "candidate_gate_note": "full_pytest 要求同一源码快照的完整收集、JUnit、零失败、零错误、零跳过。当前 v2 待补正式全量证据。",
   "github_ci_dispatched": false,
-  "commits": ["5b5e66c5 OWA：补齐迁移守卫遗漏——v2_0068 后 10 个测试/支持文件的 168 表断言更新为 169"],
+  "commits": [
+    "5b5e66c5 OWA：补齐迁移守卫遗漏——v2_0068 后 10 个测试/支持文件的 168 表断言更新为 169"
+  ],
   "gaps": [
-    "UI 浏览器交互环境（msedge/chromium）修复后复跑全量一次，达成 full_pytest 全绿",
-    "isolated_environment 的 platformdirs/console 取证随 7d 安装器生命周期批次排查"
-  ]
+    "按失败簇复核 v2 UI，使用相同源码及正规隔离环境复验。",
+    "排查 28 项跳过的前置条件，再在冻结候选执行受控的一次离线全量并保留 JUnit 与收集清单。"
+  ],
+  "result": "failed",
+  "failure_nodeids_source": {
+    "path": ".pytest_cache/v/cache/lastfailed",
+    "sha256": "bd7ece670a5c157c088c84b65bff3d29fdd707d8c14adfbf6d65a45c20f0dbc4",
+    "entries": 151,
+    "note": "缓存用于复核失败分布。通过、跳过和耗时沿用 4ba5d1d1 的运行摘要。",
+    "local_backup": "7b-lastfailed.json（Phase 7 Windows 本机回执目录）"
+  }
 }

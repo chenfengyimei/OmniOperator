@@ -12,7 +12,9 @@
       "failed": 0,
       "skipped": 0,
       "elapsed_s": 66.81,
-      "modules": ["agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py"]
+      "modules": [
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py"
+      ]
     },
     {
       "scope": "身体套件 + 生命周期 + 浏览器核心 + 桌面动作 owner 命令 + OWA 迁移守卫（browser-actions 特性改名后集成批）",
@@ -76,18 +78,18 @@
         "test_two_writers_contend_on_one_browser_body_lease：第一个写者持 body 租约停靠在注入的浏览器 worker 门内，第二个写者审批后派发被拒（denied，browser_cleanup_pending），worker 零额外调用；释放后第一写者完成、租约清零、健康 actions.leases==0、cancel_browser 返回 {cancelled: true, quiescent: true}。与桌面争用同机制：动作超时+shield 后台任务+泄漏租约拒绝后来者"
       ]
     },
-    "T13 BodyEndpoint 六能力（浏览器腿）": {
+    "T10 边界与兼容（迁移 v2_0067）": {
+      "evidence": [
+        "owner_commands 的 ck_owner_commands_command CHECK 放宽加入 browser_command（v0031 同款 batch_alter 重建模式，三个 owner_command 触发器先删后建保持身份不可变语义）",
+        "迁移守卫 74 项跨 10 个套件验证 v2_0067 头、67 迁移、168 表不变"
+      ]
+    },
+    "§13 BodyEndpoint 六能力（浏览器腿）": {
       "evidence": [
         "capabilities：browser/managed 注册幂等（duplicate=true、epoch 不变），capabilities 视图带 operations=[execute,cancel]、admission=review、writes 四工具",
         "health：body.health(agent, BROWSER_BODY_ID) 记录时间受限 online 观测（online_state/online_observed_at），backend=worker 健康，actions 健康含 pending/bindings/leases/worker",
         "execute：browser_command owner 工具走 accept_owner_command（owner_commands 台账、审批、动作账本与桌面共用）；browser_dispatch 门做 owner_dispatch 绑定校验 + body_epoch 代次闸门（owa_body_epoch_stale 同款拒绝路径）；派发经 body 租约 (agent, browser/managed) 与引擎 resource=browser 锁",
         "cancel/quiescent：cancel_browser 经 worker.reclaim 有界回收并报告真实静默；body.quiescent() 纳入 browser worker review_quiescent"
-      ]
-    },
-    "T10 边界与兼容（迁移 v2_0067）": {
-      "evidence": [
-        "owner_commands 的 ck_owner_commands_command CHECK 放宽加入 browser_command（v0031 同款 batch_alter 重建模式，三个 owner_command 触发器先删后建保持身份不可变语义）",
-        "迁移守卫 74 项跨 10 个套件验证 v2_0067 头、67 迁移、168 表不变"
       ]
     }
   },
@@ -106,5 +108,6 @@
   ],
   "pending_real_machine": [
     "真实 Playwright 浏览器 worker 上复跑 browser execute/争用链路（worker 子进程 + SSRF 地板 + 对话框状态机）"
-  ]
+  ],
+  "correction": "2026-11-29 收尾核实时更正：六能力验收原误标为 T13（规格中 T13 为发布），改为规格 §13。"
 }

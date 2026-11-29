@@ -1,5 +1,23 @@
 # 主设备接手 OWA 的交接提示词
 
+## 当前接续提示词
+
+复制下方代码块到下一会话。现场状态与证据见 [Phase 7 当前进度](OMNIWEAVE-RELEASE-PROGRESS.md)。
+
+```text
+请接手 OmniOperator v2 的 OmniWeave Phase 7 发布收尾。先读 AGENTS.md、docs/v/HANDOFF.md、docs/v/reference/ARCHITECTURE.md、CONTRIBUTING.md，再读 docs/v/OMNIWEAVE-RELEASE-PROGRESS.md 和技术规格 §19。用 git worktree list 找到 v2 工作树，核对 git status、HEAD、origin/v2 和迁移头，保留其他会话的改动。
+
+2026-11-29 Windows 检查点为 1132ba54，迁移 v2_0068、169 表。7b 的全量属于 d85288b2，8719 通过、151 失败、28 跳过。失败分布为 UI 119、迁移守卫 29、隔离安装 1、作业和 Watchdog 2。迁移守卫已由 5b5e66c5 修正，隔离安装在 1132ba54 使用 pytest pythonpath 复验通过。任务基线 19683d98 和 1132ba54 的 light-760 抽样均由 #sessions-panel 拦截发送按钮。请逐簇核对其余 UI 失败，参考 master 的 aed82569、b63a5764、bd11ed27。保持原断言、超时、离线闸门和独立 BrowserContext。用现成环境与 uv run --no-sync，源码路径限于 pytest 进程，避免污染独立 venv 子进程。
+
+7d 已从 1132ba54 构建 Windows wheel 并按 uv.lock 离线选择 99 个依赖 wheel，本机独立新装、v2_0067→v2_0068 升级、备份恢复演练和保留数据卸载均已验证。两次卸载均在第二次尝试完成。部分候选清单 assess 返回 ready_for_windows_offline_review=false。继续在干净 Windows 用新 home 与维护器复验，并保留服务和端口清理回执。候选定版后跑一次完整离线 pytest，保留同源的收集清单和 JUnit，补齐其他验证回执后运行 scripts/v2_candidate_gate.py assess。闸门要求全量零失败、零错误、零跳过。
+
+补 T01 私有报告与搜索隔离、T02 同 Worker FIFO/旧 Run 公平性/限额的逐条验收。7c 按 §19 运行 V2 默认、V2 delegate_task 和 OWA，每方案至少 30 个配对种子。7e 以最终候选核对干净 Windows、真实平台和 72 小时采样。Mac mini 本轮升级证据已随 1132ba54 回流。
+
+每批将实际 SHA、覆盖范围、命令、结果、产物哈希和余项登记到 docs/v/tasks.json 与证据文件，再运行 uv run --no-sync python scripts/task_status.py。新增或移除文件后运行项目索引生成。使用隔离数据和服务，按仓库纪律调度全量。
+```
+
+## 初次开发提示词
+
 复制下方全文发送到 OmniOperator 主设备会话。提示词包含独立的目标、首批范围和验收条件。配套资料见 [开发策划案](OMNIWEAVE-ROADMAP.md) 与 [技术规格书 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md)。
 
 ```text

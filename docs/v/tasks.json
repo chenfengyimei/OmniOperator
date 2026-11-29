@@ -1,5 +1,5 @@
 {
-  "summary": "V2 Everything is a Plugin 架构迁移已验收。冻结源码 `1a2810ea` 离线全量 8739 项通过、0 失败、10 项跳过。OmniWeave Phase 3 收尾已集成，覆盖对等引用复核、沿用证据核验、邮箱续接及校园助手离线场景。Phase 4 已合入受管长作业公开合同和 Watchdog，撤权、预算和故障注入专项继续补齐。正式产物与真实环境验收继续按各自任务记录。",
+  "summary": "V2 Everything is a Plugin 架构迁移已验收。冻结源码 `1a2810ea` 离线全量 8739 项通过、0 失败、10 项跳过。OmniWeave 已进入 Phase 7。`1132ba54` 的 Windows 本机独立包生命周期已验证，最终候选全量、同源闸门报告、配对基准和外部验收待补。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "Windows 用户域服务在 `30bea914` 构建的 wheel 上完成注册、启动、只读状态、停止、卸载共 14 步。干净机仍须对最终产物验证安装、升级、回滚和卸载，记录 wheel SHA、PID 与就绪回执。"
@@ -116,7 +116,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "Phase 4 已收口（`5fbf6749`），Phase 5 Windows 桌面首条闭环落地于 `ec0d5d97`（迁移头 v2_0065、168 张声明表）。owa_body_endpoints 登记身份/能力版本/物理范围/body_epoch（单调触发器），部分唯一索引强制实例级单可写挂载；规范资源键单源 DESKTOP_BODY_SCOPE='desktop/semantic'，租约、登记与派发代次门共用；BodyRuntime 六能力（capabilities/health/observe/execute/cancel/quiescent）包装现有桌面审批管线（composition features/body.py 装配、按 Agent 懒注册）；body_epoch 于 _submit 同事务盖章进动作参数，desktop_dispatch 派发闸门对代次前进以 owa_body_epoch_stale 拒绝。终端身体接入同一注册表（`fcd5d325`，terminal/managed 规范键、评审管线执行、cancel_session 回收），证据 owa-phase5-terminal-body-2026-11-29.json 与 owa-phase5-desktop-body-2026-11-29.json：body+桌面动作 18、桌面合同/审批执行/架构/导航 57、作业+看门狗 23、OWA HTTP 39、迁移守卫 128 均 -n 0 通过；pyright 改动源文件 0 错误。剩余：真机（真实 Win32 helper）body 取证（macOS 身体真机证据已由 ff8f7070/22689e6e 回流）；Browser/Android 身体与终端代次门随真机批次。Phase 6 首批落地于 cf466c6b（迁移头 v2_0066）：owa_triggers 重建放宽来源 qq/schedule 并增加 source_key/external_thread_key/trust_level，owa_threads 三元组绑定 (agent,source_key,external_thread_key) 部分唯一，omniweave_observe 泛化外部来源（显式绑定必填、禁 goal_update、owner 路径排除不变）；QQService.qq_admission 与 SchedulingService 闭包在 qq_accept/schedule_enqueue 同事务记录触发器，重投去重、异载荷冲突、冷却拒绝、观察模式零 Worker 由 QQ observe 用例证明。证据 owa-phase6-external-events-2026-11-29.json；调度 observe 腿随 c9b1dd79（origin=schedule 准入与 tick 驱动用例）完成。浏览器身体接入注册表（迁移头 v2_0067）：owner_commands CHECK 放宽 browser_command，BrowserActions 镜像 DesktopActions（绑定+指纹重放+body_epoch 盖章 → lease_acquire(browser/managed) → worker.invoke），browser_dispatch 门含 owner_dispatch 绑定校验与代次闸门；浏览器工具参数 schema 单源于 domain/browsers.py（TOOL_PARAMETERS），BROWSER_TOOLS 清单启动校验防漂移，WorkerClient 增公开 reclaim/tool_writes；双写者争用用例复现桌面同款机制（20s 动作超时+shield 后台任务+泄漏租约拒绝后来者）。证据 owa-phase5-browser-body-2026-11-29.json：身体 9、集成批 63、迁移守卫 57 均 -n 0 通过；pyright 改动源文件 0 错误（UnitOfWork 协议补齐 omniweave_body_*/browser_dispatch）。Android 身体接入注册表（按设备 scope android/<device-digest> 一设备一登记行、每设备单写者；owner 命令提交按设备盖章 body_epoch，派发门落位既有 android_dispatch/android_unicode_recovery_dispatch，模型路径不盖章不受门；BodyRuntime 支持 android/<64hex> 动态登记/健康/取消，租约键单源 body_scope）；终端 body_epoch 门已随 Mac 侧 903e10b2 交付（open 准入捕获服务端代次、authorize 边界复核）。证据 owa-phase5-android-body-2026-11-29.json：Android 全套+身体 56 项 -n 0 通过（264s）；FakeAdb 隔离链路证明 revoke 后旧代次派发拒绝（owa_body_epoch_stale、零写入）、新代次正常单写。主动规则 off/observe/auto 与 OWA 执行模式解耦（迁移头 v2_0068，169 表）：owa_proactive_rules 新表（(agent,source,source_key) 唯一），owa_triggers 重建放宽 decision IN (observe,auto) 并加 rule_id；QQ/调度 admission 闭包先查规则——规则 off 强制不观察（即使 OWA observe）、observe/auto 按自身决定记录（即使 OWA off），无规则维持旧行为；auto 首批只读（确定性判定记录，不接管派发，调度桥接管随后续批次）；HTTP 面 GET/PUT /omniweave/rules 显式登记（导航守卫 230）。QQ 渠道收件者授权由渠道层 qq_sender_unbound/会话授权保证并用例覆盖。证据 owa-phase6-proactive-rules-2026-11-29.json：QQ+调度+迁移+HTTP+导航 104 项 -n 0 通过（654s）。Phase 7 冻结候选开始（批次 7a）：发布映射矩阵 owa-release-matrix.json 落地于候选 f6049f3a（迁移头 v2_0068、169 表）——T01–T13 逐项映射生产入口/证据/结果/缺口，T01–T12 离线可判定项全部有对应证据与可复验测试面，T13 随 7b–7d（一次全量、配对基准、包生命周期）补齐；未接入范围（真实平台取证、72h、多 Trigger 订阅递送与调度桥 auto 接管）显式标注。批次 7b 完成：候选 d85288b2 上一次离线全量（59 分钟，4 worker）——8719 通过、151 失败、28 跳过；失败归类：迁移守卫 bump 遗漏 20 项（真实缺口，候选修复 5b5e66c5 并专项复验 113/114）、UI 浏览器族 128 项（chromium 交互环境退化，基线 be038549 对照同款失败，非候选引入）、isolated_environment 1 项（基线同款）、负载偶发 2 项（隔离复跑通过）。证据 owa-phase7-full-suite-2026-11-29.json。候选闸门 full_pytest 全绿前置：UI 环境修复（msedge/chromium）后复跑全量。剩余：7c 配对基准（三方 harness 与 Hermes 基线检出已就位，待本地模型端点）、7d wheel/安装/升级/备份/回滚/卸载、7e 真实平台取证与 72h 采样（外部条件）。",
+      "next": "Phase 7 收尾中。`1132ba54`（v2_0068、169 表）Windows wheel 和 99 个锁定依赖已构建。本机独立新装、v2_0067→v2_0068 升级、备份恢复演练和保留数据卸载已验。`d85288b2` 离线全量 8719 通过、151 失败、28 跳过，失败分布为 119 UI、29 迁移守卫、1 隔离安装、2 作业/Watchdog。`5b5e66c5` 已修迁移守卫，隔离安装在 `1132ba54` 专项复验通过。候选闸门仍阻塞。继续补 UI 与跳过项、同源码全量与闸门报告、T01/T02 逐项验收、7c 配对基准、7e 干净 Windows/真机取证与 72 小时采样。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",
@@ -141,6 +141,8 @@
         "docs/v/evidence/owa-phase5-browser-body-2026-11-29.json",
         "docs/v/evidence/owa-phase5-android-body-2026-11-29.json",
         "docs/v/evidence/owa-phase6-proactive-rules-2026-11-29.json",
+        "docs/v/OMNIWEAVE-RELEASE-PROGRESS.md",
+        "docs/v/evidence/owa-phase7-windows-lifecycle-2026-11-29.json",
         "docs/v/evidence/owa-release-matrix.json",
         "docs/v/evidence/owa-phase7-full-suite-2026-11-29.json"
       ]

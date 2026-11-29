@@ -43,7 +43,7 @@
         "门落位于既有仓库闸门：android_dispatch（android_input owner 路径，模型路径 android_act 不盖章不受门）与 android_unicode_recovery_dispatch（restore_ime）"
       ]
     },
-    "T13 六能力（Android 按设备身体）": {
+    "§13 六能力（Android 按设备身体）": {
       "evidence": [
         "capabilities/health：body.capabilities/health(agent, android/<digest>) 按模式动态登记与观测（health 含 actions 健康+backend 健康）；cancel：body.cancel_android 后台真实静默时释放设备租约并报告 {cancelled, quiescent}；execute 走既有 owner 命令管线（submit→审批→engine→租约派发），revoke 复用 BodyRuntime.revoke"
       ]
@@ -62,5 +62,6 @@
   ],
   "pending_real_machine": [
     "真实 Android 设备上的 body 注册、owner 命令代次门与 cancel 取证（FakeAdb 已覆盖协议层）"
-  ]
+  ],
+  "correction": "2026-11-29 收尾核实时更正：六能力验收原误标为 T13（规格中 T13 为发布），改为规格 §13。"
 }
