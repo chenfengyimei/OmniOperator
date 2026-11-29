@@ -1248,6 +1248,157 @@ def test_restart_reclaims_untouched_worker_and_quarantines_uncertain_attempt(tmp
         assert _counts(tmp_path, "owa_tasks", "runs", "work_items") == [3, 4, 4]
 
 
+def test_mailbox_delivers_pending_peer_requests_in_order_after_the_worker_turn(tmp_path):
+    """T02 same-Worker FIFO: pending peer requests wait for the active attempt, then reach
+    the same Worker session in submission order as one follow-up turn."""
+
+    class Model:
+        def __init__(self):
+            self.release = asyncio.Event()
+            self.parked = Event()
+            self.ordered = Event()
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                payload = json.loads(current.split("\n", 1)[1])
+                if events := payload.get("events"):
+                    questions = [event["question"] for event in events if event["type"] == "peer.request"]
+                    assert questions == ["first?", "second?"], questions
+                    self.ordered.set()
+                    return ModelReply("observed both requests in order", cost_micro=0)
+                if payload["goal"] == "work in order":
+                    self.parked.set()
+                    await self.release.wait()
+                    return ModelReply("first attempt done", cost_micro=0)
+                if payload["goal"] == "ask the worker":
+                    if messages[-1]["role"] == "tool":
+                        return ModelReply("requested", cost_micro=0)
+                    ask = {"target": "worker", "blocking": False}
+                    return ModelReply(
+                        "Ask",
+                        (
+                            Invocation("first", "request_peer", {**ask, "key": "first", "question": "first?"}),
+                            Invocation("second", "request_peer", {**ask, "key": "second", "question": "second?"}),
+                        ),
+                        cost_micro=0,
+                    )
+                raise AssertionError(payload)
+            if messages[-1]["role"] == "tool":
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {"key": "driver", "goal": "ask the worker", "profile": "research", "peers": ["worker"]},
+                {"key": "worker", "goal": "work in order", "profile": "research"},
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    model = Model()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="enabled")) as client:
+        base = _model_base(client, _authorize(client, tmp_path))
+        selected = _select_main(client, base)
+        client.post(base + "/turns", json={"key": "plan", "message": "Plan the pair", "session_id": selected})
+        assert model.parked.wait(10), "the worker never started its first attempt"
+        while True:
+            requests = _rows(tmp_path, "SELECT count(*) FROM owa_peer_requests WHERE request_ack_run_id IS NULL")
+            if requests == [(2,)]:
+                break
+            time.sleep(0.025)
+        # The worker attempt is still active: no follow-up attempt exists and the mailbox
+        # holds both requests until the active attempt ends.
+        worker_attempts = (
+            "SELECT count(*) FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='worker'"
+        )
+        assert _rows(tmp_path, worker_attempts) == [(1,)]
+        time.sleep(0.6)
+        assert _rows(tmp_path, worker_attempts) == [(1,)]
+        [(run_id,)] = _rows(
+            tmp_path,
+            "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='worker'",
+        )
+        assert _rows(tmp_path, "SELECT state FROM runs WHERE id=?", (run_id,)) == [("running",)]
+
+        client.portal.call(model.release.set)
+        assert model.ordered.wait(15), "the ordered mailbox turn never ran"
+        [(first,), (second,)] = _rows(
+            tmp_path,
+            "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
+            "WHERE t.task_key='worker' ORDER BY a.attempt_no",
+        )
+        assert first == run_id and second != first
+        assert _rows(tmp_path, "SELECT count(DISTINCT request_ack_run_id) FROM owa_peer_requests") == [(1,)]
+        assert _rows(tmp_path, "SELECT DISTINCT request_ack_run_id FROM owa_peer_requests") == [(second,)]
+        assert _rows(
+            tmp_path,
+            "SELECT count(DISTINCT r.session_id) FROM owa_task_attempts a JOIN runs r ON r.id=a.run_id "
+            "JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='worker'",
+        ) == [(1,)]
+        [(after_previous,)] = _rows(
+            tmp_path,
+            "SELECT r1.ended_at <= r2.created_at FROM runs r1 JOIN runs r2 ON r2.id=? WHERE r1.id=?",
+            (second, first),
+        )
+        assert after_previous == 1
+
+
+def test_legacy_children_keep_their_own_pool_while_owa_workers_saturate_capacity(tmp_path):
+    """T02 old-Run fairness: legacy delegate children finish in their own bounded pool even
+    when three OWA Workers hold every Router slot, and the quota stays at four per parent."""
+
+    class Model:
+        def __init__(self):
+            self.release = asyncio.Event()
+            self.started = Event()
+            self.waiting = 0
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("Delegated task."):
+                return ModelReply("legacy child done", cost_micro=0)
+            goal = _worker_goal(messages)
+            if goal is not None:
+                self.waiting += 1
+                if self.waiting == 3:
+                    self.started.set()
+                await self.release.wait()
+                return ModelReply(f"worker {goal} done", cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("done", cost_micro=0)
+            names = {tool.name for tool in tools}
+            if "delegate_task" in names:
+                batch = [{"goal": f"legacy {index}"} for index in range(4)]
+                return ModelReply("batch", (Invocation("batch", "delegate_task", {"tasks": batch}),), cost_micro=0)
+            assert "owa_plan" in names
+            tasks = [{"key": key, "goal": key, "profile": "research"} for key in ("alpha", "beta", "gamma")]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    model = Model()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="enabled")) as client:
+        base = _model_base(client, _authorize(client, tmp_path))
+        selected = _select_main(client, base)
+        receipt = client.post(
+            base + "/turns", json={"key": "plan", "message": "Plan three", "session_id": selected}
+        ).json()
+        assert model.started.wait(10), model.waiting
+        states = dict.fromkeys(("alpha", "beta", "gamma"), "running")
+        assert _wait_tasks(client, base, receipt, states)
+
+        # Every Router slot is held by a parked Worker: the legacy parent still claims the
+        # retained control room and its four children run in the legacy child pool.
+        legacy = client.post(base + "/turns", json={"key": "legacy", "message": "delegate legacy", "mode": "agent"})
+        assert legacy.status_code == 202, legacy.text
+        parent = legacy.json()["run_id"]
+        assert wait_run(client, base, parent)["state"] == "succeeded"
+        assert _rows(
+            tmp_path,
+            "SELECT state, count(*) FROM runs WHERE parent_id=? GROUP BY state",
+            (parent,),
+        ) == [("succeeded", 4)]
+        # The three OWA Workers were never displaced: they only advance after the release.
+        assert _wait_tasks(client, base, receipt, states)
+        client.portal.call(model.release.set)
+        _wait_tasks(client, base, receipt, dict.fromkeys(("alpha", "beta", "gamma"), "succeeded"))
+
+
 @pytest.mark.parametrize("scenario", ["early", "restart", "timeout"])
 def test_peer_mailbox_reuses_worker_sessions_and_delivers_once(tmp_path, monkeypatch, scenario):
     restart = scenario == "restart"
