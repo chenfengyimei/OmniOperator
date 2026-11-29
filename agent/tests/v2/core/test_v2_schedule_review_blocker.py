@@ -10,6 +10,8 @@ from sqlalchemy import func, select, update
 from omni.adapters.persistence import schema as s
 from omni.adapters.timezones import PinnedTimezones
 from omni.application.omniweave import OmniWeaveService
+from omni.domain.contracts import BusinessError, ToolSpec
+from omni.domain.omniweave import OWA_JOB_START, OWA_PLAN
 
 
 async def enqueue(service, agent, clock, schedule_id, seconds=60):
@@ -303,7 +305,18 @@ def test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn(tmp_path
         db, agent, clock, _plain = await setup(tmp_path)
         try:
             omniweave = OmniWeaveService(
-                mode="dispatch", database=db, notify=lambda: None, objects=None, cancel_run=None
+                mode="dispatch",
+                database=db,
+                notify=lambda: None,
+                objects=None,
+                cancel_run=None,
+                worker_tool_specs=(
+                    ToolSpec("files_list", "list files", {"type": "object"}),
+                    ToolSpec("files_read", "read files", {"type": "object"}),
+                    ToolSpec("files_search", "search files", {"type": "object"}),
+                    ToolSpec("files_write", "write files", {"type": "object"}, writes=True),
+                    ToolSpec("files_patch", "patch files", {"type": "object"}, writes=True),
+                ),
             )
 
             async def cancel(a, r):
@@ -317,6 +330,16 @@ def test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn(tmp_path
                 cancel,
                 redact=lambda t: t,
                 omniweave=omniweave,
+            )
+            await db.write(
+                lambda u: u.configuration_put(
+                    agent,
+                    (model := u.configuration_get(agent, u.settings(agent)["value"]["model_profile_id"]))["id"],
+                    model["name"],
+                    True,
+                    {**model["value"], "model": "fixture"},
+                    model["revision"],
+                )
             )
             job = await service.save(agent, "nightly", True, interval())
 
@@ -398,7 +421,63 @@ def test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn(tmp_path
                 ).fetchall()
             )
             assert occurrence_runs == 1
-            await succeed(db, agent, taken, "scheduled takeover output")
+
+            # Bring the taken-over Router turn to its running state; planning reads it.
+            await db.write(lambda u: u.claim_runs(8))
+            await db.write(lambda u: u.transition(agent, taken, "running"))
+
+            # The external auto source stays read-only: the captured root Mandate holds no
+            # write tool and no managed-job grant, even though the plan vocabulary offers
+            # them to owner-initiated sessions.
+            [(mandate_tools,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_mandates.c.tools).where(s.owa_mandates.c.run_id == taken)
+                ).fetchall()
+            )
+            assert "files_write" not in mandate_tools and "files_patch" not in mandate_tools
+            assert "owa_body_execute" not in mandate_tools and OWA_JOB_START.name not in mandate_tools
+            assert "files_read" in mandate_tools
+
+            # A Worker plan declaring a write tool is rejected against the read-only grant;
+            # a read-only plan admits through the real admission path and its Worker Mandate
+            # carries no write tool either.
+            from omni_test_support.v2.context import Observer
+
+            from omni.adapters.token_counter import ConservativeTokenCounter
+            from omni.application.context import ContextService
+            from omni.application.model_calls import ModelCalls
+            from omni.domain.contracts import ModelReply
+
+            class Source:
+                async def complete(self, messages, tools, settings):
+                    return ModelReply("scheduled router ready", cost_micro=7)
+
+            settings = await db.read(lambda u: u.run_settings(agent, taken))
+            calls = ModelCalls(db, Source(), Observer(), ConservativeTokenCounter())
+            contexts = ContextService(db, calls)
+            prepared = await contexts.prepare(agent, taken, settings, (OWA_PLAN,))
+            await calls.invoke(agent, taken, prepared["request"], (OWA_PLAN,), settings, baseline_tools=(OWA_PLAN,))
+
+            write_plan = {"tasks": [{"key": "writer", "goal": "write", "profile": "coding", "tools": ["files_write"]}]}
+            readonly_plan = {"tasks": [{"key": "reader", "goal": "read only", "profile": "research"}]}
+            catalog = omniweave.worker_catalog()
+            for arguments, expected in ((write_plan, "owa_worker_tool_not_authorized"), (readonly_plan, None)):
+                try:
+                    await db.write(lambda u, arguments=arguments: u.omniweave_plan(agent, taken, arguments, catalog))
+                    assert expected is None
+                except BusinessError as error:
+                    assert error.code == expected, error.code
+            [(worker_run,)] = await db.read(
+                lambda u: u.connection.execute(select(s.owa_task_attempts.c.run_id).limit(1)).fetchall()
+            )
+            [(worker_tools,)] = await db.read(
+                lambda u: u.connection.execute(
+                    select(s.owa_mandates.c.tools).where(s.owa_mandates.c.run_id == worker_run)
+                ).fetchall()
+            )
+            assert "files_write" not in worker_tools and "files_patch" not in worker_tools
+            # The taken-over Router turn is already running from the planning phase above.
+            await db.write(lambda u: u.finish(agent, taken, "scheduled takeover output"))
 
             # The next occurrence follows the same explicit rule on its own admission.
             following = await enqueue(service, agent, clock, job["id"])

@@ -281,7 +281,7 @@ class SchedulingService:
                     external_thread_key=external_thread_key,
                     decision=str(rule["mode"]),
                     rule_id=str(rule["id"]),
-                    catalog=self._omniweave.worker_catalog() if takeover else None,
+                    catalog=self._omniweave.worker_readonly_catalog() if takeover else None,
                 )
             if owa_mode == "off":
                 return None

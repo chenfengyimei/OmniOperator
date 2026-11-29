@@ -70,6 +70,16 @@ class OmniWeaveService:
         root Mandate inside the enqueue transaction."""
         return self._worker_catalog()
 
+    def worker_readonly_catalog(self) -> dict[str, ToolSpec]:
+        """The plan-time catalog restricted to read-only tools for external auto sources.
+
+        The proactive pilot stays read-only (spec §8): no workspace writes, no body
+        dispatch and no managed jobs, so neither the root Mandate nor any Worker plan
+        derived from it can ever hold a write grant."""
+        return {
+            name: spec for name, spec in self.worker_catalog().items() if not spec.writes and name != OWA_JOB_START.name
+        }
+
     async def set_rule(
         self,
         agent_id: str,
@@ -158,9 +168,7 @@ class OmniWeaveService:
             nodes = view.get("nodes") if isinstance(view, dict) else []
             pointers = {
                 "observation_id": str(view.get("observation_id", "")),
-                "node_ids": [
-                    str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")
-                ],
+                "node_ids": [str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")],
             }
             return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
         receipt = await self.body.execute(agent_id, arguments)
