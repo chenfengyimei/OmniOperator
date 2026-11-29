@@ -170,9 +170,12 @@
       "post_event_probe": "锁屏前后探针均全部 granted（cdhash 绑定的 TCC 授权跨锁屏保持）"
     },
     "recovery_half": {
-      "status": "后台看护进程每 20 秒探测（最长 45 分钟），检测到 interactive+四能力恢复后自动执行真实原生 set_text 实写验证（自有 fixture）并汇总 lock-recovery-summary.json",
-      "note": "所有者解锁后自动补齐；若 45 分钟内未解锁则如实登记部分证据"
+      "status": "complete（后台看护自动捕获）",
+      "facts": "所有者 15:35:01 解锁；看护首个恢复样本即 interactive + 四能力全部 granted——无需重新授权、无需重启 tccd（cdhash 绑定的 TCC 授权跨锁屏直接生效）",
+      "native_write_after_recovery": "看护自动执行真实原生 set_text 实写（自有 OmniDesktopFixture）：run succeeded、fixture text=post-lock-recovery-write 逐字核对、租约归零、resident=0、quiescent、instance.close complete residual=[]",
+      "raw": "temp/build/omni-mac-8h/lock-recovery-watch.jsonl + recovery-write/receipts.json（留本机）"
     },
-    "evidence_sanitization": "探针时间线只含会话/能力布尔事实，无窗口内容、无凭据"
+    "evidence_sanitization": "探针时间线只含会话/能力布尔事实，无窗口内容、无凭据",
+    "verdict": "锁屏恢复实测通过：锁屏期间安全降级（unknown+能力不可用，零崩溃零残留，派发安全拒绝）、解锁即完全恢复（首个探针即全 granted）、恢复后真实原生实写闭环成功；睡眠半边因本机 IOKit 断言阻止系统睡眠而不可执行，如实留待专用窗口"
   }
 }
