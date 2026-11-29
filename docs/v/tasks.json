@@ -1,5 +1,5 @@
 {
-  "summary": "OWA 功能闭环迭代：调度 auto 只读授权（54a3a323）、桌面动作回执落账（891c4f09）、Worker→受管浏览器链路（6a359881）均已提交并验证；72 小时采样持续运行。余项：多 Trigger 订阅续接、终端/Android Body 链路、GitHub 推送凭据。",
+  "summary": "OWA 功能闭环迭代：调度 auto 只读、桌面动作回执落账、浏览器 Body、多 Trigger 订阅续接、终端 Body 五条链路均已提交并验证（3f7b11e0、9c3ff6ad）；72 小时采样持续运行。余项：Android Body 链路、GitHub 推送凭据。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 7022d6fb 在本机隔离实例完成新装、跨 schema 升级、备份恢复和保留数据卸载。Windows 用户域服务的 14 步注册、启动、状态、停止、卸载回执属于 30bea914。干净机仍需使用最终产物复验，登记 wheel SHA、PID 和就绪回执。"
@@ -122,7 +122,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "功能闭环迭代（owa-completion，基线 f9f2f41a + v2 交接 d4ce97ea 合入 420835cd）：调度 auto 接管收紧为只读授权——外部自动源根 Mandate 从只读计划目录捕获、Worker 写工具计划被拒、occurrence 单次派发、只读计划沿真实准入跑通（54a3a323，调度专项 8/8 + 调用方 91 通过）；桌面动作完成判定改为回执落账——受理登记为无独立 Run 的回执槽位，Worker 在安全边界等待 waiting_external，邮箱 tick 按桌面动作账本结算，批准/拒绝/取消三态经邮箱续接第二 Worker 轮后任务完成，结果未知保持 interrupted+needs_review 且核查前零续接（891c4f09，四态场景 + bodies/jobs/receipt_resume 32 通过）。Worker→受管浏览器 Body 垂直链路已接通（6a359881，bodies/jobs/http/终端与安卓门槛 77 通过）：owa_browser_execute 入计划词汇，浏览器管线审批/租约/账本不变，回执槽位经邮箱续接实际回执。下一项：多 Trigger 订阅续接、Worker→受管终端与 Android Body 链路；GitHub 推送待凭据恢复（Gitee 已同步）。",
+      "next": "功能闭环迭代（owa-completion）：调度 auto 只读授权（54a3a323）、桌面动作回执落账（891c4f09）、Worker→受管浏览器链路（6a359881）、多 Trigger 订阅续接（3f7b11e0：同 Thread 后续 observe 事件向 live Ticket 家族经邮箱递送 trigger.context 补充上下文轮，只读试点引用触发器不携正文，Ticket/Trigger 沿冻结绑定契约各自归属）、Worker→受管终端链路（9c3ff6ad：owa_terminal_open 经审查管线同步落账 terminal_sessions 即执行回执）。各批专项与直接调用方全部通过（本轮 51/45/36/77 项不等），严格类型检查改动面零错误。下一项：Worker→Android Body 链路（前置：设备授权 grant + 观测绑定的 android 夹具复用，来自 integrations/test_v2_android.py 的设备替身）；GitHub 推送待凭据恢复（osxkeychain 无 github.com 条目，Gitee 已全程同步）。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",
