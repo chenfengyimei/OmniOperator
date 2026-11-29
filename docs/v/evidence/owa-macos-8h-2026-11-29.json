@@ -154,5 +154,25 @@
     "boot_drill": "候选 venv 启动 127.0.0.1:8895：/health/ready 200、workbench 200，干净停止，无残留",
     "preflight_post": "temp/build/omni-mac-8h/preflight-post-v0068.json：六项全 ok，installation/runtime 双对齐 v2_0068、same_wheel=True、pending 空",
     "specials": "受影响专项在新基线复跑 12 passed（preflight 8 + 终端代次门 4）；我的已提交专项文件已被远端全量套件（8719 通过）覆盖"
+  },
+  "session_state_acceptance": {
+    "date": "2026-11-29",
+    "item": "锁屏/睡眠恢复实测（所有者配合 GUI 会话状态）",
+    "baseline": "未锁屏交互会话基线探针：interactive、window_identity/accessibility/screen_capture/foreground_control 四能力全部 granted、resident=0（真实 helper 经 LaunchServices 启动）",
+    "lock_screen_half": {
+      "method": "后台探针记录器（每 8 秒一次真实 helper 探针）+ 所有者锁屏，时间线对齐",
+      "facts": "锁屏期间（15:25:10–15:27:28，18 个连续样本）session 安全降级为 unknown、四能力全部不可用，但探针全程 ok=true 无崩溃无残留；锁屏期间发起的桌面 targets 请求被 helper 以错误安全拒绝（desktop_helper_error，派发不发生）——降级安全双轮取证",
+      "raw": "temp/build/omni-mac-8h/lock-probe.jsonl（30 样本，留本机）"
+    },
+    "sleep_half": {
+      "fact": "系统睡眠当前被 IOKit 断言阻止（pmset: sleep prevented by powerd, oplus_remote_service, UURemote, configd；sleep=0），真实系统睡眠轮在本机当前配置下不可执行",
+      "disposition": "如实登记环境事实；睡眠恢复验收留待断言解除或专用窗口",
+      "post_event_probe": "锁屏前后探针均全部 granted（cdhash 绑定的 TCC 授权跨锁屏保持）"
+    },
+    "recovery_half": {
+      "status": "后台看护进程每 20 秒探测（最长 45 分钟），检测到 interactive+四能力恢复后自动执行真实原生 set_text 实写验证（自有 fixture）并汇总 lock-recovery-summary.json",
+      "note": "所有者解锁后自动补齐；若 45 分钟内未解锁则如实登记部分证据"
+    },
+    "evidence_sanitization": "探针时间线只含会话/能力布尔事实，无窗口内容、无凭据"
   }
 }
