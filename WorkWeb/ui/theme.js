@@ -1,15 +1,16 @@
 /* WorkWeb 主题引导：必须在样式生效前给 <html> 打上 data-theme。
  *
- * 三态：auto（跟随系统）/ light / dark。实际生效值始终显式写到
- * <html data-theme>，CSS 只认 light / dark，避免跟随系统与手动两套样式分叉。
+ * 三套主题：dark / light / celadon；auto（跟随系统）只作为存储偏好存在，
+ * 不占顶栏按钮，解析为 dark 或 light。实际生效值始终显式写到
+ * <html data-theme>，CSS 只认三套主题，避免跟随系统与手动样式分叉。
  *
- * 首次偏好：?theme=light|dark|auto 仅用于预览；否则读取 WorkWeb 自己的
- * localStorage，再退回 auto。显式切换才保存偏好，并同步已有的 theme 查询参数。
+ * 首次偏好：?theme= 仅用于预览；否则读取 WorkWeb 自己的 localStorage，
+ * 再退回 light（首次白色）。显式切换才保存偏好，并同步已有的 theme 查询参数。
  */
 (function () {
   "use strict";
   var KEY = "workweb_theme";
-  var choices = ["light", "dark", "auto"];
+  var choices = ["light", "dark", "celadon", "auto"];
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
   function normalize(value) {
@@ -17,15 +18,15 @@
   }
 
   function resolve(pref) {
-    if (pref === "light" || pref === "dark") return pref;
+    if (pref === "light" || pref === "dark" || pref === "celadon") return pref;
     return mq && mq.matches ? "dark" : "light";
   }
 
   function saved() {
     try {
-      return normalize(localStorage.getItem(KEY)) || "auto";
+      return normalize(localStorage.getItem(KEY)) || "light";
     } catch (error) {
-      return "auto";
+      return "light";
     }
   }
 
@@ -78,7 +79,7 @@
       return pref;
     },
     set: function (next) {
-      pref = normalize(next) || "auto";
+      pref = normalize(next) || "light";
       save(pref);
       apply();
       syncQuery(pref);

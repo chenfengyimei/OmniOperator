@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="OmniOperator 是常驻本地、具有自主能动性的数字具身智能体。">
   <title>OmniOperator · 数字具身智能工作台</title>
-  <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="tokens.css?v=9">
-  <link rel="stylesheet" href="workspace.css?v=46">
-  <link rel="stylesheet" href="workspace-nav.css?v=6">
-  <script type="module" src="app.js?v=63"></script>
+  <script src="theme.js?v=3"></script>
+  <link rel="stylesheet" href="tokens.css?v=10">
+  <link rel="stylesheet" href="workspace.css?v=51">
+  <link rel="stylesheet" href="workspace-nav.css?v=8">
+  <script type="module" src="app.js?v=68"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -31,6 +31,10 @@
     <symbol id="i-model" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5v2.5m6-2.5v2.5M9 19v2.5m6-2.5v2.5M2.5 9H5m-2.5 6H5M19 9h2.5M19 15h2.5"/></symbol>
     <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5 5v14m5-12h9m-9 5h6m-6 5h9"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
   </svg>
   <a class="skip-link" href="#workspace">跳到会话内容</a>
 
@@ -45,7 +49,6 @@
       </span>
       <div class="brand-copy">
         <span class="brand-name">OmniOperator</span>
-        <span class="brand-description">常驻本地、具有自主能动性的数字具身智能体</span>
       </div>
     </div>
     <button id="connection-status" class="connection" type="button" data-state="connecting" aria-live="polite" aria-haspopup="dialog">正在连接…</button>
@@ -63,10 +66,10 @@
         <button type="button" class="theme-option" data-theme-choice="dark" role="radio" aria-checked="false" tabindex="-1" title="深色" aria-label="深色主题">
           <span class="theme-swatch" aria-hidden="true"></span>
         </button>
-        <button type="button" class="theme-option" data-theme-choice="auto" role="radio" aria-checked="false" tabindex="-1" title="跟随系统" aria-label="跟随系统主题">
+        <button type="button" class="theme-option" data-theme-choice="light" role="radio" aria-checked="false" tabindex="-1" title="白色" aria-label="白色主题">
           <span class="theme-swatch" aria-hidden="true"></span>
         </button>
-        <button type="button" class="theme-option" data-theme-choice="light" role="radio" aria-checked="false" tabindex="-1" title="浅色" aria-label="浅色主题">
+        <button type="button" class="theme-option" data-theme-choice="celadon" role="radio" aria-checked="false" tabindex="-1" title="青瓷" aria-label="青瓷主题">
           <span class="theme-swatch" aria-hidden="true"></span>
         </button>
       </div>
@@ -80,7 +83,6 @@
     <aside id="sessions-pane" class="pane sessions-pane" aria-label="工作区与会话">
       <div class="session-sidebar">
         <nav class="work-rail" aria-label="工作区">
-          <span class="work-rail-heading">工作区</span>
           <button type="button" data-page="conversation" aria-current="page">
             <svg class="rail-icon" aria-hidden="true"><use href="#i-chat"/></svg><span>主会话</span>
           </button>
@@ -101,9 +103,8 @@
             <svg class="rail-icon" aria-hidden="true"><use href="#i-files"/></svg><span>工具文件</span>
           </button>
         </nav>
-        <section class="session-browser" aria-labelledby="sessions-title">
+        <section class="session-browser" aria-label="会话">
           <header class="pane-head">
-            <h2 id="sessions-title">会话</h2>
             <button id="close-sessions" class="close-button" type="button" aria-label="关闭会话">关闭</button>
           </header>
           <label class="search-field" for="session-search">
@@ -206,18 +207,37 @@
             </div>
           </div>
           <form id="composer" class="composer">
-            <div class="reading-column composer-card">
-              <div class="composer-head">
-                <label for="draft">继续交谈</label>
+            <div class="composer-card">
+              <textarea id="draft" rows="2" aria-label="消息内容" placeholder="给小鱼发消息…（丢链接、说排程需求都行）" aria-describedby="composer-status"></textarea>
+              <div class="dock-bar">
+                <button id="dock-more" class="dock-chip dock-add" type="button" aria-expanded="false" aria-controls="dock-extra" title="更多：本轮技能" aria-label="更多">
+                  <svg class="pane-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+                </button>
+                <label class="dock-pick" title="能力档位：自动 / 聊天 / 检索 / 完整 / 跟随设置">
+                  <svg class="pane-icon" aria-hidden="true"><use href="#i-tune"/></svg>
+                  <select id="chat-mode" aria-label="能力档位">
+                    <option value="auto" selected>自动</option>
+                    <option value="chat">聊天</option>
+                    <option value="retrieval">检索</option>
+                    <option value="agent">完整</option>
+                    <option value="">跟随设置</option>
+                  </select>
+                </label>
+                <div id="dock-extra" class="dock-extra" hidden>
+                  <label class="dock-pick" title="本轮使用的技能，最多 4 个">
+                    <svg class="pane-icon" aria-hidden="true"><use href="#i-tools"/></svg>
+                    <select id="skill-turn" aria-label="本轮技能" multiple size="1"></select>
+                  </label>
+                  <button id="skill-turn-clear" class="dock-chip" type="button" title="清空本轮技能选择">清空</button>
+                  <p id="skill-turn-status" class="dock-note" role="status"></p>
+                </div>
                 <p id="composer-status" role="status"></p>
+                <span class="dock-meta sr-only"><kbd>Enter</kbd>发送 <kbd>Shift</kbd>+<kbd>Enter</kbd>换行</span>
                 <button id="jump-latest" type="button" aria-controls="messages" hidden>回到最新</button>
-              </div>
-              <div class="composer-row">
-                <textarea id="draft" rows="2" placeholder="说说接下来想做什么…" aria-describedby="composer-status"></textarea>
                 <button id="stop" class="stop-button" type="button" hidden>停止</button>
-                <button id="send" type="submit">
-                  <span id="send-label">发送</span>
+                <button id="send" type="submit" title="发送（Enter）" aria-label="发送">
                   <svg class="pane-icon" aria-hidden="true"><use href="#i-send"/></svg>
+                  <span id="send-label" class="sr-only">发送</span>
                 </button>
               </div>
             </div>

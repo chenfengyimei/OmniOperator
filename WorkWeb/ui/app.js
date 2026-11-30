@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=39";
+} from "./api.js?v=40";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=15";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
@@ -116,6 +116,28 @@ function child(tag, content, className) {
   return node;
 }
 
+function sessionIcon(href) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "pane-icon");
+  svg.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", href);
+  svg.append(use);
+  return svg;
+}
+
+/** V2 reads a session by recency, not by an absolute stamp. */
+function relTime(value) {
+  const then = Date.parse(String(value || ""));
+  if (!Number.isFinite(then)) return "";
+  const diff = Date.now() - then;
+  if (diff < 60_000) return "刚刚";
+  if (diff < 3_600_000) return Math.floor(diff / 60_000) + " 分钟前";
+  if (diff < 86_400_000) return Math.floor(diff / 3_600_000) + " 小时前";
+  if (diff < 172_800_000) return "昨天";
+  return Math.floor(diff / 86_400_000) + " 天前";
+}
+
 function buttonRow(label, action, selected) {
   const item = child("li", "");
   const control = child("button", label);
@@ -157,8 +179,8 @@ function bindThemeControls() {
     options[next].focus();
     choose(options[next].dataset.themeChoice);
   });
-  document.addEventListener("workweb:theme-change", (event) => render(event.detail.pref));
-  render(api ? api.pref() : "auto");
+  document.addEventListener("workweb:theme-change", (event) => render(event.detail.effective));
+  render(document.documentElement.getAttribute("data-theme") || "light");
 }
 
 function syncPaneVisibility() {
@@ -671,11 +693,6 @@ function saveOwnerName() {
     // The name still applies to this page when storage is unavailable.
   }
   if (workspace) workspace = { ...workspace, ownerDisplayName: value };
-  const shown = value || "你";
-  for (const sender of document.querySelectorAll(".message-sender")) {
-    sender.textContent = shown;
-    sender.title = shown;
-  }
   element("owner-name-status").textContent = value ?
     "已保存为「" + value + "」。" : "已恢复默认署名「你」。";
   element("owner-name-status").dataset.tone = "success";
@@ -2344,14 +2361,19 @@ function renderSessions(keepFocus = false) {
     }, session.id === selection?.id);
     const control = item.firstElementChild;
     control.setAttribute("aria-label", session.title);
-    const heading = child("span", "", "session-top");
-    heading.append(child("strong", session.title, "session-name"));
-    const date = client ? formatDate(session.at, dateFormat) : session.at;
-    if (date) heading.append(child("span", date, "session-time"));
-    const meta = session.meta || (session.id === workspace.mainId ? "主会话" : "会话记录");
-    control.replaceChildren(heading);
+    const name = child("strong", session.title, "session-name");
+    name.title = session.title;
+    const meta = child("span", "", "session-meta");
+    meta.append(sessionIcon("#i-clock"));
+    const when = client ? relTime(session.at) : session.at;
+    if (when) {
+      const stamp = child("span", when, "session-when");
+      if (client) stamp.title = formatDate(session.at, dateFormat) + " " + formatDate(session.at, timeFormat);
+      meta.append(stamp);
+    }
+    if (Number.isInteger(session.seq)) meta.append(child("span", "#" + session.seq, "session-seq"));
+    control.replaceChildren(name, meta);
     if (session.note) control.append(child("span", session.note, "session-note"));
-    control.append(child("span", meta, "session-meta"));
     const more = child("button", "", "session-more");
     more.type = "button";
     more.title = "会话操作：" + session.title;
@@ -2417,6 +2439,14 @@ function toggleSessionMenu(session, trigger) {
     void exportSessionTranscript(session);
   });
   menu.append(exportItem);
+  const renameItem = child("button", "重命名", "session-menu-item");
+  renameItem.type = "button";
+  renameItem.setAttribute("role", "menuitem");
+  renameItem.addEventListener("click", () => {
+    closeSessionMenu();
+    beginSessionRename(session);
+  });
+  menu.append(renameItem);
   menu.hidden = false;
   const box = trigger.getBoundingClientRect();
   const width = menu.offsetWidth;
@@ -2438,6 +2468,70 @@ document.addEventListener("keydown", (event) => {
 });
 window.addEventListener("resize", () => closeSessionMenu());
 element("session-list").addEventListener("scroll", () => closeSessionMenu(), { passive: true });
+
+function beginSessionRename(session) {
+  const list = element("session-list");
+  const control = [...list.querySelectorAll("button:first-child")]
+    .find((node) => node.getAttribute("aria-label") === session.title);
+  const nameNode = control?.querySelector(".session-name");
+  if (!nameNode) return;
+  const input = child("input", "", "session-rename");
+  input.type = "text";
+  input.maxLength = 80;
+  input.value = session.title;
+  input.setAttribute("aria-label", "重命名会话");
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    input.replaceWith(nameNode);
+  };
+  const commit = async () => {
+    if (done) return;
+    const title = input.value.trim();
+    if (!title || title === session.title) {
+      finish();
+      return;
+    }
+    if (!client) {
+      session.title = title;
+      finish();
+      renderSessions(true);
+      return;
+    }
+    input.disabled = true;
+    try {
+      const row = await client.renameSession(session.id, title, AbortSignal.timeout(10000));
+      session.title = row.title;
+      if (selection?.id === session.id) element("session-title").textContent = row.title;
+      finish();
+      renderSessions(true);
+    } catch (error) {
+      if (error instanceof RequestError && error.status === 401) expireConnection();
+      element("composer-status").textContent =
+        error instanceof RequestError && (error.status === 404 || error.status === 405)
+          ? "当前实例还没有重命名接口，请重启实例加载最新后端后再试。"
+          : error instanceof RequestError && error.status === 422
+            ? "标题需为 1–80 个可打印字符，请修改后再试。"
+            : "重命名没有保存，稍后再试。";
+      finish();
+    }
+  };
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      void commit();
+    } else if (event.key === "Escape") {
+      event.stopPropagation();
+      finish();
+      control.focus({ preventScroll: true });
+    }
+  });
+  input.addEventListener("blur", () => void commit());
+  nameNode.replaceWith(input);
+  input.focus({ preventScroll: true });
+  input.select();
+}
 
 function isFollowingMessages() {
   return messages.scrollHeight - messages.scrollTop - messages.clientHeight < 36;
@@ -2875,6 +2969,47 @@ function messageAvatar() {
   return avatar;
 }
 
+function copyButton(text, source) {
+  const button = child("button", "", "message-copy");
+  button.type = "button";
+  button.title = "复制这条消息";
+  button.setAttribute("aria-label", "复制这条消息");
+  const icon = (href) => {
+    button.replaceChildren();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "pane-icon");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", href);
+    svg.append(use);
+    button.append(svg);
+  };
+  icon("#i-copy");
+  button.addEventListener("click", async () => {
+    const flash = (href, tip) => {
+      icon(href);
+      button.title = tip;
+      setTimeout(() => {
+        icon("#i-copy");
+        button.title = "复制这条消息";
+      }, 1600);
+    };
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("clipboard_unavailable");
+      await navigator.clipboard.writeText(String(text || ""));
+      flash("#i-check", "已复制到剪贴板");
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(source);
+      const sel = window.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+      flash("#i-copy", "剪贴板不可用，已选中文本，请按 Ctrl+C 复制");
+    }
+  });
+  return button;
+}
+
 function renderMessages(rows, follow, position) {
   const top = messages.scrollTop;
   const current = selection;
@@ -2892,17 +3027,16 @@ function renderMessages(rows, follow, position) {
       return time;
     };
     if (isUser) {
-      const name = workspace.ownerDisplayName || ownerDisplayName || "你";
-      const sender = child("strong", name, "message-sender");
-      sender.title = name;
-      sender.dir = "auto";
+      const column = child("div", "", "message-column");
       const bubble = child("div", "", "message-bubble");
       bubble.append(messageText(row.text, true));
-      const meta = child("div", "", "message-meta");
-      meta.append(sender);
+      column.append(bubble);
+      const foot = child("div", "", "message-foot");
       const time = stamp("message-time");
-      if (time) meta.append(time);
-      article.append(bubble, meta);
+      if (time) foot.append(time);
+      foot.append(copyButton(row.text, bubble));
+      column.append(foot);
+      article.append(column);
       return article;
     }
     article.append(messageAvatar());
@@ -2919,6 +3053,9 @@ function renderMessages(rows, follow, position) {
     const bubble = child("div", "", "message-bubble");
     bubble.append(messageText(row.text, false));
     column.append(bubble);
+    const foot = child("div", "", "message-foot");
+    foot.append(copyButton(row.text, bubble));
+    column.append(foot);
     article.append(column);
     return article;
   }));
@@ -3735,6 +3872,49 @@ function renderModelBanner() {
   renderWorkflowBanner();
 }
 
+/** The dock's per-turn picks travel with the turn, not with the session. */
+function turnPicks() {
+  const mode = element("chat-mode").value;
+  const skillIds = [...element("skill-turn").selectedOptions].map((option) => option.value).filter(Boolean);
+  return { mode: mode || null, skillIds };
+}
+
+let skillLoadToken = 0;
+
+async function loadTurnSkills() {
+  const select = element("skill-turn");
+  const status = element("skill-turn-status");
+  const token = ++skillLoadToken;
+  if (!client) {
+    select.replaceChildren();
+    status.textContent = "连接实例后可选本轮技能。";
+    return;
+  }
+  status.textContent = "正在读取技能…";
+  const api = client;
+  try {
+    const rows = await api.availableSkills(AbortSignal.timeout(10000));
+    if (token !== skillLoadToken || api !== client) return;
+    const chosen = new Set([...select.selectedOptions].map((option) => option.value));
+    select.replaceChildren(...rows.map((row) => {
+      const option = child("option", row.name);
+      option.value = row.id;
+      option.title = row.description || row.name;
+      option.selected = chosen.has(row.id);
+      return option;
+    }));
+    status.textContent = rows.length ? "最多选 4 个；不选则按空间设置。" : "这个空间还没有启用的技能。";
+  } catch (error) {
+    if (token !== skillLoadToken || api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    select.replaceChildren();
+    status.textContent = "暂时读不到技能，可稍后再展开。";
+  }
+}
+
 function setSendState(status) {
   const current = selection;
   const ready = isReady();
@@ -3745,6 +3925,10 @@ function setSendState(status) {
   const busy = Boolean(current) && sending && sendingSelection === current;
   draft.disabled = !ready || !current || historical || busy || unbound;
   send.disabled = !ready || !current || historical || busy || !draft.value.trim() || model || unbound;
+  element("chat-mode").disabled = draft.disabled;
+  element("skill-turn").disabled = draft.disabled || !client;
+  element("skill-turn-clear").disabled = element("skill-turn").disabled;
+  element("dock-more").disabled = !ready;
   element("send-label").textContent = client ? "发送" : "保存草稿";
   let message = status ?? "";
   if (!message) {
@@ -4191,6 +4375,7 @@ async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
   try {
     const receipt = await api.send(
       pending.id, pending.text, pending.key, AbortSignal.timeout(15000), pending.goalUpdate,
+      pending.picks,
     );
     if (api !== client) return null;
     uncertainSends.delete(sender.id);
@@ -4331,7 +4516,9 @@ element("composer").addEventListener("submit", async (event) => {
       "上一条目标修订仍待确认，请稍后再试。" : "上一条发送仍待确认，请用原内容再试一次。");
     return;
   }
-  const pending = previous ?? { id: sender.id, text: body, key: crypto.randomUUID(), goalUpdate: null };
+  const pending = previous ?? {
+    id: sender.id, text: body, key: crypto.randomUUID(), goalUpdate: null, picks: turnPicks(),
+  };
   try {
     await transmitTurn(api, sender, pending);
   } catch {
@@ -4658,6 +4845,36 @@ approvalDialog.addEventListener("close", () => {
   resolve?.(false);
 });
 draft.addEventListener("input", () => setSendState());
+draft.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.altKey ||
+    event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  if (!send.disabled) element("composer").requestSubmit();
+});
+element("dock-more").addEventListener("click", () => {
+  const extra = element("dock-extra");
+  const open = extra.hidden;
+  extra.hidden = !open;
+  element("dock-more").setAttribute("aria-expanded", String(open));
+  if (open) void loadTurnSkills();
+});
+element("skill-turn-clear").addEventListener("click", () => {
+  for (const option of element("skill-turn").options) option.selected = false;
+  element("skill-turn-status").textContent = "已清空本轮技能选择。";
+});
+element("skill-turn").addEventListener("change", () => {
+  const select = element("skill-turn");
+  const chosen = [...select.selectedOptions];
+  if (chosen.length > 4) {
+    chosen.slice(4).forEach((option) => {
+      option.selected = false;
+    });
+    element("skill-turn-status").textContent = "本轮最多 4 个技能，已保留前 4 个。";
+    return;
+  }
+  element("skill-turn-status").textContent = chosen.length ?
+    "本轮使用 " + chosen.length + " 个技能。" : "最多选 4 个；不选则按空间设置。";
+});
 messages.addEventListener("scroll", () => {
   rememberReadingPosition();
   syncJumpLatest();

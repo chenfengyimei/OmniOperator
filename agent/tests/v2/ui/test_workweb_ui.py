@@ -452,12 +452,12 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(page.get_by_role("heading", name="整理明天的待办")).to_be_visible()
         expect(page.locator("html")).to_have_attribute("data-theme", theme)
         expect(page.locator(".brand-name")).to_have_text("OmniOperator")
-        expect(page.locator(".brand-description")).to_have_text("常驻本地、具有自主能动性的数字具身智能体")
+        expect(page.locator(".brand-description")).to_have_count(0)
         expect(page.locator("#connection-status")).to_have_text("本地演示")
         expect(page.locator("#session-context")).to_contain_text("演示会话")
         expect(page.locator("body")).not_to_contain_text("校园助手")
         expect(page.locator("#view-location")).to_have_text("主会话")
-        expect(page.locator("#thread-log .message-user .message-meta .message-sender")).to_have_text("你")
+        expect(page.locator("#thread-log .message-user .message-copy").first).to_have_count(1)
         expect(page.locator("#session-ticket")).to_have_text("Ticket 演示 · 目标 v1")
         expect(page.locator("#worker-total")).to_have_text("2 个 Worker")
         expect(page.locator("#task-total")).to_have_text("3 项任务")
@@ -473,21 +473,21 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(chain.locator(".chain-body")).to_be_hidden()
         expect(page.locator("#jump-latest")).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        # Agent 侧带头像贴左；用户侧气泡贴右，署名与时间在气泡右侧。
+        # Agent 侧带头像贴左、正文无气泡；用户侧渐变气泡贴右，底部时间+复制。
         expect(page.locator("#thread-log .message-assistant .message-avatar").first).to_be_visible()
         expect(page.locator("#thread-log .message-user .message-avatar")).to_have_count(0)
         assert page.locator("#thread-log").evaluate(
             """log => {
               const rect = selector => log.querySelector(selector).getBoundingClientRect();
               const bounds = log.getBoundingClientRect();
-              const sender = rect('.message-user .message-sender');
               const avatar = rect('.message-assistant .message-avatar');
               const reply = rect('.message-assistant .message-bubble');
               const stamp = rect('.message-user .message-time');
               const userBubble = rect('.message-user .message-bubble');
-              return sender.left >= userBubble.right - 1 &&
-                     Math.abs(sender.right - bounds.right) <= 1 &&
-                     stamp.top >= sender.bottom - 1 &&
+              const foot = rect('.message-user .message-foot');
+              return Math.abs(userBubble.right - bounds.right) <= 1 &&
+                     foot.top >= userBubble.bottom - 1 &&
+                     stamp.top >= userBubble.bottom - 1 &&
                      Math.abs(avatar.left - bounds.left) <= 1 &&
                      avatar.right <= reply.left + 1;
             }"""
@@ -966,8 +966,8 @@ def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_preview
         group = header.get_by_role("radiogroup", name="主题")
         radios = group.get_by_role("radio")
         dark = group.locator('[data-theme-choice="dark"]')
-        auto = group.locator('[data-theme-choice="auto"]')
         light = group.locator('[data-theme-choice="light"]')
+        celadon = group.locator('[data-theme-choice="celadon"]')
         html = page.locator("html")
 
         expect(radios).to_have_count(3)
@@ -976,22 +976,24 @@ def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_preview
         expect(light).to_have_attribute("tabindex", "-1")
         expect(html).to_have_attribute("data-theme", "dark")
         dark.press("ArrowRight")
-        expect(auto).to_be_focused()
-        expect(auto).to_have_attribute("aria-checked", "true")
-        assert "theme=auto" in page.url and "fixture=kept" in page.url
-        page.emulate_media(color_scheme="light")
-        expect(html).to_have_attribute("data-theme", "light")
-        page.emulate_media(color_scheme="dark")
-        expect(html).to_have_attribute("data-theme", "dark")
-
-        auto.press("End")
         expect(light).to_be_focused()
         expect(light).to_have_attribute("aria-checked", "true")
         expect(html).to_have_attribute("data-theme", "light")
+        assert "theme=light" in page.url and "fixture=kept" in page.url
+
+        light.press("End")
+        expect(celadon).to_be_focused()
+        expect(celadon).to_have_attribute("aria-checked", "true")
+        expect(html).to_have_attribute("data-theme", "celadon")
+        assert "theme=celadon" in page.url
+        celadon.press("Home")
+        expect(dark).to_be_focused()
+        expect(dark).to_have_attribute("aria-checked", "true")
+        expect(html).to_have_attribute("data-theme", "dark")
         assert page.evaluate("localStorage.getItem('omni_theme')") == "dark"
         page.goto(f"{origin}/ui/?fixture=kept")
-        expect(light).to_have_attribute("aria-checked", "true")
-        expect(html).to_have_attribute("data-theme", "light")
+        expect(dark).to_have_attribute("aria-checked", "true")
+        expect(html).to_have_attribute("data-theme", "dark")
         assert header.evaluate("header => header.scrollWidth <= header.clientWidth")
         if width <= 900:
             for control in header.locator("button").all():
@@ -2262,21 +2264,33 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         page.locator("#draft").fill("今天散步吗？")
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
-        expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("小林")
+        with page.expect_download() as download_info:
+            page.locator("#session-list .session-more").first.click()
+            page.get_by_role("menuitem", name="导出对话").click()
+        with open(download_info.value.path(), encoding="utf-8") as handle:
+            assert "小林" in handle.read()
         stored = page.evaluate("() => JSON.stringify(localStorage)")
         assert "小林" in stored
         assert token not in stored
 
         page.reload()
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
-        expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("小林")
+        with page.expect_download() as download_info:
+            page.locator("#session-list .session-more").first.click()
+            page.get_by_role("menuitem", name="导出对话").click()
+        with open(download_info.value.path(), encoding="utf-8") as handle:
+            assert "小林" in handle.read()
 
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#owner-name").fill("")
         page.locator("#save-owner-name").click()
         expect(page.locator("#owner-name-status")).to_contain_text("默认署名")
         page.keyboard.press("Escape")
-        expect(page.locator("#thread-log .message-user .message-sender").first).to_have_text("你")
+        with page.expect_download() as download_info:
+            page.locator("#session-list .session-more").first.click()
+            page.get_by_role("menuitem", name="导出对话").click()
+        with open(download_info.value.path(), encoding="utf-8") as handle:
+            assert "## 你" in handle.read()
     finally:
         context.close()
 
@@ -2967,6 +2981,108 @@ def test_export_transcript_downloads_real_messages(ui_browser, workweb_server):
         assert "verified reply" in content
         assert "你" in content
         assert "Agent" in content
+        context.grant_permissions(["clipboard-read", "clipboard-write"])
+        copy = page.locator("#thread-log .message-user .message-copy").first
+        copy.hover()
+        copy.click()
+        expect(copy).to_have_attribute("title", "已复制到剪贴板")
+        assert page.evaluate("navigator.clipboard.readText()") == "导出这段对话"
+    finally:
+        context.close()
+
+
+def test_composer_dock_sends_mode_and_reads_turn_skills(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agents = configure_fixture_model(page, origin, token)
+        base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+        sent = []
+        page.route(
+            base + "/turns",
+            lambda route: (
+                sent.append(route.request.post_data_json),
+                route.continue_(),
+            ),
+        )
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator(".dock-meta")).to_contain_text("Enter")
+        expect(page.locator("#chat-mode")).to_have_value("auto")
+        expect(page.locator("#composer .composer-head")).to_have_count(0)
+        # 输入框随工作区自适应：左右贴近边缘、发送键恒定在右下角同一行。
+        assert page.evaluate(
+            """() => {
+              const card = document.querySelector('.composer-card').getBoundingClientRect();
+              const ws = document.querySelector('#workspace').getBoundingClientRect();
+              const bar = document.querySelector('.dock-bar').getBoundingClientRect();
+              const send = document.querySelector('#send').getBoundingClientRect();
+              return card.left - ws.left <= 26 && ws.right - card.right <= 26 &&
+                     card.width > ws.width * 0.93 &&
+                     send.top >= bar.top - 1 && send.bottom <= bar.bottom + 1 &&
+                     card.right - send.right <= 14;
+            }"""
+        )
+        wide = page.locator(".composer-card").bounding_box()["width"]
+        page.locator("#open-artifacts").click()
+        expect(page.locator("#artifacts-pane")).to_be_hidden()
+        assert page.locator(".composer-card").bounding_box()["width"] > wide + 100
+        page.locator("#open-artifacts").click()
+        expect(page.locator("#artifacts-pane")).to_be_visible()
+
+        page.locator("#dock-more").click()
+        expect(page.locator("#dock-extra")).to_be_visible()
+        expect(page.locator("#dock-more")).to_have_attribute("aria-expanded", "true")
+        expect(page.locator("#skill-turn-status")).not_to_be_empty()
+        page.locator("#skill-turn-clear").click()
+        expect(page.locator("#skill-turn-status")).to_contain_text("已清空")
+        page.locator("#dock-more").click()
+        expect(page.locator("#dock-extra")).to_be_hidden()
+
+        page.locator("#chat-mode").select_option("retrieval")
+        page.locator("#draft").fill("用检索档位回答")
+        page.locator("#draft").press("Enter")
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        assert sent and sent[-1]["mode"] == "retrieval", sent
+        assert page.request.get(base + "/sessions", headers=headers).status == 200
+
+        page.locator("#draft").fill("第一行")
+        page.locator("#draft").press("Shift+Enter")
+        page.locator("#draft").type("第二行")
+        expect(page.locator("#draft")).to_have_value("第一行\n第二行")
+    finally:
+        context.close()
+
+
+def test_session_menu_renames_a_real_session(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.locator("#draft").fill("给会话起个名字")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        page.locator("#session-list .session-more").first.click()
+        page.get_by_role("menuitem", name="重命名").click()
+        rename = page.locator(".session-rename")
+        expect(rename).to_be_visible()
+        rename.fill("周末出行计划")
+        rename.press("Enter")
+        expect(page.locator("#session-list .session-name").first).to_have_text("周末出行计划")
+        expect(page.locator("#session-title")).to_have_text("周末出行计划")
+        page.reload()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#session-list .session-name").first).to_have_text("周末出行计划")
+        page.locator("#session-list .session-more").first.click()
+        page.get_by_role("menuitem", name="重命名").click()
+        page.locator(".session-rename").fill("取消的名字")
+        page.locator(".session-rename").press("Escape")
+        expect(page.locator("#session-list .session-name").first).to_have_text("周末出行计划")
     finally:
         context.close()
 

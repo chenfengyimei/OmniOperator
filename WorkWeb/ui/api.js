@@ -313,7 +313,31 @@ export class WorkbenchClient {
   async sessions(signal) {
     const response = await this.#request(this.#scope("/sessions"), signal);
     return items(await json(response)).filter((row) => text(row.id))
-      .map((row) => ({ id: row.id, title: text(row.title) || "未命名会话", at: text(row.updated_at) || text(row.created_at) }));
+      .map((row) => ({
+        id: row.id,
+        title: text(row.title) || "未命名会话",
+        at: text(row.created_at) || text(row.updated_at),
+        seq: Number.isInteger(row.next_seq) ? row.next_seq : null,
+      }));
+  }
+
+  /** Skills usable in this turn; the instance filters by platform and enabled state. */
+  async availableSkills(signal) {
+    const payload = await json(await this.#request(this.#scope("/skills/available"), signal));
+    return items(payload).filter((row) => text(row.id)).map((row) => ({
+      id: text(row.id),
+      name: text(row.name) || "未命名技能",
+      description: text(row.description),
+    }));
+  }
+
+  async renameSession(session, title, signal) {
+    const response = await this.#request(
+      this.#scope("/sessions/" + encodeURIComponent(session)), signal, { title }, "PUT",
+    );
+    const row = await json(response);
+    if (!text(row.id)) throw new ProtocolError("session");
+    return { id: text(row.id), title: text(row.title) || title };
   }
 
   /** @returns {Promise<Message[]>} */
@@ -657,8 +681,10 @@ export class WorkbenchClient {
       }));
   }
 
-  async send(session, message, key, signal, goalUpdate) {
+  async send(session, message, key, signal, goalUpdate, picks) {
     const body = { session_id: session || null, key, message };
+    if (picks?.mode) body.mode = picks.mode;
+    if (picks?.skillIds?.length) body.skill_ids = picks.skillIds.slice(0, 4);
     if (goalUpdate) {
       body.goal_update = {
         ticket_id: goalUpdate.ticketId,
