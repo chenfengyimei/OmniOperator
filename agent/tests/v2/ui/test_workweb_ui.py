@@ -3062,6 +3062,13 @@ def test_composer_dock_sends_mode_and_reads_turn_skills(ui_browser, workweb_serv
         assert sent and sent[-1]["mode"] == "retrieval", sent
         assert page.request.get(base + "/sessions", headers=headers).status == 200
 
+        # 「跟随设置」不携带 mode 字段，档位交给空间设置决定。
+        page.locator("#chat-mode").select_option("")
+        page.locator("#draft").fill("跟随设置发送")
+        page.locator("#draft").press("Enter")
+        expect(page.locator("#thread-log .message-assistant").nth(1)).to_contain_text("verified reply")
+        assert "mode" not in sent[-1], sent[-1]
+
         page.locator("#draft").fill("第一行")
         page.locator("#draft").press("Shift+Enter")
         page.locator("#draft").type("第二行")
