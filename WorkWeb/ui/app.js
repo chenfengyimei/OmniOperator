@@ -6,8 +6,9 @@ import {
   WorkbenchClient,
   bootstrapLocalToken,
 } from "./api.js?v=39";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=12";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=13";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
+import { featureById } from "./feature-directory.js?v=1";
 
 const element = (id) => document.getElementById(id);
 const draft = element("draft");
@@ -21,6 +22,7 @@ const approvalDialog = element("approval-dialog");
 const narrow = matchMedia("(max-width: 900px)");
 const drafts = new Map();
 const positions = new Map();
+let conversationFocus = null;
 const artifactSelections = new Map();
 const uncertainSends = new Map();
 
@@ -296,16 +298,17 @@ function connectionTone() {
 
 function renderConnection() {
   const ready = isReady();
+  const directoryOpen = page === "directory";
   document.body.dataset.runtime = runtime;
   document.body.dataset.connection = connection.phase;
   element("workspace").dataset.ready = String(ready);
   const capsule = element("connection-status");
   capsule.textContent = connectionLabel();
   capsule.dataset.state = connectionTone();
-  element("connection-view").hidden = ready;
+  element("connection-view").hidden = ready || directoryOpen;
   element("session-head").hidden = !ready;
   element("conversation-view").hidden = !ready || page !== "conversation";
-  element("work-view").hidden = !ready || page === "conversation";
+  element("work-view").hidden = (!ready && !directoryOpen) || page === "conversation";
   for (const control of document.querySelectorAll("[data-page]")) control.disabled = !ready;
   element("session-search").disabled = !ready;
   element("workspace-persona").textContent = ready ? workspace.name : "本机实例";
@@ -314,11 +317,12 @@ function renderConnection() {
   empty.querySelector("p").textContent = ready ? "这段会话还没有产物。" : "还没有连接实例。";
   empty.querySelector("span").textContent = ready ?
     "完成的清单、文档或其他交付物会显示在这里。" : "连接后可以读取这个实例的产物。";
-  if (!ready) {
+  if (!ready && !directoryOpen) {
     page = "conversation";
     element("view-location").textContent = "主会话";
     element("artifacts-status").textContent = "";
   }
+  renderDirectoryNotice();
   renderConnectionPanel();
   renderSettings();
   setSendState();
@@ -421,6 +425,7 @@ function adoptWorkspace(api, nextWorkspace, { keepDrafts = false } = {}) {
     void loadModelChoices();
     void loadPersona();
   }
+  applyFeatureFragment();
 }
 
 function preserveDraft() {
@@ -2266,7 +2271,10 @@ async function searchDocuments(event) {
 }
 
 function refreshWork(name) {
-  if (!isReady()) return;
+  if (!isReady()) {
+    if (name === "directory") showDirectoryPage();
+    return;
+  }
   const current = selection;
   const api = client;
   const revision = ++workRevision;
@@ -2295,19 +2303,31 @@ function refreshWork(name) {
 }
 
 function showPage(name) {
-  if (!isReady()) return;
-  if (page === "conversation" && name !== "conversation") rememberReadingPosition();
-  if (page === "workers" && name === "conversation") clearWorkerDetail();
+  if (!isReady() && name !== "directory" && name !== "conversation") return;
+  const previous = page;
+  if (previous === "conversation" && name !== "conversation") {
+    rememberReadingPosition();
+    rememberConversationFocus();
+  }
+  if (previous === "workers" && name === "conversation") clearWorkerDetail();
+  if (previous === "directory" && name !== "directory") setFeatureFragment("", { replace: true });
   page = name;
   element("view-location").textContent = workTitles[name] || "主会话";
-  element("conversation-view").hidden = name !== "conversation";
+  element("conversation-view").hidden = !isReady() || name !== "conversation";
   element("work-view").hidden = name === "conversation";
+  element("connection-view").hidden = name === "directory" || isReady();
+  element("directory-section").hidden = name !== "directory";
   for (const control of document.querySelectorAll("[data-page]")) {
     if (control.dataset.page === name) control.setAttribute("aria-current", "page");
     else control.removeAttribute("aria-current");
   }
-  if (name === "conversation") restoreReadingPosition();
-  else refreshWork(name);
+  if (name === "conversation") {
+    restoreReadingPosition();
+    pendingFocus = previous === "directory" && restoreConversationFocus() ? conversationFocus : null;
+  } else {
+    pendingFocus = null;
+    refreshWork(name);
+  }
   syncJumpLatest();
 }
 
@@ -3772,6 +3792,145 @@ function openWorkPage(name) {
   element("work-title").focus();
 }
 
+/* ── 全部功能目录 ───────────────────────────────────────────────────────
+ * The directory is the public catalogue of V2 features. The fragment is the
+ * only thing that travels in the address: a feature id or the page itself.
+ * No instance object, token or user text ever goes into the URL. */
+
+let directoryReturnPage = "conversation";
+let pendingFocus = null;
+
+function featureIdFromFragment() {
+  const match = /^#feature=([^&]+)$/.exec(location.hash || "");
+  if (!match) return "";
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    return "";
+  }
+}
+
+function setFeatureFragment(fragment, { replace = false } = {}) {
+  const target = fragment || location.pathname + location.search;
+  history[replace ? "replaceState" : "pushState"]({ fragment }, "", target);
+}
+
+function openDirectory(id, { push = true } = {}) {
+  const feature = id ? featureById(id) : undefined;
+  const entering = page !== "directory";
+  if (entering) directoryReturnPage = page;
+  if (entering) showPage("directory");
+  renderDirectoryNotice();
+  selectDirectoryFeature(feature ? feature.id : "");
+  if (feature) {
+    element("directory-detail-title").focus({ preventScroll: true });
+    revealDirectoryDetail();
+  } else if (entering) {
+    element("work-title").focus();
+  }
+  if (push) setFeatureFragment(feature ? `#feature=${encodeURIComponent(feature.id)}` : "#directory");
+}
+
+function revealDirectoryDetail() {
+  const panel = element("directory-detail");
+  if (panel.hidden) return;
+  const box = panel.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > window.innerHeight) panel.scrollIntoView({ block: "nearest" });
+}
+
+function directoryNotice() {
+  switch (connection.phase) {
+    case "boot":
+    case "connecting":
+      return "正在连接本机实例。下面是全部功能目录，连接后可以直接操作。";
+    case "disconnected":
+      return "还没有连接实例。下面是全部功能目录；连接后才能真正操作。";
+    case "needs_agent":
+      return "实例里还没有 Agent 空间。下面是全部功能目录；先创建空间再回来。";
+    case "failed":
+      return "实例暂时连不上。下面是全部功能目录；连接恢复后就能直接操作。";
+    default:
+      return "";
+  }
+}
+
+function renderDirectoryNotice() {
+  const notice = element("directory-notice");
+  const text = directoryNotice();
+  notice.hidden = !text;
+  element("directory-notice-text").textContent = text;
+  const action = element("directory-notice-action");
+  action.textContent = connection.phase === "needs_agent" ? "打开实例管理" : "连接实例";
+  action.hidden = !text;
+}
+
+function syncFeatureFragment() {
+  const fragment = location.hash || "";
+  if (fragment === "#directory") {
+    openDirectory("", { push: false });
+    return;
+  }
+  const id = featureIdFromFragment();
+  if (!id) {
+    if (page === "directory") {
+      showPage(directoryReturnPage);
+      selectDirectoryFeature("");
+      applyPendingFocus();
+    }
+    return;
+  }
+  if (!featureById(id)) return;
+  openDirectory(id, { push: false });
+}
+
+function applyFeatureFragment() {
+  const fragment = location.hash || "";
+  if (fragment === "#directory") {
+    openDirectory("", { push: false });
+    return;
+  }
+  const id = featureIdFromFragment();
+  if (id && featureById(id)) openDirectory(id, { push: false });
+}
+
+function rememberConversationFocus() {
+  preserveDraft();
+}
+
+function restoreConversationFocus() {
+  const target = conversationFocus;
+  if (!target || !target.isConnected || target.disabled) return false;
+  if (!element("conversation-view").contains(target)) return false;
+  target.focus({ preventScroll: true });
+  return true;
+}
+
+function applyPendingFocus() {
+  if (!pendingFocus) return;
+  const target = pendingFocus;
+  pendingFocus = null;
+  target.focus({ preventScroll: true });
+}
+
+element("open-directory").addEventListener("click", () => openDirectory(""));
+element("directory-notice-action").addEventListener("click", () => {
+  if (connection.phase === "needs_agent") {
+    element("connection-admin").click();
+    return;
+  }
+  runConnectionPrimary();
+});
+element("workspace").addEventListener("focusin", (event) => {
+  if (page !== "conversation") return;
+  if (event.target instanceof HTMLElement) conversationFocus = event.target;
+});
+element("directory-groups").addEventListener("click", (event) => {
+  const control = event.target instanceof Element ? event.target.closest("[data-feature]") : null;
+  if (!control) return;
+  openDirectory(control.dataset.feature);
+});
+window.addEventListener("popstate", syncFeatureFragment);
+window.addEventListener("hashchange", syncFeatureFragment);
 element("open-tools").addEventListener("click", () => openWorkPage("files"));
 for (const shortcut of document.querySelectorAll("[data-open-page]")) {
   shortcut.addEventListener("click", () => openWorkPage(shortcut.dataset.openPage));
@@ -4110,6 +4269,7 @@ for (const action of document.querySelectorAll("[data-page]")) {
       closePane(false);
       element("workspace").focus();
     }
+    applyPendingFocus();
   });
 }
 for (const name of ["sessions", "artifacts"]) {

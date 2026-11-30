@@ -1,4 +1,5 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=1";
 
 export const workTitles = {
   activity: "工作进展",
@@ -6,6 +7,7 @@ export const workTitles = {
   tasks: "任务",
   approvals: "审批",
   files: "工具与文件",
+  directory: "全部功能",
 };
 
 export const runLabels = {
@@ -37,6 +39,7 @@ const descriptions = {
   tasks: "当前会话中 Agent 已建立的事项。",
   approvals: "当前 Agent 中需要你决定的请求。",
   files: "当前会话的产物和实例提供的能力。",
+  directory: "按任务分组浏览 V2 的全部功能。搜索只是快捷方式。",
 };
 
 const emptyLabels = {
@@ -535,6 +538,124 @@ async function rowsFor(page, current, api) {
   return api.tasks(current.id, signal);
 }
 
+const groupNames = new Map(groupedFeatures().map((group) => [group.id, group.name]));
+const directory = { selected: "", bound: false };
+
+function directoryRow(feature) {
+  const item = node("li", "", "directory-item");
+  const control = node("button", "", "directory-button");
+  control.type = "button";
+  control.dataset.feature = feature.id;
+  control.setAttribute("aria-current", "false");
+  control.append(node("span", feature.name, "directory-name"));
+  const reach = node("span", reachLabel(feature.reach), "directory-reach");
+  reach.dataset.reach = feature.reach;
+  control.append(reach);
+  control.append(node("span", directoryTarget(feature), "directory-target"));
+  item.append(control);
+  return item;
+}
+
+/** The destination without the group prefix the heading already shows. */
+function directoryTarget(feature) {
+  const group = groupNames.get(feature.group) || feature.group;
+  const prefix = `${group} → `;
+  return feature.target.startsWith(prefix) ? feature.target.slice(prefix.length) : feature.target;
+}
+
+function markDirectorySelection() {
+  for (const control of element("directory-groups").querySelectorAll("[data-feature]")) {
+    control.setAttribute("aria-current", String(control.dataset.feature === directory.selected));
+  }
+}
+
+function renderDirectoryGroups() {
+  const query = element("directory-search").value;
+  const trimmed = query.trim();
+  const matched = searchFeatures(trimmed);
+  const host = element("directory-groups");
+  host.replaceChildren();
+  let shown = 0;
+  for (const group of groupedFeatures()) {
+    const rows = matched.filter((feature) => feature.group === group.id);
+    if (!rows.length) continue;
+    shown += rows.length;
+    const section = node("section", "", "directory-group");
+    const heading = node("h3", `${group.name}（${rows.length} 项）`, "directory-group-title");
+    heading.id = `directory-group-${group.id}`;
+    section.setAttribute("aria-labelledby", heading.id);
+    const list = node("ul", "", "directory-list");
+    for (const feature of rows) list.append(directoryRow(feature));
+    section.append(heading, list);
+    host.append(section);
+  }
+  element("directory-status").textContent = !trimmed
+    ? `共 ${shown} 项功能。`
+    : shown
+      ? `找到 ${shown} 项与“${trimmed}”匹配的功能。`
+      : `没有找到与“${trimmed}”匹配的功能，换一个词试试。`;
+  markDirectorySelection();
+  return shown;
+}
+
+function renderDirectoryDetail(feature) {
+  const panel = element("directory-detail");
+  const title = element("directory-detail-title");
+  const body = element("directory-detail-body");
+  if (!feature) {
+    panel.hidden = true;
+    title.textContent = "";
+    body.replaceChildren();
+    return;
+  }
+  panel.hidden = false;
+  title.textContent = feature.name;
+  const rows = [
+    ["所属分组", groupNames.get(feature.group) || feature.group],
+    ["当前可用性", reachLabel(feature.reach)],
+    ["下一步", feature.target],
+    ["可用条件", feature.availability],
+    ["搜索别名", feature.aliases.join("、")],
+    ["开发卡", feature.card],
+  ];
+  const terms = [];
+  for (const [term, value] of rows) {
+    terms.push(node("dt", term, "directory-term"), node("dd", value, "directory-value"));
+  }
+  const actions = node("ul", "", "directory-actions");
+  for (const action of feature.actions) actions.append(node("li", action.name));
+  const actionValue = node("dd", "", "directory-value");
+  actionValue.append(actions);
+  body.replaceChildren(...terms, node("dt", "可以做的动作", "directory-term"), actionValue);
+}
+
+function bindDirectorySearch() {
+  if (directory.bound) return;
+  directory.bound = true;
+  element("directory-search").addEventListener("input", () => {
+    renderDirectoryGroups();
+  });
+}
+
+/** Render the catalogue page. It never needs a live instance. */
+export function showDirectoryPage() {
+  bindDirectorySearch();
+  element("directory-section").hidden = false;
+  element("work-title").textContent = workTitles.directory;
+  element("work-description").textContent = descriptions.directory;
+  element("work-status").textContent = "";
+  renderDirectoryGroups();
+}
+
+/** Select one feature row and show what it is and where it leads. */
+export function selectDirectoryFeature(id) {
+  const feature = id ? featureById(id) : undefined;
+  directory.selected = feature ? feature.id : "";
+  markDirectorySelection();
+  renderDirectoryDetail(feature);
+  return feature;
+}
+
 export async function showWorkPage(page, current, api, active, openReport, onApprovalDecided, confirm) {
   bindWorkerDetail();
   clearWorkerDetail();
@@ -548,6 +669,11 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
   more.replaceChildren();
   empty.hidden = true;
   note.textContent = "正在读取…";
+
+  if (page === "directory") {
+    showDirectoryPage();
+    return;
+  }
 
   if (page === "files") {
     for (const report of current.artifacts) {

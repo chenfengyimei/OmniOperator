@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=9">
-  <link rel="stylesheet" href="workspace.css?v=40">
+  <link rel="stylesheet" href="workspace.css?v=41">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=57"></script>
+  <script type="module" src="app.js?v=58"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -25,6 +25,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-5.5 5.5L12 5l5.5 5.5"/></symbol>
     <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14.7 5.3a4 4 0 0 0-5.2 5.2L4.2 15.8l4 4 5.3-5.3a4 4 0 0 0 5.2-5.2l-2.7 2.7-2.5-2.5Z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
     <symbol id="i-agent" viewBox="0 0 64 44"><path d="M14 22C20 8 40 5 53 15 56 17.5 57.5 20 58 22 57.5 24 56 26.5 53 29 40 39 20 36 14 22Z"/><path d="M13 22 2 10C5.5 15.5 5.5 28.5 2 34Z"/><circle cx="46" cy="17.5" r="2.6" fill="var(--moss-soft)"/></symbol>
     <symbol id="i-model" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5v2.5m6-2.5v2.5M9 19v2.5m6-2.5v2.5M2.5 9H5m-2.5 6H5M19 9h2.5M19 15h2.5"/></symbol>
@@ -50,6 +51,9 @@
     <div class="top-actions">
       <button id="open-sessions" class="top-button mobile-switch" type="button" aria-controls="sessions-pane" aria-expanded="false" aria-label="会话与工作">
         <svg class="pane-icon" aria-hidden="true"><use href="#i-chat"/></svg><span>会话与工作</span>
+      </button>
+      <button id="open-directory" class="top-button" type="button" aria-controls="workspace">
+        <svg class="pane-icon" aria-hidden="true"><use href="#i-grid"/></svg><span>全部功能</span>
       </button>
       <button id="open-tools" class="top-button" type="button">
         <svg class="pane-icon" aria-hidden="true"><use href="#i-tools"/></svg><span>工具</span>
@@ -227,6 +231,27 @@
           <ul id="work-list" class="activity-list"></ul>
           <p id="work-empty" class="empty-state" hidden></p>
           <div id="work-more" class="work-more"></div>
+          <section id="directory-section" class="work-directory" hidden>
+            <div class="directory-head">
+              <p id="directory-notice" class="directory-notice" hidden>
+                <span id="directory-notice-text"></span>
+                <button id="directory-notice-action" class="quiet-button" type="button">连接实例</button>
+              </p>
+              <label class="search-field directory-search" for="directory-search">
+                <span class="sr-only">搜索功能</span>
+                <svg class="pane-icon" aria-hidden="true"><use href="#i-search"/></svg>
+                <input id="directory-search" type="search" maxlength="200" placeholder="搜索功能名或别名" autocomplete="off">
+              </label>
+              <p id="directory-status" class="work-detail" role="status"></p>
+            </div>
+            <div class="directory-body">
+              <div id="directory-groups" class="directory-groups"></div>
+              <section id="directory-detail" class="directory-detail" hidden>
+                <h3 id="directory-detail-title" tabindex="-1"></h3>
+                <dl id="directory-detail-body" class="directory-terms"></dl>
+              </section>
+            </div>
+          </section>
           <section id="memory-section" class="work-memory" aria-labelledby="memory-title" hidden>
             <div class="work-memory-head">
               <div>
