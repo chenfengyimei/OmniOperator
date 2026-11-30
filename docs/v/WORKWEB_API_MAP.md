@@ -48,7 +48,7 @@
 | `DELETE /api/v1/agents/{agent_id}/configurations/{config_id}` | 已调用 | 查询 `revision`。动作使用路径或查询，处理函数不读取正文 | [archive_configuration](../../agent/src/omni/adapters/http_routes/configurations.py#L118) |
 | `GET /api/v1/agents/{agent_id}/configurations/{config_id}/diagnosis` | 待映射 | 按当前对象／流程读取 | [configuration_diagnosis](../../agent/src/omni/adapters/http_routes/configurations.py#L135) |
 | `GET /api/v1/agents/{agent_id}/configurations/{config_id}/preset` | 待映射 | 按当前对象／流程读取 | [apply_preset](../../agent/src/omni/adapters/http_routes/configurations.py#L139) |
-| `POST /api/v1/agents/{agent_id}/configurations/{config_id}/probe` | 待映射 | 动作使用路径或查询，处理函数不读取正文 | [configuration_probe](../../agent/src/omni/adapters/http_routes/configurations.py#L143) |
+| `POST /api/v1/agents/{agent_id}/configurations/{config_id}/probe` | 已调用 | 动作使用路径或查询，处理函数不读取正文；探测回执 `content` 取 `reply.text`（2026-12-01 修复原 `reply.content` 恒空的字段名错误） | [configuration_probe](../../agent/src/omni/adapters/http_routes/configurations.py#L143) |
 | `GET /api/v1/agents/{agent_id}/configurations/{config_id}/revisions` | 待映射 | 查询 `after`、`limit` | [configuration_history](../../agent/src/omni/adapters/http_routes/configurations.py#L125) |
 | `GET /api/v1/agents/{agent_id}/routing` | 待映射 | 按当前对象／流程读取 | [route_policy](../../agent/src/omni/adapters/http_routes/configurations.py#L65) |
 | `PUT /api/v1/agents/{agent_id}/routing` | 待映射 | `RoutingInput` · `revision`、`value` | [save_route_policy](../../agent/src/omni/adapters/http_routes/configurations.py#L69) |
