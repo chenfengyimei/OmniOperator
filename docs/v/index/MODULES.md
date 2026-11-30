@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`15f6be2a6c948f1cb748f017594466c6c6cfcf26a22f053ad97ecfb95e235b45`。包含 65 个职责模块、959 个源码/界面文件。
+源码指纹：`4e5184fd69cc377e1caef8f0fd91ca5ccc8834371fdd3bf40e11154957c68741`。包含 65 个职责模块、959 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -58,7 +58,7 @@
 | [agent/src/omni/domain/model_reply.py](../../../agent/src/omni/domain/model_reply.py) | V2 | 62 | One tool-reply contract for all model transports; validation never repairs or dispatches calls. |
 | [agent/src/omni/domain/model_stream.py](../../../agent/src/omni/domain/model_stream.py) | V2 | 205 | Bounded chat stream assembly. Partial text and tool arguments never become executable results. |
 | [agent/src/omni/domain/objects.py](../../../agent/src/omni/domain/objects.py) | V2 | 44 | Immutable object identities and metadata constraints, independent of storage. |
-| [agent/src/omni/domain/omniweave.py](../../../agent/src/omni/domain/omniweave.py) | V2 | 508 | OmniWeave rollout modes and the canonical owner Web trigger contract. |
+| [agent/src/omni/domain/omniweave.py](../../../agent/src/omni/domain/omniweave.py) | V2 | 578 | OmniWeave rollout modes and the canonical owner Web trigger contract. |
 | [agent/src/omni/domain/omniweave_artifacts.py](../../../agent/src/omni/domain/omniweave_artifacts.py) | V2 | 102 | Bounded OmniWeave artifact commands and immutable text-object envelopes. |
 | [agent/src/omni/domain/people.py](../../../agent/src/omni/domain/people.py) | V2 | 48 | Person, account and memory document rules; contains no I/O or ORM types. |
 | [agent/src/omni/domain/persona_growth.py](../../../agent/src/omni/domain/persona_growth.py) | V2 | 129 | Deterministic persona-growth rendering from approved reflection entries; no I/O. |
@@ -112,7 +112,7 @@
 | [agent/src/omni/application/android.py](../../../agent/src/omni/application/android.py) | V2 | 830 | Owner Android device grants, ephemeral observations and shared approved actions; no platform I/O. |
 | [agent/src/omni/application/background_review.py](../../../agent/src/omni/application/background_review.py) | V2 | 389 | Own one bounded post-turn reviewer per finished run; proposals stay pending until the owner decides. |
 | [agent/src/omni/application/bilibili.py](../../../agent/src/omni/application/bilibili.py) | V2 | 318 | Owner Bilibili queries and publication preparation; all sending remains in shared approvals/outbox. |
-| [agent/src/omni/application/body_runtime.py](../../../agent/src/omni/application/body_runtime.py) | V2 | 251 | OmniWeave digital body runtime: typed capabilities over registered platform bodies. |
+| [agent/src/omni/application/body_runtime.py](../../../agent/src/omni/application/body_runtime.py) | V2 | 271 | OmniWeave digital body runtime: typed capabilities over registered platform bodies. |
 | [agent/src/omni/application/browsers.py](../../../agent/src/omni/application/browsers.py) | V2 | 201 | Owner browser commands using the shared run, approval and action ledger on the managed body. |
 | [agent/src/omni/application/capabilities.py](../../../agent/src/omni/application/capabilities.py) | V2 | 129 | Register capability providers and capture a deterministic per-run tool surface. |
 | [agent/src/omni/application/clarify.py](../../../agent/src/omni/application/clarify.py) | V2 | 42 | Owner-facing clarification use cases; the model-side wait lives in the engine run coroutine. |
@@ -146,7 +146,7 @@
 | [agent/src/omni/application/model_calls.py](../../../agent/src/omni/application/model_calls.py) | V2 | 392 | One preflight, authorization and settlement path for model and compression calls. |
 | [agent/src/omni/application/model_output.py](../../../agent/src/omni/application/model_output.py) | V2 | 57 | Bounded previews owned by active model calls; durable messages remain the only completed output. |
 | [agent/src/omni/application/objects.py](../../../agent/src/omni/application/objects.py) | V2 | 175 | Object publication and access use cases; no filesystem paths or ORM objects. |
-| [agent/src/omni/application/omniweave.py](../../../agent/src/omni/application/omniweave.py) | V2 | 447 | Observe Web admissions and expose scoped planning controls to Router runs. |
+| [agent/src/omni/application/omniweave.py](../../../agent/src/omni/application/omniweave.py) | V2 | 474 | Observe Web admissions and expose scoped planning controls to Router runs. |
 | [agent/src/omni/application/operations.py](../../../agent/src/omni/application/operations.py) | V2 | 127 | Bounded operational queries and privacy-preserving diagnostic export; no model or device actions. |
 | [agent/src/omni/application/people.py](../../../agent/src/omni/application/people.py) | V2 | 78 | Owner-facing people and personal-document use cases; no ORM or filesystem access. |
 | [agent/src/omni/application/persona.py](../../../agent/src/omni/application/persona.py) | V2 | 80 | Owner-only persona growth projection over the approved reflection ledger. |
@@ -360,7 +360,7 @@
 | [agent/src/omni/adapters/persistence/omniweave_delivery.py](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py) | V2 | 555 | Reduce durable Worker results into the original private Web conversation. |
 | [agent/src/omni/adapters/persistence/omniweave_goals.py](../../../agent/src/omni/adapters/persistence/omniweave_goals.py) | V2 | 98 | Read the execution and reconciliation scope of a versioned Ticket. |
 | [agent/src/omni/adapters/persistence/omniweave_jobs.py](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py) | V2 | 644 | Managed long jobs bound to Worker tasks: stable ids, fenced receipts, immutable cancellation. |
-| [agent/src/omni/adapters/persistence/omniweave_mailbox.py](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py) | V2 | 846 | Deliver scoped peer traffic through durable V2 Worker turns. |
+| [agent/src/omni/adapters/persistence/omniweave_mailbox.py](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py) | V2 | 852 | Deliver scoped peer traffic through durable V2 Worker turns. |
 | [agent/src/omni/adapters/persistence/omniweave_repository.py](../../../agent/src/omni/adapters/persistence/omniweave_repository.py) | V2 | 986 | Persist scoped OmniWeave admissions, execution plans and Worker dependencies. |
 | [agent/src/omni/adapters/persistence/operations_read.py](../../../agent/src/omni/adapters/persistence/operations_read.py) | V2 | 58 | Offline read-only operational snapshot; caller holds exclusive instance ownership. |
 | [agent/src/omni/adapters/persistence/operations_repository.py](../../../agent/src/omni/adapters/persistence/operations_repository.py) | V2 | 100 | Operational aggregates and owner credential audit; business bodies and secret values stay excluded. |

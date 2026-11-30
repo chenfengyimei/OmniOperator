@@ -1,6 +1,7 @@
 /** @typedef {{ id: string, title: string, at: string }} Session */
 /** @typedef {{ id: string, name: string, version: number | null }} Artifact */
-/** @typedef {{ id: string, role: "user" | "assistant", text: string, at: string, artifacts: Artifact[] }} Message */
+/** @typedef {{ id: string, role: "user" | "assistant", text: string, at: string, runId: string, artifacts: Artifact[] }} Message */
+/** @typedef {{ kind: string, at: string, data: Record<string, unknown> }} RunEvent */
 /** @typedef {{ id: string, inputId: string, label: string, state: string, at: string }} Run */
 /** @typedef {{ id: string, name: string }} Agent */
 /** @typedef {{ ready: boolean | null, name: string }} Model */
@@ -327,6 +328,8 @@ export class WorkbenchClient {
           role: row.role,
           text: text(row.content),
           at: text(row.created_at),
+          // 回复要挂上自己那次运行的调用链；run_id 由会话消息投影直接给出。
+          runId: text(row.run_id),
           artifacts: delivery ? artifacts(delivery.artifacts) : [],
           delivery: delivery !== null,
           deliveryVersion: delivery && Number.isInteger(delivery.goal_version) ? delivery.goal_version : null,
@@ -888,12 +891,24 @@ export class WorkbenchClient {
     return bound;
   }
 
-  async events(runId, signal) {
-    const path = "/runs/" + encodeURIComponent(runId) + "/events?limit=100";
-    const response = await this.#request(this.#scope(path), signal);
-    return items(await json(response)).map((event) => ({
+  /** @returns {Promise<RunEvent[]>} */
+  async events(runId, signal, { all = false } = {}) {
+    const path = "/runs/" + encodeURIComponent(runId) + "/events";
+    const query = new URLSearchParams({ limit: "100" });
+    const rows = [];
+    while (true) {
+      const response = await this.#request(this.#scope(path + "?" + query), signal);
+      const page = await json(response);
+      rows.push(...items(page));
+      if (!all || !page.has_more) break;
+      const cursor = text(page.next_cursor);
+      if (!cursor || cursor === query.get("cursor")) throw new ProtocolError("events_cursor");
+      query.set("cursor", cursor);
+    }
+    return rows.map((event) => ({
       kind: text(event.kind),
       at: text(event.created_at),
+      data: record(event.data) ? event.data : {},
     }));
   }
 

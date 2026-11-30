@@ -3,6 +3,8 @@
   color-scheme: light;
   --font-ui: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-display: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  /* 调用链的工具名、入参与耗时用等宽，便于逐行对齐比对。 */
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
   --text-12: 12px;
   --text-13: 13px;
   --text-14: 14px;

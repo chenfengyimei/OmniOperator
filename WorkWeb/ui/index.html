@@ -6,10 +6,10 @@
   <meta name="description" content="OmniOperator 是常驻本地、具有自主能动性的数字具身智能体。">
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
-  <link rel="stylesheet" href="tokens.css?v=8">
-  <link rel="stylesheet" href="workspace.css?v=38">
+  <link rel="stylesheet" href="tokens.css?v=9">
+  <link rel="stylesheet" href="workspace.css?v=40">
   <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=55"></script>
+  <script type="module" src="app.js?v=57"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -26,6 +26,9 @@
     <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5m-5.5 5.5L12 5l5.5 5.5"/></symbol>
     <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14.7 5.3a4 4 0 0 0-5.2 5.2L4.2 15.8l4 4 5.3-5.3a4 4 0 0 0 5.2-5.2l-2.7 2.7-2.5-2.5Z"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-agent" viewBox="0 0 64 44"><path d="M14 22C20 8 40 5 53 15 56 17.5 57.5 20 58 22 57.5 24 56 26.5 53 29 40 39 20 36 14 22Z"/><path d="M13 22 2 10C5.5 15.5 5.5 28.5 2 34Z"/><circle cx="46" cy="17.5" r="2.6" fill="var(--moss-soft)"/></symbol>
+    <symbol id="i-model" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5v2.5m6-2.5v2.5M9 19v2.5m6-2.5v2.5M2.5 9H5m-2.5 6H5M19 9h2.5M19 15h2.5"/></symbol>
+    <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5 5v14m5-12h9m-9 5h6m-6 5h9"/></symbol>
   </svg>
   <a class="skip-link" href="#workspace">跳到会话内容</a>
 
@@ -170,15 +173,6 @@
               <div id="thread-log" role="log" aria-label="会话消息">
                 <p id="messages-empty">让人物在数字具身中真实地生活。</p>
               </div>
-              <section id="session-activity" class="session-activity" aria-labelledby="activity-summary-title" hidden>
-                <header class="activity-summary-head">
-                  <h2 id="activity-summary-title">执行记录 <span id="activity-total"></span></h2>
-                  <button id="show-activity" class="text-button" type="button">
-                    <span>查看进展</span><svg class="pane-icon" aria-hidden="true"><use href="#i-chevron"/></svg>
-                  </button>
-                </header>
-                <ul id="activity-summary-list" class="activity-summary-list"></ul>
-              </section>
               <section id="session-approval" class="session-approval" aria-labelledby="session-approval-title" hidden>
                 <div class="session-approval-copy">
                   <h2 id="session-approval-title">需要你的决定</h2>

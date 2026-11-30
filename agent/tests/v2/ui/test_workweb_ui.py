@@ -462,25 +462,41 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(page.locator("#worker-total")).to_have_text("2 个 Worker")
         expect(page.locator("#task-total")).to_have_text("3 项任务")
         expect(page.locator("#session-approval-link")).to_have_text("1 项待审批")
-        expect(page.locator("#activity-summary-list")).to_contain_text("行动清单与待确认事项已汇总")
+        chain = page.locator(".message-assistant .chain").first
+        disclosure = chain.get_by_role("button", name="调用过程", exact=False)
+        expect(disclosure).to_have_attribute("aria-expanded", "false")
+        disclosure.press("Enter")
+        expect(chain.locator(".chain-tool").first).to_have_text("calendar_list")
+        expect(chain.locator(".chain-dur").first).to_have_text("2.1s")
+        expect(disclosure).to_be_focused()
+        disclosure.press("Enter")
+        expect(chain.locator(".chain-body")).to_be_hidden()
         expect(page.locator("#jump-latest")).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        expect(page.locator("#thread-log .message-avatar")).to_have_count(0)
+        # Agent 侧带头像与署名行；用户侧保留姓名列、时间在气泡外。
+        expect(page.locator("#thread-log .message-assistant .message-avatar").first).to_be_visible()
+        expect(page.locator("#thread-log .message-user .message-avatar")).to_have_count(0)
         assert page.locator("#thread-log").evaluate(
             """log => {
               const rect = selector => log.querySelector(selector).getBoundingClientRect();
               const bounds = log.getBoundingClientRect();
               const sender = rect('.message-user .message-sender');
+              const avatar = rect('.message-assistant .message-avatar');
+              const reply = rect('.message-assistant .message-bubble');
+              const stamp = rect('.message-user .message-time');
+              const userBubble = rect('.message-user .message-bubble');
               return Math.abs(sender.left - bounds.left) <= 1 && sender.width >= 59 &&
-                     sender.right < rect('.message-user .message-bubble').left &&
-                     Math.abs(rect('.message-user .message-bubble').right - bounds.right) <= 1 &&
-                     Math.abs(rect('.message-assistant .message-bubble').left - bounds.left) <= 1;
+                     sender.right < userBubble.left &&
+                     Math.abs(userBubble.right - bounds.right) <= 1 &&
+                     stamp.top >= userBubble.bottom - 1 &&
+                     Math.abs(avatar.left - bounds.left) <= 1 &&
+                     avatar.right <= reply.left + 1;
             }"""
         )
 
         draft = page.locator("#draft")
         draft.fill("记得核对明天的会议时间")
-        page.locator("#session-activity").scroll_into_view_if_needed()
+        page.locator("#thread-log .message-assistant").last.scroll_into_view_if_needed()
         transcript = page.locator("#messages").bounding_box()
         composer = page.locator("#composer").bounding_box()
         assert transcript["y"] + transcript["height"] <= composer["y"] + 1
@@ -516,7 +532,7 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         page.get_by_role("button", name="周末的出行计划").click()
         expect(page.locator("#session-title")).to_have_text("周末的出行计划")
         expect(page.locator("#messages")).to_contain_text("让人物在数字具身中真实地生活")
-        expect(page.locator("#session-activity")).to_be_hidden()
+        expect(page.locator("#thread-log .chain")).to_have_count(0)
         expect(page.locator("#session-approval")).to_be_hidden()
         expect(right.locator("#artifact-preview")).to_be_hidden()
         if width <= 900:
@@ -580,10 +596,9 @@ def test_connect_and_send_through_the_v2_api(ui_browser, workweb_server):
         expect(page.locator(".message-assistant .message-bubble")).to_contain_text("verified reply")
         expect(page.locator("#messages b")).to_have_count(0)
         expect(page.locator("#thread-log time").first).to_be_visible()
-        expect(page.locator("#activity-summary-list")).to_contain_text("已完成")
-        expect(page.locator("#activity-summary-list .activity-label").first).to_have_text(
-            "明天先做哪些事？ <b>样例</b>"
-        )
+        expect(page.locator(".message-user .message-time")).to_be_visible()
+        expect(page.locator(".message-assistant .message-avatar").first).to_be_visible()
+        expect(page.locator(".message-assistant .chain-toggle").first).to_contain_text("调用过程")
         expect(page.locator("#artifact-empty")).to_be_visible()
         page.get_by_role("button", name="工作进展").click()
         expect(page.locator("#work-list")).to_contain_text("已完成")
@@ -1011,7 +1026,10 @@ def test_work_navigation_keeps_deliverables_separate(ui_browser, workweb_preview
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(f"{origin}/ui/")
         navigation = page.get_by_role("navigation", name="工作区")
-        page.get_by_role("button", name="查看进展").click()
+        expect(page.locator("#connection-status")).to_have_text("本地演示")
+        if width <= 900:
+            page.locator("#open-sessions").click()
+        navigation.get_by_role("button", name="工作进展", exact=True).click()
         expect(page.locator("#work-title")).to_have_text("工作进展")
         expect(page.locator("#work-title")).to_be_focused()
         expect(page.locator("#view-location")).to_have_text("工作进展")
@@ -1047,7 +1065,8 @@ def test_work_navigation_keeps_deliverables_separate(ui_browser, workweb_preview
             page.locator("#open-sessions").click()
         navigation.get_by_role("button", name="主会话", exact=True).click()
         expect(page.locator("#session-approval-link")).to_be_hidden()
-        expect(page.locator("#activity-total")).to_have_text("2 项")
+        expect(page.locator("#thread-log .message-assistant .message-text")).to_contain_text("整理了明天的行动清单")
+        expect(page.locator("#thread-log .chain-meta")).to_have_text("· 4 步 · 2 次工具调用")
         expect(page.locator("#artifacts-pane")).not_to_contain_text("写入文件")
         assert not errors
     finally:
@@ -1082,7 +1101,14 @@ def test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back(ui_brows
         send.click()
         expect(page.locator("#thread-log .message-user")).to_contain_text("把今天的三件事理出来")
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
-        expect(page.locator("#activity-summary-list")).to_contain_text("已完成")
+        chain = page.locator("#thread-log .message-assistant .chain").last
+        toggle = chain.get_by_role("button", name="调用过程", exact=False)
+        expect(toggle).to_have_attribute("aria-expanded", "false")
+        toggle.click()
+        expect(chain.locator(".chain-label")).to_be_visible()
+        expect(chain.locator(".chain-label")).to_have_text("模型调用第 1 步")
+        expect(chain.locator(".chain-meta")).to_have_text("· 1 步")
+        expect(toggle).to_be_focused()
 
         assert len(posts) == 1
         body = json.loads(posts[0].post_data)
@@ -1462,6 +1488,19 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         ).json()
         wait_api_run(page, base, headers, receipt["run_id"], {"waiting_approval"})
 
+        events_url = base + f"/runs/{receipt['run_id']}/events"
+        reads = 0
+
+        def read_events(route):
+            nonlocal reads
+            reads += 1
+            if reads == 1:
+                route.fulfill(json={"items": []})
+            else:
+                route.continue_(url=route.request.url.replace("limit=100", "limit=5", 1))
+
+        # 让首个快照为空，并把后续真实事件拆页，验证终态能补齐工具结果。
+        page.route(events_url + "?*", read_events)
         page.goto(f"{origin}/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(page.locator("#session-approval")).to_be_visible()
@@ -1470,6 +1509,7 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         expect(page.locator("#session-state")).to_have_text("等待确认")
         expect(page.locator("#approval-count")).to_have_text("1")
         expect(page.locator("#stop")).to_be_visible()
+        expect(page.locator(".message-live .chain-empty")).to_have_text("等待调用记录…")
 
         page.locator("#approval-allow").click()
         dialog = page.get_by_role("dialog", name="允许这一次操作？")
@@ -1490,6 +1530,24 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         memory = page.request.get(base + "/memory", headers=headers).json()["items"]
         assert any(row["content"] == "用户周三下午有空" for row in memory)
 
+        chain = page.locator("#thread-log .message-assistant .chain").last
+        chain.locator(".chain-toggle").click()
+        expect(chain.locator(".chain-meta")).to_have_text("· 3 步 · 1 次工具调用")
+        tool_row = chain.locator(".chain-step").filter(has=page.locator(".chain-tool"))
+        expect(tool_row.locator(".chain-tool")).to_have_text("memory_remember")
+        expect(tool_row.locator(".chain-args")).to_contain_text("用户周三下午有空")
+        events = page.request.get(events_url + "?limit=100", headers=headers).json()["items"]
+        settled = [row for row in events if row["kind"] == "action.completed"]
+        assert settled, events
+        assert any(isinstance(row["data"].get("elapsed_ms"), int) for row in settled)
+        expect(tool_row.locator(".chain-dur")).not_to_be_empty()
+        expect(tool_row.locator(".chain-row")).to_have_attribute("data-state", "ok")
+        tool_row.locator(".chain-row-toggle").click()
+        expect(tool_row.locator(".chain-detail")).to_be_visible()
+        expect(tool_row.locator(".chain-detail")).to_contain_text("参数指纹 sha256:")
+        expect(tool_row.locator(".chain-detail")).to_contain_text("副作用")
+
+        page.unroute(events_url + "?*", read_events)
         page.get_by_role("button", name="工作进展", exact=True).click()
         expect(page.locator("#work-title")).to_have_text("工作进展")
         page.locator("#work-list").get_by_text("查看执行记录").first.click()

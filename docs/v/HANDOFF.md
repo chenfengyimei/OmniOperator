@@ -29,7 +29,7 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 接手 OmniWeave 时读当前提示词，再查询 `--feature OWA` 定位生产路径与回归。日常每批跑通受影响的真实入口和直接调用方，核对结果，再记录源码 SHA、验证范围和剩余工作。候选全量、真机和 72 小时采样在正式发布准备时集中安排。[Mac mini 接续提示词](OMNIWEAVE-HANDOFF-PROMPT.md) · [功能闭环迭代进度](OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md) · [OWA 收口开发手册](OMNIWEAVE-COMPLETION.md) · [Phase 7 批次记录](OMNIWEAVE-RELEASE-PROGRESS.md) · [技术规格 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md) · [现行实现和验证](reference/OMNIWEAVE.md)
 
-接手 UI V3 WorkWeb 时从最新 origin/v2 查阅 WorkWeb/ 和开发计划。Windows 的 WorkWeb 提交链覆盖同源联调、协作交付、产物分享撤销、资料与记忆、模型与计划、Markdown 导出及富文本。现行安装包使用 web/。WorkWeb 经 WorkWeb/dev.py 提供独立的同源联调。真实 OpenCode Go 已有对话、Worker 发布和撤权回执，真实最终交付与正式发布入口仍待验。[开发计划](WORKWEB_IMPLEMENTATION.md) · [界面标准](design/WORKWEB_UI_STANDARD.md) · [内核与扩展接口](reference/WORKWEB_INTEGRATION.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md)
+接手 UI V3 WorkWeb，从 UI-V3 任务行取下一张小卡。2026-11-30 在本机 `master c9418573` 加已有未提交改动复核，同源开发入口为 `/workweb/`，正常 V2 启动仍从 `/` 进入。WorkWeb 专项 61 项通过（299.84 秒）。真实会话、审批、Worker、交付物和部分管理表单已有基础。长期开发先做 W01.1 的 V2 功能目录数据和覆盖守卫，再接可浏览目录及白、黑、青瓷主题。历史集成与真实供应商证据保存在原实施记录。全仓与发布按各自候选验证。[长期开发计划](WORKWEB_UI_ROADMAP.md) · [26 页与页外功能去向](WORKWEB_COVERAGE.md) · [逐接口对照](WORKWEB_API_MAP.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md) · [原实施记录](WORKWEB_IMPLEMENTATION.md)
 
 添加产品工具时查询 `--feature 能力注册`。接入传输或后端时分别查询「模型提供者」「渠道提供者」「平台提供者」。挂载、授权和关闭规则见 [V2 能力插件与组装](reference/CAPABILITY_PLUGINS.md)。
 

@@ -16,6 +16,49 @@ export const demoWorkspace = {
   canStart: false,
 };
 
+// 演示调用链：字段与真实事件流一致（action.prepared/completed、model.completed），
+// 静态预览据此渲染，不发起任何实例请求。
+const dailyEvents = [
+  { kind: "model.started", at: "21:12", data: { call_id: "call-1", step: 1, mode: "agent" } },
+  {
+    kind: "model.completed",
+    at: "21:12",
+    data: { call_id: "call-1", step: 1, mode: "agent", text_chars: 42, input_tokens: 1280, output_tokens: 96 },
+  },
+  {
+    kind: "action.prepared",
+    at: "21:13",
+    data: {
+      action_id: "act-calendar", tool: "calendar_list", requires_approval: false,
+      args_excerpt: '{"date":"明天"}', arguments_sha256: "演示指纹一",
+    },
+  },
+  {
+    kind: "action.completed",
+    at: "21:13",
+    data: { action_id: "act-calendar", status: "ok", effect: "none", excerpt: "读到 2 条日程", elapsed_ms: 2100 },
+  },
+  {
+    kind: "action.prepared",
+    at: "21:13",
+    data: {
+      action_id: "act-memory", tool: "remember", requires_approval: true,
+      args_excerpt: '{"content":"晚上回顾今天，理出明天要做的事"}', arguments_sha256: "演示指纹二",
+    },
+  },
+  {
+    kind: "action.completed",
+    at: "21:13",
+    data: { action_id: "act-memory", status: "ok", effect: "written", excerpt: "已记入长期记忆", elapsed_ms: 412 },
+  },
+  { kind: "model.started", at: "21:14", data: { call_id: "call-2", step: 2, mode: "agent" } },
+  {
+    kind: "model.completed",
+    at: "21:14",
+    data: { call_id: "call-2", step: 2, mode: "agent", text_chars: 118, input_tokens: 1640, output_tokens: 210 },
+  },
+];
+
 const dailyMessages = [
   { role: "user", at: "21:12", text: "以后晚上帮我回顾一下今天，把明天先要做的事理出来。需要移文件或发消息时先问我。", artifacts: [] },
   {
@@ -23,6 +66,7 @@ const dailyMessages = [
     at: "21:14",
     text: "我按晚间回顾的约定整理了明天的行动清单。会议时间有一处还待确认，归档资料和发送邮件也单独列出来了。你可以在「产物」里阅读。",
     artifacts: reports,
+    events: dailyEvents,
   },
 ];
 

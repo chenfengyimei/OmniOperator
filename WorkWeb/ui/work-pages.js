@@ -1,4 +1,4 @@
-import { demoWork, demoWorkspace } from "./demo.js?v=4";
+import { demoWork, demoWorkspace } from "./demo.js?v=5";
 
 export const workTitles = {
   activity: "工作进展",

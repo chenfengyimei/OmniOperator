@@ -5,17 +5,15 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=37";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=11";
-import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=4";
+} from "./api.js?v=39";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, showWorkPage, workTitles } from "./work-pages.js?v=12";
+import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 
 const element = (id) => document.getElementById(id);
 const draft = element("draft");
 const messages = element("messages");
 const threadLog = element("thread-log");
 const messageEmpty = element("messages-empty");
-const sessionActivity = element("session-activity");
-const activitySummaryList = element("activity-summary-list");
 const send = element("send");
 const settings = element("settings-dialog");
 const detail = element("artifact-dialog");
@@ -377,8 +375,6 @@ function clearSessionSurface() {
   element("session-work-meta").hidden = true;
   element("worker-total").hidden = true;
   element("task-total").hidden = true;
-  element("session-activity").hidden = true;
-  activitySummaryList.replaceChildren();
   element("session-approval").hidden = true;
   element("approval-count").hidden = true;
   element("session-approval-link").hidden = true;
@@ -387,7 +383,6 @@ function clearSessionSurface() {
   element("artifact-empty").hidden = false;
   element("artifacts-status").textContent = "";
   element("artifacts-status").hidden = true;
-  sessionActivity.hidden = true;
   messageEmpty.hidden = false;
   messageEmpty.textContent = "让人物在数字具身中真实地生活。";
   renderMessages([], false);
@@ -2479,73 +2474,381 @@ function messageText(text, isUser) {
   return renderRichMessage(text);
 }
 
+let nextChainId = 0;
+const chainModeLabels = { chat: "聊天", retrieval: "检索", agent: "完整" };
+const toolOutcomes = {
+  ok: { label: "已完成", state: "ok", icon: "#i-check" },
+  error: { label: "执行失败", state: "failed", icon: "#i-close" },
+  denied: { label: "已拒绝", state: "attention", icon: "#i-close" },
+  cancelled: { label: "已停止", state: "attention", icon: "#i-close" },
+  unknown: { label: "结果待核查", state: "attention", icon: "#i-activity" },
+};
+
+function chainIcon(href, className) {
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.classList.add("pane-icon");
+  if (className) icon.classList.add(className);
+  icon.setAttribute("aria-hidden", "true");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", href);
+  icon.append(use);
+  return icon;
+}
+
+function chainNumber(value) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+function chainDuration(ms, start, end) {
+  const elapsed = chainNumber(ms) ?? (Date.parse(end) - Date.parse(start));
+  if (!Number.isFinite(elapsed) || elapsed < 0) return "";
+  return elapsed >= 1000 ? (elapsed / 1000).toFixed(1) + "s" : Math.round(elapsed) + "ms";
+}
+
+function chainSteps(events, finished) {
+  const completed = new Map();
+  const executing = new Map();
+  for (const event of events) {
+    const id = event.data.action_id;
+    if (!id) continue;
+    if (event.kind === "action.completed") completed.set(id, event);
+    if (event.kind === "action.executing") executing.set(id, event);
+  }
+
+  const steps = [];
+  const models = new Map();
+  for (const event of events) {
+    const data = event.data;
+    if (event.kind === "model.started" || event.kind === "model.completed") {
+      const key = data.call_id || "model-" + steps.length;
+      const done = event.kind === "model.completed";
+      const previous = models.get(key);
+      if (previous && !done) continue;
+      const mode = Object.hasOwn(chainModeLabels, data.mode) ? chainModeLabels[data.mode] : data.mode;
+      const ordinal = chainNumber(data.step) ?? previous?.ordinal ?? models.size + 1;
+      const input = chainNumber(data.input_tokens);
+      const output = chainNumber(data.output_tokens);
+      const tokens = input !== null || output !== null ? ` · 入 ${input ?? "?"} / 出 ${output ?? "?"} token` : "";
+      const chars = chainNumber(data.text_chars);
+      const returned = done && (data.state !== "unknown" || chars > 0 || data.tool_calls?.length > 0);
+      const summary = returned ? (chars === null ? "已返回" : `返回 ${chars} 字`) :
+        done || finished ? "调用结果待确认" : "调用中…";
+      const row = {
+        key,
+        kind: "model",
+        state: returned ? "ok" : done || finished ? "attention" : "running",
+        icon: "#i-model",
+        label: `模型调用第 ${ordinal} 步`,
+        args: summary + (mode ? " · " + mode : "") + tokens,
+        duration: done ? chainDuration(null, previous?.start, event.at) : "",
+      };
+      if (previous) steps[previous.index] = row;
+      else steps.push(row);
+      models.set(key, { index: previous?.index ?? steps.length - 1, ordinal, start: previous?.start ?? event.at });
+      continue;
+    }
+    if (event.kind !== "action.prepared") continue;
+    const id = data.action_id;
+    const start = executing.get(id);
+    const done = completed.get(id);
+    const outcome = done?.data;
+    const status = outcome?.status;
+    const result = outcome || finished ?
+      (Object.hasOwn(toolOutcomes, status) ? toolOutcomes[status] : toolOutcomes.unknown) :
+      {
+        label: start ? "正在执行…" : data.requires_approval ? "等待确认" : "等待执行",
+        state: "running",
+        icon: "#i-activity",
+      };
+    const args = typeof data.args_excerpt === "string" ? data.args_excerpt : "";
+    const detail = [
+      result.label,
+      outcome?.effect ? `副作用 ${outcome.effect}` : "",
+      args ? `入参 ${args}` : "",
+      outcome?.excerpt ? `结果 ${outcome.excerpt}` : "",
+      outcome?.error_code ? `错误码 ${outcome.error_code}` : "",
+      data.arguments_sha256 ? `参数指纹 sha256:${data.arguments_sha256}` : "",
+    ].filter(Boolean).join("\n");
+    steps.push({
+      key: id || "tool-" + steps.length,
+      kind: "tool",
+      state: result.state,
+      icon: result.icon,
+      label: typeof data.tool === "string" && data.tool ? data.tool : "工具",
+      args: result.state === "ok" && args ? args : result.label + (args ? " · " + args : ""),
+      duration: chainDuration(outcome?.elapsed_ms, start?.at, done?.at),
+      detail,
+    });
+  }
+  return steps;
+}
+
+function chainRowNode(step, detailId, expanded, onToggle) {
+  const item = child("li", "", "chain-step");
+  item.dataset.stepKey = step.key;
+  const row = child("div", "", "chain-row");
+  item.append(row);
+  row.dataset.state = step.state;
+  row.append(chainIcon(step.icon, "chain-glyph"));
+  const label = child("span", step.label, step.kind === "tool" ? "chain-tool" : "chain-label");
+  row.append(label);
+  row.append(child("span", step.args, "chain-args"));
+  if (step.duration) row.append(child("span", step.duration, "chain-dur"));
+  if (!step.detail) return item;
+  label.title = step.label;
+  const toggle = child("button", "", "chain-row-toggle");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", String(expanded));
+  toggle.setAttribute("aria-controls", detailId);
+  toggle.setAttribute("aria-label", `查看 ${step.label} 的执行详情`);
+  toggle.append(chainIcon("#i-chevron", "chain-chev"));
+  const detail = child("pre", step.detail, "chain-detail");
+  detail.id = detailId;
+  detail.hidden = !expanded;
+  row.classList.toggle("open", expanded);
+  toggle.addEventListener("click", () => {
+    const open = detail.hidden;
+    row.classList.toggle("open", open);
+    detail.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    onToggle(step.key, open);
+    syncJumpLatest();
+  });
+  row.append(toggle);
+  item.append(detail);
+  return item;
+}
+
+function chainNode(current, { runId, events, live }) {
+  const box = child("div", "", "chain");
+  const toggle = child("button", "", "chain-toggle");
+  toggle.type = "button";
+  toggle.append(chainIcon("#i-chain"));
+  toggle.append(child("strong", "调用过程", ""));
+  const meta = child("span", "", "chain-meta");
+  toggle.append(meta, chainIcon("#i-chevron", "chain-chev"));
+  const body = child("div", "", "chain-body");
+  body.id = "run-chain-" + ++nextChainId;
+  toggle.setAttribute("aria-controls", body.id);
+  const list = child("ol", "", "chain-steps");
+  const status = child("p", "", "chain-empty");
+  const retry = child("button", "重试读取", "text-button chain-retry");
+  retry.type = "button";
+  retry.hidden = true;
+  body.append(list, status, retry);
+  box.append(toggle, body);
+
+  const expandedRows = new Set();
+  let userToggled = false;
+  let hasReply = !live;
+  let settled = Boolean(events);
+  let loading = false;
+  let painted = "";
+  const setOpen = (open) => {
+    box.classList.toggle("open", open);
+    body.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+  };
+  setOpen(Boolean(live));
+
+  const paint = (rows) => {
+    const steps = chainSteps(rows, settled);
+    const toolCount = steps.filter((step) => step.kind === "tool").length;
+    meta.textContent = steps.length ?
+      `· ${steps.length} 步${toolCount ? ` · ${toolCount} 次工具调用` : ""}` : "";
+    status.textContent = steps.length ? "" : settled ? "这次运行没有可显示的调用记录。" : "等待调用记录…";
+    const next = JSON.stringify(steps);
+    if (next === painted) return;
+    painted = next;
+    const focused = document.activeElement?.closest(".chain-step");
+    const focusedKey = list.contains(focused) ? focused.dataset.stepKey : null;
+    const items = steps.map((step, index) => chainRowNode(step, body.id + "-" + index, expandedRows.has(step.key),
+      (key, open) => {
+        userToggled = true;
+        if (open) expandedRows.add(key);
+        else expandedRows.delete(key);
+      }));
+    list.replaceChildren(...items);
+    if (focusedKey) {
+      const control = items.find((item) => item.dataset.stepKey === focusedKey)?.querySelector("button");
+      (control ?? toggle).focus({ preventScroll: true });
+    }
+  };
+  if (events) paint(events);
+
+  const runFinished = () => hasReply || terminalRuns.has(current.runs.find((run) => run.id === runId)?.state);
+  const refresh = async () => {
+    const api = client;
+    if (!api || !runId || current !== selection || !box.isConnected ||
+        body.hidden || settled || loading || !retry.hidden) return;
+    const finalRead = runFinished();
+    loading = true;
+    if (!painted) status.textContent = "正在读取调用记录…";
+    try {
+      const signal = AbortSignal.any([current.controller.signal, AbortSignal.timeout(10000)]);
+      const rows = await api.events(runId, signal, { all: true });
+      if (current !== selection || api !== client) return;
+      settled = finalRead || rows.some((event) =>
+        event.kind.startsWith("run.") && terminalRuns.has(event.kind.slice(4)));
+      const follow = !settled && conversationVisible() && isFollowingMessages() && !box.contains(document.activeElement);
+      paint(rows);
+      if (follow) followLatestMessages();
+      else syncJumpLatest();
+    } catch (error) {
+      if (current !== selection || api !== client) return;
+      if (error instanceof RequestError && error.status === 401) {
+        expireConnection();
+        return;
+      }
+      status.textContent = "暂时无法读取调用记录。";
+      retry.hidden = false;
+    } finally {
+      loading = false;
+    }
+    // 进行中的读取可能在回复落库后才返回，终态需要一份更新的快照。
+    if (!settled && runFinished()) void refresh();
+  };
+
+  toggle.addEventListener("click", () => {
+    userToggled = true;
+    setOpen(body.hidden);
+    void refresh();
+    syncJumpLatest();
+  });
+  retry.addEventListener("click", () => {
+    toggle.focus({ preventScroll: true });
+    retry.hidden = true;
+    void refresh();
+  });
+  return {
+    node: box,
+    refresh,
+    showReply() {
+      if (hasReply) return;
+      hasReply = true;
+      if (!userToggled && !box.contains(document.activeElement)) setOpen(false);
+    },
+  };
+}
+
+function messageChain(current, source) {
+  const key = source.runId || source.events;
+  let chain = current.chains.get(key);
+  if (!chain) {
+    chain = chainNode(current, source);
+    current.chains.set(key, chain);
+  }
+  if (!source.live) chain.showReply();
+  return chain.node;
+}
+
+function renderPendingRun(current) {
+  const last = current.rows.at(-1);
+  const run = last?.role === "user" && current.runs.find((row) =>
+    last.runId ? row.id === last.runId : last.id && row.inputId === last.id);
+  const existing = threadLog.querySelector(".message-live");
+  if (!run) {
+    existing?.remove();
+    return;
+  }
+  const waiting = scopedClarifications(current).some((request) => request.runId === run.id);
+  const status = waiting ? "等待回答" : runLabels[run.state] || "状态待确认";
+  if (existing?.dataset.runId === run.id) {
+    const label = existing.querySelector(".message-role");
+    if (label.textContent !== status) label.textContent = status;
+    return;
+  }
+  existing?.remove();
+  const pending = child("article", "", "message message-assistant message-live");
+  pending.dataset.role = "assistant";
+  pending.dataset.runId = run.id;
+  pending.append(messageAvatar());
+  const column = child("div", "", "message-column");
+  const byline = child("header", "", "message-byline");
+  byline.append(child("strong", workspace.name || "OmniOperator", "message-author"),
+    child("span", status, "message-role"));
+  column.append(byline, messageChain(current, { runId: run.id, live: !terminalRuns.has(run.state) }));
+  pending.append(column);
+  threadLog.append(pending);
+}
+
+function refreshVisibleChains(current) {
+  if (conversationVisible()) {
+    for (const chain of current.chains.values()) {
+      void chain.refresh();
+    }
+  }
+}
+
+function messageAvatar() {
+  const avatar = child("span", "", "message-avatar");
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.append(chainIcon("#i-agent"));
+  return avatar;
+}
+
 function renderMessages(rows, follow, position) {
   const top = messages.scrollTop;
+  const current = selection;
+  const focused = threadLog.contains(document.activeElement) ? document.activeElement : null;
+  const shownRuns = new Set();
   threadLog.replaceChildren(messageEmpty, ...rows.map((row) => {
     const article = child("article", "", "message message-" + row.role);
     article.dataset.role = row.role;
     const isUser = row.role === "user";
-    const bubble = child("div", "", "message-bubble");
-    const metadata = child("header", "", "message-meta");
+    const formatted = client ? formatDate(row.at, timeFormat) : row.at;
+    const stamp = (className) => {
+      if (!formatted) return null;
+      const time = child("time", formatted, className);
+      time.dateTime = row.at;
+      return time;
+    };
     if (isUser) {
       const name = workspace.ownerDisplayName || ownerDisplayName || "你";
       const sender = child("strong", name, "message-sender");
       sender.title = name;
       sender.dir = "auto";
-      article.append(sender);
-    } else {
-      metadata.append(child("strong", workspace.name || "OmniOperator", "message-author"), child("span", "主 Agent", "message-role"));
+      const column = child("div", "", "message-column");
+      const bubble = child("div", "", "message-bubble");
+      bubble.append(messageText(row.text, true));
+      column.append(bubble);
+      const time = stamp("message-time message-time-outside");
+      if (time) column.append(time);
+      article.append(sender, column);
+      return article;
     }
-    const formatted = client ? formatDate(row.at, timeFormat) : row.at;
-    if (formatted) {
-      const time = child("time", formatted, "message-time");
-      time.dateTime = row.at;
-      metadata.append(time);
+    article.append(messageAvatar());
+    const column = child("div", "", "message-column");
+    const byline = child("header", "", "message-byline");
+    byline.append(child("strong", workspace.name || "OmniOperator", "message-author"));
+    const time = stamp("message-time");
+    if (time) byline.append(time);
+    column.append(byline);
+    if (row.events || (row.runId && !shownRuns.has(row.runId))) {
+      column.append(messageChain(current, row));
+      if (row.runId) shownRuns.add(row.runId);
     }
-    bubble.append(metadata, messageText(row.text, isUser));
-    article.append(bubble);
+    const bubble = child("div", "", "message-bubble");
+    bubble.append(messageText(row.text, false));
+    column.append(bubble);
+    article.append(column);
     return article;
   }));
+  if (client && rows.length) {
+    renderPendingRun(current);
+    refreshVisibleChains(current);
+  }
   messageEmpty.hidden = rows.length > 0;
+  if (focused?.isConnected) focused.focus({ preventScroll: true });
   messages.scrollTop = follow ? messages.scrollHeight : (position ?? top);
 }
 
 function renderActivitySummary(current) {
   const follow = isFollowingMessages();
-  const awaiting = new Set(scopedClarifications(current).map((request) => request.runId));
-  const recent = client ? current.runs.slice(-3).reverse() : [...current.runs];
-  if (!client && current.approvals?.length) {
-    const request = current.approvals[0];
-    recent.push({ label: approvalLabel(request), state: "waiting_approval", at: request.createdAt, detail: request.arguments.文件 });
+  if (client && current.loaded && current === selection) {
+    renderPendingRun(current);
+    refreshVisibleChains(current);
   }
-  activitySummaryList.replaceChildren(...recent.map((row) => {
-    const item = child("li", "");
-    const known = Object.hasOwn(runLabels, row.state);
-    const mark = child("span", "", "activity-mark");
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    icon.classList.add("pane-icon");
-    const symbol = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    symbol.setAttribute("href", row.state === "waiting_approval" ? "#i-approval" :
-      row.state === "succeeded" ? "#i-check" : "#i-activity");
-    icon.append(symbol);
-    mark.append(icon);
-    mark.setAttribute("aria-hidden", "true");
-    if (known) mark.dataset.state = row.state;
-    const input = row.inputId && current.rows.find((message) => message.id === row.inputId)?.text.trim();
-    const label = row.label || (input && input.split("\n", 1)[0].slice(0, 96)) || "会话中的工作";
-    const content = child("div", "");
-    const state = known ? runLabels[row.state] : "状态待确认";
-    const display = row.state === "waiting_approval" && awaiting.has(row.id) ? "等待回答" : state;
-    content.append(child("strong", label, "activity-label"),
-      child("span", row.detail ? display + " · " + row.detail : display, "activity-note"));
-    item.append(mark, content);
-    const at = client ? formatDate(row.at, timeFormat) : row.at;
-    if (at) item.append(child("time", at, "activity-time"));
-    return item;
-  }));
-  element("activity-total").textContent = recent.length + " 项";
-  sessionActivity.hidden = !recent.length;
-  renderStopControl();
   setSendState();
   if (client && follow && current === selection && conversationVisible() && current.loaded) followLatestMessages();
   else syncJumpLatest();
@@ -3209,14 +3512,18 @@ async function loadConversation(current, follow = false) {
   const visible = conversationVisible();
   const saved = firstLoad && visible ? positions.get(current.id) : undefined;
   const nearEnd = isFollowingMessages();
-  if (!current.rows || rows.length !== current.rows.length ||
-      rows.some((row, index) => row.role !== current.rows[index].role || row.text !== current.rows[index].text ||
-        row.at !== current.rows[index].at)) {
+  const changed = !current.rows || rows.length !== current.rows.length ||
+    rows.some((row, index) => {
+      const previous = current.rows[index];
+      return row.id !== previous.id || row.role !== previous.role || row.text !== previous.text ||
+        row.at !== previous.at || row.runId !== previous.runId;
+    });
+  current.rows = rows;
+  current.loaded = true;
+  if (changed) {
     const followNow = visible && (saved?.following ?? (Boolean(client) && (follow || (!firstLoad && nearEnd))));
     renderMessages(rows, followNow, saved?.top);
   }
-  current.rows = rows;
-  current.loaded = true;
   updateTranscriptExport();
   rememberReadingPosition();
   syncJumpLatest();
@@ -3410,6 +3717,7 @@ function openSession(session) {
     activityRevision: 0,
     approvalRevision: 0,
     runs: [],
+    chains: new Map(),
     approvals: null,
     clarifications: null,
     ticket: null,
@@ -3430,8 +3738,6 @@ function openSession(session) {
   element("artifact-preview").hidden = true;
   element("artifacts-status").textContent = client && requested.id ? "正在查看产物…" : "";
   renderArtifactChoices(requested);
-  sessionActivity.hidden = true;
-  activitySummaryList.replaceChildren();
   renderMessages([], false);
   updateTranscriptExport();
   if (client && requested.id) {
@@ -3462,11 +3768,11 @@ function openSession(session) {
 function openWorkPage(name) {
   if (!isReady()) return;
   showPage(name);
+  closePane(false);
   element("work-title").focus();
 }
 
 element("open-tools").addEventListener("click", () => openWorkPage("files"));
-element("show-activity").addEventListener("click", () => openWorkPage("activity"));
 for (const shortcut of document.querySelectorAll("[data-open-page]")) {
   shortcut.addEventListener("click", () => openWorkPage(shortcut.dataset.openPage));
 }
@@ -3477,10 +3783,14 @@ async function watchReply(api, receipt, check) {
     const previous = state;
     state = await api.run(receipt.runId, check.signal);
     if (check.signal.aborted || api !== client) return;
-    if (selection?.id === receipt.sessionId && previous !== state) {
-      if (!terminalRuns.has(state)) setSendState(runLabels[state] || "正在确认处理进度");
-      await loadConversation(selection);
-      if (terminalRuns.has(state) && selection?.id === receipt.sessionId) setSendState();
+    if (selection?.id === receipt.sessionId) {
+      if (previous !== state) {
+        if (!terminalRuns.has(state)) setSendState(runLabels[state] || "正在确认处理进度");
+        await loadConversation(selection);
+        if (terminalRuns.has(state) && selection?.id === receipt.sessionId) setSendState();
+      } else if (conversationVisible()) {
+        void selection.chains.get(receipt.runId)?.refresh();
+      }
     }
     if (terminalRuns.has(state) || !Object.hasOwn(runLabels, state)) return;
     await new Promise((resolve) => setTimeout(resolve, state === "waiting_approval" ? 2000 : 900));
@@ -3791,7 +4101,11 @@ element("composer").addEventListener("submit", async (event) => {
 for (const action of document.querySelectorAll("[data-page]")) {
   action.addEventListener("click", () => {
     if (!isReady()) return;
-    showPage(action.dataset.page);
+    if (action.dataset.page !== "conversation") {
+      openWorkPage(action.dataset.page);
+      return;
+    }
+    showPage("conversation");
     if (openedPane) {
       closePane(false);
       element("workspace").focus();

@@ -1,10 +1,10 @@
 # WorkWeb 从预览到真实工作台
 
-任务 `UI-V3` · 当前交接基线 2026-11-28。接手前先读 [交接入口](HANDOFF.md)、[项目架构](reference/ARCHITECTURE.md) 和 [贡献指南](../../CONTRIBUTING.md)。具体视觉与交互见 [界面标准](design/WORKWEB_UI_STANDARD.md)，内核、Worker 和插件接入见 [接口合同](reference/WORKWEB_INTEGRATION.md)。
+任务 `UI-V3`。本页保留自 2026-11-28 起从预览接入真实实例的运行方法、历史批次和证据。2026-11-30 起按[长期 UI 开发计划](WORKWEB_UI_ROADMAP.md)、[当前覆盖与缺口](WORKWEB_COVERAGE.md)和[接续提示词](WORKWEB_HANDOFF_PROMPT.md)取新任务。接手前先读[交接入口](HANDOFF.md)、[项目架构](reference/ARCHITECTURE.md)和[贡献指南](../../CONTRIBUTING.md)。[界面标准](design/WORKWEB_UI_STANDARD.md) · [接口合同](reference/WORKWEB_INTEGRATION.md)
 
 ## 1. 接手位置
 
-最新 A 方案位于同仓库的 WorkWeb/。原型随 f7e41be2 进入 V2，第一批从 d56edbd1 的工作树接续，接通本机真实入口。当前从 origin/v2 上的 WorkWeb/ui/ 继续迭代，ui-v3-workweb 用于追溯第一阶段。静态 /ui/ 只读取 demo.js，同源 /workweb/ 通过 V2 本机引导连接，手动令牌作为后备。选型稿保存在 WorkWeb/comparison/，设计合同保存在 docs/v/design/workweb/。
+最新 A 方案位于同一个 OmniOperator 仓库的 `WorkWeb/`。原型于 `f7e41be2` 集成进主线；第一批从 detached 工作树 `d56edbd1` 接续，把同源 `/workweb/` 接成本机真实入口：静态预览固定在独立静态路径下的 `/ui/`，只使用 `demo.js`；同源入口经 V2 的本机引导端点自动连接，引导不可用时保留手动令牌和各自的真实状态。父目录工作区有其他开发改动。接手要核对分支、HEAD 和未提交内容，保留既有修改。早期 UI-V3 开发分支名为 `ui-v3-workweb`。本轮接续分支和源码位置以交接入口及当前工作树为准，设计文档位于 `docs/v/design/`，其中 `docs/v/design/workweb/` 保存产品、架构与设计方向。早期选型留在 `WorkWeb/comparison/`，有效迭代起点是 `WorkWeb/ui/`。
 
 ## 2. 本地运行和证据分级
 
@@ -44,7 +44,7 @@ uv run --no-sync python WorkWeb/dev.py --home $workwebDevHome --port 8774
 | 功能 | 当前源码和证据 | 下一步 |
 | --- | --- | --- |
 | 入口与连接 | 静态预览固定在独立静态路径的 `/ui/`，只使用 `demo.js` 且零实例请求；同源 `/workweb/` 经 V2 本机引导自动进入真实实例，设置保留手动令牌、重新连接和显式断开。凭据只留页面内存。启动失败、401、服务不可达、无 Agent 和无模型各有真实状态与下一步 | 第二批沿用同一入口，不新增连接旁路；真实模型供应商另做范围验收 |
-| 主会话 | 自动加载身份、Agent、会话和消息；无会话允许直接发送第一条消息。202 回执后读取服务端会话与 Run，回复、时间、进展和产物都取自真实实例。刷新后重新引导并回读历史；断开或切换 Agent 后不写回旧数据 | 接同一 Run 的工作过程、待澄清和停止 |
+| 主会话 | 自动加载身份、Agent、会话和消息。无会话时可直接发送。202 回执后读取实例会话和 Run，将调用过程放在对应回复上方。展开读取模型步骤、工具、参数摘录、结果与耗时。刷新后重新引导并回读历史 | 真实最终交付与发布验收 |
 | Agent 与协作 | 多 Agent 一次只选一个，切换时终止请求并清空草稿、滚动与产物选择。读取主会话绑定；未绑定且协作模式开启时，可从当前会话或新建会话写入 `PUT /omniweave/main-session` 并回读。真实 dispatch 验证新建会话绑定及 409/404 失败状态。两个真实 Agent 各留待回答时，切换只显示所选 Agent 的会话与问题 | 版本更新与撤权后的交付回读；跨 Run 对象的进一步拒绝用例 |
 | OmniWeave 协作 | 隔离 dispatch 实例：主会话绑定后由 `owa_plan` 生成 Ticket 和 2 个任务；主会话收到交付消息，右栏读取 `report v1` 正文；Worker 页按角色显示任务键与状态，详情保持公开安全投影。真实浏览器验收通过 | `goal_update` 第二版、版本更新与撤权老正文退出、审批型 Worker、更多角色 |
 | 目标修订 | Ticket 完成后会话头出现「修订目标」；原生对话框输入，提交带 `goal_update` 的回合，复用同一请求键重试；成功后第 2 版交付、Ticket 目标版本与产物集合一起回读，输入框草稿保留；失败保留对话框内容 | 409 版本冲突的专项；并发修订与跨目标对照 |
@@ -130,3 +130,9 @@ uv run --no-sync python scripts/project_index.py
 - 真实撤权：`GET .../shares` 返回 `["check"]`，`DELETE .../shares/check` 返回 204，复查为空。
 - 验收发现并修正：真实回复带 Markdown（粗体、列表）。WorkWeb 现在用 DOM 构建安全富文本子集（标题、粗体、行内代码、列表、代码块），不使用 `innerHTML`；真实回复的列表与粗体已按界面显示。
 - 未覆盖：真实模型规划出的 `check` 依赖被取消，未产生最终 delivery；WorkWeb 的撤权对话框本身由注入 dispatch 用例覆盖。
+
+## 主会话调用过程（Windows，2026-11-30）
+
+- 验收源码为 `master` 上的 `c9418573` 加本次工作区改动。调用过程按 Run 放到对应回复上方，历史默认折叠。运行中的事件快照在终态回读，工具事件可跨页读取。工作轨切页后焦点进入标题，窄屏会收起会话抽屉。
+- `uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_ui.py` 共 61 项通过，耗时 289.06 秒。隔离实例覆盖纯模型回复、首个调用快照为空、分页读取真实工具事件、审批后回读参数和耗时，以及停止、会话切换、工作进展和 Worker 详情。当前源码的验证范围为 WorkWeb 专项。
+- Edge 对比 1440×900、1024×768、760×900、390×844 的深浅主题，覆盖主会话、工作进展和 Worker 协作。检查了键盘展开、抽屉 Esc、加载、错误和重试。另以 720×450 CSS 视口和 2 倍像素比验证等效 200% 布局与减少动态效果。截图本机目录为 `output/playwright/workweb-conversation-2026-11-30/`。

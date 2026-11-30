@@ -1,0 +1,205 @@
+{
+  "date": "2026-11-30",
+  "platform": "Windows",
+  "status": "completed_scoped_validation",
+  "source_sha": "b0e8accd86031002fc5a2ad119906d571537d359",
+  "source_scope": "Committed Python backend equals origin/v2. WorkWeb UI and its test retain the pre-pull local overlay; overlay hashes below identify this validation source. This is scoped integration validation, not a new release candidate or full-suite acceptance.",
+  "branch_heads": {
+    "master": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "v2": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "origin/master": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "origin/v2": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "github/master": "3c8d4256b927b8921756ee37445b7144402f8149",
+    "github/v2": "d4ce97ea09b029de73252d27776ff6e49b4fdb3f"
+  },
+  "worktrees": [
+    {
+      "path": "D:\\xm\\OmniOperator",
+      "head": "b0e8accd86031002fc5a2ad119906d571537d359"
+    },
+    {
+      "path": "D:\\xm\\OmniOperator-v2-integration-683a25d0",
+      "head": "b0e8accd86031002fc5a2ad119906d571537d359"
+    },
+    {
+      "path": "D:\\xm\\OmniOperator-win-closeout",
+      "head": "b0e8accd86031002fc5a2ad119906d571537d359"
+    }
+  ],
+  "recovery": {
+    "snapshot": ".git/integration-backups/20261130-173250",
+    "original_master_stash": "23ecf8ad54d65027c472e1da227afe9b90b50ce4",
+    "original_v2_stash": "fb298dda436c6b443cae04f5b24e93b93f594122",
+    "all_original_stashes_retained": true,
+    "additional_integration_stash": "ced5605c6b964154b77d71b3903b92c3efb83db9"
+  },
+  "overlay_sha256": {
+    "WorkWeb/ui/api.js": "589cf0296decb2a0b6b583c8409c725c903ce06e643b88ebffda4e9e09070d3b",
+    "WorkWeb/ui/app.js": "0662be7269911c25238ea3ee1ae2d05660a98f8e756c769624065bf093d85624",
+    "WorkWeb/ui/demo.js": "8d8b339ce32fb75eb68661075bf2d52a0ac50b12767548083198699021bce51d",
+    "WorkWeb/ui/index.html": "b70b7dfd7d290a29b47b2218cdfb8e2fc08e46491797cdbd64d533e00deb60c8",
+    "WorkWeb/ui/tokens.css": "7b4c90936eb8bad483ee2fa8c6417f2fb9a89332410352969097f5167ab5300c",
+    "WorkWeb/ui/work-pages.js": "cfebab7770a531c077c1bbf78faa96464baacb435ffd656234e732346922e47a",
+    "WorkWeb/ui/workspace.css": "4fec2eb95ee4acc021ace016475fcbfb2159bdd4df97a5e9ea02be343a2e6f1d",
+    "agent/tests/v2/ui/test_workweb_ui.py": "8b571da8614f23e3e60986a25130401e314923b928c75cf469d0ed49b77529e1"
+  },
+  "audit": [
+    "All seven WorkWeb frontend files match the original master stash after normalizing line endings; the test AST is identical to that stash.",
+    "The three originally untracked WorkWeb planning documents remain intact.",
+    "The Android/browser six-capability corrections and full-suite failure classification from the original v2 stash already exist verbatim in upstream JSON.",
+    "Removed residual WorkWeb documentation conflict markers and duplicate section; preserved upstream shares endpoints.",
+    "Retained the local v2 checkpoint as an explicitly historical section after the upstream prompt, avoiding duplicate current/initial headings.",
+    "Regenerated STATUS from tasks.json and refreshed the stale project index; no service or dependency environment was changed.",
+    "git fsck --connectivity-only --no-dangling and conflict/whitespace checks passed.",
+    "Original v2 OWA ledger evidence links and all T01-T13 matrix entries are present. Latest matrix status advances are retained; T13 remains in_progress.",
+    "master now tracks origin/master; v2 continues to track origin/v2.",
+    "Post-validation hashes match the original validated overlay; backend remains identical to origin/v2; all four original stashes are retained."
+  ],
+  "validation": {
+    "workweb": {
+      "junit": "output/integration-audit-20261130/workweb.xml",
+      "sha256": "a56ab36863d32aad5ec99e6c646dc17c5489170e4caafff78e7b3acb4f9e91fd",
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": 313.421,
+      "passed": 61
+    },
+    "structure_navigation_status": {
+      "junit": "output/integration-audit-20261130/structure.xml",
+      "sha256": "1967d3eaa15316d74f2b7e2b76895baf8db03473881319331712f5edf914c5f8",
+      "tests": 28,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": 13.912,
+      "passed": 28
+    },
+    "backend": {
+      "junit": "output/integration-audit-20261130/backend.xml",
+      "sha256": "a9acca872ea1a81e5be668260e1d56cf0ce5127e7b8b6c569d5c613700907957",
+      "tests": 284,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 25,
+      "time": 1547.045,
+      "skips": [
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_launch_accepts_validated_peer_and_serves_frames",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_launch_requires_the_connected_peer_to_be_the_fixed_executable",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_launch_times_out_when_nothing_connects",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_connect_wait_shares_the_callers_deadline",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_cancelled_launch_kills_the_launcher_process",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_launch_rejects_a_launcher_that_fails",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_terminate_reclaims_a_lingering_helper",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_natural_exit_releases_the_transport_and_the_directory",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_backend_uses_the_launchservices_transport_when_selected",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_half_close_keeps_the_response_readable",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_launcher::test_failed_launch_removes_its_private_directory",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_transport_faults::test_refused_launch_maps_to_native_unavailable_without_dispatching",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_transport_faults::test_peer_gone_before_connect_denies_dispatch_without_a_frame",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_transport_faults::test_silent_peer_after_the_write_frame_reports_unknown_timeout",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_transport_faults::test_peer_exit_after_the_write_frame_keeps_the_outcome_unknown",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_transport_faults::test_control_round_trip_writes_the_isolated_fixture_and_releases_the_peer",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_macos_transport_faults::test_interrupted_holder_reclaims_and_the_rival_is_denied_without_a_frame",
+          "reason": "Darwin/POSIX socket transport"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_reports_ok_facts_for_a_coherent_candidate",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_aligns_the_deployed_runtime_with_the_candidate_wheel",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_distinguishes_mismatch_unreadable_and_missing",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_reports_permission_denial_distinctly",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_flags_dependency_and_installation_mismatches",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_reports_missing_fixed_helper_with_precondition",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_reports_invalid_fixed_installation_as_mismatch",
+          "reason": "macOS candidate preflight"
+        },
+        {
+          "node": "tests.v2.platforms.macos.test_v2_preflight_macos::test_preflight_cli_writes_a_private_report",
+          "reason": "macOS candidate preflight"
+        }
+      ],
+      "passed": 259
+    }
+  },
+  "limits": [
+    "Current source has scoped validation only: 348 passed, 0 failures, 0 errors, 25 macOS platform skips. The entire repository suite was not executed.",
+    "macOS native helper/TCC and real devices were not executed on Windows.",
+    "GitHub master/v2 remain behind Gitee; this task fetched and integrated locally without publishing uncommitted work."
+  ],
+  "validation_summary": {
+    "passed": 348,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 25,
+    "entire_repository_suite_executed": false,
+    "previous_readonly_database_failure": "Not reproduced: all 61 WorkWeb tests passed at the merged source with its original local overlay."
+  }
+}
