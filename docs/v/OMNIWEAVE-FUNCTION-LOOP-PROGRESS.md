@@ -30,6 +30,7 @@
 | `19a2082a` | 台账登记（Android 链路与余项） |
 | `4622e41b` | 终端 Body 能力收口（observe 读账本 + cancel 关会话） |
 | `af5999b9` | Android Body 拒绝/取消/未知三态补齐 |
+| `dc052c0d` | Android 同设备双写者离线专项（T07 模拟收口） |
 
 ## 2. 已跑通的闭环
 
@@ -115,6 +116,14 @@ uv run --no-sync pytest -q -n 0 \
 - **改动**：两个新工具入 `BODY_WORKER_TOOLS` 与 Body 目录、`omniweave_worker_tools` 规格重建元组（§3.1 四处中结算扫描不需要——无槽位）；`owa_terminal_observe` 为只读，自动进入 `worker_readonly_catalog()`。
 - **验证**：`test_worker_plan_reads_the_terminal_ledger`（所有者经 HTTP 开会话 → Worker 读页含该行 `running`，动作行 `owa_terminal_observe/ok`）、`test_worker_plan_closes_one_managed_terminal_session`（引擎审批 → 关闭回执 `cancelled=true`、会话行 `exited`）；批次合并专项 122 项（bodies、终端代次门、Android 设备门、jobs、回执续接、委派、http、调度只读授权）通过；改动文件 pyright 零错误。
 
+### 2.9 发布矩阵 T05/T07 模拟链路收口（`dc052c0d`）
+
+- **指令**：所有者确认以模拟/离线测试核实逻辑与链路真实跑通，实机取证留到正式发布（2026-11-30）。
+- **T05 多 Trigger**：调度源同线程 auto→observe 两 occurrence 的续接用例（`test_following_observe_occurrence_continues_the_live_ticket`）即两条不同有效 Trigger 的生产入口覆盖，矩阵升 `verified_tagged`。**设计事实**：QQ 准入 `dispatch=False`（V1.0 范围 auto 只记录判定），QQ 线程不持有 live plan，QQ 源续接随 QQ auto 接管派发启用后生效——已写入矩阵 gaps，不属缺陷。
+- **T07 Body**：四条纵向链路（桌面/终端/浏览器/Android）全部接通并登记 nodeid；新增 `test_same_device_second_writer_blocked_until_outcome_review`——丢失回执（`drop_after_input`）形成未决动作，账本门以 `android_outcome_unresolved` 拦下第二个已审批写者（fail-closed、无设备效果），独立核查决议后新观测命令恢复派发。矩阵升 `verified_tagged`，真机/真实账号取证保留为发布期 gaps。
+- **过程发现**：ADB 单命令 8 秒连接超时（`Adb.connect` 的 `asyncio.timeout(8)`）——用 `allow_input` 门把输入悬挂超过 8 秒会令动作转 `android_input_unknown`（产品设计行为），双写者测试因此改用 `drop_after_input` 方案，不依赖悬挂时长。
+- **验证**：`test_v2_android.py` 全文件 24 项通过；改动文件 pyright 零错误；发布矩阵 `refreshed.sha=dc052c0d`。
+
 ## 3. 设计约束与踩坑（交接必读）
 
 1. **新增 Body 工具必须同步四处**：`domain/omniweave.py` 的 `BODY_WORKER_TOOLS`、`OmniWeaveService._worker_catalog()` 的 Body 子集、`omniweave_worker_tools` 的规格重建元组、`omniweave_body_actions_settle` 的扫描工具列表。漏掉规格重建元组会让 Worker 以 `delegation_toolset_changed` 失败（桌面、浏览器两次都踩到）。
@@ -141,4 +150,4 @@ uv run --no-sync pytest -q -n 0 \
 
 1. **GitHub 同步**：凭据恢复后 `git push github owa-completion`，回读两端 SHA；建议先核对 `git fetch github` 后 `github/v2` 仍是 `d4ce97ea`，再按祖先关系推送。
 2. **Gitee PR 交付 v2**：具备集成条件后按 Gitee PR 流程把 `owa-completion` 交付合并进 `v2`，合并后由合并人补推 GitHub。
-3. **发布期**：本轮不做候选全量、打包、平台验收与 72 小时结论；正式发布准备时按收口手册第 6、7 节集中安排。
+3. **发布期**：按收口手册第 6、7 节集中安排——冻结新候选（当前新提交未进任何候选）、离线全量零跳过、7c 配对基准、三平台包/真机/干净机、T05/T07 真实条件取证、72 小时到期出报告（窗口至 2026-12-03）。

@@ -122,7 +122,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "功能闭环迭代（owa-completion）：调度 auto 只读授权（54a3a323）、桌面动作回执落账（891c4f09）、Worker→受管浏览器（6a359881）、多 Trigger 订阅续接（3f7b11e0）、Worker→受管终端（9c3ff6ad）、Worker→受管 Android（b4953b30 成功链路 + af5999b9 三态，四类 Body 纵向链路齐）、终端能力收口（4622e41b observe/cancel，所有者确认范围）七项已跑通并验证，bc342edb 合并专项 253 项、Android 批次 120 项、终端批次 122 项通过；本轮进度、设计约束与接续点见 [功能闭环迭代进度](OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md)。余项：GitHub 推送待凭据恢复、Gitee PR 交付 v2（Gitee 已同步至 af5999b9 后的台账提交）。",
+      "next": "功能闭环迭代（owa-completion）：调度 auto 只读授权（54a3a323）、桌面动作回执落账（891c4f09）、Worker→受管浏览器（6a359881）、多 Trigger 订阅续接（3f7b11e0）、Worker→受管终端（9c3ff6ad）、Worker→受管 Android（b4953b30 成功链路 + af5999b9 三态 + dc052c0d 双写者）、终端能力收口（4622e41b observe/cancel）七项已跑通并验证；发布矩阵 T05/T07 按模拟链路刷新为 verified_tagged（dc052c0d），真机与真实账号取证保留为发布期条件。余项：GitHub 推送待凭据恢复、Gitee PR 交付 v2（Gitee 已同步）。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",

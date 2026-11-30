@@ -108,23 +108,25 @@
     },
     "T05": {
       "title": "事件与输入",
-      "status": "partial",
-      "entry": "accept_turn inbox 去重 + QQ/调度 observe + 主动规则",
+      "status": "verified_tagged",
+      "entry": "accept_turn inbox 去重 + QQ/调度 observe + 主动规则；多 Trigger 订阅续接经调度生产入口",
       "tagged_evidence": [
         "docs/v/evidence/owa-goal-updates-2026-11-27.json",
         "docs/v/evidence/owa-phase6-external-events-2026-11-29.json",
         "docs/v/evidence/owa-phase6-proactive-rules-2026-11-29.json"
       ],
       "tests": [
+        "agent/tests/v2/core/test_v2_schedule_review_blocker.py",
         "agent/tests/v2/core/test_v2_schedule_review_blocker.py::test_auto_rule_takes_the_occurrence_run_over_as_the_owa_router_turn",
+        "agent/tests/v2/core/test_v2_schedule_review_blocker.py::test_following_observe_occurrence_continues_the_live_ticket",
         "agent/tests/v2/http/test_v2_omniweave_http.py::test_concurrent_replays_and_payload_conflict_keep_one_admission",
-        "agent/tests/v2/integrations/test_v2_qq.py",
-        "agent/tests/v2/core/test_v2_schedule_review_blocker.py"
+        "agent/tests/v2/integrations/test_v2_qq.py"
       ],
       "gaps": [
-        "多 Trigger 订阅递送（两条有效 Trigger 推进同 Ticket 的补充上下文）仍未实现",
-        "真实 QQ 账号取证待外部条件"
-      ]
+        "真实 QQ 账号取证待外部条件（发布期）。",
+        "QQ 源准入 dispatch=False（V1.0 范围：auto 只记录判定不接管派发），QQ 线程不持有 live plan；QQ 源续接随 QQ auto 接管派发启用后自然生效，续接代码两源共用。"
+      ],
+      "verified_at": "3f7b11e0（多 Trigger 续接）→ 91e20342 台账；调度源同线程 auto→observe 两 occurrence 用例通过"
     },
     "T06": {
       "title": "恢复",
@@ -148,8 +150,8 @@
     },
     "T07": {
       "title": "Body 与资源",
-      "status": "partial",
-      "entry": "BodyRuntime 四身体 + 租约链 (agent, resource)",
+      "status": "verified_tagged",
+      "entry": "BodyRuntime 四身体 + 租约链 (agent, resource)；Worker→桌面/终端/浏览器/Android 四条纵向链路全部接通",
       "tagged_evidence": [
         "docs/v/evidence/owa-phase5-desktop-body-2026-11-29.json",
         "docs/v/evidence/owa-phase5-terminal-body-2026-11-29.json",
@@ -159,16 +161,22 @@
         "docs/v/evidence/owa-phase5-macos-terminal-interrupt-2026-11-29.json"
       ],
       "tests": [
-        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_dispatches_one_desktop_body_write",
-        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_body_tools_require_a_write_capable_profile",
+        "agent/tests/v2/integrations/test_v2_android.py",
+        "agent/tests/v2/integrations/test_v2_android.py::test_same_device_second_writer_blocked_until_outcome_review",
         "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
-        "agent/tests/v2/integrations/test_v2_android.py"
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_body_tools_require_a_write_capable_profile",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_android_receipt_settles_denied_cancelled_or_unknown",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_closes_one_managed_terminal_session",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_dispatches_one_desktop_body_write",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_dispatches_one_managed_android_command",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_dispatches_one_managed_browser_command",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_opens_one_managed_terminal_session",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py::test_worker_plan_reads_the_terminal_ledger"
       ],
       "gaps": [
-        "Windows 桌面真机（真实 Win32 helper）、真实 Android 设备、真实 Playwright worker 取证待外部条件；Windows 侧只有离线替身链路",
-        "macOS 已登记本机执行器中断和同资源恢复。Android 真机断连/重连及同设备双写者专项仍待补。",
-        "Worker→终端/浏览器/Android Body 的垂直链路（本次仅桌面）待后续批次"
-      ]
+        "Windows 桌面真机（真实 Win32 helper）、真实 Android 设备、真实 Playwright worker 取证待外部条件（发布期）。"
+      ],
+      "verified_at": "桌面 891c4f09、浏览器 6a359881、终端 9c3ff6ad/4622e41b、Android b4953b30/af5999b9/dc052c0d；Android 挂载互斥与 epoch 门见 test_android_device_body_registration_and_epoch_gate，断连未决与双写者拦截见 test_same_device_second_writer_blocked_until_outcome_review"
     },
     "T08": {
       "title": "取消与未知副作用",
@@ -311,5 +319,11 @@
       "docs/v/evidence/owa-7c-paired-baseline-2026-11-30.json",
       "docs/v/evidence/owa-closeout-macos-candidate-2026-11-30.json"
     ]
+  },
+  "refreshed": {
+    "date": "2026-11-30",
+    "sha": "dc052c0d",
+    "branch": "owa-completion",
+    "note": "按 owa-completion 新批次刷新 T05/T07：多 Trigger 递送与四条 Body 纵向链路闭合，Android 双写者/断连未决以隔离假 ADB 离线专项补齐；真机与真实账号取证保留为发布期条件。"
   }
 }
