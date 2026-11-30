@@ -354,6 +354,7 @@ export class WorkbenchClient {
           at: text(row.created_at),
           // 回复要挂上自己那次运行的调用链；run_id 由会话消息投影直接给出。
           runId: text(row.run_id),
+          images: Array.isArray(row.images) ? row.images : [],
           artifacts: delivery ? artifacts(delivery.artifacts) : [],
           delivery: delivery !== null,
           deliveryVersion: delivery && Number.isInteger(delivery.goal_version) ? delivery.goal_version : null,
@@ -685,6 +686,7 @@ export class WorkbenchClient {
     const body = { session_id: session || null, key, message };
     if (picks?.mode) body.mode = picks.mode;
     if (picks?.skillIds?.length) body.skill_ids = picks.skillIds.slice(0, 4);
+    if (picks?.imageIds?.length) body.image_ids = picks.imageIds.slice(0, 4);
     if (goalUpdate) {
       body.goal_update = {
         ticket_id: goalUpdate.ticketId,
@@ -705,6 +707,28 @@ export class WorkbenchClient {
   /** Per-run tier decision and provider-reported token usage. */
   async routingReport(runId, signal) {
     return json(await this.#request(this.#scope("/runs/" + encodeURIComponent(runId) + "/routing"), signal));
+  }
+
+  /** Upload one image (raw body, ≤16 MiB) and return its registration record. */
+  async uploadImage(file, signal) {
+    const headers = { Authorization: "Bearer " + this.#token };
+    const response = await reachable(root + this.#scope("/images"), {
+      method: "POST",
+      body: file,
+      headers,
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+    });
+    if (!response.ok) throw new RequestError(response.status);
+    return json(response);
+  }
+
+  /** Fetch one object's bytes as a blob (message image thumbnails). */
+  async objectBlob(objectId, signal) {
+    const path = "/objects/" + encodeURIComponent(objectId) + "/content";
+    return (await this.#request(this.#scope(path), signal)).blob();
   }
 
   async #ticket(session, signal) {

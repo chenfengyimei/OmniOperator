@@ -8,9 +8,9 @@
   <script src="theme.js?v=3"></script>
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261201w021">
   <link rel="stylesheet" href="tokens.css?v=11">
-  <link rel="stylesheet" href="workspace.css?v=57">
+  <link rel="stylesheet" href="workspace.css?v=58">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=72"></script>
+  <script type="module" src="app.js?v=73"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -233,6 +233,13 @@
                   </label>
                   <button id="skill-turn-clear" class="dock-chip" type="button" title="清空本轮技能选择">清空</button>
                   <p id="skill-turn-status" class="dock-note" role="status"></p>
+                  <label class="dock-pick dock-image" title="附加图片：每条消息最多 4 张，单张上限 16 MiB">
+                    <svg class="pane-icon" aria-hidden="true"><use href="#i-plus"/></svg>
+                    <span>附加图片</span>
+                    <input id="image-file" class="sr-only" type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif" aria-label="选择要附加的图片">
+                  </label>
+                  <div id="image-drafts" class="image-drafts" role="list" aria-label="待附加的图片"></div>
                 </div>
                 <p id="composer-status" role="status"></p>
                 <span class="dock-meta sr-only"><kbd>Enter</kbd>发送 <kbd>Shift</kbd>+<kbd>Enter</kbd>换行</span>

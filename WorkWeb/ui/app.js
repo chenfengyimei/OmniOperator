@@ -21,6 +21,10 @@ const detail = element("artifact-dialog");
 const approvalDialog = element("approval-dialog");
 const narrow = matchMedia("(max-width: 900px)");
 const drafts = new Map();
+/** 每个会话待附加的图片记录（object_id/width/height/bytes），只留在内存里。 */
+const imageDrafts = new Map();
+/** 当前会话消息缩略图用的 objectURL，切会话或重渲染时回收。 */
+let imageUrls = [];
 const positions = new Map();
 let conversationFocus = null;
 const artifactSelections = new Map();
@@ -420,6 +424,8 @@ function clearSessionSurface() {
   element("artifacts-status").hidden = true;
   messageEmpty.hidden = false;
   messageEmpty.textContent = "让人物在数字具身中真实地生活。";
+  imageDrafts.clear();
+  renderImageDrafts();
   renderMessages([], false);
   renderSessions();
 }
@@ -2983,6 +2989,43 @@ function messageChain(current, source) {
   return chain.node;
 }
 
+/** 会话消息携带的图片：缩略图（对象内容按需拉取）加尺寸说明，不显示原始字节。 */
+function messageImages(parts) {
+  const wrap = child("div", "", "message-images");
+  for (const part of parts.slice(0, 4)) {
+    if (!part || typeof part !== "object") continue;
+    const objectId = typeof part.object_id === "string" ? part.object_id : "";
+    const width = Number(part.width) || 0;
+    const height = Number(part.height) || 0;
+    const figure = child("figure", "", "message-image");
+    if (objectId && client) {
+      const img = document.createElement("img");
+      img.alt = "会话图片" + (width && height ? ` ${width} × ${height}` : "");
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.classList.add("message-image-thumb");
+      const api = client;
+      void (async () => {
+        try {
+          const blob = await api.objectBlob(objectId, AbortSignal.timeout(15000));
+          if (api !== client) return;
+          const url = URL.createObjectURL(blob);
+          imageUrls.push(url);
+          img.src = url;
+        } catch {
+          img.remove();
+        }
+      })();
+      figure.append(img);
+    }
+    figure.append(child("figcaption",
+      `图片 ${width || "?"} × ${height || "?"}`,
+      "message-image-caption"));
+    wrap.append(figure);
+  }
+  return wrap;
+}
+
 function renderPendingRun(current) {
   const last = current.rows.at(-1);
   const run = last?.role === "user" && current.runs.find((row) =>
@@ -3074,6 +3117,8 @@ function renderMessages(rows, follow, position) {
   const current = selection;
   const focused = threadLog.contains(document.activeElement) ? document.activeElement : null;
   const shownRuns = new Set();
+  for (const url of imageUrls) URL.revokeObjectURL(url);
+  imageUrls = [];
   threadLog.replaceChildren(messageEmpty, ...rows.map((row) => {
     const article = child("article", "", "message message-" + row.role);
     article.dataset.role = row.role;
@@ -3087,6 +3132,8 @@ function renderMessages(rows, follow, position) {
     };
     if (isUser) {
       const column = child("div", "", "message-column");
+      const parts = Array.isArray(row.images) ? row.images : [];
+      if (parts.length) column.append(messageImages(parts));
       const bubble = child("div", "", "message-bubble");
       bubble.append(messageText(row.text, true));
       column.append(bubble);
@@ -3109,6 +3156,8 @@ function renderMessages(rows, follow, position) {
       column.append(messageChain(current, row));
       if (row.runId) shownRuns.add(row.runId);
     }
+    const parts = Array.isArray(row.images) ? row.images : [];
+    if (parts.length) column.append(messageImages(parts));
     const bubble = child("div", "", "message-bubble");
     bubble.append(messageText(row.text, false));
     column.append(bubble);
@@ -3935,7 +3984,81 @@ function renderModelBanner() {
 function turnPicks() {
   const mode = element("chat-mode").value;
   const skillIds = [...element("skill-turn").selectedOptions].map((option) => option.value).filter(Boolean);
-  return { mode: mode || null, skillIds };
+  const imageIds = (imageDrafts.get(selection ? selection.id : "") || [])
+    .map((image) => image.objectId).filter(Boolean);
+  return { mode: mode || null, skillIds, imageIds };
+}
+
+const imageByteFormat = new Intl.NumberFormat("zh-CN", { maximumFractionDigits: 0 });
+
+/** 渲染「更多」面板里的待附加图片 chips：只显示尺寸与字节数，不显示内容。 */
+function renderImageDrafts() {
+  const host = element("image-drafts");
+  if (!host) return;
+  const rows = imageDrafts.get(selection ? selection.id : "") || [];
+  host.replaceChildren(...rows.map((image, index) => {
+    const item = child("span", "", "image-draft");
+    item.setAttribute("role", "listitem");
+    item.append(child("span",
+      `图片 ${image.width || "?"} × ${image.height || "?"} · ${imageByteFormat.format(image.bytes || 0)} 字节 · 已登记，待附加`,
+      "image-draft-text"));
+    const remove = child("button", "移除", "text-button image-draft-remove");
+    remove.type = "button";
+    remove.setAttribute("aria-label", "移除待附加图片");
+    remove.addEventListener("click", () => {
+      const current = imageDrafts.get(selection ? selection.id : "") || [];
+      current.splice(index, 1);
+      renderImageDrafts();
+    });
+    item.append(remove);
+    return item;
+  }));
+  host.hidden = rows.length === 0;
+}
+
+const IMAGE_LIMIT = 4;
+const IMAGE_MAX_BYTES = 16 * 1024 * 1024;
+
+async function addImageDraft(file) {
+  const key = selection ? selection.id : "";
+  if (!client) return;
+  const rows = imageDrafts.get(key) || [];
+  if (rows.length >= IMAGE_LIMIT) {
+    element("composer-status").textContent = "每条消息最多 4 张图片，先发送或移除再附加。";
+    return;
+  }
+  if (file.size > IMAGE_MAX_BYTES) {
+    element("composer-status").textContent = "图片超过 16 MiB 上限，压缩后再试。";
+    return;
+  }
+  const api = client;
+  element("composer-status").textContent = "正在校验并登记图片…";
+  try {
+    const record = await api.uploadImage(file, AbortSignal.timeout(35000));
+    if (api !== client || selection?.id !== key) return;
+    const objectId = typeof record.object_id === "string" && record.object_id ? record.object_id
+      : typeof record.id === "string" ? record.id : "";
+    if (!objectId) throw new Error("image_record");
+    const current = imageDrafts.get(key) || [];
+    if (current.some((row) => row.objectId === objectId)) return;
+    current.push({
+      objectId,
+      width: Number(record.width) || 0,
+      height: Number(record.height) || 0,
+      bytes: Number(record.bytes) || file.size,
+    });
+    imageDrafts.set(key, current);
+    element("composer-status").textContent = "图片已登记，随下一条消息附加。";
+    renderImageDrafts();
+  } catch (error) {
+    if (api !== client) return;
+    const status = error instanceof RequestError ? error.status : 0;
+    element("composer-status").textContent =
+      status === 413 ? "图片超过实例的 16 MiB 上限。"
+        : status === 408 ? "图片登记超时，请重试。"
+          : status === 503 ? "实例暂不接受图片上传（上传位已满或能力未启用）。"
+            : "图片没有登记成功，请重试。";
+  }
 }
 
 let skillLoadToken = 0;
@@ -3985,6 +4108,7 @@ function setSendState(status) {
   draft.disabled = !ready || !current || historical || busy || unbound;
   send.disabled = !ready || !current || historical || busy || !draft.value.trim() || model || unbound;
   element("chat-mode").disabled = draft.disabled;
+  element("image-file").disabled = draft.disabled;
   element("skill-turn").disabled = draft.disabled || !client;
   element("skill-turn-clear").disabled = element("skill-turn").disabled;
   element("dock-more").disabled = !ready;
@@ -4061,6 +4185,7 @@ function openSession(session) {
   renderApprovalSummary(requested);
   renderCoordination(null);
   draft.value = drafts.get(requested.id) || "";
+  renderImageDrafts();
   element("artifact-preview").hidden = true;
   element("artifacts-status").textContent = client && requested.id ? "正在查看产物…" : "";
   renderArtifactChoices(requested);
@@ -4442,6 +4567,10 @@ async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
     sending = false;
     sendingSelection = undefined;
     if (clearDraft) drafts.delete(sender.id);
+    if (clearDraft) {
+      imageDrafts.delete(sender.id);
+      renderImageDrafts();
+    }
     await acceptReceipt(api, sender, receipt, pending);
     receiptCheck?.abort();
     const check = receiptCheck = new AbortController();
@@ -4934,6 +5063,11 @@ element("skill-turn").addEventListener("change", () => {
   }
   element("skill-turn-status").textContent = chosen.length ?
     "本轮使用 " + chosen.length + " 个技能。" : "最多选 4 个；不选则按空间设置。";
+});
+element("image-file").addEventListener("change", () => {
+  const file = element("image-file").files[0];
+  element("image-file").value = "";
+  if (file) void addImageDraft(file);
 });
 messages.addEventListener("scroll", () => {
   rememberReadingPosition();
