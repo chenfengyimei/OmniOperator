@@ -331,6 +331,18 @@ button.state-pill { min-height: 28px; }
 .message-copy .pane-icon { width: 13px; height: 13px; }
 .message:hover .message-copy, .message-copy:focus-visible { opacity: 1; }
 .message-copy:hover { background: var(--surface-muted); color: var(--ink); }
+.message-erase {
+  color: var(--faint); opacity: 0; padding: 1px 5px;
+  transition: opacity .12s var(--ease);
+}
+.message:hover .message-erase, .message-erase:focus-visible { opacity: 1; }
+.message-erase:hover { background: var(--danger-soft); color: var(--danger); }
+.quiet-button[data-danger="true"] {
+  color: var(--danger); border-color: color-mix(in srgb, var(--danger) 34%, transparent);
+}
+.quiet-button[data-danger="true"]:hover {
+  background: var(--danger-soft);
+}
 .message-author {
   min-width: 0; overflow: hidden; color: var(--ink); font-weight: 650;
   letter-spacing: .005em; text-overflow: ellipsis; white-space: nowrap;

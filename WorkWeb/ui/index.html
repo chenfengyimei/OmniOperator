@@ -8,9 +8,9 @@
   <script src="theme.js?v=3"></script>
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261201w021">
   <link rel="stylesheet" href="tokens.css?v=11">
-  <link rel="stylesheet" href="workspace.css?v=59">
+  <link rel="stylesheet" href="workspace.css?v=60">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=76"></script>
+  <script type="module" src="app.js?v=77"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -806,6 +806,24 @@
     <footer class="dialog-actions">
       <button id="revise-cancel" class="quiet-button" type="button">取消</button>
       <button id="revise-submit" class="primary-button" type="button">提交修订</button>
+    </footer>
+  </dialog>
+
+  <dialog id="erase-dialog" aria-labelledby="erase-title" aria-describedby="erase-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="erase-title" tabindex="-1">遗忘消息与派生内容</h2>
+        <p id="erase-copy"></p>
+      </div>
+      <button id="close-erase" class="close-button" type="button" aria-label="关闭遗忘确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p class="dialog-note">删除指定原文会清除关联记忆和摘要，并停用本会话已有的历史上下文；相关运行在回收在途请求后结束。未知外部动作仍需核查。</p>
+      <p id="erase-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="erase-cancel" class="quiet-button" type="button">保留</button>
+      <button id="erase-confirm" class="quiet-button" type="button" data-danger="true">确认遗忘</button>
     </footer>
   </dialog>
 

@@ -639,6 +639,13 @@ export class WorkbenchClient {
     if ((await json(response)).erased !== true) throw new ProtocolError("document_erase");
   }
 
+  /** 遗忘一条消息及其派生内容：原文删除会连带清除关联记忆与摘要并停用已有历史上下文。 */
+  async forgetMessage(messageId, signal) {
+    const path = "/messages/" + encodeURIComponent(messageId);
+    const response = await this.#request(this.#scope(path), signal, undefined, "DELETE");
+    if ((await json(response)).erased !== true) throw new ProtocolError("message_erase");
+  }
+
   async uploadObject(content, mediaType, signal) {
     const response = await reachable(root + this.#scope("/objects"), {
       method: "POST",

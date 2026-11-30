@@ -28,6 +28,7 @@ let imageUrls = [];
 /** 每个会话的本地发送队列（网络失败时入队，显式重发复用原幂等键），只留在内存里。 */
 const sendQueue = new Map();
 let queueSending = false;
+let eraseTarget = null;
 const QUEUE_LIMIT = 20;
 const QUEUE_TEXT_LIMIT = 4000;
 // 服务端单次返回最近 50 条消息（repository.messages 默认 limit=50），
@@ -3260,6 +3261,26 @@ function copyButton(text, source) {
   return button;
 }
 
+/** 遗忘入口：删除这条原文会连带清除关联记忆与摘要并停用已有历史上下文，必须先确认。 */
+function eraseButton(row) {
+  const button = child("button", "遗忘", "text-button message-erase");
+  button.type = "button";
+  button.title = "遗忘这条消息与派生内容";
+  button.setAttribute("aria-label", "遗忘这条消息与派生内容");
+  button.addEventListener("click", () => {
+    if (!client || !row?.id) return;
+    eraseTarget = row;
+    const excerpt = String(row.text || "").trim().replace(/\s+/g, " ").slice(0, 60);
+    element("erase-copy").textContent = excerpt ?
+      "将删除这条已载入的原文：" + excerpt + "。" :
+      "将删除这条已载入的消息。";
+    element("erase-status").textContent = "";
+    element("erase-dialog").showModal();
+    element("erase-title").focus();
+  });
+  return button;
+}
+
 function renderMessages(rows, follow, position) {
   const top = messages.scrollTop;
   const current = selection;
@@ -3289,6 +3310,7 @@ function renderMessages(rows, follow, position) {
       const time = stamp("message-time");
       if (time) foot.append(time);
       foot.append(copyButton(row.text, bubble));
+      foot.append(eraseButton(row));
       column.append(foot);
       article.append(column);
       return article;
@@ -3311,6 +3333,7 @@ function renderMessages(rows, follow, position) {
     column.append(bubble);
     const foot = child("div", "", "message-foot");
     foot.append(copyButton(row.text, bubble));
+    foot.append(eraseButton(row));
     column.append(foot);
     article.append(column);
     return article;
@@ -5298,6 +5321,39 @@ messages.addEventListener("scroll", () => {
 }, { passive: true });
 element("jump-latest").addEventListener("click", jumpToLatest);
 element("queue-send").addEventListener("click", () => void sendQueuedHead());
+
+element("erase-cancel").addEventListener("click", () => element("erase-dialog").close());
+element("close-erase").addEventListener("click", () => element("erase-dialog").close());
+element("erase-confirm").addEventListener("click", async () => {
+  const target = eraseTarget;
+  const session = selection;
+  const api = client;
+  if (!target?.id || !api) return;
+  const confirm = element("erase-confirm");
+  confirm.disabled = true;
+  element("erase-status").textContent = "正在遗忘…";
+  try {
+    await api.forgetMessage(target.id, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    element("erase-dialog").close();
+    if (session && selection?.id === session.id) {
+      await loadConversation(selection);
+      notifySession("已遗忘。此前历史已退出后续上下文，新消息将建立新的上下文范围。");
+    }
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 401) {
+      element("erase-dialog").close();
+      expireConnection();
+      return;
+    }
+    element("erase-status").textContent =
+      error instanceof RequestError && error.status >= 400 && error.status < 500 ?
+        "这条消息未能遗忘，请稍后再试或核查权限。" :
+        "遗忘结果待确认；重开这段会话核对它是否已消失。";
+  } finally {
+    confirm.disabled = false;
+  }
+});
 window.addEventListener("resize", syncJumpLatest);
 document.addEventListener("keydown", (event) => {
   if (!openedPane || document.querySelector("dialog[open]")) return;
