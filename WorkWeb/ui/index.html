@@ -7,9 +7,9 @@
   <title>OmniOperator · 数字具身智能工作台</title>
   <script src="theme.js?v=2"></script>
   <link rel="stylesheet" href="tokens.css?v=9">
-  <link rel="stylesheet" href="workspace.css?v=41">
-  <link rel="stylesheet" href="workspace-nav.css?v=5">
-  <script type="module" src="app.js?v=58"></script>
+  <link rel="stylesheet" href="workspace.css?v=45">
+  <link rel="stylesheet" href="workspace-nav.css?v=6">
+  <script type="module" src="app.js?v=62"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -30,6 +30,7 @@
     <symbol id="i-agent" viewBox="0 0 64 44"><path d="M14 22C20 8 40 5 53 15 56 17.5 57.5 20 58 22 57.5 24 56 26.5 53 29 40 39 20 36 14 22Z"/><path d="M13 22 2 10C5.5 15.5 5.5 28.5 2 34Z"/><circle cx="46" cy="17.5" r="2.6" fill="var(--moss-soft)"/></symbol>
     <symbol id="i-model" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5v2.5m6-2.5v2.5M9 19v2.5m6-2.5v2.5M2.5 9H5m-2.5 6H5M19 9h2.5M19 15h2.5"/></symbol>
     <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5 5v14m5-12h9m-9 5h6m-6 5h9"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
   </svg>
   <a class="skip-link" href="#workspace">跳到会话内容</a>
 
@@ -114,6 +115,7 @@
           <p id="session-empty" class="empty-note" hidden>没有找到相符的会话，换一个词试试。</p>
           <p id="session-footer" class="session-footer">草稿仅保留在当前页面</p>
         </section>
+        <div id="session-menu" class="session-menu" role="menu" aria-label="会话操作" hidden></div>
       </div>
     </aside>
 
@@ -143,15 +145,13 @@
         </section>
 
         <header id="session-head" class="session-head" hidden>
+          <h1 id="session-title">主会话</h1>
           <div class="reading-column">
             <div class="session-kicker">
-              <span id="session-state" class="state-pill"></span>
               <span id="session-ticket"></span>
               <button id="revise-goal" class="inline-button" type="button" hidden>修订目标</button>
-              <button id="export-transcript" class="inline-button" type="button" hidden>导出对话</button>
               <button id="session-approval-link" class="state-pill" type="button" data-open-page="approvals" hidden></button>
             </div>
-            <h1 id="session-title">主会话</h1>
             <div class="session-byline">
               <p id="session-context"></p>
               <div id="session-work-meta" class="session-work-meta" hidden>

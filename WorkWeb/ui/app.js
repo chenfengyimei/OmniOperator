@@ -373,8 +373,6 @@ function clearSessionSurface() {
   element("session-clarification").hidden = true;
   element("session-title").textContent = "主会话";
   element("session-context").textContent = "";
-  element("session-state").textContent = "";
-  element("session-state").removeAttribute("data-state");
   element("session-ticket").textContent = "";
   element("session-work-meta").hidden = true;
   element("worker-total").hidden = true;
@@ -390,7 +388,6 @@ function clearSessionSurface() {
   messageEmpty.hidden = false;
   messageEmpty.textContent = "让人物在数字具身中真实地生活。";
   renderMessages([], false);
-  updateTranscriptExport();
   renderSessions();
 }
 
@@ -2355,6 +2352,24 @@ function renderSessions(keepFocus = false) {
     control.replaceChildren(heading);
     if (session.note) control.append(child("span", session.note, "session-note"));
     control.append(child("span", meta, "session-meta"));
+    const more = child("button", "", "session-more");
+    more.type = "button";
+    more.title = "会话操作：" + session.title;
+    more.setAttribute("aria-label", "会话操作");
+    more.setAttribute("aria-haspopup", "menu");
+    more.setAttribute("aria-expanded", "false");
+    const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    glyph.setAttribute("class", "pane-icon");
+    glyph.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#i-more");
+    glyph.append(use);
+    more.append(glyph);
+    more.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleSessionMenu(session, more);
+    });
+    item.append(more);
     return item;
   }));
   const empty = element("session-empty");
@@ -2370,6 +2385,59 @@ function renderSessions(keepFocus = false) {
   }
   if (keepFocus) list.querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
 }
+
+let sessionMenuTrigger = null;
+
+function closeSessionMenu(restoreFocus = false) {
+  const menu = element("session-menu");
+  if (menu.hidden) return;
+  menu.hidden = true;
+  menu.replaceChildren();
+  if (sessionMenuTrigger) {
+    sessionMenuTrigger.setAttribute("aria-expanded", "false");
+    if (restoreFocus && sessionMenuTrigger.isConnected) sessionMenuTrigger.focus({ preventScroll: true });
+  }
+  sessionMenuTrigger = null;
+}
+
+function toggleSessionMenu(session, trigger) {
+  const menu = element("session-menu");
+  if (sessionMenuTrigger === trigger && !menu.hidden) {
+    closeSessionMenu();
+    return;
+  }
+  closeSessionMenu();
+  sessionMenuTrigger = trigger;
+  trigger.setAttribute("aria-expanded", "true");
+  const exportItem = child("button", "导出对话", "session-menu-item");
+  exportItem.type = "button";
+  exportItem.setAttribute("role", "menuitem");
+  exportItem.addEventListener("click", () => {
+    closeSessionMenu();
+    void exportSessionTranscript(session);
+  });
+  menu.append(exportItem);
+  menu.hidden = false;
+  const box = trigger.getBoundingClientRect();
+  const width = menu.offsetWidth;
+  const height = menu.offsetHeight;
+  const left = Math.max(8, Math.min(box.right - width, window.innerWidth - width - 8));
+  const top = box.bottom + 4 + height <= window.innerHeight - 8 ? box.bottom + 4 : Math.max(8, box.top - height - 4);
+  menu.style.left = left + "px";
+  menu.style.top = top + "px";
+  exportItem.focus({ preventScroll: true });
+}
+
+document.addEventListener("click", (event) => {
+  const menu = element("session-menu");
+  if (menu.hidden || menu.contains(event.target) || sessionMenuTrigger?.contains(event.target)) return;
+  closeSessionMenu();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeSessionMenu(true);
+});
+window.addEventListener("resize", () => closeSessionMenu());
+element("session-list").addEventListener("scroll", () => closeSessionMenu(), { passive: true });
 
 function isFollowingMessages() {
   return messages.scrollHeight - messages.scrollTop - messages.clientHeight < 36;
@@ -2828,13 +2896,13 @@ function renderMessages(rows, follow, position) {
       const sender = child("strong", name, "message-sender");
       sender.title = name;
       sender.dir = "auto";
-      const column = child("div", "", "message-column");
       const bubble = child("div", "", "message-bubble");
       bubble.append(messageText(row.text, true));
-      column.append(bubble);
-      const time = stamp("message-time message-time-outside");
-      if (time) column.append(time);
-      article.append(sender, column);
+      const meta = child("div", "", "message-meta");
+      meta.append(sender);
+      const time = stamp("message-time");
+      if (time) meta.append(time);
+      article.append(bubble, meta);
       return article;
     }
     article.append(messageAvatar());
@@ -2872,15 +2940,6 @@ function renderActivitySummary(current) {
   setSendState();
   if (client && follow && current === selection && conversationVisible() && current.loaded) followLatestMessages();
   else syncJumpLatest();
-}
-
-function renderSessionState(current) {
-  const awaiting = Boolean(client) && scopedClarifications(current).length > 0;
-  const latest = current.runs.at(-1)?.state;
-  const state = element("session-state");
-  state.dataset.state = awaiting ? "waiting_approval" : Object.hasOwn(runLabels, latest) ? latest : "";
-  state.textContent = awaiting ? "等待你的回答" : Object.hasOwn(runLabels, latest) ? runLabels[latest] :
-    !current.id ? "新会话" : current.id === workspace.mainId ? "主会话已选定" : "会话记录";
 }
 
 function renderApprovalSummary(current) {
@@ -2940,7 +2999,6 @@ async function refreshApprovalSummary(current) {
     current.clarifications = clarifications;
     renderApprovalSummary(current);
     renderClarificationSummary(current);
-    renderSessionState(current);
     if (current === selection) setSendState();
     if (!client) renderActivitySummary(current);
   } catch (error) {
@@ -3398,7 +3456,6 @@ async function refreshActivitySummary(current) {
   }
   if (current !== selection || revision !== current.activityRevision) return;
   current.runs = rows;
-  renderSessionState(current);
   renderApprovalSummary(current);
   renderClarificationSummary(current);
   renderActivitySummary(current);
@@ -3493,19 +3550,27 @@ function showArtifact(current, artifact, keepFocus = false, retry = false) {
   return request.promise;
 }
 
-function updateTranscriptExport() {
-  element("export-transcript").hidden = !selection || !Array.isArray(selection.rows) || selection.rows.length === 0;
-}
-
-function downloadTranscript() {
-  const current = selection;
-  if (!current || !Array.isArray(current.rows) || current.rows.length === 0) {
+async function exportSessionTranscript(session) {
+  let rows = session === selection ? selection.rows : undefined;
+  if (!Array.isArray(rows)) {
+    if (!client) rows = demoThreads[session.id] ?? [];
+    else {
+      try {
+        rows = await client.messages(session.id, AbortSignal.timeout(10000));
+      } catch (error) {
+        if (error instanceof RequestError && error.status === 401) expireConnection();
+        element("composer-status").textContent = "暂时读不到这段会话，稍后再试导出。";
+        return;
+      }
+    }
+  }
+  if (!rows.length) {
     element("composer-status").textContent = "还没有可导出的对话。";
     return;
   }
-  const title = element("session-title").textContent.trim() || "对话";
+  const title = (session.title || "").trim() || "对话";
   const lines = ["# " + title, ""];
-  for (const row of current.rows) {
+  for (const row of rows) {
     const when = row.at ? formatDate(row.at, timeFormat) : "";
     const who = row.role === "user" ? (ownerDisplayName || "你") : "Agent";
     lines.push("## " + who + (when ? " · " + when : ""), "", row.text || "", "");
@@ -3544,7 +3609,6 @@ async function loadConversation(current, follow = false) {
     const followNow = visible && (saved?.following ?? (Boolean(client) && (follow || (!firstLoad && nearEnd))));
     renderMessages(rows, followNow, saved?.top);
   }
-  updateTranscriptExport();
   rememberReadingPosition();
   syncJumpLatest();
   void refreshApprovalSummary(current);
@@ -3626,7 +3690,6 @@ async function bindCurrentSession() {
     workspace = { ...workspace, mainId: bound, canStart: false, workflow: { enabled: true, bound: true } };
     if (current?.id === bound) {
       renderSessions();
-      renderSessionState(current);
       void loadConversation(current);
       setSendState();
     } else {
@@ -3749,9 +3812,8 @@ function openSession(session) {
   const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
   const context = !requested.id ?
     (client ? (unbound ? "先绑定主会话，才能在这里发令" : "发送第一条消息后由实例创建") : "演示会话 · " + workspace.name) :
-    requested.id === workspace.mainId ? workspace.name + " · 主会话" : "会话记录";
+    "";
   element("session-context").textContent = client ? context : "演示会话 · " + workspace.name;
-  renderSessionState(requested);
   renderApprovalSummary(requested);
   renderCoordination(null);
   draft.value = drafts.get(requested.id) || "";
@@ -3759,7 +3821,6 @@ function openSession(session) {
   element("artifacts-status").textContent = client && requested.id ? "正在查看产物…" : "";
   renderArtifactChoices(requested);
   renderMessages([], false);
-  updateTranscriptExport();
   if (client && requested.id) {
     element("artifact-empty").hidden = true;
     messageEmpty.hidden = true;
@@ -4424,7 +4485,6 @@ element("approval-deny").addEventListener("click", () => {
 element("stop").addEventListener("click", () => void stopRun());
 element("bind-main-session").addEventListener("click", () => void bindCurrentSession());
 element("revise-goal").addEventListener("click", openReviseDialog);
-element("export-transcript").addEventListener("click", downloadTranscript);
 element("close-revise").addEventListener("click", closeReviseDialog);
 element("revise-cancel").addEventListener("click", closeReviseDialog);
 element("revise-submit").addEventListener("click", () => void submitRevision());

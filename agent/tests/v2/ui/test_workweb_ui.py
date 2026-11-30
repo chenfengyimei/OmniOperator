@@ -457,7 +457,7 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(page.locator("#session-context")).to_contain_text("演示会话")
         expect(page.locator("body")).not_to_contain_text("校园助手")
         expect(page.locator("#view-location")).to_have_text("主会话")
-        expect(page.locator("#thread-log .message-user > .message-sender")).to_have_text("你")
+        expect(page.locator("#thread-log .message-user .message-meta .message-sender")).to_have_text("你")
         expect(page.locator("#session-ticket")).to_have_text("Ticket 演示 · 目标 v1")
         expect(page.locator("#worker-total")).to_have_text("2 个 Worker")
         expect(page.locator("#task-total")).to_have_text("3 项任务")
@@ -473,7 +473,7 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(chain.locator(".chain-body")).to_be_hidden()
         expect(page.locator("#jump-latest")).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        # Agent 侧带头像与署名行；用户侧保留姓名列、时间在气泡外。
+        # Agent 侧带头像贴左；用户侧气泡贴右，署名与时间在气泡右侧。
         expect(page.locator("#thread-log .message-assistant .message-avatar").first).to_be_visible()
         expect(page.locator("#thread-log .message-user .message-avatar")).to_have_count(0)
         assert page.locator("#thread-log").evaluate(
@@ -485,10 +485,9 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
               const reply = rect('.message-assistant .message-bubble');
               const stamp = rect('.message-user .message-time');
               const userBubble = rect('.message-user .message-bubble');
-              return Math.abs(sender.left - bounds.left) <= 1 && sender.width >= 59 &&
-                     sender.right < userBubble.left &&
-                     Math.abs(userBubble.right - bounds.right) <= 1 &&
-                     stamp.top >= userBubble.bottom - 1 &&
+              return sender.left >= userBubble.right - 1 &&
+                     Math.abs(sender.right - bounds.right) <= 1 &&
+                     stamp.top >= sender.bottom - 1 &&
                      Math.abs(avatar.left - bounds.left) <= 1 &&
                      avatar.right <= reply.left + 1;
             }"""
@@ -671,7 +670,6 @@ def test_work_summary_reads_the_selected_ticket_and_approval_scope(ui_browser, w
         page.locator("#owner-token").fill("local-fixture-token")
         page.locator("#connect").click()
         expect(page.locator("#session-ticket")).to_have_text("Ticket test-tic · 目标 v2")
-        expect(page.locator("#session-state")).to_have_text("等待确认")
         expect(page.locator("#worker-total")).to_have_text("1 个 Worker")
         expect(page.locator("#task-total")).to_have_text("1 项任务")
         expect(page.locator("#approval-count")).to_have_text("2")
@@ -1305,7 +1303,7 @@ def test_collaboration_binding_missing_explains_the_next_step(ui_browser, workwe
         page.get_by_role("button", name="过去的协作", exact=True).click()
         expect(page.locator("#messages")).to_contain_text("旧记录")
         expect(page.locator("#send")).to_be_disabled()
-        expect(page.locator("#session-context")).to_have_text("会话记录")
+        expect(page.locator("#session-context")).to_be_empty()
     finally:
         context.close()
 
@@ -1506,7 +1504,6 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         expect(page.locator("#session-approval")).to_be_visible()
         expect(page.locator("#session-approval-description")).to_contain_text("保存记忆")
         expect(page.locator("#session-approval-scope")).to_contain_text("只执行这一次")
-        expect(page.locator("#session-state")).to_have_text("等待确认")
         expect(page.locator("#approval-count")).to_have_text("1")
         expect(page.locator("#stop")).to_be_visible()
         expect(page.locator(".message-live .chain-empty")).to_have_text("等待调用记录…")
@@ -1520,7 +1517,7 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         page.locator("#approval-confirm").click()
         expect(page.locator("#session-notice")).to_contain_text("已记录这次允许")
         expect(page.locator("#thread-log .message-assistant")).to_contain_text(MEMORY_REPLY)
-        expect(page.locator("#session-state")).to_have_text("已完成")
+        expect(page.locator("#session-state")).to_have_count(0)
         expect(page.locator("#session-approval")).to_be_hidden()
         expect(page.locator("#stop")).to_be_hidden()
 
@@ -1604,11 +1601,9 @@ def test_stop_cancels_a_running_turn_and_keeps_the_draft(ui_browser, workweb_slo
         page.goto(f"{origin}/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(page.locator("#stop")).to_be_visible()
-        expect(page.locator("#session-state")).to_have_text("正在处理")
         page.locator("#draft").fill("停止后仍保留的草稿")
         page.locator("#stop").click()
         expect(page.locator("#session-notice")).to_contain_text("已停止")
-        expect(page.locator("#session-state")).to_have_text("已停止")
         expect(page.locator("#draft")).to_have_value("停止后仍保留的草稿")
         expect(page.locator("#stop")).to_be_hidden()
 
@@ -1677,7 +1672,6 @@ def test_session_clarification_answers_and_resumes(ui_browser, workweb_clarify_s
         expect(page.locator("#session-clarification")).to_be_visible()
         expect(page.locator("#session-clarification-title")).to_have_text("需要你的回答")
         expect(page.locator("#clarification-questions")).to_contain_text("Which approach should I take?")
-        expect(page.locator("#session-state")).to_have_text("等待你的回答")
         expect(page.locator("#composer-status")).to_have_text("正在等待你的回答。")
         expect(page.locator("#clarification-submit")).to_be_disabled()
 
@@ -1687,7 +1681,7 @@ def test_session_clarification_answers_and_resumes(ui_browser, workweb_clarify_s
         expect(page.locator("#session-notice")).to_contain_text("回答已提交")
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("按 Alpha 继续")
         expect(page.locator("#session-clarification")).to_be_hidden()
-        expect(page.locator("#session-state")).to_have_text("已完成")
+        expect(page.locator("#session-state")).to_have_count(0)
         assert page.request.get(base + "/clarifications", headers=headers).json()["items"] == []
         final = page.request.get(base + f"/runs/{receipt['run_id']}", headers=headers).json()
         assert final["state"] == "succeeded"
@@ -1790,7 +1784,6 @@ def test_clarifications_stay_scoped_to_the_selected_session(ui_browser, workweb_
         page.get_by_role("button", name=second_session["title"], exact=True).click()
         expect(page.locator("#clarification-questions")).to_contain_text(second_question)
         expect(page.locator("#clarification-questions")).not_to_contain_text(first_question)
-        expect(page.locator("#session-state")).to_have_text("等待你的回答")
         assert page.request.get(base + "/clarifications", headers=headers).json()["items"]
     finally:
         context.close()
@@ -2038,7 +2031,6 @@ def test_pending_clarifications_stay_scoped_across_agents(ui_browser, workweb_tw
         expect(page.locator("#clarification-questions")).not_to_contain_text(first_question)
         expect(page.locator("#thread-log")).to_contain_text("再看 B 空间")
         expect(page.locator("#thread-log")).not_to_contain_text("先看 A 空间")
-        expect(page.locator("#session-state")).to_have_text("等待你的回答")
 
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#agent-select").select_option(label="Default")
@@ -2962,9 +2954,11 @@ def test_export_transcript_downloads_real_messages(ui_browser, workweb_server):
         page.locator("#draft").fill("导出这段对话")
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
-        expect(page.locator("#export-transcript")).to_be_visible()
+        expect(page.locator("#session-list .session-more").first).to_be_visible()
+        page.locator("#session-list .session-more").first.click()
+        expect(page.locator("#session-menu")).to_be_visible()
         with page.expect_download() as download_info:
-            page.locator("#export-transcript").click()
+            page.get_by_role("menuitem", name="导出对话").click()
         downloaded = download_info.value
         assert downloaded.suggested_filename.endswith(".md")
         with open(downloaded.path(), encoding="utf-8") as handle:
