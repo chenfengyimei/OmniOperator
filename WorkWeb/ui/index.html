@@ -8,9 +8,9 @@
   <script src="theme.js?v=3"></script>
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261201w021">
   <link rel="stylesheet" href="tokens.css?v=11">
-  <link rel="stylesheet" href="workspace.css?v=58">
+  <link rel="stylesheet" href="workspace.css?v=59">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=73"></script>
+  <script type="module" src="app.js?v=74"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -208,6 +208,13 @@
                 <p id="messages-empty">让人物在数字具身中真实地生活。</p>
               </div>
             </div>
+          </div>
+          <div id="queue-strip" class="queue-strip" role="region" aria-label="本地发送队列" hidden>
+            <div class="queue-head">
+              <strong id="queue-count"></strong>
+              <button id="queue-send" class="quiet-button" type="button">发送下一条</button>
+            </div>
+            <div id="queue-list" class="queue-list"></div>
           </div>
           <form id="composer" class="composer">
             <div class="composer-card">

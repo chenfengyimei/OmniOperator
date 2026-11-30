@@ -25,6 +25,11 @@ const drafts = new Map();
 const imageDrafts = new Map();
 /** 当前会话消息缩略图用的 objectURL，切会话或重渲染时回收。 */
 let imageUrls = [];
+/** 每个会话的本地发送队列（网络失败时入队，显式重发复用原幂等键），只留在内存里。 */
+const sendQueue = new Map();
+let queueSending = false;
+const QUEUE_LIMIT = 20;
+const QUEUE_TEXT_LIMIT = 4000;
 const positions = new Map();
 let conversationFocus = null;
 const artifactSelections = new Map();
@@ -2989,6 +2994,121 @@ function messageChain(current, source) {
   return chain.node;
 }
 
+function queueKey() {
+  return selection ? selection.id : "";
+}
+
+/** 网络类失败时把这条消息存进本地队列：原文本、原档位、原幂等键。 */
+function enqueueSend(senderId, pending) {
+  const items = sendQueue.get(senderId) || [];
+  if (items.length >= QUEUE_LIMIT) {
+    element("composer-status").textContent =
+      "本地队列已满（20 条），先发送或移除部分再试。";
+    return;
+  }
+  items.push({
+    id: crypto.randomUUID(),
+    text: String(pending.text || "").slice(0, QUEUE_TEXT_LIMIT),
+    mode: pending.picks?.mode || null,
+    key: pending.key,
+    state: "pending",
+    error: "",
+  });
+  sendQueue.set(senderId, items);
+  renderQueue();
+}
+
+function renderQueue() {
+  const strip = element("queue-strip");
+  if (!strip) return;
+  const items = sendQueue.get(queueKey()) || [];
+  strip.hidden = items.length === 0;
+  element("queue-count").textContent =
+    `输入队列 · ${items.length} 条（本地草稿，未提交）`;
+  const head = items[0];
+  const blocked = head?.state === "failed";
+  const send = element("queue-send");
+  send.textContent = blocked ? "队列已阻塞" : queueSending ? "发送中…" : "发送下一条";
+  send.disabled = queueSending || blocked || (sending && sendingSelection === selection);
+  send.title = send.disabled && !blocked ?
+    "当前运行尚未结束；结束后再发送下一条（输入已保存在本地队列）" : "";
+  const list = element("queue-list");
+  list.replaceChildren(...items.map((item, index) => {
+    const row = child("div", "", "queue-item");
+    row.dataset.state = item.state;
+    row.append(child("span", String(index + 1), "queue-order"));
+    const preview = item.text.length > 80 ? item.text.slice(0, 77) + "…" : item.text;
+    row.append(child("span", (index === 0 && blocked ? "（阻塞）" : "") + preview, "queue-text"));
+    row.append(child("span",
+      item.state === "failed" ? "发送失败" : item.state === "sending" ? "发送中" : "待发送",
+      "queue-state"));
+    const acts = child("span", "", "queue-acts");
+    if (item.state === "failed") {
+      const retry = child("button", "重试", "text-button");
+      retry.type = "button";
+      retry.addEventListener("click", () => {
+        item.state = "pending";
+        item.error = "";
+        renderQueue();
+        void sendQueuedHead();
+      });
+      acts.append(retry);
+    }
+    const edit = child("button", "放回输入框", "text-button");
+    edit.type = "button";
+    edit.addEventListener("click", () => {
+      const current = sendQueue.get(queueKey()) || [];
+      const node = current.find((row) => row.id === item.id);
+      if (node) draft.value = node.text;
+      sendQueue.set(queueKey(), current.filter((row) => row.id !== item.id));
+      renderQueue();
+      setSendState();
+      draft.focus();
+    });
+    const remove = child("button", "移除", "text-button");
+    remove.type = "button";
+    remove.addEventListener("click", () => {
+      sendQueue.set(queueKey(), (sendQueue.get(queueKey()) || []).filter((row) => row.id !== item.id));
+      renderQueue();
+    });
+    acts.append(edit, remove);
+    row.append(acts);
+    if (item.error) row.append(child("p", item.error, "queue-error"));
+    return row;
+  }));
+}
+
+/** 显式发送队首：复用原幂等键；成功移除，失败由 transmitTurn 标回队列。 */
+async function sendQueuedHead() {
+  const items = sendQueue.get(queueKey()) || [];
+  const head = items[0];
+  if (!head || queueSending || (sending && sendingSelection === selection)) return;
+  queueSending = true;
+  head.state = "sending";
+  renderQueue();
+  const senderId = queueKey();
+  const pending = {
+    id: senderId,
+    text: head.text,
+    key: head.key,
+    goalUpdate: null,
+    picks: { mode: head.mode || null, skillIds: [], imageIds: [] },
+    queuedId: head.id,
+  };
+  try {
+    await transmitTurn(client, selection, pending, false);
+    if (selection && queueKey() === senderId) {
+      sendQueue.set(senderId, (sendQueue.get(senderId) || []).filter((row) => row.id !== head.id));
+    }
+  } catch {
+    // transmitTurn 已更新队列条目状态与提示；这里不再重复处理。
+  } finally {
+    queueSending = false;
+    renderQueue();
+    setSendState();
+  }
+}
+
 /** 会话消息携带的图片：缩略图（对象内容按需拉取）加尺寸说明，不显示原始字节。 */
 function messageImages(parts) {
   const wrap = child("div", "", "message-images");
@@ -4186,6 +4306,7 @@ function openSession(session) {
   renderCoordination(null);
   draft.value = drafts.get(requested.id) || "";
   renderImageDrafts();
+  renderQueue();
   element("artifact-preview").hidden = true;
   element("artifacts-status").textContent = client && requested.id ? "正在查看产物…" : "";
   renderArtifactChoices(requested);
@@ -4627,6 +4748,24 @@ async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
     const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
     if (rejected) uncertainSends.delete(sender.id);
     else uncertainSends.set(sender.id, pending);
+    if (!rejected && pending.queuedId) {
+      // 队列重发失败：标回失败并阻塞后续，不产生新条目。
+      const items = sendQueue.get(sender.id) || [];
+      const node = items.find((row) => row.id === pending.queuedId);
+      if (node) {
+        node.state = "failed";
+        node.error = `发送失败：${error instanceof Error ? error.message : error?.code || "未知错误"}；后续条目保持阻塞。`;
+        sendQueue.set(sender.id, items);
+        renderQueue();
+      }
+    } else if (!rejected && !pending.queuedId) {
+      // 手动发送遇到网络类失败：入队保留原幂等键，重试不重复提交。
+      enqueueSend(sender.id, pending);
+      if (selection === sender) {
+        setSendState("发送结果待确认。已存入本地队列，恢复后可显式重发。");
+        return;
+      }
+    }
     if (selection === sender) {
       setSendState(rejected ? "这条消息未被接受，草稿已保留。" : "发送结果待确认。可以用原内容再试一次。");
     }
@@ -5105,6 +5244,7 @@ messages.addEventListener("scroll", () => {
   syncJumpLatest();
 }, { passive: true });
 element("jump-latest").addEventListener("click", jumpToLatest);
+element("queue-send").addEventListener("click", () => void sendQueuedHead());
 window.addEventListener("resize", syncJumpLatest);
 document.addEventListener("keydown", (event) => {
   if (!openedPane || document.querySelector("dialog[open]")) return;

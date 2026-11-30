@@ -949,7 +949,28 @@ button.connection:focus-visible { outline-offset: 1px; }
   border: 1px solid var(--line); border-radius: 6px;
   background: var(--surface-raised);
 }
-.message-image-caption { margin-top: 2px; color: var(--muted); font-size: 11px; }
+/* 本地发送队列：网络失败时保留原幂等键，恢复后显式重发，不重复提交。 */
+.queue-strip {
+  margin: 0 24px 8px; padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--warning) 45%, var(--line));
+  border-radius: 6px; background: var(--warning-soft);
+}
+.queue-head { display: flex; align-items: center; gap: 10px; }
+.queue-head strong { font-size: var(--text-12); color: var(--warning); }
+.queue-head .quiet-button { margin-inline-start: auto; min-height: 28px; padding: 2px 10px; }
+.queue-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.queue-item {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px;
+  padding: 4px 8px; border-radius: 4px; background: var(--surface-raised);
+  font-size: var(--text-12); line-height: 1.5;
+}
+.queue-item[data-state="failed"] { border-inline-start: 3px solid var(--warning); }
+.queue-order { color: var(--muted); font-variant-numeric: tabular-nums; }
+.queue-text { min-width: 0; flex: 1 1 200px; overflow-wrap: anywhere; color: var(--ink); }
+.queue-state { color: var(--muted); font-size: 11px; }
+.queue-acts { display: inline-flex; gap: 4px; }
+.queue-acts .text-button { min-height: 22px; padding: 0 4px; font-size: 11px; }
+.queue-error { flex-basis: 100%; margin: 0; color: var(--warning); font-size: 11px; }
 #send {
   display: inline-grid; place-items: center;
   flex: 0 0 auto; width: 32px; height: 32px; min-height: 32px; padding: 0;
