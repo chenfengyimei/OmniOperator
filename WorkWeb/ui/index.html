@@ -8,7 +8,7 @@
   <script src="theme.js?v=3"></script>
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261201w021">
   <link rel="stylesheet" href="tokens.css?v=11">
-  <link rel="stylesheet" href="workspace.css?v=55">
+  <link rel="stylesheet" href="workspace.css?v=56">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
   <script type="module" src="app.js?v=71"></script>
 </head>
@@ -174,37 +174,39 @@
         </header>
 
         <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title" hidden>
+          <div id="session-decisions" class="reading-column decisions" aria-label="需要你的决定">
+            <section id="session-approval" class="session-approval" aria-labelledby="session-approval-title" hidden>
+              <div class="session-approval-copy">
+                <h2 id="session-approval-title">需要你的决定</h2>
+                <p id="session-approval-description"></p>
+                <p id="session-approval-scope" class="session-approval-scope"></p>
+              </div>
+              <div class="session-approval-actions">
+                <button type="button" class="text-button" data-open-page="approvals">全部审批</button>
+                <button id="approval-deny" class="quiet-button" type="button">拒绝</button>
+                <button id="approval-allow" class="primary-button" type="button">允许一次</button>
+              </div>
+            </section>
+            <section id="session-clarification" class="session-clarification" aria-labelledby="session-clarification-title" hidden>
+              <div class="session-clarification-head">
+                <h2 id="session-clarification-title">需要你的回答</h2>
+                <p id="session-clarification-scope" class="session-approval-scope"></p>
+              </div>
+              <form id="clarification-form" class="clarification-form">
+                <div id="clarification-questions" class="clarification-questions"></div>
+                <div class="clarification-actions">
+                  <button id="clarification-skip" class="quiet-button" type="button">跳过这次提问</button>
+                  <button id="clarification-submit" class="primary-button" type="submit">提交回答</button>
+                </div>
+                <p id="clarification-status" class="work-detail" role="status"></p>
+              </form>
+            </section>
+          </div>
           <div id="messages" class="messages" tabindex="-1">
             <div class="reading-column thread">
               <div id="thread-log" role="log" aria-label="会话消息">
                 <p id="messages-empty">让人物在数字具身中真实地生活。</p>
               </div>
-              <section id="session-approval" class="session-approval" aria-labelledby="session-approval-title" hidden>
-                <div class="session-approval-copy">
-                  <h2 id="session-approval-title">需要你的决定</h2>
-                  <p id="session-approval-description"></p>
-                  <p id="session-approval-scope" class="session-approval-scope"></p>
-                </div>
-                <div class="session-approval-actions">
-                  <button type="button" class="text-button" data-open-page="approvals">全部审批</button>
-                  <button id="approval-deny" class="quiet-button" type="button">拒绝</button>
-                  <button id="approval-allow" class="primary-button" type="button">允许一次</button>
-                </div>
-              </section>
-              <section id="session-clarification" class="session-clarification" aria-labelledby="session-clarification-title" hidden>
-                <div class="session-clarification-head">
-                  <h2 id="session-clarification-title">需要你的回答</h2>
-                  <p id="session-clarification-scope" class="session-approval-scope"></p>
-                </div>
-                <form id="clarification-form" class="clarification-form">
-                  <div id="clarification-questions" class="clarification-questions"></div>
-                  <div class="clarification-actions">
-                    <button id="clarification-skip" class="quiet-button" type="button">跳过这次提问</button>
-                    <button id="clarification-submit" class="primary-button" type="submit">提交回答</button>
-                  </div>
-                  <p id="clarification-status" class="work-detail" role="status"></p>
-                </form>
-              </section>
             </div>
           </div>
           <form id="composer" class="composer">

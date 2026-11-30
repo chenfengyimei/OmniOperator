@@ -1512,6 +1512,12 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         page.goto(f"{origin}/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(page.locator("#session-approval")).to_be_visible()
+        # 决定置顶：审批面板显示在消息流之前，长对话打开主会话先看到需要决定的事。
+        assert page.evaluate(
+            "(() => { const d = document.getElementById('session-decisions');"
+            " const m = document.getElementById('thread-log');"
+            " return Boolean(d && m && (d.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING)); })()"
+        )
         expect(page.locator("#session-approval-description")).to_contain_text("保存记忆")
         expect(page.locator("#session-approval-scope")).to_contain_text("只执行这一次")
         expect(page.locator("#approval-count")).to_have_text("1")

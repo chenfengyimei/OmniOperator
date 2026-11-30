@@ -456,9 +456,15 @@ button.state-pill { min-height: 28px; }
 .text-button:hover { background: var(--moss-soft); }
 .text-button .pane-icon { width: 12px; height: 12px; }
 .activity-time { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+/* 决定置顶：审批与澄清显示在消息流之前，长对话时打开主会话先看到需要决定的事。
+   左右 padding 与 .messages 对齐；两个面板都隐藏时容器不留空白。 */
+.conversation-view > .decisions {
+  flex: 0 0 auto; width: 100%; padding: 4px 24px 0;
+}
+.conversation-view > .decisions:not(:has(> :not([hidden]):not(:empty))) { display: none; }
 .session-approval {
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
-  gap: 8px 12px; margin-top: 14px; padding: 10px 12px; border: 1px solid var(--warning);
+  gap: 8px 12px; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--warning);
   border-radius: 5px; background: var(--warning-soft); color: var(--warning);
 }
 .session-approval-copy { flex: 1 1 260px; min-width: 0; }
@@ -482,7 +488,7 @@ button.state-pill { min-height: 28px; }
 .session-notice:empty { display: none; }
 
 .session-clarification {
-  margin-top: 12px; padding: 12px; border: 1px solid color-mix(in srgb, var(--moss) 36%, var(--line));
+  margin-top: 8px; padding: 12px; border: 1px solid color-mix(in srgb, var(--moss) 36%, var(--line));
   border-radius: 5px; background: var(--moss-soft); color: var(--moss-ink);
 }
 .session-clarification-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
