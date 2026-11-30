@@ -6,10 +6,10 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 分支 | 已交付：`owa-completion` 全部提交经快进并入 `v2` 与 `master`（`4db9c8f6`），Gitee 三支同点，`v1` 保持 `8184ff31` 不动 |
+| 分支 | 远端仓库只保留 `master`/`v1`/`v2`（Gitee 已核对）：开发分支 `owa-completion` 仅本机存在、不再推送远端，交付=快进并入 `v2`/`master` 后只推这两支；`v1` 保持 `8184ff31` 不动 |
 | 基线 | `f9f2f41a`（上一轮收口批次，见[收口手册](OMNIWEAVE-COMPLETION.md)与[发布矩阵](evidence/owa-release-matrix.json)） |
 | 迁移头 | `v2_0068`，169 张声明表（本轮无迁移变更） |
-| GitHub | `master`/`v2`/`owa-completion` 三支均待补推：本机没有 `github.com` 推送凭据，`git push github` 报 `could not read Username`（见 §5） |
+| GitHub | `master`/`v2` 待补推、`github/owa-completion` 待删除：本机没有 `github.com` 推送凭据，`git push github` 报 `could not read Username`（见 §5） |
 | 正在运行 | 两个 72 小时采样与 `127.0.0.1:8791` 的候选实例（见 §4，接手时保留） |
 
 ## 1. 本轮提交
@@ -150,5 +150,5 @@ uv run --no-sync pytest -q -n 0 \
 
 ## 5. 待办与接续点
 
-1. **GitHub 补推**：本机没有 `github.com` 推送凭据（`could not read Username`）。凭据恢复后一次补齐三支 `git push github master v2 owa-completion`（均快进、按祖先关系合法），回读两端 SHA 核对同为 `4db9c8f6` 及其后继。
+1. **GitHub 补推与清理**：本机没有 `github.com` 推送凭据（`could not read Username`）。凭据恢复后 `git push github master v2` 补齐两支，并 `git push github --delete owa-completion` 删除远端开发分支（与 Gitee 对齐：远端只留 `master`/`v1`/`v2`），回读两端 SHA 核对。
 2. **发布期**：按收口手册第 6、7 节集中安排——冻结新候选（当前新提交未进任何候选）、离线全量零跳过、7c 配对基准、三平台包/真机/干净机、T05/T07 真实条件取证、72 小时到期出报告（窗口至 2026-12-03）。

@@ -122,7 +122,7 @@
       "id": "OMNIWEAVE",
       "title": "OWA 主会话编排与发布验收",
       "status": "development_in_progress",
-      "next": "功能闭环迭代已交付（owa-completion 全部提交快进并入 v2 与 master，4db9c8f6，Gitee 三支同点、v1 不动）：调度 auto 只读授权（54a3a323）、桌面动作回执落账（891c4f09）、Worker→受管浏览器（6a359881）、多 Trigger 订阅续接（3f7b11e0）、Worker→受管终端（9c3ff6ad）、Worker→受管 Android（b4953b30 成功链路 + af5999b9 三态 + dc052c0d 双写者）、终端能力收口（4622e41b observe/cancel）、发布矩阵 T05/T07 刷新为 verified_tagged（078b39cb）均已验证。余项：GitHub 三支补推待凭据恢复（git push github master v2 owa-completion）；发布期集中项见收口手册第 6、7 节。",
+      "next": "功能闭环迭代已交付（owa-completion 全部提交快进并入 v2 与 master，4db9c8f6，Gitee 三支同点、v1 不动）：调度 auto 只读授权（54a3a323）、桌面动作回执落账（891c4f09）、Worker→受管浏览器（6a359881）、多 Trigger 订阅续接（3f7b11e0）、Worker→受管终端（9c3ff6ad）、Worker→受管 Android（b4953b30 成功链路 + af5999b9 三态 + dc052c0d 双写者）、终端能力收口（4622e41b observe/cancel）、发布矩阵 T05/T07 刷新为 verified_tagged（078b39cb）均已验证。分支策略：远端仓库只保留 master/v1/v2，开发分支 owa-completion 仅本机存在，交付=快进 v2/master 后只推这两支（Gitee 已删除 owa-completion）。余项：GitHub 补推 master/v2 并删除 github/owa-completion（待凭据恢复）；发布期集中项见收口手册第 6、7 节。",
       "contract": "docs/v/reference/OMNIWEAVE.md",
       "evidence": [
         "docs/v/evidence/owa-phase1-2026-11-26.json",
