@@ -2280,7 +2280,7 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
         with page.expect_download() as download_info:
             page.locator("#session-list .session-more").first.click()
-            page.get_by_role("menuitem", name="导出对话").click()
+            page.get_by_role("menuitem", name="导出已载入消息").click()
         with open(download_info.value.path(), encoding="utf-8") as handle:
             assert "小林" in handle.read()
         stored = page.evaluate("() => JSON.stringify(localStorage)")
@@ -2291,7 +2291,7 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         with page.expect_download() as download_info:
             page.locator("#session-list .session-more").first.click()
-            page.get_by_role("menuitem", name="导出对话").click()
+            page.get_by_role("menuitem", name="导出已载入消息").click()
         with open(download_info.value.path(), encoding="utf-8") as handle:
             assert "小林" in handle.read()
 
@@ -2302,7 +2302,7 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         page.keyboard.press("Escape")
         with page.expect_download() as download_info:
             page.locator("#session-list .session-more").first.click()
-            page.get_by_role("menuitem", name="导出对话").click()
+            page.get_by_role("menuitem", name="导出已载入消息").click()
         with open(download_info.value.path(), encoding="utf-8") as handle:
             assert "## 你" in handle.read()
     finally:
@@ -2986,7 +2986,7 @@ def test_export_transcript_downloads_real_messages(ui_browser, workweb_server):
         page.locator("#session-list .session-more").first.click()
         expect(page.locator("#session-menu")).to_be_visible()
         with page.expect_download() as download_info:
-            page.get_by_role("menuitem", name="导出对话").click()
+            page.get_by_role("menuitem", name="导出已载入消息").click()
         downloaded = download_info.value
         assert downloaded.suggested_filename.endswith(".md")
         with open(downloaded.path(), encoding="utf-8") as handle:

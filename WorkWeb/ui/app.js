@@ -30,6 +30,10 @@ const sendQueue = new Map();
 let queueSending = false;
 const QUEUE_LIMIT = 20;
 const QUEUE_TEXT_LIMIT = 4000;
+// 服务端单次返回最近 50 条消息（repository.messages 默认 limit=50），
+// 响应没有总量或 has_more 提示——是否被截断只能按条数达到上限来推测，
+// 翻页/完整导出合同登记为独立后端依赖（见台账 W04.4）。
+const MESSAGE_PAGE_CAP = 50;
 const positions = new Map();
 let conversationFocus = null;
 const artifactSelections = new Map();
@@ -2457,7 +2461,7 @@ function toggleSessionMenu(session, trigger) {
   closeSessionMenu();
   sessionMenuTrigger = trigger;
   trigger.setAttribute("aria-expanded", "true");
-  const exportItem = child("button", "导出对话", "session-menu-item");
+  const exportItem = child("button", "导出已载入消息", "session-menu-item");
   exportItem.type = "button";
   exportItem.setAttribute("role", "menuitem");
   exportItem.addEventListener("click", () => {
@@ -3958,7 +3962,10 @@ async function exportSessionTranscript(session) {
     return;
   }
   const title = (session.title || "").trim() || "对话";
-  const lines = ["# " + title, ""];
+  const capped = rows.length >= MESSAGE_PAGE_CAP;
+  const scope = "导出范围：仅包含已载入的 " + rows.length + " 条消息。" +
+    (capped ? "会话可能更长，更早的记录暂无法读取，不在此文件内。" : "");
+  const lines = ["# " + title, "", scope, ""];
   for (const row of rows) {
     const when = row.at ? formatDate(row.at, timeFormat) : "";
     const who = row.role === "user" ? (ownerDisplayName || "你") : "Agent";
@@ -3974,7 +3981,9 @@ async function exportSessionTranscript(session) {
   anchor.click();
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  element("composer-status").textContent = "已开始导出对话。";
+  element("composer-status").textContent = capped ?
+    "已开始导出：仅含已载入的 " + rows.length + " 条消息，会话可能更长，更早记录暂无法读取。" :
+    "已开始导出：包含已载入的全部 " + rows.length + " 条消息。";
 }
 
 async function loadConversation(current, follow = false) {
