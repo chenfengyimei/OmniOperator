@@ -253,7 +253,10 @@ button.state-pill { min-height: 28px; }
   color: var(--moss-ink); font-size: var(--text-12); line-height: 1.4;
 }
 .session-work-meta button:hover { background: var(--moss-soft); }
-.workspace:focus-visible { outline-offset: -2px; }
+/* 地标容器只为无障碍与滚动而可聚焦，不是控件：鼠标点过正文后按任意修饰键
+   （Shift/Ctrl 等）会让 Chromium 把它判成键盘焦点，从而给整块内容画一圈描边。
+   这里取消其视觉焦点环，控件与链接的焦点环不受影响。 */
+.workspace:focus-visible { outline: none; }
 .view { flex: 1 1 auto; min-height: 0; }
 .conversation-view { display: flex; flex-direction: column; }
 .messages {
@@ -303,7 +306,7 @@ button.state-pill { min-height: 28px; }
   background: linear-gradient(135deg,
     color-mix(in oklab, var(--topbar-seed-accent) 24%, var(--surface-raised)),
     color-mix(in oklab, var(--topbar-seed-accent2) 22%, var(--surface-raised)));
-  box-shadow: var(--shadow-subtle), inset 0 1px 0 color-mix(in srgb, #fff 7%, transparent);
+  box-shadow: var(--shadow-subtle), inset 0 1px 0 color-mix(in srgb, var(--sheen-hi) 7%, transparent);
 }
 .message-byline, .message-meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; min-width: 0;
@@ -907,7 +910,7 @@ button.connection:focus-visible { outline-offset: 1px; }
   flex: 0 0 auto; width: 32px; height: 32px; min-height: 32px; padding: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(135deg, var(--topbar-seed-accent), var(--topbar-seed-accent2));
-  color: #06121a;
+  color: var(--topbar-seed-ink);
   transition: filter .15s var(--ease), transform .15s var(--ease);
 }
 #send .pane-icon { width: 15px; height: 15px; stroke-width: 2; }
@@ -950,7 +953,7 @@ button.connection:focus-visible { outline-offset: 1px; }
 }
 #jump-latest:hover { border-color: var(--moss); background: var(--moss-soft); }
 #jump-latest:active { transform: translateY(1px); }
-#messages:focus-visible { outline-offset: -2px; }
+#messages:focus-visible { outline: none; }
 
 /* Work views remain quiet secondary pages, not dashboards. */
 .activity-view {

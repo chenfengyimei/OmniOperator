@@ -1,4 +1,15 @@
-/* OmniOperator WorkWeb — warm paper, quiet teal, reading-first workspace. */
+/* OmniOperator WorkWeb — 结构与派生令牌。
+ *
+ * 主题色板（白色／黑色／青瓷三套）的真源是仓库公共文件 web/ui/tokens.css：
+ * 色板按 <html data-workweb> 根标记限定在公共源的 html[data-workweb] 块里，
+ * 变量名带 --workweb- 前缀，不与 V2 自己的令牌冲突。本文件把 WorkWeb 的
+ * 旧变量名映射到公共变量，工作台组件引用旧名即可；主题切换时公共块的值
+ * 改变，映射自动跟随。
+ *
+ * 两个入口读同一份公共文件：实例入口 /assets/ui/tokens.css 由 V2 静态挂载
+ * （web_root()/ui/tokens.css）提供；静态预览入口由 WorkWeb/preview.py 的
+ * 映射服务提供同一内容。本文件不再复制任何主题色板色值。
+ */
 :root {
   color-scheme: light;
   --font-ui: "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
@@ -32,33 +43,40 @@
   --artifacts-width: 300px;
   --reading-width: 704px;
   --message-sender-width: clamp(60px, 8vw, 104px);
-  --paper: #f2f3f5;
-  --paper-deep: #e4e6ea;
-  --surface: #fafbfc;
-  --surface-raised: #ffffff;
-  --surface-muted: #edeef1;
-  --ink: #24262b;
-  --ink-strong: #15171c;
-  --muted: #5c6167;
-  --faint: #62676d;
-  --line: #d7d9de;
-  --line-strong: #b9bdc4;
-  --teal: #2f6fbd;
-  --teal-deep: #275ea3;
-  --teal-soft: #e3ecf7;
-  --teal-ink: #245a9c;
-  --teal-contrast: #f7fafd;
+  /* 色板映射：旧变量名 → 公共真源的 --workweb-* 变量（html[data-workweb] 限定）。 */
+  --paper: var(--workweb-paper);
+  --paper-deep: var(--workweb-paper-deep);
+  --surface: var(--workweb-surface);
+  --surface-raised: var(--workweb-surface-raised);
+  --surface-muted: var(--workweb-surface-muted);
+  --ink: var(--workweb-ink);
+  --ink-strong: var(--workweb-ink-strong);
+  --muted: var(--workweb-muted);
+  --faint: var(--workweb-faint);
+  --line: var(--workweb-line);
+  --line-strong: var(--workweb-line-strong);
+  --teal: var(--workweb-teal);
+  --teal-deep: var(--workweb-teal-deep);
+  --teal-soft: var(--workweb-teal-soft);
+  --teal-ink: var(--workweb-teal-ink);
+  --teal-contrast: var(--workweb-teal-contrast);
+  --danger: var(--workweb-danger);
+  --danger-soft: var(--workweb-danger-soft);
+  --warning: var(--workweb-warning);
+  --warning-soft: var(--workweb-warning-soft);
+  --running: var(--workweb-running);
+  --running-soft: var(--workweb-running-soft);
+  --ambient-left: var(--workweb-ambient-left);
+  --ambient-right: var(--workweb-ambient-right);
+  --focus: var(--workweb-focus);
+  --overlay: var(--workweb-overlay);
+  --shadow: var(--workweb-shadow);
+  --shadow-subtle: var(--workweb-shadow-subtle);
   --moss: var(--teal);
   --moss-deep: var(--teal-deep);
   --moss-soft: var(--teal-soft);
   --moss-ink: var(--teal-ink);
   --on-moss: var(--teal-contrast);
-  --danger: #b4483c;
-  --danger-soft: #f9e9e6;
-  --warning: #82531c;
-  --warning-soft: #fbf2e1;
-  --running: #2b6494;
-  --running-soft: #e8f1f8;
   --glass-blur: 20px;
   --glass-saturation: 165%;
   --glass-shell: color-mix(in srgb, var(--surface) 72%, transparent);
@@ -71,6 +89,8 @@
      legacy cyan/periwinkle seeds. Component CSS references these tokens only. */
   --topbar-seed-accent: #3ddbd9;
   --topbar-seed-accent2: #7c8cf8;
+  --topbar-seed-ink: #06121a;
+  --sheen-hi: #fff;
   --topbar-bg: color-mix(in srgb, var(--surface) 68%, transparent);
   --topbar-line: color-mix(in srgb, var(--ink) 13%, transparent);
   --topbar-line-strong: color-mix(in srgb, var(--ink) 21%, transparent);
@@ -102,77 +122,16 @@
   --topbar-swatch-celadon-b: #8fc0b4;
   --topbar-theme-ring: var(--teal);
   --topbar-theme-gap: var(--surface-raised);
-  --ambient-left: #4a7dbf;
-  --ambient-right: #8a8fa3;
-  --focus: #2f6fbd;
-  --overlay: rgba(20, 22, 26, .4);
-  --shadow: 0 18px 48px rgba(25, 28, 33, .18);
-  --shadow-subtle: 0 8px 28px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
+/* 深色主题只在本文件保留派生覆盖与 color-scheme；色板由公共真源按
+   html[data-workweb][data-theme="dark"] 提供，映射自动跟随。青瓷与白色
+   的 color-scheme 与默认一致，无需本地块。 */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #14161a;
-  --paper-deep: #101216;
-  --surface: #1b1e23;
-  --surface-raised: #24282e;
-  --surface-muted: #202329;
-  --ink: #e6e8ec;
-  --ink-strong: #f5f7fa;
-  --muted: #a8adb5;
-  --faint: #9aa0a8;
-  --line: #33373d;
-  --line-strong: #4a4f57;
-  --teal: #7fb3ef;
-  --teal-deep: #9cc4f4;
-  --teal-soft: #1d2a3d;
-  --teal-ink: #bcd7f6;
-  --teal-contrast: #101c2c;
-  --danger: #e0a096;
-  --danger-soft: #34221f;
-  --warning: #e4ba7b;
-  --warning-soft: #2d2418;
-  --running: #8ab8e8;
-  --running-soft: #16283b;
-  --ambient-left: #5f8fd0;
-  --ambient-right: #8a8fa3;
-  --focus: #8fc0f4;
-  --overlay: rgba(0, 0, 0, .66);
-  --shadow: 0 18px 52px rgba(0, 0, 0, .46);
-  --shadow-subtle: 0 8px 28px rgba(0, 0, 0, .26);
   --topbar-sheen: inset 0 1px 0 color-mix(in srgb, var(--ink) 11%, transparent);
   --topbar-brand-bg: linear-gradient(135deg, var(--topbar-seed-accent), var(--topbar-seed-accent2));
   --topbar-control-sheen: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
   --topbar-inset: color-mix(in srgb, var(--paper-deep) 58%, transparent);
   --topbar-ok-bg: color-mix(in srgb, var(--teal-soft) 82%, transparent);
-}
-
-html[data-theme="celadon"] {
-  color-scheme: light;
-  --paper: #eef4f1;
-  --paper-deep: #dfe9e4;
-  --surface: #f8fbf9;
-  --surface-raised: #fdfffe;
-  --surface-muted: #e7efeb;
-  --ink: #22302b;
-  --ink-strong: #14201b;
-  --muted: #566660;
-  --faint: #5d6d66;
-  --line: #cfddd6;
-  --line-strong: #b3c6bd;
-  --teal: #2f7d6c;
-  --teal-deep: #26685a;
-  --teal-soft: #dcebe5;
-  --teal-ink: #1f5c4e;
-  --teal-contrast: #f6fbf9;
-  --danger: #b4483c;
-  --danger-soft: #f9e9e6;
-  --running: #2b6494;
-  --running-soft: #e8f1f8;
-  --ambient-left: #4d9484;
-  --ambient-right: #a3b096;
-  --focus: #2f7d6c;
-  --overlay: rgba(18, 26, 23, .4);
-  --shadow: 0 18px 48px rgba(24, 34, 30, .18);
-  --shadow-subtle: 0 8px 28px color-mix(in srgb, var(--ink) 8%, transparent);
 }

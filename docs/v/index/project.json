@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "5d2242077e60da4b765d355af8ffa933d28679f7a44b97b1944523e7a2fdcd14",
+  "source_sha256": "4fe5f43844a8bd7605cda88f9cedb32aa7f37980700dce3c67eb3bfcef9762f1",
   "modules": [
     {
       "id": "v2-domain",
@@ -1265,7 +1265,7 @@
         "web/ui/tokens.css",
         "web/ui/workbench.css"
       ],
-      "lines": 12710,
+      "lines": 12810,
       "dependencies": []
     },
     {
@@ -125698,7 +125698,7 @@
       "version": "共享",
       "module": "ui-shared",
       "python_module": null,
-      "lines": 297,
+      "lines": 397,
       "imports": [],
       "symbols": [],
       "kind": "asset",

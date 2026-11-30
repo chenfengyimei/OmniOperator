@@ -284,6 +284,14 @@ class _QuietStaticHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format, *args):  # noqa: A002 - signature from stdlib
         pass
 
+    def translate_path(self, path):
+        # WorkWeb 的主题色板真源在 web/ui/tokens.css；预览目录里没有 /assets。
+        # 只映射这一个文件，让静态预览与实例入口读到同一份色板。
+        clean = path.split("?", 1)[0].split("#", 1)[0]
+        if clean == "/assets/ui/tokens.css":
+            return str(REPOSITORY_ROOT / "web/ui/tokens.css")
+        return super().translate_path(path)
+
 
 @pytest.fixture
 def workweb_preview():
@@ -3052,6 +3060,39 @@ def test_composer_dock_sends_mode_and_reads_turn_skills(ui_browser, workweb_serv
         page.locator("#draft").press("Shift+Enter")
         page.locator("#draft").type("第二行")
         expect(page.locator("#draft")).to_have_value("第一行\n第二行")
+    finally:
+        context.close()
+
+
+def test_modifier_key_does_not_outline_the_reading_containers(ui_browser, workweb_server):
+    """点过正文后按 Shift 不该给整块消息区描边；控件的焦点环必须保留。"""
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.locator("#draft").fill("正文里点一下")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+
+        page.locator("#messages").click(position={"x": 20, "y": 20})
+        page.keyboard.press("Shift")
+        assert page.evaluate(
+            """() => {
+              const active = document.activeElement;
+              const ring = el => getComputedStyle(el).outlineStyle;
+              return active.id === 'messages' && ring(active) === 'none' &&
+                     ring(document.querySelector('#workspace')) === 'none';
+            }"""
+        )
+        page.locator("#open-directory").focus()
+        page.keyboard.press("Shift")
+        expect(page.locator("#open-directory")).to_be_focused()
+        assert page.evaluate(
+            "getComputedStyle(document.querySelector('#open-directory')).outlineStyle === 'solid'"
+        )
     finally:
         context.close()
 

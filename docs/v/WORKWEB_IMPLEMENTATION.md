@@ -15,10 +15,10 @@ $env:UV_PROJECT_ENVIRONMENT = 'D:\xm\OmniOperator\.venv'
 $env:PYTHONPATH = (Resolve-Path agent/src).Path
 
 # 静态设计复核，浏览 http://127.0.0.1:8773/ui/?theme=light
-uv run --no-sync python -m http.server 8773 --bind 127.0.0.1 --directory WorkWeb
+uv run --no-sync python WorkWeb/preview.py --port 8773
 ~~~
 
-这个地址是静态预览：只使用 `demo.js`，设置里也不提供令牌连接，页面不会发出任何实例请求。真实联调必须从下文的实例同源入口打开。
+这个地址是静态预览：只使用 `demo.js`，设置里也不提供令牌连接，页面不会发出任何实例请求。预览服务把 `/assets/ui/tokens.css` 映射到仓库公共真源 `web/ui/tokens.css`，与实例入口读到同一份 WorkWeb 色板；直接用 `python -m http.server --directory WorkWeb` 会缺这个映射，主题色板将回退失败。真实联调必须从下文的实例同源入口打开。
 
 需要接入真实 V2 实例时，在另一终端设置相同环境，创建或选用隔离的开发实例。先确认目标端口空闲，启动前也核对实例目录没有被其他实例占用。
 

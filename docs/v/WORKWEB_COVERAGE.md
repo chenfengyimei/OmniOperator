@@ -142,6 +142,8 @@ W01.4 给三方对齐加了常驻守卫：`agent/tests/v2/ui/test_workweb_api_pa
 
 守卫落地当天就抓到了真缺陷：`qq.bindings` 的字段名与 schema 漂移（`binding_id`/`cooldown_seconds`/`peer` 应为 `config_id`/`cooldown_s`/`peer_id`）、`people.profile` 把只读状态标签 `role` 误登为输入字段、13 处必填字段（`revision`、`policy_revision`、`entry_id` 等）漏登，均已修正。会话重命名（`sessions.rename`）随新端点补入目录，字段对齐后动作共 197 个。
 
+W02.1 把主题色板收归单源：`web/ui/tokens.css` 末尾新增 `html[data-workweb]` 限定的 WorkWeb 色板块（白色默认、黑色与青瓷覆盖块，变量名带 `--workweb-` 前缀，不与 V2 令牌冲突）；`WorkWeb/ui/tokens.css` 改为结构令牌加旧变量名映射，不再复制任何主题色板色值。实例入口经 V2 静态挂载的 `/assets/ui/tokens.css` 读真源；静态预览入口新增 `WorkWeb/preview.py`，把这一个公共文件映射给预览，两个入口读到同一内容。守卫 `agent/tests/v2/ui/test_workweb_token_source.py`（5 项）核对根标记限定、逐主题变量保真、映射唯一性、两入口一致与组件样式无散落十六进制值（mask 渐变的 `#000` 形状模板是唯一例外）。
+
 ## 页外能力同样有去向
 
 | 来源与动作 | 用户将在哪里找到，输入什么，能看到什么 | 当前差额／开发卡 |

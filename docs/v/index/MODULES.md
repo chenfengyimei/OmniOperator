@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`5d2242077e60da4b765d355af8ffa933d28679f7a44b97b1944523e7a2fdcd14`。包含 65 个职责模块、959 个源码/界面文件。
+源码指纹：`4fe5f43844a8bd7605cda88f9cedb32aa7f37980700dce3c67eb3bfcef9762f1`。包含 65 个职责模块、959 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -1028,7 +1028,7 @@
 | [web/ui/shared.js](../../../web/ui/shared.js) | V1 | 341 | 原生源码、平台脚本或界面资源 |
 | [web/ui/terminal-theme.js](../../../web/ui/terminal-theme.js) | V1 | 68 | 原生源码、平台脚本或界面资源 |
 | [web/ui/theme.js](../../../web/ui/theme.js) | 共享 | 96 | 原生源码、平台脚本或界面资源 |
-| [web/ui/tokens.css](../../../web/ui/tokens.css) | 共享 | 297 | 原生源码、平台脚本或界面资源 |
+| [web/ui/tokens.css](../../../web/ui/tokens.css) | 共享 | 397 | 原生源码、平台脚本或界面资源 |
 | [web/ui/workbench.css](../../../web/ui/workbench.css) | V1 | 4443 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/UI_QA.md](../../../docs/v/reference/UI_QA.md)

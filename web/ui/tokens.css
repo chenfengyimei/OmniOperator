@@ -295,3 +295,103 @@
   --surface-hover: color-mix(in oklab, var(--surface-2) 90%, var(--seed-fg) 5%);
   --surface-selected: color-mix(in oklab, var(--surface-2) 86%, var(--seed-accent) 10%);
 }
+
+/* ==========================================================================
+   WorkWeb 的工作台色板：由 <html data-workweb> 限定，只对 WorkWeb 生效，
+   V2 页面与旧工作台不受这些值影响。WorkWeb/ui/tokens.css 把自己的旧变量名
+   映射到这里；实例入口经 /assets/ui/tokens.css 读同一份文件，静态预览入口
+   由映射服务提供同一内容。主题切换写 <html data-theme>。
+   ========================================================================== */
+html[data-workweb] {
+  color-scheme: light;
+  --workweb-paper: #f2f3f5;
+  --workweb-paper-deep: #e4e6ea;
+  --workweb-surface: #fafbfc;
+  --workweb-surface-raised: #ffffff;
+  --workweb-surface-muted: #edeef1;
+  --workweb-ink: #24262b;
+  --workweb-ink-strong: #15171c;
+  --workweb-muted: #5c6167;
+  --workweb-faint: #62676d;
+  --workweb-line: #d7d9de;
+  --workweb-line-strong: #b9bdc4;
+  --workweb-teal: #2f6fbd;
+  --workweb-teal-deep: #275ea3;
+  --workweb-teal-soft: #e3ecf7;
+  --workweb-teal-ink: #245a9c;
+  --workweb-teal-contrast: #f7fafd;
+  --workweb-danger: #b4483c;
+  --workweb-danger-soft: #f9e9e6;
+  --workweb-warning: #82531c;
+  --workweb-warning-soft: #fbf2e1;
+  --workweb-running: #2b6494;
+  --workweb-running-soft: #e8f1f8;
+  --workweb-ambient-left: #4a7dbf;
+  --workweb-ambient-right: #8a8fa3;
+  --workweb-focus: #2f6fbd;
+  --workweb-overlay: rgba(20, 22, 26, .4);
+  --workweb-shadow: 0 18px 48px rgba(25, 28, 33, .18);
+  --workweb-shadow-subtle: 0 8px 28px color-mix(in srgb, var(--workweb-ink) 8%, transparent);
+}
+
+html[data-workweb][data-theme="dark"] {
+  color-scheme: dark;
+  --workweb-paper: #14161a;
+  --workweb-paper-deep: #101216;
+  --workweb-surface: #1b1e23;
+  --workweb-surface-raised: #24282e;
+  --workweb-surface-muted: #202329;
+  --workweb-ink: #e6e8ec;
+  --workweb-ink-strong: #f5f7fa;
+  --workweb-muted: #a8adb5;
+  --workweb-faint: #9aa0a8;
+  --workweb-line: #33373d;
+  --workweb-line-strong: #4a4f57;
+  --workweb-teal: #7fb3ef;
+  --workweb-teal-deep: #9cc4f4;
+  --workweb-teal-soft: #1d2a3d;
+  --workweb-teal-ink: #bcd7f6;
+  --workweb-teal-contrast: #101c2c;
+  --workweb-danger: #e0a096;
+  --workweb-danger-soft: #34221f;
+  --workweb-warning: #e4ba7b;
+  --workweb-warning-soft: #2d2418;
+  --workweb-running: #8ab8e8;
+  --workweb-running-soft: #16283b;
+  --workweb-ambient-left: #5f8fd0;
+  --workweb-ambient-right: #8a8fa3;
+  --workweb-focus: #8fc0f4;
+  --workweb-overlay: rgba(0, 0, 0, .66);
+  --workweb-shadow: 0 18px 52px rgba(0, 0, 0, .46);
+  --workweb-shadow-subtle: 0 8px 28px rgba(0, 0, 0, .26);
+}
+
+html[data-workweb][data-theme="celadon"] {
+  color-scheme: light;
+  --workweb-paper: #eef4f1;
+  --workweb-paper-deep: #dfe9e4;
+  --workweb-surface: #f8fbf9;
+  --workweb-surface-raised: #fdfffe;
+  --workweb-surface-muted: #e7efeb;
+  --workweb-ink: #22302b;
+  --workweb-ink-strong: #14201b;
+  --workweb-muted: #566660;
+  --workweb-faint: #5d6d66;
+  --workweb-line: #cfddd6;
+  --workweb-line-strong: #b3c6bd;
+  --workweb-teal: #2f7d6c;
+  --workweb-teal-deep: #26685a;
+  --workweb-teal-soft: #dcebe5;
+  --workweb-teal-ink: #1f5c4e;
+  --workweb-teal-contrast: #f6fbf9;
+  --workweb-danger: #b4483c;
+  --workweb-danger-soft: #f9e9e6;
+  --workweb-running: #2b6494;
+  --workweb-running-soft: #e8f1f8;
+  --workweb-ambient-left: #4d9484;
+  --workweb-ambient-right: #a3b096;
+  --workweb-focus: #2f7d6c;
+  --workweb-overlay: rgba(18, 26, 23, .4);
+  --workweb-shadow: 0 18px 48px rgba(24, 34, 30, .18);
+  --workweb-shadow-subtle: 0 8px 28px color-mix(in srgb, var(--workweb-ink) 8%, transparent);
+}
