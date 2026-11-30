@@ -63,6 +63,16 @@ let sending = false;
 let sendingSelection;
 let page = "conversation";
 let workRevision = 0;
+/** 页头 h1 在主会话里显示的文案：会话标题，或者连接前的「主会话」。 */
+let sessionHeadText = "主会话";
+/**
+ * 页头 h1 的唯一真源。主会话显示会话欢迎语，工具页换成业务标题——
+ * 从目录或侧栏进入工作页时，页头先回答「这里是什么」。
+ */
+function renderSessionHead() {
+  element("session-title").textContent =
+    page === "conversation" ? sessionHeadText : (workTitles[page] || "主会话");
+}
 let approvalDecision = null;
 let approvalConfirm = null;
 let clarificationBusy = false;
@@ -393,7 +403,8 @@ function clearSessionSurface() {
   notifySession("");
   element("stop").hidden = true;
   element("session-clarification").hidden = true;
-  element("session-title").textContent = "主会话";
+  sessionHeadText = "主会话";
+  renderSessionHead();
   element("session-context").textContent = "";
   element("session-ticket").textContent = "";
   element("session-work-meta").hidden = true;
@@ -2327,6 +2338,7 @@ function showPage(name) {
   if (previous === "directory" && name !== "directory") setFeatureFragment("", { replace: true });
   page = name;
   element("view-location").textContent = workTitles[name] || "主会话";
+  renderSessionHead();
   element("conversation-view").hidden = !isReady() || name !== "conversation";
   element("work-view").hidden = name === "conversation";
   element("connection-view").hidden = name === "directory" || isReady();
@@ -2503,7 +2515,10 @@ function beginSessionRename(session) {
     try {
       const row = await client.renameSession(session.id, title, AbortSignal.timeout(10000));
       session.title = row.title;
-      if (selection?.id === session.id) element("session-title").textContent = row.title;
+      if (selection?.id === session.id) {
+        sessionHeadText = row.title;
+        renderSessionHead();
+      }
       finish();
       renderSessions(true);
     } catch (error) {
@@ -3992,7 +4007,8 @@ function openSession(session) {
     deliveryVersion: null,
     loadRevision: 0,
   };
-  element("session-title").textContent = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
+  sessionHeadText = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
+  renderSessionHead();
   const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
   const context = !requested.id ?
     (client ? (unbound ? "先绑定主会话，才能在这里发令" : "发送第一条消息后由实例创建") : "演示会话 · " + workspace.name) :
