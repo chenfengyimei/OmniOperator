@@ -36,9 +36,9 @@
 | 方法与完整路径 | WorkWeb 当前 | 查询／载荷线索 | 处理函数 |
 | --- | --- | --- | --- |
 | `GET /api/v1/agents` | 已调用 | 按当前对象／流程读取 | [agents](../../agent/src/omni/adapters/http.py#L524) |
-| `POST /api/v1/agents` | 待映射 | `AgentInput` · `name` | [create_agent](../../agent/src/omni/adapters/http.py#L528) |
-| `GET /api/v1/agents/{agent_id}` | 待映射 | 按当前对象／流程读取 | [get_agent](../../agent/src/omni/adapters/http.py#L533) |
-| `PUT /api/v1/agents/{agent_id}` | 待映射 | `AgentRenameInput` · `name`、`revision` | [rename_agent](../../agent/src/omni/adapters/http.py#L537) |
+| `POST /api/v1/agents` | 已调用 | `AgentInput` · `name` | [create_agent](../../agent/src/omni/adapters/http.py#L528) |
+| `GET /api/v1/agents/{agent_id}` | 已调用 | 按当前对象／流程读取 | [get_agent](../../agent/src/omni/adapters/http.py#L533) |
+| `PUT /api/v1/agents/{agent_id}` | 已调用 | `AgentRenameInput` · `name`、`revision` | [rename_agent](../../agent/src/omni/adapters/http.py#L537) |
 | `GET /api/v1/agents/{agent_id}/configurations` | 已调用 | 查询 `kind`、`after`、`limit` | [configurations](../../agent/src/omni/adapters/http_routes/configurations.py#L49) |
 | `POST /api/v1/agents/{agent_id}/configurations` | 已调用 | `ConfigurationInput` · `kind`、`name`、`enabled`、`value`、`image_policy` | [create_configuration](../../agent/src/omni/adapters/http_routes/configurations.py#L77) |
 | `POST /api/v1/agents/{agent_id}/configurations/preview` | 待映射 | 正文 `schema`、`kind`、`name`、`enabled`、`value`，模型可附 `image_policy` | [preview_configuration](../../agent/src/omni/adapters/http_routes/configurations.py#L96) |
