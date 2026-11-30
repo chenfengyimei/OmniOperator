@@ -281,7 +281,7 @@ export class WorkbenchClient {
     };
   }
 
-  async createModel({ name, model, baseUrl }, signal) {
+  async createModel({ name, model, baseUrl, credentialRef }, signal) {
     const settings = await this.settings(signal);
     const currentId = settings.value && typeof settings.value === "object" ?
       text(settings.value.model_profile_id) : "";
@@ -291,7 +291,7 @@ export class WorkbenchClient {
       kind: "model",
       name,
       enabled: true,
-      value: { ...profile.value, model, base_url: baseUrl || "" },
+      value: { ...profile.value, model, base_url: baseUrl || "", credential_ref: credentialRef || "" },
     });
     const row = await json(response);
     const id = text(row.id);
@@ -310,22 +310,35 @@ export class WorkbenchClient {
     return true;
   }
 
-  async saveModel(profileId, { name, model, baseUrl }, signal) {
+  async saveModel(profileId, { name, model, baseUrl, credentialRef, revision }, signal) {
     const profile = await this.modelProfile(profileId, signal);
-    const revision = Number.isInteger(profile.revision) ? profile.revision : null;
-    if (!revision) throw new ProtocolError("model");
+    // 修订号以打开表单时读到的为准：并发保存在此期间推进修订时如实返回 409，
+    // 调用方保留草稿等核对；不能用提交时的最新值吞掉并发改动。
+    const base = Number.isInteger(revision) ? revision :
+      Number.isInteger(profile.revision) ? profile.revision : null;
+    if (!base) throw new ProtocolError("model");
     const response = await this.#request(
       this.#scope("/configurations/" + encodeURIComponent(profileId)), signal,
       {
         name,
         enabled: profile.enabled,
-        revision,
-        value: { ...profile.value, model, base_url: baseUrl || "" },
+        revision: base,
+        value: { ...profile.value, model, base_url: baseUrl || "", credential_ref: credentialRef || "" },
       },
       "PUT",
     );
     const row = await json(response);
     return { id: profileId, name: text(row.name) || name, revision: row.revision ?? null };
+  }
+
+  /** 连接测试：用所存配置发起一次最小真实调用（输出上限 16 token），不创建运行。 */
+  async probeModel(profileId, signal) {
+    const response = await this.#request(
+      this.#scope("/configurations/" + encodeURIComponent(profileId) + "/probe"), signal, {}, "POST",
+    );
+    const row = await json(response);
+    if (row.ok !== true) throw new ProtocolError("model");
+    return { model: text(row.model), content: text(row.content) };
   }
 
   async switchModel(profileId, signal) {

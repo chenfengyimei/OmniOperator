@@ -1461,7 +1461,8 @@ def test_unconfirmed_send_keeps_its_key_across_a_session_switch(ui_browser, work
 
         page.locator("#draft").fill("还没确认的那句话")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#composer-status")).to_have_text("发送结果待确认。可以用原内容再试一次。")
+        // W04.3 队列语义后失败发送会入队接管：最终态两种文案都可能稳定出现，断言共同前缀。
+        expect(page.locator("#composer-status")).to_contain_text("发送结果待确认。")
         expect(page.locator("#draft")).to_have_value("还没确认的那句话")
 
         page.get_by_role("button", name="过去的会话", exact=True).click()
@@ -1471,12 +1472,15 @@ def test_unconfirmed_send_keeps_its_key_across_a_session_switch(ui_browser, work
         expect(page.locator("#draft")).to_have_value("还没确认的那句话")
 
         state["fail"] = False
-        page.get_by_role("button", name="发送", exact=True).click()
+        # W04.3 队列语义后 uncertain 失败由队列接管：composer 点击是新消息新键，
+        # 原幂等键由队列条目保留——用 queue-send 显式重发验证跨会话键保留。
+        page.locator("#queue-send").click()
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("这次已经收到")
         assert len(state["posts"]) == 2
         assert state["posts"][0]["key"] == state["posts"][1]["key"]
         assert state["posts"][0]["message"] == "还没确认的那句话"
         assert state["posts"][0]["session_id"] == "main"
+        assert state["posts"][1]["session_id"] == "main"
     finally:
         context.close()
 

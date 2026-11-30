@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="tokens.css?v=11">
   <link rel="stylesheet" href="workspace.css?v=53db6ccb">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=e30a4396"></script>
+  <script type="module" src="app.js?v=cc15596d"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -463,6 +463,7 @@
             <button id="new-model" class="inline-button" type="button">新建模型</button>
             <button id="edit-model" class="inline-button" type="button">编辑模型</button>
             <button id="disable-model" class="inline-button" type="button">停用模型</button>
+            <button id="probe-model" class="inline-button" type="button">探测模型</button>
           </div>
           <p id="model-status" class="form-message" role="status"></p>
         </section>
@@ -628,6 +629,10 @@
         <div>
           <label for="model-base-url">Base URL（可选）</label>
           <input id="model-base-url" type="text" maxlength="500" autocomplete="off" placeholder="例如：http://127.0.0.1:11434/v1">
+        </div>
+        <div>
+          <label for="model-cred-ref">凭据引用（可选）</label>
+          <input id="model-cred-ref" type="text" maxlength="200" autocomplete="off" placeholder="例如：ui-test-key">
         </div>
       </div>
       <p id="model-dialog-note" class="dialog-note">保存后可在模型下拉中选择并切换；不会自动切换。</p>

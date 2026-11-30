@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=3fbc7001";
+} from "./api.js?v=5d40bc86";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=16";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
@@ -136,6 +136,10 @@ let modelCreateBusy = false;
 let modelDisableBusy = false;
 let modelDisableTarget = null;
 let modelEditTarget = null;
+/** 编辑保存撞 409 后的输入草稿（按模型 id），重开对话框时还原等核对。 */
+const modelDrafts = new Map();
+/** 打开编辑对话框时读到的修订号；保存用它，并发推进时如实 409。 */
+let modelEditRevision = null;
 const blankWorkspace = { name: "", sessions: [], mainId: "", canStart: true, model: null, ownerDisplayName };
 
 let client;
@@ -952,6 +956,7 @@ async function openModelDialog() {
   element("model-name").value = "";
   element("model-identifier").value = "";
   element("model-base-url").value = "";
+  element("model-cred-ref").value = "";
   status.dataset.tone = "muted";
   status.textContent = "正在读取当前模型…";
   modelCreateBusy = true;
@@ -1001,12 +1006,13 @@ async function openModelEdit() {
   }
   modelEditTarget = choice;
   element("model-dialog-title").textContent = "编辑模型";
-  element("model-dialog-copy").textContent = "只修改名称、模型 ID 与 Base URL；其余参数与凭据引用沿用。";
+  element("model-dialog-copy").textContent = "可修改名称、模型 ID、Base URL 与凭据引用；其余参数沿用。";
   element("model-create").textContent = "保存";
   element("model-dialog-note").textContent = "保存只修改这个模型的配置；不会自动切换当前模型。";
   element("model-name").value = choice.name;
   element("model-identifier").value = "";
   element("model-base-url").value = "";
+  element("model-cred-ref").value = "";
   const status = element("model-dialog-status");
   status.dataset.tone = "muted";
   status.textContent = "正在读取模型…";
@@ -1017,11 +1023,23 @@ async function openModelEdit() {
   try {
     const profile = await api.modelProfile(choice.id, AbortSignal.timeout(10000));
     if (api !== client) return;
+    modelEditRevision = Number.isInteger(profile.revision) ? profile.revision : null;
     element("model-name").value = profile.name || choice.name;
     element("model-identifier").value = String(profile.value.model || "");
     element("model-base-url").value = String(profile.value.base_url || "");
+    element("model-cred-ref").value = String(profile.value.credential_ref || "");
     status.textContent = "";
     delete status.dataset.tone;
+    // 先填远端值；有未保存草稿时整组覆盖，让用户从上次中断处继续。
+    const saved = modelDrafts.get(choice.id);
+    if (saved) {
+      element("model-name").value = saved.name;
+      element("model-identifier").value = saved.model;
+      element("model-base-url").value = saved.baseUrl;
+      element("model-cred-ref").value = saved.credentialRef;
+      status.dataset.tone = "muted";
+      status.textContent = "上次修改没保存成功（实例已有变化）；已还原你的输入，核对后可再保存。";
+    }
   } catch (error) {
     if (api !== client) return;
     if (error instanceof RequestError && error.status === 401) {
@@ -1044,6 +1062,7 @@ async function submitNewModel() {
   const name = element("model-name").value.trim();
   const model = element("model-identifier").value.trim();
   const baseUrl = element("model-base-url").value.trim();
+  const credentialRef = element("model-cred-ref").value.trim();
   const status = element("model-dialog-status");
   if (!name || !model) {
     status.textContent = "名称和模型 ID 都要有。";
@@ -1056,9 +1075,10 @@ async function submitNewModel() {
   status.textContent = target ? "正在保存…" : "正在创建…";
   try {
     const saved = target ?
-      await api.saveModel(target.id, { name, model, baseUrl }, AbortSignal.timeout(15000)) :
-      await api.createModel({ name, model, baseUrl }, AbortSignal.timeout(15000));
+      await api.saveModel(target.id, { name, model, baseUrl, credentialRef, revision: modelEditRevision }, AbortSignal.timeout(15000)) :
+      await api.createModel({ name, model, baseUrl, credentialRef }, AbortSignal.timeout(15000));
     if (api !== client) return;
+    modelDrafts.delete(target ? target.id : saved.id);
     element("model-dialog").close();
     await loadModelChoices();
     element("model-status").textContent = target ?
@@ -1072,18 +1092,24 @@ async function submitNewModel() {
       expireConnection();
       return;
     }
-    if (target && error instanceof RequestError && (error.status === 409 || error.status === 404)) {
+    if (target && error instanceof RequestError && error.status === 404) {
       element("model-dialog").close();
       await loadModelChoices();
-      element("model-status").textContent = "模型已经变化，已重新读取。";
+      element("model-status").textContent = "模型已经不存在，列表已重新读取。";
       element("model-status").dataset.tone = "muted";
+      return;
+    }
+    if (target && error instanceof RequestError && error.status === 409) {
+      // 修订号已被其他保存推进：对话框不关、草稿保留，重开时还原输入等核对。
+      modelDrafts.set(target.id, { name, model, baseUrl, credentialRef });
+      status.textContent = "模型已在其他地方更新。你的修改已保留；关闭后重新打开即可核对最新值再保存。";
       return;
     }
     delete status.dataset.tone;
     if (error instanceof RequestError && error.status === 409) {
       status.textContent = "这个名称已经有模型使用。可以换一个名称。";
     } else if (error instanceof RequestError && error.status === 422) {
-      status.textContent = "名称、模型 ID 或 Base URL 不符合要求。";
+      status.textContent = "名称、模型 ID、Base URL 或凭据引用不符合要求。";
     } else {
       status.textContent = target ? "暂时无法保存模型。可以再试一次。" : "暂时无法创建模型。可以再试一次。";
     }
@@ -1091,6 +1117,54 @@ async function submitNewModel() {
     modelCreateBusy = false;
     modelEditTarget = null;
     updateModelDialogControls();
+  }
+}
+
+/** 连接测试：对选中的模型发起一次最小真实调用，回执显回复或明确拒绝原因。 */
+let modelProbeBusy = false;
+
+async function probeSelectedModel() {
+  const api = client;
+  if (!api || !isReady() || modelProbeBusy) return;
+  const id = element("model-select").value;
+  const choice = modelChoices.find((row) => row.id === id);
+  const status = element("model-status");
+  if (!id || !choice) {
+    status.textContent = "先选择一个模型。";
+    delete status.dataset.tone;
+    return;
+  }
+  modelProbeBusy = true;
+  element("probe-model").disabled = true;
+  status.dataset.tone = "muted";
+  status.textContent = "正在探测「" + choice.name + "」…（用所存配置发起一次最小调用）";
+  try {
+    const result = await api.probeModel(id, AbortSignal.timeout(20000));
+    if (api !== client) return;
+    status.dataset.tone = "success";
+    status.textContent = "探测成功：「" + (result.model || choice.name) + "」回复「" +
+      (result.content || "（空）") + "」。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "探测被拒绝：模型未启用或当前不可用（" + choice.name + "）。先核对配置再试。";
+    } else if (error instanceof RequestError && error.status === 503) {
+      status.textContent = "这个实例没有接入模型适配器，无法探测。";
+    } else if (error instanceof RequestError && error.status === 422) {
+      status.textContent = "只有模型配置可以探测。";
+    } else if (error instanceof TransportError || error?.name === "TimeoutError") {
+      status.textContent = "探测超时或连接失败：确认实例与端点可达后再试。";
+    } else {
+      status.textContent = "探测没有完成。可以稍后再试。";
+    }
+  } finally {
+    modelProbeBusy = false;
+    element("probe-model").disabled = false;
   }
 }
 
@@ -4792,6 +4866,7 @@ element("save-persona").addEventListener("click", () => void savePersona());
 element("new-model").addEventListener("click", () => void openModelDialog());
 element("edit-model").addEventListener("click", () => void openModelEdit());
 element("disable-model").addEventListener("click", openModelDisable);
+element("probe-model").addEventListener("click", () => void probeSelectedModel());
 element("model-disable-confirm").addEventListener("click", () => void confirmModelDisable());
 element("model-disable-cancel").addEventListener("click", closeModelDisable);
 element("close-model-disable").addEventListener("click", closeModelDisable);
