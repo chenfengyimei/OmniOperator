@@ -305,11 +305,17 @@
       "application": [
         "agent/src/omni/application/omniweave.py#OmniWeaveService.web_admission",
         "agent/src/omni/application/omniweave.py#OmniWeaveService.invoke",
+        "agent/src/omni/application/omniweave.py#OmniWeaveService.worker_readonly_catalog",
+        "agent/src/omni/application/body_runtime.py#BodyRuntime",
         "agent/src/omni/application/engine.py#Application.submit_turn",
         "agent/src/omni/application/engine.py#Application._dispatch"
       ],
       "adapters": [
         "agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories.omniweave_observe",
+        "agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories._owa_live_continuation",
+        "agent/src/omni/adapters/persistence/omniweave_mailbox.py#OmniWeaveMailboxRepositories.omniweave_trigger_context_deliver",
+        "agent/src/omni/adapters/persistence/omniweave_bodies.py#OmniWeaveBodyRepositories.omniweave_body_action_register",
+        "agent/src/omni/adapters/persistence/omniweave_bodies.py#OmniWeaveBodyRepositories.omniweave_body_actions_settle",
         "agent/src/omni/adapters/persistence/migrations/versions/v0054.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0055.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0056.py",
@@ -347,6 +353,7 @@
         "agent/tests/v2/http/test_v2_omniweave_receipt_resume.py",
         "agent/tests/v2/http/test_v2_omniweave_jobs.py",
         "agent/tests/v2/core/test_v2_omniweave_migration.py",
+        "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
         "agent/tests/v2/ui/test_v2_agents_ui.py"
       ]
     }

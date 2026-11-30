@@ -1,8 +1,26 @@
-# OWA 开发交接提示词
-
 ## 当前接续提示词
 
-将下方代码块复制到 Mac mini 的开发会话。当前按功能闭环交付。后续正式发布流程见收口手册。[OWA 收口开发手册](OMNIWEAVE-COMPLETION.md)
+将下方代码块复制到 Mac mini 的开发会话。当前按功能闭环交付。本轮进度、设计约束与接续点见[功能闭环迭代进度](OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md)，正式发布流程见[收口手册](OMNIWEAVE-COMPLETION.md)。
+
+```text
+请接手 OmniOperator v2 的 OWA 下一轮功能迭代。当前交付标准是走现有项目入口，跑通被改动的调用链，核对模块协作、实际结果和关键状态。请分小批实现、验证、提交，然后接着做下一项。
+
+先读 AGENTS.md、docs/v/HANDOFF.md、docs/v/reference/ARCHITECTURE.md、CONTRIBUTING.md，再读 docs/v/OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md（本轮已跑通的入口、设计约束、验证记录与接续点）、收口手册和 OWA V1.0 规格的相关章节。执行 git fetch origin 并核对两个远端和工作树，从最新 owa-completion 接续，保全本机在途改动、正在运行的采样与服务进程。交接时已核对的任务提交是 bc342edb，其后是只改文档与生成索引的交接提交，源码、测试、依赖与打包输入与该提交一致；受影响模块在当前源码上的合并专项有 253 项通过，命令与节点清单在进度页 §2.6。Gitee 的 owa-completion 已同步；GitHub 的 owa-completion 仍停在 f9f2f41a，原因是本机没有 github.com 的推送凭据，凭据恢复后先执行 git push github owa-completion 并回读两库 SHA，再继续开发。用项目索引 --feature OWA 定位实际生产路径。
+
+1. 补 Worker→Android Body 调用，完成四类 Body 的最后一条纵向链路。复用 agent/tests/omni_test_support/v2/android.py 的 fake_server、probe、grant、observe 与 request_for 夹具：先建 Android 渠道配置（driver 为 android，endpoint 指向隔离假 ADB），完成 probe 与 grant，observe 取支持目标动作的 node，再由 Worker 计划调用新的 owa_android_execute。请求沿用 action_request 的精确字段集（consent、grant_id、observation_id、node_id、session_id、request_id、kind、text，可选 params），经 AndroidService.submit、引擎逐次审批和 android_input 所有者审批，由受管 worker 对隔离假 ADB 执行。受理后沿本轮回执槽位机制登记（工具记 owa_android_execute），邮箱按所有者命令运行与动作账本结算并续接 Worker，核对设备目标、body 代次、租约归属以及拒绝、取消和结果未知的状态。新增 Body 工具时同步四处：BODY_WORKER_TOOLS、OmniWeaveService._worker_catalog 的 Body 子集、omniweave_worker_tools 的规格重建元组、omniweave_body_actions_settle 的扫描工具列表，漏掉规格重建会让 Worker 以 delegation_toolset_changed 失败。fake_server 运行在事件循环内，经 TestClient 装配时要放进 portal 事件循环。
+
+2. 收口终端 Body 的其余能力。当前只接通 owa_terminal_open（以 terminal_sessions 行同步落账为准）；observe（terminal_records）与 cancel（cancel_terminal）是否也暴露给 Worker，先向所有者确认范围，再按同一回执与账本模式实现。
+
+3. 完成双库同步并复核分发。GitHub 凭据恢复后推送 owa-completion 并回读两端 SHA；具备集成条件后按 Gitee PR 流程交付 v2，合并后由合并人补推 GitHub。其余功能缺口按进度页 §5 的接续点排序，逐条推进。
+
+每小批用 uv run --no-sync pytest -q -n 0 跑受影响的测试文件或 nodeid，跨模块改动覆盖直接调用方。已有用例优先复用，按需要用临时库和外部适配器替身做一次本地联调。确认实际返回值、落库记录、产物或终态。候选全量、打包、跨平台真机和 72 小时采样到正式发布准备时集中安排。
+
+每批简要记录跑通的入口、结果、专项范围和提交 SHA 到进度页。阶段有进展时更新 docs/v/tasks.json 的 OMNIWEAVE 并生成状态页。普通推送 owa-completion 到 Gitee 和 GitHub，回读两库 SHA。遇到外部资源或权限缺口时记录具体接续点，继续可独立完成的功能。
+```
+
+## 历史提示词（d4ce97ea）
+
+上一轮提示词，保留当时的断点描述与分支核对要求；该轮结果见[功能闭环迭代进度](OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md)。
 
 ```text
 请接手 OmniOperator v2 的 OWA 下一轮功能迭代。当前交付标准是走现有项目入口，跑通被改动的调用链，核对模块协作、实际结果和关键状态。请分小批实现、验证、提交，然后接着做下一项。
