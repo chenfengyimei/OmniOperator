@@ -485,3 +485,61 @@ def test_android_device_body_registration_and_epoch_gate(tmp_path):
             assert health["body"]["online_state"] == "online" and health["actions"]["leases"] == 0
 
     asyncio.run(scenario())
+
+
+def test_same_device_second_writer_blocked_until_outcome_review(tmp_path):
+    """T07 same-device dual writers (offline): a lost response leaves one unresolved
+    device action; the ledger gate keeps a later approved writer off the device with
+    android_outcome_unresolved until the independent review resolves the outcome, and
+    a fresh command dispatches normally afterwards."""
+
+    async def scenario():
+        async with prepared(tmp_path) as (instance, fake, agent, _, session, grant):
+            # The response to the first input is lost: the device received the write
+            # but the ledger cannot confirm it (result unknown, run failed).
+            fake.drop_after_input = True
+            first, _ = await request_for(instance, agent, session, grant)
+            first_receipt = await instance.android.submit(agent, first)
+            instance.application.notify()
+            await approve(instance, agent, first_receipt)
+            first_run = await wait_state(instance.application, agent, first_receipt["run_id"], {"succeeded", "failed"})
+            assert first_run["state"] == "failed", first_run
+            first_command = await instance._database.read(lambda u: u.owner_command(agent, first_receipt["run_id"]))
+            first_action = await instance._database.read(lambda u: u.action(agent, str(first_command["action_id"])))
+            assert first_action["state"] == "unknown" and first_action["effect"] == "unknown"
+
+            # A second approved writer against the same device is blocked by the
+            # unresolved action: fail-closed, no device effect.
+            fake.drop_after_input = False
+            second, _ = await request_for(instance, agent, session, grant)
+            second_receipt = await instance.android.submit(agent, second)
+            instance.application.notify()
+            await approve(instance, agent, second_receipt)
+            second_run = await wait_state(
+                instance.application, agent, second_receipt["run_id"], {"succeeded", "failed"}
+            )
+            assert second_run["state"] == "failed", second_run
+            second_command = await instance._database.read(lambda u: u.owner_command(agent, second_receipt["run_id"]))
+            second_action = await instance._database.read(lambda u: u.action(agent, str(second_command["action_id"])))
+            assert second_action["state"] == "denied", (second_action["state"], second_action["result"])
+            assert second_action["result"]["error_code"] == "android_outcome_unresolved", second_action["result"]
+
+            # The independent review resolves the lost response; a fresh command then
+            # dispatches normally against the released device.
+            detail = await instance.action_reviews.get(agent, first_action["id"])
+            assert detail["eligible"], detail
+            reviewed = await instance.action_reviews.review(
+                agent,
+                first_action["id"],
+                review_request(detail, "applied", "Owner inspected the isolated fake device input record"),
+            )
+            assert reviewed["resolved"] and reviewed["state"] == "unknown"
+            third, _ = await request_for(instance, agent, session, grant)
+            third_receipt = await instance.android.submit(agent, third)
+            instance.application.notify()
+            await approve(instance, agent, third_receipt)
+            third_run = await wait_state(instance.application, agent, third_receipt["run_id"], {"succeeded", "failed"})
+            assert third_run["state"] == "succeeded", third_run
+            assert len(fake.writes) == 2 and instance.android.health()["leases"] == 0
+
+    asyncio.run(scenario())
