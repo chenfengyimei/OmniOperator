@@ -161,7 +161,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "development_in_progress",
-      "next": "下一小批 W04.3：本地队列与显式发送——查旧 queue.js 与 test_v2_ui.py 的队列 nodeid：离线排队（请求失败后保留草稿与附件、重试不重复扣幂等键）、多条排队顺序、显式发送入口；WorkWeb 已有 uncertainSends 机制先核验覆盖面。2026-12-01 Windows 已完成 W04.2（切片二 c5f0d250）：带图回合的图片回执——watchReply 终态后拉 GET /runs/{run_id}/images，composer-status 显示「图片请求次数 used/budget；已附加到完成的请求 N 次。这不代表模型已理解图片。」（状态文案五档对齐旧 V2：prepared/dispatched/attached/not_sent/unknown，回执读不到不打断主流程）；16 MiB 超限前置拦截专项（16 MiB+1 buffer 不发起上传、composer-status 提示、草稿保持空）。test_workweb_images.py 两用例复跑全绿（14.1s/10.6s 级，真实带图 run 走通 policy 配置→上传→附加→回执全链路）。本机 readonly flake 仍在（并发跑多文件时出现，单跑即过）。真实外部环境与真实供应商最终交付仍待验证。",
+      "next": "W04.3 续片：队列的完整语义——多条排队顺序与队首失败阻塞后的重试路径、图片附件与队列的协同（入队时附件草稿保留原处、重发时附件仍在）、断连/换会话时队列条的表现、30 秒超时（408）与 429 的入队归类核对、uncertainSends 与队列条目的去重（同一 pending 不应既挂 uncertain 又入队）。2026-12-01 Windows 已完成 W04.3 切片一「失败入队与显式重发」（b55718dc）：transmitTurn 网络类失败（非 401、非 4xx 业务拒绝）入本地队列——sendQueue 按会话 id 存内存（WorkWeb 安全约定不进 localStorage，与旧 V2 queue.js 的持久化差异登记为安全决策）、上限 20 条/文本 4000 对齐旧合同、入队保留原文本/档位/幂等键；队列条 UI（#queue-strip）显示条数与「发送下一条」，展开列表含序号/预览/状态/重试/放回输入框/移除；队首失败阻塞后续（queue-item data-state=failed + 阻塞标题），重试复用原键由 transmitTurn 走完整路径（uncertainSends 语义一并复用）；busy（本轮发送中）时发送按钮禁用并给提示。专项 agent/tests/v2/ui/test_workweb_queue.py：route 拦截 /turns 先 503 后放行——断言入队条数/预览/状态/提示、第二次请求 key 与第一次相同（不重复提交）、成功后队列清空。复跑全绿（11.2s），图片回执与页头 3 项回归通过。本机 readonly flake 仍在。真实外部环境与真实供应商最终交付仍待验证。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_UI_ROADMAP.md",
