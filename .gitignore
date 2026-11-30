@@ -67,3 +67,6 @@ agent/.tmp/
 
 # 本机 Agent 会话配置（不入库）
 /.zcode/
+
+# WorkBuddy session workspace data (agent memory/logs)
+/.workbuddy/
