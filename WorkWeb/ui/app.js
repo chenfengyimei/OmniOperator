@@ -103,7 +103,6 @@ function handleRunNotifications(data, reset) {
   void refreshActivitySummary(current);
 }
 
-function retryConnection() {
 const QUEUE_LIMIT = 20;
 const QUEUE_TEXT_LIMIT = 4000;
 // 服务端单次返回最近 50 条消息（repository.messages 默认 limit=50），
