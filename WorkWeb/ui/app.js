@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=40";
+} from "./api.js?v=41";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=15";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
@@ -2773,7 +2773,7 @@ function chainSteps(events, finished) {
       icon: result.icon,
       label: typeof data.tool === "string" && data.tool ? data.tool : "工具",
       args: result.state === "ok" && args ? args : result.label + (args ? " · " + args : ""),
-      duration: chainDuration(outcome?.elapsed_ms, start?.at, done?.at),
+      duration: chainDuration(outcome?.elapsed_ms, (start ?? event).at, done?.at),
       detail,
     });
   }
@@ -2827,12 +2827,14 @@ function chainNode(current, { runId, events, live }) {
   const body = child("div", "", "chain-body");
   body.id = "run-chain-" + ++nextChainId;
   toggle.setAttribute("aria-controls", body.id);
+  const summary = child("p", "", "chain-summary");
+  summary.hidden = true;
   const list = child("ol", "", "chain-steps");
   const status = child("p", "", "chain-empty");
   const retry = child("button", "重试读取", "text-button chain-retry");
   retry.type = "button";
   retry.hidden = true;
-  body.append(list, status, retry);
+  body.append(summary, list, status, retry);
   box.append(toggle, body);
 
   const expandedRows = new Set();
@@ -2873,6 +2875,37 @@ function chainNode(current, { runId, events, live }) {
   };
   if (events) paint(events);
 
+  const paintSummary = (report) => {
+    const route = report?.route;
+    if (!route?.recorded) {
+      summary.hidden = true;
+      summary.replaceChildren();
+      return;
+    }
+    const label = (value) => value === "auto" ? "自动" :
+      Object.hasOwn(chainModeLabels, value) ? chainModeLabels[value] : (value || "跟随设置");
+    const sum = (key) => {
+      let total = 0;
+      let seen = false;
+      for (const call of Array.isArray(report.calls) ? report.calls : []) {
+        const value = chainNumber(call?.[key]);
+        if (value !== null) {
+          total += value;
+          seen = true;
+        }
+      }
+      return seen ? total : null;
+    };
+    const input = sum("input_tokens");
+    const output = sum("output_tokens");
+    const text = `档位 ${label(route.mode)}（请求 ${label(route.requested_mode)}）` +
+      (route.promoted ? " · 已升档" : "") +
+      ` · 输入 ${input === null ? "未知" : input + " token（上报）"}` +
+      ` · 输出 ${output === null ? "未知" : output + " token（上报）"}`;
+    summary.replaceChildren(chainIcon("#i-tune", "chain-glyph"), child("span", text, "chain-summary-text"));
+    summary.hidden = false;
+  };
+
   const runFinished = () => hasReply || terminalRuns.has(current.runs.find((run) => run.id === runId)?.state);
   const refresh = async () => {
     const api = client;
@@ -2883,8 +2916,12 @@ function chainNode(current, { runId, events, live }) {
     if (!painted) status.textContent = "正在读取调用记录…";
     try {
       const signal = AbortSignal.any([current.controller.signal, AbortSignal.timeout(10000)]);
-      const rows = await api.events(runId, signal, { all: true });
+      const [rows, report] = await Promise.all([
+        api.events(runId, signal, { all: true }),
+        api.routingReport(runId, signal).catch(() => null),
+      ]);
       if (current !== selection || api !== client) return;
+      paintSummary(report);
       settled = finalRead || rows.some((event) =>
         event.kind.startsWith("run.") && terminalRuns.has(event.kind.slice(4)));
       const follow = !settled && conversationVisible() && isFollowingMessages() && !box.contains(document.activeElement);
@@ -4919,7 +4956,34 @@ narrow.addEventListener("change", () => {
   closePane(false);
   syncPaneVisibility();
 });
+/**
+ * 记录最近一次输入方式，让焦点环只服务键盘导航。
+ * 浏览器原生 :focus-visible 会把鼠标点出的焦点在按修饰键后改判为键盘焦点，
+ * 导致点过的会话项、按钮凭空出现描边；这里用显式标记覆盖该判定。
+ */
+function bindInputModality() {
+  const root = document.documentElement;
+  const NAVIGATION_KEYS = new Set([
+    "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown",
+  ]);
+  const isTyping = (target) => target instanceof Element &&
+    Boolean(target.closest("input, textarea, select, [contenteditable]"));
+  const mark = (value) => root.setAttribute("data-input", value);
+  mark("keyboard");
+  document.addEventListener("pointerdown", () => mark("pointer"), { capture: true, passive: true });
+  document.addEventListener("keydown", (event) => {
+    if (!isTyping(event.target) && NAVIGATION_KEYS.has(event.key)) mark("keyboard");
+  }, { capture: true, passive: true });
+  // 浏览器在修饰键 keydown 的默认动作里才把焦点改判成键盘态，keydown 阶段打标会被覆盖。
+  // keyup 时复核：没有文本输入也没有导航键，就还原为指针输入。
+  document.addEventListener("keyup", (event) => {
+    if (!isTyping(event.target) && !NAVIGATION_KEYS.has(event.key)) mark("pointer");
+  }, { capture: true, passive: true });
+  window.addEventListener("blur", () => mark("keyboard"));
+}
+
 syncPaneVisibility();
+bindInputModality();
 bindThemeControls();
 renderConnection();
 if (mode === "preview") {

@@ -3064,8 +3064,31 @@ def test_composer_dock_sends_mode_and_reads_turn_skills(ui_browser, workweb_serv
         context.close()
 
 
-def test_modifier_key_does_not_outline_the_reading_containers(ui_browser, workweb_server):
-    """点过正文后按 Shift 不该给整块消息区描边；控件的焦点环必须保留。"""
+def test_run_chain_shows_tier_summary_and_tool_duration(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+        configure_fixture_model(page, origin, token)
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        page.locator("#chat-mode").select_option("chat")
+        page.locator("#draft").fill("看看调用链")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
+        chain = page.locator("#thread-log .message-assistant .chain").last
+        chain.locator(".chain-toggle").click()
+        expect(chain.locator(".chain-summary")).to_be_visible()
+        expect(chain.locator(".chain-summary-text")).to_contain_text("档位 聊天（请求 聊天）")
+        # 测试模型不上报用量时按约定显示「未知」，不补 0。
+        expect(chain.locator(".chain-summary-text")).to_contain_text("输入 未知")
+        expect(chain.locator(".chain-step").first.locator(".chain-args")).to_contain_text("聊天")
+    finally:
+        context.close()
+
+
+def test_modifier_key_never_outlines_pointer_focused_controls(ui_browser, workweb_server):
+    """鼠标点过的正文、会话项与按钮，按修饰键都不该冒出描边；键盘导航仍要有焦点环。"""
     origin, token = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
     try:
@@ -3077,6 +3100,7 @@ def test_modifier_key_does_not_outline_the_reading_containers(ui_browser, workwe
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
 
+        active_ring = "getComputedStyle(document.activeElement).outlineStyle"
         page.locator("#messages").click(position={"x": 20, "y": 20})
         page.keyboard.press("Shift")
         assert page.evaluate(
@@ -3087,12 +3111,36 @@ def test_modifier_key_does_not_outline_the_reading_containers(ui_browser, workwe
                      ring(document.querySelector('#workspace')) === 'none';
             }"""
         )
-        page.locator("#open-directory").focus()
+
+        # 会话项、工作区导航与三点菜单：点选后按住修饰键都不画环。
+        page.locator("#session-list > li > button:first-child").first.click()
+        for key in ("Shift", "Control", "Alt"):
+            page.keyboard.down(key)
+            assert page.evaluate(active_ring) == "none", key
+            page.keyboard.up(key)
+        page.locator(".work-rail button").first.click()
         page.keyboard.press("Shift")
-        expect(page.locator("#open-directory")).to_be_focused()
+        assert page.evaluate(active_ring) == "none"
+        page.get_by_role("button", name="主会话", exact=True).click()
+        page.locator("#session-list .session-more").first.click()
+        expect(page.locator("#session-menu")).to_be_visible()
+        page.keyboard.press("Shift")
+        assert page.evaluate(active_ring) == "none"
+        page.keyboard.press("Escape")
+
+        # 打字时按修饰键，既不打断输入也不让别处冒出描边。
+        page.locator("#draft").click()
+        page.locator("#draft").fill("换行前")
+        page.keyboard.press("Shift")
         assert page.evaluate(
-            "getComputedStyle(document.querySelector('#open-directory')).outlineStyle === 'solid'"
-        )
+            "getComputedStyle(document.querySelector('#session-list > li > button:first-child')).outlineStyle"
+        ) == "none"
+
+        # 键盘导航必须保留焦点环。
+        page.locator("#open-directory").focus()
+        page.evaluate("document.documentElement.setAttribute('data-input', 'keyboard')")
+        page.keyboard.press("Tab")
+        assert page.evaluate(active_ring) == "solid"
     finally:
         context.close()
 

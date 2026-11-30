@@ -702,6 +702,11 @@ export class WorkbenchClient {
     return text((await json(response)).state);
   }
 
+  /** Per-run tier decision and provider-reported token usage. */
+  async routingReport(runId, signal) {
+    return json(await this.#request(this.#scope("/runs/" + encodeURIComponent(runId) + "/routing"), signal));
+  }
+
   async #ticket(session, signal) {
     if (!session || !this.#workflow || session !== this.#mainId) return null;
     const path = "/omniweave/sessions/" + encodeURIComponent(session) + "/tickets";

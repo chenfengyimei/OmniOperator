@@ -27,6 +27,12 @@ ul { list-style: none; }
 [hidden] { display: none !important; }
 ::selection { background: var(--moss-soft); color: var(--moss-ink); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* 浏览器会把「鼠标点出的焦点」在按下 Shift/Ctrl 等修饰键后重新判成键盘焦点，
+   于是点过的按钮、会话项会突然套上一圈描边。输入方式由脚本显式记录：
+   只有键盘导航才显示焦点环，文本输入控件始终保留自己的焦点提示。 */
+html[data-input="pointer"] :focus-visible:not(input):not(textarea):not(select):not([contenteditable]) {
+  outline: none;
+}
 .pane-icon, .rail-icon {
   width: 16px; height: 16px; flex: 0 0 auto;
   fill: none; stroke: currentColor; stroke-width: 1.6;
@@ -409,6 +415,15 @@ button.state-pill { min-height: 28px; }
   white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .chain-empty { color: var(--muted); font-size: var(--text-12); line-height: 1.6; padding: 2px 6px; }
+.chain-summary {
+  display: flex; align-items: center; gap: 6px; margin: 0 0 4px; padding: 5px 8px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface-muted); color: var(--muted);
+  font-size: var(--text-12); line-height: 1.5;
+}
+.chain-summary[hidden] { display: none; }
+.chain-summary .chain-glyph { width: 13px; height: 13px; flex: 0 0 auto; color: var(--moss); }
+.chain-summary-text { min-width: 0; overflow-wrap: anywhere; }
 .chain-retry { align-self: flex-start; }
 .message-text {
   color: var(--ink); font-size: var(--text-14); line-height: 1.7;
