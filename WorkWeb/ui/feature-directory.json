@@ -1,13 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
   "updated_at": "2026-11-30",
   "baseline": {
-    "head": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "head": "9ee988d0c049b9fcafc309694fb0f1a73bd0e042",
     "branch": "master",
     "v2_pages": 26,
     "v2_domains": 28,
-    "openapi_paths": 221,
-    "openapi_operations": 272
+    "openapi_paths": 222,
+    "openapi_operations": 273
   },
   "notes": [
     "本清单只含公开功能定义。实例对象、权限和实际数据由真实请求提供，清单里不出现任何实例标识或凭据。",
@@ -185,6 +185,57 @@
         "focus": "draft",
         "hint": "在主会话输入框写下消息后发送",
         "readback": "在「conversation」面板读取同一对象。"
+      }
+    },
+    {
+      "id": "sessions.rename",
+      "name": "会话重命名",
+      "group": "conversation",
+      "aliases": [
+        "重命名会话",
+        "改会话名",
+        "会话改名",
+        "rename session"
+      ],
+      "sources": [
+        {
+          "kind": "off_page",
+          "ref": "workspace"
+        }
+      ],
+      "availability": "Agent 空间内已有会话；标题为 1–80 个可打印字符。",
+      "reach": "native",
+      "target": "侧栏会话 → 会话行标题",
+      "card": "W04",
+      "anchor": "#feature=sessions.rename",
+      "actions": [
+        {
+          "name": "重命名会话",
+          "fields": [
+            "session_id",
+            "title"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/sessions/{session_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/sessions"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/api.js#renameSession",
+        "agent/tests/v2/http/test_v2_http.py::test_session_rename_updates_title_and_validates_input"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "session-list",
+        "hint": "在侧栏会话行内直接编辑标题，回车保存，Esc 取消。",
+        "readback": "保存后侧栏与主会话标题立即显示新名字，重新连接后回读同一标题。"
       }
     },
     {
@@ -507,7 +558,8 @@
           "name": "提交允许或拒绝",
           "fields": [
             "approval_id",
-            "allowed"
+            "allowed",
+            "policy_revision"
           ],
           "contract": {
             "type": "http",
@@ -569,7 +621,9 @@
           "name": "回答澄清",
           "fields": [
             "clarification_id",
-            "answers"
+            "answers",
+            "revision",
+            "policy_revision"
           ],
           "contract": {
             "type": "http",
@@ -585,7 +639,8 @@
           "name": "跳过澄清",
           "fields": [
             "clarification_id",
-            "notice"
+            "notice",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -2656,7 +2711,6 @@
           "fields": [
             "person_id",
             "name",
-            "role",
             "revision"
           ],
           "contract": {
@@ -2773,7 +2827,9 @@
           "fields": [
             "person_id",
             "kind",
-            "object_id"
+            "object_id",
+            "entry_id",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -3108,7 +3164,8 @@
           "name": "固定或取消固定",
           "fields": [
             "object_id",
-            "pinned"
+            "pinned",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -5688,11 +5745,13 @@
         {
           "name": "读取并维护绑定",
           "fields": [
-            "binding_id",
+            "config_id",
             "scene",
-            "peer",
-            "cooldown_seconds",
-            "enabled"
+            "peer_id",
+            "enabled",
+            "persona",
+            "cooldown_s",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -7393,10 +7452,8 @@
         {
           "name": "读取与保存路由",
           "fields": [
-            "tiers",
-            "default_mode",
-            "escalation",
-            "kernel_switches"
+            "revision",
+            "value"
           ],
           "contract": {
             "type": "http",
@@ -7406,7 +7463,8 @@
           "readback": {
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/routing"
-          }
+          },
+          "body_note": "value 为路由配置对象，含 default_mode、escalation、kernel_switches、tiers；内部结构由领域校验为准。"
         }
       ],
       "evidence": [

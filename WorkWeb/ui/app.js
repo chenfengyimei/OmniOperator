@@ -6,9 +6,9 @@ import {
   WorkbenchClient,
   bootstrapLocalToken,
 } from "./api.js?v=39";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=14";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=15";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById } from "./feature-directory.js?v=2";
+import { featureById } from "./feature-directory.js?v=3";
 
 const element = (id) => document.getElementById(id);
 const draft = element("draft");

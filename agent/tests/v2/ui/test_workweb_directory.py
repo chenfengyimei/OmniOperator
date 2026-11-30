@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import functools
 import http.server
+import json
 import re
 import threading
 
@@ -95,7 +96,8 @@ def test_the_topbar_entry_opens_the_directory_and_browses_by_group(ui_browser, w
         groups = page.locator(".directory-group-title")
         expect(groups).to_have_count(8)
         expect(groups.first).to_have_text(re.compile("^会话与协作"))
-        expect(page.locator("#directory-status")).to_contain_text("共 163 项功能")
+        directory_count = len(json.loads(DIRECTORY.read_text(encoding="utf-8"))["features"])
+        expect(page.locator("#directory-status")).to_contain_text(f"共 {directory_count} 项功能")
         assert page.url.endswith("#directory"), f"目录入口没有留下可定位的片段：{page.url}"
         assert not errors
     finally:

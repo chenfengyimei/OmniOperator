@@ -18,7 +18,7 @@ from playwright.sync_api import expect
 
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
 
-from test_workweb_ui import workweb_server  # noqa: F401 - pytest fixtures
+from test_workweb_ui import configure_fixture_model, workweb_server  # noqa: F401 - fixtures
 
 LEGACY_HTML = REPOSITORY_ROOT / "web/ui/v2/index.html"
 
@@ -208,5 +208,51 @@ def test_the_destination_control_is_reachable_by_keyboard(ui_browser, workweb_se
         expect(control).to_be_focused()
         page.keyboard.press("Enter")
         expect(page.locator("#draft")).to_be_focused()
+    finally:
+        context.close()
+
+
+def test_a_session_rename_reaches_the_panel_and_reads_back(ui_browser, workweb_server):
+    """sessions.rename 的完整链路：目录 → 会话行菜单 → 行内改名 → 回读。"""
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        configure_fixture_model(page, origin, token)
+        connect_workbench(page, origin, token)
+
+        # 从目录进入：native 条目的「进入面板」落在会话列表上
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="sessions.rename"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("会话重命名")
+        page.locator(".directory-destination button").click()
+        expect(page.locator("#view-location")).to_have_text("主会话")
+        expect(page.locator("#session-list")).to_be_visible()
+
+        # 先发一条消息，确保会话列表至少有一行
+        page.locator("#draft").fill("验收改名用的第一条消息")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#messages")).to_contain_text("验收改名用的第一条消息")
+
+        # 会话行菜单 → 重命名 → 行内编辑（更多按钮 hover 才显示）
+        row = page.locator("#session-list > li").first
+        row.hover()
+        row.locator(".session-more").click()
+        expect(page.locator("#session-menu")).to_be_visible()
+        page.get_by_role("menuitem", name="重命名").click()
+        editor = page.locator(".session-rename")
+        expect(editor).to_be_visible()
+        editor.fill("验收改名·重命名链路")
+        page.keyboard.press("Enter")
+        expect(page.locator("#session-title")).to_have_text("验收改名·重命名链路")
+        expect(page.locator("#session-list")).to_contain_text("验收改名·重命名链路")
+
+        # 刷新后按原对象回读：标题从 GET /sessions 回来
+        page.reload()
+        connect_workbench(page, origin, token)
+        expect(page.locator("#session-list")).to_contain_text("验收改名·重命名链路")
+        assert not errors
     finally:
         context.close()

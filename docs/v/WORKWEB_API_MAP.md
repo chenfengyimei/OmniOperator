@@ -1,6 +1,6 @@
 # WorkWeb 的 V2 HTTP 逐项对照
 
-2026-11-30 Windows，`master c9418573` 加本次核对的工作区。默认 `http_app(临时目录).openapi()` 产生 **221 条路径、272 个方法与路径组合**。通过 WorkWeb 客户端逐项对照，**55 项已调用**。只登记当前静态调用关系，不按该比例计算用户功能完成度。[用户操作与字段去向](WORKWEB_COVERAGE.md) · [开发卡与验收](WORKWEB_UI_ROADMAP.md)
+2026-12-01 Windows，`master 9ee988d0` 加未提交工作区。默认 `http_app(临时目录).openapi()` 产生 **222 条路径、273 个方法与路径组合**。通过 WorkWeb 客户端逐项对照，**56 项已调用**（含另一会话未提交批次的会话重命名）。只登记当前静态调用关系，不按该比例计算用户功能完成度。[用户操作与字段去向](WORKWEB_COVERAGE.md) · [开发卡与验收](WORKWEB_UI_ROADMAP.md)
 
 按卡号、路径或处理函数搜索，只阅读本次动作的几行。每个方法单独一行，保留实例与 Agent 的完整前缀。「已调用」只证明至少一条前端路径，例如 `POST /api/v1/agents/{agent_id}/turns` 已用到文本和目标修订，模式、技能、图片仍需单独验收。「待映射」要求接手者落实用户入口或已核实的消费者。只读摘要、导入时的间接上传不能代表所有操作。
 
@@ -21,6 +21,7 @@
 | `GET /api/v1/agents/{agent_id}/runs/{run_id}/images` | 待映射 | 按当前对象／流程读取 | [run_images](../../agent/src/omni/adapters/http_routes/vision.py#L50) |
 | `GET /api/v1/agents/{agent_id}/runs/{run_id}/live-output` | 待映射 | 按当前对象／流程读取 | [model_live_output](../../agent/src/omni/adapters/http.py#L661) |
 | `GET /api/v1/agents/{agent_id}/sessions` | 已调用 | 按当前对象／流程读取 | [sessions](../../agent/src/omni/adapters/http.py#L631) |
+| `PUT /api/v1/agents/{agent_id}/sessions/{session_id}` | 已调用 | `SessionRenameInput` · `title`（1–80 可打印字符，手动解析正文，同标题原样返回） | [rename_session](../../agent/src/omni/adapters/http.py#L639) |
 | `GET /api/v1/agents/{agent_id}/sessions/{session_id}/captures` | 待映射 | 查询 `after`、`limit` | [session_captures](../../agent/src/omni/adapters/http.py#L754) |
 | `DELETE /api/v1/agents/{agent_id}/sessions/{session_id}/captures/{capture_id}` | 待映射 | 动作使用路径或查询，处理函数不读取正文 | [release_capture](../../agent/src/omni/adapters/http.py#L766) |
 | `GET /api/v1/agents/{agent_id}/sessions/{session_id}/context-overview` | 待映射 | 按当前对象／流程读取 | [session_context_overview](../../agent/src/omni/adapters/http.py#L718) |

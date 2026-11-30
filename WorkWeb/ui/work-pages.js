@@ -1,5 +1,5 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=2";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=3";
 
 export const workTitles = {
   activity: "工作进展",
