@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="tokens.css?v=11">
   <link rel="stylesheet" href="workspace.css?v=60">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=77"></script>
+  <script type="module" src="app.js?v=78"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -30,6 +30,7 @@
     <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
     <symbol id="i-agent" viewBox="0 0 64 44"><path d="M14 22C20 8 40 5 53 15 56 17.5 57.5 20 58 22 57.5 24 56 26.5 53 29 40 39 20 36 14 22Z"/><path d="M13 22 2 10C5.5 15.5 5.5 28.5 2 34Z"/><circle cx="46" cy="17.5" r="2.6" fill="var(--moss-soft)"/></symbol>
     <symbol id="i-model" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 2.5v2.5m6-2.5v2.5M9 19v2.5m6-2.5v2.5M2.5 9H5m-2.5 6H5M19 9h2.5M19 15h2.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 7.6v.2"/></symbol>
     <symbol id="i-chain" viewBox="0 0 24 24"><path d="M5 5v14m5-12h9m-9 5h6m-6 5h9"/></symbol>
     <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
@@ -102,6 +103,9 @@
           </button>
           <button type="button" data-page="files" aria-label="工具与文件">
             <svg class="rail-icon" aria-hidden="true"><use href="#i-files"/></svg><span>工具文件</span>
+          </button>
+          <button type="button" data-page="context" aria-label="会话上下文">
+            <svg class="rail-icon" aria-hidden="true"><use href="#i-info"/></svg><span>上下文</span>
           </button>
         </nav>
         <section class="session-browser" aria-label="会话">

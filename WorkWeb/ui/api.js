@@ -646,6 +646,27 @@ export class WorkbenchClient {
     if ((await json(response)).erased !== true) throw new ProtocolError("message_erase");
   }
 
+  /** 会话级上下文总览（只读）：窗口估算/保留历史/回合快照/持久摘要，全部数字来自已落库事实。 */
+  async contextOverview(sessionId, signal) {
+    return json(await this.#request(
+      this.#scope("/sessions/" + encodeURIComponent(sessionId) + "/context-overview"), signal,
+    ));
+  }
+
+  /** 最近一次运行的上下文登记：快照与摘要引用（含摘要 id）。 */
+  async runContext(runId, signal) {
+    return json(await this.#request(
+      this.#scope("/runs/" + encodeURIComponent(runId) + "/context"), signal,
+    ));
+  }
+
+  /** 持久摘要回执：state=ready 时带正文；来源被擦除后显示失效原因。 */
+  async summary(summaryId, signal) {
+    return json(await this.#request(
+      this.#scope("/summaries/" + encodeURIComponent(summaryId)), signal,
+    ));
+  }
+
   async uploadObject(content, mediaType, signal) {
     const response = await reachable(root + this.#scope("/objects"), {
       method: "POST",

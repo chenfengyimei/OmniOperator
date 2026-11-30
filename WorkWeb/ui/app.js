@@ -5,8 +5,8 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=41";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=15";
+} from "./api.js?v=42";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=16";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
 

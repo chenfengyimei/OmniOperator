@@ -7,6 +7,7 @@ export const workTitles = {
   tasks: "任务",
   approvals: "审批",
   files: "工具与文件",
+  context: "会话上下文",
   directory: "全部功能",
 };
 
@@ -39,6 +40,7 @@ const descriptions = {
   tasks: "当前会话中 Agent 已建立的事项。",
   approvals: "当前 Agent 中需要你决定的请求。",
   files: "当前会话的产物和实例提供的能力。",
+  context: "当前会话的窗口估算、保留历史、回合快照、供应商缓存与持久摘要（只读，数字来自已落库事实）。",
   directory: "按任务分组浏览 V2 的全部功能。搜索只是快捷方式。",
 };
 
@@ -48,6 +50,7 @@ const emptyLabels = {
   tasks: "这段会话还没有任务。",
   approvals: "当前没有等待你决定的请求。",
   files: "这段会话还没有可查看的产物。",
+  context: "先发一条消息建立会话，这里就会显示上下文概览。",
 };
 
 const toolNames = {
@@ -765,6 +768,89 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
       } catch {
         if (active()) more.append(node("p", "暂时无法读取实例能力。", "work-detail"));
       }
+    }
+    return;
+  }
+
+  if (page === "context") {
+    if (!api || !current?.id) {
+      empty.textContent = emptyLabels.context;
+      empty.hidden = false;
+      note.textContent = "";
+      return;
+    }
+    let overview;
+    try {
+      overview = await api.contextOverview(current.id, current.controller.signal);
+    } catch {
+      if (active()) note.textContent = "暂时读不到上下文概览，稍后再试。";
+      return;
+    }
+    if (!active()) return;
+    note.textContent = "";
+    const cache = overview.cache || {};
+    const summary = overview.summary;
+    list.append(
+      record({
+        label: "保留历史", state: "ready",
+        detail: (overview.history_count != null ? overview.history_count + " 条进入上下文；" : "") +
+          "共 " + overview.message_count + " 条消息（序列到 " + overview.next_seq + "）。",
+      }),
+      record({
+        label: "窗口估算", state: "ready",
+        detail: overview.used_tokens != null ?
+          "最近运行约 " + overview.used_tokens + " tokens" +
+          (overview.max_tokens != null ? "；模型声明上限 " + overview.max_tokens + " tokens。" : "。") :
+          "尚未登记；下一次运行结束后由实例上报。",
+      }),
+      record({
+        label: "回合快照", state: "ready",
+        detail: overview.snapshot_count + " 个快照" +
+          (overview.omitted_count != null ? "；登记时省略 " + overview.omitted_count + " 条。" : "。"),
+      }),
+      record({
+        label: "供应商缓存", state: cache.sample_count ? "ready" : "pending",
+        detail: cache.sample_count ?
+          "最近 " + cache.sample_count + " 次主调用样本" +
+          (cache.hit_percent != null ? "，命中 " + cache.hit_percent + "%" : "") +
+          (cache.cached_tokens != null ? "；复用 " + cache.cached_tokens + " tokens" : "") +
+          (cache.creation_tokens != null ? "，新建 " + cache.creation_tokens + " tokens。" : "。") :
+          "还没有已上报的主调用样本。",
+      }),
+      record({
+        label: "持久摘要", state: summary ? "ready" : "pending",
+        detail: summary ?
+          "覆盖 " + summary.first_seq + "–" + summary.last_seq +
+          "（" + summary.covered_count + " 条 · " + summary.chars + " 字）· 修订 " + summary.revision + "。" :
+          "暂无就绪摘要；擦除消息后旧摘要会失效，并在新回合重建。",
+      }),
+    );
+    // 摘要正文：最近运行的上下文登记里找最新摘要引用，读回执显示内容或失效原因。
+    try {
+      if (!overview.run_id) return;
+      const report = await api.runContext(overview.run_id, current.controller.signal);
+      if (!active()) return;
+      const snapshots = Array.isArray(report.snapshots) ? report.snapshots : [];
+      const last = snapshots.length ? snapshots[snapshots.length - 1] : null;
+      const summaryRef = last && Array.isArray(last.summaries) && last.summaries.length ?
+        last.summaries[last.summaries.length - 1] : null;
+      if (!summaryRef?.id) return;
+      const receipt = await api.summary(summaryRef.id, current.controller.signal);
+      if (!active()) return;
+      const item = node("li", "", "context-summary");
+      if (receipt.state === "ready") {
+        item.append(node("strong", "摘要正文 · 修订 " + receipt.revision +
+          " · 已覆盖 " + receipt.covered_count + " 条消息"));
+        item.append(node("p", String(receipt.content || ""), "work-detail"));
+      } else {
+        item.append(node("strong", "摘要已失效或未完成"));
+        item.append(node("p",
+          "状态 " + receipt.state + (receipt.error_code ? " · " + receipt.error_code : "") +
+          "；来源被擦除或会话变化后，摘要会在新回合重建。", "work-detail"));
+      }
+      list.append(item);
+    } catch {
+      if (active()) more.append(node("p", "摘要回执暂时读不到；上面的计数仍然有效。", "work-detail"));
     }
     return;
   }
