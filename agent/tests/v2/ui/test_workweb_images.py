@@ -76,6 +76,21 @@ def test_image_draft_travels_with_the_turn_and_clears(ui_browser, workweb_server
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
         assert sent and len(sent[-1].get("image_ids") or []) == 1, sent[-1]
         expect(drafts).to_be_hidden()
+
+        # 运行结束后读图片回执：预算用量、附加状态与免责句对齐旧工作台。
+        expect(page.locator("#composer-status")).to_contain_text(
+            "图片请求次数 1/12", timeout=20000
+        )
+        expect(page.locator("#composer-status")).to_contain_text("已附加到完成的请求 1 次")
+        expect(page.locator("#composer-status")).to_contain_text("这不代表模型已理解图片")
+
+        # 16 MiB 前置拦截：超大文件不发起上传，草稿保持空（更多面板仍展开着）。
+        page.locator("#image-file").set_input_files(
+            {"name": "huge.png", "mimeType": "image/png",
+             "buffer": b"\x89PNG\r\n\x1a\n" + b"\x00" * (16 * 1024 * 1024 + 1)}
+        )
+        expect(page.locator("#composer-status")).to_contain_text("16 MiB")
+        expect(drafts).to_be_hidden()
     finally:
         context.close()
 

@@ -709,6 +709,11 @@ export class WorkbenchClient {
     return json(await this.#request(this.#scope("/runs/" + encodeURIComponent(runId) + "/routing"), signal));
   }
 
+  /** Per-run image admission report (budget usage and attach states). */
+  async runImages(runId, signal) {
+    return json(await this.#request(this.#scope("/runs/" + encodeURIComponent(runId) + "/images"), signal));
+  }
+
   /** Upload one image (raw body, ≤16 MiB) and return its registration record. */
   async uploadImage(file, signal) {
     const headers = { Authorization: "Bearer " + this.#token };

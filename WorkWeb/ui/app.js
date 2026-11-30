@@ -4397,13 +4397,44 @@ async function watchReply(api, receipt, check) {
       if (previous !== state) {
         if (!terminalRuns.has(state)) setSendState(runLabels[state] || "正在确认处理进度");
         await loadConversation(selection);
-        if (terminalRuns.has(state) && selection?.id === receipt.sessionId) setSendState();
+        if (terminalRuns.has(state) && selection?.id === receipt.sessionId) {
+          setSendState();
+          void showImageRunReceipt(api, receipt.runId);
+        }
       } else if (conversationVisible()) {
         void selection.chains.get(receipt.runId)?.refresh();
       }
     }
     if (terminalRuns.has(state) || !Object.hasOwn(runLabels, state)) return;
     await new Promise((resolve) => setTimeout(resolve, state === "waiting_approval" ? 2000 : 900));
+  }
+}
+
+/** 运行结束后读图片回执：预算用量与附加状态，免责句对齐旧工作台。 */
+async function showImageRunReceipt(api, runId) {
+  try {
+    const report = await api.runImages(runId, AbortSignal.timeout(10000));
+    if (api !== client || !selection?.id) return;
+    const states = {
+      prepared: "已预留待附加", dispatched: "已附加到派发请求",
+      attached: "已附加到完成的请求", not_sent: "确定未发送",
+      unknown: "已派发，结果未知",
+    };
+    const counts = Object.entries(states)
+      .map(([key, label]) => {
+        const n = (Array.isArray(report.requests) ? report.requests : [])
+          .filter((row) => row && row.state === key).length;
+        return n ? `${label} ${n} 次` : "";
+      })
+      .filter(Boolean);
+    const touched = (Array.isArray(report.registered) && report.registered.length) ||
+      (Array.isArray(report.requests) && report.requests.length);
+    const text = touched ?
+      `图片请求次数 ${report.used}/${report.budget}；${counts.join("；") || "尚未附加"}。这不代表模型已理解图片。` :
+      "";
+    if (text) element("composer-status").textContent = text;
+  } catch {
+    // 回执读不到不打断主流程；下次运行还会再读。
   }
 }
 
