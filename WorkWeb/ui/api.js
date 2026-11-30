@@ -166,6 +166,31 @@ export class WorkbenchClient {
     }));
   }
 
+  /** 读取单个空间的当前名称与修订号；重命名对话框据此预填并防御并发。 */
+  async agent(id, signal) {
+    const payload = await json(await this.#request("/agents/" + encodeURIComponent(id), signal));
+    if (!record(payload) || !text(payload.id)) throw new ProtocolError("agent");
+    return { id: text(payload.id), name: text(payload.name) || "未命名 Agent", revision: payload.revision };
+  }
+
+  /** 新建独立空间：全新默认配置，不复制当前空间的消息、记忆、模型凭据或权限。 */
+  async createAgent(name, signal) {
+    const response = await this.#request("/agents", signal, { name }, "POST");
+    const row = await json(response);
+    if (!record(row) || !text(row.id)) throw new ProtocolError("agent");
+    return { id: text(row.id), name: text(row.name) || name, revision: row.revision };
+  }
+
+  /** 重命名空间；修订号不符时实例返回 409，调用方保留本地草稿等待核对。 */
+  async renameAgent(id, name, revision, signal) {
+    const response = await this.#request(
+      "/agents/" + encodeURIComponent(id), signal, { name, revision }, "PUT",
+    );
+    const row = await json(response);
+    if (!record(row) || !text(row.id)) throw new ProtocolError("agent");
+    return { id: text(row.id), name: text(row.name) || name, revision: row.revision };
+  }
+
   select(agent) {
     this.#agent = text(agent?.id);
     this.#agentName = text(agent?.name) || "我的 Agent";

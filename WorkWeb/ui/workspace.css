@@ -1373,3 +1373,12 @@ dialog::backdrop { background: var(--overlay); }
     scroll-behavior: auto !important;
   }
 }
+
+/* 空间名称表单（新建 / 重命名共用） */
+#agent-name-input {
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font-size: var(--text-14);
+}
+#agent-name-input:focus-visible { border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px; }
+#agent-name-status:empty { display: none; }

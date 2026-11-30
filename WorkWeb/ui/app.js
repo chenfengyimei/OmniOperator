@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=43";
+} from "./api.js?v=3fbc7001";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=16";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
@@ -384,8 +384,9 @@ function connectionPanel() {
     case "needs_agent":
       return {
         title: "实例里还没有 Agent 空间",
-        description: "先在实例管理里创建一个 Agent 空间，再回来继续。这个页面不会替你创建空间。",
+        description: "可以直接在这里新建一个空间：全新默认配置，不复制任何现有空间的消息、记忆、模型凭据或权限。",
         detail: "",
+        action: "新建空间",
         retry: "重新检查",
         admin: true,
       };
@@ -582,6 +583,10 @@ function retryConnection() {
 }
 
 function runConnectionPrimary() {
+  if (connection.phase === "needs_agent") {
+    openAgentNameDialog("create");
+    return;
+  }
   if (connection.phase === "failed" &&
       (connection.problem === "unreachable" || connection.problem === "startup")) {
     retryConnection();
@@ -635,6 +640,8 @@ async function connectWith(token) {
       connection.agents = [];
       connection.agentId = "";
       connection.model = null;
+      // 空实例时连接对话框留着没有意义：关掉它，露出连接视图上的「新建空间」入口。
+      settings.close();
       setPhase("needs_agent");
       return false;
     }
@@ -772,6 +779,7 @@ function renderSettings() {
     select.replaceChildren(...connection.agents.map((item) => new Option(item.name, item.id)));
     select.value = connection.agentId;
   }
+  element("rename-space").hidden = !client || !isReady() || mode === "preview";
 }
 
 function openConnectionDialog({ focusToken = false, trigger } = {}) {
@@ -4578,7 +4586,7 @@ function renderDirectoryNotice() {
   notice.hidden = !text;
   element("directory-notice-text").textContent = text;
   const action = element("directory-notice-action");
-  action.textContent = connection.phase === "needs_agent" ? "打开实例管理" : "连接实例";
+  action.textContent = connection.phase === "needs_agent" ? "新建空间" : "连接实例";
   action.hidden = !text;
 }
 
@@ -4631,13 +4639,7 @@ function applyPendingFocus() {
 }
 
 element("open-directory").addEventListener("click", () => openDirectory(""));
-element("directory-notice-action").addEventListener("click", () => {
-  if (connection.phase === "needs_agent") {
-    element("connection-admin").click();
-    return;
-  }
-  runConnectionPrimary();
-});
+element("directory-notice-action").addEventListener("click", runConnectionPrimary);
 element("workspace").addEventListener("focusin", (event) => {
   if (page !== "conversation") return;
   if (event.target instanceof HTMLElement) conversationFocus = event.target;
@@ -5398,6 +5400,125 @@ messages.addEventListener("scroll", () => {
 }, { passive: true });
 element("jump-latest").addEventListener("click", jumpToLatest);
 element("queue-send").addEventListener("click", () => void sendQueuedHead());
+
+/** 空间名称表单：空实例新建 / 已有空间重命名共用一个对话框；409 后保留本地草稿等待核对。 */
+let agentNameMode = "create";
+let agentNameRevision = 0;
+let agentNameBusy = false;
+const agentNameDrafts = new Map();
+let newAgentDraft = "";
+
+function agentNameMessage(error) {
+  if (error instanceof RequestError) {
+    if (error.status === 409) return "空间已在其他地方更新。关闭后重新打开，核对最新名称再保存。";
+    if (error.status === 401) return "凭据未通过验证。请检查后再试。";
+    if (error.status === 403) return "这个令牌没有访问该实例的权限。";
+    if (error.status === 404) return "这个空间已经不存在。请重新连接后核对空间列表。";
+    if (error.status === 422) return "实例拒绝了这次修改。请检查名称（1 到 100 个字符）后重试。";
+    return "实例拒绝了这次修改，请稍后重试。";
+  }
+  if (error instanceof TransportError || error?.name === "TimeoutError") {
+    return "暂时无法连接实例。确认实例已启动后再试。";
+  }
+  return "空间变更结果尚未确认；请重新连接并核对空间列表，再决定是否重试。";
+}
+
+async function loadAgentName() {
+  if (!client || !connection.agentId || agentNameMode !== "rename") return;
+  const current = { agent: connection.agentId };
+  try {
+    const record = await client.agent(connection.agentId);
+    if (current.agent !== connection.agentId || agentNameMode !== "rename") return;
+    agentNameRevision = record.revision;
+    element("agent-name-copy").textContent =
+      "当前名称：" + record.name + "。只修改显示名称，会话、配置和权限保持原归属。";
+    const input = element("agent-name-input");
+    if (!input.value) input.value = record.name;
+  } catch (error) {
+    if (current.agent !== connection.agentId || agentNameMode !== "rename") return;
+    element("agent-name-status").textContent = agentNameMessage(error);
+  }
+}
+
+function openAgentNameDialog(nextMode) {
+  if (agentNameBusy) return;
+  agentNameMode = nextMode;
+  agentNameRevision = 0;
+  const title = element("agent-name-title");
+  const copy = element("agent-name-copy");
+  const input = element("agent-name-input");
+  const confirm = element("agent-name-confirm");
+  element("agent-name-status").textContent = "";
+  if (nextMode === "create") {
+    title.textContent = "新建 Agent 空间";
+    copy.textContent = "创建并切换到独立空间，使用新的默认配置，不复制当前空间的消息、记忆、模型凭据或权限。";
+    confirm.textContent = "创建并切换";
+    input.value = newAgentDraft;
+  } else {
+    title.textContent = "重命名空间";
+    copy.textContent = "正在读取空间当前名称…";
+    confirm.textContent = "保存名称";
+    input.value = agentNameDrafts.get(connection.agentId) ?? "";
+    void loadAgentName();
+  }
+  element("agent-name-dialog").showModal();
+  title.focus();
+  input.select();
+}
+
+async function submitAgentName() {
+  if (agentNameBusy) return;
+  const input = element("agent-name-input");
+  const status = element("agent-name-status");
+  const name = input.value.trim();
+  if (!name) {
+    status.textContent = "空间名称不能为空。";
+    input.focus();
+    return;
+  }
+  if (agentNameMode === "rename" && !agentNameRevision) {
+    status.textContent = "还没读到空间当前版本，稍候片刻或关闭后重新打开。";
+    return;
+  }
+  // 空实例新建时全局 client 还不存在（首连停在 needs_agent）：用内存里的令牌临时建一个。
+  const api = client ?? (lastToken ? new WorkbenchClient(lastToken) : null);
+  if (!api) {
+    status.textContent = "还没有连接实例。";
+    return;
+  }
+  agentNameBusy = true;
+  element("agent-name-confirm").disabled = true;
+  try {
+    if (agentNameMode === "create") {
+      const created = await api.createAgent(name);
+      newAgentDraft = "";
+      connection.agentId = created.id;
+      element("agent-name-dialog").close();
+      // 直接以新空间为选定目标重走连接流程；adoptWorkspace 会载入主会话。
+      void connectWith(lastToken);
+      return;
+    }
+    const updated = await api.renameAgent(connection.agentId, name, agentNameRevision);
+    agentNameDrafts.delete(updated.id);
+    const entry = connection.agents.find((item) => item.id === updated.id);
+    if (entry) entry.name = updated.name;
+    renderSettings();
+    element("agent-name-dialog").close();
+  } catch (error) {
+    // 失败一律保留本地草稿：新建草稿供下次打开还原，重命名草稿等 409 核对后继续。
+    if (agentNameMode === "create") newAgentDraft = input.value;
+    else agentNameDrafts.set(connection.agentId, input.value);
+    status.textContent = agentNameMessage(error);
+  } finally {
+    agentNameBusy = false;
+    element("agent-name-confirm").disabled = false;
+  }
+}
+
+element("agent-name-cancel").addEventListener("click", () => element("agent-name-dialog").close());
+element("agent-name-close").addEventListener("click", () => element("agent-name-dialog").close());
+element("agent-name-confirm").addEventListener("click", () => void submitAgentName());
+element("rename-space").addEventListener("click", () => openAgentNameDialog("rename"));
 
 element("erase-cancel").addEventListener("click", () => element("erase-dialog").close());
 element("close-erase").addEventListener("click", () => element("erase-dialog").close());

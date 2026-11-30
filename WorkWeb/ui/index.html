@@ -8,9 +8,9 @@
   <script src="theme.js?v=3"></script>
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261201w021">
   <link rel="stylesheet" href="tokens.css?v=11">
-  <link rel="stylesheet" href="workspace.css?v=60">
+  <link rel="stylesheet" href="workspace.css?v=53db6ccb">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=79"></script>
+  <script type="module" src="app.js?v=e30a4396"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -447,6 +447,9 @@
             <label for="agent-select">切换 Agent</label>
             <select id="agent-select" name="agent"></select>
           </div>
+          <div class="model-actions">
+            <button id="rename-space" class="inline-button" type="button" hidden>重命名空间</button>
+          </div>
         </section>
         <section id="model-section" class="model-section" aria-labelledby="model-title" hidden>
           <h3 id="model-title">切换模型</h3>
@@ -810,6 +813,28 @@
     <footer class="dialog-actions">
       <button id="revise-cancel" class="quiet-button" type="button">取消</button>
       <button id="revise-submit" class="primary-button" type="button">提交修订</button>
+    </footer>
+  </dialog>
+
+  <dialog id="agent-name-dialog" aria-labelledby="agent-name-title" aria-describedby="agent-name-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="agent-name-title" tabindex="-1">新建 Agent 空间</h2>
+        <p id="agent-name-copy"></p>
+      </div>
+      <button id="agent-name-close" class="close-button" type="button" aria-label="关闭空间名称表单">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <label class="field-row" for="agent-name-input">
+        <span>空间名称</span>
+        <input id="agent-name-input" type="text" maxlength="100" autocomplete="off" />
+      </label>
+      <p class="dialog-note">空间名称为 1 到 100 个字符；只影响显示名称，不改变会话、配置与权限的归属。</p>
+      <p id="agent-name-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="agent-name-cancel" class="quiet-button" type="button">取消</button>
+      <button id="agent-name-confirm" class="quiet-button" type="button">创建并切换</button>
     </footer>
   </dialog>
 
