@@ -187,7 +187,7 @@ def configurations_router(runtime: RuntimeLookup) -> APIRouter:
         return {
             "ok": True,
             "model": fields.get("model", ""),
-            "content": str(getattr(reply, "content", "") or "")[:120],
+            "content": str(getattr(reply, "text", "") or "")[:120],
             "completion_reason": getattr(reply, "completion_reason", "stop"),
         }
 
