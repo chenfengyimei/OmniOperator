@@ -6,7 +6,7 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 分支 | `owa-completion`：代码与测试提交止于 `bc342edb`，本轮交接文档提交紧跟其后（只改文档、导航、台账与生成索引，源码、测试、依赖与打包输入与 `bc342edb` 一致） |
+| 分支 | `owa-completion`：交接文档提交 `89687689` 之后，本轮代码提交 `b4953b30`（Worker→Android Body 链路）已推送 Gitee |
 | 基线 | `f9f2f41a`（上一轮收口批次，见[收口手册](OMNIWEAVE-COMPLETION.md)与[发布矩阵](evidence/owa-release-matrix.json)） |
 | 迁移头 | `v2_0068`，169 张声明表（本轮无迁移变更） |
 | GitHub | `owa-completion` 停在 `f9f2f41a`：本机没有 `github.com` 推送凭据，`git push github` 报 `could not read Username`（见 §5） |
@@ -25,6 +25,8 @@
 | `3f7b11e0` | 多 Trigger 订阅续接 |
 | `9c3ff6ad` | Worker→受管终端 Body 链路 |
 | `bc342edb` | 台账登记（续接、终端与余项） |
+| `89687689` | 交接：本轮进度页与下一轮提示词（只改文档与生成索引） |
+| `b4953b30` | Worker→受管 Android Body 链路（四类 Body 最后一条） |
 
 ## 2. 已跑通的闭环
 
@@ -95,6 +97,14 @@ uv run --no-sync pytest -q -n 0 \
 
 严格类型检查 `uv run --no-sync python scripts/run_pyright.py` 只有 `agent/src/omni/tools/mcp/remote.py` 的既有导入错误（本机未安装可选 `mcp`/`httpx2` 依赖，该文件本轮未改动），本轮改动文件零错误。
 
+### 2.7 Worker→受管 Android Body（`b4953b30`）
+
+- **入口**：计划声明 `owa_android_execute`（coding/documentation Profile）→ 引擎逐次审批 → `BodyRuntime.execute_android`（先 `ensure` 登记 `android/<64hex>` 设备 Body，再 `AndroidService.submit`）→ `android_input` 所有者审批 → 受管后端对隔离假 ADB 执行。
+- **改动**：新工具入 `BODY_WORKER_TOOLS` 与 Body 目录；`_body_dispatch` 增加 Android 分支；`omniweave_worker_tools` 规格重建元组与 `omniweave_body_actions_settle` 扫描列表同步（§3.1 四处齐全）；受理沿回执槽位 + 邮箱续接；设备 Body 每授权设备一行（kind=android，physical_scope=body_id）。
+- **请求契约**：`action_request` 的精确字段集（`consent、grant_id、observation_id、node_id、session_id、request_id、kind、text`，可选 `params`）；`session_id` 取主会话。
+- **验证**：`test_worker_plan_dispatches_one_managed_android_command`（TestClient + portal 内启动 `fake_server`，`request_for` 夹具构造请求；设备文本实际写入、`android_input` 审批 `target_serial` 核对、槽位 `succeeded`、邮箱 `job.receipt` 续接、attempts=2、动作行 `owa_android_execute/ok`、Body 行 epoch=1）；Android 批次合并专项 120 项（bodies、终端代次门、Android 设备 Body 门槛、jobs、回执续接、委派、http、调度只读授权）通过；改动文件 pyright 零错误。
+- **环境注意**：WorkBuddy 沙箱 shim 的 brokered `Path.mkdir` 不尊重 `exist_ok`（对已存在目录抛 EEXIST），会把邮箱续接的第二次 workspace 准备误伤为 `owa_workspace_unavailable`，连 pytest tmp 工厂都会 setup 报错——本批测试一律在沙箱外（`env -u PYTHONPATH` 摘除 shim）执行，非产品缺陷。
+
 ## 3. 设计约束与踩坑（交接必读）
 
 1. **新增 Body 工具必须同步四处**：`domain/omniweave.py` 的 `BODY_WORKER_TOOLS`、`OmniWeaveService._worker_catalog()` 的 Body 子集、`omniweave_worker_tools` 的规格重建元组、`omniweave_body_actions_settle` 的扫描工具列表。漏掉规格重建元组会让 Worker 以 `delegation_toolset_changed` 失败（桌面、浏览器两次都踩到）。
@@ -105,6 +115,7 @@ uv run --no-sync pytest -q -n 0 \
 6. **只读试点边界**：`worker_readonly_catalog()` 按 `writes` 标志过滤，并排除 `owa_job_start`；递送的补充上下文只携带来源引用，不携带外部正文。
 7. **测试装配要点**：`http_app` 已增加 `browser_worker` 注入（另有既有 `terminal_backend`、`desktop_backend`、`android_backend`）；计划行异步落库，读取要轮询；调度里的 BusinessError 会记为 `schedule.blocked`，原因写在调度进度的 `error_code`；本轮一次 `data_constraint` 是续接触发器撞上冻结绑定契约，排查时可用临时 logger 断言直接拿到错误码；OWA Worker 的 Run 是私有的，不能走公开 HTTP 详情，用 DB 读。
 8. **本机环境**：`uv` 在 `~/.local/bin`（登录 shell 的 PATH 里没有）；macOS `TMPDIR` 路径含符号链接，`dependency_bundle` 的 `no_links` 会拒绝，候选目录要放在 `temp/` 这类实体路径；`check_v2_installation.py` 要求绝对路径且输出目录不存在；官方安装链顺序是 `installation stage → environment → prepare → install`（或直接用 `agent/scripts/install_v2.py`）；`v2_soak.py` 要求输出目录事先不存在，limits 恰好 8 个键（6 资源 + `new_failed_runs` + `new_unknown_model_calls`）。
+9. **WorkBuddy 沙箱内跑不了 OWA Worker 续接测试**：沙箱 shim 经 `PYTHONPATH` 注入 sitecustomize，其 brokered `Path.mkdir` 不尊重 `exist_ok`，已存在目录直接 EEXIST——Worker 第二次 attempt 复用 workspace 目录即触发 `owa_workspace_unavailable`，pytest tmp 工厂也常 setup 报错。验证用 `env -u PYTHONPATH ~/.local/bin/uv run --no-sync pytest …`（必要时 `--basetemp=temp/` 实体路径）在 shim 之外执行；这不是产品缺陷，不要据此改 `WorkerWorkspaces.prepare`。
 
 ## 4. 运行中的证据（接手时保留）
 
@@ -118,12 +129,6 @@ uv run --no-sync pytest -q -n 0 \
 
 ## 5. 待办与接续点
 
-1. **Worker→Android Body 链路**（四类 Body 的最后一条，下一项）。
-   - 设备前置：`agent/tests/omni_test_support/v2/android.py` 的 `fake_server()`（`asyncio.start_server`，运行在事件循环内）、渠道配置 `{driver: android, endpoint: http://127.0.0.1:<port>, account: SERIAL}`、`android.probe(agent, config_id, True)` → `android.grant(agent, probe_id, True)` → `android.observe(agent, grant_id)` 取支持目标 `kind` 的 node。
-   - 请求：`action_request` 的精确字段集 `consent、grant_id、observation_id、node_id、session_id、request_id、kind、text`（可选 `params`）；`append_ascii` 文本限 `[A-Za-z0-9 .,_@+-]{1,256}`。
-   - 实现落点：`BodyRuntime` 增加 `execute_android`（调 `self._android.submit(agent_id, request)`；设备 body 注册用 `ensure(agent_id, body_id=android/<64hex>)`，`AndroidService._submit` 已做授权、epoch 打点与所有者命令受理）；新增 `owa_android_execute` 工具并按 §3.1 同步四处；结算扫描加入该工具；受理沿回执槽位、邮箱结算续接。
-   - 校验：审批工具是 `android_input`，`arguments.target_serial` 应等于设备序列；核对设备目标、body 代次、租约归属与拒绝/取消/未知三态。
-   - 经 `TestClient(http_app(...))` 装配时 `fake_server` 必须放进 portal 事件循环（`client.portal.call`）；也可按 `prepared` 夹具用 `open_instance` + `application.submit_turn` 驱动。
+1. **终端 Body 其余能力**：目前只接通 `owa_terminal_open`；`terminal_records`（observe）与 `cancel_terminal`（cancel）是否也暴露给 Worker，先向所有者确认范围。
 2. **GitHub 同步**：凭据恢复后 `git push github owa-completion`，回读两端 SHA；建议先核对 `git fetch github` 后 `github/v2` 仍是 `d4ce97ea`，再按祖先关系推送。
-3. **终端 Body 其余能力**：目前只接通 `owa_terminal_open`；`terminal_records`（observe）与 `cancel_terminal`（cancel）是否也暴露给 Worker，先向所有者确认范围。
-4. **发布期**：本轮不做候选全量、打包、平台验收与 72 小时结论；正式发布准备时按收口手册第 6、7 节集中安排。
+3. **发布期**：本轮不做候选全量、打包、平台验收与 72 小时结论；正式发布准备时按收口手册第 6、7 节集中安排。
