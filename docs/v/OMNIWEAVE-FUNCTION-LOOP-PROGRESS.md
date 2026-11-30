@@ -6,10 +6,10 @@
 
 | 项目 | 当前值 |
 | --- | --- |
-| 分支 | `owa-completion`：交接文档提交 `89687689` 之后，本轮代码提交 `b4953b30`（Worker→Android Body 链路）已推送 Gitee |
+| 分支 | 已交付：`owa-completion` 全部提交经快进并入 `v2` 与 `master`（`4db9c8f6`），Gitee 三支同点，`v1` 保持 `8184ff31` 不动 |
 | 基线 | `f9f2f41a`（上一轮收口批次，见[收口手册](OMNIWEAVE-COMPLETION.md)与[发布矩阵](evidence/owa-release-matrix.json)） |
 | 迁移头 | `v2_0068`，169 张声明表（本轮无迁移变更） |
-| GitHub | `owa-completion` 停在 `f9f2f41a`：本机没有 `github.com` 推送凭据，`git push github` 报 `could not read Username`（见 §5） |
+| GitHub | `master`/`v2`/`owa-completion` 三支均待补推：本机没有 `github.com` 推送凭据，`git push github` 报 `could not read Username`（见 §5） |
 | 正在运行 | 两个 72 小时采样与 `127.0.0.1:8791` 的候选实例（见 §4，接手时保留） |
 
 ## 1. 本轮提交
@@ -31,6 +31,8 @@
 | `4622e41b` | 终端 Body 能力收口（observe 读账本 + cancel 关会话） |
 | `af5999b9` | Android Body 拒绝/取消/未知三态补齐 |
 | `dc052c0d` | Android 同设备双写者离线专项（T07 模拟收口） |
+| `078b39cb` | 台账：发布矩阵 T05/T07 刷新为 verified_tagged |
+| `4db9c8f6` | 构建：忽略 `.workbuddy/`；交付：快进并入 `v2` 与 `master`（Gitee 三支同点） |
 
 ## 2. 已跑通的闭环
 
@@ -148,6 +150,5 @@ uv run --no-sync pytest -q -n 0 \
 
 ## 5. 待办与接续点
 
-1. **GitHub 同步**：凭据恢复后 `git push github owa-completion`，回读两端 SHA；建议先核对 `git fetch github` 后 `github/v2` 仍是 `d4ce97ea`，再按祖先关系推送。
-2. **Gitee PR 交付 v2**：具备集成条件后按 Gitee PR 流程把 `owa-completion` 交付合并进 `v2`，合并后由合并人补推 GitHub。
-3. **发布期**：按收口手册第 6、7 节集中安排——冻结新候选（当前新提交未进任何候选）、离线全量零跳过、7c 配对基准、三平台包/真机/干净机、T05/T07 真实条件取证、72 小时到期出报告（窗口至 2026-12-03）。
+1. **GitHub 补推**：本机没有 `github.com` 推送凭据（`could not read Username`）。凭据恢复后一次补齐三支 `git push github master v2 owa-completion`（均快进、按祖先关系合法），回读两端 SHA 核对同为 `4db9c8f6` 及其后继。
+2. **发布期**：按收口手册第 6、7 节集中安排——冻结新候选（当前新提交未进任何候选）、离线全量零跳过、7c 配对基准、三平台包/真机/干净机、T05/T07 真实条件取证、72 小时到期出报告（窗口至 2026-12-03）。
