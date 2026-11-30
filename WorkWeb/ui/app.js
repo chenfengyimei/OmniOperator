@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=42";
+} from "./api.js?v=43";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=16";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
@@ -29,6 +29,81 @@ let imageUrls = [];
 const sendQueue = new Map();
 let queueSending = false;
 let eraseTarget = null;
+/** 实时事件流的唯一连接：失效通知驱动链路与运行摘要刷新，内容仍走常规查询。 */
+function startEventStream() {
+  if (!client) return;
+  // adoptWorkspace 可能连续发生（自动连接与手动连接各一次）：以最新 client 为准重建流。
+  stopEventStream();
+  void pumpEventStream(client);
+}
+
+function stopEventStream() {
+  const previous = eventStreamCtl;
+  eventStreamCtl = undefined;
+  previous?.controller.abort();
+}
+
+/** 流生命周期：每条连接 15s 寿命上限（AbortSignal.timeout 网络层中断，对齐旧工作台 15s 心跳语义）；自然结束立即重连（Last-Event-ID 续位），失败按指数退避。 */
+async function pumpEventStream(api, { idleMs = 15000 } = {}) {
+  let cursor = "";
+  let failures = 0;
+  while (client === api) {
+    const controller = new AbortController();
+    eventStreamCtl = { controller, owner: api };
+    try {
+      await api.eventStream({
+        cursor,
+        // 寿命上限走网络层中断：即使响应读取悬挂也会按期重连；stopEventStream 用 controller 并行中断。
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(idleMs)]),
+        onEvent: ({ event, id, data }) => {
+          if (event === "history") {
+            if (typeof id === "string" && id) cursor = id;
+            handleRunNotifications(data, false);
+          } else if (event === "reset") {
+            cursor = "";
+            handleRunNotifications({}, true);
+          } else if (event === "unauthenticated") {
+            controller.abort();
+            expireConnection();
+          }
+        },
+      });
+      failures = 0;
+    } catch (error) {
+      if (client !== api) return;
+      if (error instanceof RequestError && error.status === 401) {
+        expireConnection();
+        return;
+      }
+      failures += 1;
+    }
+    if (client !== api) return;
+    if (eventStreamCtl?.controller !== controller) return;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(8000, 400 * 2 ** failures)));
+  }
+}
+
+/** 通知处理：命中当前链路的 run 即时刷新；运行摘要（跨会话的 run 列表）随通知刷新。 */
+function handleRunNotifications(data, reset) {
+  const current = selection;
+  if (reset) {
+    if (current?.loaded) {
+      void loadConversation(current);
+      void refreshActivitySummary(current);
+    }
+    return;
+  }
+  const runIds = Array.isArray(data?.run_ids) ?
+    data.run_ids.filter((runId) => typeof runId === "string" && runId) : [];
+  if (!current || !runIds.length) return;
+  for (const runId of runIds) {
+    const chain = current.chains.get(runId);
+    if (chain) void chain.refresh();
+  }
+  void refreshActivitySummary(current);
+}
+
+function retryConnection() {
 const QUEUE_LIMIT = 20;
 const QUEUE_TEXT_LIMIT = 4000;
 // 服务端单次返回最近 50 条消息（repository.messages 默认 limit=50），
@@ -464,6 +539,7 @@ function adoptWorkspace(api, nextWorkspace, { keepDrafts = false } = {}) {
   page = "conversation";
   element("view-location").textContent = "主会话";
   setPhase(api ? "ready" : "preview");
+  startEventStream();
   const preferred = workspace.workflow?.enabled && !workspace.mainId ? undefined :
     workspace.sessions.find((session) => session.id === workspace.mainId) ?? workspace.sessions[0];
   openSession(preferred);
@@ -495,6 +571,7 @@ function expireConnection() {
   sendingSelection = undefined;
   clearSessionSurface();
   renderQueue();
+  stopEventStream();
   setPhase("failed", "expired");
 }
 
@@ -607,6 +684,7 @@ function disconnect() {
   connection.agents = [];
   connection.agentId = "";
   connection.model = null;
+  stopEventStream();
   drafts.clear();
   positions.clear();
   artifactSelections.clear();

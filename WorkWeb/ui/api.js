@@ -667,6 +667,93 @@ export class WorkbenchClient {
     ));
   }
 
+  /**
+   * 实时事件流（SSE）。帧只携带失效通知（count/run_ids/has_more）与状态信号
+   * （reset/unauthenticated/closing/end），内容仍走常规查询。
+   * 逐帧回调 onEvent({event, id, data})；单帧 8 KiB、单块 64 KiB 上限，
+   * 解析失败按 ProtocolError 结束。正常读到流结束（Lifetime 续期前）返回。
+   */
+  async eventStream({ cursor, signal, onEvent, onActivity }) {
+    const headers = {
+      Authorization: "Bearer " + this.#token,
+      Accept: "text/event-stream",
+      ...(cursor ? { "Last-Event-ID": cursor } : {}),
+    };
+    const response = await reachable(root + this.#scope("/events/stream"), {
+      headers,
+      signal,
+      cache: "no-store",
+      credentials: "same-origin",
+      redirect: "error",
+    });
+    if (!response.ok) throw new RequestError(response.status);
+    const kind = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (kind !== "text/event-stream" || !response.body) throw new ProtocolError("event_stream_type");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let pending = "";
+    let frameBytes = 0;
+    let event = "";
+    let id = "";
+    const data = [];
+    const flush = async () => {
+      if (!data.length) return;
+      let payload;
+      try {
+        payload = JSON.parse(data.join("\n"));
+      } catch {
+        throw new ProtocolError("event_stream_invalid");
+      }
+      data.length = 0;
+      await onEvent({ event, id, data: payload });
+      event = "";
+      id = "";
+    };
+    try {
+      while (!signal.aborted) {
+        const { value, done } = await reader.read();
+        if (done) return;
+        if (onActivity) onActivity();
+        if (value.byteLength > 65536) throw new ProtocolError("event_stream_chunk_limit");
+        pending += decoder.decode(value, { stream: true });
+        let newline;
+        while ((newline = pending.indexOf("\n")) >= 0) {
+          let line = pending.slice(0, newline);
+          pending = pending.slice(newline + 1);
+          if (line.endsWith("\r")) line = line.slice(0, -1);
+          frameBytes += line.length + 1;
+          if (frameBytes > 8192) throw new ProtocolError("event_stream_frame_limit");
+          if (!line) {
+            await flush();
+            frameBytes = 0;
+            if (signal.aborted) return;
+          } else if (!line.startsWith(":")) {
+            const colon = line.indexOf(":");
+            const field = colon < 0 ? line : line.slice(0, colon);
+            let text2 = colon < 0 ? "" : line.slice(colon + 1);
+            if (text2.startsWith(" ")) text2 = text2.slice(1);
+            if (field === "event") event = text2;
+            if (field === "id") id = text2;
+            if (field === "data") data.push(text2);
+          }
+        }
+      }
+    } finally {
+      // cancel 不等待：EOF 后的 reader.cancel 在个别响应上会悬挂，拖住整个返回路径。
+      // 流的底层连接由 signal 的 abort 负责回收，这里只做尽力取消。
+      try {
+        reader.cancel().catch(() => {});
+      } catch {
+        // 连接已断开。
+      }
+      try {
+        reader.releaseLock();
+      } catch {
+        // 读取仍在途。
+      }
+    }
+  }
+
   async uploadObject(content, mediaType, signal) {
     const response = await reachable(root + this.#scope("/objects"), {
       method: "POST",
