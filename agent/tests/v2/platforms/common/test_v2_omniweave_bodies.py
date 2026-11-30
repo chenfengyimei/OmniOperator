@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 from fastapi.testclient import TestClient
+from omni_test_support.v2.android import SERIAL, fake_server, request_for
 from omni_test_support.v2.desktop import begin, listed, verification
 from omni_test_support.v2.desktop_actions import (
     ActionsBackend,
@@ -893,7 +894,6 @@ def test_worker_plan_opens_one_managed_terminal_session(tmp_path):
     ) as client:
         base = _owner_base(client, tmp_path)
         import tempfile as _tempfile
-
         from pathlib import Path as _Path
 
         workspace = _Path(_tempfile.mkdtemp(prefix="owa-terminal-ws-"))
@@ -969,3 +969,209 @@ def test_worker_plan_opens_one_managed_terminal_session(tmp_path):
             "SELECT body_epoch FROM owa_body_endpoints WHERE body_id='terminal/managed'",
         )
         assert epoch == 1
+
+
+def test_worker_plan_dispatches_one_managed_android_command(tmp_path):
+    """Worker→Android vertical chain (spec §13): a planned Worker submits one managed
+    device input against an isolated fake ADB device; the per-device body registers on
+    dispatch, the accepted command parks the task at waiting_external, the android_input
+    owner approval executes against the device and the mailbox delivers the settled
+    native receipt (fixture worker)."""
+
+    class Model:
+        def __init__(self):
+            self.session = None
+            self.request: dict | None = None
+            self.job_receipts: list[dict] = []
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                if messages[-1]["role"] == "tool":
+                    return ModelReply("android dispatch accepted; waiting at the safe boundary", cost_micro=0)
+                payload = json.loads(current.split("\n", 1)[1])
+                for event in payload.get("events", []):
+                    if event.get("type") == "job.receipt":
+                        self.job_receipts.append(event)
+                if payload.get("events"):
+                    return ModelReply("native receipt recorded", cost_micro=0)
+                return ModelReply("type", (Invocation("type", "owa_android_execute", self.request),), cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {
+                    "key": "typing",
+                    "goal": "type into the focused editor",
+                    "profile": "coding",
+                    "tools": ["owa_android_execute"],
+                }
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    model = Model()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+        runtime = client.app.state.runtime
+        base = _owner_base(client, tmp_path)
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        selection = client.put(base + "/omniweave/main-session", json={"session_id": None})
+        assert selection.status_code == 200, selection.text
+        selected = selection.json()["session_id"]
+        model.session = selected
+
+        holder: dict = {}
+
+        async def serve():
+            async with fake_server() as (fake, port):
+                holder["fake"], holder["port"] = fake, port
+                await holder.setdefault("closed", asyncio.Event()).wait()
+
+        try:
+            server_task = client.portal.start_task_soon(serve)
+            for _ in range(400):
+                if "port" in holder:
+                    break
+                time.sleep(0.025)
+            assert "port" in holder, "the isolated fake ADB server never started"
+
+            created = client.post(
+                base + "/configurations",
+                json={
+                    "kind": "channel",
+                    "name": "Isolated Android",
+                    "enabled": True,
+                    "value": {
+                        "driver": "android",
+                        "endpoint": f"http://127.0.0.1:{holder['port']}",
+                        "account": SERIAL,
+                    },
+                },
+            )
+            assert created.status_code == 201, created.text
+            config = created.json()
+            probe = client.portal.call(runtime.android.probe, agent, config["id"], True)
+            grant = client.portal.call(runtime.android.grant, agent, probe["probe_id"], True)
+            # The observation carries the actionable nodes; the Worker request reuses
+            # the exact action_request field set of the owner command path.
+            model.request = client.portal.call(request_for, runtime, agent, selected, grant)[0]
+
+            receipt = client.post(
+                base + "/turns", json={"key": "android", "message": "Type into the editor", "session_id": selected}
+            )
+            assert receipt.status_code == 202, receipt.text
+            worker_rows: list = []
+            for _ in range(400):
+                worker_rows = _body_rows(
+                    tmp_path,
+                    "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
+                    "WHERE t.task_key='typing'",
+                )
+                if worker_rows:
+                    break
+                time.sleep(0.025)
+            [(worker_run,)] = worker_rows
+
+            engine_approval = None
+            for _ in range(400):
+                engine_approval = next(
+                    (item for item in client.get(base + "/approvals").json()["items"] if item["run_id"] == worker_run),
+                    None,
+                )
+                if engine_approval is not None:
+                    break
+                time.sleep(0.025)
+            assert engine_approval is not None, "the engine never gated the android command"
+            allowed = client.post(
+                base + f"/approvals/{engine_approval['id']}",
+                json={"allowed": True, "policy_revision": engine_approval["policy_revision"]},
+            )
+            assert allowed.status_code == 200, allowed.text
+
+            device_approval = None
+            for _ in range(400):
+                device_approval = next(
+                    (
+                        item
+                        for item in client.get(base + "/approvals").json()["items"]
+                        if item["run_id"] != worker_run and item["tool"] == "android_input"
+                    ),
+                    None,
+                )
+                if device_approval is not None:
+                    break
+                time.sleep(0.025)
+            assert device_approval is not None, "the android pipeline never requested its owner approval"
+            assert device_approval["arguments"]["target_serial"] == SERIAL
+            [(job_id, job_state)] = _body_rows(
+                tmp_path, "SELECT id, state FROM owa_jobs WHERE tool='owa_android_execute' AND run_id IS NULL"
+            )
+            assert job_state == "running"
+            task_state = ""
+            for _ in range(400):
+                response = client.get(
+                    base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+                )
+                assert response.status_code == 200, response.text
+                task_state = {task["key"]: task["state"] for task in response.json()["tasks"]}.get("typing", "")
+                if task_state == "waiting_external":
+                    break
+                time.sleep(0.025)
+            assert task_state == "waiting_external", task_state
+
+            allowed = client.post(
+                base + f"/approvals/{device_approval['id']}",
+                json={"allowed": True, "policy_revision": device_approval["policy_revision"]},
+            )
+            assert allowed.status_code == 200, allowed.text
+
+            for _ in range(400):
+                if holder["fake"].text == "hello world":
+                    break
+                time.sleep(0.025)
+            assert holder["fake"].text == "hello world", holder["fake"].writes
+            [(job_state,)] = _body_rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,))
+            for _ in range(400):
+                [(job_state,)] = _body_rows(tmp_path, "SELECT state FROM owa_jobs WHERE id=?", (job_id,))
+                if job_state == "succeeded":
+                    break
+                time.sleep(0.025)
+            assert job_state == "succeeded", job_state
+            for _ in range(400):
+                if model.job_receipts and model.job_receipts[0].get("state") == "succeeded":
+                    break
+                time.sleep(0.025)
+            assert model.job_receipts and model.job_receipts[0].get("state") == "succeeded", model.job_receipts
+            [(attempts,)] = _body_rows(
+                tmp_path,
+                "SELECT count(*) FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='typing'",
+            )
+            assert attempts == 2
+            view = None
+            for _ in range(400):
+                response = client.get(
+                    base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+                )
+                assert response.status_code == 200, response.text
+                view = response.json()
+                if {task["key"]: task["state"] for task in view["tasks"]} == {"typing": "succeeded"}:
+                    break
+                time.sleep(0.025)
+            assert {task["key"]: task["state"] for task in view["tasks"]} == {"typing": "succeeded"}
+            assert _body_rows(
+                tmp_path,
+                "SELECT tool, state FROM actions WHERE run_id=? ORDER BY created_at",
+                (worker_run,),
+            ) == [("owa_android_execute", "ok")]
+            [(body_id, epoch, scope)] = _body_rows(
+                tmp_path,
+                "SELECT body_id, body_epoch, physical_scope FROM owa_body_endpoints WHERE kind='android'",
+            )
+            assert body_id.startswith("android/") and len(body_id) == len("android/") + 64
+            assert body_id == scope and epoch == 1
+        finally:
+            if "closed" in holder:
+
+                async def stop():
+                    holder["closed"].set()
+
+                client.portal.call(stop)
+                server_task.result(timeout=15)

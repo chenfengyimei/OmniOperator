@@ -13,6 +13,7 @@ from ..domain.objects import Blob
 from ..domain.omniweave import (
     BODY_WORKER_TOOLS,
     JOB_LIVE_STATES,
+    OWA_ANDROID_EXECUTE,
     OWA_BODY_EXECUTE,
     OWA_BODY_OBSERVE,
     OWA_BROWSER_EXECUTE,
@@ -70,6 +71,7 @@ class OmniWeaveService:
                     OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE,
                     OWA_BROWSER_EXECUTE.name: OWA_BROWSER_EXECUTE,
                     OWA_TERMINAL_OPEN.name: OWA_TERMINAL_OPEN,
+                    OWA_ANDROID_EXECUTE.name: OWA_ANDROID_EXECUTE,
                 }
             )
         return catalog
@@ -180,7 +182,11 @@ class OmniWeaveService:
                 "node_ids": [str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")],
             }
             return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
-        if name == OWA_BROWSER_EXECUTE.name:
+        if name == OWA_ANDROID_EXECUTE.name:
+            # The Android pipeline owns the device grant, the owner approval and
+            # its own Run; the device body registers per granted physical device.
+            receipt = await self.body.execute_android(agent_id, arguments)
+        elif name == OWA_BROWSER_EXECUTE.name:
             # The browser pipeline owns the managed worker, approval and its own Run.
             receipt = await self.body.execute_browser(agent_id, arguments)
         elif name == OWA_TERMINAL_OPEN.name:

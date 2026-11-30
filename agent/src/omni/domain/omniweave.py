@@ -101,7 +101,47 @@ OWA_TERMINAL_OPEN = ToolSpec(
     writes=True,
     resource="omniweave",
 )
-BODY_WORKER_TOOLS = (OWA_BODY_OBSERVE.name, OWA_BODY_EXECUTE.name, OWA_BROWSER_EXECUTE.name, OWA_TERMINAL_OPEN.name)
+OWA_ANDROID_EXECUTE = ToolSpec(
+    "owa_android_execute",
+    "Submit one managed Android device input through the owner approval pipeline: per-action "
+    "approval, the action ledger, the (agent, resource) lease and the device body epoch stay "
+    "with the Android pipeline. Finish this turn at a safe boundary after submitting; the "
+    "native outcome arrives as the next mailbox turn.",
+    {
+        "type": "object",
+        "properties": {
+            "consent": {"type": "boolean"},
+            "grant_id": {"type": "string"},
+            "observation_id": {"type": "string"},
+            "node_id": {"type": "string"},
+            "session_id": {"type": "string"},
+            "request_id": {"type": "string"},
+            "kind": {"type": "string"},
+            "text": {"type": "string"},
+            "params": {"type": "object"},
+        },
+        "required": [
+            "consent",
+            "grant_id",
+            "observation_id",
+            "node_id",
+            "session_id",
+            "request_id",
+            "kind",
+            "text",
+        ],
+        "additionalProperties": False,
+    },
+    writes=True,
+    resource="omniweave",
+)
+BODY_WORKER_TOOLS = (
+    OWA_BODY_OBSERVE.name,
+    OWA_BODY_EXECUTE.name,
+    OWA_BROWSER_EXECUTE.name,
+    OWA_TERMINAL_OPEN.name,
+    OWA_ANDROID_EXECUTE.name,
+)
 
 
 WORKER_TASK_LIMIT = 8

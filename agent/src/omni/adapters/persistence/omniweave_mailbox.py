@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select, union, update
 from ...application.ports import Record, UnitOfWork
 from ...domain.contracts import JSON, BusinessError, ToolSpec
 from ...domain.omniweave import (
+    OWA_ANDROID_EXECUTE,
     OWA_BODY_EXECUTE,
     OWA_BODY_OBSERVE,
     OWA_BROWSER_EXECUTE,
@@ -335,6 +336,7 @@ class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
                 OWA_BODY_EXECUTE,
                 OWA_BROWSER_EXECUTE,
                 OWA_TERMINAL_OPEN,
+                OWA_ANDROID_EXECUTE,
             )
             if tools.get(spec.name) == mandate_tool(spec)
         )

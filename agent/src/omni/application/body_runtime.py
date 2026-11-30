@@ -11,7 +11,9 @@ Desktop dispatch stamps the epoch into the action ledger (see
 opens through the managed-terminal review pipeline; its epoch gate lands with the
 real-machine batch. The browser body dispatches owner commands through the
 managed browser worker with the same lease chain and an epoch gate in
-``browser_dispatch``.
+``browser_dispatch``. The Android body submits device inputs through
+``AndroidService._submit`` with an epoch gate in ``android_dispatch`` and one
+registered body row per granted device.
 """
 
 from __future__ import annotations
@@ -20,7 +22,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from ..domain.android import body_scope_of
+from ..domain.android import body_scope, body_scope_of
 from ..domain.browsers import BROWSER_BODY_SCOPE
 from ..domain.contracts import BusinessError
 from ..domain.desktop_actions import DESKTOP_BODY_SCOPE
@@ -194,6 +196,24 @@ class BodyRuntime:
         """Submit one owner browser command through the shared approval pipeline."""
         view = await self.ensure(agent_id, BROWSER_BODY_ID)
         receipt = await self._browser_actions.submit(agent_id, request)
+        return {
+            **receipt,
+            "body_id": str(view["body_id"]),
+            "body_epoch": int(str(view["body_epoch"])),
+        }
+
+    async def execute_android(self, agent_id: str, request: Record) -> Record:
+        """Submit one device input through the Android owner-approval pipeline.
+
+        The request names the device grant; the per-device body row registers first so
+        ``AndroidService._submit`` can stamp the current epoch into the accepted command
+        and ``android_dispatch`` can close the gate of a revoked generation.
+        """
+        grant_id = str(request.get("grant_id") or "")
+        authority = await self._db.read(lambda u: u.android_authorize(agent_id, grant_id))
+        body_id = body_scope(cast(str, authority["grant"]["device_sha256"]))
+        view = await self.ensure(agent_id, body_id)
+        receipt = await self._android.submit(agent_id, request)
         return {
             **receipt,
             "body_id": str(view["body_id"]),

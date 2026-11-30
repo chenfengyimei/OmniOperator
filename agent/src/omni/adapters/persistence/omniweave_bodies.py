@@ -168,7 +168,7 @@ class OmniWeaveBodyRepositories(RepositoryBase):
                 select(_jobs)
                 .where(
                     _jobs.c.run_id.is_(None),
-                    _jobs.c.tool.in_(("owa_body_execute", "owa_browser_execute")),
+                    _jobs.c.tool.in_(("owa_body_execute", "owa_browser_execute", "owa_android_execute")),
                     _jobs.c.state.in_(JOB_LIVE_STATES),
                 )
                 .order_by(_jobs.c.created_at, _jobs.c.id)
