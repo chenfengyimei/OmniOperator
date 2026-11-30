@@ -1,0 +1,4014 @@
+{
+  "version": 1,
+  "updated_at": "2026-11-30",
+  "baseline": {
+    "head": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "branch": "master",
+    "v2_pages": 26,
+    "v2_domains": 28,
+    "openapi_paths": 221,
+    "openapi_operations": 272
+  },
+  "notes": [
+    "本清单只含公开功能定义。实例对象、权限和实际数据由真实请求提供，清单里不出现任何实例标识或凭据。",
+    "登记粒度是一个用户意图或一个协议消费者。同一端点承载多个意图时拆成多条，每条各有自己的字段、合同和回读。",
+    "reach 取值：native 真实已接、readonly 只读、legacy 借用旧 V2 入口、missing_control 缺控件、missing_contract 缺合同、offline 离线维护。",
+    "target 写用户将来点得到的位置。尚未呈现时写目标页名，不写未实现的定位。",
+    "细分字段随各开发卡逐行补齐；未知保持待验，不填猜测值。"
+  ],
+  "reach_values": [
+    { "id": "native", "name": "真实已接", "meaning": "WorkWeb 内有真实控件，调用真实 HTTP。" },
+    { "id": "readonly", "name": "只读", "meaning": "WorkWeb 能显示数据，但没有写入控件。" },
+    { "id": "legacy", "name": "借用旧 V2 入口", "meaning": "WorkWeb 内没有控件，正式旧工作台（/）有可用控件。" },
+    { "id": "missing_control", "name": "缺控件", "meaning": "HTTP 合同存在，但 WorkWeb 与旧工作台都没有对应控件。" },
+    { "id": "missing_contract", "name": "缺合同", "meaning": "没有公开合同能表达该意图。" },
+    { "id": "offline", "name": "离线维护", "meaning": "本机命令或人工步骤，需要独占实例。" }
+  ],
+  "groups": [
+    { "id": "conversation", "name": "会话与协作", "order": 1 },
+    { "id": "knowledge", "name": "知识与人物", "order": 2 },
+    { "id": "files", "name": "文件与媒体", "order": 3 },
+    { "id": "tools", "name": "工具与扩展", "order": 4 },
+    { "id": "channels", "name": "渠道与自动化", "order": 5 },
+    { "id": "devices", "name": "设备与终端", "order": 6 },
+    { "id": "settings", "name": "空间与设置", "order": 7 },
+    { "id": "operations", "name": "运维", "order": 8 }
+  ],
+  "off_page_domains": [
+    { "id": "workspace", "name": "实例与 Agent 空间", "source": "WORKWEB_COVERAGE.md 页外能力表" },
+    { "id": "omniweave", "name": "OmniWeave、Run、Worker、任务、审批与澄清", "source": "WORKWEB_COVERAGE.md 页外能力表" },
+    { "id": "input_queue", "name": "输入队列、历史与上下文", "source": "WORKWEB_COVERAGE.md 页外能力表" },
+    { "id": "runtime_tools", "name": "文件工作区、受管浏览器、视觉子代理与动态工具", "source": "WORKWEB_COVERAGE.md 页外能力表" },
+    { "id": "capability_registry", "name": "底层能力与新提供者", "source": "WORKWEB_COVERAGE.md 页外能力表" },
+    { "id": "local_maintenance", "name": "存储、安装与发布", "source": "WORKWEB_COVERAGE.md 页外能力表" },
+    { "id": "protocol", "name": "技术入口与协议消费者", "source": "WORKWEB_COVERAGE.md 页外能力表" }
+  ],
+  "features": [
+    {
+      "id": "chat.send",
+      "name": "发送消息并发起回合",
+      "group": "conversation",
+      "aliases": ["发消息", "发送", "对话", "问一句", "chat"],
+      "page_anchor": "#feature=chat",
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" },
+        { "kind": "v2_domain", "ref": "kernel" }
+      ],
+      "availability": "已连接实例、已选定 Agent 空间；至少一个可用模型。",
+      "reach": "native",
+      "target": "主会话 → 输入框",
+      "card": "W03",
+      "anchor": "#feature=chat.send",
+      "actions": [
+        {
+          "name": "发送一条消息",
+          "fields": ["message", "session_id", "key", "goal_update"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/turns" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#send", "agent/tests/v2/ui/test_workweb_ui.py::test_connect_and_send_through_the_v2_api"]
+    },
+    {
+      "id": "chat.stop",
+      "name": "停止当前运行",
+      "group": "conversation",
+      "aliases": ["停止", "取消运行", "打断", "stop"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "有执行中的 Run。",
+      "reach": "native",
+      "target": "主会话 → 运行状态",
+      "card": "W03",
+      "anchor": "#feature=chat.stop",
+      "actions": [
+        {
+          "name": "取消运行",
+          "fields": ["run_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/cancel" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#cancel"]
+    },
+    {
+      "id": "chat.mode",
+      "name": "选择发送模式",
+      "group": "conversation",
+      "aliases": ["模式", "检索模式", "agent 模式", "mode"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已连接实例；空间默认模式可沿用。",
+      "reach": "missing_control",
+      "target": "主会话 → 输入框模式选择",
+      "card": "W04",
+      "anchor": "#feature=chat.mode",
+      "actions": [
+        {
+          "name": "按模式发送",
+          "fields": ["mode", "message", "session_id", "key"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/turns" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}" }
+        }
+      ],
+      "evidence": ["agent/src/omni/adapters/http.py#L273"]
+    },
+    {
+      "id": "chat.turn_skills",
+      "name": "选择本轮技能",
+      "group": "conversation",
+      "aliases": ["本轮技能", "回合技能", "临时技能"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "Agent 空间内已有已启用技能。",
+      "reach": "missing_control",
+      "target": "主会话 → 输入框技能多选",
+      "card": "W04",
+      "anchor": "#feature=chat.turn_skills",
+      "actions": [
+        {
+          "name": "读取可选技能目录",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/available" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/available" }
+        },
+        {
+          "name": "带技能发送",
+          "fields": ["skill_ids", "message", "session_id", "key"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/turns" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/skills" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#skill-turn"]
+    },
+    {
+      "id": "chat.images",
+      "name": "上传会话截图",
+      "group": "conversation",
+      "aliases": ["图片", "截图", "拍照", "image"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已连接实例；单张图片受路由上限约束。",
+      "reach": "missing_control",
+      "target": "主会话 → 输入框附件",
+      "card": "W04",
+      "anchor": "#feature=chat.images",
+      "actions": [
+        {
+          "name": "上传图片",
+          "fields": ["body"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/images" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/images" }
+        },
+        {
+          "name": "准备图片",
+          "fields": ["object_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/images/{object_id}/prepare" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/images" }
+        }
+      ],
+      "evidence": ["web/ui/v2/chat-images.js#image-file"]
+    },
+    {
+      "id": "chat.goal",
+      "name": "修订会话目标",
+      "group": "conversation",
+      "aliases": ["目标", "目标修订", "goal"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "主会话 → 目标选择",
+      "card": "W03",
+      "anchor": "#feature=chat.goal",
+      "actions": [
+        {
+          "name": "提交目标修订",
+          "fields": ["goal_update", "message", "session_id", "key"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/turns" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#send"]
+    },
+    {
+      "id": "chat.approvals",
+      "name": "处理动作审批",
+      "group": "conversation",
+      "aliases": ["审批", "动作审批", "允许", "拒绝", "approval"],
+      "sources": [
+        { "kind": "v2_page", "ref": "action-reviews" }
+      ],
+      "availability": "有待处理的审批请求。",
+      "reach": "native",
+      "target": "主会话 → 待决定事项",
+      "card": "W06",
+      "anchor": "#feature=chat.approvals",
+      "actions": [
+        {
+          "name": "读取待审批列表",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/approvals" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/approvals" }
+        },
+        {
+          "name": "提交允许或拒绝",
+          "fields": ["approval_id", "allowed"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/approvals/{approval_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/approvals" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#decide"]
+    },
+    {
+      "id": "chat.clarifications",
+      "name": "回答澄清请求",
+      "group": "conversation",
+      "aliases": ["澄清", "补充回答", "clarification"],
+      "sources": [
+        { "kind": "off_page", "ref": "omniweave" }
+      ],
+      "availability": "有待回答的澄清请求。",
+      "reach": "native",
+      "target": "主会话 → 待决定事项",
+      "card": "W06",
+      "anchor": "#feature=chat.clarifications",
+      "actions": [
+        {
+          "name": "读取待澄清列表",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/clarifications" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/clarifications" }
+        },
+        {
+          "name": "回答澄清",
+          "fields": ["clarification_id", "answers"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/clarifications/{clarification_id}/respond" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/clarifications" }
+        },
+        {
+          "name": "跳过澄清",
+          "fields": ["clarification_id", "notice"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/clarifications/{clarification_id}/cancel" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/clarifications" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#respondClarification"]
+    },
+    {
+      "id": "chat.action_review",
+      "name": "动作核查与证据历史",
+      "group": "conversation",
+      "aliases": ["动作核查", "核查", "证据", "action review"],
+      "sources": [
+        { "kind": "v2_page", "ref": "action-reviews" },
+        { "kind": "v2_domain", "ref": "action-reviews" }
+      ],
+      "page_anchor": "#feature=action-reviews",
+      "availability": "已连接实例；需要能看到观察记录的动作。",
+      "reach": "legacy",
+      "target": "会话与协作 → 动作核查",
+      "card": "W06",
+      "anchor": "#feature=chat.action_review",
+      "actions": [
+        {
+          "name": "列出待核查动作",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/action-reviews" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/action-reviews" }
+        },
+        {
+          "name": "查看并提交核查结论",
+          "fields": ["action_id", "evidence"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/actions/{action_id}/review" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/actions/{action_id}/reviews" }
+        }
+      ],
+      "evidence": ["web/ui/v2/action-reviews.js#action-review-submit"]
+    },
+    {
+      "id": "chat.context",
+      "name": "会话上下文与常量",
+      "group": "conversation",
+      "aliases": ["上下文", "token", "用量", "压缩", "context"],
+      "sources": [
+        { "kind": "v2_page", "ref": "context" }
+      ],
+      "page_anchor": "#feature=context",
+      "availability": "已连接实例；需要已有会话或 Run。",
+      "reach": "legacy",
+      "target": "会话 → 上下文",
+      "card": "W04",
+      "anchor": "#feature=chat.context",
+      "actions": [
+        {
+          "name": "读取会话上下文概览",
+          "fields": ["session_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/context-overview" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/context-overview" }
+        },
+        {
+          "name": "读取上下文常量",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/context/constants" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/context/constants" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#ctx-cards"]
+    },
+    {
+      "id": "chat.run_context",
+      "name": "单次运行上下文与实时输出",
+      "group": "conversation",
+      "aliases": ["运行上下文", "实时输出", "live output"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "context" }
+      ],
+      "availability": "有已存在的 Run。",
+      "reach": "missing_control",
+      "target": "会话 → 运行详情",
+      "card": "W04",
+      "anchor": "#feature=chat.run_context",
+      "actions": [
+        {
+          "name": "读取运行上下文",
+          "fields": ["run_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/context" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/context" }
+        },
+        {
+          "name": "读取实时输出",
+          "fields": ["run_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/live-output" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/live-output" }
+        }
+      ],
+      "evidence": ["web/ui/v2/event-stream.js"]
+    },
+    {
+      "id": "chat.sessions",
+      "name": "浏览与切换会话",
+      "group": "conversation",
+      "aliases": ["会话列表", "历史会话", "切换会话"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "左侧 → 会话列表",
+      "card": "W03",
+      "anchor": "#feature=chat.sessions",
+      "actions": [
+        {
+          "name": "列出会话",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#sessions"]
+    },
+    {
+      "id": "chat.messages",
+      "name": "读取会话消息",
+      "group": "conversation",
+      "aliases": ["消息", "对话记录", "回合"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已选定会话。",
+      "reach": "native",
+      "target": "主会话 → 消息列表",
+      "card": "W03",
+      "anchor": "#feature=chat.messages",
+      "actions": [
+        {
+          "name": "读取消息",
+          "fields": ["session_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#messages"]
+    },
+    {
+      "id": "chat.export",
+      "name": "导出已载入消息",
+      "group": "conversation",
+      "aliases": ["导出对话", "导出", "markdown"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已选定会话且已载入消息。",
+      "reach": "native",
+      "target": "主会话 → 导出",
+      "card": "W04",
+      "anchor": "#feature=chat.export",
+      "actions": [
+        {
+          "name": "在浏览器导出已载入消息",
+          "fields": ["session_id", "loaded_count"],
+          "contract": { "type": "local", "storage": "browser", "behavior": "把当前已载入的消息拼成 Markdown 下载，不请求服务端。" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/app.js#export"]
+    },
+    {
+      "id": "chat.history_paging",
+      "name": "翻页读取更早历史",
+      "group": "conversation",
+      "aliases": ["加载更早", "历史分页", "更多消息"],
+      "sources": [
+        { "kind": "off_page", "ref": "input_queue" }
+      ],
+      "availability": "需要游标式历史合同。",
+      "reach": "missing_contract",
+      "target": "会话 → 历史",
+      "card": "W04",
+      "anchor": "#feature=chat.history_paging",
+      "actions": [
+        {
+          "name": "读取更早消息",
+          "fields": ["session_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages" },
+          "gap": "当前消息接口没有分页参数，存储默认最近 50 条；完整导出需要后端所有者批次。"
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_UI_ROADMAP.md#W04.4"]
+    },
+    {
+      "id": "chat.erase",
+      "name": "擦除消息",
+      "group": "conversation",
+      "aliases": ["删除消息", "擦除"],
+      "sources": [
+        { "kind": "v2_page", "ref": "chat" }
+      ],
+      "availability": "已选定会话；需要会话授权。",
+      "reach": "missing_control",
+      "target": "会话 → 消息详情",
+      "card": "W04",
+      "anchor": "#feature=chat.erase",
+      "actions": [
+        {
+          "name": "擦除一条消息",
+          "fields": ["message_id"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/messages/{message_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages" }
+        }
+      ],
+      "evidence": ["agent/src/omni/adapters/http.py#L546"]
+    },
+    {
+      "id": "chat.queue",
+      "name": "输入队列",
+      "group": "conversation",
+      "aliases": ["队列", "草稿队列", "发送下一条"],
+      "sources": [
+        { "kind": "off_page", "ref": "input_queue" }
+      ],
+      "availability": "浏览器本地。",
+      "reach": "legacy",
+      "target": "主会话 → 输入队列",
+      "card": "W04",
+      "anchor": "#feature=chat.queue",
+      "actions": [
+        {
+          "name": "保存草稿并显式发送下一条",
+          "fields": ["queued_drafts"],
+          "contract": { "type": "local", "storage": "browser", "behavior": "旧工作台在浏览器内保存草稿顺序，显式发送才创建回合。" }
+        }
+      ],
+      "evidence": ["web/ui/v2/queue.js#queue-strip"]
+    },
+    {
+      "id": "chat.omniweave_main",
+      "name": "主会话编排绑定",
+      "group": "conversation",
+      "aliases": ["主会话", "OWA", "观察模式", "omniweave"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "omniweave" }
+      ],
+      "availability": "已连接实例；需要可用的主会话。",
+      "reach": "native",
+      "target": "主会话 → 编排条",
+      "card": "W06",
+      "anchor": "#feature=chat.omniweave_main",
+      "actions": [
+        {
+          "name": "读取主会话编排状态",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/main-session" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/main-session" }
+        },
+        {
+          "name": "绑定主会话",
+          "fields": ["session_id"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/omniweave/main-session" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/main-session" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#bindMainSession"]
+    },
+    {
+      "id": "chat.omniweave_tickets",
+      "name": "Ticket 任务与归属",
+      "group": "conversation",
+      "aliases": ["ticket", "任务归属", "父任务"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "omniweave" }
+      ],
+      "availability": "已连接实例；Ticket 只呈现公开投影。",
+      "reach": "native",
+      "target": "协作 → Ticket 任务",
+      "card": "W06",
+      "anchor": "#feature=chat.omniweave_tickets",
+      "actions": [
+        {
+          "name": "读取会话 Ticket 列表",
+          "fields": ["session_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#coordination"]
+    },
+    {
+      "id": "chat.omniweave_ticket_options",
+      "name": "Ticket 选项与目标版本",
+      "group": "conversation",
+      "aliases": ["目标版本", "ticket 选项", "父子任务选择"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "omniweave" }
+      ],
+      "availability": "已连接实例；需要可选的 Ticket 与目标版本。",
+      "reach": "missing_control",
+      "target": "协作 → Ticket 任务",
+      "card": "W06",
+      "anchor": "#feature=chat.omniweave_ticket_options",
+      "actions": [
+        {
+          "name": "读取 Ticket 选项",
+          "fields": ["session_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/ticket-options" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/ticket-options" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W06"]
+    },
+    {
+      "id": "chat.artifacts",
+      "name": "交付物版本与分享",
+      "group": "conversation",
+      "aliases": ["产物", "交付物", "分享", "撤销分享"],
+      "sources": [
+        { "kind": "off_page", "ref": "omniweave" }
+      ],
+      "availability": "会话已有产物。",
+      "reach": "native",
+      "target": "右侧 → 交付物",
+      "card": "W06",
+      "anchor": "#feature=chat.artifacts",
+      "actions": [
+        {
+          "name": "读取产物正文",
+          "fields": ["session_id", "artifact_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/content" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/content" }
+        },
+        {
+          "name": "读取并撤销分享",
+          "fields": ["session_id", "artifact_id", "reader_key"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/shares/{reader_key}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/shares" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#artifactShares"]
+    },
+    {
+      "id": "chat.runs",
+      "name": "运行列表与事件",
+      "group": "conversation",
+      "aliases": ["运行", "run", "执行记录"],
+      "sources": [
+        { "kind": "off_page", "ref": "omniweave" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "工作进展 → 运行",
+      "card": "W03",
+      "anchor": "#feature=chat.runs",
+      "actions": [
+        {
+          "name": "列出运行",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs" }
+        },
+        {
+          "name": "读取运行事件",
+          "fields": ["run_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#events"]
+    },
+    {
+      "id": "chat.delegations",
+      "name": "委派关系",
+      "group": "conversation",
+      "aliases": ["委派", "父子运行", "subagent"],
+      "sources": [
+        { "kind": "off_page", "ref": "omniweave" }
+      ],
+      "availability": "运行存在委派。",
+      "reach": "native",
+      "target": "Worker → 委派",
+      "card": "W06",
+      "anchor": "#feature=chat.delegations",
+      "actions": [
+        {
+          "name": "读取委派",
+          "fields": ["run_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/delegations" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/delegations" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#workers"]
+    },
+    {
+      "id": "chat.todos",
+      "name": "会话任务清单",
+      "group": "conversation",
+      "aliases": ["待办", "任务清单", "todo"],
+      "sources": [
+        { "kind": "off_page", "ref": "omniweave" }
+      ],
+      "availability": "会话已有待办。",
+      "reach": "native",
+      "target": "任务 → 待办",
+      "card": "W03",
+      "anchor": "#feature=chat.todos",
+      "actions": [
+        {
+          "name": "读取待办",
+          "fields": ["session_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/todos" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/todos" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#tasks"]
+    },
+    {
+      "id": "chat.event_stream",
+      "name": "事件流",
+      "group": "conversation",
+      "aliases": ["事件流", "sse", "实时事件"],
+      "sources": [
+        { "kind": "off_page", "ref": "omniweave" }
+      ],
+      "availability": "已连接实例；需要长连接。",
+      "reach": "missing_control",
+      "target": "工作进展 → 运行",
+      "card": "W04",
+      "anchor": "#feature=chat.event_stream",
+      "actions": [
+        {
+          "name": "订阅事件流",
+          "fields": ["run_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/events/stream" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events" }
+        }
+      ],
+      "evidence": ["agent/src/omni/adapters/http.py#L665"]
+    },
+    {
+      "id": "chat.summaries",
+      "name": "会话摘要",
+      "group": "conversation",
+      "aliases": ["摘要", "summary"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "context" }
+      ],
+      "availability": "会话已产生摘要。",
+      "reach": "missing_control",
+      "target": "会话 → 上下文",
+      "card": "W04",
+      "anchor": "#feature=chat.summaries",
+      "actions": [
+        {
+          "name": "读取摘要",
+          "fields": ["summary_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/summaries/{summary_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/summaries/{summary_id}" }
+        }
+      ],
+      "evidence": ["agent/src/omni/adapters/http.py#L551"]
+    },
+    {
+      "id": "chat.captures",
+      "name": "会话截图捕获",
+      "group": "conversation",
+      "aliases": ["捕获", "capture", "屏幕快照"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "vision" }
+      ],
+      "availability": "需要有截图能力的 Agent 空间。",
+      "reach": "missing_control",
+      "target": "会话 → 图像",
+      "card": "W04",
+      "anchor": "#feature=chat.captures",
+      "actions": [
+        {
+          "name": "列出并释放捕获",
+          "fields": ["session_id", "capture_id"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures/{capture_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures" }
+        }
+      ],
+      "evidence": ["agent/src/omni/adapters/http.py#L754"]
+    },
+    {
+      "id": "memory.list",
+      "name": "浏览长期记忆",
+      "group": "knowledge",
+      "aliases": ["记忆", "长期记忆", "事实", "memory"],
+      "sources": [
+        { "kind": "v2_page", "ref": "memory" }
+      ],
+      "page_anchor": "#feature=memory",
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.list",
+      "actions": [
+        {
+          "name": "列出记忆",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/memory" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#memories"]
+    },
+    {
+      "id": "memory.create",
+      "name": "写入长期记忆",
+      "group": "knowledge",
+      "aliases": ["记住", "新增记忆", "remember"],
+      "sources": [
+        { "kind": "v2_page", "ref": "memory" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.create",
+      "actions": [
+        {
+          "name": "新增一条事实",
+          "fields": ["content"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/memory" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#remember"]
+    },
+    {
+      "id": "memory.search",
+      "name": "搜索记忆",
+      "group": "knowledge",
+      "aliases": ["检索记忆", "查记忆"],
+      "sources": [
+        { "kind": "v2_page", "ref": "memory" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.search",
+      "actions": [
+        {
+          "name": "按查询词检索",
+          "fields": ["query"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/memory" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#searchMemories"]
+    },
+    {
+      "id": "memory.delete",
+      "name": "删除记忆",
+      "group": "knowledge",
+      "aliases": ["忘记", "删除事实", "forget"],
+      "sources": [
+        { "kind": "v2_page", "ref": "memory" }
+      ],
+      "availability": "已有记忆条目；删除带修订。",
+      "reach": "native",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.delete",
+      "actions": [
+        {
+          "name": "删除一条事实",
+          "fields": ["memory_id", "revision"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/memory/{memory_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#forgetMemory"]
+    },
+    {
+      "id": "memory.revisions",
+      "name": "记忆修订历史",
+      "group": "knowledge",
+      "aliases": ["记忆版本", "记忆修订"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "memory" }
+      ],
+      "availability": "已有记忆条目。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.revisions",
+      "actions": [
+        {
+          "name": "读取修订历史",
+          "fields": ["memory_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/{memory_id}/revisions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/{memory_id}/revisions" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W07"]
+    },
+    {
+      "id": "memory.decay",
+      "name": "记忆衰减预览",
+      "group": "knowledge",
+      "aliases": ["衰减", "decay", "遗忘曲线"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "memory" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.decay",
+      "actions": [
+        {
+          "name": "预览并执行衰减",
+          "fields": [],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/memory/decay" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/decay" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W07"]
+    },
+    {
+      "id": "memory.semantics",
+      "name": "语义关联与降级",
+      "group": "knowledge",
+      "aliases": ["语义", "语义索引", "向量关联"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "memory" }
+      ],
+      "availability": "语义检索可用；不可用时降级到全文。",
+      "reach": "legacy",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.semantics",
+      "actions": [
+        {
+          "name": "读取语义结果",
+          "fields": ["query"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/semantics" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/semantics" }
+        },
+        {
+          "name": "提交语义关联决定",
+          "fields": ["link_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/memory/semantic-links/{link_id}/decision" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/semantics" }
+        }
+      ],
+      "evidence": ["web/ui/v2/memory-semantics.js#semantic-propose"]
+    },
+    {
+      "id": "memory.organization",
+      "name": "记忆整理批次",
+      "group": "knowledge",
+      "aliases": ["整理", "组织", "去重", "organization"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "memory" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "legacy",
+      "target": "知识与人物 → 长期记忆",
+      "card": "W07",
+      "anchor": "#feature=memory.organization",
+      "actions": [
+        {
+          "name": "创建整理批次",
+          "fields": [],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/memory/organizations" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/organizations" }
+        },
+        {
+          "name": "提交候选决定",
+          "fields": ["candidate_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/memory/organizations/candidates/{candidate_id}/decision" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/organizations/{batch_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/memory-organization.js#memory-organization-create"]
+    },
+    {
+      "id": "memory.reviews",
+      "name": "记忆评审候选",
+      "group": "knowledge",
+      "aliases": ["评审", "记忆候选", "review"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "learning" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 记忆评审",
+      "card": "W08",
+      "anchor": "#feature=memory.reviews",
+      "actions": [
+        {
+          "name": "列出评审批次",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/reviews" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/reviews" }
+        },
+        {
+          "name": "提交候选决定",
+          "fields": ["candidate_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/memory/reviews/candidates/{candidate_id}/decision" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/memory/reviews/{batch_id}" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W08"]
+    },
+    {
+      "id": "documents.list",
+      "name": "浏览来源资料",
+      "group": "knowledge",
+      "aliases": ["资料", "文档", "知识库", "documents"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" },
+        { "kind": "v2_domain", "ref": "documents" }
+      ],
+      "page_anchor": "#feature=documents",
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.list",
+      "actions": [
+        {
+          "name": "列出资料",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/documents" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#documents"]
+    },
+    {
+      "id": "documents.create",
+      "name": "新建来源资料",
+      "group": "knowledge",
+      "aliases": ["新建文档", "建资料"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.create",
+      "actions": [
+        {
+          "name": "新建资料",
+          "fields": ["title", "content"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/documents" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/{document_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveDocument"]
+    },
+    {
+      "id": "documents.import",
+      "name": "导入文本资料",
+      "group": "knowledge",
+      "aliases": ["导入文档", "上传资料"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已连接实例；先上传对象再导入。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.import",
+      "actions": [
+        {
+          "name": "导入资料正文",
+          "fields": ["title", "object_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/documents/import" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/{document_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#importDocument"]
+    },
+    {
+      "id": "documents.search",
+      "name": "检索来源资料",
+      "group": "knowledge",
+      "aliases": ["搜索文档", "全文检索"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已连接实例；语义索引不可用时降级到全文。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.search",
+      "actions": [
+        {
+          "name": "检索资料",
+          "fields": ["query"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/search" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/search" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#searchDocuments"]
+    },
+    {
+      "id": "documents.update",
+      "name": "修改来源资料",
+      "group": "knowledge",
+      "aliases": ["编辑文档", "改资料"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已有资料；写入带修订。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.update",
+      "actions": [
+        {
+          "name": "保存资料修订",
+          "fields": ["title", "content", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/documents/{document_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/{document_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveDocument"]
+    },
+    {
+      "id": "documents.history",
+      "name": "资料版本历史与对比",
+      "group": "knowledge",
+      "aliases": ["版本历史", "历史版本", "对比"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已有资料。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.history",
+      "actions": [
+        {
+          "name": "读取修订列表",
+          "fields": ["document_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/{document_id}/revisions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/{document_id}/revisions" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#documentHistory"]
+    },
+    {
+      "id": "documents.index",
+      "name": "重建资料索引",
+      "group": "knowledge",
+      "aliases": ["重建索引", "全文索引", "向量索引"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已有资料；语义索引依赖本机向量存储。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.index",
+      "actions": [
+        {
+          "name": "读取索引状态并重建",
+          "fields": ["document_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/documents/{document_id}/indexes" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents/{document_id}/indexes" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#rebuildDocumentIndex"]
+    },
+    {
+      "id": "documents.delete",
+      "name": "删除来源资料",
+      "group": "knowledge",
+      "aliases": ["删除文档", "移除资料"],
+      "sources": [
+        { "kind": "v2_page", "ref": "documents" }
+      ],
+      "availability": "已有资料；删除带修订并传播到派生内容。",
+      "reach": "native",
+      "target": "知识与人物 → 来源资料",
+      "card": "W07",
+      "anchor": "#feature=documents.delete",
+      "actions": [
+        {
+          "name": "删除资料",
+          "fields": ["document_id", "revision"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/documents/{document_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/documents" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#forgetDocument"]
+    },
+    {
+      "id": "reflections.list",
+      "name": "反思信笺",
+      "group": "knowledge",
+      "aliases": ["反思", "信笺", "reflection"],
+      "sources": [
+        { "kind": "v2_page", "ref": "reflections" }
+      ],
+      "page_anchor": "#feature=reflections",
+      "availability": "已连接实例。",
+      "reach": "legacy",
+      "target": "知识与人物 → 反思与学习",
+      "card": "W08",
+      "anchor": "#feature=reflections.list",
+      "actions": [
+        {
+          "name": "列出反思记录",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/reflections" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/reflections" }
+        },
+        {
+          "name": "读取单条反思",
+          "fields": ["journal_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/reflections/{journal_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/reflections/{journal_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/reflections.js#reflection-refresh"]
+    },
+    {
+      "id": "reflections.decide",
+      "name": "反思候选决定",
+      "group": "knowledge",
+      "aliases": ["批准反思", "拒绝反思", "撤回"],
+      "sources": [
+        { "kind": "v2_page", "ref": "reflections" }
+      ],
+      "availability": "有待审候选。",
+      "reach": "legacy",
+      "target": "知识与人物 → 反思与学习",
+      "card": "W08",
+      "anchor": "#feature=reflections.decide",
+      "actions": [
+        {
+          "name": "批准或拒绝候选",
+          "fields": ["candidate_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/reflections/candidates/{candidate_id}/decision" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/reflections" }
+        }
+      ],
+      "evidence": ["web/ui/v2/reflections.js#reflection-approve"]
+    },
+    {
+      "id": "people.list",
+      "name": "人物档案列表",
+      "group": "knowledge",
+      "aliases": ["人物", "档案", "persona", "people"],
+      "sources": [
+        { "kind": "v2_page", "ref": "people" }
+      ],
+      "page_anchor": "#feature=people",
+      "availability": "已连接实例。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 人物档案",
+      "card": "W08",
+      "anchor": "#feature=people.list",
+      "actions": [
+        {
+          "name": "列出人物",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/people" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/people" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W08"]
+    },
+    {
+      "id": "people.profile",
+      "name": "人物档案编辑",
+      "group": "knowledge",
+      "aliases": ["改人物", "人物正文", "档案版本"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "people" }
+      ],
+      "availability": "已有人物；写入带修订。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 人物档案",
+      "card": "W08",
+      "anchor": "#feature=people.profile",
+      "actions": [
+        {
+          "name": "新建或更新人物",
+          "fields": ["person_id", "name", "role", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/people/{person_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/people/{person_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/people.js#person-rename"]
+    },
+    {
+      "id": "people.accounts",
+      "name": "人物账号关联",
+      "group": "knowledge",
+      "aliases": ["账号绑定", "外部标识", "绑定"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "people" }
+      ],
+      "availability": "已有人物；需要账号通道配置。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 人物档案",
+      "card": "W08",
+      "anchor": "#feature=people.accounts",
+      "actions": [
+        {
+          "name": "绑定账号",
+          "fields": ["person_id", "channel", "external_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/people/{person_id}/accounts" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/people/{person_id}/accounts" }
+        }
+      ],
+      "evidence": ["web/ui/v2/people.js#account-bind"]
+    },
+    {
+      "id": "people.documents",
+      "name": "人物常驻文档",
+      "group": "knowledge",
+      "aliases": ["常驻文档", "人物资料", "导入对象"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "people" }
+      ],
+      "availability": "已有人物；导入依赖对象上传。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 人物档案",
+      "card": "W08",
+      "anchor": "#feature=people.documents",
+      "actions": [
+        {
+          "name": "读取人物文档",
+          "fields": ["person_id", "kind"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}" }
+        },
+        {
+          "name": "从对象导入人物文档",
+          "fields": ["person_id", "kind", "object_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}/import" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/people.js#document-import"]
+    },
+    {
+      "id": "people.erase",
+      "name": "解除关联与擦除",
+      "group": "knowledge",
+      "aliases": ["删除人物", "擦除人物"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "people" }
+      ],
+      "availability": "已有人物；擦除需显式确认。",
+      "reach": "missing_control",
+      "target": "知识与人物 → 人物档案",
+      "card": "W08",
+      "anchor": "#feature=people.erase",
+      "actions": [
+        {
+          "name": "擦除人物",
+          "fields": ["person_id"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/people/{person_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/people" }
+        }
+      ],
+      "evidence": ["web/ui/v2/people.js#erase-person"]
+    },
+    {
+      "id": "persona_growth.view",
+      "name": "人格成长派生",
+      "group": "knowledge",
+      "aliases": ["人格成长", "persona 成长", "派生档案"],
+      "sources": [
+        { "kind": "v2_page", "ref": "persona-growth" }
+      ],
+      "page_anchor": "#feature=persona-growth",
+      "availability": "已连接实例。",
+      "reach": "legacy",
+      "target": "知识与人物 → 人格成长",
+      "card": "W08",
+      "anchor": "#feature=persona_growth.view",
+      "actions": [
+        {
+          "name": "读取派生档案",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/persona-growth" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/persona-growth" }
+        }
+      ],
+      "evidence": ["web/ui/v2/persona.js#persona-growth-refresh"]
+    },
+    {
+      "id": "persona_growth.rebuild",
+      "name": "重建人格派生",
+      "group": "knowledge",
+      "aliases": ["重建人格", "重新派生"],
+      "sources": [
+        { "kind": "v2_page", "ref": "persona-growth" }
+      ],
+      "availability": "来源资料存在；来源擦除后旧正文需撤下。",
+      "reach": "legacy",
+      "target": "知识与人物 → 人格成长",
+      "card": "W08",
+      "anchor": "#feature=persona_growth.rebuild",
+      "actions": [
+        {
+          "name": "显式重建",
+          "fields": [],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/persona-growth/rebuild" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/persona-growth" }
+        }
+      ],
+      "evidence": ["web/ui/v2/persona.js#persona-growth-rebuild"]
+    },
+    {
+      "id": "objects.upload",
+      "name": "上传对象",
+      "group": "files",
+      "aliases": ["上传", "上传文件", "object"],
+      "sources": [
+        { "kind": "v2_page", "ref": "objects" }
+      ],
+      "page_anchor": "#feature=objects",
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "文件与媒体 → 对象",
+      "card": "W11",
+      "anchor": "#feature=objects.upload",
+      "actions": [
+        {
+          "name": "上传对象",
+          "fields": ["content", "media_type", "keep"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/objects" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/objects/{object_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#uploadObject"]
+    },
+    {
+      "id": "objects.list",
+      "name": "对象列表",
+      "group": "files",
+      "aliases": ["对象浏览", "文件列表", "实例对象"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "objects" }
+      ],
+      "availability": "已连接实例；实例对象与会话交付物分开。",
+      "reach": "missing_control",
+      "target": "文件与媒体 → 对象",
+      "card": "W11",
+      "anchor": "#feature=objects.list",
+      "actions": [
+        {
+          "name": "分页列出对象",
+          "fields": ["cursor", "limit"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/objects" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/objects" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#object-list"]
+    },
+    {
+      "id": "objects.read",
+      "name": "读取对象内容",
+      "group": "files",
+      "aliases": ["下载对象", "取对象正文"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "objects" }
+      ],
+      "availability": "已连接实例；需要对象读权限。",
+      "reach": "missing_control",
+      "target": "文件与媒体 → 对象",
+      "card": "W11",
+      "anchor": "#feature=objects.read",
+      "actions": [
+        {
+          "name": "读取对象正文",
+          "fields": ["object_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/objects/{object_id}/content" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/objects/{object_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#object-list"]
+    },
+    {
+      "id": "objects.pin",
+      "name": "固定对象",
+      "group": "files",
+      "aliases": ["置顶对象", "保留对象", "pin"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "objects" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "missing_control",
+      "target": "文件与媒体 → 对象",
+      "card": "W11",
+      "anchor": "#feature=objects.pin",
+      "actions": [
+        {
+          "name": "固定或取消固定",
+          "fields": ["object_id", "pinned"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/objects/{object_id}/pin" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/objects/{object_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#pin-run"]
+    },
+    {
+      "id": "media.upload",
+      "name": "上传媒体素材",
+      "group": "files",
+      "aliases": ["上传视频", "上传音频", "素材"],
+      "sources": [
+        { "kind": "v2_page", "ref": "media" }
+      ],
+      "page_anchor": "#feature=media",
+      "availability": "已连接实例；需要媒体处理器可用。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.upload",
+      "actions": [
+        {
+          "name": "上传媒体文件",
+          "fields": ["title", "body"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/media/uploads" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/sources" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-upload-file"]
+    },
+    {
+      "id": "media.sources",
+      "name": "媒体来源登记",
+      "group": "files",
+      "aliases": ["媒体来源", "素材来源"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "media" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.sources",
+      "actions": [
+        {
+          "name": "登记并列出媒体来源",
+          "fields": ["object_id", "media_type"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/media/sources" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/sources" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-register-form"]
+    },
+    {
+      "id": "media.jobs",
+      "name": "媒体作业与取消",
+      "group": "files",
+      "aliases": ["转写作业", "抽帧作业", "取消作业"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "media" }
+      ],
+      "availability": "已连接实例；作业状态由服务端回执给出。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.jobs",
+      "actions": [
+        {
+          "name": "创建媒体作业",
+          "fields": ["source_id", "operation"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/media/sources/{source_id}/jobs" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/jobs/{job_id}" }
+        },
+        {
+          "name": "取消作业",
+          "fields": ["job_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/media/jobs/{job_id}/cancel" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/jobs/{job_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-job-cancel"]
+    },
+    {
+      "id": "media.transcripts",
+      "name": "转写与字幕窗口",
+      "group": "files",
+      "aliases": ["字幕", "asr", "转写窗口"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "media" }
+      ],
+      "availability": "作业已产出转写。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.transcripts",
+      "actions": [
+        {
+          "name": "读取转写窗口",
+          "fields": ["transcript_id", "start", "end"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/media/transcripts/{transcript_id}/window" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/transcripts/{transcript_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-transcript-window"]
+    },
+    {
+      "id": "media.frames",
+      "name": "抽帧与分镜",
+      "group": "files",
+      "aliases": ["帧", "分镜", "抽帧"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "media" }
+      ],
+      "availability": "作业已产出帧。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.frames",
+      "actions": [
+        {
+          "name": "读取抽帧结果",
+          "fields": ["frames_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/media/frames/{frames_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/frames/{frames_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-frames-open"]
+    },
+    {
+      "id": "media.processor",
+      "name": "媒体处理器探测",
+      "group": "files",
+      "aliases": ["处理器状态", "ffmpeg", "转写模型"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "media" }
+      ],
+      "availability": "已连接实例；处理器缺失时给出配置去向。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.processor",
+      "actions": [
+        {
+          "name": "读取并探测处理器",
+          "fields": [],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/media/processor/probe" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/processor" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-processor-probe"]
+    },
+    {
+      "id": "media.delete_source",
+      "name": "删除媒体来源",
+      "group": "files",
+      "aliases": ["删除素材"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "media" }
+      ],
+      "availability": "已有媒体来源。",
+      "reach": "legacy",
+      "target": "文件与媒体 → 媒体",
+      "card": "W11",
+      "anchor": "#feature=media.delete_source",
+      "actions": [
+        {
+          "name": "删除媒体来源",
+          "fields": ["source_id"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/media/sources/{source_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/media/sources" }
+        }
+      ],
+      "evidence": ["web/ui/v2/media.js#media-source-delete"]
+    },
+    {
+      "id": "file_tools.read",
+      "name": "读取工作区文件",
+      "group": "files",
+      "aliases": ["文件工具", "files_read", "读文件"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "file-tools" }
+      ],
+      "availability": "回合能力合同授予文件工具；没有独立 HTTP 合同。",
+      "reach": "missing_contract",
+      "target": "文件与媒体 → 工作区文件",
+      "card": "W11",
+      "anchor": "#feature=file_tools.read",
+      "actions": [
+        {
+          "name": "在回合内读取文件",
+          "fields": ["path"],
+          "contract": { "type": "roundtrip", "tools": ["files_read"], "gap": "只能经回合能力合同运行，没有按路径的直接查询接口。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    },
+    {
+      "id": "file_tools.write",
+      "name": "写入工作区文件",
+      "group": "files",
+      "aliases": ["写文件", "files_write", "补丁"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "file-tools" }
+      ],
+      "availability": "回合能力合同授予文件工具。",
+      "reach": "missing_contract",
+      "target": "文件与媒体 → 工作区文件",
+      "card": "W11",
+      "anchor": "#feature=file_tools.write",
+      "actions": [
+        {
+          "name": "在回合内写入文件",
+          "fields": ["path", "content"],
+          "contract": { "type": "roundtrip", "tools": ["files_write"], "gap": "只能经回合能力合同运行，写入结果需按实际观察指纹核对。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    },
+    {
+      "id": "file_tools.search",
+      "name": "搜索工作区文件",
+      "group": "files",
+      "aliases": ["files_search", "找文件"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "file-tools" }
+      ],
+      "availability": "回合能力合同授予文件工具。",
+      "reach": "missing_contract",
+      "target": "文件与媒体 → 工作区文件",
+      "card": "W11",
+      "anchor": "#feature=file_tools.search",
+      "actions": [
+        {
+          "name": "在回合内搜索文件",
+          "fields": ["query", "path"],
+          "contract": { "type": "roundtrip", "tools": ["files_search"], "gap": "只能经回合能力合同运行。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    },
+    {
+      "id": "browser.navigate",
+      "name": "受管浏览器导航",
+      "group": "files",
+      "aliases": ["浏览器", "browser_navigate", "浏览网页"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "browser" }
+      ],
+      "availability": "回合能力合同授予浏览器工具；逐次授权。",
+      "reach": "missing_contract",
+      "target": "工具与扩展 → 受管浏览器",
+      "card": "W11",
+      "anchor": "#feature=browser.navigate",
+      "actions": [
+        {
+          "name": "在回合内导航到地址",
+          "fields": ["url"],
+          "contract": { "type": "roundtrip", "tools": ["browser_navigate"], "gap": "只能经回合能力合同运行，打开功能目录不会自动打开浏览器。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    },
+    {
+      "id": "browser.act",
+      "name": "受管浏览器操作",
+      "group": "files",
+      "aliases": ["点击", "填表", "browser_click", "browser_fill"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "browser" }
+      ],
+      "availability": "回合能力合同授予浏览器工具；需已观察页面。",
+      "reach": "missing_contract",
+      "target": "工具与扩展 → 受管浏览器",
+      "card": "W11",
+      "anchor": "#feature=browser.act",
+      "actions": [
+        {
+          "name": "在回合内点击或填表",
+          "fields": ["target", "text"],
+          "contract": { "type": "roundtrip", "tools": ["browser_click", "browser_fill", "browser_read", "browser_dialog"], "gap": "只能经回合能力合同运行。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    },
+    {
+      "id": "vision.input",
+      "name": "视觉输入与运行图像",
+      "group": "files",
+      "aliases": ["视觉输入", "run 图像", "看图"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "vision" }
+      ],
+      "availability": "已连接实例；需要可用的视觉模型。",
+      "reach": "missing_control",
+      "target": "文件与媒体 → 视觉输入",
+      "card": "W11",
+      "anchor": "#feature=vision.input",
+      "actions": [
+        {
+          "name": "准备并读取运行图像",
+          "fields": ["object_id", "run_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/images" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/images" }
+        }
+      ],
+      "evidence": ["agent/src/omni/adapters/http_routes/vision.py#L50"]
+    },
+    {
+      "id": "vision.subagent",
+      "name": "视觉子代理",
+      "group": "files",
+      "aliases": ["visual_subagent", "看图提问", "视觉问答"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "vision" }
+      ],
+      "availability": "回合能力合同授予视觉子代理；结果需经过授权。",
+      "reach": "missing_contract",
+      "target": "文件与媒体 → 视觉子代理",
+      "card": "W11",
+      "anchor": "#feature=vision.subagent",
+      "actions": [
+        {
+          "name": "在回合内提问",
+          "fields": ["image", "question"],
+          "contract": { "type": "roundtrip", "tools": ["visual_subagent"], "gap": "只能经回合能力合同运行。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    },
+    {
+      "id": "skills.list",
+      "name": "文本技能列表",
+      "group": "tools",
+      "aliases": ["技能", "文本技能", "skill", "SKILL.md"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "page_anchor": "#feature=skills",
+      "availability": "已连接实例。",
+      "reach": "missing_control",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.list",
+      "actions": [
+        {
+          "name": "列出文本技能",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/skills" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-list"]
+    },
+    {
+      "id": "skills.create",
+      "name": "新建文本技能",
+      "group": "tools",
+      "aliases": ["新建技能", "写技能", "技能正文"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "已连接实例；保存后形成候选修订。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.create",
+      "actions": [
+        {
+          "name": "保存技能正文为修订",
+          "fields": ["content", "skill_id", "revision"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/skills" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-save"]
+    },
+    {
+      "id": "skills.import",
+      "name": "导入文本技能",
+      "group": "tools",
+      "aliases": ["导入技能", "技能导入", "上传技能"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "已连接实例；需要先上传对象。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.import",
+      "actions": [
+        {
+          "name": "从对象导入技能",
+          "fields": ["object_id", "format", "skill_id", "revision"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/skills/import" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-import"]
+    },
+    {
+      "id": "skills.enable",
+      "name": "文本技能启用",
+      "group": "tools",
+      "aliases": ["启用技能", "审阅启用", "技能启用"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "Agent 空间内已有处于待审状态的文本技能；启用带修订与指纹。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.enable",
+      "actions": [
+        {
+          "name": "提交启用决定",
+          "fields": ["skill_id", "revision", "state", "revision_id", "manifest_sha256"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/state" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-enable", "agent/src/omni/adapters/http_routes/skills.py#L29"]
+    },
+    {
+      "id": "skills.disable",
+      "name": "文本技能停用与归档",
+      "group": "tools",
+      "aliases": ["停用技能", "归档技能", "恢复技能"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "Agent 空间内已有启用的文本技能。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.disable",
+      "actions": [
+        {
+          "name": "提交停用或归档决定",
+          "fields": ["skill_id", "revision", "state", "revision_id", "manifest_sha256"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/state" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-disable", "web/ui/v2/skills.js#skills-archive"]
+    },
+    {
+      "id": "skills.rollback",
+      "name": "文本技能回滚",
+      "group": "tools",
+      "aliases": ["回滚技能", "技能回滚", "恢复版本"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "技能已有多个修订。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.rollback",
+      "actions": [
+        {
+          "name": "回滚到指定修订",
+          "fields": ["skill_id", "revision", "revision_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/rollback" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/history" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-rollback"]
+    },
+    {
+      "id": "skills.export",
+      "name": "文本技能导出",
+      "group": "tools",
+      "aliases": ["导出技能", "技能导出"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "已有文本技能。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.export",
+      "actions": [
+        {
+          "name": "导出技能正文",
+          "fields": ["skill_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/export" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-export"]
+    },
+    {
+      "id": "skills.history",
+      "name": "文本技能修订历史",
+      "group": "tools",
+      "aliases": ["技能历史", "技能版本"],
+      "sources": [
+        { "kind": "v2_page", "ref": "skills" }
+      ],
+      "availability": "技能已有修订。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W09",
+      "anchor": "#feature=skills.history",
+      "actions": [
+        {
+          "name": "读取修订历史",
+          "fields": ["skill_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/history" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/history" }
+        }
+      ],
+      "evidence": ["web/ui/v2/skills.js#skills-history"]
+    },
+    {
+      "id": "skills.available",
+      "name": "可选技能目录",
+      "group": "tools",
+      "aliases": ["可用技能", "技能目录"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "skills" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "missing_control",
+      "target": "工具与扩展 → 文本技能",
+      "card": "W04",
+      "anchor": "#feature=skills.available",
+      "actions": [
+        {
+          "name": "读取可选技能",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/available" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/skills/available" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W09"]
+    },
+    {
+      "id": "extensions.list",
+      "name": "可信插件列表",
+      "group": "tools",
+      "aliases": ["插件", "扩展", "extension", "本地市场"],
+      "sources": [
+        { "kind": "v2_page", "ref": "extensions" }
+      ],
+      "page_anchor": "#feature=extensions",
+      "availability": "已连接实例。",
+      "reach": "readonly",
+      "target": "工具与扩展 → 可信插件",
+      "card": "W09",
+      "anchor": "#feature=extensions.list",
+      "actions": [
+        {
+          "name": "列出已登记插件",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#extensions"]
+    },
+    {
+      "id": "extensions.register",
+      "name": "登记本地插件",
+      "group": "tools",
+      "aliases": ["安装插件", "登记插件", "插件来源"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "extensions" }
+      ],
+      "availability": "需要本机插件包或来源路径。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 可信插件",
+      "card": "W09",
+      "anchor": "#feature=extensions.register",
+      "actions": [
+        {
+          "name": "登记插件",
+          "fields": ["source", "package_sha256"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/extensions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/extensions.js#extension-install"]
+    },
+    {
+      "id": "extensions.market",
+      "name": "插件市场目录",
+      "group": "tools",
+      "aliases": ["市场", "本地市场", "market"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "extensions" }
+      ],
+      "availability": "需要本机市场目录。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 可信插件",
+      "card": "W09",
+      "anchor": "#feature=extensions.market",
+      "actions": [
+        {
+          "name": "查询市场并解析来源",
+          "fields": ["source"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/extensions/market" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions" }
+        }
+      ],
+      "evidence": ["web/ui/v2/extensions.js#extension-market-check"]
+    },
+    {
+      "id": "extensions.authorize",
+      "name": "插件工具授权",
+      "group": "tools",
+      "aliases": ["插件授权", "信任工具", "授权插件"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "extensions" }
+      ],
+      "availability": "已登记插件；授权带包指纹。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 可信插件",
+      "card": "W09",
+      "anchor": "#feature=extensions.authorize",
+      "actions": [
+        {
+          "name": "提交逐工具信任",
+          "fields": ["extension_id", "tool_ids", "package_sha256"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/authorization" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/extensions.js#extension-authorize"]
+    },
+    {
+      "id": "extensions.disable",
+      "name": "停用插件",
+      "group": "tools",
+      "aliases": ["禁用插件", "停用扩展"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "extensions" }
+      ],
+      "availability": "已登记插件。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 可信插件",
+      "card": "W09",
+      "anchor": "#feature=extensions.disable",
+      "actions": [
+        {
+          "name": "停用插件",
+          "fields": ["extension_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/disable" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/extensions.js#extension-disable"]
+    },
+    {
+      "id": "extensions.actions",
+      "name": "插件动作与产物",
+      "group": "tools",
+      "aliases": ["插件动作", "插件产物", "回调记录"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "extensions" }
+      ],
+      "availability": "已登记插件。",
+      "reach": "legacy",
+      "target": "工具与扩展 → 可信插件",
+      "card": "W09",
+      "anchor": "#feature=extensions.actions",
+      "actions": [
+        {
+          "name": "列出插件动作与产物",
+          "fields": ["extension_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/actions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/actions" }
+        }
+      ],
+      "evidence": ["web/ui/v2/extensions.js#extension-actions"]
+    },
+    {
+      "id": "mcp.servers",
+      "name": "MCP 服务状态",
+      "group": "tools",
+      "aliases": ["mcp", "外部工具服务", "工具发现"],
+      "sources": [
+        { "kind": "v2_page", "ref": "mcp" }
+      ],
+      "page_anchor": "#feature=mcp",
+      "availability": "已连接实例。",
+      "reach": "readonly",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.servers",
+      "actions": [
+        {
+          "name": "列出 MCP 服务",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#mcpServers"]
+    },
+    {
+      "id": "mcp.configure",
+      "name": "MCP 配置",
+      "group": "tools",
+      "aliases": ["mcp 配置", "外部服务配置", "传输方式"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "mcp" }
+      ],
+      "availability": "需要配置类型为 mcp；stdio 与 streamable_http 字段互斥。",
+      "reach": "legacy",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.configure",
+      "actions": [
+        {
+          "name": "读取服务配置详情",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/configuration.js#mcp-transport", "web/ui/v2/mcp.js#mcp-server-detail"]
+    },
+    {
+      "id": "mcp.connect",
+      "name": "连接、断开与重置",
+      "group": "tools",
+      "aliases": ["连接 mcp", "断开服务", "重置服务"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "mcp" }
+      ],
+      "availability": "已配置 MCP 服务；连接是显式动作。",
+      "reach": "legacy",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.connect",
+      "actions": [
+        {
+          "name": "显式连接服务",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/connect" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers" }
+        },
+        {
+          "name": "断开服务",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/disconnect" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers" }
+        },
+        {
+          "name": "重置服务状态",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/reset" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers" }
+        }
+      ],
+      "evidence": ["web/ui/v2/mcp.js#mcp-connect", "web/ui/v2/mcp.js#mcp-reset"]
+    },
+    {
+      "id": "mcp.catalog",
+      "name": "MCP 工具目录",
+      "group": "tools",
+      "aliases": ["工具目录", "catalog", "目录指纹"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "mcp" }
+      ],
+      "availability": "服务已连接；目录带指纹。",
+      "reach": "legacy",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.catalog",
+      "actions": [
+        {
+          "name": "浏览工具目录",
+          "fields": ["config_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/catalog" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/catalog" }
+        }
+      ],
+      "evidence": ["web/ui/v2/mcp.js#mcp-catalog-refresh"]
+    },
+    {
+      "id": "mcp.authorize_tool",
+      "name": "MCP 单工具授权",
+      "group": "tools",
+      "aliases": ["工具授权", "逐工具授权", "撤销授权"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "mcp" }
+      ],
+      "availability": "服务已连接且目录已确认；授权带目录指纹。",
+      "reach": "legacy",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.authorize_tool",
+      "actions": [
+        {
+          "name": "授予或撤销单工具授权",
+          "fields": ["config_id", "tool_id", "granted", "read_only", "catalog_fingerprint", "reason"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/tools/{tool_id}/authorization" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/catalog" }
+        }
+      ],
+      "evidence": ["web/ui/v2/mcp.js#mcp-authorize-save", "docs/v/WORKWEB_COVERAGE.md#一条动作怎样记账"]
+    },
+    {
+      "id": "mcp.oauth",
+      "name": "OAuth 授权回环",
+      "group": "tools",
+      "aliases": ["oauth", "授权回环", "外部授权"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "mcp" }
+      ],
+      "availability": "服务需要 OAuth；回调由协议提供。",
+      "reach": "legacy",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.oauth",
+      "actions": [
+        {
+          "name": "启动 OAuth 授权",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/oauth/start" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/mcp.js#mcp-oauth-start"]
+    },
+    {
+      "id": "mcp.calls",
+      "name": "MCP 调用记录与健康",
+      "group": "tools",
+      "aliases": ["调用记录", "健康状态", "运行计数"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "mcp" }
+      ],
+      "availability": "已连接实例。",
+      "reach": "legacy",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=mcp.calls",
+      "actions": [
+        {
+          "name": "读取调用记录",
+          "fields": ["config_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/calls" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/calls" }
+        },
+        {
+          "name": "读取 MCP 健康",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/health" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/health" }
+        }
+      ],
+      "evidence": ["web/ui/v2/mcp.js#mcp-calls-refresh"]
+    },
+    {
+      "id": "schedules.list",
+      "name": "计划列表",
+      "group": "channels",
+      "aliases": ["计划", "调度", "定时", "schedules"],
+      "sources": [
+        { "kind": "v2_page", "ref": "schedules" }
+      ],
+      "page_anchor": "#feature=schedules",
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.list",
+      "actions": [
+        {
+          "name": "列出计划",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#schedules"]
+    },
+    {
+      "id": "schedules.create_daily",
+      "name": "新建每日计划",
+      "group": "channels",
+      "aliases": ["每日计划", "每日提醒", "cron 计划"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "schedules" }
+      ],
+      "availability": "已连接实例；时区由浏览器给出，cron 由适配器派生。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.create_daily",
+      "actions": [
+        {
+          "name": "创建 cron 计划",
+          "fields": ["name", "prompt", "time", "timezone", "kind", "expression"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/schedules" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#createSchedule"]
+    },
+    {
+      "id": "schedules.create_interval",
+      "name": "新建间隔计划",
+      "group": "channels",
+      "aliases": ["间隔计划", "每隔多久", "interval"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "schedules" }
+      ],
+      "availability": "已连接实例；间隔秒数范围 60–31,536,000。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.create_interval",
+      "actions": [
+        {
+          "name": "创建间隔计划",
+          "fields": ["name", "prompt", "interval_seconds", "timezone", "kind", "session_id", "skills", "context_from", "continuity"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/schedules" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/schedules.js#schedule-interval", "agent/src/omni/domain/scheduling.py#L164"]
+    },
+    {
+      "id": "schedules.create_once",
+      "name": "新建一次性计划",
+      "group": "channels",
+      "aliases": ["一次性计划", "单次计划", "once"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "schedules" }
+      ],
+      "availability": "已连接实例；需要一次性起始时间。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.create_once",
+      "actions": [
+        {
+          "name": "创建一次性计划",
+          "fields": ["name", "prompt", "start_at", "timezone", "kind"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/schedules" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" }
+        }
+      ],
+      "evidence": ["agent/src/omni/domain/scheduling.py#L170"]
+    },
+    {
+      "id": "schedules.update",
+      "name": "编辑计划",
+      "group": "channels",
+      "aliases": ["改计划", "修改计划"],
+      "sources": [
+        { "kind": "v2_page", "ref": "schedules" }
+      ],
+      "availability": "已有计划；写入带修订。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.update",
+      "actions": [
+        {
+          "name": "保存计划修订",
+          "fields": ["schedule_id", "name", "prompt", "revision", "kind", "expression", "interval_seconds", "start_at", "timezone"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveSchedule"]
+    },
+    {
+      "id": "schedules.toggle",
+      "name": "启停计划",
+      "group": "channels",
+      "aliases": ["启用计划", "暂停计划"],
+      "sources": [
+        { "kind": "v2_page", "ref": "schedules" }
+      ],
+      "availability": "已有计划。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.toggle",
+      "actions": [
+        {
+          "name": "切换启用状态",
+          "fields": ["schedule_id", "enabled", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveSchedule"]
+    },
+    {
+      "id": "schedules.archive",
+      "name": "删除与归档计划",
+      "group": "channels",
+      "aliases": ["删除计划", "归档计划"],
+      "sources": [
+        { "kind": "v2_page", "ref": "schedules" }
+      ],
+      "availability": "已有计划；删除带修订。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.archive",
+      "actions": [
+        {
+          "name": "删除计划",
+          "fields": ["schedule_id", "revision"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#archiveSchedule"]
+    },
+    {
+      "id": "schedules.history",
+      "name": "计划发生记录",
+      "group": "channels",
+      "aliases": ["发生记录", "计划历史", "occurrences"],
+      "sources": [
+        { "kind": "v2_page", "ref": "schedules" }
+      ],
+      "availability": "计划已触发过。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.history",
+      "actions": [
+        {
+          "name": "读取历史与发生记录",
+          "fields": ["schedule_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/occurrences" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/history" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#scheduleOccurrences"]
+    },
+    {
+      "id": "schedules.review",
+      "name": "计划核查与取消发生",
+      "group": "channels",
+      "aliases": ["计划核查", "取消发生"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "schedules" }
+      ],
+      "availability": "计划已产生发生记录。",
+      "reach": "missing_control",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.review",
+      "actions": [
+        {
+          "name": "提交计划核查",
+          "fields": ["schedule_id", "notice"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/review" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/history" }
+        },
+        {
+          "name": "取消一次发生",
+          "fields": ["schedule_id", "occurrence_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/occurrences/{occurrence_id}/cancel" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/occurrences" }
+        }
+      ],
+      "evidence": ["web/ui/v2/schedules.js#schedule-review"]
+    },
+    {
+      "id": "deliveries.channels",
+      "name": "投递渠道",
+      "group": "channels",
+      "aliases": ["渠道", "投递通道", "deliveries"],
+      "sources": [
+        { "kind": "v2_page", "ref": "deliveries" }
+      ],
+      "page_anchor": "#feature=deliveries",
+      "availability": "已连接实例。",
+      "reach": "readonly",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.channels",
+      "actions": [
+        {
+          "name": "列出可用渠道",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/channels" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/channels" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#channels"]
+    },
+    {
+      "id": "deliveries.create",
+      "name": "发起投递",
+      "group": "channels",
+      "aliases": ["新建投递", "发送草稿", "外发"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "deliveries" }
+      ],
+      "availability": "已连接实例；需要可用渠道。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.create",
+      "actions": [
+        {
+          "name": "创建投递",
+          "fields": ["session_id", "message_id", "channel", "target"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/deliveries" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/deliveries.js#delivery-new"]
+    },
+    {
+      "id": "deliveries.decide",
+      "name": "逐次投递决定",
+      "group": "channels",
+      "aliases": ["批准投递", "拒绝投递", "投递审核"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "deliveries" }
+      ],
+      "availability": "有待决定的投递。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.decide",
+      "actions": [
+        {
+          "name": "批准或拒绝投递",
+          "fields": ["delivery_id", "approved", "evidence"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/decision" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/deliveries.js#delivery-approve"]
+    },
+    {
+      "id": "deliveries.cancel",
+      "name": "取消投递",
+      "group": "channels",
+      "aliases": ["撤回投递", "停止投递"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "deliveries" }
+      ],
+      "availability": "投递未终态。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.cancel",
+      "actions": [
+        {
+          "name": "取消投递",
+          "fields": ["delivery_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/cancel" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/deliveries.js#delivery-cancel"]
+    },
+    {
+      "id": "deliveries.attempts",
+      "name": "投递尝试与回执",
+      "group": "channels",
+      "aliases": ["投递尝试", "回执", "结果"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "deliveries" }
+      ],
+      "availability": "投递已尝试。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.attempts",
+      "actions": [
+        {
+          "name": "读取尝试记录",
+          "fields": ["delivery_id"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/attempts" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/deliveries.js#delivery-attempts"]
+    },
+    {
+      "id": "qq.bindings",
+      "name": "QQ 绑定与状态",
+      "group": "channels",
+      "aliases": ["qq", "napcat", "onebot", "qq 通道"],
+      "sources": [
+        { "kind": "v2_page", "ref": "qq" }
+      ],
+      "page_anchor": "#feature=qq",
+      "availability": "需要本机 QQ 通道配置。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → QQ",
+      "card": "W13",
+      "anchor": "#feature=qq.bindings",
+      "actions": [
+        {
+          "name": "读取并维护绑定",
+          "fields": ["binding_id", "scene", "peer", "cooldown_seconds", "enabled"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/qq/bindings" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/qq/bindings" }
+        },
+        {
+          "name": "读取 QQ 连接状态",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/qq/status" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/qq/status" }
+        }
+      ],
+      "evidence": ["web/ui/v2/qq.js#qq-save"]
+    },
+    {
+      "id": "qq.send",
+      "name": "QQ 发送草稿",
+      "group": "channels",
+      "aliases": ["qq 发送", "发 qq"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "qq" }
+      ],
+      "availability": "已有 QQ 绑定；外发仍走投递决定。",
+      "reach": "missing_control",
+      "target": "渠道与自动化 → QQ",
+      "card": "W13",
+      "anchor": "#feature=qq.send",
+      "actions": [
+        {
+          "name": "按 QQ 渠道发起投递",
+          "fields": ["session_id", "message_id", "channel", "target"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/deliveries" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/qq.js#qq-draft-status"]
+    },
+    {
+      "id": "bilibili.profiles",
+      "name": "B 站账号与配置",
+      "group": "channels",
+      "aliases": ["b站", "哔哩哔哩", "bilibili"],
+      "sources": [
+        { "kind": "v2_page", "ref": "bilibili" }
+      ],
+      "page_anchor": "#feature=bilibili",
+      "availability": "需要本机 B 站配置。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → B 站",
+      "card": "W13",
+      "anchor": "#feature=bilibili.profiles",
+      "actions": [
+        {
+          "name": "读取并保存账号配置",
+          "fields": ["config_id", "form_template", "enabled"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/bilibili/profiles/{config_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/bilibili/profiles/{config_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/bilibili.js#bili-save"]
+    },
+    {
+      "id": "bilibili.read",
+      "name": "B 站读取",
+      "group": "channels",
+      "aliases": ["读 b站", "b站视频", "读取类型"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "bilibili" }
+      ],
+      "availability": "需要已配置账号；读取类型受限。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → B 站",
+      "card": "W13",
+      "anchor": "#feature=bilibili.read",
+      "actions": [
+        {
+          "name": "执行 B 站读取",
+          "fields": ["operation", "target"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/bilibili/read" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/bilibili/publications" }
+        }
+      ],
+      "evidence": ["web/ui/v2/bilibili.js#bili-read-form"]
+    },
+    {
+      "id": "bilibili.publish",
+      "name": "B 站拟稿与发表",
+      "group": "channels",
+      "aliases": ["发 b站", "投稿", "拟稿"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "bilibili" }
+      ],
+      "availability": "需要已配置账号；发表前要过发布类型和提及确认。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → B 站",
+      "card": "W13",
+      "anchor": "#feature=bilibili.publish",
+      "actions": [
+        {
+          "name": "拟稿并登记发表",
+          "fields": ["message", "mentions", "publication_type"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/bilibili/publications" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/bilibili/publications/{identity}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/bilibili.js#bili-prepare-form"]
+    },
+    {
+      "id": "bilibili.risk",
+      "name": "风险暂停与恢复",
+      "group": "channels",
+      "aliases": ["风险暂停", "恢复发表"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "bilibili" }
+      ],
+      "availability": "账号被风险暂停。",
+      "reach": "legacy",
+      "target": "渠道与自动化 → B 站",
+      "card": "W13",
+      "anchor": "#feature=bilibili.risk",
+      "actions": [
+        {
+          "name": "读取并恢复风险状态",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/bilibili/risk/{config_id}/resume" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/bilibili/risk/{config_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/bilibili.js#bili-preview"]
+    },
+    {
+      "id": "android.access",
+      "name": "安卓探测与授权",
+      "group": "devices",
+      "aliases": ["安卓", "android", "adb", "安卓设备"],
+      "sources": [
+        { "kind": "v2_page", "ref": "android" }
+      ],
+      "page_anchor": "#feature=android",
+      "availability": "本机有可用安卓设备或模拟器。",
+      "reach": "legacy",
+      "target": "设备与终端 → 安卓",
+      "card": "W14",
+      "anchor": "#feature=android.access",
+      "actions": [
+        {
+          "name": "探测设备并申请授权",
+          "fields": ["device", "package"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/android/grants" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/android/access" }
+        }
+      ],
+      "evidence": ["web/ui/v2/android.js#android-grant"]
+    },
+    {
+      "id": "android.observe",
+      "name": "安卓观察与截图",
+      "group": "devices",
+      "aliases": ["安卓截图", "观察界面", "截图"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "android" }
+      ],
+      "availability": "已授权设备；只对当前授权设备回读。",
+      "reach": "legacy",
+      "target": "设备与终端 → 安卓",
+      "card": "W14",
+      "anchor": "#feature=android.observe",
+      "actions": [
+        {
+          "name": "观察设备界面",
+          "fields": ["grant_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/observe" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/android/grants" }
+        },
+        {
+          "name": "截取设备画面",
+          "fields": ["grant_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/capture" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/android/grants" }
+        }
+      ],
+      "evidence": ["web/ui/v2/android.js#android-observe", "web/ui/v2/android.js#android-capture"]
+    },
+    {
+      "id": "android.act",
+      "name": "安卓动作与输入",
+      "group": "devices",
+      "aliases": ["点击", "滑动", "输入文本"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "android" }
+      ],
+      "availability": "已授权设备；动作需确认。",
+      "reach": "legacy",
+      "target": "设备与终端 → 安卓",
+      "card": "W14",
+      "anchor": "#feature=android.act",
+      "actions": [
+        {
+          "name": "派发安卓动作",
+          "fields": ["grant_id", "kind", "target", "text"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/android/actions" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/android/grants" }
+        }
+      ],
+      "evidence": ["web/ui/v2/android.js#android-action"]
+    },
+    {
+      "id": "android.unicode",
+      "name": "安卓 Unicode 配置",
+      "group": "devices",
+      "aliases": ["unicode", "转写配置", "apk"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "android" }
+      ],
+      "availability": "已授权设备；需要转写 APK 与证书。",
+      "reach": "legacy",
+      "target": "设备与终端 → 安卓",
+      "card": "W14",
+      "anchor": "#feature=android.unicode",
+      "actions": [
+        {
+          "name": "读取并保存 Unicode 配置",
+          "fields": ["grant_id", "enabled", "apk", "certificate"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/unicode" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/unicode" }
+        }
+      ],
+      "evidence": ["web/ui/v2/android-unicode.js#android-unicode-enabled"]
+    },
+    {
+      "id": "android.revoke",
+      "name": "安卓撤权与环境恢复",
+      "group": "devices",
+      "aliases": ["撤销授权", "恢复环境", "撤权"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "android" }
+      ],
+      "availability": "已授权设备。",
+      "reach": "legacy",
+      "target": "设备与终端 → 安卓",
+      "card": "W14",
+      "anchor": "#feature=android.revoke",
+      "actions": [
+        {
+          "name": "撤销授权并恢复环境",
+          "fields": ["grant_id", "access_id", "environment_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/revoke" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/android/access" }
+        }
+      ],
+      "evidence": ["web/ui/v2/android.js#android-revoke"]
+    },
+    {
+      "id": "desktop.observe",
+      "name": "桌面观察与截图",
+      "group": "devices",
+      "aliases": ["桌面", "desktop", "桌面截图", "窗口"],
+      "sources": [
+        { "kind": "v2_page", "ref": "desktop" }
+      ],
+      "page_anchor": "#feature=desktop",
+      "availability": "本机桌面提供者可用；macOS／Windows／Linux 能力不同。",
+      "reach": "legacy",
+      "target": "设备与终端 → 桌面",
+      "card": "W14",
+      "anchor": "#feature=desktop.observe",
+      "actions": [
+        {
+          "name": "列出并观察目标窗口",
+          "fields": ["platform", "title"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/desktop/targets" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/desktop" }
+        },
+        {
+          "name": "截取桌面画面",
+          "fields": ["target"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/desktop/capture" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/desktop" }
+        }
+      ],
+      "evidence": ["web/ui/v2/desktop.js#desktop-captures"]
+    },
+    {
+      "id": "desktop.control",
+      "name": "桌面控制范围",
+      "group": "devices",
+      "aliases": ["控制授权", "远程控制", "control"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "desktop" }
+      ],
+      "availability": "需要所有者授权的控制范围。",
+      "reach": "legacy",
+      "target": "设备与终端 → 桌面",
+      "card": "W14",
+      "anchor": "#feature=desktop.control",
+      "actions": [
+        {
+          "name": "开启或关闭控制范围",
+          "fields": ["target", "consented"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/desktop/control" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/desktop/control" }
+        }
+      ],
+      "evidence": ["web/ui/v2/desktop.js#desktop-control-open"]
+    },
+    {
+      "id": "desktop.portal",
+      "name": "桌面门户授权",
+      "group": "devices",
+      "aliases": ["门户", "portal", "授权码"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "desktop" }
+      ],
+      "availability": "需要桌面门户授权。",
+      "reach": "legacy",
+      "target": "设备与终端 → 桌面",
+      "card": "W14",
+      "anchor": "#feature=desktop.portal",
+      "actions": [
+        {
+          "name": "开启或关闭门户",
+          "fields": ["query"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/desktop/portal" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/desktop/portal" }
+        }
+      ],
+      "evidence": ["web/ui/v2/desktop.js#desktop-portal-open"]
+    },
+    {
+      "id": "desktop.probe",
+      "name": "桌面能力探测",
+      "group": "devices",
+      "aliases": ["桌面探测", "平台能力"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "desktop" }
+      ],
+      "availability": "已连接实例；设备不可用时仍要能到达设置与诊断。",
+      "reach": "legacy",
+      "target": "设备与终端 → 桌面",
+      "card": "W14",
+      "anchor": "#feature=desktop.probe",
+      "actions": [
+        {
+          "name": "探测桌面提供者",
+          "fields": ["platform"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/desktop/probe" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/desktop" }
+        }
+      ],
+      "evidence": ["web/ui/v2/desktop.js#desktop-probe"]
+    },
+    {
+      "id": "terminals.sessions",
+      "name": "所有者终端会话",
+      "group": "devices",
+      "aliases": ["终端", "terminal", "shell"],
+      "sources": [
+        { "kind": "v2_page", "ref": "terminals" }
+      ],
+      "page_anchor": "#feature=terminals",
+      "availability": "需要所有者身份；先恢复输出再接受输入。",
+      "reach": "legacy",
+      "target": "设备与终端 → 所有者终端",
+      "card": "W15",
+      "anchor": "#feature=terminals.sessions",
+      "actions": [
+        {
+          "name": "列出终端与可选 shell",
+          "fields": ["shell"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/options" }
+        },
+        {
+          "name": "新建终端会话",
+          "fields": ["shell", "cwd"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminals" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/terminals.js#terminal-create"]
+    },
+    {
+      "id": "terminals.attach",
+      "name": "终端连接与分离",
+      "group": "devices",
+      "aliases": ["连接终端", "分离终端", "attach"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "terminals" }
+      ],
+      "availability": "已有终端会话；连接是显式动作。",
+      "reach": "legacy",
+      "target": "设备与终端 → 所有者终端",
+      "card": "W15",
+      "anchor": "#feature=terminals.attach",
+      "actions": [
+        {
+          "name": "连接终端",
+          "fields": ["terminal_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/attach" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}" }
+        },
+        {
+          "name": "分离终端",
+          "fields": ["terminal_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/detach" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/terminals.js#terminal-attach"]
+    },
+    {
+      "id": "terminals.input",
+      "name": "终端输入",
+      "group": "devices",
+      "aliases": ["输入命令", "终端回执"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "terminals" }
+      ],
+      "availability": "终端已连接；重连后先读状态与输出，不重放输入。",
+      "reach": "legacy",
+      "target": "设备与终端 → 所有者终端",
+      "card": "W15",
+      "anchor": "#feature=terminals.input",
+      "actions": [
+        {
+          "name": "发送输入",
+          "fields": ["terminal_id", "text"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/input" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/output" }
+        }
+      ],
+      "evidence": ["web/ui/v2/terminals.js#terminal-send"]
+    },
+    {
+      "id": "terminals.output",
+      "name": "终端输出与游标",
+      "group": "devices",
+      "aliases": ["终端输出", "游标", "画面"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "terminals" }
+      ],
+      "availability": "终端已连接。",
+      "reach": "legacy",
+      "target": "设备与终端 → 所有者终端",
+      "card": "W15",
+      "anchor": "#feature=terminals.output",
+      "actions": [
+        {
+          "name": "读取输出",
+          "fields": ["terminal_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/output" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/output" }
+        }
+      ],
+      "evidence": ["web/ui/v2/terminals.js#terminal-screen"]
+    },
+    {
+      "id": "terminals.close",
+      "name": "终端关闭与尺寸",
+      "group": "devices",
+      "aliases": ["关闭终端", "调整尺寸", "resize"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "terminals" }
+      ],
+      "availability": "终端已连接。",
+      "reach": "legacy",
+      "target": "设备与终端 → 所有者终端",
+      "card": "W15",
+      "anchor": "#feature=terminals.close",
+      "actions": [
+        {
+          "name": "关闭终端",
+          "fields": ["terminal_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/close" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals" }
+        },
+        {
+          "name": "调整终端尺寸",
+          "fields": ["terminal_id", "rows", "cols"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/resize" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/terminals.js#terminal-close", "web/ui/v2/terminals.js#terminal-resize"]
+    },
+    {
+      "id": "terminals.reviews",
+      "name": "终端操作核查与证据",
+      "group": "devices",
+      "aliases": ["终端核查", "未知操作", "证据移除"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "terminals" }
+      ],
+      "availability": "终端产生过未知操作。",
+      "reach": "legacy",
+      "target": "设备与终端 → 终端核查",
+      "card": "W15",
+      "anchor": "#feature=terminals.reviews",
+      "actions": [
+        {
+          "name": "提交终端操作核查",
+          "fields": ["operation_id", "decision", "evidence"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}/history" }
+        },
+        {
+          "name": "移除核查证据",
+          "fields": ["operation_id", "review_id"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}/history/{review_id}/evidence" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}/history" }
+        }
+      ],
+      "evidence": ["web/ui/v2/terminal-reviews.js#submit"]
+    },
+    {
+      "id": "workspace.select",
+      "name": "选择 Agent 空间",
+      "group": "settings",
+      "aliases": ["切换 agent", "空间", "workspace"],
+      "sources": [
+        { "kind": "off_page", "ref": "workspace" }
+      ],
+      "availability": "已连接实例；至少一个 Agent 空间。",
+      "reach": "native",
+      "target": "顶栏 → 当前空间",
+      "card": "W05",
+      "anchor": "#feature=workspace.select",
+      "actions": [
+        {
+          "name": "列出可用空间",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents" },
+          "readback": { "method": "GET", "path": "/api/v1/agents" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#agents"]
+    },
+    {
+      "id": "workspace.create",
+      "name": "新建 Agent 空间",
+      "group": "settings",
+      "aliases": ["创建 agent", "新建空间", "新空间"],
+      "sources": [
+        { "kind": "off_page", "ref": "workspace" }
+      ],
+      "availability": "已连接实例；空实例也要能创建。",
+      "reach": "legacy",
+      "target": "空间与设置 → 运行设置",
+      "card": "W05",
+      "anchor": "#feature=workspace.create",
+      "actions": [
+        {
+          "name": "创建空间",
+          "fields": ["name"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents" },
+          "readback": { "method": "GET", "path": "/api/v1/agents" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#new-agent"]
+    },
+    {
+      "id": "workspace.rename",
+      "name": "重命名 Agent 空间",
+      "group": "settings",
+      "aliases": ["改名", "重命名空间"],
+      "sources": [
+        { "kind": "off_page", "ref": "workspace" }
+      ],
+      "availability": "已存在空间；重命名带修订。",
+      "reach": "legacy",
+      "target": "空间与设置 → 运行设置",
+      "card": "W05",
+      "anchor": "#feature=workspace.rename",
+      "actions": [
+        {
+          "name": "重命名空间",
+          "fields": ["agent_id", "name", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#rename-agent"]
+    },
+    {
+      "id": "models.list",
+      "name": "模型档案列表",
+      "group": "settings",
+      "aliases": ["模型", "供应商", "models", "设置"],
+      "sources": [
+        { "kind": "v2_page", "ref": "models" }
+      ],
+      "page_anchor": "#feature=models",
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.list",
+      "actions": [
+        {
+          "name": "列出模型档案",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#models"]
+    },
+    {
+      "id": "models.create",
+      "name": "新建模型档案",
+      "group": "settings",
+      "aliases": ["加模型", "新建模型", "添加供应商"],
+      "sources": [
+        { "kind": "v2_page", "ref": "models" }
+      ],
+      "availability": "已连接实例；需要模型 ID 和端点。",
+      "reach": "native",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.create",
+      "actions": [
+        {
+          "name": "创建模型档案",
+          "fields": ["name", "model", "base_url", "type"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/configurations" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#createModel"]
+    },
+    {
+      "id": "models.edit",
+      "name": "编辑模型档案",
+      "group": "settings",
+      "aliases": ["改模型", "编辑模型"],
+      "sources": [
+        { "kind": "v2_page", "ref": "models" }
+      ],
+      "availability": "已有模型档案；写入带修订。",
+      "reach": "native",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.edit",
+      "actions": [
+        {
+          "name": "保存模型档案",
+          "fields": ["config_id", "name", "model", "base_url", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveModel"]
+    },
+    {
+      "id": "models.switch",
+      "name": "切换当前模型",
+      "group": "settings",
+      "aliases": ["切换模型", "设为默认", "当前模型"],
+      "sources": [
+        { "kind": "v2_page", "ref": "models" }
+      ],
+      "availability": "已有模型档案。",
+      "reach": "native",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.switch",
+      "actions": [
+        {
+          "name": "设为当前默认模型",
+          "fields": ["profile_id", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/settings" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/settings" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#switchModel"]
+    },
+    {
+      "id": "models.archive",
+      "name": "停用模型档案",
+      "group": "settings",
+      "aliases": ["删除模型", "停用模型"],
+      "sources": [
+        { "kind": "v2_page", "ref": "models" }
+      ],
+      "availability": "已有模型档案；不能停用当前模型。",
+      "reach": "native",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.archive",
+      "actions": [
+        {
+          "name": "停用模型档案",
+          "fields": ["config_id", "revision"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#archiveModel"]
+    },
+    {
+      "id": "models.template",
+      "name": "供应商模板与配置预览",
+      "group": "settings",
+      "aliases": ["模板", "供应商模板", "预览配置"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "models" }
+      ],
+      "availability": "已连接实例；首次空配置也能按模板建档。",
+      "reach": "legacy",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.template",
+      "actions": [
+        {
+          "name": "读取供应商模板",
+          "fields": ["type"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/template" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/template" }
+        },
+        {
+          "name": "预览配置改动",
+          "fields": ["type", "fields"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/configurations/preview" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/template" }
+        }
+      ],
+      "evidence": ["web/ui/v2/models.js#mo-providers", "web/ui/v2/configuration.js#apply-preset"]
+    },
+    {
+      "id": "models.probe",
+      "name": "探测已保存配置",
+      "group": "settings",
+      "aliases": ["测试模型", "探测", "诊断配置"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "models" }
+      ],
+      "availability": "已有模型档案；探测会真实调用供应商。",
+      "reach": "legacy",
+      "target": "空间与设置 → 模型",
+      "card": "W05",
+      "anchor": "#feature=models.probe",
+      "actions": [
+        {
+          "name": "探测配置",
+          "fields": ["config_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/probe" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/diagnosis" }
+        }
+      ],
+      "evidence": ["web/ui/v2/models.js#mo-test"]
+    },
+    {
+      "id": "settings.runtime",
+      "name": "运行设置",
+      "group": "settings",
+      "aliases": ["设置", "运行设置", "工作区", "步数上限"],
+      "sources": [
+        { "kind": "v2_page", "ref": "settings" }
+      ],
+      "page_anchor": "#feature=settings",
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "空间与设置 → 运行设置",
+      "card": "W05",
+      "anchor": "#feature=settings.runtime",
+      "actions": [
+        {
+          "name": "读取与保存设置",
+          "fields": ["workspace", "daily_budget", "max_steps", "disabled_tools", "persona", "model_profile_id"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/settings" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/settings" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveSettings"]
+    },
+    {
+      "id": "settings.routing",
+      "name": "路由与档位",
+      "group": "settings",
+      "aliases": ["路由", "档位", "升级", "内核开关"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "models" }
+      ],
+      "availability": "已连接实例；需要可用模型档案。",
+      "reach": "legacy",
+      "target": "空间与设置 → 路由",
+      "card": "W05",
+      "anchor": "#feature=settings.routing",
+      "actions": [
+        {
+          "name": "读取与保存路由",
+          "fields": ["tiers", "default_mode", "escalation", "kernel_switches"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/routing" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/routing" }
+        }
+      ],
+      "evidence": ["web/ui/v2/routing.js#route-form"]
+    },
+    {
+      "id": "settings.credentials",
+      "name": "凭据登记与核查",
+      "group": "settings",
+      "aliases": ["凭据", "credential", "授权代次", "撤权"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "credentials" }
+      ],
+      "availability": "需要所有者身份；秘密只走专用控件。",
+      "reach": "legacy",
+      "target": "空间与设置 → 凭据",
+      "card": "W05",
+      "anchor": "#feature=settings.credentials",
+      "actions": [
+        {
+          "name": "登记凭据",
+          "fields": ["identity", "secret_ref"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/credentials/register" },
+          "readback": { "method": "GET", "path": "/api/v1/credentials/{identity}" }
+        },
+        {
+          "name": "提交凭据核查",
+          "fields": ["identity", "decision", "evidence"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/credentials/{identity}/review" },
+          "readback": { "method": "GET", "path": "/api/v1/credentials/{identity}/reviews" }
+        }
+      ],
+      "evidence": ["web/ui/v2/credentials.js#credential-register"]
+    },
+    {
+      "id": "settings.persona",
+      "name": "人物设定",
+      "group": "settings",
+      "aliases": ["persona", "人格设定", "口吻"],
+      "sources": [
+        { "kind": "v2_page", "ref": "settings" }
+      ],
+      "availability": "已连接实例；与人物档案是两件事。",
+      "reach": "native",
+      "target": "空间与设置 → 运行设置",
+      "card": "W05",
+      "anchor": "#feature=settings.persona",
+      "actions": [
+        {
+          "name": "保存人物设定",
+          "fields": ["persona", "revision"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/settings" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/settings" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#saveSettings"]
+    },
+    {
+      "id": "settings.owner_name",
+      "name": "本地显示名",
+      "group": "settings",
+      "aliases": ["显示名", "署名", "本地昵称"],
+      "sources": [
+        { "kind": "off_page", "ref": "workspace" }
+      ],
+      "availability": "浏览器本地，无需业务 HTTP。",
+      "reach": "native",
+      "target": "空间与设置 → 运行设置",
+      "card": "W05",
+      "anchor": "#feature=settings.owner_name",
+      "actions": [
+        {
+          "name": "保存本地显示名",
+          "fields": ["display_name"],
+          "contract": { "type": "local", "storage": "browser", "key": "workweb.ownerName" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#一条动作怎样记账"]
+    },
+    {
+      "id": "settings.channels",
+      "name": "渠道配置",
+      "group": "settings",
+      "aliases": ["渠道配置", "通道", "投递通道配置"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "deliveries" }
+      ],
+      "availability": "已连接实例；配置类型为 channel。",
+      "reach": "legacy",
+      "target": "空间与设置 → 配置",
+      "card": "W05",
+      "anchor": "#feature=settings.channels",
+      "actions": [
+        {
+          "name": "新建或修改渠道配置",
+          "fields": ["name", "driver", "endpoint", "account", "credential_ref"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/configurations" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/configuration.js#channel-driver"]
+    },
+    {
+      "id": "settings.presets",
+      "name": "文本预设",
+      "group": "settings",
+      "aliases": ["预设", "提示预设", "preset"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "models" }
+      ],
+      "availability": "已连接实例；配置类型为 preset。",
+      "reach": "legacy",
+      "target": "空间与设置 → 配置",
+      "card": "W05",
+      "anchor": "#feature=settings.presets",
+      "actions": [
+        {
+          "name": "读取与保存预设正文",
+          "fields": ["config_id", "content", "revision"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/preset" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/preset" }
+        }
+      ],
+      "evidence": ["web/ui/v2/configuration.js#preset-content"]
+    },
+    {
+      "id": "capabilities.summary",
+      "name": "能力报告",
+      "group": "operations",
+      "aliases": ["能力", "可用能力", "诊断摘要"],
+      "sources": [
+        { "kind": "v2_page", "ref": "capabilities" }
+      ],
+      "page_anchor": "#feature=capabilities",
+      "availability": "已连接实例；缺设备或凭据时仍能发现功能。",
+      "reach": "native",
+      "target": "运维 → 能力报告",
+      "card": "W16",
+      "anchor": "#feature=capabilities.summary",
+      "actions": [
+        {
+          "name": "读取能力域摘要",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/capabilities" },
+          "readback": { "method": "GET", "path": "/api/v1/capabilities" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#capabilities"]
+    },
+    {
+      "id": "tokens.connect",
+      "name": "本机令牌连接",
+      "group": "operations",
+      "aliases": ["令牌", "token", "连接"],
+      "sources": [
+        { "kind": "v2_page", "ref": "tokens" }
+      ],
+      "page_anchor": "#feature=tokens",
+      "availability": "本机实例；不可用时退回手工输入令牌。",
+      "reach": "native",
+      "target": "运维 → 所有者会话与令牌",
+      "card": "W16",
+      "anchor": "#feature=tokens.connect",
+      "actions": [
+        {
+          "name": "本机引导连接",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/owner-token/local" },
+          "readback": { "method": "GET", "path": "/api/v1/owner-token/local" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js"]
+    },
+    {
+      "id": "tokens.rotate",
+      "name": "令牌轮换",
+      "group": "operations",
+      "aliases": ["轮换令牌", "换令牌"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "需要所有者身份；轮换后重新认证。",
+      "reach": "legacy",
+      "target": "运维 → 所有者会话与令牌",
+      "card": "W16",
+      "anchor": "#feature=tokens.rotate",
+      "actions": [
+        {
+          "name": "轮换所有者令牌",
+          "fields": [],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/owner-token/rotate" },
+          "readback": { "method": "GET", "path": "/api/v1/owner-token/sessions" }
+        }
+      ],
+      "evidence": ["web/ui/v2/tokens.js#token-rotate"]
+    },
+    {
+      "id": "tokens.sessions",
+      "name": "所有者会话清单",
+      "group": "operations",
+      "aliases": ["会话清单", "连接记录", "所有者会话"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "需要所有者身份。",
+      "reach": "legacy",
+      "target": "运维 → 所有者会话与令牌",
+      "card": "W16",
+      "anchor": "#feature=tokens.sessions",
+      "actions": [
+        {
+          "name": "列出会话",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/owner-token/sessions" },
+          "readback": { "method": "GET", "path": "/api/v1/owner-token/sessions" }
+        }
+      ],
+      "evidence": ["web/ui/v2/tokens.js#token-sessions"]
+    },
+    {
+      "id": "logs.run_events",
+      "name": "运行事件日志",
+      "group": "operations",
+      "aliases": ["日志", "执行日志", "实例日志"],
+      "sources": [
+        { "kind": "v2_page", "ref": "logs" }
+      ],
+      "page_anchor": "#feature=logs",
+      "availability": "已连接实例；有运行记录。",
+      "reach": "native",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=logs.run_events",
+      "actions": [
+        {
+          "name": "读取运行事件",
+          "fields": ["run_id", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events" }
+        }
+      ],
+      "evidence": ["WorkWeb/ui/api.js#events"]
+    },
+    {
+      "id": "logs.instance",
+      "name": "实例日志与指标",
+      "group": "operations",
+      "aliases": ["实例诊断", "指标", "metrics"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "已连接实例；实例级诊断页待接。",
+      "reach": "legacy",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=logs.instance",
+      "actions": [
+        {
+          "name": "按条件筛选实例日志",
+          "fields": ["level", "component", "run_id", "since", "until", "cursor"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/system/logs" },
+          "readback": { "method": "GET", "path": "/api/v1/system/logs" }
+        },
+        {
+          "name": "读取实例指标",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/system/metrics" },
+          "readback": { "method": "GET", "path": "/api/v1/system/metrics" }
+        }
+      ],
+      "evidence": ["web/ui/v2/operations.js#log-list", "web/ui/v2/operations.js#metrics-status"]
+    },
+    {
+      "id": "logs.diagnostics",
+      "name": "诊断包",
+      "group": "operations",
+      "aliases": ["诊断包", "导出诊断", "diagnostics"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "已连接实例；诊断包需要区分下载与执行。",
+      "reach": "legacy",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=logs.diagnostics",
+      "actions": [
+        {
+          "name": "获取诊断包",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/system/diagnostics" },
+          "readback": { "method": "GET", "path": "/api/v1/system/diagnostics" }
+        }
+      ],
+      "evidence": ["web/ui/v2/operations.js#export-diagnostics"]
+    },
+    {
+      "id": "audit.list",
+      "name": "审计查询",
+      "group": "operations",
+      "aliases": ["审计", "audit", "事件导出"],
+      "sources": [
+        { "kind": "v2_page", "ref": "audit" }
+      ],
+      "page_anchor": "#feature=audit",
+      "availability": "已连接实例；按授权范围筛选。",
+      "reach": "legacy",
+      "target": "运维 → 审计",
+      "card": "W16",
+      "anchor": "#feature=audit.list",
+      "actions": [
+        {
+          "name": "查询审计事件",
+          "fields": ["agent_id", "cursor", "query"],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/agents/{agent_id}/audit" },
+          "readback": { "method": "GET", "path": "/api/v1/system/audit" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#audit-list"]
+    },
+    {
+      "id": "audit.retention",
+      "name": "留存预览与固定",
+      "group": "operations",
+      "aliases": ["留存", "保留策略", "retention"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "已连接实例；留存预览只读。",
+      "reach": "legacy",
+      "target": "运维 → 审计",
+      "card": "W16",
+      "anchor": "#feature=audit.retention",
+      "actions": [
+        {
+          "name": "预览留存并固定运行",
+          "fields": ["run_id", "pinned"],
+          "contract": { "type": "http", "method": "PUT", "path": "/api/v1/agents/{agent_id}/runs/{run_id}/retention-pin" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/audit/retention-preview" }
+        }
+      ],
+      "evidence": ["web/ui/v2/main.js#run-retention-status"]
+    },
+    {
+      "id": "maintenance.jobs",
+      "name": "维护作业",
+      "group": "operations",
+      "aliases": ["维护", "整理作业", "清理作业"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "已连接实例；部分维护作业需要独占实例。",
+      "reach": "legacy",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=maintenance.jobs",
+      "actions": [
+        {
+          "name": "列出并启动维护作业",
+          "fields": ["kind"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/maintenance" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/maintenance/{job_id}" }
+        },
+        {
+          "name": "取消维护作业",
+          "fields": ["job_id"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/maintenance/{job_id}/cancel" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/maintenance/{job_id}" }
+        }
+      ],
+      "evidence": ["web/ui/v2/maintenance.js#maintenance-list"]
+    },
+    {
+      "id": "debug.session",
+      "name": "临时调试",
+      "group": "operations",
+      "aliases": ["调试", "debug", "临时日志"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "operations" }
+      ],
+      "availability": "已连接实例；调试有时长上限。",
+      "reach": "legacy",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=debug.session",
+      "actions": [
+        {
+          "name": "开启临时调试",
+          "fields": ["duration_seconds", "components"],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/agents/{agent_id}/debug" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/debug/{operation_id}/logs" }
+        },
+        {
+          "name": "停止并清理调试",
+          "fields": ["operation_id"],
+          "contract": { "type": "http", "method": "DELETE", "path": "/api/v1/agents/{agent_id}/debug/{operation_id}" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/debug" }
+        }
+      ],
+      "evidence": ["web/ui/v2/operations.js#start-debug", "web/ui/v2/operations.js#stop-debug"]
+    },
+    {
+      "id": "local.commands",
+      "name": "本机命令与安装发布",
+      "group": "operations",
+      "aliases": ["命令行", "cli", "安装", "发布", "回滚"],
+      "sources": [
+        { "kind": "off_page", "ref": "local_maintenance" },
+        { "kind": "v2_domain", "ref": "release" }
+      ],
+      "availability": "本机 shell；部分命令要求实例停机或独占。",
+      "reach": "offline",
+      "target": "运维 → 本机维护",
+      "card": "W16",
+      "anchor": "#feature=local.commands",
+      "actions": [
+        {
+          "name": "按族登记本机命令",
+          "fields": ["family", "command", "platform", "exclusive"],
+          "contract": { "type": "offline", "command": "python -m omni --help", "result": "命令族与子命令清单，结果在下次连接后核对。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#V2 本机维护的入口范围"]
+    },
+    {
+      "id": "local.backup",
+      "name": "备份恢复与对象维护",
+      "group": "operations",
+      "aliases": ["备份", "恢复", "索引", "向量", "留存命令"],
+      "sources": [
+        { "kind": "v2_domain", "ref": "storage" }
+      ],
+      "availability": "本机 shell；需要实例路径和认证。",
+      "reach": "offline",
+      "target": "运维 → 本机维护",
+      "card": "W16",
+      "anchor": "#feature=local.backup",
+      "actions": [
+        {
+          "name": "执行备份或恢复",
+          "fields": ["command", "instance_path"],
+          "contract": { "type": "offline", "command": "python -m omni backup", "result": "备份收据或恢复结果文件，结果在下次连接后核对。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#V2 本机维护的入口范围"]
+    },
+    {
+      "id": "protocol.health",
+      "name": "存活、就绪与身份探测",
+      "group": "operations",
+      "aliases": ["健康检查", "存活", "就绪", "身份证明"],
+      "sources": [
+        { "kind": "off_page", "ref": "protocol" }
+      ],
+      "availability": "同源可达；challenge 由协议提供。",
+      "reach": "missing_control",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=protocol.health",
+      "actions": [
+        {
+          "name": "读取探测结果",
+          "fields": ["challenge"],
+          "contract": { "type": "http", "method": "GET", "path": "/health/ready" },
+          "readback": { "method": "GET", "path": "/health/live" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W16"]
+    },
+    {
+      "id": "protocol.drain",
+      "name": "服务排空",
+      "group": "operations",
+      "aliases": ["排空", "drain", "优雅停机"],
+      "sources": [
+        { "kind": "off_page", "ref": "protocol" }
+      ],
+      "availability": "需要审查通过；影响在途请求。",
+      "reach": "missing_control",
+      "target": "运维 → 诊断与维护",
+      "card": "W16",
+      "anchor": "#feature=protocol.drain",
+      "actions": [
+        {
+          "name": "请求排空服务",
+          "fields": [],
+          "contract": { "type": "http", "method": "POST", "path": "/api/v1/service/drain" },
+          "readback": { "method": "GET", "path": "/health/ready" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#W16"]
+    },
+    {
+      "id": "protocol.oauth_callback",
+      "name": "OAuth 回调回环",
+      "group": "operations",
+      "aliases": ["oauth 回调", "授权回执", "回环"],
+      "sources": [
+        { "kind": "off_page", "ref": "protocol" }
+      ],
+      "availability": "由外部提供方跳回；code 与 challenge 由协议提供。",
+      "reach": "missing_contract",
+      "target": "工具与扩展 → MCP",
+      "card": "W10",
+      "anchor": "#feature=protocol.oauth_callback",
+      "actions": [
+        {
+          "name": "接收授权回执",
+          "fields": ["code", "state"],
+          "contract": { "type": "protocol", "route": "/oauth/callback", "consumer": "MCP OAuth 回环。路由不在 OpenAPI 里，由外部提供方跳回，code 与 state 由协议提供。" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/mcp/servers" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_API_MAP.md#OpenAPI 之外的流程"]
+    },
+    {
+      "id": "capability_registry",
+      "name": "底层能力与新提供者",
+      "group": "operations",
+      "aliases": ["能力目录", "新提供者", "插件来源"],
+      "sources": [
+        { "kind": "off_page", "ref": "capability_registry" }
+      ],
+      "availability": "已连接实例；全局摘要只代表当前实例。",
+      "reach": "missing_control",
+      "target": "运维 → 能力报告",
+      "card": "W16",
+      "anchor": "#feature=capability_registry",
+      "actions": [
+        {
+          "name": "枚举已安装且获授权的能力域",
+          "fields": [],
+          "contract": { "type": "http", "method": "GET", "path": "/api/v1/capabilities" },
+          "readback": { "method": "GET", "path": "/api/v1/agents/{agent_id}/extensions" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#页外能力同样有去向"]
+    },
+    {
+      "id": "runtime_tools",
+      "name": "动态工具与回合专属工具",
+      "group": "operations",
+      "aliases": ["动态工具", "回合工具", "工具注册"],
+      "sources": [
+        { "kind": "off_page", "ref": "runtime_tools" }
+      ],
+      "availability": "按回合能力合同授予；静态地图无法证明动态目录齐全。",
+      "reach": "missing_contract",
+      "target": "运维 → 能力报告",
+      "card": "W06",
+      "anchor": "#feature=runtime_tools",
+      "actions": [
+        {
+          "name": "发现可用工具并生成会话草稿",
+          "fields": ["tool_name", "arguments"],
+          "contract": { "type": "roundtrip", "tools": ["discover_tools", "request_mode", "todo_list", "clarify", "delegate_task"], "gap": "回合专属工具只在回合能力合同里出现，没有按名称查询的公共接口。" }
+        }
+      ],
+      "evidence": ["docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"]
+    }
+  ]
+}
