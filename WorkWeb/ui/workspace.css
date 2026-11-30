@@ -974,6 +974,11 @@ button.connection:focus-visible { outline-offset: 1px; }
 }
 #jump-latest:hover { border-color: var(--moss); background: var(--moss-soft); }
 #jump-latest:active { transform: translateY(1px); }
+/* 运行凸显：滚离底部时按钮亮起，先回答「正在处理」。 */
+#jump-latest[data-working="true"] {
+  border-color: color-mix(in srgb, var(--warning) 55%, var(--line));
+  background: var(--warning-soft); color: var(--warning);
+}
 #messages:focus-visible { outline: none; }
 
 /* Work views remain quiet secondary pages, not dashboards. */

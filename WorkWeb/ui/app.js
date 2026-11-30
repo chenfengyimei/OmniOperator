@@ -2572,6 +2572,11 @@ function syncJumpLatest() {
   const control = element("jump-latest");
   const long = threadLog.scrollHeight > messages.clientHeight + 1;
   control.hidden = !selection?.loaded || !conversationVisible() || !long || isFollowingMessages();
+  // 运行凸显：滚离底部读历史时，按钮先回答「正在处理」，再提供回到最新的路；
+  // 回到底部后按钮隐藏，live 气泡本身就在视野里。
+  const working = Boolean(selection?.runs?.some((row) => !terminalRuns.has(row.state)));
+  control.dataset.working = String(working);
+  control.textContent = working ? "正在处理 · 回到最新" : "回到最新";
 }
 
 function followLatestMessages() {
