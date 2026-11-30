@@ -489,6 +489,7 @@ function expireConnection() {
   sending = false;
   sendingSelection = undefined;
   clearSessionSurface();
+  renderQueue();
   setPhase("failed", "expired");
 }
 
@@ -2998,7 +2999,7 @@ function queueKey() {
   return selection ? selection.id : "";
 }
 
-/** 网络类失败时把这条消息存进本地队列：原文本、原档位、原幂等键。 */
+/** 网络类失败时把这条消息存进本地队列：原文本、原档位、原图片、原幂等键。 */
 function enqueueSend(senderId, pending) {
   const items = sendQueue.get(senderId) || [];
   if (items.length >= QUEUE_LIMIT) {
@@ -3006,16 +3007,29 @@ function enqueueSend(senderId, pending) {
       "本地队列已满（20 条），先发送或移除部分再试。";
     return;
   }
+  const picks = pending.picks || {};
   items.push({
     id: crypto.randomUUID(),
     text: String(pending.text || "").slice(0, QUEUE_TEXT_LIMIT),
-    mode: pending.picks?.mode || null,
+    mode: picks.mode || null,
+    imageIds: Array.isArray(picks.imageIds) ? picks.imageIds.slice(0, IMAGE_LIMIT) : [],
     key: pending.key,
     state: "pending",
     error: "",
   });
   sendQueue.set(senderId, items);
   renderQueue();
+}
+
+/** 幂等键已确认提交（无论手动还是队列重发）：清掉队列里同键条目，避免同一条消息挂两处。 */
+function settleSentKey(senderId, key) {
+  if (!key) return;
+  const items = sendQueue.get(senderId) || [];
+  const kept = items.filter((row) => row.key !== key);
+  if (kept.length !== items.length) {
+    sendQueue.set(senderId, kept);
+    renderQueue();
+  }
 }
 
 function renderQueue() {
@@ -3029,8 +3043,9 @@ function renderQueue() {
   const blocked = head?.state === "failed";
   const send = element("queue-send");
   send.textContent = blocked ? "队列已阻塞" : queueSending ? "发送中…" : "发送下一条";
-  send.disabled = queueSending || blocked || (sending && sendingSelection === selection);
-  send.title = send.disabled && !blocked ?
+  send.disabled = !client || queueSending || blocked || (sending && sendingSelection === selection);
+  send.title = !client ? "尚未连接实例；重连后再发送队列里的内容" :
+    send.disabled && !blocked ?
     "当前运行尚未结束；结束后再发送下一条（输入已保存在本地队列）" : "";
   const list = element("queue-list");
   list.replaceChildren(...items.map((item, index) => {
@@ -3038,7 +3053,8 @@ function renderQueue() {
     row.dataset.state = item.state;
     row.append(child("span", String(index + 1), "queue-order"));
     const preview = item.text.length > 80 ? item.text.slice(0, 77) + "…" : item.text;
-    row.append(child("span", (index === 0 && blocked ? "（阻塞）" : "") + preview, "queue-text"));
+    const attached = item.imageIds?.length ? ` · 附 ${item.imageIds.length} 图` : "";
+    row.append(child("span", (index === 0 && blocked ? "（阻塞）" : "") + preview + attached, "queue-text"));
     row.append(child("span",
       item.state === "failed" ? "发送失败" : item.state === "sending" ? "发送中" : "待发送",
       "queue-state"));
@@ -3078,27 +3094,35 @@ function renderQueue() {
   }));
 }
 
-/** 显式发送队首：复用原幂等键；成功移除，失败由 transmitTurn 标回队列。 */
+/** 显式发送队首：复用原幂等键与原图片；成功移除，失败由 transmitTurn 标回队列。 */
 async function sendQueuedHead() {
   const items = sendQueue.get(queueKey()) || [];
   const head = items[0];
-  if (!head || queueSending || (sending && sendingSelection === selection)) return;
+  if (!client || !head || queueSending || (sending && sendingSelection === selection)) return;
   queueSending = true;
   head.state = "sending";
   renderQueue();
   const senderId = queueKey();
+  const sender = selection;
   const pending = {
     id: senderId,
     text: head.text,
     key: head.key,
     goalUpdate: null,
-    picks: { mode: head.mode || null, skillIds: [], imageIds: [] },
+    picks: { mode: head.mode || null, skillIds: [], imageIds: head.imageIds || [] },
     queuedId: head.id,
   };
   try {
-    await transmitTurn(client, selection, pending, false);
+    await transmitTurn(client, sender, pending, { clearDraft: false });
     if (selection && queueKey() === senderId) {
       sendQueue.set(senderId, (sendQueue.get(senderId) || []).filter((row) => row.id !== head.id));
+      // 随这条消息提交过的图片从附件草稿区移除；入队后新附加的图片保留原处。
+      if (head.imageIds?.length) {
+        const rows = (imageDrafts.get(senderId) || [])
+          .filter((image) => !head.imageIds.includes(image.objectId));
+        imageDrafts.set(senderId, rows);
+        renderImageDrafts();
+      }
     }
   } catch {
     // transmitTurn 已更新队列条目状态与提示；这里不再重复处理。
@@ -4275,6 +4299,19 @@ function openSession(session) {
   artifactRequest = undefined;
   messageEmpty.textContent = "让人物在数字具身中真实地生活。";
   messages.removeAttribute("aria-busy");
+  if (session?.id && (session.id === workspace.mainId || !workspace.mainId)) {
+    // 主会话：发送前排在临时键（会话还没创建）下的条目与附件草稿归到当前主会话名下。
+    const stranded = sendQueue.get("") || [];
+    if (stranded.length) {
+      sendQueue.set(session.id, [...(sendQueue.get(session.id) || []), ...stranded]);
+      sendQueue.delete("");
+    }
+    const images = imageDrafts.get("") || [];
+    if (images.length) {
+      imageDrafts.set(session.id, [...(imageDrafts.get(session.id) || []), ...images]);
+      imageDrafts.delete("");
+    }
+  }
   const requested = selection = {
     id: session?.id || "",
     controller: new AbortController(),
@@ -4716,6 +4753,7 @@ async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
     );
     if (api !== client) return null;
     uncertainSends.delete(sender.id);
+    settleSentKey(sender.id, pending.key);
     sending = false;
     sendingSelection = undefined;
     if (clearDraft) drafts.delete(sender.id);
@@ -4745,7 +4783,10 @@ async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
       expireConnection();
       throw error;
     }
-    const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500;
+    // 408 超时与 429 限流是暂时性错误，与网络失败同路：保留原幂等键入队重试；
+    // 其余 4xx 是业务拒绝（409 冲突重审、422 校验不过），不给重试键。
+    const rejected = error instanceof RequestError && error.status >= 400 && error.status < 500
+      && error.status !== 408 && error.status !== 429;
     if (rejected) uncertainSends.delete(sender.id);
     else uncertainSends.set(sender.id, pending);
     if (!rejected && pending.queuedId) {
@@ -4758,8 +4799,11 @@ async function transmitTurn(api, sender, pending, { clearDraft = true } = {}) {
         sendQueue.set(sender.id, items);
         renderQueue();
       }
-    } else if (!rejected && !pending.queuedId) {
+    } else if (!rejected && !pending.queuedId && !pending.goalUpdate) {
       // 手动发送遇到网络类失败：入队保留原幂等键，重试不重复提交。
+      // 队列条目接管重试路径：这个 pending 不再挂在待确认表里，
+      // 同一会话可以继续排队后面的消息；再次手动发送视为新消息（新键）。
+      uncertainSends.delete(sender.id);
       enqueueSend(sender.id, pending);
       if (selection === sender) {
         setSendState("发送结果待确认。已存入本地队列，恢复后可显式重发。");
