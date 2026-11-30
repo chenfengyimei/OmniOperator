@@ -27,6 +27,9 @@
 | `bc342edb` | 台账登记（续接、终端与余项） |
 | `89687689` | 交接：本轮进度页与下一轮提示词（只改文档与生成索引） |
 | `b4953b30` | Worker→受管 Android Body 链路（四类 Body 最后一条） |
+| `19a2082a` | 台账登记（Android 链路与余项） |
+| `4622e41b` | 终端 Body 能力收口（observe 读账本 + cancel 关会话） |
+| `af5999b9` | Android Body 拒绝/取消/未知三态补齐 |
 
 ## 2. 已跑通的闭环
 
@@ -102,8 +105,15 @@ uv run --no-sync pytest -q -n 0 \
 - **入口**：计划声明 `owa_android_execute`（coding/documentation Profile）→ 引擎逐次审批 → `BodyRuntime.execute_android`（先 `ensure` 登记 `android/<64hex>` 设备 Body，再 `AndroidService.submit`）→ `android_input` 所有者审批 → 受管后端对隔离假 ADB 执行。
 - **改动**：新工具入 `BODY_WORKER_TOOLS` 与 Body 目录；`_body_dispatch` 增加 Android 分支；`omniweave_worker_tools` 规格重建元组与 `omniweave_body_actions_settle` 扫描列表同步（§3.1 四处齐全）；受理沿回执槽位 + 邮箱续接；设备 Body 每授权设备一行（kind=android，physical_scope=body_id）。
 - **请求契约**：`action_request` 的精确字段集（`consent、grant_id、observation_id、node_id、session_id、request_id、kind、text`，可选 `params`）；`session_id` 取主会话。
-- **验证**：`test_worker_plan_dispatches_one_managed_android_command`（TestClient + portal 内启动 `fake_server`，`request_for` 夹具构造请求；设备文本实际写入、`android_input` 审批 `target_serial` 核对、槽位 `succeeded`、邮箱 `job.receipt` 续接、attempts=2、动作行 `owa_android_execute/ok`、Body 行 epoch=1）；Android 批次合并专项 120 项（bodies、终端代次门、Android 设备 Body 门槛、jobs、回执续接、委派、http、调度只读授权）通过；改动文件 pyright 零错误。
+- **验证**：`test_worker_plan_dispatches_one_managed_android_command`（TestClient + portal 内启动 `fake_server`，`request_for` 夹具构造请求；设备文本实际写入、`android_input` 审批 `target_serial` 核对、槽位 `succeeded`、邮箱 `job.receipt` 续接、attempts=2、动作行 `owa_android_execute/ok`、Body 行 epoch=1）；三态 `test_worker_android_receipt_settles_denied_cancelled_or_unknown[denied|cancelled|unknown]`（审批拒绝与运行取消→`cancelled` 沿邮箱续接；`drop_after_input` 回执丢失→`interrupted/owa_job_outcome_unknown` 进核查、`review.tool=android_input`、零续接 attempts=1——注意设备实际收到写入，只是账本无法确认）；Android 批次合并专项 120 项（bodies、终端代次门、Android 设备 Body 门槛、jobs、回执续接、委派、http、调度只读授权）通过；改动文件 pyright 零错误。租约归属沿用 AndroidService 既有管线与既有 Android 专项覆盖。
 - **环境注意**：WorkBuddy 沙箱 shim 的 brokered `Path.mkdir` 不尊重 `exist_ok`（对已存在目录抛 EEXIST），会把邮箱续接的第二次 workspace 准备误伤为 `owa_workspace_unavailable`，连 pytest tmp 工厂都会 setup 报错——本批测试一律在沙箱外（`env -u PYTHONPATH` 摘除 shim）执行，非产品缺陷。
+
+### 2.8 终端 Body 能力收口（`4622e41b`）
+
+- **范围**：所有者确认 observe 与 cancel 都暴露给 Worker（asked 2026-11-30）。
+- **入口**：`owa_terminal_observe` 读 `terminal_records` 账本页（直读、无审批、无回执槽位，`after/limit` 有界）；`owa_terminal_cancel` 经 `BodyRuntime.cancel_terminal` → 终端审查管线原生回收，`terminal_mark_closed` 就是执行回执（会话行转 `exited`），工具结果按 `cancelled` 判定，不开槽位。
+- **改动**：两个新工具入 `BODY_WORKER_TOOLS` 与 Body 目录、`omniweave_worker_tools` 规格重建元组（§3.1 四处中结算扫描不需要——无槽位）；`owa_terminal_observe` 为只读，自动进入 `worker_readonly_catalog()`。
+- **验证**：`test_worker_plan_reads_the_terminal_ledger`（所有者经 HTTP 开会话 → Worker 读页含该行 `running`，动作行 `owa_terminal_observe/ok`）、`test_worker_plan_closes_one_managed_terminal_session`（引擎审批 → 关闭回执 `cancelled=true`、会话行 `exited`）；批次合并专项 122 项（bodies、终端代次门、Android 设备门、jobs、回执续接、委派、http、调度只读授权）通过；改动文件 pyright 零错误。
 
 ## 3. 设计约束与踩坑（交接必读）
 
@@ -129,6 +139,6 @@ uv run --no-sync pytest -q -n 0 \
 
 ## 5. 待办与接续点
 
-1. **终端 Body 其余能力**：目前只接通 `owa_terminal_open`；`terminal_records`（observe）与 `cancel_terminal`（cancel）是否也暴露给 Worker，先向所有者确认范围。
-2. **GitHub 同步**：凭据恢复后 `git push github owa-completion`，回读两端 SHA；建议先核对 `git fetch github` 后 `github/v2` 仍是 `d4ce97ea`，再按祖先关系推送。
+1. **GitHub 同步**：凭据恢复后 `git push github owa-completion`，回读两端 SHA；建议先核对 `git fetch github` 后 `github/v2` 仍是 `d4ce97ea`，再按祖先关系推送。
+2. **Gitee PR 交付 v2**：具备集成条件后按 Gitee PR 流程把 `owa-completion` 交付合并进 `v2`，合并后由合并人补推 GitHub。
 3. **发布期**：本轮不做候选全量、打包、平台验收与 72 小时结论；正式发布准备时按收口手册第 6、7 节集中安排。
