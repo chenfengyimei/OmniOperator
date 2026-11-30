@@ -20,6 +20,8 @@ from ..domain.omniweave import (
     OWA_JOB_START,
     OWA_PLAN,
     OWA_STATUS,
+    OWA_TERMINAL_CANCEL,
+    OWA_TERMINAL_OBSERVE,
     OWA_TERMINAL_OPEN,
     PEER_TOOL_NAMES,
     PEER_TOOLS,
@@ -71,6 +73,8 @@ class OmniWeaveService:
                     OWA_BODY_EXECUTE.name: OWA_BODY_EXECUTE,
                     OWA_BROWSER_EXECUTE.name: OWA_BROWSER_EXECUTE,
                     OWA_TERMINAL_OPEN.name: OWA_TERMINAL_OPEN,
+                    OWA_TERMINAL_OBSERVE.name: OWA_TERMINAL_OBSERVE,
+                    OWA_TERMINAL_CANCEL.name: OWA_TERMINAL_CANCEL,
                     OWA_ANDROID_EXECUTE.name: OWA_ANDROID_EXECUTE,
                 }
             )
@@ -182,6 +186,23 @@ class OmniWeaveService:
                 "node_ids": [str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")],
             }
             return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
+        if name == OWA_TERMINAL_OBSERVE.name:
+            # The recorded ledger rows are the receipt; a page read writes nothing.
+            view = await self.body.terminal_records(
+                agent_id,
+                after=max(0, int(str(arguments.get("after") or 0))),
+                limit=min(50, max(1, int(str(arguments.get("limit") or 20)))),
+            )
+            return ActionResult(Outcome.OK, json.dumps(view, ensure_ascii=False), data=view)
+        if name == OWA_TERMINAL_CANCEL.name:
+            # Closing runs through the same review pipeline; terminal_mark_closed is
+            # the executed receipt and the tool result judges from it directly.
+            receipt = await self.body.cancel_terminal(agent_id, str(arguments.get("identity") or ""))
+            return ActionResult(
+                Outcome.OK if receipt.get("cancelled") else Outcome.ERROR,
+                "Terminal session close recorded: " + json.dumps(receipt, ensure_ascii=False),
+                data=receipt,
+            )
         if name == OWA_ANDROID_EXECUTE.name:
             # The Android pipeline owns the device grant, the owner approval and
             # its own Run; the device body registers per granted physical device.

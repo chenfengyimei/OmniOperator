@@ -101,6 +101,34 @@ OWA_TERMINAL_OPEN = ToolSpec(
     writes=True,
     resource="omniweave",
 )
+OWA_TERMINAL_OBSERVE = ToolSpec(
+    "owa_terminal_observe",
+    "Read one page of the managed terminal operation ledger: recorded managed-terminal "
+    "sessions and operations with their actual states. Nothing is written.",
+    {
+        "type": "object",
+        "properties": {
+            "after": {"type": "integer", "minimum": 0},
+            "limit": {"type": "integer", "minimum": 1, "maximum": 50},
+        },
+        "additionalProperties": False,
+    },
+    resource="omniweave",
+)
+OWA_TERMINAL_CANCEL = ToolSpec(
+    "owa_terminal_cancel",
+    "Close one managed terminal session through the terminal review pipeline: the same "
+    "native cleanup and ledger record path as the owner cancel; the recorded session "
+    "state is the executed receipt.",
+    {
+        "type": "object",
+        "properties": {"identity": {"type": "string"}},
+        "required": ["identity"],
+        "additionalProperties": False,
+    },
+    writes=True,
+    resource="omniweave",
+)
 OWA_ANDROID_EXECUTE = ToolSpec(
     "owa_android_execute",
     "Submit one managed Android device input through the owner approval pipeline: per-action "
@@ -140,6 +168,8 @@ BODY_WORKER_TOOLS = (
     OWA_BODY_EXECUTE.name,
     OWA_BROWSER_EXECUTE.name,
     OWA_TERMINAL_OPEN.name,
+    OWA_TERMINAL_OBSERVE.name,
+    OWA_TERMINAL_CANCEL.name,
     OWA_ANDROID_EXECUTE.name,
 )
 

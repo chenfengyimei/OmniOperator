@@ -1175,3 +1175,203 @@ def test_worker_plan_dispatches_one_managed_android_command(tmp_path):
 
                 client.portal.call(stop)
                 server_task.result(timeout=15)
+
+
+def test_worker_plan_reads_the_terminal_ledger(tmp_path):
+    """Worker→Terminal observe (spec §13): a planned Worker reads the recorded terminal
+    ledger page as a direct body read — the ledger rows are the receipt and the task
+    completes without a receipt slot."""
+
+    class Model:
+        def __init__(self):
+            self.page: dict | None = None
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                if messages[-1]["role"] == "tool":
+                    self.page = json.loads(str(messages[-1]["content"]))
+                    return ModelReply("ledger page recorded", cost_micro=0)
+                return ModelReply("observe", (Invocation("page", "owa_terminal_observe", {}),), cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {
+                    "key": "watching",
+                    "goal": "read the terminal ledger",
+                    "profile": "coding",
+                    "tools": ["owa_terminal_observe"],
+                }
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    terminal_backend = FixtureTerminalBackend()
+    model = Model()
+    with TestClient(
+        http_app(tmp_path, model=model, omniweave_mode="dispatch", terminal_backend=terminal_backend)
+    ) as client:
+        runtime = client.app.state.runtime
+        base = _owner_base(client, tmp_path)
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        import tempfile as _tempfile
+        from pathlib import Path as _Path
+
+        workspace = _Path(_tempfile.mkdtemp(prefix="owa-terminal-ws-"))
+        settings = client.get(base + "/settings").json()
+        client.portal.call(
+            runtime.application.save_settings,
+            agent,
+            {**settings["value"], "workspace": str(workspace)},
+            settings["revision"],
+        )
+        selection = client.put(base + "/omniweave/main-session", json={"session_id": None})
+        assert selection.status_code == 200, selection.text
+        selected = selection.json()["session_id"]
+
+        opened = client.post(base + "/terminals", json=open_request())
+        assert opened.status_code == 201, opened.text
+        identity = str(opened.json()["id"])
+
+        receipt = client.post(
+            base + "/turns", json={"key": "observe", "message": "Read the terminal ledger", "session_id": selected}
+        )
+        assert receipt.status_code == 202, receipt.text
+        view = None
+        for _ in range(400):
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            view = response.json()
+            if {task["key"]: task["state"] for task in view["tasks"]} == {"watching": "succeeded"}:
+                break
+            time.sleep(0.025)
+        assert {task["key"]: task["state"] for task in view["tasks"]} == {"watching": "succeeded"}
+        assert model.page is not None and model.page.get("items"), model.page
+        assert [str(row["id"]) for row in model.page["items"]] == [identity]
+        assert model.page["items"][0]["state"] == "running"
+        [(worker_run,)] = _body_rows(
+            tmp_path,
+            "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id WHERE t.task_key='watching'",
+        )
+        assert _body_rows(
+            tmp_path,
+            "SELECT tool, state FROM actions WHERE run_id=? ORDER BY created_at",
+            (worker_run,),
+        ) == [("owa_terminal_observe", "ok")]
+
+
+def test_worker_plan_closes_one_managed_terminal_session(tmp_path):
+    """Worker→Terminal cancel (spec §13): a planned Worker closes one managed session
+    through the same review pipeline; terminal_mark_closed is the executed receipt and
+    the ledger state proves the native cleanup."""
+
+    class Model:
+        def __init__(self):
+            self.identity = ""
+            self.receipt: dict | None = None
+
+        async def complete(self, messages, tools, settings):
+            current = str(next((row["content"] for row in reversed(messages) if row["role"] == "user"), ""))
+            if current.startswith("OmniWeave Worker."):
+                if messages[-1]["role"] == "tool":
+                    content = str(messages[-1]["content"])
+                    if content.startswith("Terminal session close recorded:"):
+                        self.receipt = json.loads(content.removeprefix("Terminal session close recorded:"))
+                    return ModelReply("close receipt recorded", cost_micro=0)
+                request = {"identity": self.identity}
+                return ModelReply("close", (Invocation("close", "owa_terminal_cancel", request),), cost_micro=0)
+            if any(row["role"] == "tool" for row in messages):
+                return ModelReply("Plan queued", cost_micro=0)
+            tasks = [
+                {
+                    "key": "closing",
+                    "goal": "close the managed terminal",
+                    "profile": "coding",
+                    "tools": ["owa_terminal_cancel"],
+                }
+            ]
+            return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+    terminal_backend = FixtureTerminalBackend()
+    model = Model()
+    with TestClient(
+        http_app(tmp_path, model=model, omniweave_mode="dispatch", terminal_backend=terminal_backend)
+    ) as client:
+        runtime = client.app.state.runtime
+        base = _owner_base(client, tmp_path)
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        import tempfile as _tempfile
+        from pathlib import Path as _Path
+
+        workspace = _Path(_tempfile.mkdtemp(prefix="owa-terminal-ws-"))
+        settings = client.get(base + "/settings").json()
+        client.portal.call(
+            runtime.application.save_settings,
+            agent,
+            {**settings["value"], "workspace": str(workspace)},
+            settings["revision"],
+        )
+        selection = client.put(base + "/omniweave/main-session", json={"session_id": None})
+        assert selection.status_code == 200, selection.text
+        selected = selection.json()["session_id"]
+
+        opened = client.post(base + "/terminals", json=open_request())
+        assert opened.status_code == 201, opened.text
+        model.identity = str(opened.json()["id"])
+
+        receipt = client.post(
+            base + "/turns", json={"key": "cancel", "message": "Close the terminal", "session_id": selected}
+        )
+        assert receipt.status_code == 202, receipt.text
+        worker_rows: list = []
+        for _ in range(400):
+            worker_rows = _body_rows(
+                tmp_path,
+                "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
+                "WHERE t.task_key='closing'",
+            )
+            if worker_rows:
+                break
+            time.sleep(0.025)
+        [(worker_run,)] = worker_rows
+
+        engine_approval = None
+        for _ in range(400):
+            engine_approval = next(
+                (item for item in client.get(base + "/approvals").json()["items"] if item["run_id"] == worker_run),
+                None,
+            )
+            if engine_approval is not None:
+                break
+            time.sleep(0.025)
+        assert engine_approval is not None, "the engine never gated the terminal cancel"
+        allowed = client.post(
+            base + f"/approvals/{engine_approval['id']}",
+            json={"allowed": True, "policy_revision": engine_approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+
+        view = None
+        for _ in range(400):
+            response = client.get(
+                base + f"/omniweave/sessions/{selected}/tickets", params={"run_id": receipt.json()["run_id"]}
+            )
+            assert response.status_code == 200, response.text
+            view = response.json()
+            if {task["key"]: task["state"] for task in view["tasks"]} == {"closing": "succeeded"}:
+                break
+            time.sleep(0.025)
+        assert {task["key"]: task["state"] for task in view["tasks"]} == {"closing": "succeeded"}
+        assert model.receipt is not None and model.receipt["cancelled"] is True, model.receipt
+        [(session_state,)] = _body_rows(
+            tmp_path,
+            "SELECT state FROM terminal_sessions WHERE id=?",
+            (model.identity,),
+        )
+        assert session_state == "exited"
+        assert _body_rows(
+            tmp_path,
+            "SELECT tool, state FROM actions WHERE run_id=? ORDER BY created_at",
+            (worker_run,),
+        ) == [("owa_terminal_cancel", "ok")]

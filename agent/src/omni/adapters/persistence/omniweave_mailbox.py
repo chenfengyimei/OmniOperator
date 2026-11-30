@@ -18,6 +18,8 @@ from ...domain.omniweave import (
     OWA_BODY_OBSERVE,
     OWA_BROWSER_EXECUTE,
     OWA_JOB_START,
+    OWA_TERMINAL_CANCEL,
+    OWA_TERMINAL_OBSERVE,
     OWA_TERMINAL_OPEN,
     PEER_CAUSAL_DEPTH,
     PEER_DEADLINE_S,
@@ -336,6 +338,8 @@ class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
                 OWA_BODY_EXECUTE,
                 OWA_BROWSER_EXECUTE,
                 OWA_TERMINAL_OPEN,
+                OWA_TERMINAL_OBSERVE,
+                OWA_TERMINAL_CANCEL,
                 OWA_ANDROID_EXECUTE,
             )
             if tools.get(spec.name) == mandate_tool(spec)
