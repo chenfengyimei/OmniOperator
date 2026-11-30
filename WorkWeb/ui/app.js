@@ -2349,7 +2349,9 @@ function showPage(name) {
   }
   if (name === "conversation") {
     restoreReadingPosition();
-    pendingFocus = previous === "directory" && restoreConversationFocus() ? conversationFocus : null;
+    // 从任何工作页返回主会话都恢复离开时的焦点；恢复不了（元素已断连或
+    // 禁用）就让焦点自然留在触发返回的导航按钮上。
+    pendingFocus = previous !== "conversation" && restoreConversationFocus() ? conversationFocus : null;
   } else {
     pendingFocus = null;
     refreshWork(name);
