@@ -6,9 +6,9 @@ import {
   WorkbenchClient,
   bootstrapLocalToken,
 } from "./api.js?v=39";
-import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=13";
+import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=14";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById } from "./feature-directory.js?v=1";
+import { featureById } from "./feature-directory.js?v=2";
 
 const element = (id) => document.getElementById(id);
 const draft = element("draft");
@@ -3876,13 +3876,34 @@ function setFeatureFragment(fragment, { replace = false } = {}) {
   history[replace ? "replaceState" : "pushState"]({ fragment }, "", target);
 }
 
+/**
+ * Go to the panel that owns a feature and focus the control the directory
+ * promised. The focus lands on the panel title first, then on the control
+ * itself when it is on screen, so a keyboard user lands somewhere readable.
+ */
+function goToFeaturePanel(panel, focus) {
+  if (!panel) return;
+  if (page !== panel) {
+    showPage(panel);
+    directoryReturnPage = panel;
+  }
+  const title = element("work-title");
+  if (panel !== "conversation" && title) title.focus({ preventScroll: true });
+  if (!focus) return;
+  const target = element(focus);
+  if (!target || target.hidden) return;
+  if (target.closest("[hidden]")) return;
+  target.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "nearest" });
+}
+
 function openDirectory(id, { push = true } = {}) {
   const feature = id ? featureById(id) : undefined;
   const entering = page !== "directory";
   if (entering) directoryReturnPage = page;
   if (entering) showPage("directory");
   renderDirectoryNotice();
-  selectDirectoryFeature(feature ? feature.id : "");
+  selectDirectoryFeature(feature ? feature.id : "", goToFeaturePanel);
   if (feature) {
     element("directory-detail-title").focus({ preventScroll: true });
     revealDirectoryDetail();
@@ -3935,7 +3956,7 @@ function syncFeatureFragment() {
   if (!id) {
     if (page === "directory") {
       showPage(directoryReturnPage);
-      selectDirectoryFeature("");
+      selectDirectoryFeature("", goToFeaturePanel);
       applyPendingFocus();
     }
     return;

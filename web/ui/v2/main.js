@@ -1830,6 +1830,8 @@ async function selectAgentBody(selectedGeneration) {
   if (selectedGeneration !== generation) return;
   eventStream.start();
   schedule();
+  // 初始化完成后再打开 URL 指定的旧页：未连接时切页只会得到空面板。
+  await openRequestedPage();
 }
 // 连接流程抽成函数，手动提交与本机自动引导共用同一条路径
 async function connectWith(value, { automatic = false } = {}) {
@@ -2436,49 +2438,91 @@ $('more-logs').addEventListener(
   'click',
   wrap(() => loadLogs(false)),
 );
+// 旧壳按 data-page 切页，没有可定位链接。WorkWeb 的功能目录需要能准确打开某一页，
+// 因此这里消费 URL 上的页 ID：只有白名单里的旧页才算抵达，裸 / 与未实现的片段都不算。
+// 白名单只取导航里的按钮：body 会随切页写入 data-page，不能算成一个可打开的页。
+const LEGACY_PAGE_IDS = new Set(
+  [...document.querySelectorAll('nav [data-page]')].map((button) => button.dataset.page),
+);
+
+/**
+ * 从 URL 上读出要打开的旧页 ID。只认 ?page= 与 #page= 两种写法，
+ * 且必须在白名单里；其余一律当作没有指定。
+ * @returns {string}
+ */
+function requestedPageId() {
+  const params = new URLSearchParams(location.search);
+  const fromQuery = params.get('page');
+  const fromHash = location.hash.startsWith('#page=')
+    ? decodeURIComponent(location.hash.slice('#page='.length))
+    : '';
+  const candidate = String(fromQuery || fromHash || '').trim();
+  if (!candidate || !LEGACY_PAGE_IDS.has(candidate)) return '';
+  return candidate;
+}
+
+/**
+ * 切到指定旧页并加载该页数据。页 ID 不在白名单里时什么都不做。
+ * 导航按钮与 URL 指定页共用这一段，避免两处行为漂移。
+ * @param {string} selectedPage
+ */
+async function switchPage(selectedPage) {
+  if (!LEGACY_PAGE_IDS.has(selectedPage)) return;
+  if (page === 'terminals' && selectedPage !== 'terminals') terminalsPanel.deactivate();
+  if (page === 'desktop' && selectedPage !== 'desktop') desktopPanel.deactivate();
+  if (page === 'android' && selectedPage !== 'android') androidPanel.deactivate();
+  if (selectedPage !== 'chat') {
+    modelOutput.clear();
+    chatImages.deactivate();
+  } else chatImages.change();
+  page = selectedPage;
+  syncPageChrome(selectedPage);
+  document.querySelector('main > section')?.scrollTo?.({ top: 0 });
+  for (const node of document.querySelectorAll('.page')) node.hidden = node.id !== selectedPage;
+  if (selectedPage === 'memory')
+    await Promise.all([loadMemory(), memoryOrganizationPanel.load(), memorySemanticPanel.load()]);
+  if (selectedPage === 'chat') omniweavePanel.load();
+  if (selectedPage === 'context') await loadContextPage();
+  if (selectedPage === 'skills') await skillsPanel.load();
+  if (selectedPage === 'extensions') await extensionsPanel.load();
+  if (selectedPage === 'action-reviews') await actionReviewsPanel.load();
+  if (selectedPage === 'terminals') await terminalsPanel.load();
+  if (selectedPage === 'desktop') await desktopPanel.load();
+  if (selectedPage === 'models') await modelsPanel.load();
+  if (selectedPage === 'settings') await Promise.all([credentialsPanel.load(), routingPanel.load()]);
+  if (selectedPage === 'logs') await Promise.all([loadLogs(), operationsPanel.load()]);
+  if (selectedPage === 'capabilities') await capabilitiesPanel.load();
+  if (selectedPage === 'tokens') await tokensPanel.load();
+  if (selectedPage === 'audit') await auditPanel.load();
+  if (selectedPage === 'objects') await loadObjects();
+  if (selectedPage === 'people') await peoplePanel.load();
+  if (selectedPage === 'qq') await qqPanel.load();
+  if (selectedPage === 'bilibili') await bilibiliPanel.load();
+  if (selectedPage === 'media') await mediaPanel.load();
+  if (selectedPage === 'mcp') await mcpPanel.load();
+  if (selectedPage === 'android') await androidPanel.load();
+  if (selectedPage === 'documents') await documentsPanel.load();
+  if (selectedPage === 'reflections') await reflectionsPanel.load();
+  if (selectedPage === 'persona-growth') await personaPanel.load();
+  if (selectedPage === 'schedules') await schedulesPanel.load();
+  if (selectedPage === 'deliveries') await deliveriesPanel.load();
+}
+
+/**
+ * 初始化完成后打开 URL 指定的旧页。必须在正常鉴权与初始化之后调用：
+ * 未连接的旧壳里切页只会得到空面板。
+ */
+async function openRequestedPage() {
+  const requested = requestedPageId();
+  if (!requested) return;
+  await switchPage(requested);
+}
+
 for (const button of document.querySelectorAll('[data-page]'))
   button.addEventListener(
     'click',
     wrap(async () => {
-      if (page === 'terminals' && button.dataset.page !== 'terminals') terminalsPanel.deactivate();
-      if (page === 'desktop' && button.dataset.page !== 'desktop') desktopPanel.deactivate();
-      if (page === 'android' && button.dataset.page !== 'android') androidPanel.deactivate();
-      const selectedPage = button.dataset.page;
-      if (selectedPage !== 'chat') {
-        modelOutput.clear();
-        chatImages.deactivate();
-      } else chatImages.change();
-      page = selectedPage;
-      syncPageChrome(selectedPage);
-      document.querySelector('main > section')?.scrollTo?.({ top: 0 });
-      for (const node of document.querySelectorAll('.page')) node.hidden = node.id !== selectedPage;
-      if (selectedPage === 'memory')
-        await Promise.all([loadMemory(), memoryOrganizationPanel.load(), memorySemanticPanel.load()]);
-      if (selectedPage === 'chat') omniweavePanel.load();
-      if (selectedPage === 'context') await loadContextPage();
-      if (selectedPage === 'skills') await skillsPanel.load();
-      if (selectedPage === 'extensions') await extensionsPanel.load();
-      if (selectedPage === 'action-reviews') await actionReviewsPanel.load();
-      if (selectedPage === 'terminals') await terminalsPanel.load();
-      if (selectedPage === 'desktop') await desktopPanel.load();
-      if (selectedPage === 'models') await modelsPanel.load();
-      if (selectedPage === 'settings') await Promise.all([credentialsPanel.load(), routingPanel.load()]);
-      if (selectedPage === 'logs') await Promise.all([loadLogs(), operationsPanel.load()]);
-      if (selectedPage === 'capabilities') await capabilitiesPanel.load();
-      if (selectedPage === 'tokens') await tokensPanel.load();
-      if (selectedPage === 'audit') await auditPanel.load();
-      if (selectedPage === 'objects') await loadObjects();
-      if (selectedPage === 'people') await peoplePanel.load();
-      if (selectedPage === 'qq') await qqPanel.load();
-      if (selectedPage === 'bilibili') await bilibiliPanel.load();
-      if (selectedPage === 'media') await mediaPanel.load();
-      if (selectedPage === 'mcp') await mcpPanel.load();
-      if (selectedPage === 'android') await androidPanel.load();
-      if (selectedPage === 'documents') await documentsPanel.load();
-      if (selectedPage === 'reflections') await reflectionsPanel.load();
-      if (selectedPage === 'persona-growth') await personaPanel.load();
-      if (selectedPage === 'schedules') await schedulesPanel.load();
-      if (selectedPage === 'deliveries') await deliveriesPanel.load();
+      await switchPage(button.dataset.page);
     }),
   );
 window.addEventListener('pagehide', stop);

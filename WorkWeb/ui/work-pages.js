@@ -1,5 +1,5 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=1";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=2";
 
 export const workTitles = {
   activity: "工作进展",
@@ -598,7 +598,58 @@ function renderDirectoryGroups() {
   return shown;
 }
 
-function renderDirectoryDetail(feature) {
+/**
+ * The action that actually reaches the feature. Each destination kind has a
+ * different way to get there, so the detail panel shows the control that
+ * matches instead of a line of prose.
+ */
+function directoryDestination(feature, goToPanel) {
+  const destination = feature.destination;
+  if (!destination) return null;
+  const box = node("div", "", "directory-destination");
+  switch (destination.kind) {
+    case "native":
+    case "readonly": {
+      const control = node("button", "进入面板", "primary-button");
+      control.type = "button";
+      control.dataset.goPanel = destination.panel;
+      control.dataset.goFocus = destination.focus;
+      control.addEventListener("click", () => goToPanel(destination.panel, destination.focus));
+      box.append(control, node("p", destination.hint, "directory-hint"));
+      return box;
+    }
+    case "legacy": {
+      const link = node("a", `在现有 V2 工作台打开「${destination.page_label}」`, "primary-button");
+      link.href = `/?page=${encodeURIComponent(destination.page)}`;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.dataset.legacyPage = destination.page;
+      box.append(link, node("p", destination.hint, "directory-hint"));
+      return box;
+    }
+    case "offline": {
+      const list = node("ul", "", "directory-steps");
+      list.append(node("li", "操作条件：" + destination.conditions));
+      list.append(node("li", "结果核对：" + destination.verify));
+      list.append(node("li", "命令：" + destination.command));
+      box.append(list);
+      return box;
+    }
+    case "pending":
+    case "gap": {
+      const list = node("ul", "", "directory-steps");
+      list.append(node("li", "原因：" + destination.reason));
+      if (destination.parent) list.append(node("li", "父任务：" + destination.parent));
+      list.append(node("li", "可用下一步：" + destination.next));
+      box.append(list);
+      return box;
+    }
+    default:
+      return null;
+  }
+}
+
+function renderDirectoryDetail(feature, goToPanel) {
   const panel = element("directory-detail");
   const title = element("directory-detail-title");
   const body = element("directory-detail-body");
@@ -626,7 +677,15 @@ function renderDirectoryDetail(feature) {
   for (const action of feature.actions) actions.append(node("li", action.name));
   const actionValue = node("dd", "", "directory-value");
   actionValue.append(actions);
-  body.replaceChildren(...terms, node("dt", "可以做的动作", "directory-term"), actionValue);
+  const parts = [...terms, node("dt", "可以做的动作", "directory-term"), actionValue];
+  const destination = directoryDestination(feature, goToPanel);
+  if (destination) {
+    parts.push(node("dt", "怎么抵达", "directory-term"));
+    const value = node("dd", "", "directory-value");
+    value.append(destination);
+    parts.push(value);
+  }
+  body.replaceChildren(...parts);
 }
 
 function bindDirectorySearch() {
@@ -647,12 +706,16 @@ export function showDirectoryPage() {
   renderDirectoryGroups();
 }
 
-/** Select one feature row and show what it is and where it leads. */
-export function selectDirectoryFeature(id) {
+/**
+ * Select one feature row and show what it is and where it leads.
+ * @param {string} id
+ * @param {(panel: string, focus: string) => void} [goToPanel]
+ */
+export function selectDirectoryFeature(id, goToPanel) {
   const feature = id ? featureById(id) : undefined;
   directory.selected = feature ? feature.id : "";
   markDirectorySelection();
-  renderDirectoryDetail(feature);
+  renderDirectoryDetail(feature, goToPanel);
   return feature;
 }
 

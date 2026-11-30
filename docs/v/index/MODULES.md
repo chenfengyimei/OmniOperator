@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`4e5184fd69cc377e1caef8f0fd91ca5ccc8834371fdd3bf40e11154957c68741`。包含 65 个职责模块、959 个源码/界面文件。
+源码指纹：`4e2531a1475518b370344750b701a15f897cf8942c908c4e3e9e471bd817dcc1`。包含 65 个职责模块、959 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -651,7 +651,7 @@
 | [web/ui/v2/index.html](../../../web/ui/v2/index.html) | V2 | 2328 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/inspector.js](../../../web/ui/v2/inspector.js) | V2 | 266 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/lifecycle.js](../../../web/ui/v2/lifecycle.js) | V2 | 117 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/main.js](../../../web/ui/v2/main.js) | V2 | 3022 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/main.js](../../../web/ui/v2/main.js) | V2 | 3066 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/maintenance.js](../../../web/ui/v2/maintenance.js) | V2 | 126 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/mcp.js](../../../web/ui/v2/mcp.js) | V2 | 378 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/media.js](../../../web/ui/v2/media.js) | V2 | 426 | 原生源码、平台脚本或界面资源 |

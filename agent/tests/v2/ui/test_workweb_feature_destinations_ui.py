@@ -1,0 +1,212 @@
+"""W01.3 的浏览器验收：目录里的每条都要真能抵达。
+
+W01.3 把目录从「登记并呈现」推到「能实际抵达」。这里用真实实例验三件事：
+
+- 原生条目点「进入面板」后真的切到对应面板，并把焦点落在承诺的控件上；
+- 旧页条目的链接指向旧壳能消费的页 ID，旧壳连上实例后真的停在该页；
+- 离线与待合同条目在详情里写明条件、核对方式、原因与可用下一步。
+
+静态 ``/ui/`` 只演示界面，抵达必须用隔离实例与旧壳一起验。
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+from playwright.sync_api import expect
+
+from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
+
+from test_workweb_ui import workweb_server  # noqa: F401 - pytest fixtures
+
+LEGACY_HTML = REPOSITORY_ROOT / "web/ui/v2/index.html"
+
+
+def legacy_navigation() -> set[str]:
+    html = LEGACY_HTML.read_text(encoding="utf-8")
+    return set(re.findall(r'<button[^>]*data-page="([a-z-]+)"', html))
+
+
+def connect_workbench(page, origin: str, token: str) -> None:
+    page.goto(f"{origin}/workweb/")
+    page.get_by_role("button", name="设置", exact=True).click()
+    page.locator("#owner-token").fill(token)
+    page.locator("#connect").click()
+    expect(page.locator("#connection-status")).to_have_text("已连接实例")
+
+
+def test_a_native_feature_opens_its_panel_and_focuses_the_control(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="chat.send"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("发送消息并发起回合")
+        expect(page.locator(".directory-destination")).to_be_visible()
+        page.locator(".directory-destination button").click()
+        expect(page.locator("#view-location")).to_have_text("主会话")
+        expect(page.locator("#draft")).to_be_focused()
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_a_native_feature_opens_a_work_panel_and_focuses_its_control(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="schedules.list"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("计划列表")
+        page.locator(".directory-destination button").click()
+        expect(page.locator("#view-location")).to_have_text("工具与文件")
+        expect(page.locator("#schedule-section")).to_be_visible()
+        expect(page.locator("#schedule-add")).to_be_visible()
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_a_legacy_feature_links_to_the_old_shell_with_an_exact_page(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="skills.enable"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("文本技能启用")
+        link = page.locator(".directory-destination a")
+        expect(link).to_be_visible()
+        expect(link).to_have_text(re.compile("在现有 V2 工作台打开"))
+        expect(link).to_have_text(re.compile("技能系统"))
+        assert link.get_attribute("href") == "/?page=skills", link.get_attribute("href")
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_the_old_shell_opens_the_page_the_directory_points_at(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{origin}/?page=skills")
+        page.locator("#token").fill(token)
+        page.locator("#connect button[type=submit]").click()
+        expect(page.locator("#skills")).to_be_visible()
+        expect(page.locator("#page-title")).to_have_text("技能")
+        assert page.evaluate("document.body.dataset.page") == "skills"
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_the_old_shell_stays_on_chat_for_an_unknown_page(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{origin}/?page=not-a-real-page")
+        page.locator("#token").fill(token)
+        page.locator("#connect button[type=submit]").click()
+        expect(page.locator("#chat")).to_be_visible()
+        expect(page.locator("#skills")).to_be_hidden()
+        assert page.evaluate("document.body.dataset.page") == "chat"
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_every_legacy_destination_names_a_page_the_old_shell_can_open(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        navigation = legacy_navigation()
+        seen = 0
+        for row in page.locator("[data-feature]").all():
+            feature_id = row.get_attribute("data-feature")
+            row.click()
+            link = page.locator(".directory-destination a")
+            if not link.count():
+                continue
+            href = link.get_attribute("href") or ""
+            match = re.fullmatch(r"/\?page=([a-z-]+)", href)
+            assert match, f"{feature_id} 的旧页链接不是可定位的页：{href}"
+            assert match.group(1) in navigation, f"{feature_id} 指向旧壳没有的页：{href}"
+            seen += 1
+        assert seen >= 70, f"旧页条目太少，只验到 {seen} 条"
+    finally:
+        context.close()
+
+
+def test_an_offline_feature_states_its_conditions_and_how_to_check(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        page.locator("#directory-search").fill("本机命令")
+        page.locator('[data-feature="local.commands"]').click()
+        detail = page.locator("#directory-detail-body")
+        expect(detail).to_contain_text("怎么抵达")
+        expect(detail).to_contain_text("操作条件：")
+        expect(detail).to_contain_text("结果核对：")
+        expect(detail).to_contain_text("python -m omni")
+    finally:
+        context.close()
+
+
+def test_a_pending_feature_states_the_reason_and_the_next_step(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        page.locator("#directory-search").fill("受管浏览器导航")
+        page.locator('[data-feature="browser.navigate"]').click()
+        detail = page.locator("#directory-detail-body")
+        expect(detail).to_contain_text("怎么抵达")
+        expect(detail).to_contain_text("原因：")
+        expect(detail).to_contain_text("可用下一步：")
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", [1440, 390])
+def test_the_destination_control_is_reachable_by_keyboard(ui_browser, workweb_server, width):
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        connect_workbench(page, origin, token)
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="chat.send"]').click()
+        control = page.locator(".directory-destination button")
+        expect(control).to_be_visible()
+        control.focus()
+        expect(control).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#draft")).to_be_focused()
+    finally:
+        context.close()
