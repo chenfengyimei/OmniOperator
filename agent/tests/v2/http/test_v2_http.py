@@ -106,6 +106,42 @@ def test_auth_chat_and_revision_contract(tmp_path):
         assert client.get("/api/v1/system/logs", params={"limit": 501}).status_code == 422
 
 
+def test_session_rename_updates_title_and_validates_input(tmp_path):
+    with TestClient(http_app(tmp_path, model=LocalModel())) as client:
+        client.headers["Authorization"] = "Bearer " + (tmp_path / "run/owner.token").read_text()
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        base = f"/api/v1/agents/{agent}"
+        settings = client.get(base + "/settings").json()
+        profile = client.get(base + "/configurations/" + settings["value"]["model_profile_id"]).json()
+        assert (
+            client.put(
+                base + "/configurations/" + profile["id"],
+                json={
+                    "name": profile["name"],
+                    "enabled": True,
+                    "revision": profile["revision"],
+                    "value": {**profile["value"], "model": "fake"},
+                },
+            ).status_code
+            == 200
+        )
+        receipt = client.post(base + "/turns", json={"key": "rename", "message": "hello"}).json()
+        session = receipt["session_id"]
+        renamed = client.put(base + "/sessions/" + session, json={"title": "周末计划"})
+        assert renamed.status_code == 200
+        assert renamed.json()["title"] == "周末计划"
+        rows = client.get(base + "/sessions").json()["items"]
+        assert next(row for row in rows if row["id"] == session)["title"] == "周末计划"
+        assert client.put(base + "/sessions/" + session, json={"title": "  "}).status_code == 422
+        assert client.put(base + "/sessions/" + session, json={"title": "x" * 81}).status_code == 422
+        assert (
+            client.put(
+                base + "/sessions/00000000-0000-0000-0000-000000000000", json={"title": "缺失"}
+            ).status_code
+            == 404
+        )
+
+
 def test_authenticated_objects_are_bounded_pinned_and_downloaded_as_attachments(tmp_path):
     with TestClient(http_app(tmp_path, model=LocalModel())) as client:
         assert (

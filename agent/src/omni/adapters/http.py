@@ -265,6 +265,10 @@ class AgentRenameInput(AgentInput):
     revision: int = Field(ge=1, le=MAX_REVISION, strict=True)
 
 
+class SessionRenameInput(StrictInput):
+    title: str = Field(min_length=1, max_length=80)
+
+
 class GoalUpdateInput(StrictInput):
     ticket_id: uuid.UUID
     expected_goal_version: int = Field(ge=1, le=MAX_GOAL_VERSION, strict=True)
@@ -630,6 +634,11 @@ def create_app(
     @router.get("/agents/{agent_id}/sessions")
     async def sessions(agent_id: uuid.UUID, request: Request):
         return {"items": await runtime(request).application.query("sessions", str(agent_id))}
+
+    @router.put("/agents/{agent_id}/sessions/{session_id}")
+    async def rename_session(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
+        data = configuration_input(SessionRenameInput, await bounded_configuration(request, 2048, strict=True))
+        return await runtime(request).application.rename_session(str(agent_id), str(session_id), data.title)
 
     @router.get("/agents/{agent_id}/sessions/{session_id}/messages")
     async def messages(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):

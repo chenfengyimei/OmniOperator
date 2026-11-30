@@ -187,6 +187,33 @@ class Repositories(
         self.audit(agent_id, "agent.renamed", None, {"revision": revision + 1})
         return cast(Record, dict(row))
 
+    def rename_session(self, agent_id: str, session_id: str, title: str) -> Record:
+        if (
+            not isinstance(title, str)
+            or not title.strip()
+            or len(title) > 80
+            or any(ord(character) < 32 or 127 <= ord(character) <= 159 for character in title)
+        ):
+            raise BusinessError("invalid_session_title", "Use a session title with 1 to 80 printable characters", status=422)
+        title = title.strip()
+        current = self._one(s.sessions, agent_id, session_id)
+        if current["title"] == title:
+            return current
+        row = (
+            self.connection.execute(
+                update(s.sessions)
+                .where(s.sessions.c.id == session_id, s.sessions.c.agent_id == agent_id)
+                .values(title=title)
+                .returning(s.sessions)
+            )
+            .mappings()
+            .first()
+        )
+        if row is None:
+            raise BusinessError("not_found", "Resource does not exist in this Agent space", status=404)
+        self.audit(agent_id, "session.renamed", session_id, {"title": title})
+        return cast(Record, dict(row))
+
     def issue_token(self, token_hash: str, expires_at: str) -> None:
         self.connection.execute(
             insert(s.auth_sessions).values(token_hash=token_hash, created_at=self.clock.now(), expires_at=expires_at)

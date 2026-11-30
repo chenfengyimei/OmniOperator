@@ -1414,6 +1414,11 @@ class Application:
         checked, expected = name_value(name), revision_value(revision)
         return await self._db.write(lambda u: u.rename_agent(agent_id, checked, expected))
 
+    async def rename_session(self, agent_id: str, session_id: str, title: str) -> Record:
+        if self._closing or not self._ready:
+            raise BusinessError("not_ready", "Application is not accepting work", status=503)
+        return await self._db.write(lambda u: u.rename_session(agent_id, session_id, title))
+
     async def history(
         self, kind: str, agent_id: str, *, cursor: str = "", limit: int = 100, run_id: str = ""
     ) -> Record:

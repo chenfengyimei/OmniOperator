@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "4e2531a1475518b370344750b701a15f897cf8942c908c4e3e9e471bd817dcc1",
+  "source_sha256": "5d2242077e60da4b765d355af8ffa933d28679f7a44b97b1944523e7a2fdcd14",
   "modules": [
     {
       "id": "v2-domain",
@@ -185,7 +185,7 @@
         "agent/src/omni/application/visual_subagent.py",
         "agent/src/omni/application/watchdog.py"
       ],
-      "lines": 16659,
+      "lines": 16665,
       "dependencies": [
         "v2-domain"
       ]
@@ -583,7 +583,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 79446,
+      "lines": 79482,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -4876,7 +4876,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.http",
-      "lines": 791,
+      "lines": 800,
       "imports": [
         "omni.adapters.diagnostics",
         "omni.adapters.http_events",
@@ -5234,38 +5234,43 @@
           "kind": "class"
         },
         {
-          "name": "GoalUpdateInput",
+          "name": "SessionRenameInput",
           "line": 268,
           "kind": "class"
         },
         {
+          "name": "GoalUpdateInput",
+          "line": 272,
+          "kind": "class"
+        },
+        {
           "name": "TurnInput",
-          "line": 273,
+          "line": 277,
           "kind": "class"
         },
         {
           "name": "ApprovalInput",
-          "line": 283,
+          "line": 287,
           "kind": "class"
         },
         {
           "name": "ClarifyRespondInput",
-          "line": 288,
+          "line": 292,
           "kind": "class"
         },
         {
           "name": "ClarifyCancelInput",
-          "line": 294,
+          "line": 298,
           "kind": "class"
         },
         {
           "name": "ObjectPinInput",
-          "line": 299,
+          "line": 303,
           "kind": "class"
         },
         {
           "name": "create_app",
-          "line": 304,
+          "line": 308,
           "kind": "function",
           "parameters": [
             "factory",
@@ -5280,7 +5285,7 @@
         },
         {
           "name": "create_app.lifespan",
-          "line": 313,
+          "line": 317,
           "kind": "function",
           "parameters": [
             "app"
@@ -5291,7 +5296,7 @@
         },
         {
           "name": "create_app.runtime",
-          "line": 326,
+          "line": 330,
           "kind": "function",
           "parameters": [
             "request"
@@ -5302,7 +5307,7 @@
         },
         {
           "name": "create_app.authenticate",
-          "line": 329,
+          "line": 333,
           "kind": "function",
           "parameters": [
             "request"
@@ -5313,7 +5318,7 @@
         },
         {
           "name": "create_app.boundary",
-          "line": 347,
+          "line": 351,
           "kind": "function",
           "parameters": [
             "request",
@@ -5326,7 +5331,7 @@
         },
         {
           "name": "create_app.business_error",
-          "line": 377,
+          "line": 381,
           "kind": "function",
           "parameters": [
             "request",
@@ -5339,7 +5344,7 @@
         },
         {
           "name": "create_app.internal_error",
-          "line": 391,
+          "line": 395,
           "kind": "function",
           "parameters": [
             "request",
@@ -5352,14 +5357,14 @@
         },
         {
           "name": "create_app.live",
-          "line": 410,
+          "line": 414,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "create_app.ready",
-          "line": 414,
+          "line": 418,
           "kind": "function",
           "parameters": [
             "request"
@@ -5370,7 +5375,7 @@
         },
         {
           "name": "create_app.identity_proof",
-          "line": 419,
+          "line": 423,
           "kind": "function",
           "parameters": [
             "request",
@@ -5383,7 +5388,7 @@
         },
         {
           "name": "create_app.drain",
-          "line": 430,
+          "line": 434,
           "kind": "function",
           "parameters": [
             "request"
@@ -5394,7 +5399,7 @@
         },
         {
           "name": "create_app.oauth_callback",
-          "line": 443,
+          "line": 447,
           "kind": "function",
           "parameters": [
             "request",
@@ -5411,7 +5416,7 @@
         },
         {
           "name": "create_app.oauth_callback.page",
-          "line": 451,
+          "line": 455,
           "kind": "function",
           "parameters": [
             "message"
@@ -5422,17 +5427,6 @@
         },
         {
           "name": "create_app.version",
-          "line": 474,
-          "kind": "function",
-          "parameters": [
-            "request"
-          ],
-          "annotations": {
-            "request": "Request"
-          }
-        },
-        {
-          "name": "create_app.capabilities",
           "line": 478,
           "kind": "function",
           "parameters": [
@@ -5443,8 +5437,19 @@
           }
         },
         {
+          "name": "create_app.capabilities",
+          "line": 482,
+          "kind": "function",
+          "parameters": [
+            "request"
+          ],
+          "annotations": {
+            "request": "Request"
+          }
+        },
+        {
           "name": "create_app.owner_token_local",
-          "line": 484,
+          "line": 488,
           "kind": "function",
           "parameters": [
             "request"
@@ -5455,7 +5460,7 @@
         },
         {
           "name": "create_app.owner_token_sessions",
-          "line": 510,
+          "line": 514,
           "kind": "function",
           "parameters": [
             "request"
@@ -5466,7 +5471,7 @@
         },
         {
           "name": "create_app.owner_token_rotate",
-          "line": 517,
+          "line": 521,
           "kind": "function",
           "parameters": [
             "request"
@@ -5477,17 +5482,6 @@
         },
         {
           "name": "create_app.agents",
-          "line": 524,
-          "kind": "function",
-          "parameters": [
-            "request"
-          ],
-          "annotations": {
-            "request": "Request"
-          }
-        },
-        {
-          "name": "create_app.create_agent",
           "line": 528,
           "kind": "function",
           "parameters": [
@@ -5498,20 +5492,18 @@
           }
         },
         {
-          "name": "create_app.get_agent",
-          "line": 533,
+          "name": "create_app.create_agent",
+          "line": 532,
           "kind": "function",
           "parameters": [
-            "agent_id",
             "request"
           ],
           "annotations": {
-            "agent_id": "uuid.UUID",
             "request": "Request"
           }
         },
         {
-          "name": "create_app.rename_agent",
+          "name": "create_app.get_agent",
           "line": 537,
           "kind": "function",
           "parameters": [
@@ -5524,8 +5516,21 @@
           }
         },
         {
+          "name": "create_app.rename_agent",
+          "line": 541,
+          "kind": "function",
+          "parameters": [
+            "agent_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "uuid.UUID",
+            "request": "Request"
+          }
+        },
+        {
           "name": "create_app.run_context",
-          "line": 542,
+          "line": 546,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5540,7 +5545,7 @@
         },
         {
           "name": "create_app.erase_message",
-          "line": 546,
+          "line": 550,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5555,7 +5560,7 @@
         },
         {
           "name": "create_app.summary",
-          "line": 551,
+          "line": 555,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5570,7 +5575,7 @@
         },
         {
           "name": "create_app.upload_object",
-          "line": 555,
+          "line": 559,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5585,7 +5590,7 @@
         },
         {
           "name": "create_app.list_objects",
-          "line": 575,
+          "line": 579,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5602,21 +5607,6 @@
         },
         {
           "name": "create_app.describe_object",
-          "line": 584,
-          "kind": "function",
-          "parameters": [
-            "agent_id",
-            "object_id",
-            "request"
-          ],
-          "annotations": {
-            "agent_id": "uuid.UUID",
-            "object_id": "uuid.UUID",
-            "request": "Request"
-          }
-        },
-        {
-          "name": "create_app.download_object",
           "line": 588,
           "kind": "function",
           "parameters": [
@@ -5631,8 +5621,23 @@
           }
         },
         {
+          "name": "create_app.download_object",
+          "line": 592,
+          "kind": "function",
+          "parameters": [
+            "agent_id",
+            "object_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "uuid.UUID",
+            "object_id": "uuid.UUID",
+            "request": "Request"
+          }
+        },
+        {
           "name": "create_app.pin_object",
-          "line": 597,
+          "line": 601,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5649,7 +5654,7 @@
         },
         {
           "name": "create_app.turn",
-          "line": 601,
+          "line": 605,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5664,7 +5669,7 @@
         },
         {
           "name": "create_app.sessions",
-          "line": 631,
+          "line": 635,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5676,8 +5681,23 @@
           }
         },
         {
+          "name": "create_app.rename_session",
+          "line": 639,
+          "kind": "function",
+          "parameters": [
+            "agent_id",
+            "session_id",
+            "request"
+          ],
+          "annotations": {
+            "agent_id": "uuid.UUID",
+            "session_id": "uuid.UUID",
+            "request": "Request"
+          }
+        },
+        {
           "name": "create_app.messages",
-          "line": 635,
+          "line": 644,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5692,7 +5712,7 @@
         },
         {
           "name": "create_app.session_todos",
-          "line": 645,
+          "line": 654,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5707,7 +5727,7 @@
         },
         {
           "name": "create_app.run_delegations",
-          "line": 649,
+          "line": 658,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5722,7 +5742,7 @@
         },
         {
           "name": "create_app.runs",
-          "line": 653,
+          "line": 662,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5735,7 +5755,7 @@
         },
         {
           "name": "create_app.run",
-          "line": 657,
+          "line": 666,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5750,7 +5770,7 @@
         },
         {
           "name": "create_app.model_live_output",
-          "line": 661,
+          "line": 670,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5765,7 +5785,7 @@
         },
         {
           "name": "create_app.event_stream",
-          "line": 665,
+          "line": 674,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5782,7 +5802,7 @@
         },
         {
           "name": "create_app.event_stream.history",
-          "line": 677,
+          "line": 686,
           "kind": "function",
           "parameters": [
             "value"
@@ -5793,7 +5813,7 @@
         },
         {
           "name": "create_app.events",
-          "line": 691,
+          "line": 700,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5812,7 +5832,7 @@
         },
         {
           "name": "create_app.cancel",
-          "line": 704,
+          "line": 713,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5827,7 +5847,7 @@
         },
         {
           "name": "create_app.context_constants",
-          "line": 709,
+          "line": 718,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5840,7 +5860,7 @@
         },
         {
           "name": "create_app.session_context_overview",
-          "line": 718,
+          "line": 727,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5855,7 +5875,7 @@
         },
         {
           "name": "create_app.approvals",
-          "line": 723,
+          "line": 732,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5868,7 +5888,7 @@
         },
         {
           "name": "create_app.approve",
-          "line": 727,
+          "line": 736,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5885,7 +5905,7 @@
         },
         {
           "name": "create_app.clarifications",
-          "line": 732,
+          "line": 741,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5898,7 +5918,7 @@
         },
         {
           "name": "create_app.respond_clarify",
-          "line": 736,
+          "line": 745,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5915,7 +5935,7 @@
         },
         {
           "name": "create_app.cancel_clarify",
-          "line": 745,
+          "line": 754,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5932,7 +5952,7 @@
         },
         {
           "name": "create_app.session_captures",
-          "line": 754,
+          "line": 763,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5951,7 +5971,7 @@
         },
         {
           "name": "create_app.release_capture",
-          "line": 766,
+          "line": 775,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -5968,7 +5988,7 @@
         },
         {
           "name": "create_app.index",
-          "line": 773,
+          "line": 782,
           "kind": "function",
           "parameters": [
             "request"
@@ -5979,7 +5999,7 @@
         },
         {
           "name": "create_app.resource",
-          "line": 778,
+          "line": 787,
           "kind": "function",
           "parameters": [
             "path",
@@ -26815,7 +26835,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.repository",
-      "lines": 1351,
+      "lines": 1378,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.action_review_repository",
@@ -26960,8 +26980,24 @@
           }
         },
         {
-          "name": "Repositories.issue_token",
+          "name": "Repositories.rename_session",
           "line": 190,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "session_id",
+            "title"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "session_id": "str",
+            "title": "str"
+          }
+        },
+        {
+          "name": "Repositories.issue_token",
+          "line": 217,
           "kind": "function",
           "parameters": [
             "self",
@@ -26975,7 +27011,7 @@
         },
         {
           "name": "Repositories.token_valid",
-          "line": 195,
+          "line": 222,
           "kind": "function",
           "parameters": [
             "self",
@@ -26987,7 +27023,7 @@
         },
         {
           "name": "Repositories.token_sessions",
-          "line": 207,
+          "line": 234,
           "kind": "function",
           "parameters": [
             "self",
@@ -26999,7 +27035,7 @@
         },
         {
           "name": "Repositories.revoke_other_tokens",
-          "line": 217,
+          "line": 244,
           "kind": "function",
           "parameters": [
             "self",
@@ -27011,7 +27047,7 @@
         },
         {
           "name": "Repositories._message",
-          "line": 224,
+          "line": 251,
           "kind": "function",
           "parameters": [
             "self",
@@ -27029,7 +27065,7 @@
         },
         {
           "name": "Repositories.accept_turn",
-          "line": 232,
+          "line": 259,
           "kind": "function",
           "parameters": [
             "self",
@@ -27063,7 +27099,7 @@
         },
         {
           "name": "Repositories.owner_command",
-          "line": 378,
+          "line": 405,
           "kind": "function",
           "parameters": [
             "self",
@@ -27077,7 +27113,7 @@
         },
         {
           "name": "Repositories.owner_command_replay",
-          "line": 390,
+          "line": 417,
           "kind": "function",
           "parameters": [
             "self",
@@ -27093,7 +27129,7 @@
         },
         {
           "name": "Repositories.accept_owner_command",
-          "line": 407,
+          "line": 434,
           "kind": "function",
           "parameters": [
             "self",
@@ -27115,7 +27151,7 @@
         },
         {
           "name": "Repositories.assert_run_authorized",
-          "line": 455,
+          "line": 482,
           "kind": "function",
           "parameters": [
             "self",
@@ -27129,7 +27165,7 @@
         },
         {
           "name": "Repositories.desktop_dispatch",
-          "line": 460,
+          "line": 487,
           "kind": "function",
           "parameters": [
             "self",
@@ -27147,7 +27183,7 @@
         },
         {
           "name": "Repositories.browser_dispatch",
-          "line": 474,
+          "line": 501,
           "kind": "function",
           "parameters": [
             "self",
@@ -27165,7 +27201,7 @@
         },
         {
           "name": "Repositories.owner_dispatch",
-          "line": 486,
+          "line": 513,
           "kind": "function",
           "parameters": [
             "self",
@@ -27185,7 +27221,7 @@
         },
         {
           "name": "Repositories.approved_dispatch",
-          "line": 492,
+          "line": 519,
           "kind": "function",
           "parameters": [
             "self",
@@ -27205,7 +27241,7 @@
         },
         {
           "name": "Repositories.get_run",
-          "line": 515,
+          "line": 542,
           "kind": "function",
           "parameters": [
             "self",
@@ -27219,7 +27255,7 @@
         },
         {
           "name": "Repositories.transition",
-          "line": 518,
+          "line": 545,
           "kind": "function",
           "parameters": [
             "self",
@@ -27237,7 +27273,7 @@
         },
         {
           "name": "Repositories.event",
-          "line": 568,
+          "line": 595,
           "kind": "function",
           "parameters": [
             "self",
@@ -27255,7 +27291,7 @@
         },
         {
           "name": "Repositories.messages",
-          "line": 585,
+          "line": 612,
           "kind": "function",
           "parameters": [
             "self",
@@ -27271,7 +27307,7 @@
         },
         {
           "name": "Repositories.run_context",
-          "line": 603,
+          "line": 630,
           "kind": "function",
           "parameters": [
             "self",
@@ -27285,7 +27321,7 @@
         },
         {
           "name": "Repositories.finish",
-          "line": 612,
+          "line": 639,
           "kind": "function",
           "parameters": [
             "self",
@@ -27303,7 +27339,7 @@
         },
         {
           "name": "Repositories.reserve_call",
-          "line": 642,
+          "line": 669,
           "kind": "function",
           "parameters": [
             "self",
@@ -27325,7 +27361,7 @@
         },
         {
           "name": "Repositories._call_route",
-          "line": 688,
+          "line": 715,
           "kind": "function",
           "parameters": [
             "self",
@@ -27339,7 +27375,7 @@
         },
         {
           "name": "Repositories.begin_call",
-          "line": 701,
+          "line": 728,
           "kind": "function",
           "parameters": [
             "self",
@@ -27353,7 +27389,7 @@
         },
         {
           "name": "Repositories.settle_call",
-          "line": 721,
+          "line": 748,
           "kind": "function",
           "parameters": [
             "self",
@@ -27371,7 +27407,7 @@
         },
         {
           "name": "Repositories.prepare_action",
-          "line": 777,
+          "line": 804,
           "kind": "function",
           "parameters": [
             "self",
@@ -27391,7 +27427,7 @@
         },
         {
           "name": "Repositories.pending_approvals",
-          "line": 842,
+          "line": 869,
           "kind": "function",
           "parameters": [
             "self",
@@ -27403,7 +27439,7 @@
         },
         {
           "name": "Repositories.resolve_approval",
-          "line": 857,
+          "line": 884,
           "kind": "function",
           "parameters": [
             "self",
@@ -27421,7 +27457,7 @@
         },
         {
           "name": "Repositories.authorize_action",
-          "line": 881,
+          "line": 908,
           "kind": "function",
           "parameters": [
             "self",
@@ -27435,7 +27471,7 @@
         },
         {
           "name": "Repositories.extension_dispatch",
-          "line": 912,
+          "line": 939,
           "kind": "function",
           "parameters": [
             "self",
@@ -27453,7 +27489,7 @@
         },
         {
           "name": "Repositories._extension_revoke",
-          "line": 942,
+          "line": 969,
           "kind": "function",
           "parameters": [
             "self",
@@ -27465,7 +27501,7 @@
         },
         {
           "name": "Repositories.settle_action",
-          "line": 982,
+          "line": 1009,
           "kind": "function",
           "parameters": [
             "self",
@@ -27481,7 +27517,7 @@
         },
         {
           "name": "Repositories.action",
-          "line": 1033,
+          "line": 1060,
           "kind": "function",
           "parameters": [
             "self",
@@ -27495,7 +27531,7 @@
         },
         {
           "name": "Repositories.run_applied_writes",
-          "line": 1051,
+          "line": 1078,
           "kind": "function",
           "parameters": [
             "self",
@@ -27509,7 +27545,7 @@
         },
         {
           "name": "Repositories.run_completion",
-          "line": 1077,
+          "line": 1104,
           "kind": "function",
           "parameters": [
             "self",
@@ -27523,7 +27559,7 @@
         },
         {
           "name": "Repositories.cancel",
-          "line": 1109,
+          "line": 1136,
           "kind": "function",
           "parameters": [
             "self",
@@ -27537,7 +27573,7 @@
         },
         {
           "name": "Repositories.cancel_approvals",
-          "line": 1138,
+          "line": 1165,
           "kind": "function",
           "parameters": [
             "self"
@@ -27546,7 +27582,7 @@
         },
         {
           "name": "Repositories.close_run_actions",
-          "line": 1155,
+          "line": 1182,
           "kind": "function",
           "parameters": [
             "self",
@@ -27560,7 +27596,7 @@
         },
         {
           "name": "Repositories.recover",
-          "line": 1202,
+          "line": 1229,
           "kind": "function",
           "parameters": [
             "self"
@@ -27569,7 +27605,7 @@
         },
         {
           "name": "Repositories.query",
-          "line": 1309,
+          "line": 1336,
           "kind": "function",
           "parameters": [
             "self",
@@ -56888,7 +56924,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.engine",
-      "lines": 1626,
+      "lines": 1631,
       "imports": [
         "omni.application.background_review",
         "omni.application.capabilities",
@@ -57722,8 +57758,24 @@
           }
         },
         {
-          "name": "Application.history",
+          "name": "Application.rename_session",
           "line": 1417,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "session_id",
+            "title"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "session_id": "str",
+            "title": "str"
+          }
+        },
+        {
+          "name": "Application.history",
+          "line": 1422,
           "kind": "function",
           "parameters": [
             "self",
@@ -57743,7 +57795,7 @@
         },
         {
           "name": "Application.save_settings",
-          "line": 1424,
+          "line": 1429,
           "kind": "function",
           "parameters": [
             "self",
@@ -57759,7 +57811,7 @@
         },
         {
           "name": "Application.run_configuration",
-          "line": 1430,
+          "line": 1435,
           "kind": "function",
           "parameters": [
             "self",
@@ -57773,7 +57825,7 @@
         },
         {
           "name": "Application.get_run",
-          "line": 1433,
+          "line": 1438,
           "kind": "function",
           "parameters": [
             "self",
@@ -57787,7 +57839,7 @@
         },
         {
           "name": "Application.get_run.report",
-          "line": 1434,
+          "line": 1439,
           "kind": "function",
           "parameters": [
             "u"
@@ -57798,7 +57850,7 @@
         },
         {
           "name": "Application.live_output",
-          "line": 1445,
+          "line": 1450,
           "kind": "function",
           "parameters": [
             "self",
@@ -57812,7 +57864,7 @@
         },
         {
           "name": "Application.pin_run",
-          "line": 1448,
+          "line": 1453,
           "kind": "function",
           "parameters": [
             "self",
@@ -57830,7 +57882,7 @@
         },
         {
           "name": "Application.run_retention",
-          "line": 1451,
+          "line": 1456,
           "kind": "function",
           "parameters": [
             "self",
@@ -57844,7 +57896,7 @@
         },
         {
           "name": "Application.audit_retention_preview",
-          "line": 1454,
+          "line": 1459,
           "kind": "function",
           "parameters": [
             "self",
@@ -57862,7 +57914,7 @@
         },
         {
           "name": "Application.event_retention_preview",
-          "line": 1461,
+          "line": 1466,
           "kind": "function",
           "parameters": [
             "self",
@@ -57880,7 +57932,7 @@
         },
         {
           "name": "Application.messages",
-          "line": 1468,
+          "line": 1473,
           "kind": "function",
           "parameters": [
             "self",
@@ -57894,7 +57946,7 @@
         },
         {
           "name": "Application.approvals",
-          "line": 1474,
+          "line": 1479,
           "kind": "function",
           "parameters": [
             "self",
@@ -57906,7 +57958,7 @@
         },
         {
           "name": "Application.approve",
-          "line": 1477,
+          "line": 1482,
           "kind": "function",
           "parameters": [
             "self",
@@ -57924,7 +57976,7 @@
         },
         {
           "name": "Application.clarifications",
-          "line": 1480,
+          "line": 1485,
           "kind": "function",
           "parameters": [
             "self",
@@ -57936,7 +57988,7 @@
         },
         {
           "name": "Application.respond_clarify",
-          "line": 1485,
+          "line": 1490,
           "kind": "function",
           "parameters": [
             "self",
@@ -57956,7 +58008,7 @@
         },
         {
           "name": "Application.cancel_clarify",
-          "line": 1492,
+          "line": 1497,
           "kind": "function",
           "parameters": [
             "self",
@@ -57974,7 +58026,7 @@
         },
         {
           "name": "Application.cancel",
-          "line": 1497,
+          "line": 1502,
           "kind": "function",
           "parameters": [
             "self",
@@ -57988,7 +58040,7 @@
         },
         {
           "name": "Application.cancel.cancel",
-          "line": 1498,
+          "line": 1503,
           "kind": "function",
           "parameters": [
             "u"
@@ -57999,7 +58051,7 @@
         },
         {
           "name": "Application._signal_cancelled_runs",
-          "line": 1505,
+          "line": 1510,
           "kind": "function",
           "parameters": [
             "self",
@@ -58013,7 +58065,7 @@
         },
         {
           "name": "Application.remember",
-          "line": 1513,
+          "line": 1518,
           "kind": "function",
           "parameters": [
             "self",
@@ -58039,7 +58091,7 @@
         },
         {
           "name": "Application.forget",
-          "line": 1538,
+          "line": 1543,
           "kind": "function",
           "parameters": [
             "self",
@@ -58055,7 +58107,7 @@
         },
         {
           "name": "Application.context",
-          "line": 1541,
+          "line": 1546,
           "kind": "function",
           "parameters": [
             "self",
@@ -58069,7 +58121,7 @@
         },
         {
           "name": "Application.context_report",
-          "line": 1544,
+          "line": 1549,
           "kind": "function",
           "parameters": [
             "self",
@@ -58083,7 +58135,7 @@
         },
         {
           "name": "Application.context_report.read",
-          "line": 1545,
+          "line": 1550,
           "kind": "function",
           "parameters": [
             "u"
@@ -58094,7 +58146,7 @@
         },
         {
           "name": "Application.session_context_overview",
-          "line": 1553,
+          "line": 1558,
           "kind": "function",
           "parameters": [
             "self",
@@ -58108,7 +58160,7 @@
         },
         {
           "name": "Application.summary",
-          "line": 1556,
+          "line": 1561,
           "kind": "function",
           "parameters": [
             "self",
@@ -58122,7 +58174,7 @@
         },
         {
           "name": "Application.erase_message",
-          "line": 1559,
+          "line": 1564,
           "kind": "function",
           "parameters": [
             "self",
@@ -58136,7 +58188,7 @@
         },
         {
           "name": "Application.search_memory",
-          "line": 1562,
+          "line": 1567,
           "kind": "function",
           "parameters": [
             "self",
@@ -58150,7 +58202,7 @@
         },
         {
           "name": "Application.memory_decay_state",
-          "line": 1572,
+          "line": 1577,
           "kind": "function",
           "parameters": [
             "self",
@@ -58162,7 +58214,7 @@
         },
         {
           "name": "Application.memory_decay",
-          "line": 1575,
+          "line": 1580,
           "kind": "function",
           "parameters": [
             "self",
@@ -58176,7 +58228,7 @@
         },
         {
           "name": "Application.health",
-          "line": 1578,
+          "line": 1583,
           "kind": "function",
           "parameters": [
             "self"
@@ -58185,7 +58237,7 @@
         },
         {
           "name": "Application.stop_accepting",
-          "line": 1587,
+          "line": 1592,
           "kind": "function",
           "parameters": [
             "self"
@@ -58194,7 +58246,7 @@
         },
         {
           "name": "Application.close",
-          "line": 1591,
+          "line": 1596,
           "kind": "function",
           "parameters": [
             "self",
@@ -63454,7 +63506,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.ports",
-      "lines": 1236,
+      "lines": 1237,
       "imports": [
         "omni.domain.contracts",
         "omni.domain.delivery",
@@ -71445,8 +71497,24 @@
           }
         },
         {
-          "name": "UnitOfWork.issue_token",
+          "name": "UnitOfWork.rename_session",
           "line": 995,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "session_id",
+            "title"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "session_id": "str",
+            "title": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.issue_token",
+          "line": 996,
           "kind": "function",
           "parameters": [
             "self",
@@ -71460,7 +71528,7 @@
         },
         {
           "name": "UnitOfWork.token_valid",
-          "line": 996,
+          "line": 997,
           "kind": "function",
           "parameters": [
             "self",
@@ -71472,7 +71540,7 @@
         },
         {
           "name": "UnitOfWork.token_sessions",
-          "line": 997,
+          "line": 998,
           "kind": "function",
           "parameters": [
             "self",
@@ -71484,7 +71552,7 @@
         },
         {
           "name": "UnitOfWork.revoke_other_tokens",
-          "line": 998,
+          "line": 999,
           "kind": "function",
           "parameters": [
             "self",
@@ -71496,7 +71564,7 @@
         },
         {
           "name": "UnitOfWork.probe_write",
-          "line": 999,
+          "line": 1000,
           "kind": "function",
           "parameters": [
             "self"
@@ -71505,7 +71573,7 @@
         },
         {
           "name": "UnitOfWork.image_register",
-          "line": 1000,
+          "line": 1001,
           "kind": "function",
           "parameters": [
             "self",
@@ -71521,7 +71589,7 @@
         },
         {
           "name": "UnitOfWork.model_image_policy",
-          "line": 1001,
+          "line": 1002,
           "kind": "function",
           "parameters": [
             "self",
@@ -71535,7 +71603,7 @@
         },
         {
           "name": "UnitOfWork.model_image_policy_add",
-          "line": 1002,
+          "line": 1003,
           "kind": "function",
           "parameters": [
             "self",
@@ -71551,7 +71619,7 @@
         },
         {
           "name": "UnitOfWork.run_image_policy",
-          "line": 1003,
+          "line": 1004,
           "kind": "function",
           "parameters": [
             "self",
@@ -71565,7 +71633,7 @@
         },
         {
           "name": "UnitOfWork.image_parts",
-          "line": 1004,
+          "line": 1005,
           "kind": "function",
           "parameters": [
             "self",
@@ -71579,7 +71647,7 @@
         },
         {
           "name": "UnitOfWork.model_images_prepare",
-          "line": 1005,
+          "line": 1006,
           "kind": "function",
           "parameters": [
             "self",
@@ -71597,7 +71665,7 @@
         },
         {
           "name": "UnitOfWork.model_images_dispatch",
-          "line": 1006,
+          "line": 1007,
           "kind": "function",
           "parameters": [
             "self",
@@ -71613,7 +71681,7 @@
         },
         {
           "name": "UnitOfWork.model_images_report",
-          "line": 1007,
+          "line": 1008,
           "kind": "function",
           "parameters": [
             "self",
@@ -71627,7 +71695,7 @@
         },
         {
           "name": "UnitOfWork.route_policy",
-          "line": 1008,
+          "line": 1009,
           "kind": "function",
           "parameters": [
             "self",
@@ -71639,7 +71707,7 @@
         },
         {
           "name": "UnitOfWork.route_policy_save",
-          "line": 1009,
+          "line": 1010,
           "kind": "function",
           "parameters": [
             "self",
@@ -71655,7 +71723,7 @@
         },
         {
           "name": "UnitOfWork.run_route",
-          "line": 1010,
+          "line": 1011,
           "kind": "function",
           "parameters": [
             "self",
@@ -71669,7 +71737,7 @@
         },
         {
           "name": "UnitOfWork.route_promote",
-          "line": 1011,
+          "line": 1012,
           "kind": "function",
           "parameters": [
             "self",
@@ -71685,7 +71753,7 @@
         },
         {
           "name": "UnitOfWork.route_call",
-          "line": 1012,
+          "line": 1013,
           "kind": "function",
           "parameters": [
             "self",
@@ -71711,7 +71779,7 @@
         },
         {
           "name": "UnitOfWork.route_report",
-          "line": 1024,
+          "line": 1025,
           "kind": "function",
           "parameters": [
             "self",
@@ -71725,7 +71793,7 @@
         },
         {
           "name": "UnitOfWork.assert_tool_bindings",
-          "line": 1025,
+          "line": 1026,
           "kind": "function",
           "parameters": [
             "self",
@@ -71741,7 +71809,7 @@
         },
         {
           "name": "UnitOfWork.accept_turn",
-          "line": 1026,
+          "line": 1027,
           "kind": "function",
           "parameters": [
             "self",
@@ -71773,7 +71841,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_main_session",
-          "line": 1041,
+          "line": 1042,
           "kind": "function",
           "parameters": [
             "self",
@@ -71785,7 +71853,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_select_main",
-          "line": 1042,
+          "line": 1043,
           "kind": "function",
           "parameters": [
             "self",
@@ -71799,7 +71867,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_observe",
-          "line": 1043,
+          "line": 1044,
           "kind": "function",
           "parameters": [
             "self",
@@ -71835,7 +71903,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_rule_put",
-          "line": 1060,
+          "line": 1061,
           "kind": "function",
           "parameters": [
             "self",
@@ -71849,7 +71917,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_rule_get",
-          "line": 1061,
+          "line": 1062,
           "kind": "function",
           "parameters": [
             "self",
@@ -71865,7 +71933,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_rules",
-          "line": 1062,
+          "line": 1063,
           "kind": "function",
           "parameters": [
             "self",
@@ -71877,7 +71945,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_router",
-          "line": 1063,
+          "line": 1064,
           "kind": "function",
           "parameters": [
             "self",
@@ -71891,7 +71959,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_body_register",
-          "line": 1064,
+          "line": 1065,
           "kind": "function",
           "parameters": [
             "self",
@@ -71915,7 +71983,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_body_epoch_by_scope",
-          "line": 1074,
+          "line": 1075,
           "kind": "function",
           "parameters": [
             "self",
@@ -71929,7 +71997,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_body_observe",
-          "line": 1075,
+          "line": 1076,
           "kind": "function",
           "parameters": [
             "self",
@@ -71945,7 +72013,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_body_epoch_advance",
-          "line": 1076,
+          "line": 1077,
           "kind": "function",
           "parameters": [
             "self",
@@ -71959,7 +72027,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_worker_tools",
-          "line": 1077,
+          "line": 1078,
           "kind": "function",
           "parameters": [
             "self",
@@ -71973,7 +72041,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_peer_command",
-          "line": 1078,
+          "line": 1079,
           "kind": "function",
           "parameters": [
             "self",
@@ -71991,7 +72059,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_mailbox_tick",
-          "line": 1079,
+          "line": 1080,
           "kind": "function",
           "parameters": [
             "self"
@@ -72000,7 +72068,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_sanitize_mailbox_context",
-          "line": 1080,
+          "line": 1081,
           "kind": "function",
           "parameters": [
             "self",
@@ -72016,7 +72084,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_tick",
-          "line": 1083,
+          "line": 1084,
           "kind": "function",
           "parameters": [
             "self",
@@ -72028,7 +72096,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_links",
-          "line": 1084,
+          "line": 1085,
           "kind": "function",
           "parameters": [
             "self",
@@ -72044,7 +72112,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_owner_artifact",
-          "line": 1085,
+          "line": 1086,
           "kind": "function",
           "parameters": [
             "self",
@@ -72060,24 +72128,6 @@
         },
         {
           "name": "UnitOfWork.omniweave_delivery_manifest",
-          "line": 1086,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id",
-            "token",
-            "fence"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str",
-            "token": "str",
-            "fence": "int"
-          }
-        },
-        {
-          "name": "UnitOfWork.omniweave_defer_delivery",
           "line": 1087,
           "kind": "function",
           "parameters": [
@@ -72095,8 +72145,26 @@
           }
         },
         {
-          "name": "UnitOfWork.omniweave_finish_delivery",
+          "name": "UnitOfWork.omniweave_defer_delivery",
           "line": 1088,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id",
+            "token",
+            "fence"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str",
+            "token": "str",
+            "fence": "int"
+          }
+        },
+        {
+          "name": "UnitOfWork.omniweave_finish_delivery",
+          "line": 1089,
           "kind": "function",
           "parameters": [
             "self",
@@ -72118,7 +72186,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_start",
-          "line": 1091,
+          "line": 1092,
           "kind": "function",
           "parameters": [
             "self",
@@ -72134,7 +72202,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_manifest",
-          "line": 1092,
+          "line": 1093,
           "kind": "function",
           "parameters": [
             "self",
@@ -72152,7 +72220,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_dispatch",
-          "line": 1093,
+          "line": 1094,
           "kind": "function",
           "parameters": [
             "self",
@@ -72172,7 +72240,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_bind",
-          "line": 1094,
+          "line": 1095,
           "kind": "function",
           "parameters": [
             "self",
@@ -72188,7 +72256,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_settle",
-          "line": 1095,
+          "line": 1096,
           "kind": "function",
           "parameters": [
             "self",
@@ -72212,7 +72280,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_defer",
-          "line": 1098,
+          "line": 1099,
           "kind": "function",
           "parameters": [
             "self",
@@ -72230,20 +72298,6 @@
         },
         {
           "name": "UnitOfWork.omniweave_job_public",
-          "line": 1099,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "job_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "job_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.omniweave_job_run",
           "line": 1100,
           "kind": "function",
           "parameters": [
@@ -72257,8 +72311,22 @@
           }
         },
         {
-          "name": "UnitOfWork.omniweave_watchdog_scan",
+          "name": "UnitOfWork.omniweave_job_run",
           "line": 1101,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "job_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "job_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.omniweave_watchdog_scan",
+          "line": 1102,
           "kind": "function",
           "parameters": [
             "self"
@@ -72267,7 +72335,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_prepare",
-          "line": 1102,
+          "line": 1103,
           "kind": "function",
           "parameters": [
             "self",
@@ -72283,7 +72351,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_attach",
-          "line": 1103,
+          "line": 1104,
           "kind": "function",
           "parameters": [
             "self",
@@ -72305,7 +72373,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_read",
-          "line": 1106,
+          "line": 1107,
           "kind": "function",
           "parameters": [
             "self",
@@ -72321,7 +72389,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_subscribe",
-          "line": 1107,
+          "line": 1108,
           "kind": "function",
           "parameters": [
             "self",
@@ -72339,7 +72407,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_revoke",
-          "line": 1108,
+          "line": 1109,
           "kind": "function",
           "parameters": [
             "self",
@@ -72357,7 +72425,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_artifact_reader_keys",
-          "line": 1109,
+          "line": 1110,
           "kind": "function",
           "parameters": [
             "self",
@@ -72371,7 +72439,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_assert_model_tools",
-          "line": 1110,
+          "line": 1111,
           "kind": "function",
           "parameters": [
             "self",
@@ -72387,7 +72455,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_plan",
-          "line": 1111,
+          "line": 1112,
           "kind": "function",
           "parameters": [
             "self",
@@ -72405,7 +72473,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_ticket_options",
-          "line": 1114,
+          "line": 1115,
           "kind": "function",
           "parameters": [
             "self",
@@ -72419,7 +72487,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_ticket",
-          "line": 1115,
+          "line": 1116,
           "kind": "function",
           "parameters": [
             "self",
@@ -72439,7 +72507,7 @@
         },
         {
           "name": "UnitOfWork.omniweave_private_scope",
-          "line": 1118,
+          "line": 1119,
           "kind": "function",
           "parameters": [
             "self",
@@ -72455,20 +72523,6 @@
         },
         {
           "name": "UnitOfWork.omniweave_worker_gate",
-          "line": 1119,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.get_run",
           "line": 1120,
           "kind": "function",
           "parameters": [
@@ -72482,8 +72536,22 @@
           }
         },
         {
-          "name": "UnitOfWork.transition",
+          "name": "UnitOfWork.get_run",
           "line": 1121,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.transition",
+          "line": 1122,
           "kind": "function",
           "parameters": [
             "self",
@@ -72501,7 +72569,7 @@
         },
         {
           "name": "UnitOfWork.event",
-          "line": 1122,
+          "line": 1123,
           "kind": "function",
           "parameters": [
             "self",
@@ -72519,7 +72587,7 @@
         },
         {
           "name": "UnitOfWork.messages",
-          "line": 1123,
+          "line": 1124,
           "kind": "function",
           "parameters": [
             "self",
@@ -72535,7 +72603,7 @@
         },
         {
           "name": "UnitOfWork.session_search_discover",
-          "line": 1124,
+          "line": 1125,
           "kind": "function",
           "parameters": [
             "self",
@@ -72557,7 +72625,7 @@
         },
         {
           "name": "UnitOfWork.session_search_scroll",
-          "line": 1134,
+          "line": 1135,
           "kind": "function",
           "parameters": [
             "self",
@@ -72575,7 +72643,7 @@
         },
         {
           "name": "UnitOfWork.session_search_read",
-          "line": 1135,
+          "line": 1136,
           "kind": "function",
           "parameters": [
             "self",
@@ -72593,7 +72661,7 @@
         },
         {
           "name": "UnitOfWork.session_search_browse",
-          "line": 1136,
+          "line": 1137,
           "kind": "function",
           "parameters": [
             "self",
@@ -72609,7 +72677,7 @@
         },
         {
           "name": "UnitOfWork.context_messages",
-          "line": 1137,
+          "line": 1138,
           "kind": "function",
           "parameters": [
             "self",
@@ -72623,7 +72691,7 @@
         },
         {
           "name": "UnitOfWork.snapshot",
-          "line": 1138,
+          "line": 1139,
           "kind": "function",
           "parameters": [
             "self",
@@ -72641,7 +72709,7 @@
         },
         {
           "name": "UnitOfWork.finish",
-          "line": 1139,
+          "line": 1140,
           "kind": "function",
           "parameters": [
             "self",
@@ -72659,7 +72727,7 @@
         },
         {
           "name": "UnitOfWork.settings",
-          "line": 1140,
+          "line": 1141,
           "kind": "function",
           "parameters": [
             "self",
@@ -72671,7 +72739,7 @@
         },
         {
           "name": "UnitOfWork.settings_put",
-          "line": 1141,
+          "line": 1142,
           "kind": "function",
           "parameters": [
             "self",
@@ -72687,7 +72755,7 @@
         },
         {
           "name": "UnitOfWork.reserve_call",
-          "line": 1142,
+          "line": 1143,
           "kind": "function",
           "parameters": [
             "self",
@@ -72709,7 +72777,7 @@
         },
         {
           "name": "UnitOfWork.begin_call",
-          "line": 1145,
+          "line": 1146,
           "kind": "function",
           "parameters": [
             "self",
@@ -72723,7 +72791,7 @@
         },
         {
           "name": "UnitOfWork.settle_call",
-          "line": 1146,
+          "line": 1147,
           "kind": "function",
           "parameters": [
             "self",
@@ -72741,7 +72809,7 @@
         },
         {
           "name": "UnitOfWork.prepare_action",
-          "line": 1149,
+          "line": 1150,
           "kind": "function",
           "parameters": [
             "self",
@@ -72761,7 +72829,7 @@
         },
         {
           "name": "UnitOfWork.authorize_action",
-          "line": 1150,
+          "line": 1151,
           "kind": "function",
           "parameters": [
             "self",
@@ -72775,7 +72843,7 @@
         },
         {
           "name": "UnitOfWork.settle_action",
-          "line": 1151,
+          "line": 1152,
           "kind": "function",
           "parameters": [
             "self",
@@ -72791,7 +72859,7 @@
         },
         {
           "name": "UnitOfWork.pending_approvals",
-          "line": 1152,
+          "line": 1153,
           "kind": "function",
           "parameters": [
             "self",
@@ -72803,7 +72871,7 @@
         },
         {
           "name": "UnitOfWork.resolve_approval",
-          "line": 1153,
+          "line": 1154,
           "kind": "function",
           "parameters": [
             "self",
@@ -72821,7 +72889,7 @@
         },
         {
           "name": "UnitOfWork.clarify_request",
-          "line": 1154,
+          "line": 1155,
           "kind": "function",
           "parameters": [
             "self",
@@ -72841,7 +72909,7 @@
         },
         {
           "name": "UnitOfWork.clarification",
-          "line": 1157,
+          "line": 1158,
           "kind": "function",
           "parameters": [
             "self",
@@ -72855,7 +72923,7 @@
         },
         {
           "name": "UnitOfWork.clarify_respond",
-          "line": 1158,
+          "line": 1159,
           "kind": "function",
           "parameters": [
             "self",
@@ -72875,7 +72943,7 @@
         },
         {
           "name": "UnitOfWork.clarify_cancel",
-          "line": 1161,
+          "line": 1162,
           "kind": "function",
           "parameters": [
             "self",
@@ -72893,7 +72961,7 @@
         },
         {
           "name": "UnitOfWork.clarify_timeout",
-          "line": 1162,
+          "line": 1163,
           "kind": "function",
           "parameters": [
             "self",
@@ -72907,7 +72975,7 @@
         },
         {
           "name": "UnitOfWork.pending_clarifications",
-          "line": 1163,
+          "line": 1164,
           "kind": "function",
           "parameters": [
             "self",
@@ -72919,7 +72987,7 @@
         },
         {
           "name": "UnitOfWork.cancel_run_clarifications",
-          "line": 1164,
+          "line": 1165,
           "kind": "function",
           "parameters": [
             "self",
@@ -72933,7 +73001,7 @@
         },
         {
           "name": "UnitOfWork.recover",
-          "line": 1165,
+          "line": 1166,
           "kind": "function",
           "parameters": [
             "self"
@@ -72942,7 +73010,7 @@
         },
         {
           "name": "UnitOfWork.save_run_checkpoint",
-          "line": 1166,
+          "line": 1167,
           "kind": "function",
           "parameters": [
             "self",
@@ -72962,20 +73030,6 @@
         },
         {
           "name": "UnitOfWork.consume_run_checkpoint",
-          "line": 1169,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.run_continuation",
           "line": 1170,
           "kind": "function",
           "parameters": [
@@ -72989,7 +73043,7 @@
           }
         },
         {
-          "name": "UnitOfWork.cancel",
+          "name": "UnitOfWork.run_continuation",
           "line": 1171,
           "kind": "function",
           "parameters": [
@@ -73003,8 +73057,22 @@
           }
         },
         {
-          "name": "UnitOfWork.action",
+          "name": "UnitOfWork.cancel",
           "line": 1172,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.action",
+          "line": 1173,
           "kind": "function",
           "parameters": [
             "self",
@@ -73018,20 +73086,6 @@
         },
         {
           "name": "UnitOfWork.run_applied_writes",
-          "line": 1173,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "agent_id",
-            "run_id"
-          ],
-          "annotations": {
-            "agent_id": "str",
-            "run_id": "str"
-          }
-        },
-        {
-          "name": "UnitOfWork.run_completion",
           "line": 1174,
           "kind": "function",
           "parameters": [
@@ -73045,8 +73099,22 @@
           }
         },
         {
-          "name": "UnitOfWork.remember",
+          "name": "UnitOfWork.run_completion",
           "line": 1175,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "run_id"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "run_id": "str"
+          }
+        },
+        {
+          "name": "UnitOfWork.remember",
+          "line": 1176,
           "kind": "function",
           "parameters": [
             "self",
@@ -73082,7 +73150,7 @@
         },
         {
           "name": "UnitOfWork.forget",
-          "line": 1192,
+          "line": 1193,
           "kind": "function",
           "parameters": [
             "self",
@@ -73098,7 +73166,7 @@
         },
         {
           "name": "UnitOfWork.search_memory",
-          "line": 1193,
+          "line": 1194,
           "kind": "function",
           "parameters": [
             "self",
@@ -73116,7 +73184,7 @@
         },
         {
           "name": "UnitOfWork.memory_touch",
-          "line": 1196,
+          "line": 1197,
           "kind": "function",
           "parameters": [
             "self",
@@ -73130,7 +73198,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_state",
-          "line": 1197,
+          "line": 1198,
           "kind": "function",
           "parameters": [
             "self",
@@ -73142,7 +73210,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_pass",
-          "line": 1198,
+          "line": 1199,
           "kind": "function",
           "parameters": [
             "self",
@@ -73156,7 +73224,7 @@
         },
         {
           "name": "UnitOfWork.memory_decay_auto_tick",
-          "line": 1199,
+          "line": 1200,
           "kind": "function",
           "parameters": [
             "self",
@@ -73170,7 +73238,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_capture",
-          "line": 1200,
+          "line": 1201,
           "kind": "function",
           "parameters": [
             "self",
@@ -73186,7 +73254,7 @@
         },
         {
           "name": "UnitOfWork.memory_index_audit",
-          "line": 1201,
+          "line": 1202,
           "kind": "function",
           "parameters": [
             "self",
@@ -73204,7 +73272,7 @@
         },
         {
           "name": "UnitOfWork.memory_index_page",
-          "line": 1202,
+          "line": 1203,
           "kind": "function",
           "parameters": [
             "self",
@@ -73220,7 +73288,7 @@
         },
         {
           "name": "UnitOfWork.memory_embedding_begin",
-          "line": 1203,
+          "line": 1204,
           "kind": "function",
           "parameters": [
             "self",
@@ -73238,7 +73306,7 @@
         },
         {
           "name": "UnitOfWork.memory_embedding_finish",
-          "line": 1204,
+          "line": 1205,
           "kind": "function",
           "parameters": [
             "self",
@@ -73256,7 +73324,7 @@
         },
         {
           "name": "UnitOfWork.memory_vector_candidates",
-          "line": 1207,
+          "line": 1208,
           "kind": "function",
           "parameters": [
             "self",
@@ -73272,7 +73340,7 @@
         },
         {
           "name": "UnitOfWork.memory_recall_validate",
-          "line": 1208,
+          "line": 1209,
           "kind": "function",
           "parameters": [
             "self",
@@ -73288,7 +73356,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_replay",
-          "line": 1209,
+          "line": 1210,
           "kind": "function",
           "parameters": [
             "self",
@@ -73302,7 +73370,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_propose",
-          "line": 1210,
+          "line": 1211,
           "kind": "function",
           "parameters": [
             "self",
@@ -73320,7 +73388,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_get",
-          "line": 1211,
+          "line": 1212,
           "kind": "function",
           "parameters": [
             "self",
@@ -73336,7 +73404,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_page",
-          "line": 1212,
+          "line": 1213,
           "kind": "function",
           "parameters": [
             "self",
@@ -73352,7 +73420,7 @@
         },
         {
           "name": "UnitOfWork.memory_semantic_decide",
-          "line": 1213,
+          "line": 1214,
           "kind": "function",
           "parameters": [
             "self",
@@ -73370,7 +73438,7 @@
         },
         {
           "name": "UnitOfWork.cancel_approvals",
-          "line": 1214,
+          "line": 1215,
           "kind": "function",
           "parameters": [
             "self"
@@ -73379,7 +73447,7 @@
         },
         {
           "name": "UnitOfWork.close_run_actions",
-          "line": 1215,
+          "line": 1216,
           "kind": "function",
           "parameters": [
             "self",
@@ -73393,7 +73461,7 @@
         },
         {
           "name": "UnitOfWork.query",
-          "line": 1216,
+          "line": 1217,
           "kind": "function",
           "parameters": [
             "self",
@@ -73412,7 +73480,7 @@
         },
         {
           "name": "UnitOfWork.audit",
-          "line": 1217,
+          "line": 1218,
           "kind": "function",
           "parameters": [
             "self",
@@ -73430,23 +73498,11 @@
         },
         {
           "name": "DatabasePort",
-          "line": 1224,
+          "line": 1225,
           "kind": "class"
         },
         {
           "name": "DatabasePort.write",
-          "line": 1225,
-          "kind": "function",
-          "parameters": [
-            "self",
-            "operation"
-          ],
-          "annotations": {
-            "operation": "Callable[[UnitOfWork], T]"
-          }
-        },
-        {
-          "name": "DatabasePort.read",
           "line": 1226,
           "kind": "function",
           "parameters": [
@@ -73458,8 +73514,20 @@
           }
         },
         {
-          "name": "DatabasePort.close",
+          "name": "DatabasePort.read",
           "line": 1227,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "operation"
+          ],
+          "annotations": {
+            "operation": "Callable[[UnitOfWork], T]"
+          }
+        },
+        {
+          "name": "DatabasePort.close",
+          "line": 1228,
           "kind": "function",
           "parameters": [
             "self"
@@ -73468,12 +73536,12 @@
         },
         {
           "name": "SpanReport",
-          "line": 1230,
+          "line": 1231,
           "kind": "class"
         },
         {
           "name": "SpanReport.result",
-          "line": 1231,
+          "line": 1232,
           "kind": "function",
           "parameters": [
             "self",
@@ -73485,12 +73553,12 @@
         },
         {
           "name": "Observer",
-          "line": 1234,
+          "line": 1235,
           "kind": "class"
         },
         {
           "name": "Observer.context",
-          "line": 1235,
+          "line": 1236,
           "kind": "function",
           "parameters": [
             "self",
@@ -73500,7 +73568,7 @@
         },
         {
           "name": "Observer.span",
-          "line": 1236,
+          "line": 1237,
           "kind": "function",
           "parameters": [
             "self",
@@ -126260,7 +126328,7 @@
       "method": "GET",
       "path": "/",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 773,
+      "line": 782,
       "handler": "create_app.index",
       "module": "v2-adapters",
       "parameters": [
@@ -126275,7 +126343,7 @@
       "method": "GET",
       "path": "/api/v1/agents",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 524,
+      "line": 528,
       "handler": "create_app.agents",
       "module": "v2-adapters",
       "parameters": [
@@ -126290,7 +126358,7 @@
       "method": "POST",
       "path": "/api/v1/agents",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 528,
+      "line": 532,
       "handler": "create_app.create_agent",
       "module": "v2-adapters",
       "parameters": [
@@ -126305,7 +126373,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 533,
+      "line": 537,
       "handler": "create_app.get_agent",
       "module": "v2-adapters",
       "parameters": [
@@ -126322,7 +126390,7 @@
       "method": "PUT",
       "path": "/api/v1/agents/{agent_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 537,
+      "line": 541,
       "handler": "create_app.rename_agent",
       "module": "v2-adapters",
       "parameters": [
@@ -126706,7 +126774,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/approvals",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 723,
+      "line": 732,
       "handler": "create_app.approvals",
       "module": "v2-adapters",
       "parameters": [
@@ -126723,7 +126791,7 @@
       "method": "POST",
       "path": "/api/v1/agents/{agent_id}/approvals/{approval_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 727,
+      "line": 736,
       "handler": "create_app.approve",
       "module": "v2-adapters",
       "parameters": [
@@ -126938,7 +127006,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/clarifications",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 732,
+      "line": 741,
       "handler": "create_app.clarifications",
       "module": "v2-adapters",
       "parameters": [
@@ -126955,7 +127023,7 @@
       "method": "POST",
       "path": "/api/v1/agents/{agent_id}/clarifications/{clarification_id}/cancel",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 745,
+      "line": 754,
       "handler": "create_app.cancel_clarify",
       "module": "v2-adapters",
       "parameters": [
@@ -126976,7 +127044,7 @@
       "method": "POST",
       "path": "/api/v1/agents/{agent_id}/clarifications/{clarification_id}/respond",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 736,
+      "line": 745,
       "handler": "create_app.respond_clarify",
       "module": "v2-adapters",
       "parameters": [
@@ -127212,7 +127280,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/context/constants",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 709,
+      "line": 718,
       "handler": "create_app.context_constants",
       "module": "v2-adapters",
       "parameters": [
@@ -128014,7 +128082,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/events/stream",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 665,
+      "line": 674,
       "handler": "create_app.event_stream",
       "module": "v2-adapters",
       "parameters": [
@@ -129168,7 +129236,7 @@
       "method": "DELETE",
       "path": "/api/v1/agents/{agent_id}/messages/{message_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 546,
+      "line": 550,
       "handler": "create_app.erase_message",
       "module": "v2-adapters",
       "parameters": [
@@ -129187,7 +129255,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/objects",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 575,
+      "line": 579,
       "handler": "create_app.list_objects",
       "module": "v2-adapters",
       "parameters": [
@@ -129208,7 +129276,7 @@
       "method": "POST",
       "path": "/api/v1/agents/{agent_id}/objects",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 555,
+      "line": 559,
       "handler": "create_app.upload_object",
       "module": "v2-adapters",
       "parameters": [
@@ -129227,7 +129295,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/objects/{object_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 584,
+      "line": 588,
       "handler": "create_app.describe_object",
       "module": "v2-adapters",
       "parameters": [
@@ -129246,7 +129314,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/objects/{object_id}/content",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 588,
+      "line": 592,
       "handler": "create_app.download_object",
       "module": "v2-adapters",
       "parameters": [
@@ -129265,7 +129333,7 @@
       "method": "PUT",
       "path": "/api/v1/agents/{agent_id}/objects/{object_id}/pin",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 597,
+      "line": 601,
       "handler": "create_app.pin_object",
       "module": "v2-adapters",
       "parameters": [
@@ -129983,7 +130051,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 653,
+      "line": 662,
       "handler": "create_app.runs",
       "module": "v2-adapters",
       "parameters": [
@@ -130000,7 +130068,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 657,
+      "line": 666,
       "handler": "create_app.run",
       "module": "v2-adapters",
       "parameters": [
@@ -130019,7 +130087,7 @@
       "method": "POST",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}/cancel",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 704,
+      "line": 713,
       "handler": "create_app.cancel",
       "module": "v2-adapters",
       "parameters": [
@@ -130057,7 +130125,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}/context",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 542,
+      "line": 546,
       "handler": "create_app.run_context",
       "module": "v2-adapters",
       "parameters": [
@@ -130076,7 +130144,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}/delegations",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 649,
+      "line": 658,
       "handler": "create_app.run_delegations",
       "module": "v2-adapters",
       "parameters": [
@@ -130095,7 +130163,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 691,
+      "line": 700,
       "handler": "create_app.events",
       "module": "v2-adapters",
       "parameters": [
@@ -130137,7 +130205,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}/live-output",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 661,
+      "line": 670,
       "handler": "create_app.model_live_output",
       "module": "v2-adapters",
       "parameters": [
@@ -130417,7 +130485,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/sessions",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 631,
+      "line": 635,
       "handler": "create_app.sessions",
       "module": "v2-adapters",
       "parameters": [
@@ -130431,10 +130499,29 @@
       "scope": "v2"
     },
     {
+      "method": "PUT",
+      "path": "/api/v1/agents/{agent_id}/sessions/{session_id}",
+      "source": "agent/src/omni/adapters/http.py",
+      "line": 639,
+      "handler": "create_app.rename_session",
+      "module": "v2-adapters",
+      "parameters": [
+        "agent_id",
+        "session_id",
+        "request"
+      ],
+      "annotations": {
+        "agent_id": "uuid.UUID",
+        "session_id": "uuid.UUID",
+        "request": "Request"
+      },
+      "scope": "v2"
+    },
+    {
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 754,
+      "line": 763,
       "handler": "create_app.session_captures",
       "module": "v2-adapters",
       "parameters": [
@@ -130457,7 +130544,7 @@
       "method": "DELETE",
       "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures/{capture_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 766,
+      "line": 775,
       "handler": "create_app.release_capture",
       "module": "v2-adapters",
       "parameters": [
@@ -130478,7 +130565,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/context-overview",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 718,
+      "line": 727,
       "handler": "create_app.session_context_overview",
       "module": "v2-adapters",
       "parameters": [
@@ -130497,7 +130584,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 635,
+      "line": 644,
       "handler": "create_app.messages",
       "module": "v2-adapters",
       "parameters": [
@@ -130516,7 +130603,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/todos",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 645,
+      "line": 654,
       "handler": "create_app.session_todos",
       "module": "v2-adapters",
       "parameters": [
@@ -130775,7 +130862,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/summaries/{summary_id}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 551,
+      "line": 555,
       "handler": "create_app.summary",
       "module": "v2-adapters",
       "parameters": [
@@ -131131,7 +131218,7 @@
       "method": "POST",
       "path": "/api/v1/agents/{agent_id}/turns",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 601,
+      "line": 605,
       "handler": "create_app.turn",
       "module": "v2-adapters",
       "parameters": [
@@ -131150,7 +131237,7 @@
       "method": "GET",
       "path": "/api/v1/capabilities",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 478,
+      "line": 482,
       "handler": "create_app.capabilities",
       "module": "v2-adapters",
       "parameters": [
@@ -131309,7 +131396,7 @@
       "method": "GET",
       "path": "/api/v1/owner-token/local",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 484,
+      "line": 488,
       "handler": "create_app.owner_token_local",
       "module": "v2-adapters",
       "parameters": [
@@ -131324,7 +131411,7 @@
       "method": "POST",
       "path": "/api/v1/owner-token/rotate",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 517,
+      "line": 521,
       "handler": "create_app.owner_token_rotate",
       "module": "v2-adapters",
       "parameters": [
@@ -131339,7 +131426,7 @@
       "method": "GET",
       "path": "/api/v1/owner-token/sessions",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 510,
+      "line": 514,
       "handler": "create_app.owner_token_sessions",
       "module": "v2-adapters",
       "parameters": [
@@ -131354,7 +131441,7 @@
       "method": "POST",
       "path": "/api/v1/service/drain",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 430,
+      "line": 434,
       "handler": "create_app.drain",
       "module": "v2-adapters",
       "parameters": [
@@ -131447,7 +131534,7 @@
       "method": "GET",
       "path": "/api/v1/version",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 474,
+      "line": 478,
       "handler": "create_app.version",
       "module": "v2-adapters",
       "parameters": [
@@ -131462,7 +131549,7 @@
       "method": "GET",
       "path": "/assets/{path:path}",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 778,
+      "line": 787,
       "handler": "create_app.resource",
       "module": "v2-adapters",
       "parameters": [
@@ -131479,7 +131566,7 @@
       "method": "GET",
       "path": "/health/identity",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 419,
+      "line": 423,
       "handler": "create_app.identity_proof",
       "module": "v2-adapters",
       "parameters": [
@@ -131496,7 +131583,7 @@
       "method": "GET",
       "path": "/health/live",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 410,
+      "line": 414,
       "handler": "create_app.live",
       "module": "v2-adapters",
       "parameters": [],
@@ -131507,7 +131594,7 @@
       "method": "GET",
       "path": "/health/ready",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 414,
+      "line": 418,
       "handler": "create_app.ready",
       "module": "v2-adapters",
       "parameters": [
@@ -131522,7 +131609,7 @@
       "method": "GET",
       "path": "/oauth/callback",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 443,
+      "line": 447,
       "handler": "create_app.oauth_callback",
       "module": "v2-adapters",
       "parameters": [
@@ -135459,9 +135546,21 @@
       ]
     },
     {
-      "name": "GoalUpdateInput",
+      "name": "SessionRenameInput",
       "source": "agent/src/omni/adapters/http.py",
       "line": 268,
+      "fields": [
+        {
+          "name": "title",
+          "type": "str",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "GoalUpdateInput",
+      "source": "agent/src/omni/adapters/http.py",
+      "line": 272,
       "fields": [
         {
           "name": "ticket_id",
@@ -135478,7 +135577,7 @@
     {
       "name": "TurnInput",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 273,
+      "line": 277,
       "fields": [
         {
           "name": "session_id",
@@ -135520,7 +135619,7 @@
     {
       "name": "ApprovalInput",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 283,
+      "line": 287,
       "fields": [
         {
           "name": "allowed",
@@ -135537,7 +135636,7 @@
     {
       "name": "ClarifyRespondInput",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 288,
+      "line": 292,
       "fields": [
         {
           "name": "answers",
@@ -135559,7 +135658,7 @@
     {
       "name": "ClarifyCancelInput",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 294,
+      "line": 298,
       "fields": [
         {
           "name": "revision",
@@ -135576,7 +135675,7 @@
     {
       "name": "ObjectPinInput",
       "source": "agent/src/omni/adapters/http.py",
-      "line": 299,
+      "line": 303,
       "fields": [
         {
           "name": "pinned",
