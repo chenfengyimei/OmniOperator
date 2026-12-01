@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="tokens.css?v=11">
   <link rel="stylesheet" href="workspace.css?v=53db6ccb">
   <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=cc15596d"></script>
+  <script type="module" src="app.js?v=55798571"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -477,6 +477,57 @@
             <p id="persona-status" class="form-message" role="status"></p>
             <button id="save-persona" class="quiet-button" type="button">保存人物设定</button>
           </div>
+        </section>
+        <section id="credential-section" class="credential-section" aria-labelledby="credential-title" hidden>
+          <h3 id="credential-title">凭据引用</h3>
+          <p class="dialog-note">实例所有者的凭据引用在各 Agent 间共用；这里只管授权状态，不读取也不显示密钥内容。状态只代表所有者授权，不证明密钥或账号有效。</p>
+          <div class="model-row">
+            <label class="sr-only" for="credential-select">选择凭据引用</label>
+            <select id="credential-select"></select>
+            <button id="credential-refresh" class="quiet-button" type="button">刷新</button>
+          </div>
+          <p id="credential-state" class="form-message" role="status"></p>
+          <p id="credential-tech" class="dialog-note"></p>
+          <div class="model-actions">
+            <button id="credential-delete" class="inline-button" type="button" hidden>删除凭据</button>
+          </div>
+          <div class="model-form">
+            <div>
+              <label for="credential-ref-input">引用名称</label>
+              <input id="credential-ref-input" type="text" maxlength="200" autocomplete="off"
+                placeholder="例如：ui-test-key（字母数字与 . _ : / -）">
+            </div>
+            <div>
+              <label for="credential-secret">密钥值（写入后立即从页面清空，不进浏览器存储）</label>
+              <input id="credential-secret" type="password" autocomplete="new-password" spellcheck="false"
+                placeholder="粘贴密钥后点写入；不会回显">
+            </div>
+          </div>
+          <div class="model-actions">
+            <button id="credential-register" class="inline-button" type="button">登记引用</button>
+            <button id="credential-save" class="quiet-button" type="button">写入凭据</button>
+          </div>
+          <details id="credential-review-wrap">
+            <summary>人工核查（结果未知时需要）</summary>
+            <div class="model-form">
+              <div>
+                <label for="credential-decision">结论</label>
+                <select id="credential-decision">
+                  <option value="allow_current">允许未来尝试使用</option>
+                  <option value="revoke">撤销未来使用</option>
+                </select>
+              </div>
+              <div>
+                <label for="credential-evidence">核查依据（不要填写密钥）</label>
+                <input id="credential-evidence" type="text" maxlength="2000" autocomplete="off"
+                  placeholder="例如：已在隔离存储核对该引用的实际状态">
+              </div>
+            </div>
+            <div class="model-actions">
+              <button id="credential-review-submit" class="quiet-button" type="button">提交核查</button>
+            </div>
+          </details>
+          <p id="credential-status" class="form-message" role="status"></p>
         </section>
         <div id="token-field" class="token-field">
           <label for="owner-token">所有者令牌</label>

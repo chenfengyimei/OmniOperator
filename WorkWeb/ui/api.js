@@ -341,6 +341,91 @@ export class WorkbenchClient {
     return { model: text(row.model), content: text(row.content) };
   }
 
+  /** 凭据引用列表（实例所有者级，含状态与授权代次；不回显密钥）。 */
+  async credentialsPage(after, signal) {
+    const query = after ? "?after=" + encodeURIComponent(after) : "";
+    const payload = await json(await this.#request("/credentials" + query, signal));
+    return {
+      items: items(payload).filter((row) => text(row.id)).map((row) => ({
+        id: text(row.id),
+        reference: text(row.reference),
+        referenceSha: text(row.reference_sha256),
+        state: text(row.state),
+        revision: Number.isInteger(row.revision) ? row.revision : null,
+        authorityEpoch: Number.isInteger(row.authority_epoch) ? row.authority_epoch : null,
+      })),
+      nextAfter: text(payload.next_after),
+    };
+  }
+
+  /** 单条凭据详情（含核查策略、指纹与进行中操作；不含密钥值）。 */
+  async credential(identity, signal) {
+    const row = await json(await this.#request("/credentials/" + encodeURIComponent(identity), signal));
+    if (!record(row) || !text(row.id)) throw new ProtocolError("credential");
+    return {
+      id: text(row.id),
+      reference: text(row.reference),
+      referenceSha: text(row.reference_sha256),
+      state: text(row.state),
+      revision: Number.isInteger(row.revision) ? row.revision : null,
+      authorityEpoch: Number.isInteger(row.authority_epoch) ? row.authority_epoch : null,
+      policy: text(row.policy),
+      fingerprint: text(row.fingerprint),
+      currentOperation: record(row.current_operation) ? text(row.current_operation.state) || "进行中" : "",
+    };
+  }
+
+  /** 操作与核查历史；reviews=true 时取核查记录。 */
+  async credentialHistory(identity, reviews, signal) {
+    const path = reviews ? "/reviews" : "/operations";
+    const payload = await json(await this.#request(
+      "/credentials/" + encodeURIComponent(identity) + path + "?limit=50", signal,
+    ));
+    return items(payload).map((row) => ({
+      id: text(row.id),
+      operation: text(row.operation),
+      state: text(row.state),
+      errorCode: text(row.error_code),
+      decision: text(row.decision),
+      evidence: text(row.evidence),
+      at: text(row.created_at),
+    }));
+  }
+
+  /** 登记引用：允许未来尝试使用；不读取密钥。 */
+  async registerCredential(reference, signal) {
+    const response = await this.#request("/credentials/register", signal, { reference }, "POST");
+    const row = await json(response);
+    if (!record(row) || !text(row.id)) throw new ProtocolError("credential");
+    return { id: text(row.id), state: text(row.state) || "ready" };
+  }
+
+  /** 写入/轮换密钥值；实例只留审计记录，不回显。 */
+  async saveCredential(reference, value, signal) {
+    await this.#request(
+      "/credentials?reference=" + encodeURIComponent(reference), signal, { value }, "PUT",
+    );
+    return true;
+  }
+
+  /** 删除密钥并撤销未来使用（投递授权同时撤销）。 */
+  async deleteCredential(reference, signal) {
+    await this.#request(
+      "/credentials?reference=" + encodeURIComponent(reference), signal, undefined, "DELETE",
+    );
+    return true;
+  }
+
+  /** 提交人工核查：用详情快照的修订/代次/指纹/策略 + 结论与依据。 */
+  async reviewCredential(identity, body, signal) {
+    const response = await this.#request(
+      "/credentials/" + encodeURIComponent(identity) + "/review", signal, body, "POST",
+    );
+    const row = await json(response);
+    if (!record(row)) throw new ProtocolError("credential");
+    return { state: text(row.state) };
+  }
+
   async switchModel(profileId, signal) {
     const saved = await this.saveSettings({ model_profile_id: profileId }, signal);
     const model = await this.#model(signal);

@@ -5,7 +5,7 @@ import {
   TransportError,
   WorkbenchClient,
   bootstrapLocalToken,
-} from "./api.js?v=5d40bc86";
+} from "./api.js?v=c2a215c2";
 import { approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=16";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=3";
@@ -795,6 +795,7 @@ function openConnectionDialog({ focusToken = false, trigger } = {}) {
   if (client && isReady() && mode !== "preview") {
     void loadModelChoices();
     void loadPersona();
+    void loadCredentialList();
   }
   if (focusToken && mode !== "preview") element("owner-token").focus();
   else element("settings-title").focus();
@@ -934,6 +935,338 @@ async function savePersona() {
     }
   } finally {
     button.disabled = false;
+  }
+}
+
+/** 凭据引用（实例所有者级）：只管授权状态，不读取、不显示、不存储密钥值。 */
+let credentialRows = [];
+let credentialSelected = "";
+let credentialNextAfter = "";
+let credentialDetail = null;
+let credentialBusy = false;
+let credentialDeleteArmed = false;
+let credentialDeleteTimer = 0;
+const CREDENTIAL_STATES = {
+  ready: "允许尝试使用",
+  changing: "修改执行中",
+  unknown: "待人工核查",
+  revoked: "已撤销使用",
+};
+
+function credentialBusyControls() {
+  for (const id of ["credential-refresh", "credential-register", "credential-save",
+    "credential-delete", "credential-review-submit"]) {
+    element(id).disabled = credentialBusy;
+  }
+}
+
+function credentialLabel(row) {
+  const name = row.reference || (row.referenceSha ? row.referenceSha.slice(0, 16) + "…（名称未绑定）" : "未知引用");
+  return name + " · " + (CREDENTIAL_STATES[row.state] || row.state || "未知状态");
+}
+
+function renderCredentialList() {
+  const select = element("credential-select");
+  select.replaceChildren(
+    new Option("选择凭据引用", ""),
+    ...credentialRows.map((row) => new Option(credentialLabel(row), row.id)),
+  );
+  select.value = credentialSelected;
+  element("credential-delete").hidden = !credentialDetail;
+}
+
+async function loadCredentialList() {
+  const api = client;
+  if (!api || !isReady()) {
+    element("credential-section").hidden = true;
+    return;
+  }
+  element("credential-section").hidden = false;
+  const status = element("credential-status");
+  status.dataset.tone = "muted";
+  status.textContent = "正在读取凭据引用…";
+  credentialBusy = true;
+  credentialBusyControls();
+  try {
+    const result = await api.credentialsPage("", AbortSignal.timeout(10000));
+    if (api !== client) return;
+    credentialRows = result.items.slice(0, 200);
+    credentialNextAfter = result.items.length === 100 ? result.nextAfter : "";
+    status.textContent = credentialRows.length ? "" : "还没有凭据引用。登记后可写入密钥并核查授权。";
+    status.dataset.tone = "muted";
+    if (credentialSelected && !credentialRows.some((row) => row.id === credentialSelected)) {
+      credentialSelected = "";
+      credentialDetail = null;
+    }
+    renderCredentialList();
+    if (credentialSelected) await loadCredentialDetail();
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取凭据引用。";
+  } finally {
+    credentialBusy = false;
+    credentialBusyControls();
+  }
+}
+
+async function loadCredentialDetail() {
+  const api = client;
+  if (!api || !credentialSelected) return;
+  const status = element("credential-status");
+  const state = element("credential-state");
+  const tech = element("credential-tech");
+  try {
+    const detail = await api.credential(credentialSelected, AbortSignal.timeout(10000));
+    if (api !== client) return;
+    credentialDetail = detail;
+    state.textContent = (CREDENTIAL_STATES[detail.state] || detail.state || "未知状态") +
+      "。此状态只代表所有者授权，不证明密钥或账号有效。";
+    tech.textContent = "修订 " + (detail.revision ?? "?") + " · 授权代次 " + (detail.authorityEpoch ?? "?") +
+      " · 引用指纹 " + (detail.fingerprint ? detail.fingerprint.slice(0, 16) + "…" : "—");
+    // 核查表单平时收起；结果未知（唯一需要它的场景）自动展开。
+    element("credential-review-wrap").open = detail.state === "unknown";
+    renderCredentialList();
+    const [operations, reviews] = await Promise.all([
+      api.credentialHistory(detail.id, false, AbortSignal.timeout(10000)),
+      api.credentialHistory(detail.id, true, AbortSignal.timeout(10000)),
+    ]);
+    if (api !== client) return;
+    const lines = [];
+    for (const row of operations) {
+      lines.push("操作 " + (row.operation || "?") + " → " + (row.state || "?") +
+        (row.errorCode ? "（" + row.errorCode + "）" : "") + (row.at ? " · " + row.at : ""));
+    }
+    for (const row of reviews) {
+      lines.push("核查 " + (row.decision === "revoke" ? "撤销未来使用" : "允许未来尝试使用") +
+        (row.evidence ? " · " + row.evidence : "") + (row.at ? " · " + row.at : ""));
+    }
+    status.dataset.tone = "muted";
+    status.textContent = lines.length ? lines.join("\n") : "这条引用还没有操作或核查记录。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "暂时无法读取这条凭据的详情。";
+  }
+}
+
+async function registerCredential() {
+  const api = client;
+  if (!api || credentialBusy) return;
+  const reference = element("credential-ref-input").value.trim();
+  const status = element("credential-status");
+  if (!reference) {
+    status.textContent = "先填写引用名称。";
+    element("credential-ref-input").focus();
+    return;
+  }
+  credentialBusy = true;
+  credentialBusyControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在登记引用…";
+  try {
+    await api.registerCredential(reference, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("credential-secret").value = "";
+    element("credential-ref-input").value = "";
+    credentialSelected = "";
+    await loadCredentialList();
+    // 列表刷新会重写状态行：成功文案放在最后，避免被覆盖。
+    status.dataset.tone = "success";
+    status.textContent = "已登记「" + reference + "」：允许未来尝试使用，尚未写入密钥值。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && error.status === 422) {
+      status.textContent = "引用名称不符合要求：只允许字母数字与 . _ : / -。";
+    } else {
+      status.textContent = "暂时无法登记引用。可以再试一次。";
+    }
+  } finally {
+    credentialBusy = false;
+    credentialBusyControls();
+  }
+}
+
+async function saveCredential() {
+  const api = client;
+  if (!api) return;
+  const status = element("credential-status");
+  if (credentialBusy) {
+    status.textContent = "正在处理另一个凭据操作，请稍候再试。";
+    return;
+  }
+  // 引用名优先手填，其次详情，最后从列表选中项解析：列表选中即可写入，不必等详情载完。
+  const selected = credentialRows.find((row) => row.id === credentialSelected);
+  const reference = element("credential-ref-input").value.trim() ||
+    (credentialDetail ? credentialDetail.reference : "") ||
+    (selected ? selected.reference : "");
+  const value = element("credential-secret").value;
+  if (!reference) {
+    status.textContent = "先填写引用名称，或从列表选择一条凭据。";
+    return;
+  }
+  if (!value) {
+    status.textContent = "密钥值不能为空。";
+    element("credential-secret").focus();
+    return;
+  }
+  credentialBusy = true;
+  credentialBusyControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在写入凭据…";
+  // 先清空输入：无论成败，密钥都不应留在页面上。
+  element("credential-secret").value = "";
+  try {
+    await api.saveCredential(reference, value, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    if (credentialSelected && credentialDetail && credentialDetail.reference === reference) {
+      await loadCredentialDetail();
+    } else {
+      await loadCredentialList();
+    }
+    // 刷新会重写状态行：确认文案放最后。
+    status.dataset.tone = "success";
+    status.textContent = "凭据修改已完成并记录；密钥值已从页面清空。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "这条引用正在修改执行中（changing），等当前操作结束或核查后再试。";
+    } else if (error instanceof RequestError && error.status === 503) {
+      status.textContent = "凭据存储暂时不可用，结果未知；等待人工核查后才能继续。";
+      await loadCredentialList();
+    } else {
+      status.textContent = "凭据修改没有确认完成；请核对实例审计后再决定是否重试。";
+    }
+  } finally {
+    credentialBusy = false;
+    credentialBusyControls();
+  }
+}
+
+async function deleteCredential() {
+  const api = client;
+  if (!api || credentialBusy) return;
+  const reference = credentialDetail ? credentialDetail.reference : element("credential-ref-input").value.trim();
+  const status = element("credential-status");
+  if (!reference) {
+    status.textContent = "先从列表选择凭据或填写引用名称。";
+    return;
+  }
+  // 二次确认：第一次点击只武装按钮，5 秒内再点才执行。
+  if (!credentialDeleteArmed) {
+    credentialDeleteArmed = true;
+    element("credential-delete").textContent = "确认删除？再点一次";
+    clearTimeout(credentialDeleteTimer);
+    credentialDeleteTimer = setTimeout(() => {
+      credentialDeleteArmed = false;
+      element("credential-delete").textContent = "删除凭据";
+    }, 5000);
+    status.dataset.tone = "muted";
+    status.textContent = "将删除引用 " + reference + " 的密钥并撤销未来使用（投递授权也会撤销）；再点一次确认。";
+    return;
+  }
+  credentialDeleteArmed = false;
+  clearTimeout(credentialDeleteTimer);
+  element("credential-delete").textContent = "删除凭据";
+  credentialBusy = true;
+  credentialBusyControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在删除凭据…";
+  try {
+    await api.deleteCredential(reference, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    credentialSelected = "";
+    credentialDetail = null;
+    await loadCredentialList();
+    // 列表刷新会重写状态行：确认文案放最后。
+    status.dataset.tone = "success";
+    status.textContent = "凭据已删除，未来使用已撤销。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    status.textContent = "删除没有确认完成；请核对实例审计后再决定是否重试。";
+  } finally {
+    credentialBusy = false;
+    credentialBusyControls();
+  }
+}
+
+async function submitCredentialReview() {
+  const api = client;
+  if (!api || credentialBusy) return;
+  const target = credentialDetail;
+  if (!target || target.state !== "unknown") {
+    element("credential-status").textContent = "只有结果未知的凭据需要人工核查。";
+    return;
+  }
+  const decision = element("credential-decision").value;
+  const evidence = element("credential-evidence").value.trim();
+  const status = element("credential-status");
+  if (!evidence) {
+    status.textContent = "请填写人工核查依据，不要填写密钥。";
+    element("credential-evidence").focus();
+    return;
+  }
+  credentialBusy = true;
+  credentialBusyControls();
+  status.dataset.tone = "muted";
+  status.textContent = "正在提交核查…";
+  try {
+    const result = await api.reviewCredential(target.id, {
+      revision: target.revision,
+      authority_epoch: target.authorityEpoch,
+      fingerprint: target.fingerprint,
+      policy: target.policy,
+      decision,
+      evidence,
+    }, AbortSignal.timeout(15000));
+    if (api !== client) return;
+    element("credential-evidence").value = "";
+    await loadCredentialList();
+    // 列表与详情刷新会重写状态行：核查结论放最后。
+    status.dataset.tone = "success";
+    status.textContent = decision === "revoke" ?
+      "已撤销未来使用；历史未知操作仍保留，投递需要重新审批。" :
+      "核查完成：允许未来尝试使用。";
+  } catch (error) {
+    if (api !== client) return;
+    if (error instanceof RequestError && error.status === 401) {
+      expireConnection();
+      return;
+    }
+    delete status.dataset.tone;
+    if (error instanceof RequestError && error.status === 409) {
+      status.textContent = "凭据还有未完成的实际操作；等待回收结束后再核查。";
+    } else if (error instanceof RequestError && (error.status === 409 || error.status === 422)) {
+      status.textContent = "核查已被拒绝：引用可能已变化，刷新后按最新状态重新填写。";
+    } else {
+      status.textContent = "暂时无法提交核查。可以再试一次。";
+    }
+  } finally {
+    credentialBusy = false;
+    credentialBusyControls();
   }
 }
 
@@ -4863,6 +5196,16 @@ connectionForm.addEventListener("submit", async (event) => {
 
 element("save-owner-name").addEventListener("click", saveOwnerName);
 element("save-persona").addEventListener("click", () => void savePersona());
+
+element("credential-refresh").addEventListener("click", () => void loadCredentialList());
+element("credential-select").addEventListener("change", () => {
+  credentialSelected = element("credential-select").value;
+  void loadCredentialDetail();
+});
+element("credential-register").addEventListener("click", () => void registerCredential());
+element("credential-save").addEventListener("click", () => void saveCredential());
+element("credential-delete").addEventListener("click", () => void deleteCredential());
+element("credential-review-submit").addEventListener("click", () => void submitCredentialReview());
 element("new-model").addEventListener("click", () => void openModelDialog());
 element("edit-model").addEventListener("click", () => void openModelEdit());
 element("disable-model").addEventListener("click", openModelDisable);
