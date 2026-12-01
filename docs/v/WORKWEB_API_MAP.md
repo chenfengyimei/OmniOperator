@@ -57,14 +57,14 @@
 | `GET /api/v1/agents/{agent_id}/settings` | 已调用 | 按当前对象／流程读取 | [settings](../../agent/src/omni/adapters/http_routes/configurations.py#L208) |
 | `PUT /api/v1/agents/{agent_id}/settings` | 已调用 | `SettingsInput` · `revision`、`value` | [save_settings](../../agent/src/omni/adapters/http_routes/configurations.py#L212) |
 | `GET /api/v1/agents/{agent_id}/settings/revisions` | 待映射 | 查询 `after`、`limit` | [settings_history](../../agent/src/omni/adapters/http_routes/configurations.py#L195) |
-| `GET /api/v1/credentials` | 待映射 | 查询 `after`、`limit` | [credential_list](../../agent/src/omni/adapters/http_routes/credentials.py#L35) |
-| `PUT /api/v1/credentials` | 待映射 | 查询 `reference`。`CredentialInput` · `value` | [put_credential](../../agent/src/omni/adapters/http_routes/credentials.py#L81) |
-| `DELETE /api/v1/credentials` | 待映射 | 查询 `reference`。动作使用路径或查询，处理函数不读取正文 | [delete_credential](../../agent/src/omni/adapters/http_routes/credentials.py#L89) |
-| `POST /api/v1/credentials/register` | 待映射 | `CredentialRegistration` · `reference` | [credential_register](../../agent/src/omni/adapters/http_routes/credentials.py#L41) |
-| `GET /api/v1/credentials/{identity}` | 待映射 | 按当前对象／流程读取 | [credential_get](../../agent/src/omni/adapters/http_routes/credentials.py#L46) |
-| `GET /api/v1/credentials/{identity}/operations` | 待映射 | 查询 `after`、`limit` | [credential_operations](../../agent/src/omni/adapters/http_routes/credentials.py#L50) |
-| `POST /api/v1/credentials/{identity}/review` | 待映射 | `CredentialReview` · `revision`、`authority_epoch`、`fingerprint`、`policy`、`decision`、`evidence` | [credential_review](../../agent/src/omni/adapters/http_routes/credentials.py#L68) |
-| `GET /api/v1/credentials/{identity}/reviews` | 待映射 | 查询 `after`、`limit` | [credential_reviews](../../agent/src/omni/adapters/http_routes/credentials.py#L59) |
+| `GET /api/v1/credentials` | 已调用 | 查询 `after`、`limit` | [credential_list](../../agent/src/omni/adapters/http_routes/credentials.py#L35) |
+| `PUT /api/v1/credentials` | 已调用 | 查询 `reference`。`CredentialInput` · `value` | [put_credential](../../agent/src/omni/adapters/http_routes/credentials.py#L81) |
+| `DELETE /api/v1/credentials` | 已调用 | 查询 `reference`。动作使用路径或查询，处理函数不读取正文 | [delete_credential](../../agent/src/omni/adapters/http_routes/credentials.py#L89) |
+| `POST /api/v1/credentials/register` | 已调用 | `CredentialRegistration` · `reference` | [credential_register](../../agent/src/omni/adapters/http_routes/credentials.py#L41) |
+| `GET /api/v1/credentials/{identity}` | 已调用 | 按当前对象／流程读取 | [credential_get](../../agent/src/omni/adapters/http_routes/credentials.py#L46) |
+| `GET /api/v1/credentials/{identity}/operations` | 已调用 | 查询 `after`、`limit` | [credential_operations](../../agent/src/omni/adapters/http_routes/credentials.py#L50) |
+| `POST /api/v1/credentials/{identity}/review` | 已调用 | `CredentialReview` · `revision`、`authority_epoch`、`fingerprint`、`policy`、`decision`、`evidence` | [credential_review](../../agent/src/omni/adapters/http_routes/credentials.py#L68) |
+| `GET /api/v1/credentials/{identity}/reviews` | 已调用 | 查询 `after`、`limit` | [credential_reviews](../../agent/src/omni/adapters/http_routes/credentials.py#L59) |
 | `GET /api/v1/owner-token/local` | 已调用 | 按当前对象／流程读取 | [owner_token_local](../../agent/src/omni/adapters/http.py#L484) |
 | `GET /api/v1/version` | 已调用 | 按当前对象／流程读取 | [version](../../agent/src/omni/adapters/http.py#L474) |
 
