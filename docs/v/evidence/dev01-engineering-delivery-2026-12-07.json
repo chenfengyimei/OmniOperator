@@ -1,0 +1,94 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "DEV-01.1",
+    "DEV-01.2",
+    "DEV-01.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-01.1": {
+      "entry": "GET /agents/{agent}/runs/{run_id} 返回的可选 delivery 字段；V2 执行时间线与 WorkWeb 工作进展运行快照同源展示",
+      "summary": "目标（Run 输入消息）、变更文件与交付 sha256、检查命令/cwd/退出码、检查观察到的文件版本、动作 ID、仍缺证据清单",
+      "source": "仅从持久动作回执派生（actions.state/effect/result、shell verified_files、run 输入消息）；普通对话运行不返回该字段"
+    },
+    "DEV-01.2": {
+      "red_to_green": "同一 signature（cwd+argv）的失败与复跑通过配对；只有复跑 verified_files 覆盖本次改动文件且版本等于最终交付版本时 accepted=true",
+      "missing_evidence": [
+        "check_unbound：复跑未绑定文件版本，只证明命令成功",
+        "check_scope_miss：复跑没有覆盖本次改动文件",
+        "file_changed_after_check：检查后又改写文件，最终版本未经核验",
+        "file_unverified：改动后没有读回或检查",
+        "check_failed：失败后没有可采信复跑",
+        "unknown_effect / evidence_erased / history_limited"
+      ],
+      "preserved": "现有 completion 四态、原始失败回执与审批记录不变（先红后绿 Run 的 completion 仍可为 partial）"
+    },
+    "DEV-01.3": {
+      "follow_up": "未满足检查进入既有 verify-on-stop 有界提醒（MAX_VERIFY_NUDGES=2），提示用同一命令复跑并读回最终文件；不可修复类缺项不冒充成功",
+      "user_view": "V2 执行时间线新增「工程交付」面板；WorkWeb 工作进展卡片快照新增「工程交付」区块（含仍缺证据）；仅 textContent 渲染"
+    }
+  },
+  "changed_files": {
+    "agent/src/omni/domain/engineering_delivery.py": "7f6f4de9e8cc07dcc325c3c3acfeba083009f61c09237e97c3853f77966a3a88",
+    "agent/src/omni/domain/verification_stop.py": "214c5377d0d403bde36c828c9d1f33c4446ddf06f65a7f5e70adf4b39b1db9fe",
+    "agent/src/omni/adapters/persistence/repository.py": "6048092c3ba044b8dcc7dd591941766b3a81f7ce7cba407e58de18fc40cc6594",
+    "agent/src/omni/application/engine.py": "0c0531a2ca7a6a50b21ea8f0b6385519947a7002eae1675e9b79a72f82c0d70d",
+    "agent/src/omni/application/ports.py": "3cb5503a0157a95c8edfb90d5ff6e56d7ae4431c06c02758ca6155c8dcbfe36c",
+    "agent/tests/v2/core/test_v2_engineering_delivery.py": "6a97d1c94f314d34f1fcc9b0dfe8a4e7ab3c49682a84763294b92985d5127801",
+    "agent/tests/v2/http/test_v2_engineering_delivery_http.py": "4cf20e924533eb76a3f37884e7694727f737d7467e4e2305bb3f43031d42c349",
+    "agent/tests/v2/ui/test_v2_engineering_delivery_ui.py": "3d8d29a0441681cd279665e8365e8e2866090debc2773c580fc931fc91651706",
+    "agent/tests/omni_test_support/v2/ui.py": "07e7463105de553d98370767e64b72bca0bdf5f6c5a48a09316714f6fa5d80cc",
+    "web/ui/v2/timeline.js": "13d13f4e69ef426a2b86b93bd3c966455c49c3e05eda6e1cd5ce1dc6163c207b",
+    "web/ui/v2/main.js": "c381f41f46dc21b417df7a9cdac1f72ba8f9038980ad278d5bca5d97861df534",
+    "web/ui/v2/workbench.css": "718ab01a0209312cb57683a7cb82dabedb041ad7e65478768616911afe05dbf4",
+    "WorkWeb/ui/work-pages.js": "cf23b507a9f75d8f7e1e243c59b43b584ed394b3e2bb66fcd94761249cf0576c",
+    "WorkWeb/ui/app.js": "a8ee4173f9f4126a3dd49b56a09b1b3b98feb9fad20e3b42494f350b34d8da40"
+  },
+  "verified": {
+    "batch_end_serial": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_engineering_delivery.py agent/tests/v2/http/test_v2_engineering_delivery_http.py agent/tests/v2/core/test_v2_verification_stop.py agent/tests/v2/core/test_v2_kernel_evolution.py agent/tests/v2/http/test_v2_http.py::test_auth_chat_and_revision_contract agent/tests/v2/ui/test_v2_engineering_delivery_ui.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 151.63,
+      "scope": [
+        "新增判定纯函数：红→绿采信、错测文件、检查后再改、未知效果、擦除、历史截断、读回、命令作用域、普通对话无摘要",
+        "真实 worker 回执端到端：先红后绿 Run 的 delivery=verified；检查后改写 Run 的 delivery=needs_review",
+        "有界复验提醒：失败检查触发恰好 MAX_VERIFY_NUDGES 次提醒并以候选回答结束",
+        "既有 completion/verify-on-stop 调用方回归（kernel evolution、verification stop）",
+        "HTTP Run 详情契约（test_auth_chat_and_revision_contract）",
+        "浏览器：V2 执行时间线与 WorkWeb 工作进展快照显示同一 delivery"
+      ]
+    },
+    "http_callers_full_file": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_http.py",
+      "passed": 8,
+      "failed": 0,
+      "seconds": 37.97,
+      "note": "受影响的运行详情/HTTP 调用方整文件回归；与其它测试文件合并在同一进程时，既有 MCP stdio 用例出现跨文件挂起（与本批改动无关），故批末命令改用受影响 nodeid 并另记整文件结果"
+    },
+    "browser_coverage": [
+      "V2 执行时间线：工程交付 · 已验证，变更文件版本、失败→通过两次尝试、已采信",
+      "WorkWeb 工作进展：卡片快照显示工程交付、目标与已采信检查",
+      "两处均无 pageerror；截图仅存本机 temp/build/v2-engineering-delivery/"
+    ],
+    "ruff": "check passed; format check passed (9 files)",
+    "generated_docs": "task_status.py --check passed; project_index.py --check passed（modules=65 files=961）"
+  },
+  "remaining_gaps": [
+    "全量 pytest 未运行；旧 V2/WorkWeb 全量 UI 套件、其它模块调用方未覆盖（按本批验证纪律）",
+    "补丁本身（diff 文本）未持久化，仅记录变更文件与内容版本；真实 diff/补丁导出属 DEV-02.3",
+    "长检查的受管作业进度/取消取回属 DEV-02.2，本批只复用既有 shell_execute 回执",
+    "工作台面板未做多视口三主题截图验收（仅两处功能路径浏览器验证，截图留本机）"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "commit": "fdd0d38690d812118178c6423ffa53fe7f14cdb7",
+    "parent": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "scope": "独立工作树（D:\\xm\\OmniOperator\\.agents\\worktrees\\dev-receipts），不改动共享工作树中其它会话的未提交修改"
+  }
+}
