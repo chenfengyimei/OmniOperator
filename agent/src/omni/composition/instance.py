@@ -88,6 +88,7 @@ from ..application.ports import (
     TokenCounter,
     UnitOfWork,
 )
+from ..application.project_context import ProjectContextService
 from ..application.qq import QQService, QQTransportPort
 from ..application.reflections import ReflectionService
 from ..application.routing import RoutingService
@@ -461,6 +462,7 @@ async def open_instance(
             images=images,
         )
         contexts = ContextService(database, calls, images)
+        projects = ProjectContextService(database)
 
         channels = register_channel_providers(
             lifetime,
@@ -576,6 +578,7 @@ async def open_instance(
             clarify=ClarifyService(database) if capabilities is None else None,
             verify_on_stop=verify_on_stop,
             model_recovery=model_recovery,
+            projects=projects,
             plugins=(*plugins, *workflow_features.capabilities, *capability_plugins),
         )
         lifetime.own(

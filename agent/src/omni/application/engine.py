@@ -58,6 +58,7 @@ from .ports import (
     TurnCancellation,
     UnitOfWork,
 )
+from .project_context import ProjectContextService
 from .reflections import REFLECTION, ReflectionService
 from .runtime_tools import Candidate
 from .runtime_tools import preview as runtime_tools_preview
@@ -109,6 +110,7 @@ class Application:
         clarify: ClarifyService | None = None,
         verify_on_stop: bool = False,
         model_recovery: bool = False,
+        projects: ProjectContextService | None = None,
     ) -> None:
         self._db, self._calls, self._contexts, self._clock, self._observer = database, calls, contexts, clock, observer
         self._capabilities = CapabilityRegistry(_CONTROL_NAMES, capabilities, owner_capabilities)
@@ -132,6 +134,7 @@ class Application:
         self._clarify = clarify
         self._verify_on_stop = verify_on_stop
         self._model_recovery = model_recovery
+        self._projects = projects
         self._child_ids: set[str] = set()
         self._worker_ids: set[str] = set()
         if delegation_enabled and DELEGATE_TASK.name in self._tools:
@@ -623,10 +626,12 @@ class Application:
             if router
             else ""
         )
+        handoff_notice = await self._handoff_notice(agent_id, run_id, remote=remote)
         initial_notice = (
             route_notice(str(route["mode"]), any(spec.name == "request_mode" for spec in tools))
             + role_notice
             + (await self._skills.notice(agent_id, run_id) if self._skills and not remote and workspace is None else "")
+            + handoff_notice
         )
         todo_notice = await self._todo_notice(agent_id, run_id, tools)
         reflection_notice = ""
@@ -928,6 +933,20 @@ class Application:
         await self._db.write(lambda u: u.finish(agent_id, run_id, text))
         log.info("Run completed", extra={"event": "run.succeeded"})
         await self._trigger_review(agent_id, run_id, delegated, remote)
+
+    async def _handoff_notice(self, agent_id: str, run_id: str, *, remote: bool) -> str:
+        """Persisted project context for a new session or an approved Worker task fragment."""
+        if self._projects is None or remote:
+            return ""
+        try:
+            return await self._projects.notice_for_run(agent_id, run_id)
+        except BusinessError:
+            # Handoff is auxiliary context: a source race must not block the owner's turn,
+            # and the next turn retries from live sources.
+            log.warning(
+                "Project handoff unavailable for this run", exc_info=True, extra={"event": "handoff.unavailable"}
+            )
+            return ""
 
     async def _completion_nudge(self, agent_id: str, run_id: str, attempts: int) -> str | None:
         report, writes = await self._db.read(
@@ -1690,7 +1709,37 @@ class Application:
         return await self._db.read(read)
 
     async def session_context_overview(self, agent_id: str, session_id: str) -> Record:
-        return await self._db.read(lambda u: u.session_context_overview(agent_id, session_id))
+        overview = await self._db.read(lambda u: u.session_context_overview(agent_id, session_id))
+        if self._projects is not None:
+            # Additive field: existing counters keep their shape for the context page.
+            overview["handoff"] = await self._projects.overview(agent_id, session_id)
+        return overview
+
+    def _require_projects(self) -> ProjectContextService:
+        if self._projects is None:
+            raise BusinessError("project_context_unavailable", "Project context is not assembled", status=503)
+        return self._projects
+
+    async def project_context(self, agent_id: str, *, session_id: str = "", project_key: str = "") -> Record:
+        return await self._require_projects().current(agent_id, session_id=session_id, project_key=project_key)
+
+    async def refresh_project_context(self, agent_id: str, *, session_id: str = "", project_key: str = "") -> Record:
+        if self._closing or not self._ready:
+            raise BusinessError("not_ready", "Application is not accepting work", status=503)
+        return await self._require_projects().refresh(agent_id, session_id=session_id, project_key=project_key)
+
+    async def project_context_history(
+        self,
+        agent_id: str,
+        *,
+        session_id: str = "",
+        project_key: str = "",
+        after: int = 0,
+        limit: int = 20,
+    ) -> Record:
+        return await self._require_projects().history(
+            agent_id, session_id=session_id, project_key=project_key, after=after, limit=limit
+        )
 
     async def summary(self, agent_id: str, summary_id: str) -> Record:
         return await self._db.read(lambda u: u.summary_get(agent_id, summary_id))
