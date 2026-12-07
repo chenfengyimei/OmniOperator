@@ -23,6 +23,8 @@ from ...domain.contracts import (
     check_transition,
 )
 from ...domain.desktop_actions import DESKTOP_BODY_SCOPE
+from ...domain.engineering_delivery import MAX_ACTIONS as DELIVERY_MAX_ACTIONS
+from ...domain.engineering_delivery import engineering_delivery
 from ...domain.omniweave import GoalUpdate
 from ...domain.run_recovery import arguments_digest
 from ...domain.verification_stop import completion_report
@@ -1177,6 +1179,53 @@ class Repositories(
         ):
             objects.setdefault(row.action_id, []).append({"id": row.id, "sha256": row.sha256})
         return completion_report(rows[:200], objects, limited=len(rows) > 200 or sum(map(len, objects.values())) > 200)
+
+    def run_delivery(self, agent_id: str, run_id: str) -> Record | None:
+        """Engineering delivery summary (DEV-01) derived from this run's receipts.
+
+        Kept as a separate read so the existing ``completion`` four-state report and its
+        callers are untouched. The goal is the run's own input message; the action rows
+        are the same durable ledger read bounded the same way as ``run_completion``.
+        Pruned bodies and actions beyond the read cap are reported as missing evidence
+        instead of being silently treated as verified.
+        """
+        run = self.get_run(agent_id, run_id)
+        goal_row = (
+            self.connection.execute(
+                select(s.messages.c.content).where(
+                    s.messages.c.agent_id == agent_id, s.messages.c.id == run["input_message_id"]
+                )
+            )
+            .mappings()
+            .first()
+        )
+        rows = [
+            dict(row)
+            for row in self.connection.execute(
+                select(
+                    s.actions.c.id,
+                    s.actions.c.tool,
+                    s.actions.c.arguments,
+                    s.actions.c.state,
+                    s.actions.c.effect,
+                    s.actions.c.result,
+                    s.actions.c.body_pruned_at,
+                    s.actions.c.created_at,
+                    s.actions.c.started_at,
+                    s.actions.c.ended_at,
+                )
+                .where(s.actions.c.agent_id == agent_id, s.actions.c.run_id == run_id)
+                .order_by(literal_column("actions.rowid"))
+                .limit(DELIVERY_MAX_ACTIONS + 1)
+            ).mappings()
+        ]
+        return engineering_delivery(
+            rows[:DELIVERY_MAX_ACTIONS],
+            goal=str(goal_row["content"]) if goal_row is not None else "",
+            goal_source="run_input_message",
+            run_erased=bool(run.get("body_pruned_at")),
+            limited=len(rows) > DELIVERY_MAX_ACTIONS,
+        )
 
     def cancel(self, agent_id: str, run_id: str) -> None:
         self.omniweave_cancel(agent_id, run_id)

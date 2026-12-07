@@ -94,6 +94,101 @@ function fact(label, value) {
   return row;
 }
 
+/* DEV-01：工程交付摘要来自服务端动作回执（run.delivery），不来自事件投影。
+   只展示回执里有的事实：交付版本、检查命令与退出码、红→绿两次尝试、仍缺证据。 */
+const DELIVERY_STATE = { verified: '已验证', partial: '部分验证', needs_review: '待核查' };
+const DELIVERY_VERIFY = {
+  file_readback: '文件读回',
+  command_exit_and_file_version: '检查命令与文件版本',
+  command_exit: '仅命令退出码',
+};
+const DELIVERY_REASON = {
+  check_failed: '复跑仍未通过',
+  check_unbound: '命令未绑定文件版本',
+  check_scope_miss: '复跑未覆盖改动文件',
+  check_not_accepted: '复跑与交付版本不对应',
+  file_changed_after_check: '检查后文件又被改写',
+};
+
+function deliveryLine(parts) {
+  const row = document.createElement('div');
+  row.className = 'timeline-delivery-row';
+  for (const value of parts) {
+    const cell = document.createElement('span');
+    cell.textContent = value;
+    row.append(cell);
+  }
+  return row;
+}
+
+function deliveryTitle(text) {
+  const row = document.createElement('p');
+  row.className = 'timeline-delivery-label';
+  row.textContent = text;
+  return row;
+}
+
+function deliveryPanel(delivery) {
+  const box = document.createElement('div');
+  box.className = 'timeline-delivery';
+  box.dataset.state = String(delivery.state || '');
+  const counts = delivery.counts && typeof delivery.counts === 'object' ? delivery.counts : {};
+  box.append(
+    deliveryTitle(
+      `工程交付 · ${DELIVERY_STATE[String(delivery.state || '')] || String(delivery.state || '未知')}` +
+        `（文件 ${counts.verified_files ?? 0}/${counts.files ?? 0} 已验证 · 检查 ${counts.accepted_checks ?? 0}/${counts.checks ?? 0} 已采信）`,
+    ),
+  );
+  const target = delivery.target && typeof delivery.target === 'object' ? delivery.target : null;
+  if (target?.text) box.append(deliveryLine(['目标', String(target.text)]));
+  const files = Array.isArray(delivery.files) ? delivery.files : [];
+  if (files.length) {
+    box.append(deliveryTitle('变更文件'));
+    for (const file of files.slice(0, 24)) {
+      const verified = file?.verified_by;
+      const kind = verified && typeof verified === 'object' ? DELIVERY_VERIFY[String(verified.kind || '')] : '';
+      box.append(
+        deliveryLine([
+          String(file?.path || '未知路径'),
+          file?.version ? `版本 ${String(file.version).slice(0, 12)}` : '版本未知',
+          kind ? `已核验：${kind}` : '未核验',
+        ]),
+      );
+    }
+  }
+  const checks = Array.isArray(delivery.checks) ? delivery.checks : [];
+  if (checks.length) {
+    box.append(deliveryTitle('检查'));
+    for (const check of checks.slice(0, 24)) {
+      const attempts = (Array.isArray(check?.attempts) ? check.attempts : [])
+        .map((attempt) =>
+          attempt?.passed
+            ? `通过（退出码 ${attempt.exit_code}）`
+            : `失败（退出码 ${attempt?.exit_code ?? '未知'}）`,
+        )
+        .join(' → ');
+      const verdict = check?.accepted
+        ? check.scope === 'command_exit'
+          ? '命令成功（未绑定文件版本）'
+          : '已采信'
+        : `未采信${DELIVERY_REASON[String(check?.reason || '')] ? `：${DELIVERY_REASON[String(check.reason)]}` : ''}`;
+      const line = deliveryLine([String(check?.command || '（命令未登记）'), attempts || '无尝试', verdict]);
+      line.classList.add('timeline-delivery-check');
+      box.append(line);
+    }
+  }
+  const pending = Array.isArray(delivery.pending) ? delivery.pending : [];
+  if (pending.length) {
+    box.append(deliveryTitle('仍缺证据'));
+    for (const item of pending.slice(0, 12)) {
+      const detail = String(item?.detail || item?.code || '未登记原因');
+      const where = item?.path ? ` · ${String(item.path)}` : item?.command ? ` · ${String(item.command)}` : '';
+      box.append(deliveryLine([detail + where]));
+    }
+  }
+  return box;
+}
+
 export function mountTimeline({ api, getAgent, getGeneration }) {
   let ticket = 0;
   const cache = new Map();
@@ -308,9 +403,11 @@ export function mountTimeline({ api, getAgent, getGeneration }) {
     const note = document.createElement('p');
     note.className = 'timeline-note';
     note.textContent =
-      '耗时来自服务端事件时间；退出码与工具内部结果不在事件投影里，显示为未知。费用只展示服务商已上报的已知值，未上报不估算。';
+      '耗时来自服务端事件时间；费用只展示服务商已上报的已知值，未上报不估算。工程交付摘要来自动作回执：检查是否被采信取决于同一条命令与最终文件版本能否对应，通用命令的零退出码只证明该命令成功。';
 
-    host.replaceChildren(head, facts, list, workers, details, note);
+    host.replaceChildren(head, facts);
+    if (run?.delivery && typeof run.delivery === 'object') host.append(deliveryPanel(run.delivery));
+    host.append(list, workers, details, note);
   }
 
   return { load, reset };

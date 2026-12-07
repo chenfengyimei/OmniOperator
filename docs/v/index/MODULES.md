@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`b1794e6a7d2ea1906d02d6d879ae44e027ec9fad7f7a02d87122d76e94bd1b18`。包含 65 个职责模块、961 个源码/界面文件。
+源码指纹：`d399ca228adc09a332d3719c2299bdafa797c2f2bbe822d671da537212acd432`。包含 65 个职责模块、962 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -35,6 +35,7 @@
 | [agent/src/omni/domain/desktop_control.py](../../../agent/src/omni/domain/desktop_control.py) | V2 | 197 | Independent ephemeral remote-control consent protocol; system device selection never authorizes a business input action. |
 | [agent/src/omni/domain/desktop_portal.py](../../../agent/src/omni/domain/desktop_portal.py) | V2 | 236 | Ephemeral window-share consent and helper protocol; grants never identify a native PID or authorize input. |
 | [agent/src/omni/domain/documents.py](../../../agent/src/omni/domain/documents.py) | V2 | 100 | Bounded source text, deterministic chunks and local vector math; contains no I/O. |
+| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 391 | Engineering delivery evidence derived from durable action receipts. |
 | [agent/src/omni/domain/event_retention.py](../../../agent/src/omni/domain/event_retention.py) | V2 | 292 | Bounded event-retention previews and explicit plans; performs no I/O, deletion or sequence reconstruction. |
 | [agent/src/omni/domain/extensions.py](../../../agent/src/omni/domain/extensions.py) | V2 | 482 | Static trusted-plugin metadata, immutable capture records and owner authorizations; never loads code or files. |
 | [agent/src/omni/domain/files_patch.py](../../../agent/src/omni/domain/files_patch.py) | V2 | 525 | Bounded fuzzy search-replace patch rules; no filesystem, network or storage I/O. |
@@ -92,7 +93,7 @@
 | [agent/src/omni/domain/todos.py](../../../agent/src/omni/domain/todos.py) | V2 | 166 | Bounded revisioned planning data and hierarchy rules; no execution or authorization. |
 | [agent/src/omni/domain/tool_batch.py](../../../agent/src/omni/domain/tool_batch.py) | V2 | 65 | Model tool-batch segment planning: independent read-only capabilities may run in parallel. |
 | [agent/src/omni/domain/turn_prompt.py](../../../agent/src/omni/domain/turn_prompt.py) | V2 | 45 | Freeze one run's system prefix; publish changed runtime guidance in the message tail. |
-| [agent/src/omni/domain/verification_stop.py](../../../agent/src/omni/domain/verification_stop.py) | V2 | 133 | Scoped completion evidence and bounded follow-up after unverified writes. |
+| [agent/src/omni/domain/verification_stop.py](../../../agent/src/omni/domain/verification_stop.py) | V2 | 159 | Scoped completion evidence and bounded follow-up after unverified writes. |
 | [agent/src/omni/domain/visual_subagent.py](../../../agent/src/omni/domain/visual_subagent.py) | V2 | 198 | Pure rules for the bounded vision sub-agent: frame admission, ordered subsampling, fixed prompts and summary bounds. |
 
 文档：[docs/v/reference/V2_REFACTOR.md](../../../docs/v/reference/V2_REFACTOR.md)
@@ -128,7 +129,7 @@
 | [agent/src/omni/application/desktop_portal.py](../../../agent/src/omni/application/desktop_portal.py) | V2 | 326 | Owner/view-scoped temporary share sessions with durable consent metadata; no image, native identity or input authorization. |
 | [agent/src/omni/application/desktop_services.py](../../../agent/src/omni/application/desktop_services.py) | V2 | 18 | Group the desktop services that share the same owner view. |
 | [agent/src/omni/application/documents.py](../../../agent/src/omni/application/documents.py) | V2 | 378 | Source documents, explicitly requested local indexes and registered retrieval dependencies. |
-| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 1765 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
+| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 1777 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
 | [agent/src/omni/application/exchange_recovery.py](../../../agent/src/omni/application/exchange_recovery.py) | V2 | 86 | Explicit offline exchange quarantine and new-directory rescue; no native changes or unknown-outcome erasure. |
 | [agent/src/omni/application/exchange_recovery_steps.py](../../../agent/src/omni/application/exchange_recovery_steps.py) | V2 | 47 | Reuse release snapshots and fences for explicit quarantine/rescue; never clear a child unknown or call a manager. |
 | [agent/src/omni/application/exchange_steps.py](../../../agent/src/omni/application/exchange_steps.py) | V2 | 139 | Compose existing release/registration/control use cases without holding instance locks across target startup. |
@@ -150,7 +151,7 @@
 | [agent/src/omni/application/operations.py](../../../agent/src/omni/application/operations.py) | V2 | 127 | Bounded operational queries and privacy-preserving diagnostic export; no model or device actions. |
 | [agent/src/omni/application/people.py](../../../agent/src/omni/application/people.py) | V2 | 78 | Owner-facing people and personal-document use cases; no ORM or filesystem access. |
 | [agent/src/omni/application/persona.py](../../../agent/src/omni/application/persona.py) | V2 | 80 | Owner-only persona growth projection over the approved reflection ledger. |
-| [agent/src/omni/application/ports.py](../../../agent/src/omni/application/ports.py) | V2 | 1258 | Application boundaries. Implementations belong to adapters. |
+| [agent/src/omni/application/ports.py](../../../agent/src/omni/application/ports.py) | V2 | 1259 | Application boundaries. Implementations belong to adapters. |
 | [agent/src/omni/application/qq.py](../../../agent/src/omni/application/qq.py) | V2 | 296 | Own bounded QQ listeners and owner conversation grants; turns use the shared V2 kernel. |
 | [agent/src/omni/application/reflections.py](../../../agent/src/omni/application/reflections.py) | V2 | 148 | Local reflection control and owner review use cases sharing one transactional ledger. |
 | [agent/src/omni/application/release_drain.py](../../../agent/src/omni/application/release_drain.py) | V2 | 30 | Bind release draining to the existing once-only boot control; reconciliation never sends another request. |
@@ -373,7 +374,7 @@
 | [agent/src/omni/adapters/persistence/reflection_media.py](../../../agent/src/omni/adapters/persistence/reflection_media.py) | V2 | 97 | Resolve media evidence from settled tool receipts and the tool-image dispatch ledger. |
 | [agent/src/omni/adapters/persistence/reflection_repository.py](../../../agent/src/omni/adapters/persistence/reflection_repository.py) | V2 | 496 | Scoped reflection review, exact excerpts and atomic owner decisions. |
 | [agent/src/omni/adapters/persistence/releases.py](../../../agent/src/omni/adapters/persistence/releases.py) | V2 | 215 | Consistent release snapshots and quarantined new-directory restores under caller-owned instance locks. |
-| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1423 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
+| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1472 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
 | [agent/src/omni/adapters/persistence/repository_base.py](../../../agent/src/omni/adapters/persistence/repository_base.py) | V2 | 52 | Common transaction-scoped identity, ownership and audit primitives. |
 | [agent/src/omni/adapters/persistence/retention_repository.py](../../../agent/src/omni/adapters/persistence/retention_repository.py) | V2 | 150 | Context barriers invalidate derived views without deleting original conversations. |
 | [agent/src/omni/adapters/persistence/routing_repository.py](../../../agent/src/omni/adapters/persistence/routing_repository.py) | V2 | 379 | Scoped immutable tier policies, run choices, promotions and actual tool manifests; no model calls or I/O. |
@@ -673,12 +674,12 @@
 | [web/ui/v2/skills.js](../../../web/ui/v2/skills.js) | V2 | 458 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/terminal-reviews.js](../../../web/ui/v2/terminal-reviews.js) | V2 | 253 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/terminals.js](../../../web/ui/v2/terminals.js) | V2 | 584 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/timeline.js](../../../web/ui/v2/timeline.js) | V2 | 317 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/timeline.js](../../../web/ui/v2/timeline.js) | V2 | 414 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/tokens.js](../../../web/ui/v2/tokens.js) | V2 | 91 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/components.css](../../../web/ui/v2/v1/components.css) | V2 | 655 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/frame.css](../../../web/ui/v2/v1/frame.css) | V2 | 935 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/workbench.css](../../../web/ui/v2/v1/workbench.css) | V2 | 4447 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/workbench.css](../../../web/ui/v2/workbench.css) | V2 | 5917 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/workbench.css](../../../web/ui/v2/workbench.css) | V2 | 5951 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/V2_REFACTOR.md](../../../docs/v/reference/V2_REFACTOR.md)
 

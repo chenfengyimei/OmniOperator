@@ -27,6 +27,7 @@ from ..domain.contracts import (
     ToolSpec,
 )
 from ..domain.delegation import CHILD_CONCURRENCY, DELEGATE_TASK, SUMMARY_CHARS, inherited, record_tools, task_batch
+from ..domain.engineering_delivery import unresolved_followup
 from ..domain.images import model_tokens, references, zoom_part_id
 from ..domain.memory_decay import TOUCH_LIMIT
 from ..domain.model_recovery import ModelRejected
@@ -930,8 +931,12 @@ class Application:
         await self._trigger_review(agent_id, run_id, delegated, remote)
 
     async def _completion_nudge(self, agent_id: str, run_id: str, attempts: int) -> str | None:
-        report, writes = await self._db.read(
-            lambda u: (u.run_completion(agent_id, run_id), u.run_applied_writes(agent_id, run_id))
+        report, writes, delivery = await self._db.read(
+            lambda u: (
+                u.run_completion(agent_id, run_id),
+                u.run_applied_writes(agent_id, run_id),
+                u.run_delivery(agent_id, run_id),
+            )
         )
         pending = [
             {"tool": row["tool"], "verification": ""}
@@ -939,7 +944,9 @@ class Application:
             if row["state"] == "needs_review" and (row["tool"] in FILE_WRITES or row["tool"] == "shell_execute")
         ]
         other = [row for row in writes if row["tool"] not in FILE_WRITES and row["tool"] != "shell_execute"]
-        return build_verify_nudge([*pending, *other], attempts)
+        return build_verify_nudge(
+            [*pending, *other], attempts, followups=unresolved_followup(cast(Record | None, delivery))
+        )
 
     async def _delegate(self, agent_id: str, parent_id: str, arguments: Record) -> ActionResult:
         try:
@@ -1564,6 +1571,11 @@ class Application:
             run = u.get_run(agent_id, run_id)
             if run["state"] in TERMINAL_RUNS:
                 run["completion"] = u.run_completion(agent_id, run_id)
+                # DEV-01: optional engineering delivery summary; absent for runs without
+                # engineering receipts so existing Run detail callers keep their shape.
+                delivery = u.run_delivery(agent_id, run_id)
+                if delivery is not None:
+                    run["delivery"] = delivery
                 continuation = u.run_continuation(agent_id, run_id)
                 if continuation is not None:
                     run["continuation"] = continuation

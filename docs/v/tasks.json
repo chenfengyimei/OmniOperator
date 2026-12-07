@@ -1,10 +1,87 @@
 {
-  "summary": "WorkWeb W01–W25 开发范围已交付，开发队列清空。正常入口进入 /workweb/。本轮完成 WorkWeb 主线集成及两库同步的交接记录。正式验收仍暂缓，既有候选结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。",
+  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务已排入 DEV-01 至 DEV-09；DEV-01 已交付（工程交付证据与修复后判定），下一项 DEV-02.1。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 d6bf8d44 的同一 wheel 通过本机隔离新装、启动器、v2_0067 到 v2_0068 升级、备份恢复和保留数据卸载，包内业务 UI 12 项通过。干净 Windows 系统服务验收仍待取得，全量结论见 RC。"
   },
   "requirements": [
+    {
+      "id": "DEV-01",
+      "title": "工程交付证据与修复后判定",
+      "status": "implemented_scoped_passed",
+      "next": "01.1–01.3 已交付并按专项验证：Run 详情新增可选 delivery 摘要（目标、变更文件与版本、检查命令/工作目录/退出码、红→绿两次尝试、仍缺证据），只有同一检查命令与工作目录、复跑观察版本等于最终交付版本时才采信后一次通过；错测文件、检查后再改、效果未知、回执擦除与历史截断保留缺项；未满足检查进入既有有界 verify-on-stop 提醒；GET 运行详情原样返回，V2 执行时间线与 WorkWeb 工作进展快照可见。批末串行专项 45 项通过（含 2 项浏览器），另整文件 HTTP 调用方 8 项通过；全量未跑，旧 V2/WorkWeb 全量 UI 套件与其他模块未覆盖。下一项 DEV-02.1：仓库基线、未提交差异与隔离工作区。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/dev01-engineering-delivery-2026-12-07.json",
+        "agent/src/omni/domain/engineering_delivery.py",
+        "agent/tests/v2/core/test_v2_engineering_delivery.py",
+        "agent/tests/v2/ui/test_v2_engineering_delivery_ui.py"
+      ]
+    },
+    {
+      "id": "DEV-02",
+      "title": "本地仓库、终端、测试与浏览器",
+      "status": "waiting_for_development_completion",
+      "next": "先做 02.1 的 Git 基线、未提交差异和隔离工作区，再接按范围运行的命令、页面核验与补丁交付。与 DEV-01 合并结果时核对测试对应版本和既有用户改动。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-03",
+      "title": "持久计划、长作业与故障恢复",
+      "status": "waiting_for_development_completion",
+      "next": "从 03.1 的验收条件、计划修订和下一步开始，接入失败分类、让出容量和检查点。联调 DEV-01，将派发前、已结算和效果未知的中断分别恢复到可解释状态。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-04",
+      "title": "项目上下文与跨会话接手",
+      "status": "waiting_for_development_completion",
+      "next": "从 04.1 用已有摘要、待办与产物生成有来源的接手摘要。连通压缩、重启、新会话、Worker 授权及擦除失效，可独立于仓库执行器开发。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-05",
+      "title": "多 Agent 仓库分工与结果交付",
+      "status": "waiting_for_development_completion",
+      "next": "从 05.1 在既有 OWA 工单绑定编码与核验职责。由 DEV-02、DEV-03、DEV-04 提供工作区版本、计划修订与接手摘要，汇合定向通信、冲突补丁与一次最终交付。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-06",
+      "title": "MCP、技能、自定义工具与可配置 Hooks",
+      "status": "waiting_for_development_completion",
+      "next": "从 06.1 的工程任务扩展绑定接到 06.2 的首个只读 Hook。沿用工具目录和逐次授权，完成去重、撤权、失败处理与回滚，独立交付。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-07",
+      "title": "执行环境隔离、授权与审计",
+      "status": "waiting_for_development_completion",
+      "next": "先做 07.1 的执行环境选择与能力探测，再实现受限容器执行及取消回收。无引擎时先交付提供者和不可用路径，真实隔离边界另行实证。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-08",
+      "title": "已配对远程机器的工程执行",
+      "status": "waiting_for_development_completion",
+      "next": "先做 08.1–08.2 的显式配对与本机双进程正式传输。结合 DEV-02、DEV-07 验证仓库检查和产物。第二台机器就绪后再做跨机复验与断连对账。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-09",
+      "title": "长期开发队列与真实任务交付",
+      "status": "waiting_for_development_completion",
+      "next": "先做 09.1 的本机任务接续和等待原因，联入 DEV-01、DEV-02、DEV-03。继续接入已就绪的协作、扩展、隔离和远端能力，记录自主交付与人工接管。正式长跑归原发布台账。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
     {
       "id": "RC",
       "title": "候选与离线回归",
@@ -41,6 +118,22 @@
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-service-chain-current-30bea914-2026-11-24.json",
         "docs/v/evidence/v2-windows-integration-2026-11-29.json",
         "docs/v/evidence/workweb-w17-2026-12-05.json"
+      ]
+    },
+    {
+      "id": "MONIKA-DESKTOP",
+      "title": "Monika 桌面立绘与分段回复",
+      "status": "implemented_scoped_passed",
+      "next": "0.1.6 已接回本机原会话。修复其他软件在前台时拖动被提前取消，使用 Windows 鼠标事件移动和保存位置。35 项插件测试通过，隔离 V2 复验另一进程窗口上方的拖动与同会话收发，空缓存离线安装回滚通过。验证范围为插件和直接调用方，主仓全量待独立验收。",
+      "contract": "docs/v/MONIKA_DESKTOP_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/monika-desktop-0.1.6-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.5-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.4-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.3-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.2-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.1-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-2026-12-02.json"
       ]
     },
     {
@@ -173,7 +266,7 @@
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
       "status": "implemented_scoped_passed",
-      "next": "W01–W25 已整理为同一主线集成版本，按 Gitee／GitHub 的 v2 与 master 同步。目录 v37 共 173 项、待合同 0。本轮接口、默认入口、会话草稿及 MCP 调用方 14 项专项通过。推进与接手见 [WorkWeb Git 收尾](WORKWEB_GIT_CLOSEOUT_2026-12-07.md)。W23–W25 已交付，开发队列清空：插件与 MCP 工具从「可用工具 → 填写参数」按公开字段生成可编辑草稿，生成前复核 Agent／会话／档位／授权／定义／插件快照；搜索换词立即撤旧请求，分页按 list_version 发现授权或工具集合变化后撤页并从起点重读；选中插件工具在参数表单打开与确认时只读核对所选修订缓存（verified／drift_confirmed／cache_missing／not_authorized），漂移阻止写草稿，缓存缺失沿用执行中重建路径。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告。正式验收、全量、候选冻结、打包与真机按约定暂缓。原始开发节点、44 项专项及验证范围见 [W23–W25 记录](WORKWEB_W23_W25_2026-12-07.md) 与 [证据](evidence/workweb-w23-w25-2026-12-07.json)。W22 已交付：发送前按 Agent／会话／档位／有效授权只读查询工具与公开参数（GET /runtime-tools，不创建会话或 Run；新会话可查，跨 Agent、私有 Worker／Ticket 会话 404，QQ 会话只读不可用）；主会话工具条「可用工具」与「全部功能 → 动态工具与回合专属工具」打开同一面板；公开参数展示、搜索、分页，files_read／files_write／files_search／browser_*／visual_subagent 复用既有预填表单只写可编辑草稿，由用户显式发送并走原 Run。开发专项 59 项通过（HTTP 授权范围与 OpenAPI 对照、API 对照、目录守卫、目录浏览器、默认入口路径），另关键复跑 3 项；Pyright 521 文件 0 错误 0 警告，Ruff／格式通过。目录 v37 共 173 项，按去向 161 原生／6 会话预填／3 只读／3 离线／0 待合同；OpenAPI 274 操作／223 路径。正式验收、全量、候选冻结、打包与真机按要求暂缓。W19–W21 已交付：MCP 授权链接只随当前服务器显示，切换即撤下文案、href 与状态，回环后可重连复查；主会话 Run 快照显示本轮实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验无新阻断。目录 v36 共 173 项，按去向 160 原生／6 会话预填／3 只读／3 离线／1 待合同（运行前动态枚举）。W19–W21 已冻结候选 3d47cae2 并从独立检出完成同源全量（9213 收集、9185 通过、0 失败、28 项 Windows 平台跳过、4344.19 秒）、候选闸门（7/8；唯一 blocker 为零跳过要求与 Windows 平台跳过冲突）、包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内业务 14 项。外部平台、真实账号设备与 72 小时条件见 RC、WIN、MAC、LINUX、SOAK 与候选记录。W18 候选 d6bf8d44 的历史结果见 RC。进展／任务看板已交付并在合并树复验（见 WORKWEB_BOARD_2026-12-07）：五列状态卡片、搜索与状态筛选、展开复用执行记录与配置快照，配色 teal／amber／review／ok／danger 走令牌单源；任务页仍为会话 todos 只读投影，无新建入口。 WorkWeb 主会话已接入模型额度、限流、计费与鉴权失败提醒，提醒随回合保留。模型流、内核回退与压缩、HTTP、WorkWeb 会话及队列共 90 项专项通过，其中额度回执与会话提醒在 Windows 开发工作树复验；Edge 四视口三主题验收。本批源码的全量验证待后续集成。 审批过期时主会话保留「审批已超时」，调用过程标明待审批的工具未执行。超时、允许及拒绝 3 项浏览器专项通过，Edge 四视口三主题复验。 短窗口优先显示审批和澄清卡片，输入区可随会话滚动到达。布局、允许、过期与澄清 4 项浏览器专项通过，Edge 完成四个标准视口和两个短视口的三主题复验。",
+      "next": "W23–W25 已交付，开发队列清空：插件与 MCP 工具从「可用工具 → 填写参数」按公开字段生成可编辑草稿，生成前复核 Agent／会话／档位／授权／定义／插件快照；搜索换词立即撤旧请求，分页按 list_version 发现授权或工具集合变化后撤页并从起点重读；选中插件工具在参数表单打开与确认时只读核对所选修订缓存（verified／drift_confirmed／cache_missing／not_authorized），漂移阻止写草稿，缓存缺失沿用执行中重建路径。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告。正式验收、全量、候选冻结、打包与真机按约定暂缓。见 [W23–W25 记录](WORKWEB_W23_W25_2026-12-07.md) 与 [证据](evidence/workweb-w23-w25-2026-12-07.json)；节点分支 `workweb-w23-w25`，提交 `bf879972d3011e454d2f1ec8f5900354a3213fe0`，已推送 Gitee 与 GitHub（共享工作树快照，主线未合并）。W22 已交付：发送前按 Agent／会话／档位／有效授权只读查询工具与公开参数（GET /runtime-tools，不创建会话或 Run；新会话可查，跨 Agent、私有 Worker／Ticket 会话 404，QQ 会话只读不可用）；主会话工具条「可用工具」与「全部功能 → 动态工具与回合专属工具」打开同一面板；公开参数展示、搜索、分页，files_read／files_write／files_search／browser_*／visual_subagent 复用既有预填表单只写可编辑草稿，由用户显式发送并走原 Run。开发专项 59 项通过（HTTP 授权范围与 OpenAPI 对照、API 对照、目录守卫、目录浏览器、默认入口路径），另关键复跑 3 项；Pyright 521 文件 0 错误 0 警告，Ruff／格式通过。目录 v37 共 173 项，按去向 161 原生／6 会话预填／3 只读／3 离线／0 待合同；OpenAPI 274 操作／223 路径。正式验收、全量、候选冻结、打包与真机按要求暂缓。W19–W21 已交付：MCP 授权链接只随当前服务器显示，切换即撤下文案、href 与状态，回环后可重连复查；主会话 Run 快照显示本轮实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验无新阻断。目录 v36 共 173 项，按去向 160 原生／6 会话预填／3 只读／3 离线／1 待合同（运行前动态枚举）。W19–W21 已冻结候选 3d47cae2 并从独立检出完成同源全量（9213 收集、9185 通过、0 失败、28 项 Windows 平台跳过、4344.19 秒）、候选闸门（7/8；唯一 blocker 为零跳过要求与 Windows 平台跳过冲突）、包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内业务 14 项。外部平台、真实账号设备与 72 小时条件见 RC、WIN、MAC、LINUX、SOAK 与候选记录。W18 候选 d6bf8d44 的历史结果见 RC。进展／任务看板已交付并在合并树复验（见 WORKWEB_BOARD_2026-12-07）：五列状态卡片、搜索与状态筛选、展开复用执行记录与配置快照，配色 teal／amber／review／ok／danger 走令牌单源；任务页仍为会话 todos 只读投影，无新建入口。 WorkWeb 主会话已接入模型额度、限流、计费与鉴权失败提醒，提醒随回合保留。模型流、内核回退与压缩、HTTP、WorkWeb 会话及队列共 90 项专项通过，其中额度回执与会话提醒在 Windows 开发工作树复验；Edge 四视口三主题验收。本批源码的全量验证待后续集成。 审批过期时主会话保留「审批已超时」，调用过程标明待审批的工具未执行。超时、允许及拒绝 3 项浏览器专项通过，Edge 四视口三主题复验。 短窗口优先显示审批和澄清卡片，输入区可随会话滚动到达。布局、允许、过期与澄清 4 项浏览器专项通过，Edge 完成四个标准视口和两个短视口的三主题复验。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
         "docs/v/WORKWEB_MASTER_PLAN.md",
@@ -259,8 +352,7 @@
         "docs/v/WORKWEB_W22_2026-12-07.md",
         "docs/v/evidence/workweb-w22-2026-12-07.json",
         "docs/v/WORKWEB_W23_W25_2026-12-07.md",
-        "docs/v/evidence/workweb-w23-w25-2026-12-07.json",
-        "docs/v/WORKWEB_GIT_CLOSEOUT_2026-12-07.md"
+        "docs/v/evidence/workweb-w23-w25-2026-12-07.json"
       ]
     },
     {
@@ -338,9 +430,10 @@
       "id": "WIN-SYNC",
       "title": "Windows 与 Mac 最新提交同步核对",
       "status": "implemented_scoped_passed",
-      "next": "2026-11-30 Windows：三个本地工作树已快进至 b0e8accd86031002fc5a2ad119906d571537d359，master/v2 与 Gitee 同点。保留原 stash、全部未提交 WorkWeb 源码及三份计划文档；清除上一轮残留文档冲突和重复段落，旧 v2 检查点另存为历史段。WorkWeb 61 项通过（313.46 秒），架构/导航/状态 28 项通过（14.60 秒），OWA/Body/调度/迁移/委派与调用方 259 项通过、25 项 macOS 平台跳过（1547.07 秒）。合计 348 通过、0 失败、0 错误；未跑当前源码全仓及 Mac 实机。GitHub master/v2 仍落后 Gitee；本次没有提交或推送其他会话的在途改动。",
+      "next": "2026-11-30 Windows：三个本地工作树已快进至 b0e8accd86031002fc5a2ad119906d571537d359，master/v2 与 Gitee 同点。保留原 stash、全部未提交 WorkWeb 源码及三份计划文档；清除上一轮残留文档冲突和重复段落，旧 v2 检查点另存为历史段。WorkWeb 61 项通过（313.46 秒），架构/导航/状态 28 项通过（14.60 秒），OWA/Body/调度/迁移/委派与调用方 259 项通过、25 项 macOS 平台跳过（1547.07 秒）。合计 348 通过、0 失败、0 错误；未跑当前源码全仓及 Mac 实机。GitHub master/v2 仍落后 Gitee；本次没有提交或推送其他会话的在途改动。 2026-12-01 只读补核：两库 master 已同为 74b12be1，Gitee v2=b0e8accd、GitHub v2=d4ce97ea 仍不同；这是当前快照，未在本次文档收尾中集成或推送，交付前需重新回读并核对差异。",
       "evidence": [
-        "docs/v/evidence/windows-sync-2026-11-30.json"
+        "docs/v/evidence/windows-sync-2026-11-30.json",
+        "docs/v/evidence/workweb-w053-audit-2026-12-01.json"
       ]
     }
   ]

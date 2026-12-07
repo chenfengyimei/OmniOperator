@@ -23,6 +23,47 @@ class UiModel:
         return ModelReply("V2 test reply", cost_micro=0)
 
 
+class EngineeringUiModel:
+    """Deterministic red-to-green repair used by the DEV-01 Run detail UI scenario.
+
+    The script writes a file, runs an identical check command that fails, fixes the file
+    and re-runs the same command successfully. The fixtures pre-create the check script,
+    so only ``answer.txt`` belongs to the run's delivered files.
+    """
+
+    def __init__(self):
+        import hashlib
+        import sys
+
+        fixed = "fixed contents"
+        self.commands = [
+            ("files_write", {"path": "answer.txt", "content": "first contents"}),
+            (
+                "shell_execute",
+                {"argv": [sys.executable, "-I", "verify.py"], "cwd": ".", "verify_paths": ["answer.txt"]},
+            ),
+            (
+                "files_write",
+                {
+                    "path": "answer.txt",
+                    "content": fixed,
+                    "expected_sha256": hashlib.sha256(b"first contents").hexdigest(),
+                },
+            ),
+            (
+                "shell_execute",
+                {"argv": [sys.executable, "-I", "verify.py"], "cwd": ".", "verify_paths": ["answer.txt"]},
+            ),
+        ]
+
+    async def complete(self, messages, tools, settings):
+        if not self.commands:
+            return ModelReply("Repaired and verified.", cost_micro=0)
+        name, arguments = self.commands.pop(0)
+        assert name in {tool.name for tool in tools}
+        return ModelReply("", (Invocation("engineering-" + str(len(self.commands)), name, arguments),), cost_micro=0)
+
+
 class OwaUiModel(UiModel):
     async def complete(self, messages, tools, settings):
         offers = {tool.name for tool in tools}
@@ -94,9 +135,13 @@ def v2_server(tmp_path, request):
 
     credential_backend = _credential_fixture(request)
     omniweave = getattr(request, "param", None) == "omniweave"
+    if getattr(request, "param", None) == "engineering":
+        model = EngineeringUiModel()
+    else:
+        model = OwaUiModel() if omniweave else UiModel()
     app = http_app(
         tmp_path,
-        model=OwaUiModel() if omniweave else UiModel(),
+        model=model,
         omniweave_mode="enabled" if omniweave else "off",
         delivery_ports={"qq": FakePort()} if getattr(request, "param", None) == "delivery" else None,
         credential_backend=credential_backend,

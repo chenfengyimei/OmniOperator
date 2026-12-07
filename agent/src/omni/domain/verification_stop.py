@@ -10,6 +10,7 @@ from .contracts import JSON
 
 MAX_VERIFY_NUDGES = 2
 MAX_NUDGE_TOOLS = 8
+MAX_NUDGE_CHECKS = 4
 FILE_WRITES = frozenset({"files_write", "files_patch"})
 
 
@@ -103,31 +104,56 @@ def unverified_writes(writes: Sequence[Mapping[str, JSON]]) -> list[str]:
 
 
 def build_verify_nudge(
-    writes: Sequence[Mapping[str, JSON]], attempts: int, max_attempts: int = MAX_VERIFY_NUDGES
+    writes: Sequence[Mapping[str, JSON]],
+    attempts: int,
+    max_attempts: int = MAX_VERIFY_NUDGES,
+    *,
+    followups: Sequence[str] = (),
 ) -> str | None:
     """Return a synthetic follow-up when applied writes lack fresh verification evidence.
 
     ``writes`` are this run's applied write receipts ({tool, verification}); ``attempts`` is the
-    number of nudges already issued. Returns None when nothing is unverified or the bounded
-    follow-up budget is exhausted, so the caller finishes with the candidate answer.
+    number of nudges already issued. ``followups`` are model-facing lines for unresolved
+    engineering checks derived from the same receipts (DEV-01). Returns None when nothing is
+    unverified or the bounded follow-up budget is exhausted, so the caller finishes with the
+    candidate answer.
     """
     if attempts >= max_attempts:
         return None
     pending = unverified_writes(writes)
-    if not pending:
+    checks = [line.strip() for line in followups if isinstance(line, str) and line.strip()][:MAX_NUDGE_CHECKS]
+    if not pending and not checks:
         return None
-    shown = pending[:MAX_NUDGE_TOOLS]
-    lines = [f"- {name}" for name in shown]
-    if len(pending) > MAX_NUDGE_TOOLS:
-        lines.append(f"- ... and {len(pending) - MAX_NUDGE_TOOLS} more")
-    listed = "\n".join(lines)
+    check_section = ""
+    if checks:
+        listed_checks = "\n".join(f"- {line}" for line in checks)
+        check_section = (
+            "\n\nUnresolved engineering checks from the recorded action receipts:\n\n"
+            f"{listed_checks}\n\n"
+            "Repair what fails, then re-run the SAME check command (same argv and working "
+            "directory) and read the changed files back or observe the postcondition."
+        )
+    if pending:
+        shown = pending[:MAX_NUDGE_TOOLS]
+        lines = [f"- {name}" for name in shown]
+        if len(pending) > MAX_NUDGE_TOOLS:
+            lines.append(f"- ... and {len(pending) - MAX_NUDGE_TOOLS} more")
+        listed = "\n".join(lines)
+        return (
+            "[System: You applied changes this turn, but these write actions carry no verification "
+            "evidence in their structured receipts:\n\n"
+            f"{listed}"
+            f"{check_section}\n\n"
+            "Run a concrete verification now (read the change back, run the relevant check or observe "
+            "the postcondition), repair anything that fails, and report the evidence you actually "
+            "observed. Your final answer text and task-list checkboxes are NOT success evidence; only "
+            "a structured action verification counts. If verification is not possible, explain the "
+            "concrete blocker instead of claiming the work is fully verified.]"
+        )
     return (
-        "[System: You applied changes this turn, but these write actions carry no verification "
-        "evidence in their structured receipts:\n\n"
-        f"{listed}\n\n"
-        "Run a concrete verification now (read the change back, run the relevant check or observe "
-        "the postcondition), repair anything that fails, and report the evidence you actually "
-        "observed. Your final answer text and task-list checkboxes are NOT success evidence; only "
-        "a structured action verification counts. If verification is not possible, explain the "
-        "concrete blocker instead of claiming the work is fully verified.]"
+        "[System: This turn left engineering checks unresolved in its structured receipts:\n\n"
+        f"{check_section.lstrip(chr(10))}\n\n"
+        "Do the repair and the verification now. Your final answer text and task-list checkboxes are "
+        "NOT success evidence; only a structured action verification counts. If verification is not "
+        "possible, explain the concrete blocker instead of claiming the work is fully verified.]"
     )

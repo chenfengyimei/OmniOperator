@@ -17,6 +17,8 @@
 
 WorkWeb W01–W25 的开发队列已结清。主线集成从已交付分支提取正式入口、完整功能与调用方，现行交接从两库同一版本的 `v2`／`master` 接续。发布候选、全量、真机与 72 小时仍按各自任务行处理。[主线集成记录](WORKWEB_GIT_CLOSEOUT_2026-12-07.md) · [总计划](WORKWEB_MASTER_PLAN.md)
 
+V2 长程工程任务已排入 DEV-01 至 DEV-09，以 [开发计划](AGENT_ENGINEERING_PLAN.md) 为范围、[开发台账](tasks.json) 为进度依据。DEV-01（工程交付证据与修复后判定）已在 `dev-receipts` 分支交付：Run 详情新增可选 `delivery` 摘要（目标、变更文件版本、检查命令与退出码、先红后绿两次尝试、仍缺证据），同一检查命令与工作目录且复跑观察版本等于最终交付版本才采信；未满足检查进入有界 verify-on-stop 提醒，V2 执行时间线与 WorkWeb 工作进展快照可见。批末串行专项 45 项通过（含 2 项浏览器），HTTP 调用方整文件 8 项通过；全量未跑。下一项 DEV-02.1 仓库基线、未提交差异与隔离工作区。[证据](evidence/dev01-engineering-delivery-2026-12-07.json)
+
 WorkWeb W23–W25 已交付：插件与 MCP 工具按公开参数生成可编辑草稿（生成前复核 Agent、会话、档位、授权、定义与插件快照，用户显式发送后走原 Run）；换搜索词立即撤旧请求，分页按 `list_version` 发现授权/集合变化后撤页重读；选中插件工具只读核对所选修订缓存，漂移阻止写草稿、缓存缺失沿用执行中重建。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告；目录 v37 共 173 项，待合同项归零；开发队列清空。正式验收、全量、候选冻结与真机暂缓。[W23–W25 交付记录](WORKWEB_W23_W25_2026-12-07.md) · [总计划](WORKWEB_MASTER_PLAN.md) · [复制开发提示词](WORKWEB_HANDOFF_PROMPT.md#复制到新会话)
 
 WorkWeb 的 2026-12-07 开发收尾 W19–W21 已交付：MCP 授权链接只随当前服务器显示并在切换时撤下，`protocol.oauth_callback` 已接回 MCP 面板；主会话 Run 快照的「本轮工具」显示实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验未发现新阻断。目录 v36 共 173 项，按去向为原生 160、会话预填 6、只读 3、离线 3、待合同 1（运行前动态枚举）。受影响专项与直接调用方 63 项通过，五条日常路径 11 项通过，48 张四视口三主题截图仅留本机。W19–W21 已冻结候选 `3d47cae2` 并从独立检出完成同源全量与候选检查：9213 项收集、9185 通过、0 失败、28 项 Windows 平台跳过（4344.19 秒）；闸门 7/8 通过，唯一 blocker 为零跳过要求与 Windows 平台跳过冲突；包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内 WorkWeb 业务 14 项通过。下一步按 RC、WIN、MAC、LINUX、SOAK 补外部平台、真实账号设备与 72 小时。[W19–W21 记录](WORKWEB_W19_W20_W21_2026-12-07.md) · [开发收尾计划](WORKWEB_DEVELOPMENT_PLAN_2026-12-07.md) · [复制接手提示词](WORKWEB_HANDOFF_PROMPT.md)
