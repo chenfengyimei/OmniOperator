@@ -4205,6 +4205,30 @@ run_task_bindings = scoped(
         name="identity",
     ),
 )
+task_plans = scoped(
+    "task_plans",
+    Column("session_id", String(36), nullable=False),
+    Column("revision", Integer, nullable=False),
+    Column("goal_revision", Integer, nullable=False, server_default="0"),
+    Column("goal", Text, nullable=False, server_default=""),
+    Column("items", JSON, nullable=False),
+    Column("plan_sha256", String(64), nullable=False, server_default=""),
+    Column("session_epoch", Integer, nullable=False, server_default="0"),
+    Column("state", String(16), nullable=False, server_default="active"),
+    Column("updated_at", String(40), nullable=False),
+    scoped_fk("session_id", "sessions"),
+    UniqueConstraint("session_id"),
+    CheckConstraint(
+        "typeof(revision)='integer' AND revision BETWEEN 1 AND 1000000000 "
+        "AND typeof(goal_revision)='integer' AND goal_revision BETWEEN 0 AND 1000000000 "
+        "AND length(goal)<=4000 AND json_valid(items) AND json_type(items)='array' "
+        "AND json_array_length(items)<=32 AND length(CAST(items AS BLOB))<=48000 "
+        "AND (length(plan_sha256)=0 OR (length(plan_sha256)=64 AND plan_sha256 NOT GLOB '*[^0-9a-f]*')) "
+        "AND typeof(session_epoch)='integer' AND session_epoch>=0 "
+        "AND length(state) BETWEEN 1 AND 16 AND length(updated_at) BETWEEN 1 AND 40",
+        name="bounds",
+    ),
+)
 
 
 # Compute once after every object-owning table is declared; live queries and

@@ -63,6 +63,7 @@ from .run_checkpoint_repository import RunCheckpointRepositories
 from .schedule_repository import ScheduleRepositories
 from .session_search_repository import SessionSearchRepositories
 from .skill_repository import SkillRepositories
+from .task_plan_repository import TaskPlanRepositories
 from .terminal_review_repository import TerminalReviewRepositories
 from .todo_repository import TodoRepositories
 
@@ -108,6 +109,7 @@ class Repositories(
     EventRetentionRepositories,
     HistoryRepositories,
     IsolationRepositories,
+    TaskPlanRepositories,
     SessionSearchRepositories,
     ObjectRepositories,
     OmniWeaveRepositories,

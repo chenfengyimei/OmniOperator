@@ -73,6 +73,7 @@ from ..application.omniweave import OmniWeaveService
 from ..application.operations import OperationsService
 from ..application.people import PeopleService, PeopleServices
 from ..application.persona import PersonaGrowthService
+from ..application.planning import TaskPlanService
 from ..application.ports import (
     AsyncSecretPort,
     Clock,
@@ -587,6 +588,7 @@ async def open_instance(
             memory_semantics=memory.semantics,
             skills=skills,
             todos=TodoService(database) if capabilities is None else None,
+            plan=TaskPlanService(database, clock) if capabilities is None else None,
             reflections=learning.reflections if capabilities is None else None,
             delegation_enabled=capabilities is None if delegation_enabled is None else delegation_enabled,
             worker_workspace=WorkerWorkspaces(paths.home).prepare if omniweave_mode == "dispatch" else None,

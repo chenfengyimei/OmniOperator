@@ -36,6 +36,15 @@ from ..domain.repetition import is_degenerate_reply
 from ..domain.routing import DISCOVER_TOOLS, REQUEST_MODE, discover, select_tools, tool_window
 from ..domain.routing import notice as route_notice
 from ..domain.settings import Settings, agent_settings_value, settings_value
+from ..domain.task_plan import (
+    MAX_CONSECUTIVE_FAILURES,
+    MAX_IDENTICAL_FAILURES,
+    TASK_PLAN,
+    digest_line,
+    failure_digest,
+    plan_status,
+    recovery_advice,
+)
 from ..domain.todos import TODO_LIST
 from ..domain.tool_batch import BatchEntry, plan_tool_batch
 from ..domain.turn_prompt import TurnPrompt, append_runtime_notice
@@ -50,6 +59,7 @@ from .images import ImageService
 from .isolation import IsolationService
 from .memory_semantics import MemorySemanticService
 from .model_calls import ModelCalls
+from .planning import TaskPlanService
 from .ports import (
     Clock,
     DatabasePort,
@@ -76,6 +86,7 @@ _CONTROL_NAMES = frozenset(
         REQUEST_MODE.name,
         DELEGATE_TASK.name,
         TODO_LIST.name,
+        TASK_PLAN.name,
         CLARIFY.name,
         REFLECTION.name,
         DISCOVER_TOOLS.name,
@@ -106,6 +117,7 @@ class Application:
         memory_semantics: MemorySemanticService | None = None,
         skills: SkillService | None = None,
         todos: TodoService | None = None,
+        plan: TaskPlanService | None = None,
         reflections: ReflectionService | None = None,
         delegation_enabled: bool = False,
         worker_workspace: Callable[[str], str] | None = None,
@@ -130,6 +142,7 @@ class Application:
         self._memory_semantics = memory_semantics
         self._skills = skills
         self._todos = todos
+        self._plan = plan
         self._reflections = reflections
         if REFLECTION.name in self._tools and reflections:
             raise ValueError("Reflection control name is reserved")
@@ -150,10 +163,20 @@ class Application:
             hooks.bind(self)
         self._child_ids: set[str] = set()
         self._worker_ids: set[str] = set()
+        # Runs parked on human approval/clarification or child dependencies yield owner
+        # concurrency so independent work can proceed.
+        self._parked: set[str] = set()
+        # Bounded retry/no-progress accounting per (agent, run): identical failed calls
+        # cannot loop, and a streak of failures stops with a recoverable reason.
+        self._failure_counts: dict[tuple[str, str], dict[str, int]] = {}
+        self._consecutive_failures: dict[tuple[str, str], int] = {}
+        self._last_failure: dict[tuple[str, str], Record] = {}
         if delegation_enabled and DELEGATE_TASK.name in self._tools:
             raise ValueError("Delegation control name is reserved")
         if todos is not None and TODO_LIST.name in self._tools:
             raise ValueError("Task-plan control name is reserved")
+        if plan is not None and TASK_PLAN.name in self._tools:
+            raise ValueError("Engineering-plan control name is reserved")
         if clarify is not None and CLARIFY.name in self._tools:
             raise ValueError("Clarify control name is reserved")
         self._last_probe = 0.0
@@ -313,7 +336,12 @@ class Application:
                     await self._db.write(lambda u: u.probe_write())
                     self._last_probe = self._clock.monotonic()
                 await self._db.write(lambda u: u.renew_run_leases())
-                room = self._concurrency - (len(self._active) - len(self._child_ids))
+                occupied = sum(
+                    1
+                    for active_id in self._active
+                    if active_id not in self._child_ids and active_id not in self._parked
+                )
+                room = self._concurrency - occupied
                 if self._worker_workspace is not None:
                     await self._db.write(lambda u: u.omniweave_mailbox_tick())
                 if room > 0 and self._omniweave_delivery is not None:
@@ -375,6 +403,7 @@ class Application:
     def _completed(self, run_id: str) -> None:
         self._child_ids.discard(run_id)
         self._worker_ids.discard(run_id)
+        self._parked.discard(run_id)
         item = self._active.pop(run_id, None)
         if item is not None and not item[1].cancelled():
             error = item[1].exception()
@@ -609,6 +638,8 @@ class Application:
             controls.append(Capability(REFLECTION, self._reflections))
         if self._todos is not None and not remote:
             controls.append(Capability(TODO_LIST, self._todos))
+        if self._plan is not None and not remote:
+            controls.append(Capability(TASK_PLAN, self._plan))
         if self._clarify is not None and not remote:
             controls.append(Capability(CLARIFY, self._clarify))
         registry = (
@@ -682,6 +713,7 @@ class Application:
             + handoff_notice
         )
         todo_notice = await self._todo_notice(agent_id, run_id, tools)
+        plan_notice = await self._plan_notice(agent_id, run_id, tools)
         reflection_notice = ""
         if self._reflections and any(t.name == REFLECTION.name for t in tools):
             reflection_notice = await self._reflections.notice(agent_id, run_id)
@@ -694,7 +726,7 @@ class Application:
                     settings,
                     tools,
                     extra_notice=initial_notice,
-                    tail_notice=todo_notice + reflection_notice,
+                    tail_notice=todo_notice + plan_notice + reflection_notice,
                 )
                 break
             except BusinessError as exc:
@@ -711,7 +743,7 @@ class Application:
                 await self._db.read(lambda u: u.omniweave_sanitize_mailbox_context(agent_id, run_id, messages))
             )
         notice = str(prepared["notice"])
-        prompt = TurnPrompt.capture(messages, notice + initial_notice + todo_notice)
+        prompt = TurnPrompt.capture(messages, notice + initial_notice + todo_notice + plan_notice)
         next_step = int(cast(int, resumed["next_step"])) if resumed else 0
         if resumed:
             append_runtime_notice(
@@ -737,7 +769,8 @@ class Application:
                     if self._skills and not remote and workspace is None
                     else ""
                 )
-                + await self._todo_notice(agent_id, run_id, tools),
+                + await self._todo_notice(agent_id, run_id, tools)
+                + await self._plan_notice(agent_id, run_id, tools),
             )
             reply, settings, tools = await self._call_turn_model(
                 agent_id,
@@ -791,6 +824,7 @@ class Application:
             exposed = await self._execute_tool_round(
                 agent_id, run_id, run, reply, messages, settings, registry, tools, eligible, exposed
             )
+            self._check_progress(agent_id, run_id)
         if delegated:
             raise BusinessError("step_budget_exceeded", "The run reached its step limit")
         # Bounded convergence grace: one final no-tool wrap-up within the fee budget.
@@ -1033,6 +1067,15 @@ class Application:
             raise
         identities = [str(child["run_id"]) for child in children]
         self._wake.set()
+        self._park(parent_id)
+        try:
+            return await self._delegation_join(agent_id, parent_id, identities, arguments)
+        finally:
+            self._unpark(parent_id)
+
+    async def _delegation_join(
+        self, agent_id: str, parent_id: str, identities: list[str], arguments: Record
+    ) -> ActionResult:
         while True:
             await self._checkpoint(agent_id, parent_id)
             values = await self._db.read(
@@ -1111,8 +1154,124 @@ class Application:
             else ""
         )
 
+    async def _plan_notice(self, agent_id: str, run_id: str, tools: tuple[ToolSpec, ...]) -> str:
+        if self._plan is None or not any(t.name == TASK_PLAN.name for t in tools):
+            return ""
+        try:
+            return await self._plan.notice(agent_id, run_id)
+        except BusinessError:
+            # A plan source race must not block the ordinary turn; the next step retries.
+            return ""
+
+    def _park(self, run_id: str) -> None:
+        """A run waiting for a human decision or a dependency yields owner concurrency."""
+        if run_id not in self._parked:
+            self._parked.add(run_id)
+            self._wake.set()
+
+    def _unpark(self, run_id: str) -> None:
+        if run_id in self._parked:
+            self._parked.discard(run_id)
+            self._wake.set()
+
+    def _check_progress(self, agent_id: str, run_id: str) -> None:
+        key = (agent_id, run_id)
+        failures = self._consecutive_failures.get(key, 0)
+        if failures < MAX_CONSECUTIVE_FAILURES:
+            return
+        digest = self._last_failure.get(key)
+        detail = digest_line(digest) if digest else "no failure digest"
+        self._consecutive_failures.pop(key, None)
+        raise BusinessError(
+            "repeated_no_progress",
+            "The run made no progress after repeated tool failures; last: " + detail,
+        )
+
+    def _retry_guard(self, agent_id: str, run_id: str, name: str, arguments: Record) -> ActionResult | None:
+        """Refuse an identical tool call after repeated failures; the model must change approach."""
+        key = (agent_id, run_id)
+        signature = json.dumps([name, arguments], ensure_ascii=False, sort_keys=True)
+        failures = self._failure_counts.get(key, {}).get(signature, 0)
+        if failures < MAX_IDENTICAL_FAILURES:
+            return None
+        digest = self._last_failure.get(key)
+        return ActionResult(
+            Outcome.ERROR,
+            "retry_limit_reached: this exact tool call already failed "
+            + str(failures)
+            + " times; change the arguments or first read the recorded failure diagnostics."
+            + ("\n" + digest_line(digest) if digest else ""),
+            error_code="retry_limit_reached",
+            data={"failure_digest": cast(JSON, digest) if digest else None},
+        )
+
+    def _annotate_failure(
+        self, agent_id: str, run_id: str, name: str, arguments: Record, result: ActionResult
+    ) -> ActionResult:
+        key = (agent_id, run_id)
+        if result.status == Outcome.OK and result.effect != Effect.UNKNOWN:
+            self._failure_counts.pop(key, None)
+            self._consecutive_failures.pop(key, None)
+            self._last_failure.pop(key, None)
+            return result
+        if result.status in {Outcome.DENIED, Outcome.CANCELLED}:
+            # An owner decision is not a failed attempt and must not feed no-progress limits.
+            return result
+        signature = json.dumps([name, arguments], ensure_ascii=False, sort_keys=True)
+        counts = self._failure_counts.setdefault(key, {})
+        counts[signature] = counts.get(signature, 0) + 1
+        self._consecutive_failures[key] = self._consecutive_failures.get(key, 0) + 1
+        data = result.data if isinstance(result.data, dict) else {}
+        digest = failure_digest(
+            tool=name,
+            state=result.status.value,
+            effect=result.effect.value,
+            error_code=result.error_code,
+            exit_code=data.get("exit_code") if isinstance(data, dict) else None,
+            text=result.text,
+        )
+        self._last_failure[key] = digest
+        if result.status in {Outcome.ERROR, Outcome.UNKNOWN} and result.effect != Effect.NONE:
+            return ActionResult(
+                result.status,
+                result.text + "\n" + digest_line(digest),
+                result.effect,
+                error_code=result.error_code,
+                retryable=result.retryable,
+                artifacts=result.artifacts,
+                verification=result.verification,
+                data={**data, "failure_digest": cast(JSON, digest)},
+                images=result.images,
+            )
+        if result.status in {Outcome.ERROR, Outcome.UNKNOWN} and result.effect == Effect.NONE:
+            return ActionResult(
+                result.status,
+                result.text + "\n" + digest_line(digest),
+                result.effect,
+                error_code=result.error_code,
+                retryable=result.retryable,
+                artifacts=result.artifacts,
+                verification=result.verification,
+                data={**data, "failure_digest": cast(JSON, digest)},
+                images=result.images,
+            )
+        return result
+
     async def session_todos(self, agent_id: str, session_id: str) -> Record:
         return await self._db.read(lambda u: u.todo_get(agent_id, session_id))
+
+    async def session_task_plan(self, agent_id: str, session_id: str) -> Record:
+        """Read-only engineering plan projection for the owner; empty when none is registered."""
+        if self._plan is None:
+            return {
+                "session_id": session_id,
+                "revision": 0,
+                "goal_revision": 0,
+                "goal": "",
+                "items": [],
+                "status": None,
+            }
+        return await self._plan.status(agent_id, session_id)
 
     async def _end_error(self, agent_id: str, run_id: str, target: str, code: str) -> None:
         def end(u: UnitOfWork) -> None:
@@ -1160,6 +1319,15 @@ class Application:
                 return ActionResult(Outcome.ERROR, exc.message, error_code=exc.code)
             raise
         clarification_id = str(request["id"])
+        self._park(run_id)
+        try:
+            return await self._clarify_poll(agent_id, run_id, questions, clarification_id)
+        finally:
+            self._unpark(run_id)
+
+    async def _clarify_poll(
+        self, agent_id: str, run_id: str, questions: list[dict[str, JSON]], clarification_id: str
+    ) -> ActionResult:
         while True:
             await self._checkpoint(agent_id, run_id)
             current = await self._db.read(lambda u: u.clarification(agent_id, clarification_id))
@@ -1200,6 +1368,8 @@ class Application:
         ):
             return BatchEntry(call.name)
         if call.name == TODO_LIST.name and call.name in batch_registry and self._todos is not None:
+            return BatchEntry(call.name)
+        if call.name == TASK_PLAN.name and call.name in batch_registry and self._plan is not None:
             return BatchEntry(call.name)
         if call.name == CLARIFY.name and call.name in batch_registry and self._clarify is not None:
             return BatchEntry(call.name)
@@ -1337,6 +1507,13 @@ class Application:
                 operation_id=run_id,
                 context=InvocationContext(agent_id, run_id, session_id, policy),
             )
+        if call.name == TASK_PLAN.name and call.name in batch_registry and self._plan is not None:
+            return await self._plan.invoke(
+                call.name,
+                call.arguments,
+                operation_id=run_id,
+                context=InvocationContext(agent_id, run_id, session_id, policy),
+            )
         if call.name == CLARIFY.name and call.name in batch_registry and self._clarify is not None:
             return await self._clarify_wait(agent_id, run_id, call.arguments, policy)
         if call.name in registry and call.name not in batch_registry:
@@ -1406,6 +1583,9 @@ class Application:
             return ActionResult(
                 Outcome.ERROR, "Tool arguments do not match its schema", error_code="invalid_tool_arguments"
             )
+        refused = self._retry_guard(agent_id, run_id, name, arguments)
+        if refused is not None:
+            return refused
         if self._task_extensions is not None:
             denial = await self._task_extensions.guard_dispatch(agent_id, run_id, name)
             if denial is not None:
@@ -1474,20 +1654,29 @@ class Application:
             # before any dispatch so a crash can replay the receipt instead of re-running.
             await self._db.write(lambda u: u.omniweave_job_bind(agent_id, job_bind, action_id))
         if cap.spec.writes:
-            while True:
-                await self._checkpoint(agent_id, run_id)
-                current = await self._db.read(lambda u: u.action(agent_id, action_id))
-                if current["state"] == "denied":
-                    return ActionResult(Outcome.DENIED, "Owner denied this action", error_code="approval_denied")
-                if current["state"] == "cancelled":
-                    return ActionResult(Outcome.DENIED, "Action authorization was revoked", error_code="action_revoked")
-                if current["state"] == "approved":
-                    break
-                # Read action state and approval expiry from one snapshot. A
-                # separate pending-list query races with the owner's approval.
-                if current["approval_state"] != "pending" or str(current["approval_expires_at"]) <= self._clock.now():
-                    raise BusinessError("approval_expired", "Action approval expired")
-                await asyncio.sleep(0.1)
+            self._park(run_id)
+            try:
+                while True:
+                    await self._checkpoint(agent_id, run_id)
+                    current = await self._db.read(lambda u: u.action(agent_id, action_id))
+                    if current["state"] == "denied":
+                        return ActionResult(Outcome.DENIED, "Owner denied this action", error_code="approval_denied")
+                    if current["state"] == "cancelled":
+                        return ActionResult(
+                            Outcome.DENIED, "Action authorization was revoked", error_code="action_revoked"
+                        )
+                    if current["state"] == "approved":
+                        break
+                    # Read action state and approval expiry from one snapshot. A
+                    # separate pending-list query races with the owner's approval.
+                    if (
+                        current["approval_state"] != "pending"
+                        or str(current["approval_expires_at"]) <= self._clock.now()
+                    ):
+                        raise BusinessError("approval_expired", "Action approval expired")
+                    await asyncio.sleep(0.1)
+            finally:
+                self._unpark(run_id)
         lock = self._resources.setdefault(cap.spec.resource or name, asyncio.Lock())
         failure: BaseException | None = None
         async with lock:
@@ -1512,17 +1701,24 @@ class Application:
                     )
                     if not isinstance(cast(object, result), ActionResult):
                         raise TypeError("Capability must return ActionResult")
+                    result = self._annotate_failure(agent_id, run_id, name, arguments, result)
                     if measured:
                         measured.result(result.status)
             except TimeoutError:
                 # A dispatched capability exceeded its bound. For write-capable tools the
                 # external effect is unknown; the receipt still records the actual reason
                 # instead of collapsing every failure into a generic interruption.
-                result = ActionResult(
-                    Outcome.UNKNOWN if cap.spec.writes else Outcome.ERROR,
-                    "Command timed out before a settled receipt was observed",
-                    Effect.UNKNOWN if cap.spec.writes else Effect.NONE,
-                    error_code="command_timeout" if name == "shell_execute" else "capability_timeout",
+                result = self._annotate_failure(
+                    agent_id,
+                    run_id,
+                    name,
+                    arguments,
+                    ActionResult(
+                        Outcome.UNKNOWN if cap.spec.writes else Outcome.ERROR,
+                        "Command timed out before a settled receipt was observed",
+                        Effect.UNKNOWN if cap.spec.writes else Effect.NONE,
+                        error_code="command_timeout" if name == "shell_execute" else "capability_timeout",
+                    ),
                 )
             except BaseException as exc:  # noqa: BLE001 -- settle unknown on cancellation before it propagates
                 failure = exc
@@ -1627,6 +1823,7 @@ class Application:
             offer(capability.spec, "builtin", "内置", "内置工具；发送后按档位与授权提供。")
         if self._todos is not None:
             offer(TODO_LIST, "control", "回合控制", "会话任务清单控制；随回合提供。")
+            offer(TASK_PLAN, "control", "回合控制", "工程计划控制（验收条件/依赖/下一步）；随回合提供。")
         if self._clarify is not None:
             offer(CLARIFY, "control", "回合控制", "向用户发起澄清；随回合提供。")
         if self._reflections is not None and await self._reflections.available(agent_id):
@@ -1764,9 +1961,39 @@ class Application:
     async def run_configuration(self, agent_id: str, run_id: str) -> Record:
         return await self._db.read(lambda u: u.run_settings(agent_id, run_id))
 
+    def _plan_projection(self, u: UnitOfWork, run: Record, delivery: Record | None) -> Record | None:
+        try:
+            plan = u.task_plan_get(str(run["agent_id"]), str(run["session_id"]))
+        except BusinessError:
+            return None
+        items = cast(list[Mapping[str, JSON]], plan["items"])
+        if not plan["revision"] and not items and not plan["goal"]:
+            return None
+        status = plan_status(
+            items,
+            goal_revision=cast(int, plan["goal_revision"]),
+            now=self._clock.now(),
+        )
+        missing = [row.get("code") for row in (delivery or {}).get("pending") or [] if isinstance(row, dict)]
+        return {
+            "revision": plan["revision"],
+            "goal_revision": plan["goal_revision"],
+            "goal": plan["goal"],
+            "next_action": status["next_action"],
+            "counts": status["counts"],
+            "blocked": [
+                {"id": row["id"], "reason": row["reason"]}
+                for row in cast(list[Mapping[str, JSON]], status["items"])
+                if row["reason"] in {"dependency_pending", "marked_blocked"}
+            ][:8],
+            "missing_evidence": cast(JSON, missing[:8]),
+        }
+
     async def get_run(self, agent_id: str, run_id: str) -> Record:
         def report(u: UnitOfWork) -> Record:
             run = u.get_run(agent_id, run_id)
+            delivery: Record | None = None
+            continuation: Record | None = None
             if run["state"] in TERMINAL_RUNS:
                 run["completion"] = u.run_completion(agent_id, run_id)
                 # DEV-01: optional engineering delivery summary; absent for runs without
@@ -1777,6 +2004,15 @@ class Application:
                 continuation = u.run_continuation(agent_id, run_id)
                 if continuation is not None:
                     run["continuation"] = continuation
+            # DEV-03: plan readiness and next action are visible on the same Run detail;
+            # failed/interrupted runs also carry the reason and the next owner action.
+            plan = self._plan_projection(u, run, delivery)
+            if plan is not None:
+                run["plan"] = plan
+            if run["state"] in {"failed", "interrupted", "cancelled"}:
+                advice = recovery_advice(str(run.get("error_code") or ""), continuation, delivery)
+                if advice["reason_code"] or advice["missing_evidence"]:
+                    run["recovery"] = advice
             if self._isolation is not None:
                 # Same Run/action identity carries the isolation permit, job receipt,
                 # cleanup hold and the owner review link reachable from this detail.

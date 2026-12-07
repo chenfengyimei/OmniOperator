@@ -733,6 +733,10 @@ def create_app(
     async def session_todos(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
         return await runtime(request).application.session_todos(str(agent_id), str(session_id))
 
+    @router.get("/agents/{agent_id}/sessions/{session_id}/task-plan")
+    async def session_task_plan(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
+        return await runtime(request).application.session_task_plan(str(agent_id), str(session_id))
+
     @router.get("/agents/{agent_id}/runs/{run_id}/delegations")
     async def run_delegations(agent_id: uuid.UUID, run_id: uuid.UUID, request: Request):
         return {"items": await runtime(request).application.delegations(str(agent_id), str(run_id))}
