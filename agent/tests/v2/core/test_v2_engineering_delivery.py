@@ -222,6 +222,75 @@ def test_plain_chat_run_has_no_delivery_summary():
     assert engineering_delivery([]) is None
 
 
+def repo_receipt(identity, tool, data, state="ok", effect="none", error_code=""):
+    return {
+        "id": identity,
+        "tool": tool,
+        "state": state,
+        "effect": effect,
+        "arguments": {},
+        "result": {"data": data, "error_code": error_code},
+        "body_pruned_at": None,
+        "created_at": "2026-12-07T00:00:00+00:00",
+        "ended_at": "2026-12-07T00:00:01+00:00",
+    }
+
+
+def test_repository_patch_receipts_supply_baseline_patch_scope_and_versions():
+    baseline = "a" * 40
+    fixed = digest("fixed")
+    delivery = engineering_delivery(
+        [
+            repo_receipt("repo-status", "repo_status", {"baseline": baseline, "worktree_kind": "main"}),
+            repo_receipt(
+                "repo-diff",
+                "repo_diff",
+                {"baseline": baseline, "base": "HEAD", "changed_files": ["src/a.py"], "truncated": False},
+            ),
+            repo_receipt(
+                "repo-apply",
+                "repo_apply_patch",
+                {
+                    "baseline": baseline,
+                    "changed_files": ["src/a.py"],
+                    "versions": {"src/a.py": fixed},
+                    "patch_sha256": digest("patch"),
+                },
+                effect="applied",
+            ),
+            read_action("read-1", fixed, path="src/a.py"),
+        ]
+    )
+    assert delivery is not None
+    assert delivery["baseline"] == baseline
+    assert [row["kind"] for row in delivery["patches"]] == ["diff", "apply"]
+    assert delivery["patches"][1]["files"] == ["src/a.py"]
+    assert delivery["files"][0]["path"] == "src/a.py"
+    assert delivery["files"][0]["version"] == fixed
+    assert delivery["files"][0]["verified_by"] == {"kind": "file_readback", "action_id": "read-1"}
+    assert delivery["state"] == "verified"
+
+
+def test_refused_patch_is_reported_as_missing_evidence():
+    conflicts = [{"reason": "working_tree_dirty", "path": "answer.txt"}]
+    delivery = engineering_delivery(
+        [
+            repo_receipt(
+                "repo-apply",
+                "repo_apply_patch",
+                {"conflicts": conflicts, "changed_files": ["answer.txt"]},
+                state="error",
+                effect="none",
+                error_code="patch_conflict",
+            )
+        ]
+    )
+    assert delivery is not None
+    assert delivery["state"] == "needs_review"
+    assert "patch_conflict" in codes(delivery)
+    assert any("repo_status" in line for line in unresolved_followup(delivery))
+
+
 async def kernel_policy(instance, agent, **kernel):
     return await instance.routing.save(agent, {**POLICY_DEFAULT, "kernel": {"background_learning": False, **kernel}}, 0)
 

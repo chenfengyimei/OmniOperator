@@ -141,6 +141,7 @@ function deliveryPanel(delivery) {
   );
   const target = delivery.target && typeof delivery.target === 'object' ? delivery.target : null;
   if (target?.text) box.append(deliveryLine(['目标', String(target.text)]));
+  if (delivery.baseline) box.append(deliveryLine(['仓库基线', String(delivery.baseline).slice(0, 12)]));
   const files = Array.isArray(delivery.files) ? delivery.files : [];
   if (files.length) {
     box.append(deliveryTitle('变更文件'));
@@ -156,9 +157,22 @@ function deliveryPanel(delivery) {
       );
     }
   }
+  const patches = Array.isArray(delivery.patches) ? delivery.patches : [];
+  if (patches.length) {
+    box.append(deliveryTitle('补丁'));
+    for (const patch of patches.slice(0, 24)) {
+      const names = (Array.isArray(patch?.files) ? patch.files : []).map((name) => String(name));
+      box.append(
+        deliveryLine([
+          patch?.kind === 'apply' ? '已应用' : '差异',
+          names.length ? names.slice(0, 6).join('、') : '没有登记文件',
+          patch?.baseline ? `基线 ${String(patch.baseline).slice(0, 12)}` : '基线未知',
+        ]),
+      );
+    }
+  }
   const checks = Array.isArray(delivery.checks) ? delivery.checks : [];
-  if (checks.length) {
-    box.append(deliveryTitle('检查'));
+  if (checks.length) {    box.append(deliveryTitle('检查'));
     for (const check of checks.slice(0, 24)) {
       const attempts = (Array.isArray(check?.attempts) ? check.attempts : [])
         .map((attempt) =>

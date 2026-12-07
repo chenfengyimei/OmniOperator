@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`d399ca228adc09a332d3719c2299bdafa797c2f2bbe822d671da537212acd432`。包含 65 个职责模块、962 个源码/界面文件。
+源码指纹：`c38a5cd224938056bd85476d13573fcbc278d92aafd8494762e38c2ded511150`。包含 65 个职责模块、963 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -35,7 +35,7 @@
 | [agent/src/omni/domain/desktop_control.py](../../../agent/src/omni/domain/desktop_control.py) | V2 | 197 | Independent ephemeral remote-control consent protocol; system device selection never authorizes a business input action. |
 | [agent/src/omni/domain/desktop_portal.py](../../../agent/src/omni/domain/desktop_portal.py) | V2 | 236 | Ephemeral window-share consent and helper protocol; grants never identify a native PID or authorize input. |
 | [agent/src/omni/domain/documents.py](../../../agent/src/omni/domain/documents.py) | V2 | 100 | Bounded source text, deterministic chunks and local vector math; contains no I/O. |
-| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 391 | Engineering delivery evidence derived from durable action receipts. |
+| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 473 | Engineering delivery evidence derived from durable action receipts. |
 | [agent/src/omni/domain/event_retention.py](../../../agent/src/omni/domain/event_retention.py) | V2 | 292 | Bounded event-retention previews and explicit plans; performs no I/O, deletion or sequence reconstruction. |
 | [agent/src/omni/domain/extensions.py](../../../agent/src/omni/domain/extensions.py) | V2 | 482 | Static trusted-plugin metadata, immutable capture records and owner authorizations; never loads code or files. |
 | [agent/src/omni/domain/files_patch.py](../../../agent/src/omni/domain/files_patch.py) | V2 | 525 | Bounded fuzzy search-replace patch rules; no filesystem, network or storage I/O. |
@@ -70,6 +70,7 @@
 | [agent/src/omni/domain/release_fence.py](../../../agent/src/omni/domain/release_fence.py) | V2 | 78 | Persisted startup exclusion contract shared by immutable installations; no IO or mutable state. |
 | [agent/src/omni/domain/releases.py](../../../agent/src/omni/domain/releases.py) | V2 | 273 | Reviewed immutable release/recovery plans; same-schema first delivery, with no platform or storage IO. |
 | [agent/src/omni/domain/repetition.py](../../../agent/src/omni/domain/repetition.py) | V2 | 70 | Conservative model-output repetition degeneration detection; pure rules, no I/O. |
+| [agent/src/omni/domain/repository_tools.py](../../../agent/src/omni/domain/repository_tools.py) | V2 | 278 | Bounded local-repository evidence for engineering tasks (DEV-02). |
 | [agent/src/omni/domain/retention.py](../../../agent/src/omni/domain/retention.py) | V2 | 101 | Execution-body retention policy; time is injected, no erasure or file operations. |
 | [agent/src/omni/domain/routing.py](../../../agent/src/omni/domain/routing.py) | V2 | 208 | Deterministic capability tiers and immutable route policy; neither permissions nor model/network calls. |
 | [agent/src/omni/domain/run_recovery.py](../../../agent/src/omni/domain/run_recovery.py) | V2 | 18 | Restart checkpoints contain identities and digests of persisted receipts. |
@@ -129,7 +130,7 @@
 | [agent/src/omni/application/desktop_portal.py](../../../agent/src/omni/application/desktop_portal.py) | V2 | 326 | Owner/view-scoped temporary share sessions with durable consent metadata; no image, native identity or input authorization. |
 | [agent/src/omni/application/desktop_services.py](../../../agent/src/omni/application/desktop_services.py) | V2 | 18 | Group the desktop services that share the same owner view. |
 | [agent/src/omni/application/documents.py](../../../agent/src/omni/application/documents.py) | V2 | 378 | Source documents, explicitly requested local indexes and registered retrieval dependencies. |
-| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 1777 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
+| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 1789 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
 | [agent/src/omni/application/exchange_recovery.py](../../../agent/src/omni/application/exchange_recovery.py) | V2 | 86 | Explicit offline exchange quarantine and new-directory rescue; no native changes or unknown-outcome erasure. |
 | [agent/src/omni/application/exchange_recovery_steps.py](../../../agent/src/omni/application/exchange_recovery_steps.py) | V2 | 47 | Reuse release snapshots and fences for explicit quarantine/rescue; never clear a child unknown or call a manager. |
 | [agent/src/omni/application/exchange_steps.py](../../../agent/src/omni/application/exchange_steps.py) | V2 | 139 | Compose existing release/registration/control use cases without holding instance locks across target startup. |
@@ -549,7 +550,7 @@
 | [agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/Protocol.swift](../../../agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/Protocol.swift) | V2 | 186 | 原生源码、平台脚本或界面资源 |
 | [agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/ServiceQuery.swift](../../../agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/ServiceQuery.swift) | V2 | 139 | 原生源码、平台脚本或界面资源 |
 | [agent/src/omni/adapters/workers/macos/Tests/NativeIdentityTests/RegistrationPaths.swift](../../../agent/src/omni/adapters/workers/macos/Tests/NativeIdentityTests/RegistrationPaths.swift) | V2 | 97 | 原生源码、平台脚本或界面资源 |
-| [agent/src/omni/adapters/workers/main.py](../../../agent/src/omni/adapters/workers/main.py) | V2 | 693 | Capability subprocess. Requests carry scope; no database or Runtime is imported. |
+| [agent/src/omni/adapters/workers/main.py](../../../agent/src/omni/adapters/workers/main.py) | V2 | 1134 | Capability subprocess. Requests carry scope; no database or Runtime is imported. |
 | [agent/src/omni/adapters/workers/media.py](../../../agent/src/omni/adapters/workers/media.py) | V2 | 651 | Bounded media worker: audio decode + local ASR and frame extraction in an owned subprocess. |
 | [agent/src/omni/adapters/workers/portal.py](../../../agent/src/omni/adapters/workers/portal.py) | V2 | 256 | Owned Wayland window-share helper with explicit one-frame requests; no database, restore token or input capability. |
 | [agent/src/omni/adapters/workers/protocol.py](../../../agent/src/omni/adapters/workers/protocol.py) | V2 | 201 | Strict, bounded IPC records shared by the host and capability worker; no dispatch or I/O. |
@@ -575,7 +576,7 @@
 |---|---|---:|---|
 | [agent/src/omni/__main__.py](../../../agent/src/omni/__main__.py) | V2 | 5 | Run the V2 CLI; explicit V1 commands retain the legacy runtime. |
 | [agent/src/omni/composition/__init__.py](../../../agent/src/omni/composition/__init__.py) | V2 | 1 | V2 composition root. Constructors and lifecycle ownership are explicit here. |
-| [agent/src/omni/composition/capabilities.py](../../../agent/src/omni/composition/capabilities.py) | V2 | 286 | Explicit builtin capability registration; capabilities never construct the kernel. |
+| [agent/src/omni/composition/capabilities.py](../../../agent/src/omni/composition/capabilities.py) | V2 | 334 | Explicit builtin capability registration; capabilities never construct the kernel. |
 | [agent/src/omni/composition/channel_providers.py](../../../agent/src/omni/composition/channel_providers.py) | V2 | 57 | Bind channel drivers and own each transport shared by their services. |
 | [agent/src/omni/composition/cli.py](../../../agent/src/omni/composition/cli.py) | V2 | 192 | V2 command host and instance bootstrap. |
 | [agent/src/omni/composition/commands/__init__.py](../../../agent/src/omni/composition/commands/__init__.py) | V2 | 27 | Typed registration for trusted V2 command-line capabilities. |
@@ -674,7 +675,7 @@
 | [web/ui/v2/skills.js](../../../web/ui/v2/skills.js) | V2 | 458 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/terminal-reviews.js](../../../web/ui/v2/terminal-reviews.js) | V2 | 253 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/terminals.js](../../../web/ui/v2/terminals.js) | V2 | 584 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/timeline.js](../../../web/ui/v2/timeline.js) | V2 | 414 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/timeline.js](../../../web/ui/v2/timeline.js) | V2 | 428 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/tokens.js](../../../web/ui/v2/tokens.js) | V2 | 91 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/components.css](../../../web/ui/v2/v1/components.css) | V2 | 655 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/v1/frame.css](../../../web/ui/v2/v1/frame.css) | V2 | 935 | 原生源码、平台脚本或界面资源 |

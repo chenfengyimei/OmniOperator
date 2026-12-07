@@ -8,7 +8,7 @@ import {
   imagePreview,
   readReadiness,
 } from "./api.js?v=20261207w23r1";
-import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=61";
+import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=62";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
 import { featureById } from "./feature-directory.js?v=39";
 import { mountMediaPage } from "./media-page.js?v=8";

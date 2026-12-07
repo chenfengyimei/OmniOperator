@@ -129,6 +129,54 @@ def builtin_plugins(
             "workspace",
         ),
         (
+            "repo_status",
+            "Register the selected workspace's git baseline: commit, branch/detached state, main or linked worktree, "
+            "uncommitted change count and workspace-relative paths. Read-only; no approval needed",
+            {},
+            [],
+            False,
+            worker,
+            "workspace",
+        ),
+        (
+            "repo_diff",
+            "Read a bounded reviewable unified diff of the workspace against a recorded baseline (default HEAD, or "
+            "HEAD~N / a commit id), optionally limited to up to eight workspace-relative paths. Returns the changed "
+            "files and the patch; read-only",
+            {
+                "base": {"type": "string", "maxLength": 80},
+                "paths": {"type": "array", "maxItems": 8, "items": {"type": "string", "maxLength": 400}},
+            },
+            [],
+            False,
+            worker,
+            "workspace",
+        ),
+        (
+            "repo_worktree",
+            "Create an isolated detached git worktree INSIDE the workspace at a recorded baseline so edits happen on a "
+            "separate checkout; returns the workspace-relative worktree path and its baseline. Requires approval",
+            {"base": {"type": "string", "maxLength": 80}, "path": {"type": "string", "maxLength": 400}},
+            ["path"],
+            True,
+            worker,
+            "workspace",
+        ),
+        (
+            "repo_apply_patch",
+            "Apply a unified diff only when the workspace is still at expected_baseline and every patch target has no "
+            "uncommitted change; otherwise preserve existing content and list the conflicts without applying. Requires "
+            "approval",
+            {
+                "patch": {"type": "string", "maxLength": 200000},
+                "expected_baseline": {"type": "string", "maxLength": 80},
+            },
+            ["patch", "expected_baseline"],
+            True,
+            worker,
+            "workspace",
+        ),
+        (
             "browser_navigate",
             "Navigate a dedicated agent browser to an HTTP(S) URL",
             cast(dict[str, Any], TOOL_PARAMETERS["browser_navigate"]["properties"]),

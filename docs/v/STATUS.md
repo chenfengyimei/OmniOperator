@@ -2,12 +2,12 @@
 
 > 从 [开发台账](tasks.json) 生成。更新台账后运行 `uv run --no-sync python scripts/task_status.py`。
 
-WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务已排入 DEV-01 至 DEV-09；DEV-01 已交付（工程交付证据与修复后判定），下一项 DEV-02.1。
+WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务已排入 DEV-01 至 DEV-09；DEV-01 与 DEV-02 已交付（工程交付证据与修复后判定、本地仓库/终端/补丁工具），下一项 DEV-03.1。
 
 | 任务 | 内容 | 当前状态 | 下一步或验收条件 | 依据 |
 |---|---|---|---|---|
 | DEV-01 | 工程交付证据与修复后判定 | 已实现／专项通过 | 01.1–01.3 已交付并按专项验证：Run 详情新增可选 delivery 摘要（目标、变更文件与版本、检查命令/工作目录/退出码、红→绿两次尝试、仍缺证据），只有同一检查命令与工作目录、复跑观察版本等于最终交付版本时才采信后一次通过；错测文件、检查后再改、效果未知、回执擦除与历史截断保留缺项；未满足检查进入既有有界 verify-on-stop 提醒；GET 运行详情原样返回，V2 执行时间线与 WorkWeb 工作进展快照可见。批末串行专项 45 项通过（含 2 项浏览器），另整文件 HTTP 调用方 8 项通过；全量未跑，旧 V2/WorkWeb 全量 UI 套件与其他模块未覆盖。下一项 DEV-02.1：仓库基线、未提交差异与隔离工作区。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev01-engineering-delivery-2026-12-07](evidence/dev01-engineering-delivery-2026-12-07.json)、[engineering_delivery](agent/src/omni/domain/engineering_delivery.py)、[test_v2_engineering_delivery](agent/tests/v2/core/test_v2_engineering_delivery.py)、[test_v2_engineering_delivery_ui](agent/tests/v2/ui/test_v2_engineering_delivery_ui.py) |
-| DEV-02 | 本地仓库、终端、测试与浏览器 | 等待开发完成 | 先做 02.1 的 Git 基线、未提交差异和隔离工作区，再接按范围运行的命令、页面核验与补丁交付。与 DEV-01 合并结果时核对测试对应版本和既有用户改动。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
+| DEV-02 | 本地仓库、终端、测试与浏览器 | 已实现／专项通过 | 02.1–02.3 已交付并按专项验证：新增 repo_status／repo_diff／repo_worktree／repo_apply_patch 四个工作区工具（固定 git 参数与受控配置、只读基线/差异、隔离 worktree、基线＋工作区相交校验通过后才应用补丁），shell 回执区分测试失败/无法启动/超时/未知并记录 cwd、检查目标与 argv 指纹；Run 详情 delivery 增加仓库基线与补丁范围（diff/apply），补丁应用后的文件版本继续走既有读回/检查核验。批末串行 73 项通过（含 2 项浏览器与能力插件、运行时工具预览调用方）；全量未跑。长检查的受管作业进度/取消取回、浏览器页面核验与工作台多视口截图验收仍待后续。下一项 DEV-03.1：从目标生成可执行计划。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev02-repository-tools-2026-12-07](evidence/dev02-repository-tools-2026-12-07.json)、[repository_tools](agent/src/omni/domain/repository_tools.py)、[test_v2_repository_tools](agent/tests/v2/core/test_v2_repository_tools.py) |
 | DEV-03 | 持久计划、长作业与故障恢复 | 等待开发完成 | 从 03.1 的验收条件、计划修订和下一步开始，接入失败分类、让出容量和检查点。联调 DEV-01，将派发前、已结算和效果未知的中断分别恢复到可解释状态。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
 | DEV-04 | 项目上下文与跨会话接手 | 等待开发完成 | 从 04.1 用已有摘要、待办与产物生成有来源的接手摘要。连通压缩、重启、新会话、Worker 授权及擦除失效，可独立于仓库执行器开发。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
 | DEV-05 | 多 Agent 仓库分工与结果交付 | 等待开发完成 | 从 05.1 在既有 OWA 工单绑定编码与核验职责。由 DEV-02、DEV-03、DEV-04 提供工作区版本、计划修订与接手摘要，汇合定向通信、冲突补丁与一次最终交付。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |

@@ -783,7 +783,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_people.py agent/test
 
 **从这里读**
 
-- [agent/src/omni/adapters/workers/main.py#Worker._files](../../../agent/src/omni/adapters/workers/main.py#L220)
+- [agent/src/omni/adapters/workers/main.py#Worker._files](../../../agent/src/omni/adapters/workers/main.py#L224)
 
 **领域规则**
 
@@ -829,7 +829,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_workers.py agent/tes
 
 **从这里读**
 
-- [agent/src/omni/adapters/workers/main.py#Worker._web](../../../agent/src/omni/adapters/workers/main.py#L515)
+- [agent/src/omni/adapters/workers/main.py#Worker._web](../../../agent/src/omni/adapters/workers/main.py#L956)
 
 **适配器与仓储**
 

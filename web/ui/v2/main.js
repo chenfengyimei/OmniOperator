@@ -30,7 +30,7 @@ import { mountInspector } from './inspector.js?v=20261121v173';
 import { mountOmniweave } from './omniweave.js?v=20261128merge1';
 import { mountApprovals } from './approvals.js?v=20261128merge1';
 import { mountQueue } from './queue.js?v=20261128merge1';
-import { mountTimeline } from './timeline.js?v=20261207dev01';
+import { mountTimeline } from './timeline.js?v=20261207dev02';
 import {
   derivePhase,
   stopAvailability,

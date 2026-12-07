@@ -1378,6 +1378,18 @@ class Application:
                         raise TypeError("Capability must return ActionResult")
                     if measured:
                         measured.result(result.status)
+            except TimeoutError:
+                # A dispatched capability exceeded its bound. For write-capable tools the
+                # external effect is unknown; the receipt still records the actual reason
+                # instead of collapsing every failure into a generic interruption.
+                result = ActionResult(
+                    Outcome.UNKNOWN if cap.spec.writes else Outcome.ERROR,
+                    "Command timed out before a settled receipt was observed",
+                    Effect.UNKNOWN if cap.spec.writes else Effect.NONE,
+                    error_code="command_timeout" if name == "shell_execute" else "capability_timeout",
+                )
+                await self._db.write(lambda u: u.settle_action(agent_id, action_id, result))
+                return result
             except BaseException as exc:
                 result = ActionResult(
                     Outcome.UNKNOWN if cap.spec.writes else Outcome.ERROR,

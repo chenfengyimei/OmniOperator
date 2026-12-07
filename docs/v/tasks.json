@@ -1,5 +1,5 @@
 {
-  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务已排入 DEV-01 至 DEV-09；DEV-01 已交付（工程交付证据与修复后判定），下一项 DEV-02.1。",
+  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务已排入 DEV-01 至 DEV-09；DEV-01 与 DEV-02 已交付（工程交付证据与修复后判定、本地仓库/终端/补丁工具），下一项 DEV-03.1。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 d6bf8d44 的同一 wheel 通过本机隔离新装、启动器、v2_0067 到 v2_0068 升级、备份恢复和保留数据卸载，包内业务 UI 12 项通过。干净 Windows 系统服务验收仍待取得，全量结论见 RC。"
@@ -21,10 +21,14 @@
     {
       "id": "DEV-02",
       "title": "本地仓库、终端、测试与浏览器",
-      "status": "waiting_for_development_completion",
-      "next": "先做 02.1 的 Git 基线、未提交差异和隔离工作区，再接按范围运行的命令、页面核验与补丁交付。与 DEV-01 合并结果时核对测试对应版本和既有用户改动。",
+      "status": "implemented_scoped_passed",
+      "next": "02.1–02.3 已交付并按专项验证：新增 repo_status／repo_diff／repo_worktree／repo_apply_patch 四个工作区工具（固定 git 参数与受控配置、只读基线/差异、隔离 worktree、基线＋工作区相交校验通过后才应用补丁），shell 回执区分测试失败/无法启动/超时/未知并记录 cwd、检查目标与 argv 指纹；Run 详情 delivery 增加仓库基线与补丁范围（diff/apply），补丁应用后的文件版本继续走既有读回/检查核验。批末串行 73 项通过（含 2 项浏览器与能力插件、运行时工具预览调用方）；全量未跑。长检查的受管作业进度/取消取回、浏览器页面核验与工作台多视口截图验收仍待后续。下一项 DEV-03.1：从目标生成可执行计划。",
       "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
-      "evidence": []
+      "evidence": [
+        "docs/v/evidence/dev02-repository-tools-2026-12-07.json",
+        "agent/src/omni/domain/repository_tools.py",
+        "agent/tests/v2/core/test_v2_repository_tools.py"
+      ]
     },
     {
       "id": "DEV-03",

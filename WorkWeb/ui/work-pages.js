@@ -343,6 +343,22 @@ function runSnapshot(runId, current, api, active) {
       if (delivery.target && delivery.target.text) {
         body.append(node("p", "目标：" + delivery.target.text, "work-detail"));
       }
+      if (delivery.baseline) {
+        body.append(node("p", "仓库基线：" + String(delivery.baseline).slice(0, 12), "work-detail"));
+      }
+      const patches = Array.isArray(delivery.patches) ? delivery.patches : [];
+      if (patches.length) {
+        body.append(node("strong", "补丁"));
+        const list = node("ul", "", "activity-list");
+        for (const patch of patches) {
+          const names = (Array.isArray(patch.files) ? patch.files : []).map((name) => String(name));
+          list.append(node("li",
+            (patch.kind === "apply" ? "已应用" : "差异") + " · " +
+            (names.length ? names.slice(0, 6).join("、") : "没有登记文件") + " · " +
+            (patch.baseline ? "基线 " + String(patch.baseline).slice(0, 12) : "基线未知")));
+        }
+        body.append(list);
+      }
       const files = Array.isArray(delivery.files) ? delivery.files : [];
       if (files.length) {
         body.append(node("strong", "变更文件"));

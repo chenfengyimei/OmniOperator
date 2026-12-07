@@ -29,6 +29,9 @@ from .contracts import JSON
 FILE_WRITES = frozenset({"files_write", "files_patch"})
 FILE_READS = frozenset({"files_read"})
 SHELL = "shell_execute"
+REPO_STATUS = "repo_status"
+REPO_DIFF = "repo_diff"
+REPO_APPLY = "repo_apply_patch"
 
 MAX_ACTIONS = 200
 MAX_ITEMS = 24
@@ -39,7 +42,8 @@ MAX_TARGET = 200
 MAX_GOAL = 600
 
 _DIGEST = re.compile(r"[a-f0-9]{64}")
-_ENGINEERING_TOOLS = FILE_WRITES | FILE_READS | {SHELL}
+_REVISION = re.compile(r"[a-f0-9]{7,64}")
+_ENGINEERING_TOOLS = FILE_WRITES | FILE_READS | {SHELL, REPO_STATUS, REPO_DIFF, REPO_APPLY}
 
 # Evidence that can still be missing after a repair attempt, in display order.
 MISSING_LABELS = {
@@ -52,6 +56,7 @@ MISSING_LABELS = {
     "check_not_accepted": "复跑与交付版本没有对应，不能采信为通过",
     "file_changed_after_check": "检查后又改写了文件，最终版本未经核验",
     "file_unverified": "改动后没有读回或检查确认最终版本",
+    "patch_conflict": "补丁因基线或工作区冲突未应用，现有改动已保留",
 }
 
 
@@ -61,6 +66,11 @@ def _document(value: JSON) -> dict[str, JSON]:
 
 def _digest(value: JSON) -> str:
     return value if isinstance(value, str) and _DIGEST.fullmatch(value) else ""
+
+
+def _revision(value: JSON) -> str:
+    """Git commit ids are recorded as full or short hex revisions, not file digests."""
+    return value if isinstance(value, str) and _REVISION.fullmatch(value) else ""
 
 
 def _bounded(value: object, limit: int) -> str:
@@ -102,6 +112,18 @@ def _verified_files(value: JSON) -> dict[str, str]:
     return versions
 
 
+def _patch_files(data: Mapping[str, JSON]) -> list[str]:
+    """Bounded workspace-relative files recorded by a repository patch receipt."""
+    raw = data.get("changed_files")
+    paths: list[str] = []
+    if isinstance(raw, list):
+        for item in raw[:MAX_ITEMS]:
+            path = _bounded(item, MAX_TARGET)
+            if path:
+                paths.append(path)
+    return paths
+
+
 def engineering_delivery(
     actions: Sequence[Mapping[str, JSON]],
     *,
@@ -119,9 +141,11 @@ def engineering_delivery(
     """
     files: dict[str, dict[str, JSON]] = {}
     checks: list[dict[str, JSON]] = []
+    patches: list[dict[str, JSON]] = []
     pending: list[dict[str, JSON]] = []
     erased = bool(run_erased)
     engineering = False
+    baseline = ""
 
     for action in actions:
         identity = _bounded(action.get("id"), 64)
@@ -163,6 +187,57 @@ def engineering_delivery(
                 and row["verified_by"] is None
             ):
                 row["verified_by"] = {"kind": "file_readback", "action_id": identity}
+        elif tool == REPO_STATUS:
+            recorded = _revision(data.get("baseline"))
+            if state == "ok" and recorded:
+                baseline = recorded
+        elif tool == REPO_DIFF:
+            recorded = _revision(data.get("baseline"))
+            if recorded:
+                baseline = recorded
+            if state == "ok":
+                patches.append(
+                    {
+                        "kind": "diff",
+                        "action_id": identity,
+                        "baseline": recorded,
+                        "files": cast(JSON, _patch_files(data)),
+                        "truncated": bool(data.get("truncated")),
+                    }
+                )
+        elif tool == REPO_APPLY:
+            recorded = _revision(data.get("baseline"))
+            if recorded:
+                baseline = recorded
+            if state == "ok" and effect == "applied":
+                for path, version in _document(data.get("versions")).items():
+                    target, digest_value = _bounded(path, MAX_TARGET), _digest(version)
+                    if target and digest_value:
+                        files[target] = {
+                            "path": target,
+                            "version": digest_value,
+                            "tool": tool,
+                            "action_id": identity,
+                            "at": _stamp(action),
+                            "verified_by": None,
+                        }
+                patches.append(
+                    {
+                        "kind": "apply",
+                        "action_id": identity,
+                        "baseline": recorded,
+                        "files": cast(JSON, _patch_files(data)),
+                        "patch_sha256": _digest(data.get("patch_sha256")),
+                    }
+                )
+            elif result.get("error_code") == "patch_conflict":
+                pending.append(
+                    {
+                        "code": "patch_conflict",
+                        "action_id": identity,
+                        "detail": MISSING_LABELS["patch_conflict"],
+                    }
+                )
         elif tool == SHELL:
             exit_code = data.get("exit_code")
             argv, command, cwd = _command(arguments)
@@ -314,7 +389,9 @@ def engineering_delivery(
     return {
         "state": status,
         "target": {"text": target, "source": goal_source} if target else None,
+        "baseline": baseline or None,
         "files": cast(JSON, [_file(row) for row in list(files.values())[-MAX_ITEMS:]]),
+        "patches": cast(JSON, patches[-MAX_ITEMS:]),
         "checks": cast(JSON, pairs[-MAX_ITEMS:]),
         "pending": cast(JSON, pending[-MAX_PENDING:]),
         "counts": {
@@ -366,6 +443,11 @@ def unresolved_followup(delivery: Mapping[str, JSON] | None, limit: int = 4) -> 
             lines.append(f"file `{_bounded(item.get('path'), MAX_TARGET)}` {action}")
         elif code in {"check_scope_miss", "check_unbound", "check_not_accepted"} and item.get("command"):
             lines.append(f"check `{_bounded(item.get('command'), MAX_COMMAND)}` did not bind the delivered files")
+        elif code == "patch_conflict":
+            lines.append(
+                "a patch was refused because the baseline or working tree changed; re-run repo_status "
+                "and re-derive the patch instead of forcing it"
+            )
     return lines[:limit]
 
 
