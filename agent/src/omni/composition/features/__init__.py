@@ -29,6 +29,7 @@ from ...application.ports import (
     LocalVectorizer,
     MetricsPort,
     Observer,
+    PairedRunnerTransportPort,
     Record,
     TokenCounter,
 )
@@ -68,6 +69,7 @@ class FeatureContext:
     media_processor: MediaProcessingPort | None = None
     mcp_transport: MCPTransportPort | None = None
     isolation_backend: IsolationBackendPort | None = None
+    paired_runner_transport: PairedRunnerTransportPort | None = None
     redact_text: Callable[[str], str] | None = None
     workspace_validator: Callable[[str], None] | None = None
     hook_handlers: tuple[HookHandler, ...] = ()

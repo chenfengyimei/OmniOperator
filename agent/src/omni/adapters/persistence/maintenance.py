@@ -263,6 +263,11 @@ def inspect_database(path: Path, *, allow_restore_in_progress: bool = False) -> 
             ).fetchone()[0]
             if "retention_batches" in tables
             else 0,
+            "paired_runner_attention": connection.execute(
+                "SELECT count(*) FROM paired_runner_dispatches WHERE state IN ('sent','unknown')"
+            ).fetchone()[0]
+            if "paired_runner_dispatches" in tables
+            else 0,
             "reference_release_attention": connection.execute(
                 "SELECT count(*) FROM reference_release_batches WHERE state='prepared'"
             ).fetchone()[0]

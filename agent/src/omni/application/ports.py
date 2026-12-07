@@ -735,6 +735,89 @@ class UnitOfWork(Protocol):
     def isolation_unsettled(self) -> list[Record]: ...
     def isolation_recover(self) -> Record: ...
     def isolation_health(self, agent_id: str = "") -> Record: ...
+    # Paired remote runner: argument-dispatch pairing rows and the authoritative control ledger.
+    def paired_runner_machine(self, agent_id: str, machine_id: str) -> Record | None: ...
+    def paired_runner_machines(self, agent_id: str) -> list[Record]: ...
+    def paired_runner_machine_put(
+        self,
+        agent_id: str,
+        *,
+        machine_id: str,
+        name: str,
+        endpoint: str,
+        credential_reference: str,
+        credential_sha256: str,
+        control_identity: str,
+        capabilities: Mapping[str, object],
+        capabilities_sha256: str,
+        platform: str,
+        now: str,
+    ) -> Record: ...
+    def paired_runner_machine_rotate(
+        self,
+        agent_id: str,
+        machine_id: str,
+        *,
+        credential_reference: str,
+        credential_sha256: str,
+        capabilities: Mapping[str, object],
+        capabilities_sha256: str,
+        platform: str,
+        now: str,
+    ) -> Record: ...
+    def paired_runner_machine_disconnect(self, agent_id: str, machine_id: str, *, now: str) -> Record: ...
+    def paired_runner_machine_revoke(self, agent_id: str, machine_id: str, *, now: str) -> Record: ...
+    def paired_runner_machine_remove(self, agent_id: str, machine_id: str) -> None: ...
+    def paired_runner_machine_observe(self, agent_id: str, machine_id: str, *, now: str) -> None: ...
+    def paired_runner_next_fence(self, agent_id: str, machine_id: str) -> int: ...
+    def paired_runner_live_dispatch(self, agent_id: str, machine_id: str) -> Record | None: ...
+    def paired_runner_dispatch_begin(
+        self,
+        agent_id: str,
+        *,
+        dispatch_id: str,
+        machine_id: str,
+        pairing_epoch: int,
+        action_id: str,
+        run_id: str,
+        request_sha256: str,
+        operation: str,
+        repo_key: str,
+        fence: int,
+        lease_token: str,
+        deadline_at: str,
+        request: Mapping[str, object],
+        now: str,
+    ) -> Record: ...
+    def paired_runner_dispatch(self, agent_id: str, dispatch_id: str) -> Record | None: ...
+    def paired_runner_dispatch_envelope(self, agent_id: str, dispatch_id: str) -> Record | None: ...
+    def paired_runner_dispatches_for_run(self, agent_id: str, run_id: str) -> list[Record]: ...
+    def paired_runner_dispatch_page(self, agent_id: str, after: int = 0, limit: int = 50) -> list[Record]: ...
+    def paired_runner_dispatch_sent(self, agent_id: str, dispatch_id: str, *, now: str) -> Record: ...
+    def paired_runner_dispatch_settle(
+        self,
+        agent_id: str,
+        dispatch_id: str,
+        *,
+        state: str,
+        receipt: Mapping[str, object] | None,
+        receipt_sha256: str | None,
+        artifacts: list[Mapping[str, object]],
+        baseline: Mapping[str, object] | None,
+        error_code: str,
+        reconciled: bool,
+        now: str,
+    ) -> Record: ...
+    def paired_runner_dispatch_unknown(
+        self, agent_id: str, dispatch_id: str, *, error_code: str, now: str
+    ) -> Record: ...
+    def paired_runner_dispatch_reset(self, agent_id: str, dispatch_id: str, *, now: str) -> Record: ...
+    def paired_runner_dispatch_reconciled(
+        self, agent_id: str, dispatch_id: str, *, state: str, error_code: str, now: str
+    ) -> Record: ...
+    def paired_runner_unsettled(self) -> list[Record]: ...
+    def paired_runner_run_active(self, agent_id: str, run_id: str) -> int: ...
+    def paired_runner_run_unresolved(self, agent_id: str, run_id: str) -> int: ...
     def extension_install_replay(self, agent_id: str, key: str, request_sha: str) -> Record | None: ...
     def extension_install(self, agent_id: str, request: Record, captured: Record, object_id: str) -> Record: ...
     def extension_get(self, agent_id: str, extension_id: str) -> Record: ...
@@ -1401,6 +1484,20 @@ class DatabasePort(Protocol):
 
 class SpanReport(Protocol):
     def result(self, outcome: Outcome) -> None: ...
+
+
+class PairedRunnerTransportPort(Protocol):
+    """One signed JSON request/response against a paired executor.
+
+    The adapter owns sockets and timeouts only; canonicalization, signatures, protocol
+    admission and receipt validation stay in the domain and the application service.
+    """
+
+    async def request(
+        self, url: str, body: Record, headers: Mapping[str, str], *, timeout_s: float
+    ) -> tuple[int, Record]: ...
+
+    async def close(self, timeout_s: float = 5) -> bool: ...
 
 
 class Observer(Protocol):

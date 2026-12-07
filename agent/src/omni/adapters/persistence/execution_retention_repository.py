@@ -9,6 +9,7 @@ from sqlalchemy import insert, or_, select, update
 
 from ...application.ports import Record
 from ...domain.contracts import BusinessError
+from ...domain.paired_runner import digest
 from ...domain.retention import (
     PLAN_FORMAT,
     RETENTION_POLICY,
@@ -129,6 +130,13 @@ class ExecutionRetentionRepositories(RepositoryBase):
                     s.isolation_jobs.c.cleanup_state.in_(("pending", "failed")),
                 ),
             ),
+            # A remote dispatch whose outcome is unconfirmed keeps its audit trail until
+            # the owner reconciles the original action.
+            "paired_runner_unresolved": select(s.paired_runner_dispatches.c.id).where(
+                s.paired_runner_dispatches.c.agent_id == agent_id,
+                s.paired_runner_dispatches.c.run_id == run_id,
+                s.paired_runner_dispatches.c.state.in_(("sent", "unknown")),
+            ),
         }
         for reason, query in checks.items():
             if self.connection.execute(query.limit(1)).first() is not None:
@@ -149,12 +157,18 @@ class ExecutionRetentionRepositories(RepositoryBase):
         isolation_rows = self.connection.execute(
             select(s.isolation_jobs).where(s.isolation_jobs.c.run_id == run_id).order_by(s.isolation_jobs.c.id)
         ).mappings()
+        paired_rows = self.connection.execute(
+            select(s.paired_runner_dispatches)
+            .where(s.paired_runner_dispatches.c.run_id == run_id)
+            .order_by(s.paired_runner_dispatches.c.id)
+        ).mappings()
         fingerprint, records, size = body_fingerprint(
             chain(
                 ({"kind": "run", **row},),
                 ({"kind": "action", **dict(item)} for item in action_rows),
                 ({"kind": "event", **dict(item)} for item in event_rows),
                 ({"kind": "isolation", **dict(item)} for item in isolation_rows),
+                ({"kind": "paired_runner", **dict(item)} for item in paired_rows),
             )
         )
         return cast(
@@ -381,6 +395,43 @@ class ExecutionRetentionRepositories(RepositoryBase):
                         "reason_code": job["reason_code"],
                         "plan_id": plan["id"],
                     },
+                    updated_at=now,
+                )
+            )
+        # Paired-runner dispatch bodies follow the same policy: keep identifiers,
+        # fingerprints and the recorded baseline; drop the signed envelope, receipt text
+        # and artifact excerpts. The pairing record itself is owner state and is kept.
+        for dispatch in self.connection.execute(
+            select(s.paired_runner_dispatches).where(
+                s.paired_runner_dispatches.c.agent_id == target["agent_id"],
+                s.paired_runner_dispatches.c.run_id == target["run_id"],
+            )
+        ).mappings():
+            receipt = dispatch["receipt"]
+            sha = body_fingerprint([{"receipt": receipt}])[0] if receipt is not None else ""
+            pruned_receipt = (
+                {
+                    "body_pruned": True,
+                    "sha256": sha,
+                    "state": dispatch["state"],
+                    "error_code": dispatch["error_code"],
+                    "plan_id": plan["id"],
+                }
+                if receipt is not None
+                else None
+            )
+            self.connection.execute(
+                update(s.paired_runner_dispatches)
+                .where(s.paired_runner_dispatches.c.id == dispatch["id"])
+                .values(
+                    request={
+                        "body_pruned": True,
+                        "request_sha256": dispatch["request_sha256"],
+                        "plan_id": plan["id"],
+                    },
+                    receipt=pruned_receipt,
+                    receipt_sha256=digest(pruned_receipt) if pruned_receipt is not None else None,
+                    artifacts=[],
                     updated_at=now,
                 )
             )

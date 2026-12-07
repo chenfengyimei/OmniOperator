@@ -16,6 +16,7 @@ from ...adapters.http_routes.media import media_router
 from ...adapters.http_routes.memory import memory_router
 from ...adapters.http_routes.omniweave import omniweave_router
 from ...adapters.http_routes.operations import operations_router
+from ...adapters.http_routes.paired_runner import paired_runner_router
 from ...adapters.http_routes.people import people_router
 from ...adapters.http_routes.qq import qq_router
 from ...adapters.http_routes.schedules import schedules_router
@@ -43,6 +44,7 @@ from .media import install_media
 from .memory import install_memory
 from .omniweave import install_omniweave
 from .operations import install_operations
+from .paired_runner import install_paired_runner
 from .people import install_people
 from .qq import install_qq
 from .schedules import install_schedules
@@ -104,6 +106,7 @@ BUILTIN_FEATURES = (
     FeaturePlugin("browser-actions", factory=None, install=install_browser),
     FeaturePlugin("body", factory=None, install=install_body),
     FeaturePlugin("isolation", factory=None, install=install_isolation),
+    FeaturePlugin("paired-runner", factory=paired_runner_router, install=install_paired_runner),
     FeaturePlugin("credentials", factory=credentials_router, install=install_credentials, instance_scoped=True),
 )
 

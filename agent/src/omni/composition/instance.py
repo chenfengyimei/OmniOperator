@@ -85,6 +85,7 @@ from ..application.ports import (
     MetricsPort,
     ModelPort,
     ModelStreamingPort,
+    PairedRunnerTransportPort,
     Record,
     SecretStore,
     TerminalBackendPort,
@@ -362,6 +363,7 @@ async def open_instance(
     portal_backend: DesktopPortalPort | None = None,
     control_backend: DesktopControlPort | None = None,
     isolation_backend: IsolationBackendPort | None = None,
+    paired_runner_transport: PairedRunnerTransportPort | None = None,
     deployment: Record | None = None,
 ) -> Instance:
     omniweave_mode = checked_mode(omniweave_mode)
@@ -522,6 +524,7 @@ async def open_instance(
             media_processor=media_processor,
             mcp_transport=mcp_transport,
             isolation_backend=isolation_backend,
+            paired_runner_transport=paired_runner_transport,
             redact_text=sink.redactor.text,
             workspace_validator=validate_workspace,
             hook_handlers=hook_handlers,

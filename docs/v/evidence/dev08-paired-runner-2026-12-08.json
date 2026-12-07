@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "DEV-08.1",
+    "DEV-08.2",
+    "DEV-08.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified_loopback_only",
+  "delivered": {
+    "DEV-08.1": "沿用 OWA 远端执行规格：所有者通过 HTTP 显式配对指定机器（POS 凭据引用由宿主凭据库保存，配对响应互验双方对共享配对密钥的持有，控制端要求执行端回答本次挑战且执行端校验控制端签名，不引入网络/TLS 信任假设）；配对登记可用仓库键、受审查的工程操作与 trusted_host/os_isolated 隔离档词表（本执行端只声明并实现 trusted_host，拒绝声明无法提供的 OS 隔离）。支持断开、重连、撤销（终态）与删除记录，凭据轮换以新凭据引用+代次+配对代次推进，旧密钥立即失效；模型只收到 runner_id/仓库键/操作/隔离档等能力引用，端点、凭据引用名、指纹和密钥不进入模型结果与日志。",
+    "DEV-08.2": "实现控制端与执行端两个真实进程：控制端为 omni-v2 实例（配对/派发/回执/对账），执行端为 `omni-v2 paired-executor --config` 独立进程（FastAPI/uvicorn 回环 HTTP）。协议 omni-paired-runner/1：HTTP/1.1 + 规范化 JSON + HMAC-SHA256 信封签名（选 HTTP 而非 WebSocket：一问一答、无流式需求、可复用 FastAPI 与唯一失败/超时语义，重投由幂等记录而非连接状态决定）。派发信封复用 V2 动作 ID、请求键（request_id=dispatch_id）、配对代次/租约令牌/fence、目标仓库与截止时间，并对参数做指纹；执行端只保存配对绑定与 (request_id, action_id) 去重记录+最小回执（独立 runner.db，不打开控制端 omni.db），重复请求返回原回执、同键异载荷 409、fence/代次过期拒绝；控制端 actions 与 paired_runner_dispatches 是权威业务状态。执行端按 host 配置的仓库根运行 repo_status/repo_check/repo_diff/repo_apply_patch（argv 数组、无 shell、固定离线 Git 配置、有界输出），补丁/日志/基线按 sha256 指纹回传，控制端逐项复算校验并核对补丁基线，回执自指纹不匹配/读取声明写效果均拒绝。",
+    "DEV-08.3": "断连先行核对原动作：传输失败先查执行端 /v1/status——not_seen 证明未派发，同信封安全重投；completed 取回原签名回执并结算；running 保持待对账；unknown/不可达标记 unknown 进入既有动作核查，绝不以新动作重放外部写入。本机以真实两进程验证：连接丢失后原回执恢复、未送达同动作重投、无法确认进入核查并由所有者 API 对账恢复、执行端重启后同动作 ID 重放返回原回执且外部写入只发生一次；另验证断开/重连、凭据轮换旧密钥 401、撤销后派发拒绝与记录删除。"
+  },
+  "protocol": {
+    "name": "omni-paired-runner/1",
+    "transport": "HTTP/1.1 over loopback (httpx client / uvicorn server), JSON envelopes",
+    "authentication": "shared pairing secret held by the host credential store on each side; mutual proof in one pairing round trip (control signature + executor challenge response bound to the control challenge); every later envelope (dispatch/status/rotate/disconnect/revoke) is HMAC-SHA256 signed with timestamp freshness and a nonce replay barrier",
+    "idempotency": "executor unique (request_id, action_id); same payload replays the stored receipt, different payload 409",
+    "why_http": "one request/one signed response, standard FastAPI/httpx stack, retry semantics bound to the durable record rather than the connection"
+  },
+  "changed_files": {
+    "agent/src/omni/adapters/http_routes/paired_runner.py": "2a2d6d08548a5557b1f0a1e4e2c2377bda4a0b3770952d8990e9585df9a98bc4",
+    "agent/src/omni/adapters/http.py": "3ca31765dbb02305e83c20ffaaf444d3ee567eade336eff263908e06fc5638e6",
+    "agent/src/omni/adapters/paired_runner/__init__.py": "83cf884d658411f0dcede3d3ae432c17ccad8d4fab838f72d1c3e785cf6a9c91",
+    "agent/src/omni/adapters/paired_runner/executor.py": "c78c389ea893557a110d0b5e22676f7fdd72cbfe709e88841bdd30c8f80e3b0d",
+    "agent/src/omni/adapters/paired_runner/operations.py": "ceef1122c7a7490d978b08d1545cf8bdf2fa69acd9ff802374fdc7334dc500c6",
+    "agent/src/omni/adapters/paired_runner/transport.py": "da594b4c45343af69e1029eb40fbe7a03afe353e05784cd8595a597ba3f3eca0",
+    "agent/src/omni/adapters/persistence/execution_retention_repository.py": "8c946813725bf0b02fae48b97af097b09152daf207eb65972b0bb4e9c0436c7d",
+    "agent/src/omni/adapters/persistence/maintenance.py": "744e71e2f24cef7a516f4d333a51a9e28b160c514c78301ca3f4681de7178b37",
+    "agent/src/omni/adapters/persistence/migrations/versions/v0073.py": "1340f935108650ad1709424fa9566c4eb9c21234a747e06b8e87bc2e9d3ffe23",
+    "agent/src/omni/adapters/persistence/paired_runner_repository.py": "f32f1b0dd15e7f5543ab3941cab851b77ef8160cf6dbdc78f47f162f87904adf",
+    "agent/src/omni/adapters/persistence/paired_runner_store.py": "8bd9c72c22a01243787a0fe8b68497768ffc0b9824bb89b490f8132f63ad551c",
+    "agent/src/omni/adapters/persistence/repository.py": "60324262fb3248fecc85111fef82017ab7dae18b5738c7410b58066d04ab73c2",
+    "agent/src/omni/adapters/persistence/schema.py": "c974d7f6f1945f1c4863d502155086c6d94c310cdc76b90d9fdb2270ef780c24",
+    "agent/src/omni/application/paired_runner.py": "54e7644f991e0e99b9a193398bd6528da66b503a0c3da43f8ee59a3122d6f1eb",
+    "agent/src/omni/application/ports.py": "1d9d0ae5613d36465ed7c6431b243937c5f996a4ed733f8f91f69192b4565b8e",
+    "agent/src/omni/composition/cli.py": "468cd109f7bc85a7ddb88234e62a46e057c5d42241f1e78afa19702cda859083",
+    "agent/src/omni/composition/commands/paired_runner.py": "8691f12a1decb8b06e061dae9b91d93c133a60b05cccfe7e2d2b1b1e2b41deb7",
+    "agent/src/omni/composition/features/__init__.py": "fff024b69884475d221202855995c3024971d06db286f4b62c4d121b0ea0ed9b",
+    "agent/src/omni/composition/features/catalog.py": "12fc9f81857d9f623eb45293053cd574a4ae03278f40a99c8c7fd7f195bf01cf",
+    "agent/src/omni/composition/features/paired_runner.py": "324ed7985f0f33651eb364ab772b0f43f756c90be3f2ffa658ecb24d75fbccba",
+    "agent/src/omni/composition/http.py": "257892c09b5d96a914be4dfaf1b3f922b84d8e4ce1f6448cd6500dd1a1742022",
+    "agent/src/omni/composition/instance.py": "42326d952addb584d8fbf1462f199647bcc508fc272f672ff15ccd40f7ddea8a",
+    "agent/src/omni/domain/paired_runner.py": "e447ddc400100c9dd3776bf571238ccde98defbe3f9c6fa26832ed2f1e132bdf",
+    "agent/tests/omni_test_support/v2/audit_plan_migration.py": "9fe56ae7a119750a7367b74be3a67452969d1f19755bca5d0cbedaae5f848b87",
+    "agent/tests/omni_test_support/v2/event_plan_migration.py": "c26afc54645048a3a86efee1186660804a903daeefcde155ff6fbc1c7af4c8c0",
+    "agent/tests/omni_test_support/v2/extensions_migration.py": "5f99f6932800a7ffc95e7daca39982e70c553c33c6ed007faa4232347e074cc0",
+    "agent/tests/omni_test_support/v2/paired_runner.py": "46cc161540829a9f240ab02ebdfc4c39d3ee46b87b1354d877df7f0ac31ac3fb",
+    "agent/tests/test_feature_navigation.py": "c72b326e3fcd8e2aab262fa0b998197f16271f47459ff9a4fc0624f7c85348c2",
+    "agent/tests/v2/core/test_v2_action_review_migration.py": "e4d74e7efd3ced80aa360485c8dae01e9034bd1fae0b251c78b5171013addf11",
+    "agent/tests/v2/core/test_v2_isolation_repository.py": "657ebda60a5b32e67c3f2f11dc19a99c28dc96e647defc1196452ca556c68579",
+    "agent/tests/v2/core/test_v2_maintenance_migration.py": "aa10ede51f9f3bd89acb1e4b0cbfedb173bda47f5b54ed07e878fdaf29bb7769",
+    "agent/tests/v2/core/test_v2_memory_decay.py": "1b673a750182b9de8031353bd1dea753fda70d168729691e72f5819e168fc09b",
+    "agent/tests/v2/core/test_v2_memory_organization_migration.py": "a761399dbeeb13ecbe021803dbd5939591f4268ba592099a224eda1534177656",
+    "agent/tests/v2/core/test_v2_memory_semantics_migration.py": "fc37ac2913f0a33fbc5a6b15403c2875db0a4db25169059ed07330bb1bfb05e9",
+    "agent/tests/v2/core/test_v2_omniweave_migration.py": "5958ffd891cf8efa617978eac28cbfea7899b4c928ba1534ff76e5eb69fe6aa0",
+    "agent/tests/v2/core/test_v2_paired_runner_dispatch.py": "79bf38a93f9c23a78ce40efcea872fb039fbd8f39417e9716164db56627cadc0",
+    "agent/tests/v2/core/test_v2_paired_runner_domain.py": "31619e4f56d77387f010767c9fd7eb84938baaf6c3bc14f100312491870f90a7",
+    "agent/tests/v2/core/test_v2_paired_runner_pairing.py": "6f2d949861bb1a8eae804007580fe2f2aee579e9a2d3f7585120f4d91501b32f",
+    "agent/tests/v2/core/test_v2_paired_runner_repository.py": "ed860d12d13ff191d5340a6bdcbceae4655e120aa6841889183f058d34939ed8",
+    "agent/tests/v2/core/test_v2_project_context.py": "5e76bba0316b3f4580a6df539410033c3a523d98478aa0b46c26830e74c66c28",
+    "agent/tests/v2/core/test_v2_reflection_migration.py": "ac0a8def6cc389ab601472cd19da6d4b16c9ec6aecd8648ab04ec15e6a055beb",
+    "agent/tests/v2/core/test_v2_schedule_bindings.py": "0c45483658e00bd20b909b51c85666743108bcc223652e65f5f8e9b052cb2e55",
+    "agent/tests/v2/core/test_v2_tool_image_ledger.py": "30d9eb1028164dfda9a76992db6de9725a40a260c7c4815646b5e25d7bfd414c",
+    "agent/tests/v2/http/test_v2_paired_runner_http.py": "7bc1be547e1ff2b712c26e8218bae138f123dc4c734e6ca3b757e7e91764b401",
+    "agent/tests/v2/integrations/test_v2_android_migration.py": "fc220fa937563161bfd370ef477c013f810a1c834b76440ae21b3437af9ca012",
+    "agent/tests/v2/integrations/test_v2_images_migration.py": "1355af6e621b698feb41abc18a2d0a0b2b64beed284987f3fbc6f300b9aedcd9",
+    "agent/tests/v2/integrations/test_v2_media_upload_migration.py": "237297f0cb543be15454b64c636dfde40a76004ad1551d7e2fa2eb07de61ba46",
+    "agent/tests/v2/integrations/test_v2_media.py": "4b67cdddc6eac8fd544a21d557fb9220a2eba5e7ce962ff354a622e7813de933",
+    "agent/tests/v2/integrations/test_v2_routing_migration.py": "86131e7b2099a7b529825eb68b0567bb52ed396d90a737f9393a009f7523b940",
+    "agent/tests/v2/integrations/test_v2_skills_migration.py": "15c45cab7552c18b92034a76a74f4bcdc8afec2dc55850e4f816e3749572df2e",
+    "agent/tests/v2/platforms/common/test_v2_desktop_capture.py": "6855b1f8effd1eea5429b6df6cb9690f5c587f5603f82cdd25ac80884f58ef2b",
+    "agent/tests/v2/platforms/common/test_v2_terminal_review_migration.py": "035eb98f043b3cc590ad7bc51996b54b636dc3fdaa0c518ededf4d4d6a5ebc9b",
+    "agent/tests/v2/platforms/common/test_v2_terminals_migration.py": "486d6a098be6c1fbc3045e58834cc9a96842aa9b24911d87d30f2553a5aa994b"
+  },
+  "verified": {
+    "batch_end_serial": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_paired_runner_domain.py agent/tests/v2/core/test_v2_paired_runner_pairing.py agent/tests/v2/core/test_v2_paired_runner_dispatch.py agent/tests/v2/core/test_v2_paired_runner_repository.py agent/tests/v2/http/test_v2_paired_runner_http.py agent/tests/v2/core/test_v2_architecture.py agent/tests/v2/core/test_v2_capabilities.py agent/tests/v2/core/test_v2_capability_plugins.py agent/tests/v2/core/test_v2_feature_plugins.py agent/tests/v2/core/test_v2_default_entrypoints.py agent/tests/v2/core/test_v2_entrypoints.py agent/tests/v2/core/test_v2_operations_cli.py agent/tests/test_repository_layout.py agent/tests/test_feature_navigation.py agent/tests/v2/http/test_v2_http.py agent/tests/v2/core/test_v2_memory_decay.py agent/tests/v2/core/test_v2_project_context.py agent/tests/v2/core/test_v2_reflection_migration.py agent/tests/v2/core/test_v2_schedule_bindings.py agent/tests/v2/core/test_v2_tool_image_ledger.py agent/tests/v2/core/test_v2_action_review_migration.py agent/tests/v2/core/test_v2_memory_organization_migration.py agent/tests/v2/core/test_v2_memory_semantics_migration.py agent/tests/v2/core/test_v2_omniweave_migration.py agent/tests/v2/core/test_v2_isolation_repository.py agent/tests/v2/core/test_v2_maintenance_migration.py agent/tests/v2/integrations/test_v2_android_migration.py agent/tests/v2/integrations/test_v2_images_migration.py agent/tests/v2/integrations/test_v2_media.py agent/tests/v2/integrations/test_v2_media_upload_migration.py agent/tests/v2/integrations/test_v2_routing_migration.py agent/tests/v2/integrations/test_v2_skills_migration.py agent/tests/v2/platforms/common/test_v2_desktop_capture.py agent/tests/v2/platforms/common/test_v2_terminal_review_migration.py agent/tests/v2/platforms/common/test_v2_terminals_migration.py",
+      "passed": 276,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 0,
+      "seconds": 608.66,
+      "wall_seconds": 610.56,
+      "scope": [
+        "协议域规则：规范化/签名/篡改、配对挑战绑定、能力指纹、派发准入（身份/代次/仓库/操作/隔离/截止/指纹）、参数与路径边界、回执指纹与工件 sha256、基线校验、只读声明写效果拒绝、状态与新鲜度",
+        "控制端真实回环两进程：所有者 API 配对→能力发现→刷新→Run 内审批派发 repo_check→回执/基线/补丁工件按指纹回传→断开→重连→凭据轮换（旧密钥 401）→撤销→删除；模型结果与所有者视图无密钥/凭据引用",
+        "断连对账：响应丢失后取回原回执不重复写入；未送达 not_seen 后同 request_id/action_id/载荷指纹重投；状态无法确认进入核查并由所有者 API 对账恢复；执行端重启后同动作 ID 重放返回原回执且外部写入仅一次；同键异载荷 409",
+        "补丁与基线：repo_apply_patch 在记录基线应用成功、仓库基线移动后拒绝且不写盘；repo_check/日志/补丁工件指纹在控制端复算一致",
+        "持久化：v2_0073 加法迁移、旧库(v2_0072)升级保留数据、表/索引/约束、配对与派发状态机、审计、备份检查计数、执行保留保护与回执正文裁剪",
+        "架构与组装：层依赖守卫、能力/功能插件组装、CLI 入口、路由导航守卫（含新增 paired-runner 路由）、共享 HTTP 合同",
+        "迁移链断言随新增迁移更新（head v2_0073、73 个修订、180 张声明表）及既有迁移回归"
+      ]
+    },
+    "ruff": {
+      "check": "uv run --no-sync ruff check <全部 54 个改动/新增 Python 文件> → All checks passed!",
+      "format": "uv run --no-sync ruff format --check <同上> → 54 files already formatted"
+    },
+    "loopback_two_process": {
+      "control": "in-process omni-v2 instance / FastAPI TestClient (authoritative omni.db)",
+      "executor": "separate `python -m omni.adapters.paired_runner.executor --config <temp>` process on 127.0.0.1 ephemeral port, own runner.db + workspace",
+      "verified": [
+        "mutual pairing handshake over real loopback HTTP",
+        "approved repo_check executed on the executor workspace; receipt baseline and patch artifact fingerprints verified on the control",
+        "lost dispatch response recovered via /v1/status completed and the original receipt; write happened once",
+        "lost before delivery: not_seen then same envelope re-dispatch (same request_id/action_id/request_sha256)",
+        "unprovable outcome became unknown and the owner reconcile API recovered the original receipt without a new dispatch",
+        "executor restart: replayed signed envelope returned the stored receipt and a tampered payload with the same ids returned 409 idempotency_conflict",
+        "disconnect/reconnect, credential rotation with old-secret rejection, revocation and record removal"
+      ],
+      "real_pairing_secret": "test-only canary values via injected SecretStore; no real credential is stored in tests"
+    },
+    "integration_prerequisite": "The local verification ran with DEV-03's real v2_0072 migration (commit 17f56ff1 in the dev-receipts worktree) copied untracked into this worktree so the migration chain executes; this branch commits only v2_0073 (down_revision=v2_0072). Do not merge before DEV-03; after merging, the declaration table count and the head/revision-count assertions touched by this batch must be reconciled to the integrated schema (expected 181 declared tables, head v2_0073, 73 revisions)."
+  },
+  "unverified_conditions": [
+    "真实第二台机器（Windows ↔ Mac mini）不可用：未做跨机安装、配对、原生执行与原样回传。真机切换所需条件——两端源码版本/协议版本一致（omni-paired-runner/1 与 paired-executor 入口）、所有者凭据引用已登记且执行端 secret_file 就位、仓库键到真实工作树路径绑定、允许操作与隔离档一致（跨机至少 trusted_host；os_isolated 需真实后端）、配对/断开/撤销/轮换的双方回执、仓库基线核对（配对与派发时为同一 HEAD）与补丁/日志指纹回传、回环之外需 TLS 或受认证隧道（当前共享密钥 HMAC 不提供网络隐私/抗中间人）。",
+    "跨机网络信任：协议 v1 明确以共享密钥互验身份但不提供传输机密性；跨机需在其上叠 TLS/隧道，且不得把回环端点暴露到非回环地址。",
+    "执行端 OS 隔离后端：本批执行端只实现 trusted_host；os_isolated 只在能力词表中登记/拒绝，未在远端容器引擎实测。",
+    "第二阶段并发/多控制端：同一配对只允许单控制端、单在途派发；多 Agent 共享同一物理机器的实例级锁与 fence 未跨进程实测。",
+    "UI 工作台页面：本批只接所有者 HTTP API 与 Run 回执查询，未改 WorkWeb 页面；如后续需要页面入口，复用现有工作台路由。",
+    "全量离线套件未运行（按批次纪律只跑受影响专项与直接调用方）；候选冻结时需在集成分支补全量与跨平台实机。"
+  ]
+}

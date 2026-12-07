@@ -43,6 +43,7 @@ from ..application.memory_services import MemoryServices
 from ..application.objects import ObjectService
 from ..application.omniweave import OmniWeaveService
 from ..application.operations import OperationsService
+from ..application.paired_runner import PairedRunnerService
 from ..application.people import PeopleService, PeopleServices
 from ..application.persona import PersonaGrowthService
 from ..application.ports import Record
@@ -142,6 +143,10 @@ class HttpRuntime:
     @property
     def omniweave(self) -> OmniWeaveService:
         return registered_service(self.feature_services, "omniweave", OmniWeaveService)
+
+    @property
+    def paired_runner(self) -> PairedRunnerService:
+        return registered_service(self.feature_services, "paired-runner", PairedRunnerService)
 
     async def logs(self, query: LogQuery) -> Record:
         return await self.operations.logs(asdict(query))
