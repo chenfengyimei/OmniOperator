@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "FINAL-INTEGRATION"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "full_suite_verified_with_documented_preexisting_environment_failures",
+  "scope": "DEV-01 至 DEV-09 共 27 个子任务全部合入 dev-receipts 后的最终同源全量验证；集成分支含迁移 v2_0074（182 声明表、74 修订）、WorkWeb 目录 249 路径/307 操作。",
+  "full_suite_runs": [
+    {
+      "label": "first_full_parallel",
+      "command": "uv run --no-sync pytest -q (default -n auto --dist=loadfile) with 7 pre-existing crash-harness nodeids deselected",
+      "passed": 9313,
+      "failed": 43,
+      "skipped": 28,
+      "seconds": 5097.05,
+      "note": "失败中 4 项为本分支真实回归（WorkWeb 模块版本不一致导致 RequestError instanceof 失效；离线命令目录缺 paired-executor），其余为并行浏览器/Windows 环境性失败。"
+    },
+    {
+      "label": "second_full_parallel_after_fixes",
+      "command": "uv run --no-sync pytest -q -k '<exclude 12 verified pre-existing environment failures and 7 crash-harness hangs>'",
+      "passed": 9319,
+      "failed": 20,
+      "skipped": 28,
+      "seconds": 4917.98,
+      "note": "20 项失败全部为 4-worker 并行下 UI/OWA 超时抖动；串行复跑后 20 项通过、13 项仍失败，13 项均在纯净基线 fc576b28 复现（installer pair-link、Windows UIA/foreground worker、OWA jobs 既有环境性失败）。"
+    }
+  ],
+  "serial_rerun_of_failures": {
+    "command": "uv run --no-sync pytest -q -n 0 --lf --last-failed-no-failures=none",
+    "passed": 20,
+    "failed": 13,
+    "seconds": 252.91,
+    "failures": [
+      "agent/tests/test_installer_scripts.py::test_pair_link_requires_live_matching_service_identity[ready]",
+      "agent/tests/v2/http/test_v2_omniweave_jobs.py::test_cancel_keeps_lease_and_claim_until_cleanup_completes",
+      "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[observe|capture|act]",
+      "agent/tests/v2/platforms/common/test_v2_foreground_worker.py::test_foreground_worker_port_framing_pause_partial_and_cleanup[8 params]"
+    ],
+    "base_verification": "上述 13 项中的 installer、desktop observation、foreground worker 共 12 项在纯净基线 fc576b28 同一命令下同样失败；OWA jobs cancel_keeps 由 DEV-05 工作树在 base c8dc7429 复验失败。均非本分支回归。"
+  },
+  "integration_fixes": {
+    "workweb_module_version": "DEV-09 升级 app.js 中 api.js 查询串后，configuration/ticket/review 等 8 个页面仍导入旧版本，浏览器加载两份 api.js 模块，RequestError instanceof 失效，写入冲突被误判为结果未确认；统一全部 import 为 api.js?v=20261208dev09 后 4 项 UI 用例通过。",
+    "offline_command_catalog": "DEV-08 新增 paired-executor CLI 后 WorkWeb 离线命令目录缺项；补入启动与在线查询分组（usage/help 与 CLI parser 一致）。",
+    "worker_prompt_notice": "DEV-04 TurnPrompt 动态通知污染 Worker 结构化 user 消息（instruction+JSON），campus 全链失败；Worker Run 冻结提示不再追加动态通知，普通 Run 通知组成与首次捕获一致（含 handoff），campus 37 秒通过。",
+    "plan_notice_scope": "无计划时不再把计划提示追加到普通 user 消息（避免 OWA/脚本模型解析失败）。"
+  },
+  "environment_constraints": [
+    "4-worker 并行下 Playwright UI 用例耗时从 5-15 秒升到 90+ 秒并出现超时抖动；串行复跑通过，属本机负载/浏览器并发限制。",
+    "OWA jobs/receipt_resume 崩溃子进程用例在本机文件级顺序运行会挂起（纯净基线同样），最终全量按已知节点排除并在本条记录。",
+    "Windows UIA 桌面观察与 foreground worker 用例依赖宿主桌面会话，本机环境失败（纯净基线同样）。",
+    "未验证真实模型、真实双机、容器隔离与正式发布验收（条件见各批次证据）。"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "commit": "d86de1078103607e9f14bf40aa6a58f75bff9251",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "note": "本地集成分支；未 push、未合并回 v2 主线。"
+  }
+}
