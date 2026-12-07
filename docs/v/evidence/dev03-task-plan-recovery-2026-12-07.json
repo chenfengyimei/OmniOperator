@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "DEV-03.1",
+    "DEV-03.2",
+    "DEV-03.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-03.1": {
+      "persistence": "迁移 v2_0072 新增 task_plans（scope=session，revision/goal_revision/goal/items JSON/plan_sha256/session_epoch）；旧库自动升级，合并后 schema 179 表、迁移链 v2_0069→v2_0070→v2_0071→v2_0072。",
+      "tool": "task_plan 控制工具：省略 goal/items 读取；写入需观测 revision；支持 merge（按 id 保留未提及条目）、goal_revision 升级与验收条件/依赖/下一步/预算/截止/复用回执；修订冲突、依赖未知/环、格式越界在领域层拒绝。",
+      "projection": "plan_status 派生下一动作、就绪/依赖阻塞/标记阻塞/目标换代陈旧/截止过期/预算不足；Run 详情 stability 返回 plan（revision/goal_revision/goal/next_action/counts/blocked/missing_evidence），只读 GET /agents/{id}/sessions/{id}/task-plan 返回同一状态。",
+      "model_hint": "每回合向模型注入有界 plan 提示：目标、owner 最新请求、下一动作与验收条件、已验证文件/检查与仍缺证据，并说明勾选不代表成功证据。"
+    },
+    "DEV-03.2": {
+      "diagnostics": "失败回执用 domain.failure_digest 提取失败用例 nodeid、关联文件（含行号上下文）、退出码、分类与摘录，写入动作回执 data.failure_digest 并追加到回给模型的文本。",
+      "bounded_retry": "相同工具调用（tool+参数 JSON）失败达 MAX_IDENTICAL_FAILURES=2 后，第三次在派发前拒绝（retry_limit_reached，不创建动作），要求改参数或先读诊断。",
+      "no_progress": "连续失败达 MAX_CONSECUTIVE_FAILURES=4 时以 repeated_no_progress 停止 Run；拒绝/取消不计入失败；成功结果重置计数。",
+      "recovery": "Run 详情 recovery：reason_code、summary、next_actions、review_required、missing_evidence；覆盖预算耗尽、超时/未知、未知效果、无进展、模型不可用、上下文超限、审批/授权变化与续跑边界原因。",
+      "reuse": "工具不可用/上下文超限/模型拒绝继续复用既有发现、压缩、模型回退与发现工具策略，本批不重写这些路径。"
+    },
+    "DEV-03.3": {
+      "capacity": "等待审批/澄清/委派子任务的运行加入 parked 集合，从所有者并发占用中让出并唤醒调度；独立任务可继续派发，审批/澄清/依赖完成后恢复。",
+      "cancel": "取消等待中的运行会让待审批动作取消并停止等待；取消的写操作不派发（用例验证文件未创建、动作 state=cancelled/denied、effect=none）。",
+      "interruptions": "既有 safe_resume/检查点/回执消费/未知效果核查复验：派发前（before-model 可续跑）、已结算（settled 消费原回执）、效果未知（dispatched 转 interrupted + review）；取消/策略变化/来源变化边界仍阻止旧执行者自动重放。"
+    }
+  },
+  "changed_files": {
+    "WorkWeb/ui/feature-directory.json": "30c8890aa9cfcae49bd5d479cd3e1afd2ec62cf0cf47b66fdaa3e76535fdbca5",
+    "agent/src/omni/adapters/http.py": "88f294102ec4e31859130acfd2393d9b599217e7d4af9fd604e98a1bc06067b3",
+    "agent/src/omni/adapters/persistence/migrations/versions/v0072.py": "bdff9b3547637cb13b0ba1543fc80082bb79bc2b4b42cd43c8481ffc3aca5e95",
+    "agent/src/omni/adapters/persistence/repository.py": "d9fc0d750e6f8e7f66683d05b8bdd9229051237c3e80322a5ea1f0f856cc77e8",
+    "agent/src/omni/adapters/persistence/schema.py": "ba1c0fccdc6a28c90d562e216fda261fb4e09dcdf5ee010e01c5c7d5032c161f",
+    "agent/src/omni/adapters/persistence/task_plan_repository.py": "3ccf7eda5cd3eaf7652f937557347269aece3ad25ed840b11d44c3f3458e8e25",
+    "agent/src/omni/application/engine.py": "722bff3e92fb608941c64cabd7f94961ad88582f6662d7b35577619743825b9a",
+    "agent/src/omni/application/planning.py": "f7193ff8c383b067b2f9d78df9c62d571720ad86cc2c4fa210a0833d1afdd62e",
+    "agent/src/omni/application/ports.py": "1bee8c92a9f413de436e07c5f9715a83fa2211cda40da357e7009c645e170f32",
+    "agent/src/omni/composition/instance.py": "ac12df09318469714e787435f96a559958c57b58450fc9c07022bb49fda64e8c",
+    "agent/src/omni/domain/task_plan.py": "d3016e093c2227bd307143daedcbd992981a820c4237255dde2da2221e92e6be",
+    "agent/tests/omni_test_support/v2/audit_plan_migration.py": "d0dba2f6c030ae487b523c6371885cf93675c9de6aaf7716f8d16009289d63a3",
+    "agent/tests/omni_test_support/v2/event_plan_migration.py": "6ab3b88390486d2c14825c6449f086b6e596db789ce4a536c7b03ec7cf55dddf",
+    "agent/tests/omni_test_support/v2/extensions_migration.py": "4b14a527119854eef6e8a77dc4b63adcf8f0f33146a8cd25a01bed522cdca922",
+    "agent/tests/v2/core/test_v2_action_review_migration.py": "c29d9d6c15149c9b607c72346a74a991ffc9750e0df22c34d465e40fe24c78e3",
+    "agent/tests/v2/core/test_v2_isolation_repository.py": "9e580da10f932094b6e54fcad0df9ce6803604eecf7c078a12c0fb99df7f73a4",
+    "agent/tests/v2/core/test_v2_maintenance_migration.py": "8162f4601e344ed2ee8ab7f94f58254f660f98cfa0aa8c5e7db2c4d51d2c3f5e",
+    "agent/tests/v2/core/test_v2_memory_decay.py": "f9a23b1213388b6fcaa132890eda7cca35d1e3115e6a34332791b4fe49696062",
+    "agent/tests/v2/core/test_v2_memory_organization_migration.py": "0753b38dd9de5522fb71e7987db85cdeee9374f42bb26d4d45893a121858c770",
+    "agent/tests/v2/core/test_v2_memory_semantics_migration.py": "541076c44b952a3d3aa032acc74e4b57f10ba0f33f7c5068ce47a5ec78af888b",
+    "agent/tests/v2/core/test_v2_omniweave_migration.py": "a4c1fe2c1314ab1ba8fb5c851e2c5a0b9fa0f8b16765179ed8b8d1f7b1e45034",
+    "agent/tests/v2/core/test_v2_project_context.py": "f2f71a1d18b1f66c2f45bbb03ff40d259a7816f049609c4dda7f5bf310e96bef",
+    "agent/tests/v2/core/test_v2_recovery.py": "9967a6c5c5af7db56f5fef774ccb090c1e6d2bb968f96d4f73c33229ae52f792",
+    "agent/tests/v2/core/test_v2_reflection_migration.py": "8fcb0f24566b01d6617efa3380630deb7fa009f1c1500247d69f17a859618985",
+    "agent/tests/v2/core/test_v2_schedule_bindings.py": "a3cc604cec1cb9fbd54dc903965a2f282011372c9a7c44c437216148f89ecc0a",
+    "agent/tests/v2/core/test_v2_task_plan.py": "f9f194fe709f09d1e6e085c0b2cbd009af0ed8ce2a12a9c2e7d900797ae1d3c7",
+    "agent/tests/v2/core/test_v2_tool_image_ledger.py": "a4172bd7ce9f63cf3a3fabac99384958c28173b5a947a4956f254a6bcc15f155",
+    "agent/tests/v2/integrations/test_v2_android_migration.py": "a14b060b536743c5b7bb02e4cafa0ff5fcf6025c7f39ff64a0b649520f6d4db9",
+    "agent/tests/v2/integrations/test_v2_images_migration.py": "6800c3fea654e467f6dca71fd2fc7d12f27f0bd802e70b9dbca346d0aa7c9b37",
+    "agent/tests/v2/integrations/test_v2_media.py": "53b2e12d0ea8094bfc402ff7a7eea1c58351fc71bbaec111be4ee125a0ea4ccc",
+    "agent/tests/v2/integrations/test_v2_media_upload_migration.py": "536431f96bab7da84dffc6cd405f9fa03a924a1be27de32496537981bff19b8b",
+    "agent/tests/v2/integrations/test_v2_routing_migration.py": "dcdbf719727653e75b465c3ea1d3d6a4219666deae2b9e40ac2452a776471984",
+    "agent/tests/v2/integrations/test_v2_skills_migration.py": "aa3f53105083b356f7c5c53feccab6a67aefa16596b7a126d3e4971d2b339b25",
+    "agent/tests/v2/platforms/common/test_v2_desktop_capture.py": "894b16da073729d9819dc3e6669749e60de22717870f405c291ff694201ff3ca",
+    "agent/tests/v2/platforms/common/test_v2_terminal_review_migration.py": "b37f774f1610a051b79694e96b8d480bc312103272347080b3fe61adca29a660",
+    "agent/tests/v2/platforms/common/test_v2_terminals_migration.py": "0b8f3138db6b4d3bcdf940436db2a86502a4ae6037616a49765a6b207d593ca9",
+    "docs/v/HANDOFF.md": "c82c015e4a035a7c47d78676b41b0c7047aacf365c58de4796c931ed063e7230",
+    "docs/v/STATUS.md": "920174b0da524e079e40ae959bcd4d868692996c4512070cf82573b72e85315e",
+    "docs/v/WORKWEB_API_MAP.md": "f78f2b81e12f41f3d8fa610bded4791cabbdc9596d38c82e16066b5909aa0aac",
+    "docs/v/index/API.md": "a49fa9722ea53e1cb907b1bd5e940b227bcf7892bc894265586028819b328b68",
+    "docs/v/index/FEATURES.md": "06db19d88a2fde0e087e14cfb5a742d74fe6f1e4d4174b65426669f0b9aecf60",
+    "docs/v/index/MODULES.md": "8894366dd8fb5dcdc8c8b3247f703384735453089fc01e7d7f0edd606522573f",
+    "docs/v/index/project.json": "7ed35556aa015ee97b68968c7f3dd2fcb117d908681927b9f0fc4753a7c793e5",
+    "docs/v/tasks.json": "97db6386087f4ec56327003ad68ac2d137238231b368c2a21c3c972132aa2c3f"
+  },
+  "verification": {
+    "core_and_callers": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_task_plan.py agent/tests/v2/core/test_v2_recovery.py agent/tests/v2/core/test_v2_kernel_restart.py agent/tests/v2/core/test_v2_kernel_evolution.py agent/tests/v2/core/test_v2_verification_stop.py agent/tests/v2/core/test_v2_architecture.py agent/tests/v2/core/test_v2_isolation_execution.py agent/tests/v2/integrations/test_v2_hooks.py",
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 291.16,
+      "scope": [
+        "计划域规则/工具回合/修订冲突/HTTP 只读投影/计划状态派生",
+        "容量让出（并发=1 时独立任务先完成）、取消等待不派发、有界重试与失败诊断、无进展停止与 recovery、未知效果中断详情",
+        "内核安全续跑七种中断阶段复验、completion/verify-on-stop 调用方、隔离执行与 Hooks 调用方、架构冻结迁移一致性"
+      ]
+    },
+    "ui_and_guards": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_v2_engineering_delivery_ui.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_api_parity.py",
+      "passed": 24,
+      "failed": 0,
+      "seconds": 43.3,
+      "note": "新增 task-plan HTTP 端点登记到 API 对照表（待映射）并更新目录 OpenAPI 基线 238 路径/294 操作；V2/WorkWeb delivery 浏览器用例回归。"
+    },
+    "migration_assertions": [
+      {
+        "passed": 49,
+        "seconds": 124.8,
+        "scope": "action review/maintenance/memory organization/memory semantics/reflection/schedule/tool image ledger 迁移头与表数 v2_0072/179"
+      },
+      {
+        "passed": 48,
+        "seconds": 102.48,
+        "scope": "android/media/media upload/routing/skills/terminal review/terminals 迁移断言 + UI/守卫批次"
+      }
+    ],
+    "ruff": "check passed；format check passed（35 files）",
+    "generated_docs": "task_status.py --check passed；project_index.py --check passed（modules=65 files=983 routes=500）",
+    "known_constraint": "同一 pytest 进程内合并「子进程崩溃重启类 + Playwright UI」用例会偶发长时间停滞，故批末按核心/UI 两条显式路径串行记录；两组均在最终代码状态通过。"
+  },
+  "remaining_gaps": [
+    "用户修订目标后对 Worker 旧执行者的强制换代属 DEV-05（本批已提供 goal_revision 与陈旧判定）。",
+    "撤权后等待审批的运行依赖审批过期/审批解析时的 policy_changed 校验；未新增独立撤权即停用例。",
+    "长检查的受管作业进度/取消/终态取回仍未接入（当前 shell_execute 60s 上限与有界输出；DEV-09 队列另行交付）。",
+    "全量 pytest 未运行；发布冻结时统一安排。"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "commit": "17f56ff18f7174461b9b11ce384c071c37f1d6fa",
+    "parent": "f4e5a8abe2dc33e4a43dd6a17ed0d7fa56e9f803",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "scope": "集成分支工作树；DEV-03 前已合入 DEV-01/02/04/06/07。"
+  }
+}
