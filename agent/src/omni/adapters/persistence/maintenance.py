@@ -306,6 +306,16 @@ def inspect_database(path: Path, *, allow_restore_in_progress: bool = False) -> 
             ).fetchone()[0]
             if "extension_revisions" in tables
             else 0,
+            "isolation_cleanup_pending": connection.execute(
+                "SELECT count(*) FROM isolation_jobs WHERE resource_hold=1 OR cleanup_state IN ('pending','failed')"
+            ).fetchone()[0]
+            if "isolation_jobs" in tables
+            else 0,
+            "isolation_unknown_jobs": connection.execute(
+                "SELECT count(*) FROM isolation_jobs WHERE state IN ('dispatched','running','unknown')"
+            ).fetchone()[0]
+            if "isolation_jobs" in tables
+            else 0,
         }
 
 
@@ -488,6 +498,39 @@ def _quarantine_restored_work(connection: sqlite3.Connection, manifest_hash: str
             "WHERE state='prepared'",
             (now,),
         )
+    counts["isolation_quarantined"] = 0
+    if "isolation_jobs" in tables:
+        quarantined = connection.execute(
+            "SELECT id,agent_id,action_id FROM isolation_jobs WHERE state IN ('dispatched','running')"
+        ).fetchall()
+        connection.execute(
+            "UPDATE isolation_jobs SET state='unknown',cleanup_required=1,cleanup_state='pending',"
+            "resource_hold=1,reason_code='backup_restored_requires_review',ended_at=?,updated_at=? "
+            "WHERE state IN ('dispatched','running')",
+            (now, now),
+        )
+        for job_id, agent_id, action_id in quarantined:
+            connection.execute(
+                "INSERT INTO audit(sequence,id,agent_id,created_at,kind,operation_id,data) "
+                "VALUES(?,?,?,?,'isolation.restored_requires_cleanup',?,?)",
+                (
+                    allocate_history(connection, "audit"),
+                    str(uuid.uuid4()),
+                    agent_id,
+                    now,
+                    action_id,
+                    json.dumps(
+                        {
+                            "schema": 1,
+                            "job_id": job_id,
+                            "manifest_sha256": manifest_hash,
+                            "reason_code": "backup_restored_requires_review",
+                            "resource_hold": True,
+                        }
+                    ),
+                ),
+            )
+        counts["isolation_quarantined"] = len(quarantined)
     if history_epoch is not None:
         counts["history_epoch"] = history_epoch
     counts["invalidated_action_review_heads"] = 0

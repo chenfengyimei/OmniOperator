@@ -23,6 +23,7 @@ from ...domain.contracts import (
     check_transition,
 )
 from ...domain.desktop_actions import DESKTOP_BODY_SCOPE
+from ...domain.execution_isolation import OS_ISOLATED
 from ...domain.omniweave import GoalUpdate
 from ...domain.run_recovery import arguments_digest
 from ...domain.verification_stop import completion_report
@@ -40,6 +41,7 @@ from .event_retention_repository import EventRetentionRepositories
 from .extension_repository import ExtensionRepositories
 from .history_repository import HistoryRepositories
 from .history_sequence import allocate_history
+from .isolation_repository import IsolationRepositories
 from .maintenance_repository import MaintenanceRepositories
 from .mcp_repository import MCPRepositories
 from .media_repository import MediaRepositories
@@ -100,6 +102,7 @@ class Repositories(
     AuditPruningRepositories,
     EventRetentionRepositories,
     HistoryRepositories,
+    IsolationRepositories,
     SessionSearchRepositories,
     ObjectRepositories,
     OmniWeaveRepositories,
@@ -893,7 +896,17 @@ class Repositories(
             agent_id,
             "action.prepared",
             cast(str, action["id"]),
-            {"tool": spec.name, "arguments_sha256": digest, "policy_revision": policy},
+            {
+                "tool": spec.name,
+                "arguments_sha256": digest,
+                "policy_revision": policy,
+                # The explicit execution boundary and its scope are recorded for every
+                # action, so a trusted-host permission is never mistaken for isolation.
+                "environment": spec.environment,
+                "network": "none" if spec.environment == OS_ISOLATED else "host",
+                "workspace": str(current_value.get("workspace", ""))[:1000],
+                "timeout_s": spec.timeout_s,
+            },
         )
         self.event(
             agent_id,
@@ -903,6 +916,7 @@ class Repositories(
                 "action_id": action["id"],
                 "tool": spec.name,
                 "requires_approval": spec.writes,
+                "environment": spec.environment,
                 # 调用链可视化（对齐 V1）：入参摘录只进本库事件流——模型上下文
                 # 全文本来就在这里，不新增隐私面；截断防长参数撑爆事件。
                 "args_excerpt": _json_excerpt(arguments),
@@ -1275,6 +1289,7 @@ class Repositories(
         self.delegation_recover()
         self.memory_semantic_recover()
         self.terminal_recover()
+        self.isolation_recover()
         recovered_credentials = self.credential_recover()
         self.delivery_recover()
         stale_commands = (

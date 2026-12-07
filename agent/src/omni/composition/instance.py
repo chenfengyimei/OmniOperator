@@ -58,6 +58,7 @@ from ..application.documents import DocumentService
 from ..application.engine import Application
 from ..application.extensions import ExtensionService
 from ..application.images import ImageService
+from ..application.isolation import IsolationService
 from ..application.learning_services import LearningServices
 from ..application.maintenance import MaintenanceService
 from ..application.mcp import MCPService, MCPTransportPort
@@ -78,6 +79,7 @@ from ..application.ports import (
     DesktopBackendPort,
     DesktopControlPort,
     DesktopPortalPort,
+    IsolationBackendPort,
     LocalVectorizer,
     MetricsPort,
     ModelPort,
@@ -241,6 +243,7 @@ class Instance:
     persona_growth: PersonaGrowthService
     extensions: ExtensionService
     action_reviews: ActionReviewService
+    isolation: IsolationService
     terminals: TerminalService
     terminal_reviews: TerminalReviewService
     desktop: DesktopService
@@ -281,6 +284,7 @@ class Instance:
             "android": self.android.health(),
             "credentials": self.credentials.health(),
             "action_reviews": self.action_reviews.health(),
+            "isolation": self.isolation.health(),
             "terminals": self.terminals.health(),
             "terminal_reviews": self.terminal_reviews.health(),
             "desktop": self.desktop.health(),
@@ -351,6 +355,7 @@ async def open_instance(
     browser_worker: WorkerClient | None = None,
     portal_backend: DesktopPortalPort | None = None,
     control_backend: DesktopControlPort | None = None,
+    isolation_backend: IsolationBackendPort | None = None,
     deployment: Record | None = None,
 ) -> Instance:
     omniweave_mode = checked_mode(omniweave_mode)
@@ -509,6 +514,9 @@ async def open_instance(
             android_backend=android_backend,
             media_processor=media_processor,
             mcp_transport=mcp_transport,
+            isolation_backend=isolation_backend,
+            redact_text=sink.redactor.text,
+            workspace_validator=validate_workspace,
         )
         features = await install_features(initial_plugins, feature_context, registered_services)
         media = features.require("media", MediaService)
@@ -527,6 +535,7 @@ async def open_instance(
         terminal = features.require("terminals", TerminalServices)
         configurations = features.require("configurations", ConfigurationServices)
         credentials = features.require("credentials", CredentialService)
+        isolation = features.require("isolation", IsolationService)
 
         plugins = features.capabilities
         if capabilities is None:
@@ -577,6 +586,7 @@ async def open_instance(
             verify_on_stop=verify_on_stop,
             model_recovery=model_recovery,
             plugins=(*plugins, *workflow_features.capabilities, *capability_plugins),
+            isolation=isolation,
         )
         lifetime.own(
             "runs", 0, lambda budget: application.close(budget, close_database=False), application.stop_accepting
@@ -687,6 +697,7 @@ async def open_instance(
             persona_growth=people.persona,
             extensions=extensions,
             action_reviews=action_reviews,
+            isolation=isolation,
             terminals=terminal.terminals,
             terminal_reviews=terminal.reviews,
             desktop=desktop.observations,

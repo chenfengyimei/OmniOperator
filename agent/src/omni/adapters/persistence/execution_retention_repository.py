@@ -119,6 +119,16 @@ class ExecutionRetentionRepositories(RepositoryBase):
                 s.action_objects.c.action_id.in_(actions),
                 s.objects.c.pinned.is_(True),
             ),
+            # A run whose isolated container was not provably reclaimed keeps its
+            # resource ownership and cannot be treated as a pruned body.
+            "isolation_cleanup_pending": select(s.isolation_jobs.c.id).where(
+                s.isolation_jobs.c.agent_id == agent_id,
+                s.isolation_jobs.c.run_id == run_id,
+                or_(
+                    s.isolation_jobs.c.resource_hold.is_(True),
+                    s.isolation_jobs.c.cleanup_state.in_(("pending", "failed")),
+                ),
+            ),
         }
         for reason, query in checks.items():
             if self.connection.execute(query.limit(1)).first() is not None:
@@ -136,11 +146,15 @@ class ExecutionRetentionRepositories(RepositoryBase):
         event_rows = self.connection.execute(
             select(s.run_events).where(s.run_events.c.run_id == run_id).order_by(s.run_events.c.seq)
         ).mappings()
+        isolation_rows = self.connection.execute(
+            select(s.isolation_jobs).where(s.isolation_jobs.c.run_id == run_id).order_by(s.isolation_jobs.c.id)
+        ).mappings()
         fingerprint, records, size = body_fingerprint(
             chain(
                 ({"kind": "run", **row},),
                 ({"kind": "action", **dict(item)} for item in action_rows),
                 ({"kind": "event", **dict(item)} for item in event_rows),
+                ({"kind": "isolation", **dict(item)} for item in isolation_rows),
             )
         )
         return cast(
@@ -346,6 +360,30 @@ class ExecutionRetentionRepositories(RepositoryBase):
                 body_sha256=target["fingerprint"],
             )
         )
+        # Isolation receipts follow the same body-retention policy: keep the
+        # identifiers and fingerprints needed for reconciliation, drop excerpts.
+        for job in self.connection.execute(
+            select(s.isolation_jobs).where(
+                s.isolation_jobs.c.agent_id == target["agent_id"],
+                s.isolation_jobs.c.run_id == target["run_id"],
+            )
+        ).mappings():
+            receipt = job["receipt"]
+            sha = body_fingerprint([{"receipt": receipt}])[0] if receipt is not None else ""
+            self.connection.execute(
+                update(s.isolation_jobs)
+                .where(s.isolation_jobs.c.id == job["id"])
+                .values(
+                    receipt={
+                        "body_pruned": True,
+                        "sha256": sha,
+                        "state": job["state"],
+                        "reason_code": job["reason_code"],
+                        "plan_id": plan["id"],
+                    },
+                    updated_at=now,
+                )
+            )
         self.connection.execute(
             update(s.retention_targets)
             .where(

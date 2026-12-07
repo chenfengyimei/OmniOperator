@@ -34,6 +34,7 @@ from .deliveries import install_deliveries
 from .desktop import install_desktop
 from .documents import install_documents
 from .extensions import install_extensions
+from .isolation import install_isolation
 from .learning import install_learning
 from .maintenance import install_maintenance
 from .mcp import install_mcp
@@ -100,6 +101,7 @@ BUILTIN_FEATURES = (
     ),
     FeaturePlugin("browser-actions", factory=None, install=install_browser),
     FeaturePlugin("body", factory=None, install=install_body),
+    FeaturePlugin("isolation", factory=None, install=install_isolation),
     FeaturePlugin("credentials", factory=credentials_router, install=install_credentials, instance_scoped=True),
 )
 
