@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "DEV-07.1",
+    "DEV-07.2",
+    "DEV-07.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-07.1": "ToolSpec 明示 trusted_host/os_isolated；要求 OS 隔离的能力只交给隔离服务，登记到可信宿主适配器时直接 isolation_required 拒绝；逐次 permit 绑定动作、参数摘要、目标后端/平台/镜像版本与授权代次（policy/settings revision、approval id/状态/过期、boot、owner），派发前后两次读回事实复核，变化按 isolation_arguments_changed / isolation_target_changed / isolation_authorization_changed / isolation_permit_stale 精确拒绝。",
+    "DEV-07.2": "ContainerIsolationBackend 仅调用本地 docker/podman CLI：固定镜像、--pull never、--network none、--read-only、--cap-drop ALL、no-new-privileges、非 root 10001:10001、pids/memory/cpu/tmpfs /output 大小与超时限制；输入只读挂载 /inputs/<i>，输出独立 /output，退出后 docker cp 取回并 rm+inspect 证明容器消失。三平台分别公布所需引擎与限制；探测引擎版本与镜像 ID 并记录 checked_at；无引擎/镜像返回 isolation_unavailable（effect none）并保留任务隔离要求，同时写 state=unavailable 作业回执。取消 stop/kill+cleanup+回执；清理未证实前 resource_hold；提供注入式 FakeIsolationBackend/FakeEngine 在无引擎环境验证协议、argv 限制、回执、取消与清理。",
+    "DEV-07.3": "迁移声明新增 isolation_permits/isolation_jobs（旧库加法兼容）；审计串起 permit.authorized/dispatched、job dispatched/running/终态、cancel、cleanup_complete/pending、unavailable、recovered、restored_requires_cleanup；GET run 详情新增 isolation 报告（环境要求、permit、作业回执、占用 active/holds/cleanup_pending、动作状态与核查链接），GET /api/v1/capabilities 新增 isolation 区域且 verified=false；备份恢复把未证实作业置 unknown+cleanup pending+hold，重启 recovery 保留占用，执行保留保护未清理 Run 并按策略裁剪回执正文，inspect_database 增加待清理/未知计数；回执写入前日志脱敏并有界截断。"
+  },
+  "changed_files": {
+    "agent/src/omni/adapters/persistence/execution_retention_repository.py": "cd40766508e179d0de96c3372426d753155b80111a9bd532338f6064ae76ef10",
+    "agent/src/omni/adapters/persistence/isolation_repository.py": "c96d9d557d43e5091b826a840b553fdfe2f206db5e2e425de81204f7b307c9df",
+    "agent/src/omni/adapters/persistence/maintenance.py": "b0fdbf04720c63b31dcc46c8201956057e9947f2daa9bb8bc061968071df7956",
+    "agent/src/omni/adapters/persistence/migrations/versions/v0069.py": "21fa73128003b18e78afb414d8f454e6cea901890d2c5cc078f2bc1703bf49c1",
+    "agent/src/omni/adapters/persistence/repository.py": "82cd9aef2dc5303331d5aec5b43cb83bea6c71ff56fa37b734550c6572f61c37",
+    "agent/src/omni/adapters/persistence/schema.py": "782ba80b72da6cb52ba3f9835a1d92e84266d8efb48509a75bd1621b490aeeb7",
+    "agent/src/omni/adapters/platform/runtime/isolation.py": "fd6730ad42da8cb51d91a99d7cea68dd3ea9397ba4918de92cf6acebac51ad45",
+    "agent/src/omni/application/engine.py": "bac84cce865e418b4bbf3859eb3cea9d9baf2986c254ecbe0dec1ae54ccc829e",
+    "agent/src/omni/application/isolation.py": "ff975eaae22c129009818b16c1b0c65864ae96e74f0d5d4e67a966570200585f",
+    "agent/src/omni/application/ports.py": "ea26bd420a60ddcb545b49d00f5c20f2baca1e925f95497ebeb26f54de0e97e9",
+    "agent/src/omni/composition/features/__init__.py": "3ea5b989c4222980eeb632b00acc7a137f00c0fd6f9a54fe5b0ec1d14f8d89b4",
+    "agent/src/omni/composition/features/catalog.py": "7f6ed72185bcae51ccbaafd960b0c7b448cd7f908b19f19fed9ede288f32f5ce",
+    "agent/src/omni/composition/features/isolation.py": "317a412fb183d5f2e9224e6e4865e3dd92179f4ce86999056078f79d4e986515",
+    "agent/src/omni/composition/http.py": "4b0bff0f7e0f95ec9131228821a9312ef0b53d79d5a09b693620bb13d21bf739",
+    "agent/src/omni/composition/instance.py": "2e366421083e40fb41ec219ef527557c153142b9db3353e10276f9815a56f395",
+    "agent/src/omni/domain/capabilities.py": "8f3c71ee32851670beb6387bec3a13e90d5f1fe288d7a6ddce46da84403f22d1",
+    "agent/src/omni/domain/contracts.py": "09bae6b1f85ff54e462b48985cc584db798ecd9bd1902d2824ad099cf449a7a1",
+    "agent/src/omni/domain/execution_isolation.py": "de0a929e0750aae134cd74b18311e041181f7b80b9b17c44a4d1b5b6661aea4a",
+    "agent/tests/omni_test_support/v2/audit_plan_migration.py": "ed696dbc556f8056fda02ed63072c66575105e479d38549b7640732d6676551d",
+    "agent/tests/omni_test_support/v2/event_plan_migration.py": "c526e8eb85a438ed53785b91030e4ddebc401186be38d23997c5bc13a38ffc75",
+    "agent/tests/omni_test_support/v2/extensions_migration.py": "04012ad5c22c3c49630845277eece6d2e02154765ee8284a90beaff584a798d3",
+    "agent/tests/omni_test_support/v2/isolation.py": "15a71841f905cf56259b2b472ff267db01a79a97d3292d2a7e7e1acb083d24e4",
+    "agent/tests/v2/core/test_v2_action_review_migration.py": "307251f2c1f13a3093c53dc40388771ad516a214971879ad64803cd8368d97e1",
+    "agent/tests/v2/core/test_v2_isolation_backend.py": "6d97d00e065e5184f59e3d2d97c90ed4ebc765fa260cb5223aec31f7ad1f183a",
+    "agent/tests/v2/core/test_v2_isolation_contract.py": "808362259fbfa6d80cc68a8ffd3667e5798222a8338d245585a0cd280cfae153",
+    "agent/tests/v2/core/test_v2_isolation_execution.py": "8d3f4089e1fe05406c3a770cf2bcc94544eb4a7ba00e27e04e22a9fcfb7682ca",
+    "agent/tests/v2/core/test_v2_isolation_repository.py": "47c387c6764280cb68df972ae9808cc4ab2abf789ecc4c2c9ed822f4b8586948",
+    "agent/tests/v2/core/test_v2_maintenance_migration.py": "8e1d721544017b330837d1ec1d61e64a5c105176d6a6f767361ef7af5ac764e3",
+    "agent/tests/v2/core/test_v2_memory_decay.py": "caa330ae6d6205e9254767146594511fc9c14a180cda319fc8e8f69966fe5095",
+    "agent/tests/v2/core/test_v2_memory_organization_migration.py": "a2d26ddd4ec98e2a2f416d3ebf0741074968375f1441f72c9d2032b5fb5db010",
+    "agent/tests/v2/core/test_v2_memory_semantics_migration.py": "7265babfe7e041dda37d0e3228b5f61481e43aa6975f1b2cc042db2ecd7c170d",
+    "agent/tests/v2/core/test_v2_omniweave_migration.py": "1e8790c1bed479605c1a454426566996fc63cd5375a901c11a41057960c0c864",
+    "agent/tests/v2/core/test_v2_reflection_migration.py": "0099b1dba80f54e6be4187aad05dcdc6d7804c8aa337b5ab5a520ac6c7ed5ee9",
+    "agent/tests/v2/core/test_v2_schedule_bindings.py": "6229dece86c951f52b18591c77d68b0dde3db1da2fb5dcfd1bf2b8224e9984ae",
+    "agent/tests/v2/core/test_v2_tool_image_ledger.py": "96f7f0b7af211573939d32059afe0a9ae242a1f9bff624486733ecc9580c5aca",
+    "agent/tests/v2/integrations/test_v2_android_migration.py": "e35b3f0405d57014e4af063c06a99e3214b7a1e53c344854f531863d7e196eb7",
+    "agent/tests/v2/integrations/test_v2_images_migration.py": "72e8407598157e5ea99078a0a1231902fd5b7a8fd5778093f7f22554023a5ab1",
+    "agent/tests/v2/integrations/test_v2_media.py": "eae7362427932088e4de2feca39cad287654d15cc3f92266de4ec732cdce1d86",
+    "agent/tests/v2/integrations/test_v2_media_upload_migration.py": "5f57554d812ca79b91075a14d427c85417821f2d373d6f9ce118f046a77d8bae",
+    "agent/tests/v2/integrations/test_v2_routing_migration.py": "b1dab0ee6763e930efaeaf9fe2a1641a740356518fd8947a124f5633ded8514c",
+    "agent/tests/v2/integrations/test_v2_skills_migration.py": "d8cb6dcdf9da950f46f0e1f6365bb9a1864192aa398a6c0e35dcc633b9b00f5b",
+    "agent/tests/v2/platforms/common/test_v2_desktop_capture.py": "49c55a2cb3626b3dc5c4cc9d2adcbf3530dfe41d97fd580213d48f3604a1f274",
+    "agent/tests/v2/platforms/common/test_v2_terminal_review_migration.py": "11814c1baf613beb5caffe47cdd85ae3bef0048816b09ce96ff919e1bda5c8fd",
+    "agent/tests/v2/platforms/common/test_v2_terminals_migration.py": "0aa9233bb4020ab927593b9f464aae6e9fb23677bdcfbb32973720bb45ff91c1"
+  },
+  "verification": {
+    "branch_reported": {
+      "new_isolation_suites": {
+        "passed": 27,
+        "seconds": 71.99
+      },
+      "affected_core_callers": {
+        "passed": 117,
+        "seconds": 203.6
+      },
+      "affected_integration_platform_http": {
+        "passed": 111,
+        "seconds": 250.45
+      },
+      "total_passed": 255,
+      "command": "uv run --no-sync pytest -q -n 0 <显式路径>",
+      "ruff": "check + format passed (44 files)"
+    },
+    "integration_retest": {
+      "isolation_alone_after_merge": {
+        "passed": 27,
+        "seconds": 70.21
+      },
+      "merged_hooks_isolation_batch": {
+        "passed": 42,
+        "seconds": 102.44
+      },
+      "merged_total_after_dev06_dev07": 300,
+      "note": "合入集成分支后按合并树重跑 hooks/isolation、DEV-01/02、能力插件、迁移头/表数（v2_0070/176，DEV-04 合入前）、HTTP、WorkWeb 守卫与浏览器 delivery；DEV-04 合入后再统一为 v2_0071/178。"
+    },
+    "python": {
+      "import_ok": true,
+      "schema_version_after_all_merges": "v2_0071"
+    }
+  },
+  "remaining_gaps": [
+    "真实容器创建/启动、只读输入挂载与 /output 写边界、network none、非 root/cap-drop 实际边界、pids/memory/cpu 限额、超时 kill 与真实 docker rm 清理证明均未实证：本机 docker.exe 存在但 com.docker.service 未运行、本会话无权限启动；未拉取/构建镜像、未执行真实容器。",
+    "Windows/macOS/Linux 的实际探测能力未在原生平台验证（macOS/Linux 本会话不可用）。",
+    "全量 pytest 未运行；发布冻结时另行安排。",
+    "运行时配置入口 OMNI_ISOLATION_ENGINE / OMNI_ISOLATION_IMAGE 需在有引擎平台固定镜像 digest 后登记证据。"
+  ],
+  "git": {
+    "branch": "runner-isolation",
+    "commit": "9f021c37df3bc67df05c1c104677503d372c84e2",
+    "merge_commit": "f1254cff",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "scope": "独立工作树 runner-isolation；与 dev-receipts 的唯一冲突为 repository.py 导入块，双方导入均保留"
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "DEV-06.1",
+    "DEV-06.2",
+    "DEV-06.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-06.1": "新增 task_extension_bindings（按 agent+task_key+kind 冻结已审阅技能修订/插件快照/MCP 工具授权）与 run_task_bindings（接受回合时同事务写指纹）；GET/PUT/DELETE /extensions/tasks；GET /runtime-tools?task_key 只列仍有效外部工具并给可继续步骤；POST /turns 与预览支持 task_key；派发前 guard_dispatch 重读实时授权，插件/MCP 被替换、停用、断开、撤权时拒绝并写 task.binding_denied（含批准等待期间撤权的用例）。",
+    "DEV-06.2": "Hooks 三时点 tool.before_dispatch、action.settled、run.end；声明式订阅＋已登记处理器（修订/角色/超时）；dry-run 只选处理器返回有界摘要不产生副作用；guard.conditions 可在派发前收紧，观察型失败记录后继续，guard 失败返回 hook_guard_unavailable 并保留未派发动作的工具与参数指纹；去重键 (agent,event_id,subscription_id,handler_revision)；限制递归深度与处理器耗时（hook_timeout）；处理器请求动作一律走 Application._execute，保留审批/策略/预算/动作账本。",
+    "DEV-06.3": "启停/修订/试运行/回滚/最近调用结果接到既有 extensions 管理入口（与插件共用鉴权/审计；GET /extensions 附加 hooks 与 last_invocation，既有字段路径不变）；每次变更写 hook_subscription_revisions；回滚生成新停用修订；删除订阅清回执；调用回执按订阅保留 200 条；迁移为纯加法，旧库自动升级并通过快照恢复→升级用例。"
+  },
+  "migration": {
+    "original_revision": "v2_0069（与 DEV-07 同名）",
+    "merged_revision": "v2_0070",
+    "down_revision": "v2_0069",
+    "note": "集成分支按 v2_0069(DEV-07)→v2_0070(DEV-06)→v2_0071(DEV-04) 重排；合并后 178 表。"
+  },
+  "changed_files": {
+    "WorkWeb/ui/feature-directory.json": "208eb2e9ab19cd8cbe746350ba5ad6131b818b8677f787ba3cab826082d8a215",
+    "agent/src/omni/adapters/http.py": "e280f6cff8d6fa62c43b43bb55ccff76eb21b38be62b82332b0255eeeb4ad0b4",
+    "agent/src/omni/adapters/http_routes/extensions.py": "86fe733048ce275ce9ad7ad0ec5da0f7bea8fdc2c87e127abf32e56820f9309e",
+    "agent/src/omni/adapters/http_routes/hooks.py": "017357b38db265dc7e24f82ae81f979996636eac88c4e1bed4021599de88c0ae",
+    "agent/src/omni/adapters/persistence/hook_repository.py": "2738bb54e9627eb10e59668b9747302504bf41366eae0c51fba0eb74c945979a",
+    "agent/src/omni/adapters/persistence/migrations/versions/v0069.py": "21fa73128003b18e78afb414d8f454e6cea901890d2c5cc078f2bc1703bf49c1",
+    "agent/src/omni/adapters/persistence/repository.py": "82cd9aef2dc5303331d5aec5b43cb83bea6c71ff56fa37b734550c6572f61c37",
+    "agent/src/omni/adapters/persistence/schema.py": "782ba80b72da6cb52ba3f9835a1d92e84266d8efb48509a75bd1621b490aeeb7",
+    "agent/src/omni/application/engine.py": "bac84cce865e418b4bbf3859eb3cea9d9baf2986c254ecbe0dec1ae54ccc829e",
+    "agent/src/omni/application/hooks.py": "f721fff0ca0ce983bd36e5bb82e2fc672e44ad83255968195b12f55bdd7613ba",
+    "agent/src/omni/application/ports.py": "ea26bd420a60ddcb545b49d00f5c20f2baca1e925f95497ebeb26f54de0e97e9",
+    "agent/src/omni/composition/features/__init__.py": "3ea5b989c4222980eeb632b00acc7a137f00c0fd6f9a54fe5b0ec1d14f8d89b4",
+    "agent/src/omni/composition/features/catalog.py": "7f6ed72185bcae51ccbaafd960b0c7b448cd7f908b19f19fed9ede288f32f5ce",
+    "agent/src/omni/composition/features/hooks.py": "2bdec4dd50d49cde3fbfef1360054d6058087e1830a1dc64a3954812a8438bb7",
+    "agent/src/omni/composition/http.py": "4b0bff0f7e0f95ec9131228821a9312ef0b53d79d5a09b693620bb13d21bf739",
+    "agent/src/omni/composition/instance.py": "2e366421083e40fb41ec219ef527557c153142b9db3353e10276f9815a56f395",
+    "agent/src/omni/domain/hooks.py": "2e3946ef95490a05ad0b7c612f3c1a6988546e3297dafc9130853a813f45f93c",
+    "agent/tests/omni_test_support/v2/extensions_migration.py": "04012ad5c22c3c49630845277eece6d2e02154765ee8284a90beaff584a798d3",
+    "agent/tests/omni_test_support/v2/hooks.py": "8e9a676839baab51e0fd2803bed73d3427fb471ae4ea108a50ce823dbed4f5bd",
+    "agent/tests/v2/core/test_v2_hooks_contract.py": "e64728a2c7054c0d680349ada44a104819d1b67044960b7a24e8011cf57263ca",
+    "agent/tests/v2/integrations/test_v2_hooks.py": "c4f27fff0b2551388c13c863bf6f5c065bb0a926a63a7a92a103aa20b86170c7",
+    "docs/v/WORKWEB_API_MAP.md": "0fcc98bdb59f1f28c004e35f009fc1ff6fbe1ebe56b1393659e0ec34bcd7daa3"
+  },
+  "verification": {
+    "branch_reported": {
+      "batch_end_serial": {
+        "passed": 193,
+        "seconds": 511.14
+      },
+      "hooks_rerun_after_tuning": {
+        "passed": 15,
+        "seconds": 55.89
+      },
+      "workweb_guards_after_commit": {
+        "passed": 32,
+        "seconds": 23.07
+      },
+      "command": "uv run --no-sync pytest -q -n 0 <显式路径>",
+      "ruff": "check passed；format: 全仓 agent/src 817 文件已格式化"
+    },
+    "integration_retest": {
+      "merged_hooks_isolation_batch": {
+        "passed": 42,
+        "seconds": 102.44
+      },
+      "merged_total_after_dev06_dev07": 300,
+      "workweb_guards": {
+        "passed": 22,
+        "seconds": 2.82,
+        "note": "DEV-04 合入后重跑；hooks 新增端点已在 API 对照表/目录守卫中闭合"
+      }
+    }
+  },
+  "remaining_gaps": [
+    "Hook/任务绑定尚无工作台面板入口（API 对照表标记待映射），本批只交付 HTTP 生命周期与 /extensions 附加字段。",
+    "技能绑定在预览/接受回合时复核；派发点强制复核仅覆盖插件/MCP 工具（技能不是派发工具）。",
+    "Run 结束钩子发生在 Run 终态之后，处理器请求副作用动作会被安全拒绝并记录；副作用型处理器应在回执时点使用。",
+    "递归限制用“嵌套动作不再触发钩子”验证，未构造多级链式事件；guard 超时与 guard 失败共用保留路径但未单列超时用例。",
+    "钩子回执按订阅裁剪（200 条），未接入全局历史保留/审计修剪策略。",
+    "全量 pytest 未运行。"
+  ],
+  "git": {
+    "branch": "tool-hooks",
+    "commit": "1658aba6569608eaca4789c9ddd3ee145f8d513c",
+    "merge_commit": "9e01ed05",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null
+  }
+}

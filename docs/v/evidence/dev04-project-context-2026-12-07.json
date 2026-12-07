@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "DEV-04.1",
+    "DEV-04.2",
+    "DEV-04.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-04.1": "domain/project_context.py + project_context_repository.py：从目标版本 Ticket/Run 输入、context 摘要、owner 记忆修订、待办、文件写回执、shell 检查回执、OWA 产物引用派生有界事实（来源 kind/id/version、可见范围、凭据脱敏、过期码）；project_handoffs/project_handoff_sources 修订化持久化与历史读取；大输出只存摘要与来源引用；按项目工作区隔离；Application.project_context/refresh/history 与 GET/POST /project-context、GET /project-context/history 接通；session context-overview 只加不改附 handoff。",
+    "DEV-04.2": "compact_run 在模型压缩文本旁保留确定性锚点（原目标、用户明示约束、未关闭待办），最近完整工具调用组不拆；summaries 新增 anchors 随摘要持久化并在历史窗口重组装时一并传入；新会话（首轮、同 Agent+工作区）由 ProjectContextService.notice_for_run 注入项目事实，已有会话不注入；长期记忆仍走来源校验→所有者评审→修订/撤销。",
+    "DEV-04.3": "Worker（delegation 或 OWA private run）只得到其 Ticket/Mandate 目标版本片段、有效 grant 产物与其自身未关闭作业；取消/撤权/目标换代即失效并提示重核；owner 摘要读取校验来源，来源删除/遗忘/产物被取代 → invalidated 且不返回旧正文；erase_message/forget/_invalidate_sessions 级联清洗持久摘要副本与 anchors；凭据形态内容脱敏；目标或基线指纹过期返回 stale 码。"
+  },
+  "changed_files": {
+    "WorkWeb/ui/feature-directory.json": "208eb2e9ab19cd8cbe746350ba5ad6131b818b8677f787ba3cab826082d8a215",
+    "agent/src/omni/adapters/http.py": "e280f6cff8d6fa62c43b43bb55ccff76eb21b38be62b82332b0255eeeb4ad0b4",
+    "agent/src/omni/adapters/persistence/context_repository.py": "bfb69134ca385baac63e5dd57dafcc63feef5198b0e546d4ca55a0a6a9866ede",
+    "agent/src/omni/adapters/persistence/memory_repository.py": "d51fe304f1f1a58e11fa514335cae4b11db5405ac0640feb27d4096701e13d9a",
+    "agent/src/omni/adapters/persistence/migrations/versions/v0069.py": "21fa73128003b18e78afb414d8f454e6cea901890d2c5cc078f2bc1703bf49c1",
+    "agent/src/omni/adapters/persistence/project_context_repository.py": "c52460cede22c78b75b5abda3dcf24cfa98e4544a8dd0c97066eefe3fdb9a6cb",
+    "agent/src/omni/adapters/persistence/repository.py": "82cd9aef2dc5303331d5aec5b43cb83bea6c71ff56fa37b734550c6572f61c37",
+    "agent/src/omni/adapters/persistence/retention_repository.py": "22488ab6c7dddd9cc00f98e7e70e2ba26642a071f527f97cf544909385ad66ac",
+    "agent/src/omni/adapters/persistence/schema.py": "782ba80b72da6cb52ba3f9835a1d92e84266d8efb48509a75bd1621b490aeeb7",
+    "agent/src/omni/application/context.py": "404e4138ff12b12c4eda24ea752dfe4fe78183b668d19be2f9d2b00fbd256435",
+    "agent/src/omni/application/engine.py": "bac84cce865e418b4bbf3859eb3cea9d9baf2986c254ecbe0dec1ae54ccc829e",
+    "agent/src/omni/application/ports.py": "ea26bd420a60ddcb545b49d00f5c20f2baca1e925f95497ebeb26f54de0e97e9",
+    "agent/src/omni/application/project_context.py": "621c03588b0189ac6613010a4fb26cfdc727d045cf7763cece67dcac3f10004d",
+    "agent/src/omni/composition/instance.py": "2e366421083e40fb41ec219ef527557c153142b9db3353e10276f9815a56f395",
+    "agent/src/omni/domain/metering.py": "33723449ad2d880608d83b28aa7e65932f733367214e70cb2426b25d7eb77320",
+    "agent/src/omni/domain/project_context.py": "7475d811d3e3332a4bb644d82ab2113ca397eb143cbf8726ee0b2e919296bff8",
+    "agent/tests/v2/core/test_v2_memory_decay.py": "caa330ae6d6205e9254767146594511fc9c14a180cda319fc8e8f69966fe5095",
+    "agent/tests/v2/core/test_v2_memory_semantics_migration.py": "7265babfe7e041dda37d0e3228b5f61481e43aa6975f1b2cc042db2ecd7c170d",
+    "agent/tests/v2/core/test_v2_omniweave_migration.py": "1e8790c1bed479605c1a454426566996fc63cd5375a901c11a41057960c0c864",
+    "agent/tests/v2/core/test_v2_project_context.py": "37a5431674d397d04ba742f63e8231d59e3b2ec36fea1a3d581eb74cbf2d19c4",
+    "agent/tests/v2/core/test_v2_project_context_compaction.py": "b74d8b46ab8831f5a01f1ec60c3f7b0472568eead4dd5dddd1edcc80273d6302",
+    "agent/tests/v2/core/test_v2_reflection_migration.py": "0099b1dba80f54e6be4187aad05dcdc6d7804c8aa337b5ab5a520ac6c7ed5ee9",
+    "agent/tests/v2/core/test_v2_schedule_bindings.py": "6229dece86c951f52b18591c77d68b0dde3db1da2fb5dcfd1bf2b8224e9984ae",
+    "agent/tests/v2/core/test_v2_tool_image_ledger.py": "96f7f0b7af211573939d32059afe0a9ae242a1f9bff624486733ecc9580c5aca",
+    "agent/tests/v2/http/test_v2_project_context_http.py": "db5dc3b3db783badf994095eb68341fad739c30fa2ee4e55e196e2b2a2d30c13",
+    "agent/tests/v2/integrations/test_v2_images_migration.py": "72e8407598157e5ea99078a0a1231902fd5b7a8fd5778093f7f22554023a5ab1",
+    "agent/tests/v2/integrations/test_v2_media.py": "eae7362427932088e4de2feca39cad287654d15cc3f92266de4ec732cdce1d86",
+    "agent/tests/v2/integrations/test_v2_media_upload_migration.py": "5f57554d812ca79b91075a14d427c85417821f2d373d6f9ce118f046a77d8bae",
+    "agent/tests/v2/integrations/test_v2_routing_migration.py": "b1dab0ee6763e930efaeaf9fe2a1641a740356518fd8947a124f5633ded8514c",
+    "agent/tests/v2/integrations/test_v2_skills_migration.py": "d8cb6dcdf9da950f46f0e1f6365bb9a1864192aa398a6c0e35dcc633b9b00f5b",
+    "docs/v/WORKWEB_API_MAP.md": "0fcc98bdb59f1f28c004e35f009fc1ff6fbe1ebe56b1393659e0ec34bcd7daa3"
+  },
+  "verification": {
+    "branch_reported": {
+      "batch_end_serial_30_paths": {
+        "passed": 301,
+        "seconds": 775.25
+      },
+      "extra_callers": {
+        "passed": 134,
+        "seconds": 269.79
+      },
+      "early_affected_batch": {
+        "passed": 167,
+        "seconds": 523.0
+      },
+      "workweb_context_page": {
+        "passed": 4,
+        "seconds": 41.18
+      },
+      "new_suites": {
+        "passed": 15,
+        "seconds": 35.47
+      },
+      "command": "uv run --no-sync pytest -q -n 0 <显式路径>",
+      "ruff": "check passed；format check 18 files already formatted"
+    },
+    "integration_retest": {
+      "project_context_and_http_and_context_page": {
+        "passed": 19,
+        "seconds": 58.49
+      },
+      "workweb_guards_after_api_map_fix": {
+        "passed": 22,
+        "seconds": 2.82
+      },
+      "merged_migration_assertions": [
+        {
+          "passed": 67,
+          "seconds": 108.09
+        },
+        {
+          "passed": 67,
+          "seconds": 150.94
+        }
+      ],
+      "schema_after_merge": "v2_0071 / 178 tables"
+    }
+  },
+  "migration": {
+    "merged_revision": "v2_0071",
+    "down_revision": "v2_0070",
+    "note": "原分支 v2_0069 与 DEV-07 同名；集成分支按 v2_0069→v2_0070→v2_0071 重排，新增 project_handoffs、project_handoff_sources 与 summaries.anchors。"
+  },
+  "remaining_gaps": [
+    "接手摘要的仓库基线仍由文件版本指纹派生，未改读 DEV-02 的 git commit 基线（两分支独立开发，合入后尚未接线）。",
+    "Worker 端到端：engine 已按 Mandate/Ticket/产物 grant 注入并测试；与 DEV-05 真实 OWA 调度合入后需再跑 Worker 承接链路。",
+    "WorkWeb 上下文页保持兼容但未展示 project handoff（overview 只加字段，新 HTTP 入口登记待映射）；未做浏览器视觉验收。",
+    "基线过期判定只覆盖已记录动作的文件版本集合；脱离 Agent 的外部改写要等下一次写/检查回执才能观测。",
+    "约束锚点基于用户消息关键词（必须/不要/never/must 等）；无关键词软约束仍依赖模型摘要文本。",
+    "凭据脱敏为已知形态正则，不常见格式可能漏网；备份恢复未新增专项用例。",
+    "全量 pytest 未运行。"
+  ],
+  "git": {
+    "branch": "project-context",
+    "commit": "bdf927e37d001e5f7e5add623c85784dafdd36df",
+    "merge_commit": "6881f409",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "scope": "独立工作树 project-context；合并冲突涉及迁移同名、迁移头/表数断言、engine 装配与 WorkWeb 目录/API 对照表，均已解决。"
+  }
+}
