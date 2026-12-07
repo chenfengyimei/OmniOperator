@@ -27,8 +27,8 @@ from ..domain.omniweave import (
     PEER_TOOLS,
     RULE_MODES,
     RULE_SOURCES,
-    WORKER_READ_TOOLS,
-    WORKER_TOOLS,
+    WORKER_WORKSPACE_TOOLS,
+    WORKER_WRITE_TOOLS,
     GoalUpdate,
     OmniWeaveMode,
     goal_fingerprint,
@@ -42,7 +42,7 @@ from ..domain.omniweave_artifacts import (
 )
 from .body_runtime import BodyRuntime
 from .objects import ObjectService
-from .ports import DatabasePort, Record, TurnAdmissionObserver, TurnCancellation, UnitOfWork
+from .ports import DatabasePort, Record, TurnAdmissionObserver, TurnCancellation, UnitOfWork, WorkerCheckoutPort
 from .watchdog import Watchdog
 
 
@@ -56,12 +56,13 @@ class OmniWeaveService:
     worker_tool_specs: tuple[ToolSpec, ...] = ()
     body: BodyRuntime | None = None
     watchdog: Watchdog | None = None
+    checkouts: WorkerCheckoutPort | None = None
 
     def _worker_catalog(self) -> dict[str, ToolSpec]:
         workspace = {
             spec.name: spec
             for spec in self.worker_tool_specs
-            if spec.name in WORKER_TOOLS and spec.writes == (spec.name not in WORKER_READ_TOOLS)
+            if spec.name in WORKER_WORKSPACE_TOOLS and spec.writes == (spec.name in WORKER_WRITE_TOOLS)
         }
         catalog = {**workspace, **{spec.name: spec for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START)}}
         if self.body is not None:
@@ -464,6 +465,149 @@ class OmniWeaveService:
             )
         ):
             raise BusinessError("not_found", "Resource does not exist in this Agent space", status=404)
+
+    async def _capture_isolated(self, agent_id: str, binding: Record) -> Record:
+        """Capture (or return) the settled patch of one coding copy, recording the durable facts."""
+        if self.checkouts is None:
+            raise BusinessError("owa_checkout_unavailable", "The engineering copy backend is unavailable", status=503)
+        if binding["status"] == "failed":
+            raise BusinessError("owa_checkout_failed", "The engineering copy failed before verification", status=409)
+        if binding["status"] == "captured":
+            return binding
+        workspace, baseline = str(binding["workspace"]), str(binding["baseline"])
+        if not workspace or not baseline:
+            raise BusinessError("owa_checkout_missing", "The engineering copy was never prepared", status=409)
+        try:
+            captured = await self.checkouts.capture_patch(workspace, baseline)
+        except BusinessError:
+            await self.database.write(
+                lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
+            )
+            raise
+        return await self.database.write(
+            lambda unit: unit.omniweave_workspace_captured(
+                agent_id,
+                str(binding["id"]),
+                patch_sha256=str(captured.get("patch_sha256") or ""),
+                changed_files=cast(list[JSON], captured.get("changed_files") or []),
+                detail={
+                    "patch": str(captured.get("patch") or ""),
+                    "truncated": captured.get("truncated") is True,
+                    "captured_from": str(binding.get("task_run_id") or ""),
+                },
+            )
+        )
+
+    async def _materialize_verification(self, agent_id: str, binding: Record) -> str:
+        """Bind the pending patches to the verification Worker's own read-only copy."""
+        if self.checkouts is None:
+            raise BusinessError("owa_checkout_unavailable", "The engineering copy backend is unavailable", status=503)
+        sources = await self.database.read(lambda unit: unit.omniweave_workspace_sources_for(agent_id, binding))
+        if not sources:
+            raise BusinessError(
+                "owa_verify_source_missing", "The verification copy has no pending patch binding", status=409
+            )
+        sources = sorted(sources, key=lambda row: str(row["task_key"]))
+        patches: list[Record] = []
+        for source in sources:
+            try:
+                captured = await self._capture_isolated(agent_id, source)
+            except BusinessError:
+                await self.database.write(
+                    lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
+                )
+                raise
+            detail = cast(Record, captured["detail"]) if isinstance(captured["detail"], dict) else {}
+            patches.append(
+                {
+                    "task_key": str(source["task_key"]),
+                    "patch": str(detail.get("patch") or ""),
+                    "patch_sha256": str(captured["patch_sha256"]),
+                    "baseline": str(captured["baseline"]),
+                    "changed_files": cast(list[JSON], captured["changed_files"]),
+                }
+            )
+        try:
+            materialized = await self.checkouts.materialize_verification(
+                str(binding["task_run_id"]), str(binding["repo"]), str(binding["base"]), patches
+            )
+        except BusinessError:
+            await self.database.write(
+                lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
+            )
+            raise
+        payload: list[JSON] = [
+            {
+                "task_key": patch["task_key"],
+                "patch_sha256": patch["patch_sha256"],
+                "baseline": patch["baseline"],
+                "changed_files": patch["changed_files"],
+            }
+            for patch in patches
+        ]
+        await self.database.write(
+            lambda unit: unit.omniweave_workspace_prepared(
+                agent_id,
+                str(binding["id"]),
+                workspace=str(materialized["workspace"]),
+                baseline=str(materialized["baseline"]),
+                detail={
+                    "patches": cast(JSON, payload),
+                    "applied": cast(JSON, materialized.get("applied") or []),
+                    "conflicts": cast(JSON, materialized.get("conflicts") or []),
+                },
+            )
+        )
+        return str(materialized["workspace"])
+
+    async def prepare_worker_workspace(self, agent_id: str, task_run_id: str) -> str | None:
+        """Prepare an engineering-split Worker copy; ``None`` keeps the ordinary private workspace."""
+        if self.mode != "dispatch" or self.checkouts is None:
+            return None
+        binding = await self.database.read(lambda unit: unit.omniweave_workspace_binding(agent_id, task_run_id))
+        if binding is None:
+            return None
+        try:
+            if binding["mode"] == "isolated":
+                prepared = await self.checkouts.prepare_repository(
+                    task_run_id, str(binding["repo"]), str(binding["base"])
+                )
+                await self.database.write(
+                    lambda unit: unit.omniweave_workspace_prepared(
+                        agent_id,
+                        str(binding["id"]),
+                        workspace=str(prepared["workspace"]),
+                        baseline=str(prepared["baseline"]),
+                        detail={
+                            "requested_revision": str(binding["base"]),
+                            "worktree": str(prepared.get("worktree") or "linked"),
+                        },
+                    )
+                )
+                return str(prepared["workspace"])
+            if binding["mode"] == "verify":
+                return await self._materialize_verification(agent_id, binding)
+        except BusinessError:
+            raise
+        return None
+
+    async def finish_worker_turn(self, agent_id: str, run_id: str) -> None:
+        """Capture the settled patch after a coding Worker attempt ends (idempotent)."""
+        if self.mode != "dispatch" or self.checkouts is None:
+            return
+        binding = await self.database.read(lambda unit: unit.omniweave_worker_workspace_binding(agent_id, run_id))
+        if binding is None or binding["mode"] != "isolated" or binding["status"] in ("failed",):
+            return
+        if not binding["workspace"] or not binding["baseline"]:
+            return
+        try:
+            await self._capture_isolated(agent_id, binding)
+        except BusinessError:
+            await self.database.write(
+                lambda unit: unit.omniweave_workspace_detail(
+                    agent_id, str(binding["id"]), {"capture_error": exc.code, "capture_run": run_id}
+                )
+            )
 
     def start_watchdog(self) -> None:
         if self.mode == "dispatch" and self.watchdog is not None:

@@ -32,6 +32,7 @@ from ...application.ports import (
     PairedRunnerTransportPort,
     Record,
     TokenCounter,
+    WorkerCheckoutPort,
 )
 from ...domain.contracts import ToolSpec
 from ...domain.omniweave import OmniWeaveMode
@@ -94,6 +95,7 @@ class KernelFeatureContext:
     sink: JsonLogSink
     omniweave_mode: OmniWeaveMode = "off"
     worker_tool_specs: tuple[ToolSpec, ...] = ()
+    worker_checkouts: WorkerCheckoutPort | None = None
 
 
 @dataclass(frozen=True)

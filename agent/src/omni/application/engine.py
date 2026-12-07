@@ -152,6 +152,10 @@ class Application:
         self._delegation_enabled = delegation_enabled
         self._worker_workspace = worker_workspace
         self._omniweave_delivery: Callable[[str, str, str, int], Awaitable[None]] | None = None
+        # DEV-05.1: engineering Workers may receive a prepared isolated copy instead of the
+        # ordinary empty private workspace; the finish hook captures the settled patch.
+        self._owa_worker_setup: Callable[[str, str], Awaitable[str | None]] | None = None
+        self._owa_worker_finish: Callable[[str, str], Awaitable[None]] | None = None
         self._background_review = background_review
         self._clarify = clarify
         self._verify_on_stop = verify_on_stop
@@ -201,6 +205,34 @@ class Application:
         if self._ready:
             raise RuntimeError("Attach the OmniWeave delivery handler before starting the dispatcher")
         self._omniweave_delivery = handler
+
+    def attach_omniweave_worker(
+        self,
+        setup: Callable[[str, str], Awaitable[str | None]],
+        finish: Callable[[str, str], Awaitable[None]],
+    ) -> None:
+        if self._ready:
+            raise RuntimeError("Attach the OmniWeave Worker handler before starting the dispatcher")
+        self._owa_worker_setup, self._owa_worker_finish = setup, finish
+
+    async def _owa_worker_workspace(self, agent_id: str, workspace_id: str) -> str:
+        if self._owa_worker_setup is not None:
+            workspace = await self._owa_worker_setup(agent_id, workspace_id)
+            if workspace is not None:
+                return workspace
+        if self._worker_workspace is None:
+            raise BusinessError("owa_workspace_unavailable", "The private Worker workspace is unavailable")
+        return self._worker_workspace(workspace_id)
+
+    async def _owa_worker_settle(self, agent_id: str, run_id: str) -> None:
+        if self._owa_worker_finish is None:
+            return
+        try:
+            await self._owa_worker_finish(agent_id, run_id)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 -- evidence capture never rewrites the ended Run
+            log.exception("OmniWeave Worker settle failed", extra={"event": "omniweave.worker_settle_failed"})
 
     def attach_plugin(self, plugin: CapabilityPlugin) -> None:
         if self._closing:
@@ -463,11 +495,7 @@ class Application:
                 if command is None:
                     workspace = None
                     if worker_workspace_id is not None:
-                        if self._worker_workspace is None:
-                            raise BusinessError(
-                                "owa_workspace_unavailable", "The private Worker workspace is unavailable"
-                            )
-                        workspace = self._worker_workspace(worker_workspace_id)
+                        workspace = await self._owa_worker_workspace(agent_id, worker_workspace_id)
                     await self._turn(agent_id, run_id, run, workspace=workspace)
                 else:
                     await self._run_owner_command(agent_id, run_id, run, command)
@@ -502,6 +530,10 @@ class Application:
                 # Run-end hooks observe the final recorded state; a hook failure is
                 # recorded and never resurrects or rewrites the Run.
                 await self._run_end_hooks(agent_id, run_id)
+                if worker_workspace_id is not None and not owa_delivery and owa_job is None:
+                    # DEV-05.1: capture the settled engineering patch for the delivery
+                    # reduction and the verification Worker's binding.
+                    await self._owa_worker_settle(agent_id, run_id)
 
     async def _run_end_hooks(self, agent_id: str, run_id: str) -> None:
         if self._hooks is None:
@@ -541,9 +573,7 @@ class Application:
             policy = self._revision(current["policy_revision"])
             workspace = None
             if workspace_id is not None:
-                if self._worker_workspace is None:
-                    raise BusinessError("owa_workspace_unavailable", "The private Worker workspace is unavailable")
-                workspace = self._worker_workspace(workspace_id)
+                workspace = await self._owa_worker_workspace(agent_id, workspace_id)
             action_id = str(job["action_id"] or "")
             action = await self._db.read(lambda u: u.action(agent_id, action_id)) if action_id else None
             if action is not None and action["state"] == "unknown":
@@ -762,8 +792,7 @@ class Application:
             may_promote = bool(route["allow_escalation"] and not route["promoted"])
             eligible = select_tools(str(route["mode"]), baseline, escalate=may_promote)
             await self._db.read(lambda u: u.context_memories(agent_id, str(prepared["snapshot_id"])))
-            prompt.update(
-                messages,
+            runtime_notice = (
                 notice
                 + route_notice(str(route["mode"]), any(spec.name == "request_mode" for spec in eligible))
                 + role_notice
@@ -772,9 +801,14 @@ class Application:
                     if self._skills and not remote and workspace is None
                     else ""
                 )
+                + handoff_notice
                 + await self._todo_notice(agent_id, run_id, tools)
-                + await self._plan_notice(agent_id, run_id, tools),
+                + await self._plan_notice(agent_id, run_id, tools)
             )
+            if not owa_worker:
+                # A Worker prompt carries a frozen instruction plus a structured JSON payload;
+                # appending runtime guidance to that user message would corrupt the payload.
+                prompt.update(messages, runtime_notice)
             reply, settings, tools = await self._call_turn_model(
                 agent_id,
                 run_id,

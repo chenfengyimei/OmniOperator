@@ -1839,6 +1839,41 @@ owa_artifact_grants = scoped(
     scoped_fk("ack_run_id", "runs"),
 )
 
+# DEV-05.1 engineering split: the independent checkout a coding Worker received from
+# the root Router run's repository, and the pending patches a verification Worker has
+# bound to its own copy. `detail` keeps the captured unified patch text (bounded by the
+# DEV-02 patch limit) so verification materialization and delivery reduction survive a
+# restart without the original worker process.
+owa_task_workspaces = scoped(
+    "owa_task_workspaces",
+    Column("ticket_id", String(36), nullable=False),
+    Column("task_id", String(36), nullable=False),
+    Column("source_task_id", String(36)),
+    Column("goal_version", Integer, nullable=False),
+    Column("mode", String(8), nullable=False),
+    Column("repo", String(1000), nullable=False),
+    Column("base", String(80), nullable=False),
+    Column("baseline", String(64), nullable=False, server_default=""),
+    Column("workspace", String(1000), nullable=False, server_default=""),
+    Column("status", String(12), nullable=False, server_default="planned"),
+    Column("patch_sha256", String(64), nullable=False, server_default=""),
+    Column("changed_files", JSON, nullable=False, server_default="[]"),
+    Column("detail", JSON, nullable=False, server_default="{}"),
+    Column("updated_at", String(40), nullable=False),
+    scoped_fk("ticket_id", "owa_tickets"),
+    scoped_fk("task_id", "owa_tasks"),
+    scoped_fk("source_task_id", "owa_tasks"),
+    Index("ix_owa_task_workspaces_ticket", "agent_id", "ticket_id", "goal_version"),
+    CheckConstraint("mode IN ('isolated','verify')", name="mode"),
+    CheckConstraint("status IN ('planned','prepared','captured','failed')", name="status"),
+    CheckConstraint("(mode='verify') = (source_task_id IS NOT NULL)", name="source"),
+    CheckConstraint("length(base) BETWEEN 1 AND 80", name="base"),
+    CheckConstraint("length(baseline) IN (0,40) AND baseline NOT GLOB '*[^0-9a-f]*'", name="baseline"),
+    CheckConstraint("length(patch_sha256) IN (0,64) AND patch_sha256 NOT GLOB '*[^0-9a-f]*'", name="patch"),
+    CheckConstraint("json_valid(changed_files) AND json_type(changed_files)='array'", name="changed_files"),
+    CheckConstraint("json_valid(detail) AND json_type(detail)='object'", name="detail"),
+)
+
 source_documents = scoped(
     "source_documents",
     Column("title", String(200), nullable=False),

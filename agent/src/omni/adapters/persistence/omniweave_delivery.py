@@ -15,8 +15,11 @@ from .omniweave_attempts import latest_run_id
 from .omniweave_authority import authorize_mandate, evidence_authorized, mandate
 from .omniweave_goals import current_goal, goal_blocker, goal_runs
 from .omniweave_mailbox import OmniWeaveMailboxRepositories, waiting_for_peer
+from .omniweave_workspaces import candidate_view
 
 _deliveries = s.owa_deliveries
+_VERIFIER_EVIDENCE_TOOLS = ("repo_status", "repo_diff", "files_read", "files_search")
+_TERMINAL_TASK_STATES = ("failed", "cancelled", "interrupted")
 
 
 class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
@@ -50,6 +53,9 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                 "goal_version": version,
                 "artifacts": cast(list[JSON], evidence["artifacts"])
                 + cast(list[JSON], evidence.get("retained_artifacts", [])),
+                "patches": cast(list[JSON], evidence.get("patches", [])),
+                "conflicts": cast(list[JSON], evidence.get("conflicts", [])),
+                "owner_decisions": cast(list[JSON], evidence.get("owner_decisions", [])),
             }
             for message, outcome, evidence, version in rows
         }
@@ -195,6 +201,7 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             return None
         attempts = self.connection.execute(
             select(
+                s.owa_tasks.c.id.label("task_id"),
                 s.owa_tasks.c.task_key,
                 s.owa_task_attempts.c.run_id,
                 s.runs.c.state,
@@ -213,8 +220,9 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             .order_by(s.owa_tasks.c.task_key, s.owa_task_attempts.c.attempt_no)
         ).all()
         tasks: dict[str, Record] = {}
+        task_ids: dict[str, str] = {}
         verifiers: dict[str, list[str]] = {}
-        for key, identity, state, error, profile in attempts:
+        for task_pk, key, identity, state, error, profile in attempts:
             verification = unit.run_completion(agent_id, identity)["state"]
             clean = verification in ("verified", "not_required")
             tasks[key] = {
@@ -224,6 +232,7 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                 "error_code": error,
                 "verification_passed": clean and (key not in tasks or tasks[key]["verification_passed"] is True),
             }
+            task_ids[key] = str(task_pk)
             if profile == "verification":
                 verifiers.setdefault(key, []).append(identity)
         retained_artifacts: list[JSON] = []
@@ -262,6 +271,7 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                 "verification_passed": verified,
                 "reused_from_version": source_version,
             }
+            task_ids[key] = str(source_id)
             if verified and verifier:
                 reused_verifiers.setdefault(key, []).append(prior_run)
             retained_artifacts.extend(cast(list[JSON], self._owa_retained_artifacts(agent_id, str(source_id))))
@@ -328,8 +338,15 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                 or not expected <= self._owa_verified_artifacts(agent_id, identities)
             ):
                 tasks[key]["verification_passed"] = False
+        engineering = self._owa_engineering_evidence(agent_id, root_id, ticket_id, tasks, task_ids)
         accepted = sum(item["state"] == "succeeded" and item["verification_passed"] is True for item in tasks.values())
-        outcome = "completed" if accepted == len(tasks) else "partial" if accepted or artifacts else "failed"
+        outcome = (
+            "completed"
+            if accepted == len(tasks) and not engineering["conflicts"]
+            else "partial"
+            if accepted or artifacts or engineering["patches"]
+            else "failed"
+        )
         return {
             "ticket_id": root_id,
             "goal_version": execution["goal_version"],
@@ -337,7 +354,185 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             "tasks": cast(list[JSON], list(tasks.values())),
             "artifacts": artifacts,
             "retained_artifacts": retained_artifacts,
+            **engineering,
         }
+
+    def _owa_engineering_evidence(
+        self,
+        agent_id: str,
+        root_id: str,
+        ticket_id: str,
+        tasks: dict[str, Record],
+        task_ids: dict[str, str],
+    ) -> Record:
+        """Reduce DEV-05.1/05.3 bindings: patch candidates, conflicts, dependency failures.
+
+        The reduction is evidence-only: intersecting patches on the same baseline stay
+        independent candidates (never merged or applied over each other), and every
+        candidate carries its source run id and patch fingerprint so the delivery can be
+        traced back. A verification copy counts only when the verifier actually read the
+        materialized workspace and the platform applied the candidate without conflict.
+        """
+        bindings = self.omniweave_family_workspace_bindings(agent_id, root_id)
+        by_task: dict[str, Record] = {}
+        for binding in bindings:
+            by_task[str(binding["task_id"])] = binding
+        candidates: list[Record] = []
+        by_key: dict[str, Record] = {}
+        for key, item in tasks.items():
+            binding = by_task.get(task_ids.get(key, ""))
+            if binding is None or binding["mode"] != "isolated":
+                continue
+            if binding["status"] != "captured":
+                continue
+            if not binding["patch_sha256"]:
+                continue
+            candidate = candidate_view(binding, key)
+            candidate["verified_by"] = []
+            candidates.append(candidate)
+            by_key[key] = candidate
+        verify_bindings: dict[str, Record] = {}
+        for key in tasks:
+            binding = by_task.get(task_ids.get(key, ""))
+            if binding is not None and binding["mode"] == "verify":
+                verify_bindings[key] = binding
+        observed = self._owa_verifier_evidence(agent_id, [str(tasks[key]["run_id"]) for key in verify_bindings])
+        for key, binding in verify_bindings.items():
+            item = tasks[key]
+            detail = binding["detail"] if isinstance(binding["detail"], dict) else {}
+            raw_keys = detail.get("keys")
+            covered_keys = [str(value) for value in raw_keys] if isinstance(raw_keys, list) else []
+            applied = {str(value) for value in detail.get("applied") or []}
+            conflicts = [row for row in detail.get("conflicts") or [] if isinstance(row, dict)]
+            covered = [by_key[name] for name in covered_keys if name in by_key]
+            run_id = str(item["run_id"])
+            passed = (
+                item["state"] == "succeeded"
+                and bool(covered)
+                and not conflicts
+                and all(candidate["task_key"] in applied for candidate in covered)
+                and run_id in observed
+                and item["verification_passed"] is True
+            )
+            item["verification_passed"] = passed
+            if passed:
+                for candidate in covered:
+                    cast(list[JSON], candidate["verified_by"]).append(key)
+            else:
+                item["verification_conflicts"] = cast(
+                    list[JSON], [row for row in conflicts if row.get("task_key") in covered_keys]
+                )
+        for key, item in tasks.items():
+            if key not in by_key:
+                continue
+            candidate = by_key[key]
+            reused = item.get("reused_from_version")
+            if reused is not None and item["verification_passed"] is True:
+                # An accepted prior version's patch keeps its verification receipt;
+                # the current delivery still re-checks the source run and mandate.
+                candidate["reused_verification"] = reused
+            verifiers_for = cast(list[JSON], candidate["verified_by"])
+            item["verification_passed"] = bool(verifiers_for) or "reused_verification" in candidate
+            item["verified_by"] = verifiers_for
+        conflicts: list[Record] = []
+        for index, first in enumerate(candidates):
+            for second in candidates[index + 1 :]:
+                if first["baseline"] != second["baseline"]:
+                    continue
+                shared = [
+                    path
+                    for path in cast(list[str], first["changed_files"])
+                    if path in cast(list[str], second["changed_files"])
+                ]
+                for path in shared:
+                    conflicts.append(
+                        {
+                            "path": path,
+                            "baseline": first["baseline"],
+                            "candidates": [first["task_key"], second["task_key"]],
+                        }
+                    )
+        for conflict in conflicts:
+            names = cast(list[str], conflict["candidates"])
+            for candidate in candidates:
+                if candidate["task_key"] in names:
+                    candidate["conflict"] = True
+            for key in names:
+                if key in tasks:
+                    tasks[key]["conflict"] = True
+        dependencies = self.connection.execute(
+            select(s.owa_dependencies.c.task_id, s.owa_dependencies.c.needs_id)
+            .join(s.owa_tasks, s.owa_tasks.c.id == s.owa_dependencies.c.task_id)
+            .where(s.owa_tasks.c.ticket_id == ticket_id)
+        ).all()
+        by_id = {task_id: key for key, task_id in task_ids.items()}
+        dependents: dict[str, list[str]] = {}
+        for task_pk, needs_pk in dependencies:
+            dependents.setdefault(str(needs_pk), []).append(str(task_pk))
+        dependency_failures: list[Record] = []
+        failed_keys: list[str] = []
+        for key, item in tasks.items():
+            if item["state"] not in _TERMINAL_TASK_STATES:
+                continue
+            failed_keys.append(key)
+            blocked = [by_id[task_pk] for task_pk in dependents.get(task_ids.get(key, ""), []) if task_pk in by_id]
+            dependency_failures.append(
+                {
+                    "task_key": key,
+                    "state": item["state"],
+                    "error_code": item["error_code"],
+                    "dependents": sorted(blocked),
+                }
+            )
+        owner_decisions: list[Record] = []
+        if conflicts:
+            owner_decisions.append(
+                {
+                    "kind": "resolve_intersecting_patches",
+                    "paths": sorted({str(row["path"]) for row in conflicts}),
+                    "baseline": str(conflicts[0]["baseline"]),
+                    "candidates": sorted({str(key) for row in conflicts for key in cast(list[str], row["candidates"])}),
+                }
+            )
+        unverified = sorted(
+            str(candidate["task_key"])
+            for candidate in candidates
+            if not candidate["verified_by"] and "reused_verification" not in candidate
+        )
+        if unverified:
+            owner_decisions.append({"kind": "verify_pending_patch", "tasks": unverified})
+        missing = [
+            key
+            for key in tasks
+            if key not in by_key
+            and (binding := by_task.get(task_ids.get(key, ""))) is not None
+            and binding["mode"] == "isolated"
+            and binding["status"] != "captured"
+        ]
+        if missing:
+            owner_decisions.append({"kind": "capture_engineering_copy", "tasks": sorted(missing)})
+        if failed_keys:
+            owner_decisions.append({"kind": "retry_or_replace_failed_tasks", "tasks": sorted(failed_keys)})
+        return {
+            "patches": cast(list[JSON], candidates),
+            "conflicts": cast(list[JSON], conflicts),
+            "dependency_failures": cast(list[JSON], dependency_failures),
+            "owner_decisions": cast(list[JSON], owner_decisions),
+        }
+
+    def _owa_verifier_evidence(self, agent_id: str, run_ids: list[str]) -> set[str]:
+        if not run_ids:
+            return set()
+        rows = self.connection.execute(
+            select(s.actions.c.run_id).where(
+                s.actions.c.agent_id == agent_id,
+                s.actions.c.run_id.in_(run_ids),
+                s.actions.c.tool.in_(_VERIFIER_EVIDENCE_TOOLS),
+                s.actions.c.state == "ok",
+                s.actions.c.body_pruned_at.is_(None),
+            )
+        ).scalars()
+        return {str(identity) for identity in rows}
 
     def _owa_reuse_receipts_covered(self, agent_id: str, source_task_id: str, prior_run: str) -> bool:
         # Reused verification counts only when the source verifier's durable
@@ -542,6 +737,52 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                     else f" · 第 {version} 版沿用证据需要复核"
                 )
             lines.append(f"- {task['key']} · {detail}")
+        patches = cast(list[Record], evidence.get("patches", []))
+        if patches:
+            lines.extend(("", "工程补丁候选"))
+            for item in patches:
+                if item.get("verified_by"):
+                    verified = "已独立核验"
+                elif item.get("reused_verification"):
+                    verified = f"沿用第 {item['reused_verification']} 版核验"
+                else:
+                    verified = "待核验"
+                changed = cast(list[str], item["changed_files"])
+                lines.append(
+                    f"- {item['task_key']} · 基线 {str(item['baseline'])[:12] or '未登记'} · "
+                    f"补丁 {str(item['patch_sha256'])[:16]} · {len(changed)} 个文件 · {verified}"
+                    + (" · 与同一基线候选相交" if item.get("conflict") else "")
+                )
+                if item.get("conflict"):
+                    lines.append("  · 相交补丁保留为独立候选，未自动合并或覆盖")
+        conflicts = cast(list[Record], evidence.get("conflicts", []))
+        if conflicts:
+            lines.extend(("", "冲突路径（需所有者决定）"))
+            for item in conflicts:
+                lines.append("- " + str(item["path"]) + " · 候选 " + " / ".join(cast(list[str], item["candidates"])))
+        failures = cast(list[Record], evidence.get("dependency_failures", []))
+        if failures:
+            lines.extend(("", "失败与依赖影响"))
+            for item in failures:
+                blocked = "、".join(cast(list[str], item["dependents"])) or "无"
+                lines.append(
+                    f"- {item['task_key']} · {item['state']} · 错误码 {item['error_code'] or '无'} · 依赖受影响 {blocked}"
+                )
+        decisions = cast(list[Record], evidence.get("owner_decisions", []))
+        if decisions:
+            labels = {
+                "resolve_intersecting_patches": "裁决相交补丁候选",
+                "verify_pending_patch": "安排待核验补丁",
+                "capture_engineering_copy": "核查未采集的工程副本",
+                "retry_or_replace_failed_tasks": "重做或替换失败任务",
+            }
+            lines.append("")
+            lines.append("仍待所有者决定")
+            for item in decisions:
+                detail = item.get("tasks") or item.get("candidates") or item.get("paths") or []
+                lines.append(
+                    f"- {labels.get(str(item['kind']), str(item['kind']))}：{'、'.join(str(v) for v in cast(list[object], detail))}"
+                )
         artifacts = cast(list[Record], evidence["artifacts"])
         if artifacts:
             lines.extend(("", "已登记产物"))

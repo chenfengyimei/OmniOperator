@@ -25,6 +25,9 @@ class TaskPlanService:
             return plan, unit.session_latest_user_text(agent_id, session_id), unit.run_delivery(agent_id, run_id)
 
         plan, goal_text, delivery = await self._db.read(read)
+        if not plan["revision"] and not plan["goal"] and not plan["items"]:
+            # No plan registered: never append plan guidance to ordinary user messages.
+            return ""
         return render_notice(plan, goal_text=goal_text, delivery=delivery, now=self._clock.now())
 
     async def status(self, agent_id: str, session_id: str) -> Record:

@@ -22,6 +22,7 @@ async def install_omniweave(context: KernelFeatureContext) -> FeatureBinding:
         context.worker_tool_specs,
         body=body if isinstance(body, BodyRuntime) else None,
         watchdog=Watchdog(context.base.database),
+        checkouts=context.worker_checkouts,
     )
     return FeatureBinding(
         service,

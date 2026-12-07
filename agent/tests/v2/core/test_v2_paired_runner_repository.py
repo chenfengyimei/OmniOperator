@@ -141,7 +141,7 @@ def receipt(request_sha: str) -> dict:
 def test_migration_is_additive_and_reopenable(tmp_path):
     async def scenario():
         async with opened(tmp_path, Clock()) as (paths, database, _, agent):
-            assert database.schema_version == migration_head() == "v2_0073"
+            assert database.schema_version == migration_head() == "v2_0074"
             tables = {
                 row[0]
                 for row in await database.read(
@@ -149,14 +149,14 @@ def test_migration_is_additive_and_reopenable(tmp_path):
                 )
             }
             assert {"paired_runner_machines", "paired_runner_dispatches"} <= tables
-            assert len(s.metadata.tables) == 181
+            assert len(s.metadata.tables) == 182
             report = maintenance.inspect_database(paths.database)
             assert report["integrity"] == "ok" and report["foreign_key_errors"] == 0
-            assert report["schema"] == "v2_0073" and report["tables"] >= 180
+            assert report["schema"] == "v2_0074" and report["tables"] >= 180
             assert (await seed_machine(database, agent))["pairing_epoch"] == 1
         # Reopening the same home applies no further migration and keeps the row.
         async with opened(tmp_path, Clock()) as (_, database, _, agent):
-            assert database.schema_version == "v2_0073"
+            assert database.schema_version == "v2_0074"
             assert (await database.read(lambda u: u.paired_runner_machines(agent)))[0]["machine_id"] == "tower-1"
 
     asyncio.run(scenario())
@@ -187,7 +187,7 @@ def test_additive_migration_keeps_existing_rows(tmp_path):
     async def upgraded():
         database = Database(paths.database, SystemClock(), UUIDs(), objects_root=paths.objects)
         try:
-            assert database.schema_version == "v2_0073"
+            assert database.schema_version == "v2_0074"
 
             def checked(u):
                 assert u.connection.exec_driver_sql("SELECT count(*) FROM agents").scalar() == 1

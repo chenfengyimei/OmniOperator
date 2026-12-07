@@ -244,6 +244,24 @@ export function mountOmniweave({ api, wrap, getAgent, getSession, getGeneration,
       if (task.profile)
         facts.append(meta(`${task.profile}${task.profile_version ? ` · ${task.profile_version}` : ''}`));
       if (task.reused_from_version) facts.append(meta(`沿用第 ${task.reused_from_version} 版结果`));
+      if (task.repository?.mode) {
+        const binding = task.repository;
+        const mode = binding.mode === 'verify' ? '核验副本' : '隔离副本';
+        const status =
+          { planned: '待准备', prepared: '已就绪', captured: '已采集补丁', failed: '准备失败' }[binding.status] ||
+          binding.status;
+        facts.append(
+          meta(
+            `${mode} · ${status}${binding.patch_sha256 ? ` · 补丁 ${binding.patch_sha256.slice(0, 12)}` : ''}`,
+          ),
+        );
+        if (Array.isArray(binding.changed_files) && binding.changed_files.length)
+          facts.append(meta(`变更文件 ${binding.changed_files.join('、')}`));
+        if (Array.isArray(binding.applied) && binding.applied.length)
+          facts.append(meta(`已绑定待验补丁 ${binding.applied.join('、')}`));
+        if (Array.isArray(binding.conflicts) && binding.conflicts.length)
+          facts.append(meta(`${binding.conflicts.length} 个相交补丁未合并，待所有者裁决`));
+      }
       if (task.error_code) facts.append(meta(`错误码 ${task.error_code}`));
       if (task.unknown_effect) facts.append(meta('副作用未知，需核查'));
       if (Number(task.unknown_model_calls) > 0) facts.append(meta(`${task.unknown_model_calls} 次模型调用费用待核查`));

@@ -22,8 +22,9 @@ from ...domain.omniweave_artifacts import (
 )
 from . import schema as s
 from .delegation_authority import authorize
-from .omniweave_attempts import OmniWeaveAttemptRepositories, latest_goal_version, latest_run_id, task_for_run
+from .omniweave_attempts import latest_goal_version, latest_run_id, task_for_run
 from .omniweave_authority import mandate
+from .omniweave_workspaces import OmniWeaveWorkspaceRepositories
 from .repository_base import RepositoryBase
 
 owa_artifacts = s.owa_artifacts
@@ -96,7 +97,7 @@ def artifact_view(artifact: Record, obj: Record, *, duplicate: bool = False) -> 
     }
 
 
-class OmniWeaveArtifactRepositories(OmniWeaveAttemptRepositories):
+class OmniWeaveArtifactRepositories(OmniWeaveWorkspaceRepositories):
     def _owa_artifact_worker(self, agent_id: str, run_id: str, spec: ToolSpec) -> tuple[Record, Record]:
         unit = cast(UnitOfWork, self)
         unit.assert_run_authorized(agent_id, run_id)
