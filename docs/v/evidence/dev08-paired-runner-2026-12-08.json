@@ -120,5 +120,36 @@
     "第二阶段并发/多控制端：同一配对只允许单控制端、单在途派发；多 Agent 共享同一物理机器的实例级锁与 fence 未跨进程实测。",
     "UI 工作台页面：本批只接所有者 HTTP API 与 Run 回执查询，未改 WorkWeb 页面；如后续需要页面入口，复用现有工作台路由。",
     "全量离线套件未运行（按批次纪律只跑受影响专项与直接调用方）；候选冻结时需在集成分支补全量与跨平台实机。"
-  ]
+  ],
+  "integration": {
+    "branch": "paired-runner",
+    "commit": "b172ce2d3bcc3f8efec6dedf9ed6f19836d49b90",
+    "merge_commit": "750ce866",
+    "merged_after": "DEV-03 (v2_0072) so the migration chain is v2_0069→v2_0070→v2_0071→v2_0072→v2_0073",
+    "conflict_resolution": [
+      "23 test files' migration head/table/revision assertions converged to v2_0073 / 181 declared tables / 73 revisions",
+      "restored the intentionally old upgrade target v2_0072 in test_v2_paired_runner_repository::test_additive_migration_keeps_existing_rows",
+      "WorkWeb feature-directory OpenAPI baseline updated to 248 paths / 306 operations",
+      "API map gained 12 paired-runner rows marked pending mapping"
+    ],
+    "merged_verification": {
+      "batch_end_serial": {
+        "command": "uv run --no-sync pytest -q -n 0 <paired-runner 5 files + feature navigation + DEV-03 plan/recovery + migration assertions>",
+        "passed": 159,
+        "failed": 1,
+        "seconds": 374.88,
+        "note": "唯一失败为旧库升级目标被合入时误改为 v2_0073；修复后该文件 6 项全通过。"
+      },
+      "repaired_file_retest": {
+        "passed": 6,
+        "seconds": 16.84
+      },
+      "workweb_guards": {
+        "passed": 22,
+        "seconds": 2.93
+      },
+      "tables": 181,
+      "schema_version": "v2_0073"
+    }
+  }
 }
