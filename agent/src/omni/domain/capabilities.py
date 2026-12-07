@@ -28,6 +28,12 @@ AREAS: tuple[tuple[str, str, tuple[str, ...], str], ...] = (
     ("android", "安卓设备", ("backend", "leases", "observations", "pending"), "真实设备未验收"),
     ("credentials", "凭据", ("backend", "pending_changes"), "仅回环与隔离后端"),
     ("action_reviews", "动作核查", ("pending",), "审批语义已离线验证"),
+    (
+        "isolation",
+        "隔离执行",
+        ("backend", "platform", "probe_state", "probe_reason", "active", "holds", "cleanup_pending"),
+        "容器引擎与真实 OS 隔离边界未验收",
+    ),
     ("terminals", "所有者终端", ("backend", "pending", "active", "cleanup_pending"), "真实终端未验收"),
     ("terminal_reviews", "终端核查", ("pending",), "审批语义已离线验证"),
     ("desktop", "桌面能力", ("backend", "pending", "cached_views"), "三平台原生未验收"),

@@ -281,6 +281,25 @@ class BrowserWorkerPort(Protocol):
     async def close(self, timeout_s: float) -> bool: ...
 
 
+class IsolationBackendPort(Protocol):
+    """One local OS-isolation backend; probing is side-effect free, execution is bounded."""
+
+    kind: str
+
+    def declaration(self) -> Record: ...
+    async def probe(self) -> Record: ...
+    async def execute(
+        self,
+        request: Record,
+        *,
+        on_started: Callable[[Record], Awaitable[None]],
+        before_dispatch: Callable[[], Awaitable[None]],
+    ) -> Record: ...
+    async def cancel(self, job_id: str, timeout_s: float = 10) -> Record: ...
+    async def cleanup(self, job_id: str, timeout_s: float = 30) -> Record: ...
+    async def close(self, timeout_s: float) -> bool: ...
+
+
 class ModelPort(Protocol):
     async def complete(
         self, messages: Sequence[Record], tools: Sequence[ToolSpec], settings: Settings
@@ -599,6 +618,77 @@ class UnitOfWork(Protocol):
     def action_review_history(self, agent_id: str, action_id: str, after: int = 0, limit: int = 20) -> list[Record]: ...
     def action_review_commit(self, agent_id: str, action_id: str, request: Record) -> Record: ...
     def action_review_replay(self, agent_id: str, action_id: str, request: Record) -> Record | None: ...
+    def isolation_authorization(self, agent_id: str, action_id: str) -> Record: ...
+    def isolation_permit_begin(
+        self,
+        agent_id: str,
+        run_id: str,
+        action_id: str,
+        tool: str,
+        environment_value: str,
+        arguments_sha256: str,
+        target: object,
+        scope: object,
+    ) -> Record: ...
+    def isolation_permit_assert(self, agent_id: str, action_id: str, fingerprint: str) -> Record: ...
+    def isolation_permit_cancel(self, agent_id: str, action_id: str, reason: str) -> Record: ...
+    def isolation_permits(self, agent_id: str, run_id: str = "") -> list[Record]: ...
+    def isolation_job_unavailable(
+        self,
+        agent_id: str,
+        *,
+        run_id: str,
+        action_id: str,
+        tool: str,
+        environment_value: str,
+        backend: str,
+        platform: str,
+        image: str,
+        reason_code: str,
+        scope: object,
+    ) -> Record: ...
+    def isolation_job_begin(
+        self,
+        agent_id: str,
+        *,
+        permit_id: str,
+        run_id: str,
+        action_id: str,
+        tool: str,
+        environment_value: str,
+        target: Record,
+        scope: object,
+        backend: str,
+        platform: str,
+    ) -> Record: ...
+    def isolation_job_running(self, agent_id: str, job_id: str, container_ref: str) -> Record: ...
+    def isolation_job_settle(
+        self,
+        agent_id: str,
+        job_id: str,
+        *,
+        state: str,
+        receipt: object | None,
+        reason_code: str = "",
+        container_ref: str | None = None,
+    ) -> Record: ...
+    def isolation_job_cleanup(
+        self,
+        agent_id: str,
+        job_id: str,
+        *,
+        complete: bool,
+        reason_code: str,
+        container_ref: str | None = None,
+    ) -> Record: ...
+    def isolation_job_get(self, agent_id: str, job_id: str) -> Record: ...
+    def isolation_jobs(self, agent_id: str, run_id: str = "", limit: int = 50) -> list[Record]: ...
+    def isolation_occupancy(self, agent_id: str = "") -> Record: ...
+    def isolation_run_report(self, agent_id: str, run_id: str) -> Record: ...
+    def isolation_pending_cleanup(self, limit: int = 100) -> list[Record]: ...
+    def isolation_unsettled(self) -> list[Record]: ...
+    def isolation_recover(self) -> Record: ...
+    def isolation_health(self, agent_id: str = "") -> Record: ...
     def extension_install_replay(self, agent_id: str, key: str, request_sha: str) -> Record | None: ...
     def extension_install(self, agent_id: str, request: Record, captured: Record, object_id: str) -> Record: ...
     def extension_get(self, agent_id: str, extension_id: str) -> Record: ...

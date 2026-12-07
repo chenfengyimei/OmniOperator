@@ -3958,6 +3958,100 @@ reflection_slots = scoped(
     scoped_fk("active_candidate", "reflection_candidates"),
 )
 
+isolation_permits = scoped(
+    "isolation_permits",
+    Column("run_id", String(36), nullable=False),
+    Column("action_id", String(36), nullable=False),
+    Column("tool", String(100), nullable=False),
+    Column("environment", String(20), nullable=False),
+    Column("arguments_sha256", String(64), nullable=False),
+    Column("target", JSON, nullable=False),
+    Column("scope", JSON, nullable=False),
+    Column("authorization", JSON, nullable=False),
+    Column("fingerprint", String(64), nullable=False),
+    Column("state", String(20), nullable=False),
+    Column("boot_id", String(36), nullable=False),
+    Column("dispatched_at", String(40)),
+    Column("ended_at", String(40)),
+    scoped_fk("run_id", "runs"),
+    scoped_fk("action_id", "actions"),
+    UniqueConstraint("action_id"),
+    CheckConstraint("environment IN ('trusted_host','os_isolated')", name="environment"),
+    CheckConstraint("state IN ('authorized','dispatched','cancelled','superseded')", name="state"),
+    CheckConstraint(
+        "length(arguments_sha256)=64 AND arguments_sha256 NOT GLOB '*[^0-9a-f]*' "
+        "AND length(fingerprint)=64 AND fingerprint NOT GLOB '*[^0-9a-f]*'",
+        name="fingerprint",
+    ),
+    CheckConstraint(
+        "json_valid(target) AND json_type(target)='object' AND json_valid(scope) AND json_type(scope)='object' "
+        "AND json_valid(authorization) AND json_type(authorization)='object' "
+        "AND length(boot_id)=36",
+        name="binding",
+    ),
+)
+Index("ix_isolation_permits_run", isolation_permits.c.agent_id, isolation_permits.c.run_id)
+isolation_jobs = scoped(
+    "isolation_jobs",
+    Column("permit_id", String(36)),
+    Column("run_id", String(36), nullable=False),
+    Column("action_id", String(36), nullable=False),
+    Column("tool", String(100), nullable=False),
+    Column("environment", String(20), nullable=False),
+    Column("backend", String(20), nullable=False),
+    Column("platform", String(20), nullable=False),
+    Column("image", String(200), nullable=False),
+    Column("target_sha256", String(64), nullable=False),
+    Column("container_ref", String(200)),
+    Column("state", String(20), nullable=False),
+    Column("cleanup_required", Boolean, nullable=False),
+    Column("cleanup_state", String(20), nullable=False),
+    Column("cleanup_attempts", Integer, nullable=False),
+    Column("resource_hold", Boolean, nullable=False),
+    Column("scope", JSON, nullable=False),
+    Column("receipt", JSON(none_as_null=True)),
+    Column("reason_code", String(80), nullable=False),
+    Column("boot_id", String(36), nullable=False),
+    Column("dispatched_at", String(40)),
+    Column("ended_at", String(40)),
+    Column("updated_at", String(40), nullable=False),
+    scoped_fk("permit_id", "isolation_permits"),
+    scoped_fk("run_id", "runs"),
+    scoped_fk("action_id", "actions"),
+    UniqueConstraint("permit_id"),
+    CheckConstraint("environment IN ('trusted_host','os_isolated')", name="environment"),
+    CheckConstraint(
+        "state IN ('unavailable','dispatched','running','succeeded','failed','cancelled','unknown')", name="state"
+    ),
+    CheckConstraint("cleanup_state IN ('not_required','pending','complete','failed')", name="cleanup_state"),
+    CheckConstraint(
+        "cleanup_required IN (0,1) AND resource_hold IN (0,1) AND typeof(cleanup_attempts)='integer' "
+        "AND cleanup_attempts BETWEEN 0 AND 1000",
+        name="hold",
+    ),
+    CheckConstraint(
+        "(state='unavailable' AND target_sha256='') OR (state!='unavailable' AND length(target_sha256)=64 "
+        "AND target_sha256 NOT GLOB '*[^0-9a-f]*')",
+        name="target",
+    ),
+    CheckConstraint(
+        "length(boot_id)=36 AND length(reason_code)<=80 "
+        "AND (container_ref IS NULL OR length(container_ref) BETWEEN 1 AND 200) "
+        "AND json_valid(scope) AND json_type(scope)='object' "
+        "AND (receipt IS NULL OR (json_valid(receipt) AND json_type(receipt)='object'))",
+        name="binding",
+    ),
+    CheckConstraint(
+        "(cleanup_required=0 AND cleanup_state='not_required' AND resource_hold=0) "
+        "OR (cleanup_required=1 AND cleanup_state IN ('pending','failed') AND resource_hold=1) "
+        "OR (cleanup_required=1 AND cleanup_state='complete' AND resource_hold=0)",
+        name="cleanup",
+    ),
+)
+Index("ix_isolation_jobs_run", isolation_jobs.c.agent_id, isolation_jobs.c.run_id)
+Index("ix_isolation_jobs_state", isolation_jobs.c.agent_id, isolation_jobs.c.state)
+Index("ix_isolation_jobs_cleanup", isolation_jobs.c.cleanup_required, isolation_jobs.c.cleanup_state)
+
 # Compute once after every object-owning table is declared; live queries and
 # offline foreign-key inventory must recognize exactly the same owners.
 OBJECT_REFERENCES = tuple(

@@ -163,6 +163,9 @@ class ToolSpec:
     timeout_s: float = 60
     resource: str = ""
     binding_id: str = ""
+    # The explicit execution boundary this capability requires. A capability that
+    # needs OS isolation is never dispatched to the trusted host adapter.
+    environment: str = "trusted_host"
 
     def __post_init__(self) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", self.name):
@@ -172,6 +175,8 @@ class ToolSpec:
         binding: object = cast(object, self.binding_id)
         if not isinstance(binding, str) or (binding and str(uuid.UUID(binding)) != binding):
             raise ValueError("Capability binding requires a canonical UUID")
+        if self.environment not in {"trusted_host", "os_isolated"}:
+            raise ValueError("Capability execution environment is unsupported")
 
 
 @dataclass(frozen=True)

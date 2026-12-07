@@ -24,6 +24,7 @@ from ...application.ports import (
     Clock,
     DatabasePort,
     Ids,
+    IsolationBackendPort,
     LocalVectorizer,
     MetricsPort,
     Observer,
@@ -65,6 +66,9 @@ class FeatureContext:
     android_backend: AndroidPort | None = None
     media_processor: MediaProcessingPort | None = None
     mcp_transport: MCPTransportPort | None = None
+    isolation_backend: IsolationBackendPort | None = None
+    redact_text: Callable[[str], str] | None = None
+    workspace_validator: Callable[[str], None] | None = None
 
     @property
     def home(self) -> Path:

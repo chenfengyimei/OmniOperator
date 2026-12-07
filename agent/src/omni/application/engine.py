@@ -46,6 +46,7 @@ from .capabilities import CapabilityPlugin, CapabilityRegistry
 from .clarify import ClarifyService
 from .context import ContextService
 from .images import ImageService
+from .isolation import IsolationService
 from .memory_semantics import MemorySemanticService
 from .model_calls import ModelCalls
 from .ports import (
@@ -110,6 +111,7 @@ class Application:
         clarify: ClarifyService | None = None,
         verify_on_stop: bool = False,
         model_recovery: bool = False,
+        isolation: IsolationService | None = None,
     ) -> None:
         self._db, self._calls, self._contexts, self._clock, self._observer = database, calls, contexts, clock, observer
         self._capabilities = CapabilityRegistry(_CONTROL_NAMES, capabilities, owner_capabilities)
@@ -133,6 +135,7 @@ class Application:
         self._clarify = clarify
         self._verify_on_stop = verify_on_stop
         self._model_recovery = model_recovery
+        self._isolation = isolation
         self._child_ids: set[str] = set()
         self._worker_ids: set[str] = set()
         if delegation_enabled and DELEGATE_TASK.name in self._tools:
@@ -165,6 +168,9 @@ class Application:
         if self._closing:
             raise ValueError("Capabilities must be attached before start")
         self._capabilities.register(plugin)
+
+    def _owns_isolation(self, capability: Capability) -> bool:
+        return self._isolation is not None and capability.adapter is self._isolation.capabilities
 
     def attach_provider(
         self, plugin_id: str, adapter: RunCapabilityPort, *, review_quiescent: Callable[[Record], bool] | None = None
@@ -1326,6 +1332,14 @@ class Application:
         cap = (registry if registry is not None else self._tools).get(name)
         if cap is None:
             return ActionResult(Outcome.ERROR, "Unknown capability", error_code="tool_not_found")
+        if cap.spec.environment == "os_isolated" and not self._owns_isolation(cap):
+            # A capability that requires an operating-system boundary must never
+            # be executed by a trusted-host adapter, even when it is registered.
+            return ActionResult(
+                Outcome.DENIED,
+                "This capability requires OS isolation, but only the trusted host executor is available",
+                error_code="isolation_required",
+            )
         validator = Draft202012Validator(cap.spec.parameters)
         check = cast(Callable[[object], bool], getattr(validator, "is_valid"))
         if not check(arguments):
@@ -1591,6 +1605,10 @@ class Application:
                 continuation = u.run_continuation(agent_id, run_id)
                 if continuation is not None:
                     run["continuation"] = continuation
+            if self._isolation is not None:
+                # Same Run/action identity carries the isolation permit, job receipt,
+                # cleanup hold and the owner review link reachable from this detail.
+                run["isolation"] = self._isolation.run_report(u, agent_id, run_id)
             return run
 
         return await self._db.read(report)
