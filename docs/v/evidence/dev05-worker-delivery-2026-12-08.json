@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "DEV-05.1",
+    "DEV-05.2",
+    "DEV-05.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-05.1": "owa_plan 增加 repo={base,paths?}（仅 coding/documentation）与 verifies=[编码任务键]（仅 verification，须依赖覆盖全部被验任务且同基线）；平台在私有 owa-workspaces/<task_run_id> 用 DEV-02 固定 git 参数创建指定修订的 detached linked worktree，所有者工作区不改动；核验 Worker 领取同基线独立副本并由平台应用待验补丁；授权仍受根 Mandate 工具/预算/期限/容量约束。新增 owa_task_workspaces（迁移 v2_0074，合并后 182 表、74 修订）持久化模式/仓库/请求版本/解析基线/副本路径/状态/补丁指纹/变更文件/有界补丁文本，含 Ticket 任务归属与身份不可变触发器；重启后可继续核验与归约，来源删除/撤权按既有授权校验退出投影。",
+    "DEV-05.2": "编码任务每次尝试结束（含重启续接）平台采集 patch_sha256 与变更文件并幂等写回；核验副本逐补丁 git apply 记录 applied/conflicts 与来源任务键。复用定向邮箱、产物订阅、依赖通知与 Ticket 家族/版本校验：重复回信、迟到回信、失败子任务、目标换代只影响受影响任务；已验收编码结果保留原补丁指纹与第 N 版核验回执，新用例覆盖重启后修订且只重做受影响任务。",
+    "DEV-05.3": "交付归约新增 patches/conflicts/dependency_failures/owner_decisions：同基线相交补丁保留为独立候选、不自动合并覆盖并标冲突路径；核验通过需候选实际应用、动作账本存在独立读取/差异检查且运行成功；失败任务列出直接依赖受影响任务；仅在证据指纹匹配当前目标时原会话提交一次交付，候选带来源 Run/基线/指纹可回查。主会话 Ticket 投影与会话消息 omniweave_delivery 增加补丁字段，Worker 面板显示副本/补丁状态（既有面板字段，未加新协议）。"
+  },
+  "integration_fix": "合入时发现并修复 DEV-04 TurnPrompt 动态通知回归：Runtime context update 被追加到 Worker 结构化 user 消息（instruction+JSON payload），破坏 Worker 模型解析。修复为 Worker Run 冻结提示不追加动态通知，并让普通 Run 的通知组成与首次捕获一致（含 handoff）；campus 全链用例由失败（139 秒超时）恢复为 37 秒通过。",
+  "changed_files": {
+    "agent/src/omni/application/engine.py": "60ade6349e203708ee8cb87663891cddbdeddf7c3d2acc70c54390cfc485ef40",
+    "agent/src/omni/application/planning.py": "713b9c2cccab62466df76dd1980da714af6ca7ae50708a6cec68cc8482b6cd12",
+    "agent/src/omni/application/ports.py": "c5a387585333818c48129947aa260ef81ed536c2f5aa07d64872207579d9b820",
+    "agent/src/omni/composition/features/__init__.py": "369f06962e7d1eae4fa9f9300349aaca55957f68777f5957d097bb15cc4b4175",
+    "agent/src/omni/composition/instance.py": "9337712f73077b737e4742ade355888901c12b4f442183398abaad6db9a3b3a6",
+    "agent/tests/v2/core/test_v2_paired_runner_repository.py": "94683ea3e34752c7895a3218b3b1e8ba79b1d64a1dd32bae122cce806d3f64e3",
+    "jobs-branch.log": "46b25ef91c5aae53e3e7b6f0179dcbbbc8e841ffc46194586e90fff37a689f7b",
+    "jobs-branch.log.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verification": {
+    "dev05_new_and_direct_callers": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_engineering_split.py agent/tests/v2/core/test_v2_omniweave_engineering_binding.py agent/tests/v2/core/test_v2_delegation.py agent/tests/v2/core/test_v2_engineering_delivery.py agent/tests/v2/core/test_v2_repository_tools.py",
+      "passed": 60,
+      "failed": 0,
+      "seconds": 261.0
+    },
+    "owa_core_http_bodies_integrity": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_turn_integrity.py agent/tests/v2/core/test_v2_omniweave_migration.py agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
+      "passed": 60,
+      "failed": 0,
+      "seconds": 269.37
+    },
+    "owa_campus": {
+      "passed": 1,
+      "seconds": 37.22,
+      "note": "修复后通过；修复前 139 秒超时失败。"
+    },
+    "owa_jobs_non_crash": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_jobs.py -k \"not crash\"",
+      "passed": 9,
+      "failed": 2,
+      "seconds": 138.92,
+      "note": "失败项 test_cancel_keeps_lease_and_claim_until_cleanup_completes / test_shutdown_timeout_keeps_executor_resources_until_cleanup_completes 为既有环境性失败（独立工作树同批在 base c8dc7429 亦失败，队友已复验）；崩溃子进程用例在纯净基线 fc576b28 全文件顺序运行时同样挂起（crash_after_settle），属既有 Windows 子进程环境问题，单独运行可通过。"
+    },
+    "ruff": "check/format passed（合入的 41 个 py 文件与修复文件）",
+    "generated_docs": "task_status.py --check passed；project_index.py --check passed（182 表、74 修订）"
+  },
+  "known_constraints": [
+    "未跑全量；真实模型、双机、容器、UI 浏览器视觉验收未覆盖（omniweave 面板仅改渲染字段）。",
+    "平台创建/应用补丁到私有 Workspace 属平台证据准备（非模型写入口），审批仍覆盖模型发起的写入；如要求该步也入动作账本需另定。",
+    "Worker 运行被取消时补丁采集可能随取消中断，交付会把该任务标为仍缺证据/待决定，而不会误报完成。",
+    "OWA jobs/receipt_resume 的崩溃子进程用例在本机文件级顺序运行时既有挂起，最终全量需按已知节点排除并在证据中注明。"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "commit": "dae3ac24240792ffc53e1d42b5f713797aa4e1a5",
+    "parent": "440c77e92e86d159d4355ac0bf348893fa768b24",
+    "merged_from": "worker-delivery 5e6146ad8c077835a230ec0d90f9f39b2f7a3690",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null
+  }
+}

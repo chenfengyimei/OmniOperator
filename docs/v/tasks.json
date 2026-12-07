@@ -1,5 +1,5 @@
 {
-  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务 DEV-01 至 DEV-09 已全部开发交付并合入集成分支 dev-receipts（DEV-05 为最后一个在途批次，合入后进入 27 子任务集成收尾、同源全量与正式验收）。",
+  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支 dev-receipts：工程交付证据、本地仓库工具、任务计划与恢复、项目上下文、多 Agent 仓库分工与交付、扩展 Hooks、执行隔离、已配对远程执行、长期开发队列。剩余为最终多模块集成收尾（一次同源全量、证据汇总与正式验收交接）。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 d6bf8d44 的同一 wheel 通过本机隔离新装、启动器、v2_0067 到 v2_0068 升级、备份恢复和保留数据卸载，包内业务 UI 12 项通过。干净 Windows 系统服务验收仍待取得，全量结论见 RC。"
@@ -60,10 +60,15 @@
     {
       "id": "DEV-05",
       "title": "多 Agent 仓库分工与结果交付",
-      "status": "waiting_for_development_completion",
-      "next": "从 05.1 在既有 OWA 工单绑定编码与核验职责。由 DEV-02、DEV-03、DEV-04 提供工作区版本、计划修订与接手摘要，汇合定向通信、冲突补丁与一次最终交付。",
+      "status": "implemented_scoped_passed",
+      "next": "05.1–05.3 已交付并合入集成分支（worker-delivery 5e6146ad，合并 dae3ac24；迁移 v2_0074，合并后 182 表、74 修订）：owa_plan 支持 repo 基线与 verifies 绑定，平台在私有 owa-workspaces 用固定 git 参数创建指定修订 detached linked worktree，核验 Worker 同基线独立副本并应用待验补丁，授权仍受根 Mandate 工具/预算/期限/容量约束；owa_task_workspaces 持久化模式/仓库/基线/副本/补丁指纹/变更文件/有界补丁文本并支持重启续接；编码尝试结束幂等采集 patch_sha256 与变更文件，核验逐补丁 git apply 记录 applied/conflicts；复用定向邮箱/产物订阅/依赖通知与 Ticket 家族/版本校验，重复回信/迟到回信/失败子任务/目标换代只影响受影响任务；交付归约新增 patches/conflicts/dependency_failures/owner_decisions，同基线相交补丁保留独立候选不自动覆盖，核验通过需候选实际应用与独立检查成功，仅证据指纹匹配当前目标时原会话提交一次交付且候选可回查。合入时修复 DEV-04 TurnPrompt 动态通知污染 Worker 结构化提示的回归（campus 全链恢复通过）。专项与调用方 60+60+1+9 项通过；OWA jobs 2 项与崩溃子进程用例为既有环境性失败/挂起（base 已复验）；ruff 通过；全量待最终集成一次执行。",
       "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
-      "evidence": []
+      "evidence": [
+        "docs/v/evidence/dev05-worker-delivery-2026-12-08.json",
+        "agent/src/omni/domain/omniweave.py",
+        "agent/src/omni/application/omniweave.py",
+        "agent/tests/v2/http/test_v2_omniweave_engineering_split.py"
+      ]
     },
     {
       "id": "DEV-06",
