@@ -1,0 +1,78 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "DEV-09.1",
+    "DEV-09.2",
+    "DEV-09.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "scope_note": "本机首版：复用既有主会话、调度/作业队列、租约/Watchdog、看板与 DEV-01/02/03/04/06/07/08 能力；不新增迁移。",
+  "delivered": {
+    "DEV-09.1": "只读 GET /agents/{id}/dev-queue 从既有 runs/task_plans/approvals/clarifications/run_delegations/paired_runner_dispatches/isolation_jobs/model_calls 派生长程开发队列：运行、等待审批/澄清/子任务依赖/远端派发/隔离清理/待核查、可开始、已交付、失败、取消；每项含等待对象、计划进度（完成/进行/下一动作）、交付证据计数（文件/检查/缺项）、模型调用与已知费用、recovery 原因与 owner 下一步动作；等待任务按 DEV-03 让出容量、独立任务先交付；未知动作保持待核查；接受/暂停沿用既有主会话与维护入口并在队列显示 accepting。",
+    "DEV-09.2": "跨日要素复用既有队列/租约/Watchdog/恢复：重启后队列从持久 Run/计划/审批/回执恢复现场（用例关闭并重开实例验证交付计数保持）；全部可运行任务耗尽时 snapshot.sleeping=true；暂停接收后 accepting=false；依赖失败/远端 unknown/隔离清理未证实分别归入 review/waiting_remote/waiting_isolation，只挂起真正依赖该结果的工作。",
+    "DEV-09.3": "WorkWeb 工作进展页新增开发队列摘要：交付/等待/运行/计划内审批/交付率、下一项可开始、需要决定或等待的动作、意外接管原因；GET /dev-queue 返回同一事实；计量复用既有 model_calls 账本（调用数、已知费用、未知费用计数）与 delivery/completion 回执，区分计划内审批与意外接管。"
+  },
+  "changed_files": {
+    "WorkWeb/ui/api.js": "195113b6e274fea7c193ca27cc3080209838eb00455dfeae119b2d2baf4ae614",
+    "WorkWeb/ui/app.js": "87171ec9ee869c9676732c0855132ca8e7e17d372c5eb828169c4516f4adac9d",
+    "WorkWeb/ui/feature-directory.json": "37d53d3448ce6b86b0f99d641dd7d6262bb0b5844f2f92a21b37cd7e2d01f23e",
+    "WorkWeb/ui/work-pages.js": "2cb5a4d785e87904a67536874c30af1126e1be6e03a16b235710f506e4b306ae",
+    "agent/src/omni/adapters/http.py": "8b6067d51625b091837e220404b8a28ffbbc18183323229c4b042c139ce13fe5",
+    "agent/src/omni/adapters/persistence/dev_queue_repository.py": "efac5df797b38e3d2f2840b6296392f028c84f58d04c226579a1aefa6352b05b",
+    "agent/src/omni/adapters/persistence/repository.py": "295e7722697acf3c91661d000b7782be6cc93633fa52cb959805cb054e2068f2",
+    "agent/src/omni/application/dev_queue.py": "5c3befdc06619915141046bcbbc8aa80596c3a50ae075d9869ce7debea293afc",
+    "agent/src/omni/application/engine.py": "afbf6a085274339dc6cc1a8a8951613b0ca87f925412ac20560cc7072e12346e",
+    "agent/src/omni/application/ports.py": "4cc7d52b2f5c30f4f97ec9196ad731a2275a6e8c635c8e24455ede9432faa6a5",
+    "agent/src/omni/composition/instance.py": "99db95a44e2816a46baea2a0372b10d511a9d1ed3d00b4e9f533538849671e2d",
+    "agent/src/omni/domain/dev_queue.py": "710c335ac706f45b233f48691b628031bd9021f6ab5e35582f111fa6b91ca997",
+    "agent/tests/v2/core/test_v2_dev_queue.py": "38d1c7d791f263017979d8449127dc12ac3af1cc354883eccf3cb0caf94bc34e",
+    "agent/tests/v2/ui/test_v2_dev_queue_ui.py": "67c884a790bdd2e62581c839b448f923990b283da8d5b7da5d7ad0921e928aac",
+    "docs/v/HANDOFF.md": "6429509da76a17839d5c79266909dda09975e06c8b700a914c6b6647c15ab119",
+    "docs/v/STATUS.md": "4efc778cc0c7572a9ca397d86c8cc0dcd60353f2c8138153b4f76693ce980045",
+    "docs/v/WORKWEB_API_MAP.md": "b90a1c1c384e6ab62f8ca74570542be1cabdb149c312a9aaa1756f86e17898c3",
+    "docs/v/index/API.md": "80b24670b911c78e5f055b4377cd3e2ea140f55f5c870b342f2d1b9acbe7a821",
+    "docs/v/index/FEATURES.md": "c842655948bf5f1bc8f92639897d3b0d785929f78d8ce06f84702efb8f831d4f",
+    "docs/v/index/MODULES.md": "16a1a2e4d1329f052340b1b38c125ba94c34739acb1aa758feaa0e0d39073144",
+    "docs/v/index/project.json": "71e7a6270402b5c2ae9c002ed758e07573531a69e076c76ded5ae266f404bd47",
+    "docs/v/tasks.json": "ca664e192f9441daf0dc451fbadb0c713e03dbc88c0a3b6cecad3b2622c59486"
+  },
+  "verification": {
+    "core_and_callers": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_dev_queue.py agent/tests/v2/core/test_v2_task_plan.py agent/tests/v2/core/test_v2_recovery.py agent/tests/v2/core/test_v2_kernel_restart.py agent/tests/v2/core/test_v2_kernel_evolution.py agent/tests/v2/core/test_v2_verification_stop.py agent/tests/v2/core/test_v2_isolation_execution.py agent/tests/v2/integrations/test_v2_hooks.py agent/tests/v2/http/test_v2_http.py agent/tests/v2/core/test_v2_architecture.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 373.96,
+      "scope": [
+        "队列域规则：分类/等待原因/交付率/计划内审批/意外接管/暂停与休眠/计划与交付计数边界",
+        "三任务验收：只读任务交付后写任务等待审批，批准后继续；重开实例恢复交付计数",
+        "未知效果中断进入 review 且计入意外接管；暂停接收如实显示",
+        "HTTP 只读入口与 limit 边界；内核续跑/计划/恢复/隔离/Hooks/架构调用方回归"
+      ]
+    },
+    "ui_and_guards": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_v2_dev_queue_ui.py agent/tests/v2/ui/test_v2_engineering_delivery_ui.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/ui/test_workweb_runtime_tool_drafts.py",
+      "passed": 29,
+      "failed": 0,
+      "seconds": 76.17,
+      "note": "WorkWeb 工作进展页开发队列摘要（交付/等待/运行/计划内审批）；目录 OpenAPI 基线更新为 249 路径/307 操作并在 API 对照表登记 dev-queue（待映射）。"
+    },
+    "ruff": "check passed；format check passed",
+    "generated_docs": "task_status.py --check passed；project_index.py --check passed（998 文件、520 路由）"
+  },
+  "remaining_gaps": [
+    "等待离线机器项以远端派发状态分类；真实双机条件见 DEV-08 证据（两端版本、配对信息与凭据、仓库基线、轮换撤销回执、跨机 TLS/认证隧道）。",
+    "72 小时跨日采样、长退避与资源争用压测归 SOAK/发布台账；本批只验证单机短时重启恢复。",
+    "队列计量复用既有 model_calls 账本，未接内核评测采集器的导出格式；正式评测另行采集。",
+    "全量 pytest 未运行；27 子任务集成收尾时统一执行一次同源全量。"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "commit": "e12366f7c7df07cbebf410c56cb21e86f2280c76",
+    "parent": "c2824fab4b32ac120b502dfa466d4a3dfeef9454",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "scope": "集成分支工作树；DEV-05 仍在独立工作树进行中，合入后进入最终集成收尾。"
+  }
+}
