@@ -25,7 +25,7 @@ from omni.composition.http import http_app
 ROOT = REPOSITORY_ROOT
 DIRECTORY_PATH = ROOT / "WorkWeb/ui/feature-directory.json"
 MODULE_PATH = ROOT / "WorkWeb/ui/feature-directory.js"
-CLIENT_PATH = ROOT / "WorkWeb/ui/api.js"
+WORKBENCH_ENTRY = ROOT / "WorkWeb/ui/app.js"
 V2_INDEX = ROOT / "web/ui/v2/index.html"
 OLD_INVENTORY = ROOT / "docs/v/reference/V2_BUSINESS_INVENTORY.md"
 FEATURES = ROOT / "docs/v/features.json"
@@ -75,12 +75,7 @@ def v2_domains() -> set[str]:
 
 def source_refs(features: list[dict], kind: str) -> set[str]:
     """Every source reference of one kind."""
-    return {
-        source["ref"]
-        for feature in features
-        for source in feature["sources"]
-        if source["kind"] == kind
-    }
+    return {source["ref"] for feature in features for source in feature["sources"] if source["kind"] == kind}
 
 
 def missing_owners(features: list[dict], kind: str, expected: set[str]) -> list[str]:
@@ -105,13 +100,24 @@ def http_contracts(features: list[dict]) -> list[tuple[str, str, str, str]]:
 
 
 def client_source() -> str:
-    """The Workbench client source, used to see which paths it can ask for."""
-    return CLIENT_PATH.read_text(encoding="utf-8")
-
-
-def client_operations() -> set[str]:
-    """Path fragments the Workbench client can actually ask for."""
-    return set(re.findall(r'"(/[^"]*)"', client_source()))
+    """Follow the modules used by the WorkWeb entry, including lazy owner controls."""
+    imports = re.compile(r"""(?:\bfrom\s+|\bimport\(\s*)["']([^"']+\.js)(?:\?[^"']+)?["']""")
+    pending = [WORKBENCH_ENTRY]
+    visited = set()
+    source = []
+    while pending:
+        path = pending.pop().resolve()
+        if path in visited:
+            continue
+        visited.add(path)
+        data = path.read_text(encoding="utf-8")
+        source.append(data)
+        for module in imports.findall(data):
+            if module.startswith("/assets/"):
+                pending.append(ROOT / "web" / module.removeprefix("/assets/"))
+            elif module.startswith(("./", "../")):
+                pending.append(path.parent / module)
+    return "\n".join(source)
 
 
 def api_map_called() -> set[tuple[str, str]]:
@@ -295,7 +301,7 @@ def test_the_same_route_keeps_different_intents_apart():
     interval = features["schedules.create_interval"]
     assert daily["actions"][0]["contract"]["path"] == interval["actions"][0]["contract"]["path"]
     assert daily["id"] != interval["id"]
-    assert daily["reach"] != interval["reach"]
+    assert daily["actions"][0]["fields"] != interval["actions"][0]["fields"]
     for intent in ("skills.create", "skills.import", "skills.enable", "skills.rollback", "skills.export"):
         assert intent in features, f"the skill page must split off {intent}"
 

@@ -99,6 +99,9 @@ def test_the_topbar_entry_opens_the_directory_and_browses_by_group(ui_browser, w
         directory_count = len(json.loads(DIRECTORY.read_text(encoding="utf-8"))["features"])
         expect(page.locator("#directory-status")).to_contain_text(f"共 {directory_count} 项功能")
         assert page.url.endswith("#directory"), f"目录入口没有留下可定位的片段：{page.url}"
+        page.locator('#directory-jumps [aria-controls="directory-group-files"]').press("Enter")
+        expect(page.locator("#directory-group-files")).to_be_focused()
+        expect(page.locator("#session-head")).to_be_hidden()
         assert not errors
     finally:
         context.close()
@@ -113,19 +116,18 @@ def test_a_feature_is_reachable_without_search_and_keeps_a_stable_anchor(ui_brow
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(f"{origin}/ui/")
         page.locator("#open-directory").click()
-        tools = page.locator(".directory-group", has=page.locator(".directory-group-title", has_text="工具与扩展"))
-        expect(tools).to_be_visible()
-        row = tools.locator('[data-feature="skills.enable"]')
+        row = page.locator('[data-feature="media.jobs"]')
         expect(row).to_be_visible()
-        expect(row).to_have_text(re.compile("文本技能启用"))
+        expect(row).to_have_text(re.compile("媒体作业"))
         row.click()
-        assert page.url.endswith("#feature=skills.enable"), page.url
+        assert page.url.endswith("#feature=media.jobs"), page.url
         expect(page.locator("#directory-detail")).to_be_visible()
-        expect(page.locator("#directory-detail-title")).to_have_text("文本技能启用")
+        expect(page.locator("#directory-detail-title")).to_have_text(re.compile("媒体作业"))
         detail = page.locator("#directory-detail-body")
-        expect(detail).to_contain_text("借用旧 V2 入口")
-        expect(detail).to_contain_text("工具与扩展 → 文本技能")
-        expect(detail).to_contain_text("提交启用决定")
+        expect(detail).to_contain_text("真实已接")
+        expect(detail.get_by_role("button", name="进入面板")).to_be_visible()
+        expect(detail).to_contain_text("媒体")
+        expect(detail).to_contain_text(re.compile("作业"))
         expect(page.locator("#directory-detail-title")).to_be_focused()
         assert not errors
     finally:
@@ -231,6 +233,64 @@ def test_returning_to_the_conversation_keeps_the_draft_and_the_focus(ui_browser,
         page.get_by_role("navigation", name="工作区").get_by_role("button", name="主会话", exact=True).click()
         expect(page.locator("#draft")).to_have_value("记得把上次的清单再核对一遍")
         expect(page.locator("#draft")).to_be_focused()
+        assert not errors
+    finally:
+        context.close()
+
+
+def test_compose_entry_prefills_the_draft_without_sending(ui_browser, workweb_server):
+    """W11.2 带参数会话入口：compose 详情表单——必填校验、可选字段空替位、
+    模板参数替换预填主会话草稿、不自动发送、原有草稿先存回。"""
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(f"{origin}/workweb/")
+        page.get_by_role("button", name="设置", exact=True).click()
+        page.locator("#owner-token").fill(token)
+        page.locator("#connect").click()
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#draft")).to_be_enabled()
+
+        # 预置当前会话草稿，验证发起时先存回
+        page.locator("#draft").fill("未发送的旧草稿")
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="browser.navigate"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("受管浏览器导航")
+        detail = page.locator("#directory-detail-body")
+        expect(detail).to_contain_text("执行方式")
+        expect(detail).to_contain_text("没有独立 HTTP 合同")
+        # 空参数校验：不发也不跳
+        form = page.locator(".directory-compose")
+        form.get_by_role("button", name="在主会话发起").click()
+        expect(form.locator(".directory-hint").last).to_contain_text("请先填写")
+        assert page.url.endswith("#feature=browser.navigate"), page.url
+        # 填参数发起：切到主会话，草稿为模板替换结果，未自动发送
+        form.get_by_role("textbox").fill("https://example.com/report")
+        form.get_by_role("button", name="在主会话发起").click()
+        expect(page.locator("#draft")).to_have_value(
+            "请用受管浏览器打开 https://example.com/report，回读页面标题与要点。"
+        )
+        expect(page.locator("#draft")).to_be_focused()
+        # 未自动发送：没有出现用户消息气泡
+        assert page.locator(".msg-user, [data-role='user']").count() == 0
+        # 旧草稿已存回：清空后再回到目录重复发起，旧草稿应能恢复到所属会话的草稿映射
+        # （换一个特性再走一次，验证多字段与可选空替位）
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="file_tools.search"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("搜索工作区文件")
+        form = page.locator(".directory-compose")
+        inputs = form.get_by_role("textbox")
+        expect(inputs).to_have_count(2)
+        inputs.nth(0).fill("部署步骤")
+        form.get_by_role("button", name="在主会话发起").click()
+        expect(page.locator("#draft")).to_have_value("请在工作区搜索 部署步骤（范围 全工作区），汇报命中文件与位置。")
+        # 换回 browser.navigate：详情重建，输入框清空（不残留上一对象参数）
+        page.locator("#open-directory").click()
+        page.locator('[data-feature="browser.navigate"]').click()
+        expect(page.locator(".directory-compose input")).to_have_value("")
         assert not errors
     finally:
         context.close()

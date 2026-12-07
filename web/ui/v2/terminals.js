@@ -1,5 +1,5 @@
 import { ask } from '../dialog.js?v=20261103v7';
-import { mountTerminalReviews } from './terminal-reviews.js?v=20261121v173';
+import { mountTerminalReviews } from './terminal-reviews.js?v=20261205w15';
 
 const labels = {
   starting: '正在启动',
@@ -15,7 +15,7 @@ const receipts = {
   unknown: '结果未知，禁止重发旧输入',
 };
 
-export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
+export function mountTerminals({ api, wrap, getAgent, getGeneration, workweb = false }) {
   const reviews = mountTerminalReviews({ api, getAgent, getGeneration });
   const $ = (id) => document.getElementById(id),
     rows = new Map(),
@@ -40,7 +40,6 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     fit = null,
     observer = null,
     untheme = null;
-  const root = (agent = getAgent()) => `/agents/${agent}/terminals`;
   const identity = (agent = getAgent(), session = selected) => `${agent}/${session || 'new'}`;
   const target = () => ({ agent: getAgent(), generation: getGeneration(), selected, view });
   const current = (t) =>
@@ -110,11 +109,14 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
       '连接状态与进程状态分别核验；关闭面板不会请求结束 Shell。';
     controls();
   }
-  function disposeOutput() {
+  function stopReadingOutput() {
     clearTimeout(timer);
     timer = null;
     reader?.abort();
     reader = null;
+  }
+  function disposeOutput() {
+    stopReadingOutput();
     observer?.disconnect();
     observer = null;
     untheme?.();
@@ -125,7 +127,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
   }
   function detachCaptured(t, captured) {
     if (captured)
-      api(`${root(t.agent)}/${t.selected}/detach`, {
+      api(`/agents/${t.agent}/terminals/${t.selected}/detach`, {
         method: 'POST',
         body: { connection_id: captured.connection_id },
       }).catch(() => {});
@@ -135,12 +137,8 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
       captured = connection;
     view++;
     connection = null;
-    if (keepOutput) {
-      clearTimeout(timer);
-      timer = null;
-      reader?.abort();
-      reader = null;
-    } else disposeOutput();
+    if (keepOutput) stopReadingOutput();
+    else disposeOutput();
     detachCaptured(t, captured);
     $('terminal-status').textContent = message;
     controls();
@@ -156,9 +154,14 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     mutation = null;
     controls();
   }
-  function reset() {
+  function reset({ clearDrafts = false } = {}) {
     if (owner) selections.set(owner, selected);
     deactivate();
+    if (clearDrafts) {
+      drafts.clear();
+      operations.clear();
+      selections.clear();
+    }
     owner = selected = '';
     view++;
     listRead++;
@@ -198,14 +201,15 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     const theme = () => {
       if (terminal)
         terminal.options.theme = {
-          background: color('--surface-1'),
-          foreground: color('--text-1'),
+          background: color(workweb ? '--surface' : '--surface-1'),
+          foreground: color(workweb ? '--ink' : '--text-1'),
           cursor: color('--accent'),
         };
     };
     theme();
-    document.addEventListener('omni:theme-change', theme);
-    untheme = () => document.removeEventListener('omni:theme-change', theme);
+    const themeEvent = workweb ? 'workweb:theme-change' : 'omni:theme-change';
+    document.addEventListener(themeEvent, theme);
+    untheme = () => document.removeEventListener(themeEvent, theme);
     observer = new ResizeObserver(() => {
       try {
         fit?.fit();
@@ -219,13 +223,15 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
   }
   async function output(t, attached) {
     if (!current(t) || connection !== attached) return;
-    reader = new AbortController();
+    const controller = new AbortController();
+    const { signal } = controller;
+    reader = controller;
     try {
       const page = await api(
-        `${root(t.agent)}/${t.selected}/output?connection_id=${attached.connection_id}&stream_id=${attached.stream_id}&after=${attached.after}`,
-        { signal: reader.signal },
+        `/agents/${t.agent}/terminals/${t.selected}/output?connection_id=${attached.connection_id}&stream_id=${attached.stream_id}&after=${attached.after}`,
+        { signal },
       );
-      if (!current(t) || connection !== attached) return;
+      if (signal.aborted || !current(t) || connection !== attached) return;
       if (page.stream_id !== attached.stream_id) throw new Error('终端输出流已变化，请显式重新连接');
       if (page.gap) {
         $('terminal-gap').hidden = false;
@@ -234,8 +240,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
       for (const chunk of page.chunks)
         if (chunk.seq > attached.after) {
           if (terminal) {
-            const screen = terminal,
-              signal = reader.signal;
+            const screen = terminal;
             await new Promise((resolve) => {
               const finished = () => {
                 signal.removeEventListener('abort', finished);
@@ -245,7 +250,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
               if (signal.aborted) finished();
               else screen.write(chunk.data, finished);
             });
-            if (!current(t) || connection !== attached) return;
+            if (signal.aborted || !current(t) || connection !== attached) return;
           } else {
             const screen = $('terminal-screen');
             screen.textContent = (screen.textContent + chunk.data).slice(-524288);
@@ -253,14 +258,15 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
           attached.after = chunk.seq;
         }
       attached.after = page.next_after;
-      if (detail) render({ ...detail, state: page.state, cleanup_pending: page.cleanup_pending });
+      if (detail && (detail.state !== page.state || detail.cleanup_pending !== page.cleanup_pending))
+        render({ ...detail, state: page.state, cleanup_pending: page.cleanup_pending });
       if (page.state === 'exited' && !page.has_more) {
         disconnect('已读到当前保留输出末尾；服务报告进程已退出，请刷新确认退出码。', true);
         return;
       }
       timer = setTimeout(() => output(t, attached), page.has_more ? 0 : 300);
     } catch (error) {
-      if (!current(t) || connection !== attached) return;
+      if (signal.aborted || !current(t) || connection !== attached) return;
       disconnect(
         error.status === 410
           ? '输出游标或流已失效；旧视图已清空，请显式连接并重放保留片段，输入不会重发。'
@@ -281,7 +287,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
       controls();
       return;
     }
-    const row = await api(`${root(t.agent)}/${t.selected}`);
+    const row = await api(`/agents/${t.agent}/terminals/${t.selected}`);
     if (!current(t) || ticket !== detailRead) return;
     render(row);
     showReceipt(operations.get(identity()));
@@ -293,7 +299,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     loading = true;
     controls();
     try {
-      const page = await api(`${root(t.agent)}?after=${more ? after : 0}&limit=20`);
+      const page = await api(`/agents/${t.agent}/terminals?after=${more ? after : 0}&limit=20`);
       if (!current(t) || ticket !== listRead) return;
       if (!more) rows.clear();
       for (const row of page.items) remember(row);
@@ -316,7 +322,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     const result = await api(
       create
         ? `/agents/${t.agent}/terminal-operations/${operation.id}`
-        : `${root(t.agent)}/${t.selected}/operations/${operation.id}`,
+        : `/agents/${t.agent}/terminals/${t.selected}/operations/${operation.id}`,
     );
     const receipt = create ? result.operation : result;
     operations.set(k, { ...receipt, pending: !['accepted', 'not_sent'].includes(receipt.state) });
@@ -348,7 +354,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     mutation = flight;
     controls();
     try {
-      const row = await api(root(t.agent), {
+      const row = await api(`/agents/${t.agent}/terminals`, {
         method: 'POST',
         body: { operation_id, shell, cols: 80, rows: 24, trust: true },
       });
@@ -376,7 +382,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     mutation = flight;
     controls();
     try {
-      const result = await api(`${root(t.agent)}/${t.selected}/attach`, { method: 'POST', body: {} });
+      const result = await api(`/agents/${t.agent}/terminals/${t.selected}/attach`, { method: 'POST', body: {} });
       if (!current(t)) {
         detachCaptured(t, result);
         return;
@@ -422,11 +428,19 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     if (
       !current(t) ||
       mutation ||
-      detail !== row ||
       (kind !== 'close' && connection !== captured) ||
       (clearDraft && draft().version !== note.version)
     )
       return;
+    if (
+      detail?.id !== row.id ||
+      detail.revision !== row.revision ||
+      detail.state !== row.state ||
+      detail.cleanup_pending !== row.cleanup_pending
+    ) {
+      $('terminal-status').textContent = '终端状态已变化，请刷新并核对后再继续操作。';
+      return;
+    }
     const id = crypto.randomUUID(),
       k = identity(),
       flight = {},
@@ -447,7 +461,13 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
     mutation = flight;
     controls();
     try {
-      const result = await api(`${root(t.agent)}/${t.selected}/${kind}`, { method: 'POST', body });
+      if (kind === 'close') stopReadingOutput();
+      const path = {
+        input: `/agents/${t.agent}/terminals/${t.selected}/input`,
+        resize: `/agents/${t.agent}/terminals/${t.selected}/resize`,
+        close: `/agents/${t.agent}/terminals/${t.selected}/close`,
+      }[kind];
+      const result = await api(path, { method: 'POST', body });
       const receipt = kind === 'close' ? result.operation : result;
       operations.set(k, { ...receipt, pending: !['accepted', 'not_sent'].includes(receipt.state) });
       if (clearDraft && receipt.state === 'accepted' && (drafts.get(k)?.version || 0) === note.version)
@@ -548,7 +568,7 @@ export function mountTerminals({ api, wrap, getAgent, getGeneration }) {
         selected = selections.get(owner) || '';
       }
       const stamp = target(),
-        report = await api(`${root(t.agent)}/options`);
+        report = await api(`/agents/${t.agent}/terminals/options`);
       if (!current(stamp)) return;
       options = report;
       $('terminal-options').textContent =

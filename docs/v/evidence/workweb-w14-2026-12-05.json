@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "branch": "master",
+  "base_head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "scope": "Windows working tree; real HTTP and injected providers. Platform acceptance remains pending.",
+  "batch": "W14.1–W14.4",
+  "checks": [
+    {
+      "passed": 10,
+      "seconds": 83.83,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_devices.py agent/tests/v2/ui/test_workweb_images.py agent/tests/v2/ui/test_workweb_media.py"
+    },
+    {
+      "passed": 24,
+      "seconds": 187.02,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_v2_android_ui.py agent/tests/v2/ui/test_v2_desktop_ui.py agent/tests/v2/ui/test_v2_portal_ui.py agent/tests/v2/http/test_v2_android_http.py"
+    },
+    {
+      "passed": 29,
+      "seconds": 1.79,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py"
+    }
+  ],
+  "edge": {
+    "version": "158.0.4370.45",
+    "viewports": [
+      "1440×900",
+      "1024×768",
+      "760×900",
+      "390×844"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "count": 48,
+    "views": [
+      "conversation",
+      "android",
+      "desktop",
+      "qq"
+    ],
+    "local_directory": "output/playwright/workweb-w14/"
+  },
+  "component_source_sha256": {
+    "web/ui/v2/android.js": "c7263174d2dbbaee15ec24864b050d0e4d0b6ad3d41cd5aa3b0eb2ea3c1f88f5",
+    "web/ui/v2/android-unicode.js": "97f7f85f57ee286067264088b16572760afe04448f148b8a6fd610101c86efa5",
+    "web/ui/v2/desktop.js": "e149084e3130c01a58cb4ebc69a7ce140f560fe6f162a989ea876cfdabfd35f9",
+    "web/ui/v2/desktop-actions.js": "9cb738ec54f3c08c9bd8f5ea7ca583c534e2152fa3f06c635a37c8a8729af6ea",
+    "web/ui/image-data.js": "c633f145af02b42ff4dbe4610b3b9de1b6b38d2b570a356d5c63540baca321ca",
+    "agent/tests/v2/ui/test_workweb_devices.py": "17b485fee37aca6c03b48a54af47e0cb82ae394462738ad451dcba52bfec8bdf",
+    "agent/tests/v2/ui/test_workweb_images.py": "2cec7d08b7454026844f56fab50cb81793bfd9a9d1425023761f8b82b8317bfa",
+    "agent/tests/v2/ui/test_workweb_media.py": "61e97f0abb8a4a5c1472dc3224421a9312c270900719b2e3cd6b693fac5990e6"
+  }
+}

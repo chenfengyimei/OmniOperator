@@ -45,10 +45,15 @@ def test_scrolling_away_highlights_a_working_run(ui_browser, workweb_server):
             response = route.fetch()
             data = response.json()
             items = list(data.get("items", []))
-            items.append({
-                "id": "visual-running-run", "session_id": session_id, "state": "running",
-                "input_message_id": "visual-input", "created_at": "2026-12-01T10:00:00+08:00",
-            })
+            items.append(
+                {
+                    "id": "visual-running-run",
+                    "session_id": session_id,
+                    "state": "running",
+                    "input_message_id": "visual-input",
+                    "created_at": "2026-12-01T10:00:00+08:00",
+                }
+            )
             route.fulfill(response=response, json={"items": items})
 
         page.route("**/api/v1/agents/*/runs", patch_runs)

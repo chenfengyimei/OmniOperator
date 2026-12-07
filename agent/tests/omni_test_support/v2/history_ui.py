@@ -37,7 +37,7 @@ def connect(context, server):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(url)
+    page.goto(f"{url}/v2/")
     page.locator("#token").fill(token)
     page.get_by_role("button", name="连接实例", exact=True).click()
     expect(page.locator("nav")).not_to_have_attribute("inert", "")

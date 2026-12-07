@@ -310,6 +310,39 @@ class ExtensionService:
 
         return await self._execute(perform)
 
+    async def snapshot_status(self, agent_id: str, tool_name: str) -> Record:
+        """Read-only cache snapshot state for one currently authorized plugin tool."""
+        rows = await self._db.read(lambda u: u.runtime_tools_extension_grants(agent_id))
+        row = next((item for item in rows if str(item["name"]) == tool_name), None)
+        if row is None:
+            return {
+                "state": "not_authorized",
+                "reason": "当前授权或修订已变化，未找到该插件工具；请刷新列表后重新确认。",
+            }
+        try:
+            revision = await self._db.read(
+                lambda u: u.runtime_tools_extension_revision(agent_id, str(row["extension_revision_id"]))
+            )
+            state = await self._packages.snapshot_status(agent_id, revision)
+        except BusinessError as exc:
+            return {
+                "state": "unavailable",
+                "reason": "暂时无法核对插件快照（" + exc.code + "）；发送后 Run 仍会检查。",
+            }
+        if state == "drift_confirmed":
+            return {
+                "state": state,
+                "reason": "本地缓存快照与所选修订不一致；该项已停止预填，请到可信插件面板重新登记或更新。",
+            }
+        if state == "cache_missing":
+            return {
+                "state": state,
+                "reason": "本地缓存快照缺失；执行时会按原流程从已保存包重建，当前只确认了授权与修订。",
+            }
+        if state == "verified":
+            return {"state": state, "reason": "插件包快照与所选修订一致。"}
+        return {"state": "unavailable", "reason": "暂时无法核对插件快照；发送后 Run 仍会检查。"}
+
     async def tools_for_run(self, agent_id: str, run_id: str) -> Sequence[ToolSpec]:
         async def perform() -> Sequence[ToolSpec]:
             records = await self._db.read(lambda u: u.extension_run_tools(agent_id, run_id))

@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "branch": "master",
+  "base_head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "scope": "Windows working tree; real HTTP and injected providers. Platform acceptance remains pending.",
+  "batch": "W15.1–W15.3",
+  "checks": [
+    {
+      "passed": 2,
+      "seconds": 19.55,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_terminals.py"
+    },
+    {
+      "passed": 34,
+      "seconds": 39.99,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_v2_terminals_ui.py agent/tests/v2/ui/test_v2_terminal_review_ui.py"
+    }
+  ],
+  "edge": {
+    "version": "158.0.4370.45",
+    "viewports": [
+      "1440×900",
+      "1024×768",
+      "760×900",
+      "390×844"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "count": 48,
+    "views": [
+      "conversation",
+      "terminal",
+      "reviews",
+      "files"
+    ],
+    "local_directory": "output/playwright/workweb-w15/"
+  },
+  "component_source_sha256": {
+    "web/ui/v2/terminals.js": "2bcbbc258a480b4c7c2c355238748b20bf94b0fa073853576d8163e58b40beef",
+    "web/ui/v2/terminal-reviews.js": "23d529f6f3c5f606cbb0e5f04dec14c27d0f664906fcb481eaa081b6b2dfe201",
+    "agent/tests/v2/ui/test_workweb_terminals.py": "4106d5a5585ba9a92f883b6b9e7dcd05fb82f225f6b3eb0170da87f8270dfc9e"
+  }
+}

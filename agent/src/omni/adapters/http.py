@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Literal, cast
 
 from fastapi import APIRouter, Depends, FastAPI, Query, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import Field
 
 from ..application.action_review import ActionReviewService
@@ -119,6 +119,7 @@ class HttpRuntime:
     upload_slots: asyncio.Semaphore = field(default_factory=lambda: asyncio.Semaphore(4))
     # 连接测试复用当前模型适配器；离线实例的适配器会明确拒绝真实调用。
     model_port: object | None = None
+    workweb_assets: Path | None = None
 
     # Existing runtime accessors resolve the same services as the mounted feature.
     @property
@@ -631,6 +632,68 @@ def create_app(
             goal_update=goal,
         )
 
+    @router.get("/agents/{agent_id}/runtime-tools")
+    async def runtime_tools(
+        agent_id: uuid.UUID,
+        request: Request,
+        session_id: uuid.UUID | None = None,
+        mode: str = Query(default="", max_length=16),
+        query: str = Query(default="", max_length=200),
+        cursor: int = Query(default=0, ge=0),
+        limit: int = Query(default=20, ge=1, le=100),
+        lookup: str = Query(default="", max_length=100),
+        snapshot: bool = Query(default=False),
+    ):
+        """Read-only pre-send tool preview; no session, Run, provider call or write.
+
+        ``lookup`` returns exactly one public tool name for the confirmation step.
+        ``snapshot=true`` additionally reports the selected plugin's local cache state
+        (W25); it is only read, never rebuilt, marked as drift or executed.
+        """
+        current = runtime(request)
+        payload = await current.application.runtime_tools(
+            str(agent_id),
+            session_id=str(session_id) if session_id else "",
+            mode=mode,
+            query=query,
+            cursor=cursor,
+            limit=limit,
+            lookup=lookup,
+        )
+        if not snapshot:
+            return payload
+        if not lookup:
+            raise BusinessError(
+                "invalid_runtime_tools_lookup", "A snapshot check requires an exact tool name", status=422
+            )
+        items = payload.get("items")
+        item = (
+            next((row for row in items if isinstance(row, dict) and row.get("name") == lookup), None)
+            if isinstance(items, list)
+            else None
+        )
+        if not isinstance(item, dict):
+            payload["snapshot"] = {
+                "state": "not_authorized",
+                "reason": "当前授权或修订已变化，未找到该工具；请刷新列表后重新确认。",
+            }
+            return payload
+        if item.get("source") == "extension":
+            service = current.feature_services.get("extensions")
+            item["snapshot"] = (
+                await service.snapshot_status(str(agent_id), lookup)
+                if isinstance(service, ExtensionService)
+                else {"state": "unavailable", "reason": "插件服务不可用；发送后 Run 仍会检查。"}
+            )
+        elif item.get("source") == "mcp":
+            item["snapshot"] = {
+                "state": "not_applicable",
+                "reason": "MCP 工具由服务器目录与授权指纹约束，不读取本地插件缓存。",
+            }
+        else:
+            item["snapshot"] = {"state": "not_applicable", "reason": "内置工具没有插件包快照。"}
+        return payload
+
     @router.get("/agents/{agent_id}/sessions")
     async def sessions(agent_id: uuid.UUID, request: Request):
         return {"items": await runtime(request).application.query("sessions", str(agent_id))}
@@ -641,14 +704,26 @@ def create_app(
         return await runtime(request).application.rename_session(str(agent_id), str(session_id), data.title)
 
     @router.get("/agents/{agent_id}/sessions/{session_id}/messages")
-    async def messages(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
+    async def messages(
+        agent_id: uuid.UUID,
+        session_id: uuid.UUID,
+        request: Request,
+        limit: int | None = Query(default=None, ge=1, le=200),
+        before: int | None = Query(default=None, ge=1),
+        erasure_count: int | None = Query(default=None, ge=0),
+    ):
         current = runtime(request)
         agent, session = str(agent_id), str(session_id)
-        rows = await current.application.messages(agent, session)
         omniweave = current.feature_services.get("omniweave")
+        if limit is None and before is None and erasure_count is None:
+            rows = await current.application.messages(agent, session)
+            if isinstance(omniweave, OmniWeaveService):
+                rows = await omniweave.delivery_links(agent, session, rows)
+            return {"items": rows}
+        page = await current.application.message_page(agent, session, limit or 50, before, erasure_count)
         if isinstance(omniweave, OmniWeaveService):
-            rows = await omniweave.delivery_links(agent, session, rows)
-        return {"items": rows}
+            page["items"] = await omniweave.delivery_links(agent, session, page["items"])
+        return page
 
     @router.get("/agents/{agent_id}/sessions/{session_id}/todos")
     async def session_todos(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
@@ -780,21 +855,42 @@ def create_app(
 
     @app.get("/", include_in_schema=False)
     async def index(request: Request):
+        legacy = "page" in request.query_params or runtime(request).workweb_assets is None
+        target = "/v2/" if legacy else "/workweb/"
+        query = request.url.query
+        return RedirectResponse(f"{target}?{query}" if query else target)
+
+    @app.get("/v2/", include_in_schema=False)
+    async def legacy_index(request: Request):
         return FileResponse(runtime(request).assets / "ui/v2/index.html")
 
-    # Resources are fixed at composition, never selected by an HTTP file path.
-    @app.get("/assets/{path:path}", include_in_schema=False)
-    async def resource(path: str, request: Request):
-        root = runtime(request).assets.resolve()
-        target = (root / path).resolve()
+    def asset_file(directory: Path | None, path: str) -> FileResponse:
+        if directory is None:
+            raise BusinessError("not_found", "Asset does not exist", status=404)
+        root = directory.resolve()
+        candidate = root / path
+        target = candidate.resolve()
         if (
-            (root / path).is_symlink()
-            or (root / path).is_junction()
-            or not target.is_relative_to(root)
+            not target.is_relative_to(root)
             or not target.is_file()
-            or any(p.is_symlink() for p in (root / path).parents if p.is_relative_to(root))
+            or candidate.is_symlink()
+            or candidate.is_junction()
+            or any(p.is_symlink() or p.is_junction() for p in candidate.parents if p.is_relative_to(root))
         ):
             raise BusinessError("not_found", "Asset does not exist", status=404)
         return FileResponse(target)
+
+    @app.get("/workweb/", include_in_schema=False)
+    async def workweb_index(request: Request):
+        return asset_file(runtime(request).workweb_assets, "index.html")
+
+    @app.get("/workweb/{path:path}", include_in_schema=False)
+    async def workweb_resource(path: str, request: Request):
+        return asset_file(runtime(request).workweb_assets, path)
+
+    # Both asset directories are fixed at composition.
+    @app.get("/assets/{path:path}", include_in_schema=False)
+    async def resource(path: str, request: Request):
+        return asset_file(runtime(request).assets, path)
 
     return app

@@ -8,7 +8,7 @@ import pytest
 from httpx import Response
 from omni_test_support.v2.execution import Capability, configure, wait_state
 
-from omni.adapters.models import _rejection
+from omni.adapters.models import _provider_failure
 from omni.composition.instance import open_instance
 from omni.domain.contracts import ActionResult, BusinessError, Invocation, ModelReply, Outcome, ToolSpec
 from omni.domain.model_recovery import ModelRejected
@@ -53,11 +53,42 @@ def test_vendor_wrapper_requires_matching_explicit_rejection_usage(usage, status
     sdk = VendorError(Response(status, json={"usage": usage}))
     outer.__context__ = VendorError(Response(429))
     outer.__context__.__context__ = sdk
-    rejected = _rejection(outer)
+    failure = _provider_failure(outer, verify_rejection=True)
     if status == 429 and usage == {"prompt_tokens": 0, "completion_tokens": 0}:
-        assert isinstance(rejected, ModelRejected) and rejected.code == "model_rate_limited"
+        assert isinstance(failure, ModelRejected) and failure.code == "model_rate_limited"
     else:
-        assert rejected is None
+        assert type(failure) is BusinessError and failure.code == "model_provider_rate_limited"
+
+
+@pytest.mark.parametrize(
+    "status,detail,code",
+    [
+        (429, {"type": "GoUsageLimitError", "metadata": {"limitName": "monthly"}}, "model_quota_exhausted"),
+        (429, {"code": "insufficient_quota"}, "model_quota_exhausted"),
+        (429, {"type": "RateLimitError", "message": "private quota claim"}, "model_provider_rate_limited"),
+        (402, {}, "model_billing_required"),
+        (401, {}, "model_provider_unauthorized"),
+        (403, {}, "model_provider_forbidden"),
+    ],
+)
+def test_provider_failure_reports_only_a_normalized_reason(status, detail, code):
+    error = RuntimeError("private-provider-response")
+    error.response = Response(status, json={"error": detail})
+    failure = _provider_failure(error, verify_rejection=True)
+    assert type(failure) is BusinessError and failure.code == code and failure.status == 502
+    assert "private" not in str(failure)
+
+
+def test_quota_reason_does_not_prove_a_started_stream_was_unbilled():
+    error = RuntimeError("quota")
+    error.response = Response(
+        429,
+        json={"error": {"code": "insufficient_quota"}, "usage": {"prompt_tokens": 0, "completion_tokens": 0}},
+    )
+    late = _provider_failure(error)
+    assert type(late) is BusinessError and late.code == "model_quota_exhausted"
+    early = _provider_failure(error, verify_rejection=True)
+    assert isinstance(early, ModelRejected) and early.code == "model_quota_exhausted" and early.status == 429
 
 
 @pytest.mark.parametrize("mode", ["rejected", "unknown", "revoked"])

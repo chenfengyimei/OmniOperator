@@ -51,7 +51,7 @@ def test_workbench_receives_other_clients_messages_and_disconnects_on_token_rota
             page.on(
                 "request", lambda request: requests.append(request) if request.url.endswith("/events/stream") else None
             )
-            page.goto(url)
+            page.goto(f"{url}/v2/")
             page.locator("#token").fill(token)
             page.get_by_role("button", name="连接实例", exact=True).click()
             expect(page.locator("#agents option")).to_have_count(1)

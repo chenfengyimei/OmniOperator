@@ -24,7 +24,6 @@ export function mountMaintenance({ api, wrap, getAgent, getGeneration }) {
   const scope = () => ({ agent: getAgent(), generation: getGeneration(), read });
   const current = (target) =>
     target.agent === getAgent() && target.generation === getGeneration() && target.read === read;
-  const root = (agent = getAgent()) => `/agents/${agent}/maintenance`;
   function render() {
     $('maintenance-list').replaceChildren(
       ...[...rows.values()].map((job) => {
@@ -51,7 +50,7 @@ export function mountMaintenance({ api, wrap, getAgent, getGeneration }) {
               cancelling.add(key);
               button.disabled = true;
               try {
-                const updated = await api(`${root(target.agent)}/${job.id}/cancel`, {
+                const updated = await api(`/agents/${target.agent}/maintenance/${job.id}/cancel`, {
                   method: 'POST',
                   body: { revision: job.revision },
                 });
@@ -98,7 +97,7 @@ export function mountMaintenance({ api, wrap, getAgent, getGeneration }) {
     $('refresh-maintenance').disabled = $('more-maintenance').disabled = true;
     $('maintenance-status').textContent = '正在读取当前 Agent 的维护任务…';
     try {
-      const data = await api(`${root(target.agent)}?after=${more ? after : 0}&limit=50`);
+      const data = await api(`/agents/${target.agent}/maintenance?after=${more ? after : 0}&limit=50`);
       if (!current(target)) return;
       for (const job of data.items) rows.set(job.id, job);
       while (rows.size > 200) rows.delete(rows.keys().next().value);

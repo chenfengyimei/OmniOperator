@@ -1,0 +1,42 @@
+/* Owner configuration forms use WorkWeb's shared token mapping. */
+.configuration-view #session-head > .reading-column { display: none; }
+.configuration-page { padding-block: var(--space-4); }
+.configuration-page :is(h3, h4) { color: var(--ink-strong); font-size: var(--text-16); }
+.configuration-page h4 { font-size: var(--text-13); font-weight: 600; }
+.configuration-tabs, .configuration-toolbar, .configuration-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.configuration-tabs [aria-pressed="true"] { border-color: var(--moss); background: var(--moss-soft); }
+.configuration-toolbar label { margin: 0; }
+.configuration-page :is(label, summary) { font-size: var(--text-13); color: var(--ink); }
+.configuration-page label { display: block; margin-block: var(--space-2) var(--space-1); }
+.configuration-page :is(fieldset, .configuration-field) { min-width: 0; }
+.configuration-page fieldset { padding: 0; border: 0; margin: 0; }
+.configuration-page fieldset:disabled { opacity: .65; }
+.configuration-page :is(input:not([type="checkbox"]), textarea, select) {
+  display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 38px;
+  padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--text-14);
+}
+.configuration-page textarea { resize: vertical; line-height: 1.65; }
+.configuration-page :is(input, select, textarea):focus-visible {
+  border-color: var(--moss); outline: 2px solid var(--focus); outline-offset: 1px;
+}
+.configuration-grid { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
+.configuration-page .configuration-check { display: flex; gap: var(--space-2); align-items: center; min-height: 36px; }
+.configuration-check input { accent-color: var(--moss); }
+.configuration-toolbar select { width: auto; flex: 1; }
+.configuration-page .inline-button { min-height: 36px; }
+.configuration-collection { display: grid; gap: var(--space-2); }
+.configuration-collection-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.configuration-collection-row input { flex: 1 1 160px; }
+.configuration-history { display: grid; gap: var(--space-3); }
+.configuration-history article { border-block-start: 1px solid var(--line); padding-block: var(--space-3); }
+.configuration-history pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono);
+  font-size: var(--text-12); line-height: 1.6; margin-block-start: var(--space-2);
+}
+.configuration-import { border-block-start: 1px solid var(--line); margin-block: var(--space-4); padding-block: var(--space-3); }
+.configuration-import summary { cursor: pointer; min-height: 36px; }
+#configuration-confirm-copy { overflow-wrap: anywhere; }

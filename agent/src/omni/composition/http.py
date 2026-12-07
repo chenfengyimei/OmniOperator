@@ -14,6 +14,7 @@ from typing import Any
 from omni.adapters.platform.runtime.permissions import private_path
 
 from ..adapters.http import HttpRuntime, create_app
+from ..adapters.workers.client import WorkerClient
 from ..application.android import AndroidPort
 from ..application.bilibili import BilibiliPort
 from ..application.mcp import MCPTransportPort
@@ -47,6 +48,13 @@ def web_assets() -> Path:
     raise RuntimeError("V2 web assets are missing from this distribution")
 
 
+def workweb_assets(assets: Path) -> Path:
+    for path in (assets / "ui/workweb", assets.parent / "WorkWeb/ui"):
+        if (path / "index.html").is_file() and (path / "feature-directory.json").is_file():
+            return path
+    raise RuntimeError("WorkWeb assets are missing from this distribution")
+
+
 def http_app(
     home: Path | None = None,
     *,
@@ -78,6 +86,8 @@ def http_app(
     omniweave_mode: OmniWeaveMode = "off",
 ):
     async def factory() -> HttpRuntime:
+        assets = web_assets()
+        workbench = workweb_assets(assets)
         drain_deadline: float | None = None
         instance = await open_instance(
             home,
@@ -210,7 +220,8 @@ def http_app(
                 describe=instance.health,
                 close=close,
                 observe=instance.operations.observe,
-                assets=web_assets(),
+                assets=assets,
+                workweb_assets=workbench,
                 objects=instance.objects,
                 identity_proof=instance.identity_proof,
                 drain=drain if shutdown is not None else None,

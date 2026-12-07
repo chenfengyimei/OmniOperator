@@ -18,8 +18,7 @@ from __future__ import annotations
 import json
 
 from playwright.sync_api import expect
-
-from test_workweb_ui import workweb_server  # noqa: F401 - fixture
+from test_workweb_ui import workweb_server as workweb_server
 
 
 def _headers(token):
@@ -33,6 +32,36 @@ def _connect(page, origin, token):
     page.locator("#connect").click()
 
 
+def test_late_empty_bootstrap_preserves_open_connection_dialog(ui_browser, workweb_server):
+    origin, token = workweb_server
+    context = ui_browser.new_context()
+    try:
+        page = context.new_page()
+        pending = []
+
+        def agents(route):
+            if not pending:
+                pending.append(route)
+            else:
+                route.fulfill(json={"items": []})
+
+        page.route("**/api/v1/agents", agents)
+        with page.expect_request("**/api/v1/agents"):
+            page.goto(origin + "/workweb/")
+        page.get_by_role("button", name="设置", exact=True).click()
+        expect(page.locator("#settings-dialog")).to_be_visible()
+        assert len(pending) == 1
+        pending[0].fulfill(json={"items": []})
+        expect(page.locator("#connection-title")).to_have_text("实例里还没有 Agent 空间")
+        expect(page.locator("#settings-dialog")).to_be_visible()
+        page.locator("#owner-token").fill(token)
+        page.locator("#connect").click()
+        expect(page.locator("#settings-dialog")).to_be_hidden()
+        expect(page.locator("#connection-action")).to_have_text("新建空间")
+    finally:
+        context.close()
+
+
 def test_empty_instance_creates_space_and_enters_main_session(ui_browser, workweb_server):
     origin, token = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
@@ -41,9 +70,7 @@ def test_empty_instance_creates_space_and_enters_main_session(ui_browser, workwe
         api_headers = _headers(token)
         agents = page.request.get(f"{origin}/api/v1/agents", headers=api_headers).json()["items"]
         original = agents[0]
-        settings = page.request.get(
-            f"{origin}/api/v1/agents/{original['id']}/settings", headers=api_headers
-        ).json()
+        settings = page.request.get(f"{origin}/api/v1/agents/{original['id']}/settings", headers=api_headers).json()
         response = page.request.put(
             f"{origin}/api/v1/agents/{original['id']}/settings",
             headers=api_headers,
@@ -54,14 +81,16 @@ def test_empty_instance_creates_space_and_enters_main_session(ui_browser, workwe
         )
         assert response.ok, response.text()
 
-        # 首次 GET /agents 伪装为空实例；创建 POST 与重连 GET 放行走真实后端。
-        first_get = {"done": False}
+        # 自动引导和手动连接都可能读取列表：在创建 POST 前始终模拟零空间。
+        created = {"done": False}
 
         def fake_empty(route):
-            if route.request.method == "GET" and not first_get["done"]:
-                first_get["done"] = True
+            if route.request.method == "POST":
+                created["done"] = True
+            if route.request.method == "GET" and not created["done"]:
                 route.fulfill(
-                    status=200, content_type="application/json",
+                    status=200,
+                    content_type="application/json",
                     body=json.dumps({"items": []}),
                 )
                 return
@@ -92,9 +121,7 @@ def test_empty_instance_creates_space_and_enters_main_session(ui_browser, workwe
         assert created_id != original["id"]
 
         # 新空间是全新默认配置，不带原空间的私有设定。
-        fresh = page.request.get(
-            f"{origin}/api/v1/agents/{created_id}/settings", headers=api_headers
-        ).json()
+        fresh = page.request.get(f"{origin}/api/v1/agents/{created_id}/settings", headers=api_headers).json()
         assert fresh["value"]["persona"] != "private-old-space"
         assert fresh["value"]["model_profile_id"] != settings["value"]["model_profile_id"]
 
@@ -113,12 +140,8 @@ def test_rename_space_updates_ui_and_reads_back_verbatim(ui_browser, workweb_ser
     try:
         page = context.new_page()
         api_headers = _headers(token)
-        agent_id = page.request.get(
-            f"{origin}/api/v1/agents", headers=api_headers
-        ).json()["items"][0]["id"]
-        settings_before = page.request.get(
-            f"{origin}/api/v1/agents/{agent_id}/settings", headers=api_headers
-        ).json()
+        agent_id = page.request.get(f"{origin}/api/v1/agents", headers=api_headers).json()["items"][0]["id"]
+        settings_before = page.request.get(f"{origin}/api/v1/agents/{agent_id}/settings", headers=api_headers).json()
 
         _connect(page, origin, token)
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
@@ -136,9 +159,7 @@ def test_rename_space_updates_ui_and_reads_back_verbatim(ui_browser, workweb_ser
 
         record = page.request.get(f"{origin}/api/v1/agents/{agent_id}", headers=api_headers).json()
         assert record["name"] == "工作空间"
-        settings_after = page.request.get(
-            f"{origin}/api/v1/agents/{agent_id}/settings", headers=api_headers
-        ).json()
+        settings_after = page.request.get(f"{origin}/api/v1/agents/{agent_id}/settings", headers=api_headers).json()
         assert settings_after == settings_before
         # 单空间实例不渲染切换器；面板显示的当前空间名已同步更新。
         expect(page.locator("#agent-field")).to_be_hidden()
@@ -152,9 +173,7 @@ def test_rename_conflict_keeps_local_draft_until_rechecked(ui_browser, workweb_s
     try:
         page = context.new_page()
         api_headers = _headers(token)
-        agent_id = page.request.get(
-            f"{origin}/api/v1/agents", headers=api_headers
-        ).json()["items"][0]["id"]
+        agent_id = page.request.get(f"{origin}/api/v1/agents", headers=api_headers).json()["items"][0]["id"]
 
         _connect(page, origin, token)
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
@@ -176,9 +195,10 @@ def test_rename_conflict_keeps_local_draft_until_rechecked(ui_browser, workweb_s
 
         page.locator("#agent-name-confirm").click()
         expect(page.locator("#agent-name-status")).to_contain_text("空间已在其他地方更新")
-        assert page.request.get(
-            f"{origin}/api/v1/agents/{agent_id}", headers=api_headers
-        ).json()["name"] == "remote-revision"
+        assert (
+            page.request.get(f"{origin}/api/v1/agents/{agent_id}", headers=api_headers).json()["name"]
+            == "remote-revision"
+        )
 
         # 关闭后重开：显示实例最新名称，本地草稿原样还原。
         page.locator("#agent-name-cancel").click()

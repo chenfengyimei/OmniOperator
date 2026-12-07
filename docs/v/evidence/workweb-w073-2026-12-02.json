@@ -1,0 +1,100 @@
+{
+ "card": "W07.3 记忆来源与修订",
+ "date": "2026-12-02",
+ "head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+ "committed": false,
+ "pushed": false,
+ "delivery_doc": "docs/v/WORKWEB_W073_2026-12-02.md",
+ "scope": [
+  "memory.revisions missing_control 转 native：长期记忆每行新增「来源与修订」原生对话框",
+  "修订历史按服务端修订号升序游标分页（第一页最早50条，加载后续修订续载），界面按修订号倒序渲染",
+  "人工／消息／动作／对象／资料修订五类来源连同依据摘录随修订回读；无来源修订如实提示",
+  "外部忘记后重读显示正文与来源已清除且不残留原文；硬删除后重读404提示并清空旧内容",
+  "切换对象后对话框整体重建；Esc 关闭恢复触发按钮焦点；断连/重连/切换空间重置状态",
+  "feature-directory.json v8：memory.revisions 转 native，destination 指向 memory-source-dialog"
+ ],
+ "not_changed": [
+  "未新增路由（既有 GET /memory/{memory_id}/revisions）",
+  "未改后端语义",
+  "未提交",
+  "未推送"
+ ],
+ "tests": {
+  "specialized": {
+   "file": "agent/tests/v2/ui/test_workweb_memory_sources.py",
+   "passed": 3,
+   "total": 3,
+   "seconds": 20.54,
+   "nodeids": [
+    "test_memory_source_history_paginates_with_server_cursor",
+    "test_memory_sources_readback_and_forget_clearing",
+    "test_memory_source_switch_object_rebuilds_and_missing_reports_404"
+   ]
+  },
+  "guards": {
+   "files": [
+    "agent/tests/v2/ui/test_workweb_feature_directory.py",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py",
+    "agent/tests/v2/ui/test_workweb_directory.py",
+    "agent/tests/v2/ui/test_workweb_api_parity.py",
+    "agent/tests/v2/ui/test_workweb_token_source.py"
+   ],
+   "passed": 49,
+   "total": 49,
+   "seconds": 16.19,
+   "note": "含 native 条目必须登记已调用的目录断言；API_MAP 已同步登记该路由"
+  },
+  "callers": {
+   "files": [
+    "agent/tests/v2/ui/test_workweb_semantics.py",
+    "agent/tests/v2/ui/test_workweb_documents.py",
+    "agent/tests/v2/ui/test_workweb_feature_directory.py",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py"
+   ],
+   "passed": 35,
+   "total": 35,
+   "seconds": 36.99,
+   "note": "记忆区块同页调用方（语义/资料）与目录守卫"
+  },
+  "regression": {
+   "file": "agent/tests/v2/ui/test_workweb_ui.py",
+   "passed": 65,
+   "total": 65,
+   "seconds": 477.71,
+   "note": "主工作台回归；2 项（dispatch_binding/composer_dock）首轮环境性 readonly 抖动失败，单独复跑均通过，未放宽断言"
+  },
+  "visual": {
+   "browser": "Chromium",
+   "panels": 12,
+   "viewports": [
+    "1440x900",
+    "1024x768",
+    "768x1024",
+    "390x844"
+   ],
+   "themes": [
+    "light",
+    "dark",
+    "celadon"
+   ],
+   "output": "output/w073-visual/ (local only, not committed)",
+   "note": "键盘验收：Esc 关闭对话框并恢复触发按钮焦点（脚本内断言）；窄视口经功能目录进入面板"
+  }
+ },
+ "source_sha256_16": {
+  "WorkWeb/ui/api.js": "7d45e7ecef7554f1",
+  "WorkWeb/ui/app.js": "9ddb659074f98325",
+  "WorkWeb/ui/index.html": "fdbd41a6dad7a3e1",
+  "WorkWeb/ui/workspace.css": "5210a2ade796aec3",
+  "WorkWeb/ui/work-pages.js": "dcd0304ee3c81822",
+  "WorkWeb/ui/feature-directory.js": "cdec5218e554cab5",
+  "WorkWeb/ui/feature-directory.json": "182953944dd10608",
+  "agent/tests/v2/ui/test_workweb_memory_sources.py": "21d7a9f94bb469cd"
+ },
+ "contract_notes": [
+  "修订历史真实合同为修订号升序分页：第一页是修订1起的最早50条（next_after=末条修订号），不是最近一页；UI 文案与按钮按此实现（加载后续修订）",
+  "遗忘（forget）清空 memory_revisions 正文、删除 source_anchors 并置 erased=true；修订历史仍可回读但正文与来源如实显示为已清除",
+  "记忆条目被整体删除（无条目行）时 memory_history 404；UI 重读清空旧内容后提示",
+  "人工来源锚点 quote 为空串，UI 只显示来源类型与短标识"
+ ]
+}

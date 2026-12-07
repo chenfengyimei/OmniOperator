@@ -180,10 +180,15 @@ class OmniWeaveService:
         await self.database.write(lambda unit: unit.omniweave_body_gate(agent_id, run_id))
         if name == OWA_BODY_OBSERVE.name:
             view = await self.body.observe(agent_id, arguments)
-            nodes = view.get("nodes") if isinstance(view, dict) else []
+            nodes = view.get("nodes")
+            node_ids: list[str] = []
+            if isinstance(nodes, list):
+                for node in nodes:
+                    if isinstance(node, dict) and (node_id := cast(Record, node).get("node_id")):
+                        node_ids.append(str(node_id))
             pointers = {
                 "observation_id": str(view.get("observation_id", "")),
-                "node_ids": [str(node["node_id"]) for node in nodes if isinstance(node, dict) and node.get("node_id")],
+                "node_ids": node_ids,
             }
             return ActionResult(Outcome.OK, json.dumps(pointers, ensure_ascii=False), data=view)
         if name == OWA_TERMINAL_OBSERVE.name:

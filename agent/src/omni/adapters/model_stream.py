@@ -101,12 +101,15 @@ class PreparedStream:
         send: Callable[[], Awaitable[Any]],
         price: Callable[[dict[str, Any]], int | None],
         released: Callable[[], None] = lambda: None,
+        *,
+        failure: Callable[[Exception], BusinessError | None] | None = None,
     ) -> None:
         self._send, self._price, self._used = send, price, False
         self._stream: Any
         self._native: Any
         self._stream = self._native = None
         self._released = released
+        self._failure = failure
         self._close_lock = asyncio.Lock()
         self.active = self.cleanup_pending = self._closed = False
 
@@ -230,6 +233,8 @@ class PreparedStream:
         except BusinessError:
             raise
         except Exception as error:
+            if self._failure is not None and (failure := self._failure(error)) is not None:
+                raise failure from None
             raise BusinessError(
                 "model_stream_failed",
                 "Model stream ended without a confirmed result; its charge requires reconciliation",

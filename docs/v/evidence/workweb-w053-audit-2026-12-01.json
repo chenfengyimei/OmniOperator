@@ -1,0 +1,172 @@
+{
+  "date_local": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "reviewed_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "result": "incomplete",
+  "scope": "W05.3 verification plus project completion status",
+  "existing_checks": [
+    {
+      "source": "current dirty working tree",
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_credentials.py",
+      "passed": 3,
+      "seconds": 16.58
+    },
+    {
+      "source": "current dirty working tree",
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_credentials.py agent/tests/v2/core/test_v2_credential_authority.py agent/tests/v2/ui/test_workweb_api_parity.py",
+      "passed": 44,
+      "seconds": 93.96
+    }
+  ],
+  "frozen_commit_check": {
+    "source": "74b12be1 HTML, app.js, api.js served by local browser route interception over isolated real server",
+    "result": "connection fails",
+    "exception": "ReferenceError: eventStreamCtl is not defined",
+    "location": "WorkWeb/ui/app.js at 74b12be1:41",
+    "current_worktree_has_declaration": true
+  },
+  "supplemental_browser_checks": {
+    "source": "current dirty frontend; credential function block byte-identical after newline normalization to 74b12be1",
+    "credential_function_block_sha256": "983217406f5619420159e94afcc671ea65f7fbfa0e518f925403f6312939b8d5",
+    "failed": 5,
+    "seconds": 31.97,
+    "raw_artifacts": "Only on audit device in a temporary directory; not committed or guaranteed available on other devices. Reproduce using the steps below and add permanent regression tests."
+  },
+  "findings": [
+    {
+      "priority": 1,
+      "title": "Submitted frontend cannot connect",
+      "detail": "eventStreamCtl referenced but never declared in frozen commit.",
+      "id": "C01",
+      "reproduce": [
+        "Serve HTML/app.js/api.js from 74b12be1 against an isolated real http_app with LocalModel and fake Backend.",
+        "Open /workweb/, enter the owner token and connect.",
+        "Observe connection failure; diagnostic browser-only catch logging identifies ReferenceError in stopEventStream. Source inspection confirms no declaration of eventStreamCtl."
+      ],
+      "acceptance": "The lifecycle declaration is included in delivered source. From exported delivery source connect/disconnect and stream callbacks work without ReferenceError.",
+      "status": "open"
+    },
+    {
+      "priority": 1,
+      "title": "Rotation targets stale detail",
+      "detail": "Select A, then select B with failed B detail request; save new value for B changes backend A.",
+      "id": "C02",
+      "reproduce": [
+        "Register audit/a and audit/b in an isolated instance; assign distinct fake backend values.",
+        "Select audit/a and wait for its detail/history.",
+        "Abort audit/b detail GET; select audit/b and wait for detail failure.",
+        "Enter a fake value intended for B and click save once.",
+        "Observe backend A changed while B retained its original value."
+      ],
+      "acceptance": "Write targets the currently selected or explicitly entered reference. Failed, delayed or reordered details cannot change a different reference.",
+      "status": "open"
+    },
+    {
+      "priority": 1,
+      "title": "Deletion confirmation is not target-bound",
+      "detail": "First delete click for A, select B, one more click deletes B without a separate confirmation for B.",
+      "id": "C03",
+      "reproduce": [
+        "Register A/B with fake backend values and load A detail.",
+        "Click delete once to arm confirmation for A.",
+        "Within 5 seconds select B and wait until B detail/history completes.",
+        "Click delete once for B.",
+        "Observe B is deleted, although no separate first confirmation for B occurred."
+      ],
+      "acceptance": "Confirmation is bound to instance and target observation; changing target, cancellation, expiry or disconnect invalidates it. Use existing native dialog convention.",
+      "status": "open"
+    },
+    {
+      "priority": 2,
+      "title": "Register success misrepresents revoked state",
+      "detail": "Backend preserves revoked while status claims future use is allowed.",
+      "id": "C04",
+      "reproduce": [
+        "Register A then DELETE A via the isolated HTTP API.",
+        "Register the same reference in the UI.",
+        "GET detail confirms state=revoked.",
+        "Observe success status claims future use is allowed and no value is stored."
+      ],
+      "acceptance": "Registration feedback follows actual response/readback state; revoked/unknown are not described as ready and existing secret presence is not inferred.",
+      "status": "open"
+    },
+    {
+      "priority": 2,
+      "title": "List state not refreshed after rotation",
+      "detail": "Revoked reference becomes ready in backend and detail, selected option still says revoked.",
+      "id": "C05",
+      "reproduce": [
+        "Register A then DELETE A via isolated HTTP API.",
+        "Refresh UI list; select A and await delete history.",
+        "Write a new fake value once; await success.",
+        "GET detail confirms ready and detail UI says ready, but selected option remains revoked."
+      ],
+      "acceptance": "List, detail and history agree with authoritative state after mutation/review without stale response overwrite or automatic write retries.",
+      "status": "open"
+    },
+    {
+      "priority": 2,
+      "title": "Credential paging unavailable",
+      "detail": "105 registered references; API returns 100+5 across pages, UI exposes 100 with no next page control.",
+      "id": "C06",
+      "reproduce": [
+        "Register 105 references through isolated HTTP API.",
+        "Refresh UI credentials.",
+        "API GET with after returns pages of 100 and 5.",
+        "Observe only 100 selectable UI references and no next-page control."
+      ],
+      "acceptance": "References beyond the first page can be browsed and selected without duplicate/missing entries; review history paging contracts are separately checked.",
+      "status": "open"
+    }
+  ],
+  "remote_master_heads": {
+    "gitee": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+    "github": "74b12be1a046e27e4e34154d1f1f73a3057f408e"
+  },
+  "remote_v2_heads": {
+    "gitee": "b0e8accd86031002fc5a2ad119906d571537d359",
+    "github": "d4ce97ea09b029de73252d27776ff6e49b4fdb3f"
+  },
+  "project_status": {
+    "UI-V3": "development_in_progress",
+    "OMNIWEAVE": "development_in_progress",
+    "RC": "waiting_for_development_completion",
+    "SOAK": "waiting_for_external_acceptance",
+    "other_external_acceptance": [
+      "WIN",
+      "SOCIAL",
+      "ANDROID",
+      "LINUX"
+    ],
+    "next_workweb_card": "W05.3 C01-C06 repair and revalidation, then existing uncommitted W05.4 routing draft"
+  },
+  "limits": "Scoped offline validation only. No full-suite run or comprehensive visual acceptance. Existing working changes preserved.",
+  "evidence_kind": "scoped_offline_audit_not_acceptance",
+  "platform": "Windows",
+  "baseline_branch": "master",
+  "dirty_files_at_audit": [
+    "WorkWeb/ui/api.js",
+    "WorkWeb/ui/app.js",
+    "WorkWeb/ui/index.html",
+    "WorkWeb/ui/workspace.css",
+    "agent/tests/v2/ui/test_workweb_ui.py",
+    "agent/tests/v2/ui/test_workweb_routing.py (untracked)"
+  ],
+  "documentation_handoff": {
+    "remaining_work": "docs/v/WORKWEB_REMAINING_WORK.md",
+    "copyable_prompt": "docs/v/WORKWEB_HANDOFF_PROMPT.md",
+    "task_id": "UI-V3",
+    "code_fixed_in_documentation_turn": false,
+    "supplemental_tests_committed": false,
+    "checks": {
+      "task_status_check": "passed",
+      "project_index_check": "passed",
+      "scoped_tests": {
+        "command": "uv run --no-sync pytest -q -n 0 agent/tests/test_task_status.py agent/tests/test_project_catalog.py::test_repository_sources_have_unique_owners_and_resolvable_flows",
+        "passed": 6,
+        "seconds": 6.01,
+        "scope": "Task rendering and source catalog only; not UI acceptance"
+      }
+    }
+  }
+}

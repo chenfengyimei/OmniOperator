@@ -24,6 +24,8 @@ def candidate(tmp_path):
         (root / name).mkdir(parents=True)
     (root / "agent/tests/test_example.py").write_text("def test_one(): pass\n", encoding="utf-8")
     (root / "agent/src/example.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (root / "WorkWeb/ui").mkdir()
+    (root / "WorkWeb/ui/index.html").write_text("<title>WorkWeb</title>\n", encoding="utf-8")
     write_json(root / "pyrightconfig.strict.json", {"include": ["agent/src/example.py"]})
     snapshot = GATE["capture_source"](root)
     manifest = {
@@ -96,6 +98,13 @@ def test_changed_source_cannot_reuse_a_green_report(candidate, change):
         source.unlink()
     result = GATE["assess"](root, manifest)
     assert result["ready_for_windows_offline_review"] is False and "candidate_source_changed" in result["blockers"]
+
+
+def test_workweb_entry_changes_invalidate_the_candidate_evidence(candidate):
+    root, _, manifest, _, _, _ = candidate
+    entry = root / "WorkWeb/ui/index.html"
+    entry.write_text("<title>Updated WorkWeb</title>\n", encoding="utf-8")
+    assert "candidate_source_changed" in GATE["assess"](root, manifest)["blockers"]
 
 
 @pytest.mark.parametrize(
@@ -181,7 +190,7 @@ def test_full_suite_can_keep_native_exit_and_commit_diagnostics_enabled(candidat
     assert GATE["assess"](root, manifest)["ready_for_windows_offline_review"]
 
 
-@pytest.mark.parametrize("name", ["docs/v/reference/TYPE_CHECKING.md", "README.md", "start.bat"])
+@pytest.mark.parametrize("name", ["docs/v/reference/TYPE_CHECKING.md", "README.md", "start.bat", ".dockerignore"])
 def test_guard_document_changes_invalidate_a_source_snapshot(candidate, name):
     root, _, manifest, _, _, _ = candidate
     path = root / name

@@ -634,6 +634,66 @@ class ExtensionRepositories(RepositoryBase):
         )
         return cast(Select[tuple[object, ...]], statement)
 
+    def runtime_tools_extension_grants(self, agent_id: str) -> list[Record]:
+        """Current live plugin grants for the pre-send preview; never captures or creates a run."""
+        self._extension_agent(agent_id)
+        rows = self.connection.execute(
+            select(
+                s.grants.c.id.label("grant_id"),
+                s.extensions.c.id.label("extension_id"),
+                s.extensions.c.name.label("extension_name"),
+                s.grants.c.extension_revision_id.label("extension_revision_id"),
+                s.extension_tools.c.id.label("tool_id"),
+                s.extension_tools.c.name,
+                s.extension_tools.c.description,
+                s.extension_tools.c.parameters,
+                s.extension_tools.c.timeout_s,
+                s.extension_tools.c.writes,
+            )
+            .join(
+                s.extensions,
+                and_(s.extensions.c.id == s.grants.c.extension_id, s.extensions.c.agent_id == s.grants.c.agent_id),
+            )
+            .join(
+                s.extension_tools,
+                and_(
+                    s.extension_tools.c.id == s.grants.c.tool_id,
+                    s.extension_tools.c.extension_revision_id == s.grants.c.extension_revision_id,
+                    s.extension_tools.c.extension_id == s.grants.c.extension_id,
+                    s.extension_tools.c.agent_id == s.grants.c.agent_id,
+                ),
+            )
+            .where(
+                s.grants.c.agent_id == agent_id,
+                s.grants.c.revoked_at.is_(None),
+                s.grants.c.history_epoch == self._extension_epoch(),
+                s.grants.c.authority_epoch == s.extensions.c.authority_epoch,
+                s.grants.c.extension_revision_id == s.extensions.c.current_revision_id,
+                s.extensions.c.enabled.is_(True),
+                s.extensions.c.state == "enabled",
+                s.extension_tools.c.writes.is_(True),
+            )
+            .order_by(s.extension_tools.c.name)
+            .limit(MAX_ENABLED_TOOLS + 1)
+        ).mappings()
+        return [cast(Record, dict(row)) for row in rows]
+
+    def runtime_tools_extension_revision(self, agent_id: str, revision_id: str) -> Record:
+        """Raw revision record for the read-only snapshot check; never executes plugin code."""
+        row = (
+            self.connection.execute(
+                select(s.extension_revisions).where(
+                    s.extension_revisions.c.id == revision_id,
+                    s.extension_revisions.c.agent_id == agent_id,
+                )
+            )
+            .mappings()
+            .first()
+        )
+        if row is None:
+            raise BusinessError("not_found", "Extension revision does not exist", status=404)
+        return dict(row)
+
     def extension_capture_run(self, agent_id: str, run_id: str) -> None:
         run = self._one(s.runs, agent_id, run_id)
         if run["extension_capture_epoch"] is not None:

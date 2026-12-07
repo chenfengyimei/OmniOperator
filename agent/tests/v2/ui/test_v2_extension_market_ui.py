@@ -64,7 +64,7 @@ def test_market_panel_prompts_update_and_install_requires_confirmation(ui_browse
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)

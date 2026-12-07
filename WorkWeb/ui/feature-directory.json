@@ -1,13 +1,13 @@
 {
-  "version": 2,
-  "updated_at": "2026-11-30",
+  "version": 37,
+  "updated_at": "2026-12-05",
   "baseline": {
     "head": "9ee988d0c049b9fcafc309694fb0f1a73bd0e042",
     "branch": "master",
     "v2_pages": 26,
     "v2_domains": 28,
-    "openapi_paths": 222,
-    "openapi_operations": 273
+    "openapi_paths": 223,
+    "openapi_operations": 274
   },
   "notes": [
     "本清单只含公开功能定义。实例对象、权限和实际数据由真实请求提供，清单里不出现任何实例标识或凭据。",
@@ -303,8 +303,8 @@
           "ref": "chat"
         }
       ],
-      "availability": "已连接实例；空间默认模式可沿用。",
-      "reach": "legacy",
+      "availability": "模型可用后可以发送。",
+      "reach": "native",
       "target": "主会话 → 输入框模式选择",
       "card": "W04",
       "anchor": "#feature=chat.mode",
@@ -329,14 +329,14 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/adapters/http.py#L273"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "chat",
-        "page_label": "对话",
-        "hint": "在现有 V2 工作台打开「对话」页。",
-        "readback": "回到旧壳的「对话」页读取同一对象。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "chat-mode",
+        "hint": "在会话输入区选择这一轮能力档位。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -355,7 +355,7 @@
         }
       ],
       "availability": "Agent 空间内已有已启用技能。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "主会话 → 输入框技能多选",
       "card": "W04",
       "anchor": "#feature=chat.turn_skills",
@@ -393,14 +393,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#skill-turn"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "chat",
-        "page_label": "对话",
-        "hint": "在现有 V2 工作台打开「对话」页。",
-        "readback": "回到旧壳的「对话」页读取同一对象。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "skill-turn",
+        "hint": "打开输入区的「更多」，选择这次发送的技能。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -420,7 +420,7 @@
         }
       ],
       "availability": "已连接实例；单张图片受路由上限约束。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "主会话 → 输入框附件",
       "card": "W04",
       "anchor": "#feature=chat.images",
@@ -457,14 +457,17 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/chat-images.js#image-file"
+        "WorkWeb/ui/api.js#uploadImage",
+        "WorkWeb/ui/api.js#prepareImage",
+        "WorkWeb/ui/app.js#addImageDraft",
+        "WorkWeb/ui/app.js#attachSelectedImage"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "chat",
-        "page_label": "对话",
-        "hint": "在现有 V2 工作台打开「对话」页。",
-        "readback": "回到旧壳的「对话」页读取同一对象。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "draft",
+        "hint": "主会话输入框的图片附加（最多 4 张、单张 ≤16 MiB）；实例对象的「校验并附加到消息」走同一草稿。",
+        "readback": "运行结束读运行图像回执：预算用量与各请求附加状态；这不代表模型已理解图片。"
       }
     },
     {
@@ -573,7 +576,9 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#decide"
+        "WorkWeb/ui/api.js#decide",
+        "WorkWeb/ui/app.js#performDecision",
+        "agent/tests/v2/ui/test_workweb_decisions.py"
       ],
       "destination": {
         "kind": "native",
@@ -654,7 +659,9 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#respondClarification"
+        "WorkWeb/ui/api.js#respondClarification",
+        "WorkWeb/ui/app.js#collectClarificationAnswers",
+        "agent/tests/v2/ui/test_workweb_decisions.py"
       ],
       "destination": {
         "kind": "native",
@@ -686,7 +693,7 @@
       ],
       "page_anchor": "#feature=action-reviews",
       "availability": "已连接实例；需要能看到观察记录的动作。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "会话与协作 → 动作核查",
       "card": "W06",
       "anchor": "#feature=chat.action_review",
@@ -702,12 +709,22 @@
           "readback": {
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/action-reviews"
-          }
+          },
+          "evidence": [
+            "WorkWeb/ui/api.js#actionReviews",
+            "agent/tests/v2/ui/test_workweb_reviews.py"
+          ]
         },
         {
           "name": "查看并提交核查结论",
           "fields": [
             "action_id",
+            "review_id",
+            "revision",
+            "history_epoch",
+            "fingerprint",
+            "policy",
+            "decision",
             "evidence"
           ],
           "contract": {
@@ -718,18 +735,24 @@
           "readback": {
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/actions/{action_id}/reviews"
-          }
+          },
+          "evidence": [
+            "WorkWeb/ui/review-page.js#submit",
+            "agent/tests/v2/ui/test_workweb_reviews.py"
+          ]
         }
       ],
       "evidence": [
-        "web/ui/v2/action-reviews.js#action-review-submit"
+        "WorkWeb/ui/api.js#actionReviews",
+        "WorkWeb/ui/review-page.js#submit",
+        "agent/tests/v2/ui/test_workweb_reviews.py"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "action-reviews",
-        "page_label": "动作核查",
-        "hint": "在现有 V2 工作台打开「动作核查」页。",
-        "readback": "回到旧壳的「动作核查」页读取同一对象。"
+        "kind": "native",
+        "panel": "reviews",
+        "focus": "review-select",
+        "hint": "主会话标题栏的「动作核查」页",
+        "readback": "在「动作核查」页读取同一动作的详情快照与核查历史。"
       }
     },
     {
@@ -751,7 +774,7 @@
       ],
       "page_anchor": "#feature=context",
       "availability": "已连接实例；需要已有会话或 Run。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "会话 → 上下文",
       "card": "W04",
       "anchor": "#feature=chat.context",
@@ -786,14 +809,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#ctx-cards"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "context",
-        "page_label": "上下文系统",
-        "hint": "在现有 V2 工作台打开「上下文系统」页。",
-        "readback": "回到旧壳的「上下文系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "context",
+        "focus": "work-title",
+        "hint": "打开当前会话的上下文概览，核对实际窗口、计量与来源。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -811,8 +834,8 @@
           "ref": "context"
         }
       ],
-      "availability": "有已存在的 Run。",
-      "reach": "missing_control",
+      "availability": "会话已有运行。概要按服务端返回的关联运行展示。",
+      "reach": "native",
       "target": "会话 → 运行详情",
       "card": "W04",
       "anchor": "#feature=chat.run_context",
@@ -849,14 +872,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/event-stream.js"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳只有临时输出预览，WorkWeb 还没有单次运行的上下文面板。",
-        "next": "在主会话里运行一次需要上下文的请求，结果回到消息与产物栏。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里运行一次需要上下文的请求，结果回到消息与产物栏。"
+        "kind": "native",
+        "panel": "context",
+        "focus": "work-title",
+        "hint": "在当前会话概览读取关联运行的上下文报告。实时输出仍在会话中显示。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1013,17 +1036,19 @@
           "ref": "input_queue"
         }
       ],
-      "availability": "需要游标式历史合同。",
-      "reach": "missing_contract",
+      "availability": "已有会话。历史读取遵从实例的擦除状态。",
+      "reach": "native",
       "target": "会话 → 历史",
       "card": "W04",
       "anchor": "#feature=chat.history_paging",
       "actions": [
         {
-          "name": "读取更早消息",
+          "name": "读取更早消息与导出",
           "fields": [
             "session_id",
-            "cursor"
+            "limit",
+            "before",
+            "erasure_count"
           ],
           "contract": {
             "type": "http",
@@ -1033,20 +1058,19 @@
           "readback": {
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages"
-          },
-          "gap": "当前消息接口没有分页参数，存储默认最近 50 条；完整导出需要后端所有者批次。"
+          }
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_UI_ROADMAP.md#W04.4"
+        "WorkWeb/ui/api.js#messagePage",
+        "WorkWeb/ui/app.js#exportSessionTranscript"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "当前消息读取合同没有历史翻页参数，实例默认只保留最近 50 条。",
-        "parent": "W04.4 的历史与导出合同",
-        "next": "先在会话列表的「会话操作」菜单用「导出对话」导出已载入的消息；更早回合需要后端补上游标读取合同。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "先在会话列表的「会话操作」菜单用「导出对话」导出已载入的消息；更早回合需要后端补上游标读取合同。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "messages",
+        "hint": "在消息开头加载更早历史，或从会话菜单逐页导出。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1064,7 +1088,7 @@
         }
       ],
       "availability": "已选定会话；需要会话授权。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "会话 → 消息详情",
       "card": "W04",
       "anchor": "#feature=chat.erase",
@@ -1086,14 +1110,14 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/adapters/http.py#L546"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳只支持按人物擦除，没有单条消息的擦除控件。",
-        "next": "在主会话里说明要擦除哪条消息，由 Agent 与实例按现有合同处理。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里说明要擦除哪条消息，由 Agent 与实例按现有合同处理。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "messages",
+        "hint": "用该条消息的擦除控件确认。回读历史和相关派生数据。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1112,7 +1136,7 @@
         }
       ],
       "availability": "浏览器本地。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "主会话 → 输入队列",
       "card": "W04",
       "anchor": "#feature=chat.queue",
@@ -1124,20 +1148,20 @@
           ],
           "contract": {
             "type": "local",
-            "storage": "browser",
-            "behavior": "旧工作台在浏览器内保存草稿顺序，显式发送才创建回合。"
+            "storage": "memory",
+            "behavior": "按会话保留待发草稿，显式发送才创建回合。"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/queue.js#queue-strip"
+        "WorkWeb/ui/app.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "chat",
-        "page_label": "对话",
-        "hint": "在现有 V2 工作台打开「对话」页。",
-        "readback": "回到旧壳的「对话」页读取同一对象。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "draft",
+        "hint": "本地队列按会话显示。只有显式发送才建立下一轮。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1265,9 +1289,9 @@
           "ref": "omniweave"
         }
       ],
-      "availability": "已连接实例；需要可选的 Ticket 与目标版本。",
-      "reach": "missing_control",
-      "target": "协作 → Ticket 任务",
+      "availability": "已连接实例并选择当前协作主会话；列表最多提供50个当前可见目标。",
+      "reach": "native",
+      "target": "协作 → Ticket 历史",
       "card": "W06",
       "anchor": "#feature=chat.omniweave_ticket_options",
       "actions": [
@@ -1285,17 +1309,92 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/ticket-options"
           }
+        },
+        {
+          "name": "按 Ticket 读取当前公开详情",
+          "fields": [
+            "session_id",
+            "ticket_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets"
+          }
+        },
+        {
+          "name": "按会话回合读取当前公开详情",
+          "fields": [
+            "session_id",
+            "run_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets"
+          }
+        },
+        {
+          "name": "读取受管作业公开详情",
+          "fields": [
+            "job_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}"
+          },
+          "evidence": [
+            "WorkWeb/ui/api.js#jobDetail",
+            "WorkWeb/ui/ticket-page.js#loadJob",
+            "agent/tests/v2/ui/test_workweb_jobs.py"
+          ]
+        },
+        {
+          "name": "取消受管作业",
+          "fields": [
+            "job_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}/cancel"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/jobs/{job_id}"
+          },
+          "evidence": [
+            "WorkWeb/ui/api.js#cancelJob",
+            "WorkWeb/ui/ticket-page.js#requestCancel",
+            "agent/tests/v2/ui/test_workweb_jobs.py"
+          ]
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_API_MAP.md#W06"
+        "WorkWeb/ui/ticket-page.js",
+        "WorkWeb/ui/api.js#ticketOptions",
+        "agent/tests/v2/ui/test_workweb_tickets.py",
+        "agent/tests/v2/ui/test_workweb_delivery.py"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "Ticket 选项接口存在，WorkWeb 与旧壳都没有对应的选择控件。",
-        "next": "在主会话里说明要选哪个 Ticket 目标，由实例按现有合同处理。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里说明要选哪个 Ticket 目标，由实例按现有合同处理。"
+        "kind": "native",
+        "panel": "tickets",
+        "focus": "ticket-source",
+        "hint": "Ticket 历史 → 按 Ticket 或会话回合选择 → 当前授权目标版本、公开详情与交付阶段记账",
+        "readback": "按原空间与会话读取指定 ticket_id 或 run_id，失败清除旧详情；不回退到最新目标。"
       }
     },
     {
@@ -1428,6 +1527,80 @@
       }
     },
     {
+      "id": "chat.run_snapshots",
+      "name": "运行配置与技能快照",
+      "group": "conversation",
+      "aliases": [
+        "运行报告",
+        "配置快照",
+        "技能快照",
+        "本轮工具",
+        "工具快照"
+      ],
+      "sources": [
+        {
+          "kind": "off_page",
+          "ref": "omniweave"
+        }
+      ],
+      "availability": "已连接实例，并选中有运行记录的会话。",
+      "reach": "native",
+      "target": "工作进展 → 运行快照",
+      "card": "W17",
+      "anchor": "#feature=chat.run_snapshots",
+      "actions": [
+        {
+          "name": "读取捕获配置",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/configuration"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/configuration"
+          }
+        },
+        {
+          "name": "读取捕获技能",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/skills"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/skills"
+          }
+        },
+        {
+          "name": "读取本轮工具",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/routing"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/routing"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/work-pages.js#runSnapshot"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "activity",
+        "focus": "work-title",
+        "hint": "展开对应运行的「查看配置与技能快照」，在本轮工具区按调用序号查看实际提供给模型的工具。",
+        "readback": "并行读取这次运行的配置、技能与路由报告，分别显示读取结果与可读范围。"
+      }
+    },
+    {
       "id": "chat.delegations",
       "name": "委派关系",
       "group": "conversation",
@@ -1539,7 +1712,7 @@
         }
       ],
       "availability": "已连接实例；需要长连接。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "工作进展 → 运行",
       "card": "W04",
       "anchor": "#feature=chat.event_stream",
@@ -1562,14 +1735,14 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/adapters/http.py#L665"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "WorkWeb 按需读取单次运行的执行记录，没有独立的持续事件流面板。",
-        "next": "在工作进展页展开该次运行的「查看执行记录」。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在工作进展页展开该次运行的「查看执行记录」。"
+        "kind": "native",
+        "panel": "activity",
+        "focus": "work-title",
+        "hint": "通过工作进展和关联运行事件查看更新。断开后按事件位置恢复。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1587,7 +1760,7 @@
         }
       ],
       "availability": "会话已产生摘要。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "会话 → 上下文",
       "card": "W04",
       "anchor": "#feature=chat.summaries",
@@ -1609,14 +1782,14 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/adapters/http.py#L551"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "摘要由实例生成，旧壳与 WorkWeb 都没有单独的摘要面板。",
-        "next": "在主会话里问一句要总结什么，摘要回到消息列表。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里问一句要总结什么，摘要回到消息列表。"
+        "kind": "native",
+        "panel": "context",
+        "focus": "work-title",
+        "hint": "有摘要时从会话上下文查看摘要来源及保留边界。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1634,12 +1807,28 @@
           "ref": "vision"
         }
       ],
-      "availability": "需要有截图能力的 Agent 空间。",
-      "reach": "missing_control",
+      "availability": "已有会话和授权截图。安卓入口也可以保存图片到当前会话。",
+      "reach": "native",
       "target": "会话 → 图像",
       "card": "W04",
       "anchor": "#feature=chat.captures",
       "actions": [
+        {
+          "name": "读取会话截图",
+          "fields": [
+            "session_id",
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures"
+          }
+        },
         {
           "name": "列出并释放捕获",
           "fields": [
@@ -1658,14 +1847,14 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/adapters/http.py#L754"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "会话截图捕获的接口存在，旧壳在聊天输入区，WorkWeb 还没有截图入口。",
-        "next": "在主会话里让 Agent 截屏，结果回到消息与产物栏。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里让 Agent 截屏，结果回到消息与产物栏。"
+        "kind": "native",
+        "panel": "desktop",
+        "focus": "desktop-title",
+        "hint": "在桌面面板查询当前会话截图，预览或移除会话引用。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -1874,8 +2063,8 @@
           "ref": "memory"
         }
       ],
-      "availability": "已有记忆条目。",
-      "reach": "missing_control",
+      "availability": "已有记忆条目。来源与修订按服务端游标分页回读；忘记后正文与来源如实显示为已清除。",
+      "reach": "native",
       "target": "知识与人物 → 长期记忆",
       "card": "W07",
       "anchor": "#feature=memory.revisions",
@@ -1897,14 +2086,15 @@
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_API_MAP.md#W07"
+        "WorkWeb/ui/api.js#memoryRevisionsPage",
+        "agent/tests/v2/ui/test_workweb_memory_sources.py"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳的记忆页没有修订历史控件，WorkWeb 也还没有。",
-        "next": "在设置中心或主会话里让 Agent 说明要修订哪条记忆。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在设置中心或主会话里让 Agent 说明要修订哪条记忆。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "memory-source-dialog",
+        "hint": "工具与文件页长期记忆列表每行的「来源与修订」入口，按修订分页回读来源与正文",
+        "readback": "在「files」面板重新打开同一条记忆的来源与修订读取同一对象。"
       }
     },
     {
@@ -1922,14 +2112,27 @@
           "ref": "memory"
         }
       ],
-      "availability": "已连接实例。",
-      "reach": "missing_control",
+      "availability": "已连接实例。衰减状态与累计计数如实回读；每天一次，重复执行需显式强制。",
+      "reach": "native",
       "target": "知识与人物 → 长期记忆",
       "card": "W07",
       "anchor": "#feature=memory.decay",
       "actions": [
         {
-          "name": "预览并执行衰减",
+          "name": "读取衰减状态",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/decay"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/decay"
+          }
+        },
+        {
+          "name": "执行衰减",
           "fields": [],
           "contract": {
             "type": "http",
@@ -1943,14 +2146,15 @@
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_API_MAP.md#W07"
+        "WorkWeb/ui/api.js#decayState",
+        "agent/tests/v2/ui/test_workweb_organization.py"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "记忆衰减只有接口，没有预览控件。",
-        "next": "在主会话里让 Agent 预览衰减影响。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里让 Agent 预览衰减影响。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "decay-status",
+        "hint": "工具与文件页长期记忆区块的「记忆衰减」，状态如实回读，执行后回读同对象",
+        "readback": "在「files」面板再次读取衰减状态读取同一对象。"
       }
     },
     {
@@ -1968,17 +2172,15 @@
           "ref": "memory"
         }
       ],
-      "availability": "语义检索可用；不可用时降级到全文。",
-      "reach": "legacy",
+      "availability": "已连接实例；本地向量可用时可生成候选并混合召回，不可用时仍可全文检索并看到原因。",
+      "reach": "native",
       "target": "知识与人物 → 长期记忆",
       "card": "W07",
       "anchor": "#feature=memory.semantics",
       "actions": [
         {
-          "name": "读取语义结果",
-          "fields": [
-            "query"
-          ],
+          "name": "读取语义批次与状态",
+          "fields": [],
           "contract": {
             "type": "http",
             "method": "GET",
@@ -1990,9 +2192,44 @@
           }
         },
         {
+          "name": "逐页建立记忆向量索引",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/memory/index"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/semantics"
+          }
+        },
+        {
+          "name": "生成相关候选",
+          "fields": [
+            "key",
+            "sources"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/memory/semantics"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/semantics"
+          }
+        },
+        {
           "name": "提交语义关联决定",
           "fields": [
-            "link_id"
+            "link_id",
+            "revision",
+            "fingerprint",
+            "epoch",
+            "decision"
           ],
           "contract": {
             "type": "http",
@@ -2001,19 +2238,22 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/memory/semantics"
+            "path": "/api/v1/agents/{agent_id}/memory/semantics/{batch_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/memory-semantics.js#semantic-propose"
+        "WorkWeb/ui/api.js#semanticBatches",
+        "WorkWeb/ui/api.js#semanticDetail",
+        "WorkWeb/ui/api.js#decideSemanticLink",
+        "agent/tests/v2/ui/test_workweb_semantics.py"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "memory",
-        "page_label": "记忆系统",
-        "hint": "在现有 V2 工作台打开「记忆系统」页。",
-        "readback": "回到旧壳的「记忆系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "semantic-batches",
+        "hint": "工具与文件页长期记忆区块：选择事实生成相关候选，批次决定只标记相关不改变召回",
+        "readback": "在「files」面板读取同一对象。"
       }
     },
     {
@@ -2032,8 +2272,8 @@
           "ref": "memory"
         }
       ],
-      "availability": "已连接实例。",
-      "reach": "legacy",
+      "availability": "已连接实例且有两条以上事实。批次受理后异步准备候选，候选按保留／重复成对决定，应用后可撤销。",
+      "reach": "native",
       "target": "知识与人物 → 长期记忆",
       "card": "W07",
       "anchor": "#feature=memory.organization",
@@ -2052,6 +2292,34 @@
           }
         },
         {
+          "name": "读取批次列表",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/organizations"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/organizations"
+          }
+        },
+        {
+          "name": "读取批次详情",
+          "fields": [
+            "batch_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/organizations/{batch_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/organizations/{batch_id}"
+          }
+        },
+        {
           "name": "提交候选决定",
           "fields": [
             "candidate_id"
@@ -2065,17 +2333,33 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/memory/organizations/{batch_id}"
           }
+        },
+        {
+          "name": "取消批次",
+          "fields": [
+            "batch_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/memory/organizations/{batch_id}/cancel"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/organizations/{batch_id}"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/memory-organization.js#memory-organization-create"
+        "WorkWeb/ui/api.js#proposeOrganization",
+        "agent/tests/v2/ui/test_workweb_organization.py"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "memory",
-        "page_label": "记忆系统",
-        "hint": "在现有 V2 工作台打开「记忆系统」页。",
-        "readback": "回到旧壳的「记忆系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "organization-batches",
+        "hint": "工具与文件页长期记忆区块的「整理重复事实」，批次与候选按详情快照回读",
+        "readback": "在「files」面板重新打开同一批次读取同一对象。"
       }
     },
     {
@@ -2094,7 +2378,7 @@
         }
       ],
       "availability": "已连接实例。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "知识与人物 → 记忆评审",
       "card": "W08",
       "anchor": "#feature=memory.reviews",
@@ -2115,7 +2399,11 @@
         {
           "name": "提交候选决定",
           "fields": [
-            "candidate_id"
+            "candidate_id",
+            "decision",
+            "revision",
+            "fingerprint",
+            "epoch"
           ],
           "contract": {
             "type": "http",
@@ -2126,17 +2414,49 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/memory/reviews/{batch_id}"
           }
+        },
+        {
+          "name": "提交评审批次",
+          "fields": [
+            "run_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/memory/reviews"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/reviews"
+          }
+        },
+        {
+          "name": "取消评审批次",
+          "fields": [
+            "batch_id",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/memory/reviews/{batch_id}/cancel"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/memory/reviews/{batch_id}"
+          }
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_API_MAP.md#W08"
+        "docs/v/WORKWEB_API_MAP.md#W08",
+        "WorkWeb/ui/api.js#decideReviewCandidate"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "记忆评审候选只有接口，没有评审控件。",
-        "next": "在主会话里让 Agent 列出候选并给出建议。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里让 Agent 列出候选并给出建议。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "batch-select",
+        "hint": "工具与文件页「记忆评审批次」：粘贴已完成回合 ID 提交评审（同回合幂等），批次按 sequence 游标分页；候选采纳/拒绝绑定修订+不可变指纹+历史纪元，已采纳的记忆写入可撤销；取消走原生确认框绑定批次修订。",
+        "readback": "在「files」面板刷新评审批次读取同一批次。"
       }
     },
     {
@@ -2181,13 +2501,14 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#documents"
+        "WorkWeb/ui/api.js#documentsPage",
+        "agent/tests/v2/ui/test_workweb_documents.py"
       ],
       "destination": {
         "kind": "native",
         "panel": "files",
         "focus": "document-list",
-        "hint": "工具与文件页的「资料」列表",
+        "hint": "工具与文件页的「资料」列表，按游标分页载入",
         "readback": "在「files」面板读取同一对象。"
       }
     },
@@ -2421,13 +2742,14 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#documentHistory"
+        "WorkWeb/ui/api.js#documentHistoryPage",
+        "agent/tests/v2/ui/test_workweb_documents.py"
       ],
       "destination": {
         "kind": "native",
         "panel": "files",
         "focus": "document-list",
-        "hint": "打开资料后可见版本历史与比较",
+        "hint": "打开资料后可见版本历史与比较；更早修订按游标续载",
         "readback": "在「files」面板读取同一对象。"
       }
     },
@@ -2469,13 +2791,14 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#rebuildDocumentIndex"
+        "WorkWeb/ui/api.js#documentIndexes",
+        "agent/tests/v2/ui/test_workweb_documents.py"
       ],
       "destination": {
         "kind": "native",
         "panel": "files",
         "focus": "document-list",
-        "hint": "打开资料后可见检索索引与重建",
+        "hint": "打开资料后可见检索索引状态与重建；语义索引不可用时如实显示原因",
         "readback": "在「files」面板读取同一对象。"
       }
     },
@@ -2544,7 +2867,7 @@
       ],
       "page_anchor": "#feature=reflections",
       "availability": "已连接实例。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "知识与人物 → 反思与学习",
       "card": "W08",
       "anchor": "#feature=reflections.list",
@@ -2579,14 +2902,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/reflections.js#reflection-refresh"
+        "web/ui/v2/reflections.js#reflection-refresh",
+        "WorkWeb/ui/api.js#reflectionDetail"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "reflections",
-        "page_label": "反思信笺",
-        "hint": "在现有 V2 工作台打开「反思信笺」页。",
-        "readback": "回到旧壳的「反思信笺」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "reflection-refresh",
+        "hint": "工具与文件页的「反思信笺」区块：待决定与已批准两列按 id 游标读取，详情含八栏正文、候选状态、摘录原文与来源锚点（只读区间与指纹）。编辑正文走原生对话框，修订不符 409 保留草稿。",
+        "readback": "在「files」面板刷新反思信笺读取同一对象。"
       }
     },
     {
@@ -2605,7 +2929,7 @@
         }
       ],
       "availability": "有待审候选。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "知识与人物 → 反思与学习",
       "card": "W08",
       "anchor": "#feature=reflections.decide",
@@ -2613,7 +2937,10 @@
         {
           "name": "批准或拒绝候选",
           "fields": [
-            "candidate_id"
+            "candidate_id",
+            "decision",
+            "revision",
+            "digest"
           ],
           "contract": {
             "type": "http",
@@ -2624,17 +2951,35 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/reflections"
           }
+        },
+        {
+          "name": "撤回已批准候选",
+          "fields": [
+            "candidate_id",
+            "revision",
+            "digest"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/reflections/candidates/{candidate_id}/decision"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/reflections?approved=true"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/reflections.js#reflection-approve"
+        "web/ui/v2/reflections.js#reflection-approve",
+        "WorkWeb/ui/api.js#decideReflection"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "reflections",
-        "page_label": "反思信笺",
-        "hint": "在现有 V2 工作台打开「反思信笺」页。",
-        "readback": "回到旧壳的「反思信笺」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "reflection-approve",
+        "hint": "工具与文件页「反思信笺」的批准／拒绝按钮（候选待决定时可用）与撤回按钮（原生确认框，默认取消，Esc 关闭不发请求）；决定绑定详情快照修订与摘录指纹，409 后刷新列表。",
+        "readback": "在「files」面板刷新反思信笺读取决定后的对象。"
       }
     },
     {
@@ -2655,7 +3000,7 @@
       ],
       "page_anchor": "#feature=people",
       "availability": "已连接实例。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "知识与人物 → 人物档案",
       "card": "W08",
       "anchor": "#feature=people.list",
@@ -2678,11 +3023,57 @@
         "docs/v/WORKWEB_API_MAP.md#W08"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "people",
-        "page_label": "人物与档案",
-        "hint": "在现有 V2 工作台打开「人物与档案」页。",
-        "readback": "回到旧壳的「人物与档案」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "people-select",
+        "hint": "工具与文件页的「人物与账号」列表，人物按 id 游标分页，创建后自动选中。",
+        "readback": "在「files」面板重新打开人物与账号读取同一对象。"
+      }
+    },
+    {
+      "id": "people.owner",
+      "name": "查看所有者档案",
+      "group": "knowledge",
+      "aliases": [
+        "所有者",
+        "owner",
+        "所有者人物"
+      ],
+      "sources": [
+        {
+          "kind": "v2_page",
+          "ref": "people"
+        }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "工具与文件 → 人物与账号",
+      "card": "W17",
+      "anchor": "#feature=people.owner",
+      "actions": [
+        {
+          "name": "读取所有者",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/people/owner"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/people/owner"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/app.js#showOwnerPerson"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "files",
+        "focus": "people-owner",
+        "hint": "在「人物与账号」选择「查看所有者」。",
+        "readback": "读取当前 Agent 的所有者记录并回读档案及账号。"
       }
     },
     {
@@ -2701,7 +3092,7 @@
         }
       ],
       "availability": "已有人物；写入带修订。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "知识与人物 → 人物档案",
       "card": "W08",
       "anchor": "#feature=people.profile",
@@ -2722,17 +3113,33 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/people/{person_id}"
           }
+        },
+        {
+          "name": "新建人物",
+          "fields": [
+            "name"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/people"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/people"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/people.js#person-rename"
+        "web/ui/v2/people.js#person-rename",
+        "WorkWeb/ui/api.js#renamePerson"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有档案编辑控件，但它是设置区的一部分，尚未作为独立入口登记。",
-        "next": "在设置中心的人物档案里编辑并保存。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在设置中心的人物档案里编辑并保存。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "person-rename-name",
+        "hint": "工具与文件页「人物与账号」的名称保存；修订冲突时保留草稿，重读后再提交。",
+        "readback": "在「files」面板重读人物详情读取同一对象。"
       }
     },
     {
@@ -2751,7 +3158,7 @@
         }
       ],
       "availability": "已有人物；需要账号通道配置。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "知识与人物 → 人物档案",
       "card": "W08",
       "anchor": "#feature=people.accounts",
@@ -2772,17 +3179,35 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/people/{person_id}/accounts"
           }
+        },
+        {
+          "name": "解除账号关联",
+          "fields": [
+            "person_id",
+            "account_id",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/people/{person_id}/accounts/{account_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/people/{person_id}/accounts"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/people.js#account-bind"
+        "web/ui/v2/people.js#account-bind",
+        "WorkWeb/ui/api.js#unbindAccount"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有账号关联控件，但尚未作为独立入口登记。",
-        "next": "在设置中心的人物档案里绑定账号。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在设置中心的人物档案里绑定账号。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "account-channel",
+        "hint": "工具与文件页「人物与账号」的绑定表单与账号列表；解除关联在原生确认框进行，绑定列表快照修订。",
+        "readback": "在「files」面板重读账号列表读取同一对象。"
       }
     },
     {
@@ -2801,7 +3226,7 @@
         }
       ],
       "availability": "已有人物；导入依赖对象上传。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "知识与人物 → 人物档案",
       "card": "W08",
       "anchor": "#feature=people.documents",
@@ -2815,6 +3240,25 @@
           "contract": {
             "type": "http",
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}"
+          }
+        },
+        {
+          "name": "保存人物文档",
+          "fields": [
+            "person_id",
+            "kind",
+            "entry_id",
+            "revision",
+            "content"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
             "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}"
           },
           "readback": {
@@ -2843,14 +3287,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/people.js#document-import"
+        "web/ui/v2/people.js#document-import",
+        "WorkWeb/ui/api.js#savePersonalDocument"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有常驻文档控件，但尚未作为独立入口登记。",
-        "next": "在设置中心的人物档案里登记常驻文档。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在设置中心的人物档案里登记常驻文档。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "doc-profile-content",
+        "hint": "工具与文件页「人物与账号」的常驻文档双草稿（档案正文／常驻资料），409 保留草稿，修订历史复用来源与修订对话框，导入绑定对象上传。",
+        "readback": "在「files」面板重读人物详情读取同一文档。"
       }
     },
     {
@@ -2868,7 +3313,7 @@
         }
       ],
       "availability": "已有人物；擦除需显式确认。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "知识与人物 → 人物档案",
       "card": "W08",
       "anchor": "#feature=people.erase",
@@ -2876,7 +3321,8 @@
         {
           "name": "擦除人物",
           "fields": [
-            "person_id"
+            "person_id",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -2890,14 +3336,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/people.js#erase-person"
+        "web/ui/v2/people.js#erase-person",
+        "WorkWeb/ui/api.js#erasePerson"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有人物擦除控件，但尚未作为独立入口登记。",
-        "next": "在设置中心的人物档案里执行擦除并确认。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在设置中心的人物档案里执行擦除并确认。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "person-erase",
+        "hint": "工具与文件页「人物与账号」的擦除入口：勾选确认后经原生确认框执行，绑定详情快照修订，所有者人物受保护。",
+        "readback": "在「files」面板刷新人物列表读取擦除后的对象。"
       }
     },
     {
@@ -2917,7 +3364,7 @@
       ],
       "page_anchor": "#feature=persona-growth",
       "availability": "已连接实例。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "知识与人物 → 人格成长",
       "card": "W08",
       "anchor": "#feature=persona_growth.view",
@@ -2940,11 +3387,11 @@
         "web/ui/v2/persona.js#persona-growth-refresh"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "persona-growth",
-        "page_label": "人格成长",
-        "hint": "在现有 V2 工作台打开「人格成长」页。",
-        "readback": "回到旧壳的「人格成长」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "growth-refresh",
+        "hint": "工具与文件页的「人格成长（派生视图）」：只读正文与元信息，来源变化后 409 过期且不残留旧正文。",
+        "readback": "在「files」面板刷新派生视图读取同一对象。"
       }
     },
     {
@@ -2962,7 +3409,7 @@
         }
       ],
       "availability": "来源资料存在；来源擦除后旧正文需撤下。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "知识与人物 → 人格成长",
       "card": "W08",
       "anchor": "#feature=persona_growth.rebuild",
@@ -2985,11 +3432,11 @@
         "web/ui/v2/persona.js#persona-growth-rebuild"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "persona-growth",
-        "page_label": "人格成长",
-        "hint": "在现有 V2 工作台打开「人格成长」页。",
-        "readback": "回到旧壳的「人格成长」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "growth-rebuild",
+        "hint": "工具与文件页「人格成长（派生视图）」的显式重建：按当前已批准反思重新渲染并回读。",
+        "readback": "在「files」面板重建后回读同一对象。"
       }
     },
     {
@@ -3059,7 +3506,7 @@
         }
       ],
       "availability": "已连接实例；实例对象与会话交付物分开。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "文件与媒体 → 对象",
       "card": "W11",
       "anchor": "#feature=objects.list",
@@ -3082,14 +3529,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#object-list"
+        "WorkWeb/ui/api.js#objectsPage"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "WorkWeb 没有对象列表面板。",
-        "next": "在工具与文件页导入资料时查看上传结果。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在工具与文件页导入资料时查看上传结果。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "objects-section",
+        "hint": "工具与文件页「对象」区块的 id 游标分页列表",
+        "readback": "列表卡片显示类型/固定徽标/大小/修订/摘要，选中后详情回读。"
       }
     },
     {
@@ -3107,7 +3554,7 @@
         }
       ],
       "availability": "已连接实例；需要对象读权限。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "文件与媒体 → 对象",
       "card": "W11",
       "anchor": "#feature=objects.read",
@@ -3129,14 +3576,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#object-list"
+        "WorkWeb/ui/api.js#objectBlob",
+        "WorkWeb/ui/api.js#objectDescribe"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "WorkWeb 没有对象内容读取面板。",
-        "next": "在主会话里让 Agent 读取已上传的对象。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里让 Agent 读取已上传的对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "objects-section",
+        "hint": "工具与文件页「对象」区块的详情回读与下载",
+        "readback": "选中对象后详情快照回读，下载按当前内容返回。"
       }
     },
     {
@@ -3155,7 +3603,7 @@
         }
       ],
       "availability": "已连接实例。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "文件与媒体 → 对象",
       "card": "W11",
       "anchor": "#feature=objects.pin",
@@ -3179,14 +3627,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#pin-run"
+        "WorkWeb/ui/api.js#objectPin"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "固定对象只有接口，没有控件。",
-        "next": "在主会话里让 Agent 固定目标对象。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里让 Agent 固定目标对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "objects-section",
+        "hint": "工具与文件页「对象」区块的固定/取消固定（绑定详情快照修订）",
+        "readback": "决定后徽标与修订随详情快照回读；409 重读后以最新修订重试。"
       }
     },
     {
@@ -3206,8 +3654,8 @@
       ],
       "page_anchor": "#feature=media",
       "availability": "已连接实例；需要媒体处理器可用。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.upload",
       "actions": [
@@ -3215,7 +3663,7 @@
           "name": "上传媒体文件",
           "fields": [
             "title",
-            "body"
+            "object_id"
           ],
           "contract": {
             "type": "http",
@@ -3229,14 +3677,16 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-upload-file"
+        "WorkWeb/ui/api.js#uploadObject",
+        "WorkWeb/ui/api.js#mediaUpload",
+        "WorkWeb/ui/api.js#mediaSources"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3254,16 +3704,16 @@
         }
       ],
       "availability": "已连接实例。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.sources",
       "actions": [
         {
           "name": "登记并列出媒体来源",
           "fields": [
-            "object_id",
-            "media_type"
+            "config_id",
+            "target"
           ],
           "contract": {
             "type": "http",
@@ -3277,14 +3727,16 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-register-form"
+        "WorkWeb/ui/api.js#mediaRegister",
+        "WorkWeb/ui/api.js#mediaSources",
+        "WorkWeb/ui/api.js#mediaSource"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3303,8 +3755,8 @@
         }
       ],
       "availability": "已连接实例；作业状态由服务端回执给出。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.jobs",
       "actions": [
@@ -3312,7 +3764,14 @@
           "name": "创建媒体作业",
           "fields": [
             "source_id",
-            "operation"
+            "operation",
+            "model",
+            "device",
+            "compute_type",
+            "count",
+            "width",
+            "timestamps",
+            "select"
           ],
           "contract": {
             "type": "http",
@@ -3341,14 +3800,17 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-job-cancel"
+        "WorkWeb/ui/api.js#mediaSubmit",
+        "WorkWeb/ui/api.js#mediaJobs",
+        "WorkWeb/ui/api.js#mediaJob",
+        "WorkWeb/ui/api.js#mediaCancel"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3367,8 +3829,8 @@
         }
       ],
       "availability": "作业已产出转写。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.transcripts",
       "actions": [
@@ -3377,7 +3839,7 @@
           "fields": [
             "transcript_id",
             "start",
-            "end"
+            "length"
           ],
           "contract": {
             "type": "http",
@@ -3391,14 +3853,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-transcript-window"
+        "WorkWeb/ui/api.js#mediaWindow",
+        "WorkWeb/ui/api.js#mediaTranscript"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3417,8 +3880,8 @@
         }
       ],
       "availability": "作业已产出帧。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.frames",
       "actions": [
@@ -3439,14 +3902,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-frames-open"
+        "WorkWeb/ui/api.js#mediaFrames",
+        "WorkWeb/ui/api.js#objectBlob"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3465,8 +3929,8 @@
         }
       ],
       "availability": "已连接实例；处理器缺失时给出配置去向。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.processor",
       "actions": [
@@ -3485,14 +3949,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-processor-probe"
+        "WorkWeb/ui/api.js#mediaProcessor",
+        "WorkWeb/ui/api.js#mediaProbe"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3509,8 +3974,8 @@
         }
       ],
       "availability": "已有媒体来源。",
-      "reach": "legacy",
-      "target": "文件与媒体 → 媒体",
+      "reach": "native",
+      "target": "工具与文件 → 媒体",
       "card": "W11",
       "anchor": "#feature=media.delete_source",
       "actions": [
@@ -3531,14 +3996,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/media.js#media-source-delete"
+        "WorkWeb/ui/api.js#mediaDelete",
+        "WorkWeb/ui/api.js#mediaSources"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "media",
-        "page_label": "媒体",
-        "hint": "在现有 V2 工作台打开「媒体」页。",
-        "readback": "回到旧壳的「媒体」页读取同一对象。"
+        "kind": "native",
+        "panel": "media",
+        "focus": "media-title",
+        "hint": "进入「媒体」面板，先选择或登记来源，再按所选来源操作。",
+        "readback": "在同一 Agent 回读媒体来源、作业状态和可用结果。"
       }
     },
     {
@@ -3580,12 +4046,16 @@
         "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "工作区文件读取没有公开的 HTTP 合同，只能经回合内的工具协议消费。",
-        "parent": "W11.2 的文件工作区入口",
-        "next": "在主会话里直接让 Agent 读取目标文件；本条留待文件工作区入口落地后再登记。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里直接让 Agent 读取目标文件；本条留待文件工作区入口落地后再登记。"
+        "kind": "compose",
+        "how": "该能力没有独立 HTTP 合同；在回合内由 Agent 调用 files_read 工具完成。",
+        "fields": [
+          {
+            "label": "工作区文件路径",
+            "placeholder": "notes/2026/todo.md"
+          }
+        ],
+        "template": "请读取工作区文件 {0}，汇报内容要点并确认实际路径。",
+        "readback": "切换到主会话，草稿已按参数预填；发送后在同一回合读取工具回执并核对路径。"
       }
     },
     {
@@ -3628,12 +4098,21 @@
         "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "工作区文件写入没有公开的 HTTP 合同，只能经回合内的工具协议消费。",
-        "parent": "W11.2 的文件工作区入口",
-        "next": "在主会话里让 Agent 写文件并回读确认；本条留待文件工作区入口落地后再登记。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里让 Agent 写文件并回读确认；本条留待文件工作区入口落地后再登记。"
+        "kind": "compose",
+        "how": "该能力没有独立 HTTP 合同；在回合内由 Agent 调用 files_write 工具完成，写入结果按观察指纹核对。",
+        "fields": [
+          {
+            "label": "工作区文件路径",
+            "placeholder": "notes/2026/todo.md"
+          },
+          {
+            "label": "写入内容",
+            "multiline": true,
+            "placeholder": "要写入的完整内容"
+          }
+        ],
+        "template": "请把以下内容写入工作区文件 {0}，写完后回读该文件确认一致：\n{1}",
+        "readback": "切换到主会话，草稿已按参数预填；发送后要求 Agent 回读文件确认写入。"
       }
     },
     {
@@ -3675,12 +4154,21 @@
         "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "工作区文件检索没有公开的 HTTP 合同，只能经回合内的工具协议消费。",
-        "parent": "W11.2 的文件工作区入口",
-        "next": "在主会话里让 Agent 搜索文件；本条留待文件工作区入口落地后再登记。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里让 Agent 搜索文件；本条留待文件工作区入口落地后再登记。"
+        "kind": "compose",
+        "how": "该能力没有独立 HTTP 合同；在回合内由 Agent 调用 files_search 工具完成。",
+        "fields": [
+          {
+            "label": "搜索词",
+            "placeholder": "例如：部署步骤"
+          },
+          {
+            "label": "范围路径（可留空）",
+            "placeholder": "notes/",
+            "empty": "全工作区"
+          }
+        ],
+        "template": "请在工作区搜索 {0}（范围 {1}），汇报命中文件与位置。",
+        "readback": "切换到主会话，草稿已按参数预填；发送后在同一回合读取命中结果。"
       }
     },
     {
@@ -3722,12 +4210,16 @@
         "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "受管浏览器的导航没有公开的 HTTP 合同，只能经回合内的工具协议消费。",
-        "parent": "W11.2 的受管浏览器会话入口",
-        "next": "在主会话里让 Agent 打开目标地址并回读页面内容；具体入口待落地。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里让 Agent 打开目标地址并回读页面内容；具体入口待落地。"
+        "kind": "compose",
+        "how": "受管浏览器没有独立 HTTP 合同；在回合内由 Agent 调用 browser_navigate 工具完成，逐次授权按实例策略提示。",
+        "fields": [
+          {
+            "label": "网址 URL",
+            "placeholder": "https://example.com/page"
+          }
+        ],
+        "template": "请用受管浏览器打开 {0}，回读页面标题与要点。",
+        "readback": "切换到主会话，草稿已按参数预填；发送后 Agent 打开地址并回读页面标题与要点。"
       }
     },
     {
@@ -3774,12 +4266,21 @@
         "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "受管浏览器的操作没有公开的 HTTP 合同，只能经回合内的工具协议消费。",
-        "parent": "W11.2 的受管浏览器会话入口",
-        "next": "在主会话里让 Agent 完成页面操作；具体入口待落地。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里让 Agent 完成页面操作；具体入口待落地。"
+        "kind": "compose",
+        "how": "受管浏览器操作没有独立 HTTP 合同；需已观察页面，在回合内由 Agent 调用 browser_click/fill 等工具完成。",
+        "fields": [
+          {
+            "label": "要做的事（点击／填表目标）",
+            "placeholder": "例如：点击「登录」按钮"
+          },
+          {
+            "label": "补充文本（如填写内容，可留空）",
+            "placeholder": "例如：用户名 cy",
+            "empty": "无补充文本"
+          }
+        ],
+        "template": "请在受管浏览器中执行：{0}（{1}），回读页面反馈。",
+        "readback": "切换到主会话，草稿已按参数预填；发送后 Agent 执行操作并回读页面反馈。"
       }
     },
     {
@@ -3798,7 +4299,7 @@
         }
       ],
       "availability": "已连接实例；需要可用的视觉模型。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "文件与媒体 → 视觉输入",
       "card": "W11",
       "anchor": "#feature=vision.input",
@@ -3821,14 +4322,15 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/adapters/http_routes/vision.py#L50"
+        "WorkWeb/ui/api.js#runImages",
+        "WorkWeb/ui/app.js#showImageRunReceipt"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "WorkWeb 的会话输入还没有图片附件入口。",
-        "next": "在主会话里让 Agent 读取图片并描述。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在主会话里让 Agent 读取图片并描述。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "composer-status",
+        "hint": "运行结束后在输入框状态行显示图片请求次数（预算用量）与各请求附加状态。",
+        "readback": "GET runs/{run_id}/images 的公开报告原样转述；已派发未知的请求如实标注结果未知。"
       }
     },
     {
@@ -3871,12 +4373,21 @@
         "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "视觉子代理只能经回合能力合同运行，没有独立的公开端点。",
-        "parent": "W11.3 的视觉输入与来源",
-        "next": "在主会话里附上图片并说明要看什么，结果回到消息与产物栏。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里附上图片并说明要看什么，结果回到消息与产物栏。"
+        "kind": "compose",
+        "how": "视觉子代理没有独立 HTTP 合同；在回合内由 Agent 经子代理工具完成，图片可先在输入框附加。",
+        "fields": [
+          {
+            "label": "要分析的问题",
+            "placeholder": "例如：这张截图里的报错是什么"
+          },
+          {
+            "label": "补充说明（可留空）",
+            "placeholder": "例如：重点看左下角",
+            "empty": "无补充说明"
+          }
+        ],
+        "template": "请用视觉子代理分析附加的图片，回答：{0}（{1}）。回读结论与依据。",
+        "readback": "切换到主会话，草稿已按参数预填；发送后在同一回合读取子代理结论。"
       }
     },
     {
@@ -3897,7 +4408,7 @@
       ],
       "page_anchor": "#feature=skills",
       "availability": "已连接实例。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.list",
@@ -3917,14 +4428,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-list"
+        "WorkWeb/ui/api.js#skillsPage"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页的「文本技能」区块",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -3943,7 +4454,7 @@
         }
       ],
       "availability": "已连接实例；保存后形成候选修订。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.create",
@@ -3967,14 +4478,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-save"
+        "WorkWeb/ui/api.js#saveSkill"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的新建与保存",
+        "readback": "保存后在区块详情回读同一技能修订。"
       }
     },
     {
@@ -3993,7 +4504,7 @@
         }
       ],
       "availability": "已连接实例；需要先上传对象。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.import",
@@ -4018,14 +4529,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-import"
+        "WorkWeb/ui/api.js#importSkill"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的文件导入",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -4044,7 +4555,7 @@
         }
       ],
       "availability": "Agent 空间内已有处于待审状态的文本技能；启用带修订与指纹。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.enable",
@@ -4070,15 +4581,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-enable",
-        "agent/src/omni/adapters/http_routes/skills.py#L29"
+        "WorkWeb/ui/api.js#changeSkillState"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的审阅启用",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -4097,7 +4607,7 @@
         }
       ],
       "availability": "Agent 空间内已有启用的文本技能。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.disable",
@@ -4123,15 +4633,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-disable",
-        "web/ui/v2/skills.js#skills-archive"
+        "WorkWeb/ui/api.js#changeSkillState"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的停用与恢复",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -4150,7 +4659,7 @@
         }
       ],
       "availability": "技能已有多个修订。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.rollback",
@@ -4174,14 +4683,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-rollback"
+        "WorkWeb/ui/api.js#rollbackSkill"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的修订历史回滚",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -4199,7 +4708,7 @@
         }
       ],
       "availability": "已有文本技能。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.export",
@@ -4221,14 +4730,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-export"
+        "WorkWeb/ui/api.js#exportSkill"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的 ZIP 导出",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -4246,7 +4755,7 @@
         }
       ],
       "availability": "技能已有修订。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W09",
       "anchor": "#feature=skills.history",
@@ -4268,14 +4777,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/skills.js#skills-history"
+        "WorkWeb/ui/api.js#skillHistory"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "skills",
-        "page_label": "技能系统",
-        "hint": "在现有 V2 工作台打开「技能系统」页。",
-        "readback": "回到旧壳的「技能系统」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "skill-section",
+        "hint": "工具与文件页「文本技能」的修订历史分页",
+        "readback": "在「files」面板的文本技能区块读取同一对象。"
       }
     },
     {
@@ -4293,7 +4802,7 @@
         }
       ],
       "availability": "已连接实例。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "工具与扩展 → 文本技能",
       "card": "W04",
       "anchor": "#feature=skills.available",
@@ -4313,14 +4822,14 @@
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_API_MAP.md#W09"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有「更多技能」下拉，但没有独立的可选技能目录面板。",
-        "next": "在旧工作台的技能系统页展开「更多技能」。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在旧工作台的技能系统页展开「更多技能」。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "skill-turn",
+        "hint": "「更多」中只列本轮实际可用的技能。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -4387,7 +4896,7 @@
         }
       ],
       "availability": "需要本机插件包或来源路径。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 可信插件",
       "card": "W09",
       "anchor": "#feature=extensions.register",
@@ -4410,14 +4919,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/extensions.js#extension-install"
+        "WorkWeb/ui/api.js#registerExtension"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "extensions",
-        "page_label": "可信插件",
-        "hint": "在现有 V2 工作台打开「可信插件」页。",
-        "readback": "回到旧壳的「可信插件」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "extension-section",
+        "hint": "工具与文件页「可信插件」的来源登记",
+        "readback": "登记后在区块列表与详情回读同一插件。"
       }
     },
     {
@@ -4436,7 +4945,7 @@
         }
       ],
       "availability": "需要本机市场目录。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 可信插件",
       "card": "W09",
       "anchor": "#feature=extensions.market",
@@ -4458,14 +4967,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/extensions.js#extension-market-check"
+        "WorkWeb/ui/api.js#scanExtensionMarket"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "extensions",
-        "page_label": "可信插件",
-        "hint": "在现有 V2 工作台打开「可信插件」页。",
-        "readback": "回到旧壳的「可信插件」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "extension-section",
+        "hint": "工具与文件页「可信插件」的本地市场扫描",
+        "readback": "扫描后在候选卡片核对同一目录。"
       }
     },
     {
@@ -4484,7 +4993,7 @@
         }
       ],
       "availability": "已登记插件；授权带包指纹。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 可信插件",
       "card": "W09",
       "anchor": "#feature=extensions.authorize",
@@ -4508,14 +5017,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/extensions.js#extension-authorize"
+        "WorkWeb/ui/api.js#authorizeExtension"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "extensions",
-        "page_label": "可信插件",
-        "hint": "在现有 V2 工作台打开「可信插件」页。",
-        "readback": "回到旧壳的「可信插件」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "extension-section",
+        "hint": "工具与文件页「可信插件」的逐工具授权与启用",
+        "readback": "授权后在区块详情勾选态与详情行回读同一授权。"
       }
     },
     {
@@ -4533,7 +5042,7 @@
         }
       ],
       "availability": "已登记插件。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 可信插件",
       "card": "W09",
       "anchor": "#feature=extensions.disable",
@@ -4555,14 +5064,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/extensions.js#extension-disable"
+        "WorkWeb/ui/api.js#disableExtension"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "extensions",
-        "page_label": "可信插件",
-        "hint": "在现有 V2 工作台打开「可信插件」页。",
-        "readback": "回到旧壳的「可信插件」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "extension-section",
+        "hint": "工具与文件页「可信插件」的停用与授权撤销",
+        "readback": "停用后在区块详情回读同一停用状态。"
       }
     },
     {
@@ -4581,7 +5090,7 @@
         }
       ],
       "availability": "已登记插件。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → 可信插件",
       "card": "W09",
       "anchor": "#feature=extensions.actions",
@@ -4603,14 +5112,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/extensions.js#extension-actions"
+        "WorkWeb/ui/api.js#extensionActions"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "extensions",
-        "page_label": "可信插件",
-        "hint": "在现有 V2 工作台打开「可信插件」页。",
-        "readback": "回到旧壳的「可信插件」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "extension-section",
+        "hint": "工具与文件页「可信插件」的调用记录与产物元数据",
+        "readback": "调用后在区块「调用记录」列表回读同一动作。"
       }
     },
     {
@@ -4676,7 +5185,7 @@
         }
       ],
       "availability": "需要配置类型为 mcp；stdio 与 streamable_http 字段互斥。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=mcp.configure",
@@ -4698,15 +5207,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/configuration.js#mcp-transport",
-        "web/ui/v2/mcp.js#mcp-server-detail"
+        "WorkWeb/ui/configuration-page.js",
+        "WorkWeb/ui/api.js#mcpServersOverview"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "mcp",
-        "page_label": "MCP",
-        "hint": "在现有 V2 工作台打开「MCP」页。",
-        "readback": "回到旧壳的「MCP」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」区块与设置页「配置」区的 MCP 类型",
+        "readback": "配置在设置页配置区回读；连接状态在 MCP 服务器区块回读。"
       }
     },
     {
@@ -4725,7 +5234,7 @@
         }
       ],
       "availability": "已配置 MCP 服务；连接是显式动作。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=mcp.connect",
@@ -4777,15 +5286,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/mcp.js#mcp-connect",
-        "web/ui/v2/mcp.js#mcp-reset"
+        "WorkWeb/ui/api.js#mcpConnect"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "mcp",
-        "page_label": "MCP",
-        "hint": "在现有 V2 工作台打开「MCP」页。",
-        "readback": "回到旧壳的「MCP」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」的显式连接",
+        "readback": "连接后在区块详情与下拉状态回读同一服务器。"
       }
     },
     {
@@ -4804,7 +5312,7 @@
         }
       ],
       "availability": "服务已连接；目录带指纹。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=mcp.catalog",
@@ -4827,14 +5335,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/mcp.js#mcp-catalog-refresh"
+        "WorkWeb/ui/api.js#mcpCatalog"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "mcp",
-        "page_label": "MCP",
-        "hint": "在现有 V2 工作台打开「MCP」页。",
-        "readback": "回到旧壳的「MCP」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」的工具目录分页",
+        "readback": "目录在区块工具卡片回读（授权徽标与指纹）。"
       }
     },
     {
@@ -4853,7 +5361,7 @@
         }
       ],
       "availability": "服务已连接且目录已确认；授权带目录指纹。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=mcp.authorize_tool",
@@ -4880,15 +5388,65 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/mcp.js#mcp-authorize-save",
-        "docs/v/WORKWEB_COVERAGE.md#一条动作怎样记账"
+        "WorkWeb/ui/api.js#mcpAuthorizeTool"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "mcp",
-        "page_label": "MCP",
-        "hint": "在现有 V2 工作台打开「MCP」页。",
-        "readback": "回到旧壳的「MCP」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」的逐工具授权决定",
+        "readback": "决定后在工具卡片徽标与目录状态回读。"
+      }
+    },
+    {
+      "id": "mcp.authorize_batch",
+      "name": "批量保存 MCP 工具授权",
+      "group": "tools",
+      "aliases": [
+        "批量授权",
+        "替换授权",
+        "撤销全部授权"
+      ],
+      "sources": [
+        {
+          "kind": "v2_domain",
+          "ref": "mcp"
+        }
+      ],
+      "availability": "选中已连接的 MCP 服务器，并加载完同一目录指纹的工具。",
+      "reach": "native",
+      "target": "工具与文件 → MCP 服务器 → 工具授权",
+      "card": "W17",
+      "anchor": "#feature=mcp.authorize_batch",
+      "actions": [
+        {
+          "name": "替换工具授权清单",
+          "fields": [
+            "catalog_fingerprint",
+            "tools",
+            "evidence"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/authorization"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/catalog"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/app.js#confirmMcpBatch",
+        "WorkWeb/ui/api.js#mcpReplaceAuthorization"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-server-select",
+        "hint": "加载完整目录，核对每项工具及只读范围，填写审查依据后打开确认框。",
+        "readback": "授权替换后回读服务器工具目录及授权状态。"
       }
     },
     {
@@ -4907,7 +5465,7 @@
         }
       ],
       "availability": "服务需要 OAuth；回调由协议提供。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=mcp.oauth",
@@ -4929,14 +5487,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/mcp.js#mcp-oauth-start"
+        "WorkWeb/ui/api.js#mcpOAuthStart"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "mcp",
-        "page_label": "MCP",
-        "hint": "在现有 V2 工作台打开「MCP」页。",
-        "readback": "回到旧壳的「MCP」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」的远程 OAuth 授权发起；切换服务器时授权链接只随所属服务器显示。",
+        "readback": "发起后显示提供方授权链接与有效期；回环页提示结果；重新连接后读取所选服务器详情与工具目录。"
       }
     },
     {
@@ -4955,7 +5513,7 @@
         }
       ],
       "availability": "已连接实例。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=mcp.calls",
@@ -4991,14 +5549,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/mcp.js#mcp-calls-refresh"
+        "WorkWeb/ui/api.js#mcpCalls",
+        "WorkWeb/ui/api.js#mcpHealth"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "mcp",
-        "page_label": "MCP",
-        "hint": "在现有 V2 工作台打开「MCP」页。",
-        "readback": "回到旧壳的「MCP」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」的调用记录与健康快照",
+        "readback": "选择服务器后调用记录卡片与健康行回读；断开后记录保留。"
       }
     },
     {
@@ -5026,7 +5585,10 @@
       "actions": [
         {
           "name": "列出计划",
-          "fields": [],
+          "fields": [
+            "after",
+            "include_archived"
+          ],
           "contract": {
             "type": "http",
             "method": "GET",
@@ -5055,8 +5617,7 @@
       "group": "channels",
       "aliases": [
         "每日计划",
-        "每日提醒",
-        "cron 计划"
+        "每日提醒"
       ],
       "sources": [
         {
@@ -5064,21 +5625,25 @@
           "ref": "schedules"
         }
       ],
-      "availability": "已连接实例；时区由浏览器给出，cron 由适配器派生。",
+      "availability": "已连接实例。默认采用浏览器时区，可修改。",
       "reach": "native",
       "target": "渠道与自动化 → 计划",
       "card": "W12",
       "anchor": "#feature=schedules.create_daily",
       "actions": [
         {
-          "name": "创建 cron 计划",
+          "name": "创建每日计划",
           "fields": [
             "name",
             "prompt",
             "time",
             "timezone",
             "kind",
-            "expression"
+            "expression",
+            "session_id",
+            "skills",
+            "context_from",
+            "continuity"
           ],
           "contract": {
             "type": "http",
@@ -5118,7 +5683,7 @@
         }
       ],
       "availability": "已连接实例；间隔秒数范围 60–31,536,000。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "渠道与自动化 → 计划",
       "card": "W12",
       "anchor": "#feature=schedules.create_interval",
@@ -5129,6 +5694,63 @@
             "name",
             "prompt",
             "interval_seconds",
+            "timezone",
+            "kind",
+            "start_at",
+            "session_id",
+            "skills",
+            "context_from",
+            "continuity"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/schedules"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/api.js#createSchedule"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "files",
+        "focus": "schedule-add",
+        "hint": "打开默认选中「固定间隔」的计划表单。",
+        "readback": "保存后在计划列表打开编辑复核周期与时区。"
+      }
+    },
+    {
+      "id": "schedules.create_once",
+      "name": "新建一次性计划",
+      "group": "channels",
+      "aliases": [
+        "一次性计划",
+        "单次计划",
+        "once"
+      ],
+      "sources": [
+        {
+          "kind": "v2_domain",
+          "ref": "schedules"
+        }
+      ],
+      "availability": "已连接实例；需要一次性起始时间。",
+      "reach": "native",
+      "target": "渠道与自动化 → 计划",
+      "card": "W12",
+      "anchor": "#feature=schedules.create_once",
+      "actions": [
+        {
+          "name": "创建一次性计划",
+          "fields": [
+            "name",
+            "prompt",
+            "start_at",
             "timezone",
             "kind",
             "session_id",
@@ -5148,25 +5770,24 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/schedules.js#schedule-interval",
-        "agent/src/omni/domain/scheduling.py#L164"
+        "WorkWeb/ui/api.js#createSchedule"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "schedules",
-        "page_label": "持久调度",
-        "hint": "在现有 V2 工作台打开「持久调度」页。",
-        "readback": "回到旧壳的「持久调度」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "schedule-add",
+        "hint": "打开默认选中「一次性」的计划表单。",
+        "readback": "保存后在计划列表打开编辑复核周期与时区。"
       }
     },
     {
-      "id": "schedules.create_once",
-      "name": "新建一次性计划",
+      "id": "schedules.create_cron",
+      "name": "新建自定义 Cron 计划",
       "group": "channels",
       "aliases": [
-        "一次性计划",
-        "单次计划",
-        "once"
+        "cron",
+        "计划表达式",
+        "周期规则"
       ],
       "sources": [
         {
@@ -5174,20 +5795,24 @@
           "ref": "schedules"
         }
       ],
-      "availability": "已连接实例；需要一次性起始时间。",
-      "reach": "legacy",
+      "availability": "已连接实例。填写五段 Cron 表达式和 IANA 时区。",
+      "reach": "native",
       "target": "渠道与自动化 → 计划",
       "card": "W12",
-      "anchor": "#feature=schedules.create_once",
+      "anchor": "#feature=schedules.create_cron",
       "actions": [
         {
-          "name": "创建一次性计划",
+          "name": "创建自定义 Cron 计划",
           "fields": [
             "name",
             "prompt",
-            "start_at",
+            "expression",
             "timezone",
-            "kind"
+            "kind",
+            "session_id",
+            "skills",
+            "context_from",
+            "continuity"
           ],
           "contract": {
             "type": "http",
@@ -5201,14 +5826,14 @@
         }
       ],
       "evidence": [
-        "agent/src/omni/domain/scheduling.py#L170"
+        "WorkWeb/ui/api.js#createSchedule"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "schedules",
-        "page_label": "持久调度",
-        "hint": "在现有 V2 工作台打开「持久调度」页。",
-        "readback": "回到旧壳的「持久调度」页读取同一对象。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "schedule-add",
+        "hint": "打开默认选中「自定义 Cron」的计划表单。",
+        "readback": "保存后在计划列表打开编辑复核周期与时区。"
       }
     },
     {
@@ -5242,7 +5867,11 @@
             "expression",
             "interval_seconds",
             "start_at",
-            "timezone"
+            "timezone",
+            "session_id",
+            "skills",
+            "context_from",
+            "continuity"
           ],
           "contract": {
             "type": "http",
@@ -5378,7 +6007,7 @@
           "ref": "schedules"
         }
       ],
-      "availability": "计划已触发过。",
+      "availability": "计划已存在。修订与发生记录可分别翻页。",
       "reach": "native",
       "target": "渠道与自动化 → 计划",
       "card": "W12",
@@ -5388,7 +6017,7 @@
           "name": "读取历史与发生记录",
           "fields": [
             "schedule_id",
-            "cursor"
+            "after"
           ],
           "contract": {
             "type": "http",
@@ -5427,7 +6056,7 @@
         }
       ],
       "availability": "计划已产生发生记录。",
-      "reach": "missing_control",
+      "reach": "native",
       "target": "渠道与自动化 → 计划",
       "card": "W12",
       "anchor": "#feature=schedules.review",
@@ -5436,7 +6065,8 @@
           "name": "提交计划核查",
           "fields": [
             "schedule_id",
-            "notice"
+            "occurrence_id",
+            "fingerprint"
           ],
           "contract": {
             "type": "http",
@@ -5445,7 +6075,7 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/history"
+            "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/occurrences"
           }
         },
         {
@@ -5466,14 +6096,80 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/schedules.js#schedule-review"
+        "WorkWeb/ui/api.js#reviewScheduleOccurrence",
+        "WorkWeb/ui/api.js#cancelScheduleOccurrence"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有计划核查控件，但尚未作为独立入口登记。",
-        "next": "在工具与文件页的计划里打开该次的运行记录。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在工具与文件页的计划里打开该次的运行记录。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "schedule-list",
+        "hint": "在对应计划的「历史」中查看核查或取消入口。",
+        "readback": "重新读取该计划和发生记录，检查核查或取消回执。"
+      }
+    },
+    {
+      "id": "rules.proactive",
+      "name": "计划与 QQ 主动规则",
+      "group": "channels",
+      "aliases": [
+        "主动接入",
+        "主动派发",
+        "规则"
+      ],
+      "sources": [
+        {
+          "kind": "v2_domain",
+          "ref": "schedules"
+        }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "工具与文件 → 计划 → 主动规则",
+      "card": "W17",
+      "anchor": "#feature=rules.proactive",
+      "actions": [
+        {
+          "name": "读取接入规则",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/rules"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/rules"
+          }
+        },
+        {
+          "name": "保存来源规则",
+          "fields": [
+            "source",
+            "source_key",
+            "mode",
+            "external_thread_key"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/omniweave/rules"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/omniweave/rules"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/proactive-rules.js",
+        "WorkWeb/ui/api.js#proactiveRules"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "files",
+        "focus": "proactive-rules-entry",
+        "hint": "打开「计划与 QQ 主动规则」，选择来源及接入方式。",
+        "readback": "确认保存后刷新规则并核对同一修订。"
       }
     },
     {
@@ -5499,8 +6195,10 @@
       "anchor": "#feature=deliveries.channels",
       "actions": [
         {
-          "name": "列出可用渠道",
-          "fields": [],
+          "name": "列出渠道",
+          "fields": [
+            "after"
+          ],
           "contract": {
             "type": "http",
             "method": "GET",
@@ -5510,17 +6208,31 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/deliveries/channels"
           }
+        },
+        {
+          "name": "读取渠道能力",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries/capabilities"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries/capabilities"
+          }
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#channels"
+        "WorkWeb/ui/api.js#deliveryChannels",
+        "WorkWeb/ui/api.js#deliveryCapabilities"
       ],
       "destination": {
         "kind": "readonly",
-        "panel": "files",
-        "focus": "channel-section",
-        "hint": "工具与文件页的「渠道」只读区块",
-        "readback": "在「files」面板只读查看同一对象。"
+        "panel": "deliveries",
+        "focus": "delivery-title",
+        "hint": "投递面板提供可用渠道和能力状态。配置从工具与文件页进入。",
+        "readback": "刷新投递面板可重新读取渠道能力。"
       }
     },
     {
@@ -5539,7 +6251,7 @@
         }
       ],
       "availability": "已连接实例；需要可用渠道。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "渠道与自动化 → 投递",
       "card": "W12",
       "anchor": "#feature=deliveries.create",
@@ -5547,10 +6259,12 @@
         {
           "name": "创建投递",
           "fields": [
-            "session_id",
             "message_id",
-            "channel",
-            "target"
+            "config_id",
+            "target",
+            "key",
+            "parent_id",
+            "acknowledge_duplicate"
           ],
           "contract": {
             "type": "http",
@@ -5564,14 +6278,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/deliveries.js#delivery-new"
+        "WorkWeb/ui/api.js#createDelivery"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "deliveries",
-        "page_label": "持久投递",
-        "hint": "在现有 V2 工作台打开「持久投递」页。",
-        "readback": "回到旧壳的「持久投递」页读取同一对象。"
+        "kind": "native",
+        "panel": "deliveries",
+        "focus": "delivery-title",
+        "hint": "在会话回复中选「准备投递」，或在面板选会话和回复。",
+        "readback": "保存后从投递记录核对正文、收件目标和待批准状态。"
       }
     },
     {
@@ -5590,7 +6304,7 @@
         }
       ],
       "availability": "有待决定的投递。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "渠道与自动化 → 投递",
       "card": "W12",
       "anchor": "#feature=deliveries.decide",
@@ -5599,8 +6313,9 @@
           "name": "批准或拒绝投递",
           "fields": [
             "delivery_id",
-            "approved",
-            "evidence"
+            "allowed",
+            "revision",
+            "fingerprint"
           ],
           "contract": {
             "type": "http",
@@ -5614,14 +6329,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/deliveries.js#delivery-approve"
+        "WorkWeb/ui/api.js#decideDelivery"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "deliveries",
-        "page_label": "持久投递",
-        "hint": "在现有 V2 工作台打开「持久投递」页。",
-        "readback": "回到旧壳的「持久投递」页读取同一对象。"
+        "kind": "native",
+        "panel": "deliveries",
+        "focus": "delivery-list",
+        "hint": "选一条待批准记录，核对快照后逐次批准或拒绝。",
+        "readback": "读取原记录和尝试回执。"
       }
     },
     {
@@ -5639,7 +6354,7 @@
         }
       ],
       "availability": "投递未终态。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "渠道与自动化 → 投递",
       "card": "W12",
       "anchor": "#feature=deliveries.cancel",
@@ -5661,14 +6376,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/deliveries.js#delivery-cancel"
+        "WorkWeb/ui/api.js#cancelDelivery"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "deliveries",
-        "page_label": "持久投递",
-        "hint": "在现有 V2 工作台打开「持久投递」页。",
-        "readback": "回到旧壳的「持久投递」页读取同一对象。"
+        "kind": "native",
+        "panel": "deliveries",
+        "focus": "delivery-list",
+        "hint": "选可取消的投递，再确认该条记录。",
+        "readback": "重新读取原记录的取消状态。"
       }
     },
     {
@@ -5686,16 +6401,48 @@
           "ref": "deliveries"
         }
       ],
-      "availability": "投递已尝试。",
-      "reach": "legacy",
+      "availability": "已有投递；尝试仅在投递实际发生后出现。",
+      "reach": "native",
       "target": "渠道与自动化 → 投递",
       "card": "W12",
       "anchor": "#feature=deliveries.attempts",
       "actions": [
         {
-          "name": "读取尝试记录",
+          "name": "列出投递",
+          "fields": [
+            "after",
+            "include_archived"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries"
+          }
+        },
+        {
+          "name": "读取投递详情",
           "fields": [
             "delivery_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}"
+          }
+        },
+        {
+          "name": "读取尝试记录",
+          "fields": [
+            "delivery_id",
+            "after"
           ],
           "contract": {
             "type": "http",
@@ -5709,14 +6456,115 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/deliveries.js#delivery-attempts"
+        "WorkWeb/ui/api.js#deliveries",
+        "WorkWeb/ui/api.js#delivery",
+        "WorkWeb/ui/api.js#deliveryAttempts"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "deliveries",
-        "page_label": "持久投递",
-        "hint": "在现有 V2 工作台打开「持久投递」页。",
-        "readback": "回到旧壳的「持久投递」页读取同一对象。"
+        "kind": "native",
+        "panel": "deliveries",
+        "focus": "delivery-list",
+        "hint": "选一条记录，展开尝试和回执。",
+        "readback": "刷新时读回原记录，保留未知回执。"
+      }
+    },
+    {
+      "id": "deliveries.review",
+      "name": "核查未知投递",
+      "group": "channels",
+      "aliases": [
+        "未知回执",
+        "投递核查"
+      ],
+      "sources": [
+        {
+          "kind": "v2_domain",
+          "ref": "deliveries"
+        }
+      ],
+      "availability": "已有符合条件的投递记录。",
+      "reach": "native",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.review",
+      "actions": [
+        {
+          "name": "核查未知投递",
+          "fields": [
+            "delivery_id",
+            "revision",
+            "fingerprint",
+            "decision",
+            "evidence"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/review"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/api.js#reviewDelivery"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "deliveries",
+        "focus": "delivery-list",
+        "hint": "选未知记录，填写核查结论与依据。",
+        "readback": "刷新原记录，核查结论和初始尝试均可复查。"
+      }
+    },
+    {
+      "id": "deliveries.archive",
+      "name": "归档投递",
+      "group": "channels",
+      "aliases": [
+        "归档投递",
+        "已归档投递"
+      ],
+      "sources": [
+        {
+          "kind": "v2_domain",
+          "ref": "deliveries"
+        }
+      ],
+      "availability": "已有符合条件的投递记录。",
+      "reach": "native",
+      "target": "渠道与自动化 → 投递",
+      "card": "W12",
+      "anchor": "#feature=deliveries.archive",
+      "actions": [
+        {
+          "name": "归档投递",
+          "fields": [
+            "delivery_id",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}"
+          }
+        }
+      ],
+      "evidence": [
+        "WorkWeb/ui/api.js#archiveDelivery"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "deliveries",
+        "focus": "delivery-list",
+        "hint": "选可归档的投递并确认。",
+        "readback": "勾选「显示已归档投递」，重新打开同一记录。"
       }
     },
     {
@@ -5736,14 +6584,29 @@
         }
       ],
       "page_anchor": "#feature=qq",
-      "availability": "需要本机 QQ 通道配置。",
-      "reach": "legacy",
+      "availability": "连接实例即可查看状态。保存时需要已配置的 QQ 通道。",
+      "reach": "native",
       "target": "渠道与自动化 → QQ",
       "card": "W13",
       "anchor": "#feature=qq.bindings",
       "actions": [
         {
-          "name": "读取并维护绑定",
+          "name": "列出授权",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/qq/bindings"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/qq/bindings"
+          }
+        },
+        {
+          "name": "建立授权",
           "fields": [
             "config_id",
             "scene",
@@ -5764,7 +6627,29 @@
           }
         },
         {
-          "name": "读取 QQ 连接状态",
+          "name": "修改或暂停授权",
+          "fields": [
+            "binding_id",
+            "config_id",
+            "scene",
+            "peer_id",
+            "enabled",
+            "persona",
+            "cooldown_s",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/qq/bindings/{binding_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/qq/bindings"
+          }
+        },
+        {
+          "name": "读取连接状态",
           "fields": [],
           "contract": {
             "type": "http",
@@ -5778,14 +6663,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/qq.js#qq-save"
+        "web/ui/v2/qq.js#mountQQ"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "qq",
-        "page_label": "QQ 通道",
-        "hint": "在现有 V2 工作台打开「QQ 通道」页。",
-        "readback": "回到旧壳的「QQ 通道」页读取同一对象。"
+        "kind": "native",
+        "panel": "qq",
+        "focus": "qq-title",
+        "hint": "在 QQ 通道页选择新授权或既有会话。",
+        "readback": "从此面板刷新并核对选中账号、修订或回执。"
       }
     },
     {
@@ -5802,19 +6687,19 @@
           "ref": "qq"
         }
       ],
-      "availability": "已有 QQ 绑定；外发仍走投递决定。",
-      "reach": "missing_control",
+      "availability": "需要 QQ 授权。选择已完成的助手回复后才能保存待批准投递。",
+      "reach": "native",
       "target": "渠道与自动化 → QQ",
       "card": "W13",
       "anchor": "#feature=qq.send",
       "actions": [
         {
-          "name": "按 QQ 渠道发起投递",
+          "name": "保存待批准投递",
           "fields": [
-            "session_id",
             "message_id",
-            "channel",
-            "target"
+            "config_id",
+            "target",
+            "key"
           ],
           "contract": {
             "type": "http",
@@ -5828,14 +6713,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/qq.js#qq-draft-status"
+        "WorkWeb/ui/delivery-page.js#fromBinding"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "旧壳有 QQ 草稿控件，但尚未作为独立入口登记。",
-        "next": "在旧工作台的 QQ 通道页填写草稿并发送。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在旧工作台的 QQ 通道页填写草稿并发送。"
+        "kind": "native",
+        "panel": "qq",
+        "focus": "qq-title",
+        "hint": "选定授权再点「用此目标准备投递」。",
+        "readback": "从此面板刷新并核对选中账号、修订或回执。"
       }
     },
     {
@@ -5854,18 +6739,35 @@
         }
       ],
       "page_anchor": "#feature=bilibili",
-      "availability": "需要本机 B 站配置。",
-      "reach": "legacy",
+      "availability": "连接实例即可查看配置入口。规则按所选通道保存。",
+      "reach": "native",
       "target": "渠道与自动化 → B 站",
       "card": "W13",
       "anchor": "#feature=bilibili.profiles",
       "actions": [
         {
-          "name": "读取并保存账号配置",
+          "name": "读取页面规则",
+          "fields": [
+            "config_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/profiles/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/profiles/{config_id}"
+          }
+        },
+        {
+          "name": "保存页面规则",
           "fields": [
             "config_id",
-            "form_template",
-            "enabled"
+            "forms",
+            "enabled",
+            "headless",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -5879,14 +6781,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/bilibili.js#bili-save"
+        "web/ui/v2/bilibili.js#mountBilibili"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "bilibili",
-        "page_label": "B站",
-        "hint": "在现有 V2 工作台打开「B站」页。",
-        "readback": "回到旧壳的「B站」页读取同一对象。"
+        "kind": "native",
+        "panel": "bilibili",
+        "focus": "bilibili-title",
+        "hint": "选择 B 站通道，展开「页面规则与风险状态」。",
+        "readback": "从此面板刷新并核对选中账号、修订或回执。"
       }
     },
     {
@@ -5904,17 +6806,19 @@
           "ref": "bilibili"
         }
       ],
-      "availability": "需要已配置账号；读取类型受限。",
-      "reach": "legacy",
+      "availability": "需要通道授权与凭据。",
+      "reach": "native",
       "target": "渠道与自动化 → B 站",
       "card": "W13",
       "anchor": "#feature=bilibili.read",
       "actions": [
         {
-          "name": "执行 B 站读取",
+          "name": "核验并读取 B 站内容",
           "fields": [
+            "config_id",
             "operation",
-            "target"
+            "target",
+            "limit"
           ],
           "contract": {
             "type": "http",
@@ -5923,19 +6827,19 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/bilibili/publications"
+            "path": "/api/v1/agents/{agent_id}/bilibili/profiles/{config_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/bilibili.js#bili-read-form"
+        "web/ui/v2/bilibili.js#mountBilibili"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "bilibili",
-        "page_label": "B站",
-        "hint": "在现有 V2 工作台打开「B站」页。",
-        "readback": "回到旧壳的「B站」页读取同一对象。"
+        "kind": "native",
+        "panel": "bilibili",
+        "focus": "bilibili-title",
+        "hint": "选择通道后核验账号，选择读取类型和目标。",
+        "readback": "从此面板刷新并核对选中账号、修订或回执。"
       }
     },
     {
@@ -5953,18 +6857,21 @@
           "ref": "bilibili"
         }
       ],
-      "availability": "需要已配置账号；发表前要过发布类型和提及确认。",
-      "reach": "legacy",
+      "availability": "需要启用该发布类型的页面规则，并核对正文、目标和提及。",
+      "reach": "native",
       "target": "渠道与自动化 → B 站",
       "card": "W13",
       "anchor": "#feature=bilibili.publish",
       "actions": [
         {
-          "name": "拟稿并登记发表",
+          "name": "保存发布意图",
           "fields": [
-            "message",
+            "config_id",
+            "message_id",
+            "kind",
+            "target",
             "mentions",
-            "publication_type"
+            "key"
           ],
           "contract": {
             "type": "http",
@@ -5975,17 +6882,47 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/bilibili/publications/{identity}"
           }
+        },
+        {
+          "name": "列出发布记录",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/publications"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/publications"
+          }
+        },
+        {
+          "name": "读取发布状态",
+          "fields": [
+            "identity"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/publications/{identity}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/publications/{identity}"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/bilibili.js#bili-prepare-form"
+        "web/ui/v2/bilibili.js#mountBilibili"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "bilibili",
-        "page_label": "B站",
-        "hint": "在现有 V2 工作台打开「B站」页。",
-        "readback": "回到旧壳的「B站」页读取同一对象。"
+        "kind": "native",
+        "panel": "bilibili",
+        "focus": "bilibili-title",
+        "hint": "从会话回复进入「准备 B 站发布」，保存后打开对应投递逐次决定。",
+        "readback": "从此面板刷新并核对选中账号、修订或回执。"
       }
     },
     {
@@ -6002,14 +6939,29 @@
           "ref": "bilibili"
         }
       ],
-      "availability": "账号被风险暂停。",
-      "reach": "legacy",
+      "availability": "有活动中的暂停记录时可以人工确认恢复。",
+      "reach": "native",
       "target": "渠道与自动化 → B 站",
       "card": "W13",
       "anchor": "#feature=bilibili.risk",
       "actions": [
         {
-          "name": "读取并恢复风险状态",
+          "name": "读取风险状态",
+          "fields": [
+            "config_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/risk/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/bilibili/risk/{config_id}"
+          }
+        },
+        {
+          "name": "确认恢复后续操作",
           "fields": [
             "config_id"
           ],
@@ -6025,14 +6977,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/bilibili.js#bili-preview"
+        "WorkWeb/ui/bilibili-risk.js#mountBilibiliRisk"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "bilibili",
-        "page_label": "B站",
-        "hint": "在现有 V2 工作台打开「B站」页。",
-        "readback": "回到旧壳的「B站」页读取同一对象。"
+        "kind": "native",
+        "panel": "bilibili",
+        "focus": "bilibili-title",
+        "hint": "选择通道，展开「页面规则与风险状态」，先读取暂停记录。",
+        "readback": "从此面板刷新并核对选中账号、修订或回执。"
       }
     },
     {
@@ -6052,17 +7004,33 @@
         }
       ],
       "page_anchor": "#feature=android",
-      "availability": "本机有可用安卓设备或模拟器。",
-      "reach": "legacy",
+      "availability": "可在没有连接设备时进入设置。探测需要本机已启动的 ADB 服务与指定设备。",
+      "reach": "native",
       "target": "设备与终端 → 安卓",
       "card": "W14",
       "anchor": "#feature=android.access",
       "actions": [
         {
-          "name": "探测设备并申请授权",
+          "name": "核验设备身份",
           "fields": [
-            "device",
-            "package"
+            "config_id",
+            "consent"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/android/probe"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants"
+          }
+        },
+        {
+          "name": "授权已核验设备",
+          "fields": [
+            "probe_id",
+            "consent"
           ],
           "contract": {
             "type": "http",
@@ -6071,19 +7039,49 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants"
+          }
+        },
+        {
+          "name": "读取授权列表",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants"
+          }
+        },
+        {
+          "name": "读取运行授权",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/access"
+          },
+          "readback": {
+            "method": "GET",
             "path": "/api/v1/agents/{agent_id}/android/access"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/android.js#android-grant"
+        "web/ui/v2/android.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "android",
-        "page_label": "安卓设备",
-        "hint": "在现有 V2 工作台打开「安卓设备」页。",
-        "readback": "回到旧壳的「安卓设备」页读取同一对象。"
+        "kind": "native",
+        "panel": "android",
+        "focus": "android-title",
+        "hint": "在安卓设备页选择通道，核验指定设备后显式授权。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6101,16 +7099,17 @@
           "ref": "android"
         }
       ],
-      "availability": "已授权设备；只对当前授权设备回读。",
-      "reach": "legacy",
+      "availability": "要求设备授权有效。保存截图需要选择会话。",
+      "reach": "native",
       "target": "设备与终端 → 安卓",
       "card": "W14",
       "anchor": "#feature=android.observe",
       "actions": [
         {
-          "name": "观察设备界面",
+          "name": "读取界面",
           "fields": [
-            "grant_id"
+            "grant_id",
+            "consent"
           ],
           "contract": {
             "type": "http",
@@ -6123,9 +7122,28 @@
           }
         },
         {
-          "name": "截取设备画面",
+          "name": "读应用列表",
           "fields": [
-            "grant_id"
+            "grant_id",
+            "consent",
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/apps"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants"
+          }
+        },
+        {
+          "name": "截图到会话",
+          "fields": [
+            "grant_id",
+            "consent",
+            "session_id"
           ],
           "contract": {
             "type": "http",
@@ -6134,20 +7152,34 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures"
+          }
+        },
+        {
+          "name": "释放当前界面观察",
+          "fields": [
+            "observation_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/android/observations/{observation_id}"
+          },
+          "readback": {
+            "method": "GET",
             "path": "/api/v1/agents/{agent_id}/android/grants"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/android.js#android-observe",
-        "web/ui/v2/android.js#android-capture"
+        "web/ui/v2/android.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "android",
-        "page_label": "安卓设备",
-        "hint": "在现有 V2 工作台打开「安卓设备」页。",
-        "readback": "回到旧壳的「安卓设备」页读取同一对象。"
+        "kind": "native",
+        "panel": "android",
+        "focus": "android-title",
+        "hint": "选择设备授权后，分别查询应用、读取界面或截图到当前会话。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6165,19 +7197,24 @@
           "ref": "android"
         }
       ],
-      "availability": "已授权设备；动作需确认。",
-      "reach": "legacy",
+      "availability": "需要有效观察、设备授权与目标会话。",
+      "reach": "native",
       "target": "设备与终端 → 安卓",
       "card": "W14",
       "anchor": "#feature=android.act",
       "actions": [
         {
-          "name": "派发安卓动作",
+          "name": "准备安卓动作",
           "fields": [
-            "grant_id",
             "kind",
-            "target",
-            "text"
+            "text",
+            "consent",
+            "grant_id",
+            "observation_id",
+            "node_id",
+            "session_id",
+            "request_id",
+            "params"
           ],
           "contract": {
             "type": "http",
@@ -6186,19 +7223,19 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/android/grants"
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/android.js#android-action"
+        "web/ui/v2/android.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "android",
-        "page_label": "安卓设备",
-        "hint": "在现有 V2 工作台打开「安卓设备」页。",
-        "readback": "回到旧壳的「安卓设备」页读取同一对象。"
+        "kind": "native",
+        "panel": "android",
+        "focus": "android-title",
+        "hint": "从当前界面观察选择控件、动作和参数，再进入逐次审批。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6216,19 +7253,36 @@
           "ref": "android"
         }
       ],
-      "availability": "已授权设备；需要转写 APK 与证书。",
-      "reach": "legacy",
+      "availability": "只有当前设备授权可以保存辅助组件配置。",
+      "reach": "native",
       "target": "设备与终端 → 安卓",
       "card": "W14",
       "anchor": "#feature=android.unicode",
       "actions": [
         {
-          "name": "读取并保存 Unicode 配置",
+          "name": "读取辅助组件配置",
+          "fields": [
+            "grant_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/unicode"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/unicode"
+          }
+        },
+        {
+          "name": "保存辅助组件配置",
           "fields": [
             "grant_id",
+            "revision",
             "enabled",
-            "apk",
-            "certificate"
+            "credential_ref",
+            "apk_sha256",
+            "certificate_sha256"
           ],
           "contract": {
             "type": "http",
@@ -6242,14 +7296,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/android-unicode.js#android-unicode-enabled"
+        "web/ui/v2/android-unicode.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "android",
-        "page_label": "安卓设备",
-        "hint": "在现有 V2 工作台打开「安卓设备」页。",
-        "readback": "回到旧壳的「安卓设备」页读取同一对象。"
+        "kind": "native",
+        "panel": "android",
+        "focus": "android-title",
+        "hint": "展开受控 Unicode 输入，核对配对凭据引用与组件校验值。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6267,18 +7321,17 @@
           "ref": "android"
         }
       ],
-      "availability": "已授权设备。",
-      "reach": "legacy",
+      "availability": "已有设备授权、运行授权或待复核的输入环境。",
+      "reach": "native",
       "target": "设备与终端 → 安卓",
       "card": "W14",
       "anchor": "#feature=android.revoke",
       "actions": [
         {
-          "name": "撤销授权并恢复环境",
+          "name": "撤销设备授权",
           "fields": [
             "grant_id",
-            "access_id",
-            "environment_id"
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -6287,19 +7340,69 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/grants"
+          }
+        },
+        {
+          "name": "撤销运行授权",
+          "fields": [
+            "access_id",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/android/access/{access_id}/revoke"
+          },
+          "readback": {
+            "method": "GET",
             "path": "/api/v1/agents/{agent_id}/android/access"
+          }
+        },
+        {
+          "name": "读取恢复环境",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/environments"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/android/environments"
+          }
+        },
+        {
+          "name": "准备恢复或核查",
+          "fields": [
+            "environment_id",
+            "consent",
+            "session_id",
+            "request_id",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/android/environments/{environment_id}/restore"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/android.js#android-revoke"
+        "web/ui/v2/android.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "android",
-        "page_label": "安卓设备",
-        "hint": "在现有 V2 工作台打开「安卓设备」页。",
-        "readback": "回到旧壳的「安卓设备」页读取同一对象。"
+        "kind": "native",
+        "panel": "android",
+        "focus": "android-title",
+        "hint": "可撤销当前设备或指定运行授权，并检查辅助输入恢复状态。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6319,17 +7422,18 @@
         }
       ],
       "page_anchor": "#feature=desktop",
-      "availability": "本机桌面提供者可用；macOS／Windows／Linux 能力不同。",
-      "reach": "legacy",
+      "availability": "按提供者和目标可用的能力启用按钮。保存截图需要会话。",
+      "reach": "native",
       "target": "设备与终端 → 桌面",
       "card": "W14",
       "anchor": "#feature=desktop.observe",
       "actions": [
         {
-          "name": "列出并观察目标窗口",
+          "name": "列出窗口",
           "fields": [
-            "platform",
-            "title"
+            "view_id",
+            "consent",
+            "limit"
           ],
           "contract": {
             "type": "http",
@@ -6342,9 +7446,49 @@
           }
         },
         {
-          "name": "截取桌面画面",
+          "name": "核验窗口",
           "fields": [
-            "target"
+            "consent",
+            "view_id",
+            "snapshot_id",
+            "target_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/desktop/verify"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop"
+          }
+        },
+        {
+          "name": "读取界面",
+          "fields": [
+            "consent",
+            "view_id",
+            "snapshot_id",
+            "target_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/desktop/observe"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop"
+          }
+        },
+        {
+          "name": "保存截图",
+          "fields": [
+            "consent",
+            "view_id",
+            "snapshot_id",
+            "target_id",
+            "session_id"
           ],
           "contract": {
             "type": "http",
@@ -6353,19 +7497,80 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures"
+          }
+        },
+        {
+          "name": "释放窗口观察",
+          "fields": [
+            "view_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/desktop/snapshot"
+          },
+          "readback": {
+            "method": "GET",
             "path": "/api/v1/agents/{agent_id}/desktop"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/desktop.js#desktop-captures"
+        "web/ui/v2/desktop.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "desktop",
-        "page_label": "桌面能力",
-        "hint": "在现有 V2 工作台打开「桌面能力」页。",
-        "readback": "回到旧壳的「桌面能力」页读取同一对象。"
+        "kind": "native",
+        "panel": "desktop",
+        "focus": "desktop-title",
+        "hint": "显式列举窗口，核验身份后分别读取界面或保存截图。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
+      }
+    },
+    {
+      "id": "desktop.status",
+      "name": "桌面记录状态",
+      "group": "devices",
+      "aliases": [
+        "桌面状态",
+        "桌面授权",
+        "桌面记录"
+      ],
+      "sources": [
+        {
+          "kind": "v2_page",
+          "ref": "desktop"
+        }
+      ],
+      "availability": "已连接实例。",
+      "reach": "native",
+      "target": "桌面能力 → 读取记录状态",
+      "card": "W17",
+      "anchor": "#feature=desktop.status",
+      "actions": [
+        {
+          "name": "读取桌面状态",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop"
+          }
+        }
+      ],
+      "evidence": [
+        "web/ui/v2/desktop.js"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "desktop",
+        "focus": "desktop-read-status",
+        "hint": "显式读取当前 Agent 保存的桌面状态。",
+        "readback": "回读实例记录及其保存的状态，不重新开启观察。"
       }
     },
     {
@@ -6383,17 +7588,19 @@
           "ref": "desktop"
         }
       ],
-      "availability": "需要所有者授权的控制范围。",
-      "reach": "legacy",
+      "availability": "捕获与控制由对应平台提供者和具体目标授权。",
+      "reach": "native",
       "target": "设备与终端 → 桌面",
       "card": "W14",
       "anchor": "#feature=desktop.control",
       "actions": [
         {
-          "name": "开启或关闭控制范围",
+          "name": "申请门户控制",
           "fields": [
-            "target",
-            "consented"
+            "view_id",
+            "consent",
+            "purpose",
+            "devices"
           ],
           "contract": {
             "type": "http",
@@ -6404,17 +7611,73 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/desktop/control"
           }
+        },
+        {
+          "name": "读取控制许可",
+          "fields": [
+            "view_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop/control"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop/control"
+          }
+        },
+        {
+          "name": "结束控制许可",
+          "fields": [
+            "view_id",
+            "grant_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/desktop/control"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop/control"
+          }
+        },
+        {
+          "name": "准备桌面动作",
+          "fields": [
+            "consent",
+            "view_id",
+            "snapshot_id",
+            "target_id",
+            "kind",
+            "text",
+            "observation_id",
+            "node_id",
+            "session_id",
+            "request_id",
+            "takeover"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/desktop/actions"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/desktop.js#desktop-control-open"
+        "web/ui/v2/desktop.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "desktop",
-        "page_label": "桌面能力",
-        "hint": "在现有 V2 工作台打开「桌面能力」页。",
-        "readback": "回到旧壳的「桌面能力」页读取同一对象。"
+        "kind": "native",
+        "panel": "desktop",
+        "focus": "desktop-title",
+        "hint": "核对可用的控制能力。语义或前台动作进入逐次审批。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6432,16 +7695,17 @@
           "ref": "desktop"
         }
       ],
-      "availability": "需要桌面门户授权。",
-      "reach": "legacy",
+      "availability": "需要平台提供 Wayland 共享，系统授权由所有者确认。",
+      "reach": "native",
       "target": "设备与终端 → 桌面",
       "card": "W14",
       "anchor": "#feature=desktop.portal",
       "actions": [
         {
-          "name": "开启或关闭门户",
+          "name": "选择共享窗口",
           "fields": [
-            "query"
+            "view_id",
+            "consent"
           ],
           "contract": {
             "type": "http",
@@ -6452,17 +7716,66 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/desktop/portal"
           }
+        },
+        {
+          "name": "查询共享状态",
+          "fields": [
+            "view_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop/portal"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop/portal"
+          }
+        },
+        {
+          "name": "保存共享窗口单帧",
+          "fields": [
+            "view_id",
+            "consent",
+            "grant_id",
+            "session_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/desktop/portal/capture"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures"
+          }
+        },
+        {
+          "name": "撤销共享",
+          "fields": [
+            "view_id",
+            "grant_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/desktop/portal"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop/portal"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/desktop.js#desktop-portal-open"
+        "web/ui/v2/desktop.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "desktop",
-        "page_label": "桌面能力",
-        "hint": "在现有 V2 工作台打开「桌面能力」页。",
-        "readback": "回到旧壳的「桌面能力」页读取同一对象。"
+        "kind": "native",
+        "panel": "desktop",
+        "focus": "desktop-title",
+        "hint": "在 Wayland 桌面页显式选择共享窗口，查询状态后保存单帧。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6479,16 +7792,33 @@
           "ref": "desktop"
         }
       ],
-      "availability": "已连接实例；设备不可用时仍要能到达设置与诊断。",
-      "reach": "legacy",
+      "availability": "已连接实例。支持范围由提供者和系统权限决定。",
+      "reach": "native",
       "target": "设备与终端 → 桌面",
       "card": "W14",
       "anchor": "#feature=desktop.probe",
       "actions": [
         {
-          "name": "探测桌面提供者",
+          "name": "建立隔离视图",
           "fields": [
-            "platform"
+            "view_id",
+            "consent"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/desktop/view"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/desktop"
+          }
+        },
+        {
+          "name": "检查能力",
+          "fields": [
+            "view_id",
+            "consent"
           ],
           "contract": {
             "type": "http",
@@ -6502,14 +7832,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/desktop.js#desktop-probe"
+        "web/ui/v2/desktop.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "desktop",
-        "page_label": "桌面能力",
-        "hint": "在现有 V2 工作台打开「桌面能力」页。",
-        "readback": "回到旧壳的「桌面能力」页读取同一对象。"
+        "kind": "native",
+        "panel": "desktop",
+        "focus": "desktop-title",
+        "hint": "打开当前会话的桌面视图，显式检查提供者能力。",
+        "readback": "在面板核对当前授权、观察或已登记动作回执。"
       }
     },
     {
@@ -6528,16 +7858,29 @@
         }
       ],
       "page_anchor": "#feature=terminals",
-      "availability": "需要所有者身份；先恢复输出再接受输入。",
-      "reach": "legacy",
+      "availability": "需要服务端已配置工作区及可用 Shell。",
+      "reach": "native",
       "target": "设备与终端 → 所有者终端",
       "card": "W15",
       "anchor": "#feature=terminals.sessions",
       "actions": [
         {
-          "name": "列出终端与可选 shell",
+          "name": "查看终端选项",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/options"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/options"
+          }
+        },
+        {
+          "name": "列出终端",
           "fields": [
-            "shell"
+            "after"
           ],
           "contract": {
             "type": "http",
@@ -6546,14 +7889,17 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/terminals/options"
+            "path": "/api/v1/agents/{agent_id}/terminals"
           }
         },
         {
-          "name": "新建终端会话",
+          "name": "创建终端",
           "fields": [
+            "operation_id",
             "shell",
-            "cwd"
+            "rows",
+            "cols",
+            "trust"
           ],
           "contract": {
             "type": "http",
@@ -6564,17 +7910,47 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}"
           }
+        },
+        {
+          "name": "读取终端",
+          "fields": [
+            "terminal_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}"
+          }
+        },
+        {
+          "name": "核查启动回执",
+          "fields": [
+            "operation_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-operations/{operation_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/terminals.js#terminal-create"
+        "web/ui/v2/terminals.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "terminals",
-        "page_label": "所有者终端",
-        "hint": "在现有 V2 工作台打开「所有者终端」页。",
-        "readback": "回到旧壳的「所有者终端」页读取同一对象。"
+        "kind": "native",
+        "panel": "terminals",
+        "focus": "terminals-title",
+        "hint": "核对工作区与 Shell，显式信任后才能启动进程。",
+        "readback": "在终端页重读进程状态、输出或同一操作回执。"
       }
     },
     {
@@ -6592,14 +7968,14 @@
           "ref": "terminals"
         }
       ],
-      "availability": "已有终端会话；连接是显式动作。",
-      "reach": "legacy",
+      "availability": "已有运行或可读取状态的终端，分离需要当前连接。",
+      "reach": "native",
       "target": "设备与终端 → 所有者终端",
       "card": "W15",
       "anchor": "#feature=terminals.attach",
       "actions": [
         {
-          "name": "连接终端",
+          "name": "连接并恢复输出",
           "fields": [
             "terminal_id"
           ],
@@ -6614,9 +7990,10 @@
           }
         },
         {
-          "name": "分离终端",
+          "name": "分离视图连接",
           "fields": [
-            "terminal_id"
+            "terminal_id",
+            "connection_id"
           ],
           "contract": {
             "type": "http",
@@ -6630,14 +8007,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/terminals.js#terminal-attach"
+        "web/ui/v2/terminals.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "terminals",
-        "page_label": "所有者终端",
-        "hint": "在现有 V2 工作台打开「所有者终端」页。",
-        "readback": "回到旧壳的「所有者终端」页读取同一对象。"
+        "kind": "native",
+        "panel": "terminals",
+        "focus": "terminals-title",
+        "hint": "选终端后显式连接；离开面板会自动分离该视图连接。",
+        "readback": "在终端页重读进程状态、输出或同一操作回执。"
       }
     },
     {
@@ -6654,17 +8031,19 @@
           "ref": "terminals"
         }
       ],
-      "availability": "终端已连接；重连后先读状态与输出，不重放输入。",
-      "reach": "legacy",
+      "availability": "需要当前有效的终端连接。未知回执先查询或核查。",
+      "reach": "native",
       "target": "设备与终端 → 所有者终端",
       "card": "W15",
       "anchor": "#feature=terminals.input",
       "actions": [
         {
-          "name": "发送输入",
+          "name": "发送明确输入",
           "fields": [
             "terminal_id",
-            "text"
+            "operation_id",
+            "connection_id",
+            "data"
           ],
           "contract": {
             "type": "http",
@@ -6673,19 +8052,35 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/output"
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/operations/{operation_id}"
+          }
+        },
+        {
+          "name": "查询最后操作回执",
+          "fields": [
+            "terminal_id",
+            "operation_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/operations/{operation_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/operations/{operation_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/terminals.js#terminal-send"
+        "web/ui/v2/terminals.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "terminals",
-        "page_label": "所有者终端",
-        "hint": "在现有 V2 工作台打开「所有者终端」页。",
-        "readback": "回到旧壳的「所有者终端」页读取同一对象。"
+        "kind": "native",
+        "panel": "terminals",
+        "focus": "terminals-title",
+        "hint": "用独立输入区确认发送，含回车的文本逐次确认。",
+        "readback": "在终端页重读进程状态、输出或同一操作回执。"
       }
     },
     {
@@ -6703,8 +8098,8 @@
           "ref": "terminals"
         }
       ],
-      "availability": "终端已连接。",
-      "reach": "legacy",
+      "availability": "终端已连接，输出游标属于该连接。",
+      "reach": "native",
       "target": "设备与终端 → 所有者终端",
       "card": "W15",
       "anchor": "#feature=terminals.output",
@@ -6713,7 +8108,9 @@
           "name": "读取输出",
           "fields": [
             "terminal_id",
-            "cursor"
+            "connection_id",
+            "stream_id",
+            "after"
           ],
           "contract": {
             "type": "http",
@@ -6722,19 +8119,19 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/output"
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/terminals.js#terminal-screen"
+        "web/ui/v2/terminals.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "terminals",
-        "page_label": "所有者终端",
-        "hint": "在现有 V2 工作台打开「所有者终端」页。",
-        "readback": "回到旧壳的「所有者终端」页读取同一对象。"
+        "kind": "native",
+        "panel": "terminals",
+        "focus": "terminals-title",
+        "hint": "重新连接时从服务端输出游标恢复，界面显示缺口。",
+        "readback": "在终端页重读进程状态、输出或同一操作回执。"
       }
     },
     {
@@ -6752,33 +8149,20 @@
           "ref": "terminals"
         }
       ],
-      "availability": "终端已连接。",
-      "reach": "legacy",
+      "availability": "同步需要当前连接。结束操作绑定终端修订。",
+      "reach": "native",
       "target": "设备与终端 → 所有者终端",
       "card": "W15",
       "anchor": "#feature=terminals.close",
       "actions": [
         {
-          "name": "关闭终端",
-          "fields": [
-            "terminal_id"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "POST",
-            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/close"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/terminals"
-          }
-        },
-        {
-          "name": "调整终端尺寸",
+          "name": "同步视区尺寸",
           "fields": [
             "terminal_id",
-            "rows",
-            "cols"
+            "operation_id",
+            "connection_id",
+            "cols",
+            "rows"
           ],
           "contract": {
             "type": "http",
@@ -6787,20 +8171,36 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/operations/{operation_id}"
+          }
+        },
+        {
+          "name": "请求结束并回收",
+          "fields": [
+            "terminal_id",
+            "operation_id",
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/close"
+          },
+          "readback": {
+            "method": "GET",
             "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/terminals.js#terminal-close",
-        "web/ui/v2/terminals.js#terminal-resize"
+        "web/ui/v2/terminals.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "terminals",
-        "page_label": "所有者终端",
-        "hint": "在现有 V2 工作台打开「所有者终端」页。",
-        "readback": "回到旧壳的「所有者终端」页读取同一对象。"
+        "kind": "native",
+        "panel": "terminals",
+        "focus": "terminals-title",
+        "hint": "连接时可手动同步尺寸；结束进程前核对目标会话。",
+        "readback": "在终端页重读进程状态、输出或同一操作回执。"
       }
     },
     {
@@ -6818,18 +8218,70 @@
           "ref": "terminals"
         }
       ],
-      "availability": "终端产生过未知操作。",
-      "reach": "legacy",
+      "availability": "已有结果未知的终端操作；是否允许核查由服务端判断。",
+      "reach": "native",
       "target": "设备与终端 → 终端核查",
       "card": "W15",
       "anchor": "#feature=terminals.reviews",
       "actions": [
         {
-          "name": "提交终端操作核查",
+          "name": "列出待核查操作",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-reviews"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-reviews"
+          }
+        },
+        {
+          "name": "读取核查来源",
+          "fields": [
+            "operation_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}"
+          }
+        },
+        {
+          "name": "读取历史核查",
+          "fields": [
+            "operation_id",
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}/history"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/terminal-reviews/{operation_id}/history"
+          }
+        },
+        {
+          "name": "登记独立核查",
           "fields": [
             "operation_id",
             "decision",
-            "evidence"
+            "evidence",
+            "acknowledge_limits",
+            "review_id",
+            "revision",
+            "history_epoch",
+            "fingerprint",
+            "policy"
           ],
           "contract": {
             "type": "http",
@@ -6842,7 +8294,7 @@
           }
         },
         {
-          "name": "移除核查证据",
+          "name": "清除核查说明",
           "fields": [
             "operation_id",
             "review_id"
@@ -6859,14 +8311,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/terminal-reviews.js#submit"
+        "web/ui/v2/terminal-reviews.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "terminals",
-        "page_label": "所有者终端",
-        "hint": "在现有 V2 工作台打开「所有者终端」页。",
-        "readback": "回到旧壳的「所有者终端」页读取同一对象。"
+        "kind": "native",
+        "panel": "terminals",
+        "focus": "terminals-title",
+        "hint": "展开未知终端核查，选择回执、提交证据或清除说明。",
+        "readback": "在终端页重读进程状态、输出或同一操作回执。"
       }
     },
     {
@@ -6931,7 +8383,7 @@
         }
       ],
       "availability": "已连接实例；空实例也要能创建。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 运行设置",
       "card": "W05",
       "anchor": "#feature=workspace.create",
@@ -6953,14 +8405,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#new-agent"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "settings",
-        "page_label": "设置",
-        "hint": "在现有 V2 工作台打开「设置」页。",
-        "readback": "回到旧壳的「设置」页读取同一对象。"
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "agent-name-input",
+        "hint": "凭所有者连接打开新空间表单。创建后切换过去。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -6978,7 +8430,7 @@
         }
       ],
       "availability": "已存在空间；重命名带修订。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 运行设置",
       "card": "W05",
       "anchor": "#feature=workspace.rename",
@@ -7002,14 +8454,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#rename-agent"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "settings",
-        "page_label": "设置",
-        "hint": "在现有 V2 工作台打开「设置」页。",
-        "readback": "回到旧壳的「设置」页读取同一对象。"
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "agent-name-input",
+        "hint": "打开当前空间的重命名表单，保存使用当前修订。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -7261,7 +8713,7 @@
     },
     {
       "id": "models.template",
-      "name": "供应商模板与配置预览",
+      "name": "供应商模型预置",
       "group": "settings",
       "aliases": [
         "模板",
@@ -7274,54 +8726,55 @@
           "ref": "models"
         }
       ],
-      "availability": "已连接实例；首次空配置也能按模板建档。",
-      "reach": "legacy",
+      "availability": "已连接实例。预置取自仓库现有供应商表，可按账号调整。",
+      "reach": "native",
       "target": "空间与设置 → 模型",
       "card": "W05",
       "anchor": "#feature=models.template",
       "actions": [
         {
-          "name": "读取供应商模板",
+          "name": "预填并核对模型字段",
           "fields": [
-            "type"
+            "provider",
+            "model",
+            "base_url",
+            "name"
           ],
           "contract": {
-            "type": "http",
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/configurations/template"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/configurations/template"
+            "type": "local",
+            "storage": "memory",
+            "behavior": "选择预置只填充模型草稿。"
           }
         },
         {
-          "name": "预览配置改动",
+          "name": "保存模型配置",
           "fields": [
-            "type",
-            "fields"
+            "name",
+            "model",
+            "base_url",
+            "credential_ref"
           ],
           "contract": {
             "type": "http",
             "method": "POST",
-            "path": "/api/v1/agents/{agent_id}/configurations/preview"
+            "path": "/api/v1/agents/{agent_id}/configurations"
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/configurations/template"
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/models.js#mo-providers",
-        "web/ui/v2/configuration.js#apply-preset"
+        "web/ui/v2/models.js#PROVIDERS",
+        "WorkWeb/ui/app.js#applyModelPreset"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "models",
-        "page_label": "模型接入",
-        "hint": "在现有 V2 工作台打开「模型接入」页。",
-        "readback": "回到旧壳的「模型接入」页读取同一对象。"
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "model-provider",
+        "hint": "在新建模型中选择供应商和模型，只预填字段。可继续修改后保存。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -7340,7 +8793,7 @@
         }
       ],
       "availability": "已有模型档案；探测会真实调用供应商。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 模型",
       "card": "W05",
       "anchor": "#feature=models.probe",
@@ -7362,14 +8815,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/models.js#mo-test"
+        "web/ui/v2/models.js#mo-test",
+        "WorkWeb/ui/configuration-page.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "models",
-        "page_label": "模型接入",
-        "hint": "在现有 V2 工作台打开「模型接入」页。",
-        "readback": "回到旧壳的「模型接入」页读取同一对象。"
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "configuration-probe",
+        "hint": "配置与运行设置 → 模型 → 选择已保存配置后显式探测",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     },
     {
@@ -7398,12 +8852,8 @@
         {
           "name": "读取与保存设置",
           "fields": [
-            "workspace",
-            "daily_budget",
-            "max_steps",
-            "disabled_tools",
-            "persona",
-            "model_profile_id"
+            "revision",
+            "value"
           ],
           "contract": {
             "type": "http",
@@ -7417,14 +8867,15 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#saveSettings"
+        "WorkWeb/ui/api.js#saveSettings",
+        "WorkWeb/ui/configuration-page.js"
       ],
       "destination": {
         "kind": "native",
-        "panel": "conversation",
-        "focus": "connection-status",
-        "hint": "设置中心的运行设置",
-        "readback": "在「conversation」面板读取同一对象。"
+        "panel": "configurations",
+        "focus": "runtime-tab",
+        "hint": "配置与运行设置 → 运行设置",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     },
     {
@@ -7444,7 +8895,7 @@
         }
       ],
       "availability": "已连接实例；需要可用模型档案。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 路由",
       "card": "W05",
       "anchor": "#feature=settings.routing",
@@ -7468,14 +8919,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/routing.js#route-form"
+        "web/ui/v2/routing.js#route-form",
+        "WorkWeb/ui/app.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "settings",
-        "page_label": "设置",
-        "hint": "在现有 V2 工作台打开「设置」页。",
-        "readback": "回到旧壳的「设置」页读取同一对象。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "route-default",
+        "hint": "实例设置 → 路由与预算",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     },
     {
@@ -7495,7 +8947,7 @@
         }
       ],
       "availability": "需要所有者身份；秘密只走专用控件。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 凭据",
       "card": "W05",
       "anchor": "#feature=settings.credentials",
@@ -7535,14 +8987,15 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/credentials.js#credential-register"
+        "web/ui/v2/credentials.js#credential-register",
+        "WorkWeb/ui/app.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "settings",
-        "page_label": "设置",
-        "hint": "在现有 V2 工作台打开「设置」页。",
-        "readback": "回到旧壳的「设置」页读取同一对象。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "credential-select",
+        "hint": "实例设置 → 凭据登记与核查",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     },
     {
@@ -7654,19 +9107,18 @@
         }
       ],
       "availability": "已连接实例；配置类型为 channel。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 配置",
       "card": "W05",
       "anchor": "#feature=settings.channels",
       "actions": [
         {
-          "name": "新建或修改渠道配置",
+          "name": "新建渠道配置",
           "fields": [
+            "kind",
             "name",
-            "driver",
-            "endpoint",
-            "account",
-            "credential_ref"
+            "enabled",
+            "value"
           ],
           "contract": {
             "type": "http",
@@ -7677,17 +9129,67 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
           }
+        },
+        {
+          "name": "编辑渠道配置",
+          "fields": [
+            "name",
+            "enabled",
+            "revision",
+            "value"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          }
+        },
+        {
+          "name": "归档渠道配置",
+          "fields": [
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          }
+        },
+        {
+          "name": "读取渠道修订历史",
+          "fields": [
+            "after",
+            "limit"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/configuration.js#channel-driver"
+        "web/ui/v2/configuration.js#channel-driver",
+        "WorkWeb/ui/configuration-page.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "settings",
-        "page_label": "设置",
-        "hint": "在现有 V2 工作台打开「设置」页。",
-        "readback": "回到旧壳的「设置」页读取同一对象。"
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "configuration-kind",
+        "hint": "配置与运行设置 → 渠道",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     },
     {
@@ -7706,38 +9208,89 @@
         }
       ],
       "availability": "已连接实例；配置类型为 preset。",
-      "reach": "legacy",
+      "reach": "native",
       "target": "空间与设置 → 配置",
       "card": "W05",
       "anchor": "#feature=settings.presets",
       "actions": [
         {
-          "name": "读取与保存预设正文",
+          "name": "新建文本预设配置",
           "fields": [
-            "config_id",
-            "content",
+            "kind",
+            "name",
+            "enabled",
+            "value"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/configurations"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          }
+        },
+        {
+          "name": "编辑文本预设配置",
+          "fields": [
+            "name",
+            "enabled",
+            "revision",
+            "value"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          }
+        },
+        {
+          "name": "归档文本预设配置",
+          "fields": [
             "revision"
           ],
           "contract": {
             "type": "http",
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/preset"
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/preset"
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          }
+        },
+        {
+          "name": "读取文本预设修订历史",
+          "fields": [
+            "after",
+            "limit"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/configuration.js#preset-content"
+        "web/ui/v2/configuration.js#preset-content",
+        "WorkWeb/ui/configuration-page.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "settings",
-        "page_label": "设置",
-        "hint": "在现有 V2 工作台打开「设置」页。",
-        "readback": "回到旧壳的「设置」页读取同一对象。"
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "configuration-kind",
+        "hint": "配置与运行设置 → 文本预设",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     },
     {
@@ -7756,14 +9309,14 @@
         }
       ],
       "page_anchor": "#feature=capabilities",
-      "availability": "已连接实例；缺设备或凭据时仍能发现功能。",
+      "availability": "连接实例后读取。",
       "reach": "native",
       "target": "运维 → 能力报告",
       "card": "W16",
       "anchor": "#feature=capabilities.summary",
       "actions": [
         {
-          "name": "读取能力域摘要",
+          "name": "读取能力报告",
           "fields": [],
           "contract": {
             "type": "http",
@@ -7777,14 +9330,14 @@
         }
       ],
       "evidence": [
-        "WorkWeb/ui/api.js#capabilities"
+        "web/ui/v2/capabilities.js"
       ],
       "destination": {
         "kind": "native",
-        "panel": "files",
-        "focus": "work-more",
-        "hint": "工具与文件页的「实例能力」",
-        "readback": "在「files」面板读取同一对象。"
+        "panel": "capabilities",
+        "focus": "capabilities-title",
+        "hint": "展开能力域核对状态、限制与实际数据，并可进入配置。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -7848,8 +9401,8 @@
           "ref": "operations"
         }
       ],
-      "availability": "需要所有者身份；轮换后重新认证。",
-      "reach": "legacy",
+      "availability": "需要有效所有者连接。",
+      "reach": "native",
       "target": "运维 → 所有者会话与令牌",
       "card": "W16",
       "anchor": "#feature=tokens.rotate",
@@ -7869,14 +9422,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/tokens.js#token-rotate"
+        "web/ui/v2/tokens.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "tokens",
-        "page_label": "令牌",
-        "hint": "在现有 V2 工作台打开「令牌」页。",
-        "readback": "回到旧壳的「令牌」页读取同一对象。"
+        "kind": "native",
+        "panel": "tokens",
+        "focus": "tokens-title",
+        "hint": "显式确认轮换。新令牌随回执显示一次，离页清除显示。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -7894,8 +9447,8 @@
           "ref": "operations"
         }
       ],
-      "availability": "需要所有者身份。",
-      "reach": "legacy",
+      "availability": "需要有效所有者连接。",
+      "reach": "native",
       "target": "运维 → 所有者会话与令牌",
       "card": "W16",
       "anchor": "#feature=tokens.sessions",
@@ -7915,14 +9468,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/tokens.js#token-sessions"
+        "web/ui/v2/tokens.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "tokens",
-        "page_label": "令牌",
-        "hint": "在现有 V2 工作台打开「令牌」页。",
-        "readback": "回到旧壳的「令牌」页读取同一对象。"
+        "kind": "native",
+        "panel": "tokens",
+        "focus": "tokens-title",
+        "hint": "核对当前与历史所有者会话。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -7990,14 +9543,14 @@
           "ref": "operations"
         }
       ],
-      "availability": "已连接实例；实例级诊断页待接。",
-      "reach": "legacy",
+      "availability": "需要有效所有者连接。",
+      "reach": "native",
       "target": "运维 → 诊断与维护",
       "card": "W16",
       "anchor": "#feature=logs.instance",
       "actions": [
         {
-          "name": "按条件筛选实例日志",
+          "name": "查询实例日志",
           "fields": [
             "level",
             "component",
@@ -8017,7 +9570,7 @@
           }
         },
         {
-          "name": "读取实例指标",
+          "name": "读取运行指标",
           "fields": [],
           "contract": {
             "type": "http",
@@ -8031,15 +9584,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/operations.js#log-list",
-        "web/ui/v2/operations.js#metrics-status"
+        "WorkWeb/ui/administration-pages.js#mountLogs"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "logs",
-        "page_label": "诊断日志",
-        "hint": "在现有 V2 工作台打开「诊断日志」页。",
-        "readback": "回到旧壳的「诊断日志」页读取同一对象。"
+        "kind": "native",
+        "panel": "logs",
+        "focus": "logs-title",
+        "hint": "按等级、组件、运行和时间查询，查看结构化日志与实例指标。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8057,14 +9609,14 @@
           "ref": "operations"
         }
       ],
-      "availability": "已连接实例；诊断包需要区分下载与执行。",
-      "reach": "legacy",
+      "availability": "需要有效所有者连接。",
+      "reach": "native",
       "target": "运维 → 诊断与维护",
       "card": "W16",
       "anchor": "#feature=logs.diagnostics",
       "actions": [
         {
-          "name": "获取诊断包",
+          "name": "下载诊断包",
           "fields": [],
           "contract": {
             "type": "http",
@@ -8078,14 +9630,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/operations.js#export-diagnostics"
+        "web/ui/v2/operations.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "logs",
-        "page_label": "诊断日志",
-        "hint": "在现有 V2 工作台打开「诊断日志」页。",
-        "readback": "回到旧壳的「诊断日志」页读取同一对象。"
+        "kind": "native",
+        "panel": "logs",
+        "focus": "logs-title",
+        "hint": "在运行指标下手动导出诊断包。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8104,18 +9656,16 @@
         }
       ],
       "page_anchor": "#feature=audit",
-      "availability": "已连接实例；按授权范围筛选。",
-      "reach": "legacy",
+      "availability": "需要有效所有者连接。",
+      "reach": "native",
       "target": "运维 → 审计",
       "card": "W16",
       "anchor": "#feature=audit.list",
       "actions": [
         {
-          "name": "查询审计事件",
+          "name": "读取当前空间审计",
           "fields": [
-            "agent_id",
-            "cursor",
-            "query"
+            "cursor"
           ],
           "contract": {
             "type": "http",
@@ -8124,19 +9674,34 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/audit"
+          }
+        },
+        {
+          "name": "读取实例审计",
+          "fields": [
+            "cursor"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/system/audit"
+          },
+          "readback": {
+            "method": "GET",
             "path": "/api/v1/system/audit"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#audit-list"
+        "WorkWeb/ui/administration-pages.js#mountAudit"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "audit",
-        "page_label": "审计记录",
-        "hint": "在现有 V2 工作台打开「审计记录」页。",
-        "readback": "回到旧壳的「审计记录」页读取同一对象。"
+        "kind": "native",
+        "panel": "audit",
+        "focus": "audit-title",
+        "hint": "选择当前空间或整个实例，翻页、查看和导出已筛选事件。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8154,17 +9719,33 @@
           "ref": "operations"
         }
       ],
-      "availability": "已连接实例；留存预览只读。",
-      "reach": "legacy",
+      "availability": "运行固定要求指定本空间运行编号。",
+      "reach": "native",
       "target": "运维 → 审计",
       "card": "W16",
       "anchor": "#feature=audit.retention",
       "actions": [
         {
-          "name": "预览留存并固定运行",
+          "name": "读取运行保留状态",
+          "fields": [
+            "run_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/retention"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/retention"
+          }
+        },
+        {
+          "name": "固定或取消固定",
           "fields": [
             "run_id",
-            "pinned"
+            "pinned",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -8173,19 +9754,51 @@
           },
           "readback": {
             "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runs/{run_id}/retention"
+          }
+        },
+        {
+          "name": "读取审计保留预览",
+          "fields": [
+            "cursor",
+            "as_of"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
             "path": "/api/v1/agents/{agent_id}/audit/retention-preview"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/audit/retention-preview"
+          }
+        },
+        {
+          "name": "读取事件保留预览",
+          "fields": [
+            "cursor",
+            "as_of"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/events/retention-preview"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/events/retention-preview"
           }
         }
       ],
       "evidence": [
-        "web/ui/v2/main.js#run-retention-status"
+        "WorkWeb/ui/administration-pages.js#mountAudit"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "audit",
-        "page_label": "审计记录",
-        "hint": "在现有 V2 工作台打开「审计记录」页。",
-        "readback": "回到旧壳的「审计记录」页读取同一对象。"
+        "kind": "native",
+        "panel": "audit",
+        "focus": "audit-title",
+        "hint": "查看或固定指定运行。在指标与诊断页查看保留候选。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8203,16 +9816,20 @@
           "ref": "operations"
         }
       ],
-      "availability": "已连接实例；部分维护作业需要独占实例。",
-      "reach": "legacy",
+      "availability": "重建需要文档和当前修订，续跑需要已确认擦除任务。",
+      "reach": "native",
       "target": "运维 → 诊断与维护",
       "card": "W16",
       "anchor": "#feature=maintenance.jobs",
       "actions": [
         {
-          "name": "列出并启动维护作业",
+          "name": "登记维护",
           "fields": [
-            "kind"
+            "kind",
+            "key",
+            "document_id",
+            "revision",
+            "erasure_job_id"
           ],
           "contract": {
             "type": "http",
@@ -8225,9 +9842,40 @@
           }
         },
         {
-          "name": "取消维护作业",
+          "name": "查维护队列",
+          "fields": [
+            "after"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/maintenance"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/maintenance"
+          }
+        },
+        {
+          "name": "读维护回执",
           "fields": [
             "job_id"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/maintenance/{job_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/maintenance/{job_id}"
+          }
+        },
+        {
+          "name": "请求取消",
+          "fields": [
+            "job_id",
+            "revision"
           ],
           "contract": {
             "type": "http",
@@ -8241,14 +9889,14 @@
         }
       ],
       "evidence": [
-        "web/ui/v2/maintenance.js#maintenance-list"
+        "WorkWeb/ui/administration-pages.js#mountLogs"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "logs",
-        "page_label": "诊断日志",
-        "hint": "在现有 V2 工作台打开「诊断日志」页。",
-        "readback": "回到旧壳的「诊断日志」页读取同一对象。"
+        "kind": "native",
+        "panel": "logs",
+        "focus": "logs-title",
+        "hint": "在维护任务中选择索引重建或续跑已确认擦除，确认后查看回执。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8266,17 +9914,29 @@
           "ref": "operations"
         }
       ],
-      "availability": "已连接实例；调试有时长上限。",
-      "reach": "legacy",
+      "availability": "需要有效所有者连接。调试有服务端时长与容量约束。",
+      "reach": "native",
       "target": "运维 → 诊断与维护",
       "card": "W16",
       "anchor": "#feature=debug.session",
       "actions": [
         {
-          "name": "开启临时调试",
+          "name": "读取调试状态",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/debug"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/debug"
+          }
+        },
+        {
+          "name": "开启限时调试",
           "fields": [
-            "duration_seconds",
-            "components"
+            "duration_s"
           ],
           "contract": {
             "type": "http",
@@ -8285,11 +9945,11 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/debug/{operation_id}/logs"
+            "path": "/api/v1/agents/{agent_id}/debug"
           }
         },
         {
-          "name": "停止并清理调试",
+          "name": "停止调试",
           "fields": [
             "operation_id"
           ],
@@ -8302,18 +9962,33 @@
             "method": "GET",
             "path": "/api/v1/agents/{agent_id}/debug"
           }
+        },
+        {
+          "name": "读取调试记录",
+          "fields": [
+            "operation_id",
+            "cursor"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/debug/{operation_id}/logs"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/debug"
+          }
         }
       ],
       "evidence": [
-        "web/ui/v2/operations.js#start-debug",
-        "web/ui/v2/operations.js#stop-debug"
+        "web/ui/v2/operations.js"
       ],
       "destination": {
-        "kind": "legacy",
-        "page": "logs",
-        "page_label": "诊断日志",
-        "hint": "在现有 V2 工作台打开「诊断日志」页。",
-        "readback": "回到旧壳的「诊断日志」页读取同一对象。"
+        "kind": "native",
+        "panel": "logs",
+        "focus": "logs-title",
+        "hint": "选择时长开启当前空间调试，可主动停止并分批读取。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8434,17 +10109,28 @@
           "ref": "protocol"
         }
       ],
-      "availability": "同源可达；challenge 由协议提供。",
-      "reach": "missing_control",
+      "availability": "需要能访问实例。",
+      "reach": "native",
       "target": "运维 → 诊断与维护",
       "card": "W16",
       "anchor": "#feature=protocol.health",
       "actions": [
         {
-          "name": "读取探测结果",
-          "fields": [
-            "challenge"
-          ],
+          "name": "检查存活",
+          "fields": [],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/health/live"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/health/live"
+          }
+        },
+        {
+          "name": "检查就绪",
+          "fields": [],
           "contract": {
             "type": "http",
             "method": "GET",
@@ -8452,19 +10138,19 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/health/live"
+            "path": "/health/ready"
           }
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_API_MAP.md#W16"
+        "WorkWeb/ui/api.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "存活与就绪探测是协议入口，没有面向用户的独立面板。",
-        "next": "在旧工作台的诊断日志页核对实例状态。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在旧工作台的诊断日志页核对实例状态。"
+        "kind": "native",
+        "panel": "capabilities",
+        "focus": "probe-readiness",
+        "hint": "在能力报告中逐次检查存活和就绪。",
+        "readback": "在对应 WorkWeb 面板核对实例记录。"
       }
     },
     {
@@ -8483,7 +10169,7 @@
         }
       ],
       "availability": "需要审查通过；影响在途请求。",
-      "reach": "missing_control",
+      "reach": "offline",
       "target": "运维 → 诊断与维护",
       "card": "W16",
       "anchor": "#feature=protocol.drain",
@@ -8506,11 +10192,12 @@
         "docs/v/WORKWEB_API_MAP.md#W16"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "服务排空是协议入口，没有面向用户的独立面板。",
-        "next": "在旧工作台的诊断日志页查看排空记录。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在旧工作台的诊断日志页查看排空记录。"
+        "kind": "offline",
+        "conditions": "从本机终端核对服务部署、目标身份与已批准的控制计划。",
+        "verify": "回读排空与停止收据，再读取就绪状态。",
+        "command": "python -m omni.composition.cli service control-plan --help",
+        "hint": "在离线操作的「发布与服务」查控制参数。",
+        "readback": "比对实例标识、运行进程和控制回执。"
       }
     },
     {
@@ -8528,8 +10215,8 @@
           "ref": "protocol"
         }
       ],
-      "availability": "由外部提供方跳回；code 与 challenge 由协议提供。",
-      "reach": "missing_contract",
+      "availability": "由外部提供方跳回；code 与 state 由协议提供。",
+      "reach": "native",
       "target": "工具与扩展 → MCP",
       "card": "W10",
       "anchor": "#feature=protocol.oauth_callback",
@@ -8555,12 +10242,11 @@
         "docs/v/WORKWEB_API_MAP.md#OpenAPI 之外的流程"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "OAuth 回环的回调地址由 MCP 服务器决定，实例没有公开的登记端点。",
-        "parent": "W10 的 MCP 授权",
-        "next": "在设置中心按服务器给出的回调地址完成授权；本条留待授权流程可定位后再登记。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在设置中心按服务器给出的回调地址完成授权；本条留待授权流程可定位后再登记。"
+        "kind": "native",
+        "panel": "files",
+        "focus": "mcp-section",
+        "hint": "工具与文件页「MCP 服务器」选择 OAuth 服务器后发起授权；在提供方完成登录并跳回本机回环地址后，回到同一面板重连并复查工具。",
+        "readback": "发起后显示提供方授权链接与有效期；回环页呈现授权结果；重连后读取所选服务器详情与工具目录。"
       }
     },
     {
@@ -8578,14 +10264,14 @@
           "ref": "capability_registry"
         }
       ],
-      "availability": "已连接实例；全局摘要只代表当前实例。",
-      "reach": "missing_control",
+      "availability": "连接实例后读取。",
+      "reach": "native",
       "target": "运维 → 能力报告",
       "card": "W16",
       "anchor": "#feature=capability_registry",
       "actions": [
         {
-          "name": "枚举已安装且获授权的能力域",
+          "name": "读取能力报告",
           "fields": [],
           "contract": {
             "type": "http",
@@ -8594,19 +10280,19 @@
           },
           "readback": {
             "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions"
+            "path": "/api/v1/capabilities"
           }
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_COVERAGE.md#页外能力同样有去向"
+        "web/ui/v2/capabilities.js"
       ],
       "destination": {
-        "kind": "gap",
-        "reason": "能力报告只列当前能力，新提供者的登记没有公开合同。",
-        "next": "在工具与文件页展开「实例能力」查看当前清单。",
-        "hint": "还没有可点的控件，先用现有入口达成同一目的。",
-        "readback": "在工具与文件页展开「实例能力」查看当前清单。"
+        "kind": "native",
+        "panel": "capabilities",
+        "focus": "capabilities-title",
+        "hint": "展开能力域核对状态、限制与实际数据，并可进入配置。",
+        "readback": "用所在面板刷新状态和对应记录。"
       }
     },
     {
@@ -8616,7 +10302,12 @@
       "aliases": [
         "动态工具",
         "回合工具",
-        "工具注册"
+        "工具注册",
+        "本轮工具",
+        "工具快照",
+        "会话预填",
+        "可用工具",
+        "发送前工具"
       ],
       "sources": [
         {
@@ -8624,14 +10315,34 @@
           "ref": "runtime_tools"
         }
       ],
-      "availability": "按回合能力合同授予；静态地图无法证明动态目录齐全。",
-      "reach": "missing_contract",
-      "target": "运维 → 能力报告",
+      "availability": "已连接实例；按当前 Agent、会话、档位与有效授权读取。已授权插件与 MCP 工具可填写公开参数并生成可编辑草稿，生成前复核授权、定义与作用域；插件草稿前只读核对所选修订快照。",
+      "reach": "native",
+      "target": "主会话 → 可用工具",
       "card": "W06",
       "anchor": "#feature=runtime_tools",
       "actions": [
         {
-          "name": "发现可用工具并生成会话草稿",
+          "name": "发送前查询可用工具、公开参数与插件快照",
+          "fields": [
+            "session_id",
+            "mode",
+            "query",
+            "cursor",
+            "lookup",
+            "snapshot"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runtime-tools"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/runtime-tools"
+          }
+        },
+        {
+          "name": "回合内发现工具并生成会话草稿",
           "fields": [
             "tool_name",
             "arguments"
@@ -8645,20 +10356,123 @@
               "clarify",
               "delegate_task"
             ],
-            "gap": "回合专属工具只在回合能力合同里出现，没有按名称查询的公共接口。"
+            "gap": "回合专属工具由 Run 的能力合同提供；发送前只读预览不创建 Run，实际展开与执行仍由发送后的 Run 决定。"
           }
         }
       ],
       "evidence": [
-        "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对"
+        "docs/v/WORKWEB_COVERAGE.md#没有独立页面的工具如何核对",
+        "WorkWeb/ui/api.js#runtimeTools",
+        "agent/src/omni/application/runtime_tools.py"
       ],
       "destination": {
-        "kind": "pending",
-        "reason": "动态工具随回合能力变化，没有稳定的公开查询合同。",
-        "parent": "W06 的运行期能力",
-        "next": "在主会话里直接使用；可用工具以实例能力报告为准。",
-        "hint": "合同尚未落地，先用现有能力达成同一目的。",
-        "readback": "在主会话里直接使用；可用工具以实例能力报告为准。"
+        "kind": "native",
+        "panel": "conversation",
+        "focus": "dock-tools",
+        "hint": "主会话工具条的「可用工具」；全部功能里的同一条目也打开同一面板。插件与 MCP 工具可填写公开参数生成草稿。",
+        "readback": "打开时读当前 Agent、会话、档位与授权；插件/MCP 工具可填公开参数生成可编辑草稿，插件草稿前只读核对所选修订快照，确认漂移时停止预填；MCP 工具不使用本地插件快照。草稿只写当前主会话，发送后仍走原 Run、授权与审批。"
+      }
+    },
+    {
+      "id": "settings.mcp_configuration",
+      "name": "MCP 配置档案",
+      "group": "settings",
+      "aliases": [
+        "MCP 配置",
+        "MCP 服务地址",
+        "本机命令参数",
+        "MCP 凭据引用"
+      ],
+      "sources": [
+        {
+          "kind": "v2_domain",
+          "ref": "mcp"
+        }
+      ],
+      "availability": "已连接实例；仅管理 MCP 配置，连接与授权需显式执行。",
+      "reach": "native",
+      "target": "空间与设置 → 配置 → MCP",
+      "card": "W05",
+      "anchor": "#feature=settings.mcp_configuration",
+      "actions": [
+        {
+          "name": "新建MCP配置",
+          "fields": [
+            "kind",
+            "name",
+            "enabled",
+            "value"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/agents/{agent_id}/configurations"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          }
+        },
+        {
+          "name": "编辑MCP配置",
+          "fields": [
+            "name",
+            "enabled",
+            "revision",
+            "value"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "PUT",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          }
+        },
+        {
+          "name": "归档MCP配置",
+          "fields": [
+            "revision"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "DELETE",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          }
+        },
+        {
+          "name": "读取MCP修订历史",
+          "fields": [
+            "after",
+            "limit"
+          ],
+          "contract": {
+            "type": "http",
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          },
+          "readback": {
+            "method": "GET",
+            "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/revisions"
+          }
+        }
+      ],
+      "evidence": [
+        "web/ui/v2/configuration.js#mcp-command",
+        "WorkWeb/ui/configuration-page.js"
+      ],
+      "destination": {
+        "kind": "native",
+        "panel": "configurations",
+        "focus": "configuration-kind",
+        "hint": "配置与运行设置 → MCP（保存不会启动或连接服务）",
+        "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
       }
     }
   ],
@@ -8692,6 +10506,11 @@
       "id": "gap",
       "name": "缺控件",
       "meaning": "合同存在但没有控件，给出原因与可用下一步。"
+    },
+    {
+      "id": "compose",
+      "name": "带参数会话入口",
+      "meaning": "合同只有回合内工具调用；在目录里填参数预填主会话草稿，确认后才发送。"
     }
   ],
   "legacy_pages": [

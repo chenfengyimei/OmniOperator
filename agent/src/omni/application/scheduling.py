@@ -251,9 +251,10 @@ class SchedulingService:
         (``off`` never observes; ``observe``/``auto`` record with that decision).
         Without a rule the legacy OWA observe/dispatch behavior stands.
         """
-        if self._omniweave is None:
+        omniweave = self._omniweave
+        if omniweave is None:
             return None
-        owa_mode = self._omniweave.mode
+        owa_mode = omniweave.mode
         source_key = "schedule:" + schedule_id
         external_thread_key = sha256(f"schedule|{schedule_id}".encode()).hexdigest()
 
@@ -281,7 +282,7 @@ class SchedulingService:
                     external_thread_key=external_thread_key,
                     decision=str(rule["mode"]),
                     rule_id=str(rule["id"]),
-                    catalog=self._omniweave.worker_readonly_catalog() if takeover else None,
+                    catalog=omniweave.worker_readonly_catalog() if takeover else None,
                 )
             if owa_mode == "off":
                 return None

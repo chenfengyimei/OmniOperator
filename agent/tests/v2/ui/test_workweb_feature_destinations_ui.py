@@ -11,16 +11,17 @@ W01.3 把目录从「登记并呈现」推到「能实际抵达」。这里用�
 
 from __future__ import annotations
 
+import json
 import re
 
 import pytest
-from playwright.sync_api import expect
-
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
-
-from test_workweb_ui import configure_fixture_model, workweb_server  # noqa: F401 - fixtures
+from playwright.sync_api import expect
+from test_workweb_ui import configure_fixture_model  # noqa: F401 - fixtures
+from test_workweb_ui import workweb_server as workweb_server
 
 LEGACY_HTML = REPOSITORY_ROOT / "web/ui/v2/index.html"
+DIRECTORY = REPOSITORY_ROOT / "WorkWeb/ui/feature-directory.json"
 
 
 def legacy_navigation() -> set[str]:
@@ -76,7 +77,7 @@ def test_a_native_feature_opens_a_work_panel_and_focuses_its_control(ui_browser,
         context.close()
 
 
-def test_a_legacy_feature_links_to_the_old_shell_with_an_exact_page(ui_browser, workweb_server):
+def test_a_provider_preset_reaches_workweb_and_keeps_the_model_fields_editable(ui_browser, workweb_server):
     origin, token = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
     try:
@@ -85,13 +86,22 @@ def test_a_legacy_feature_links_to_the_old_shell_with_an_exact_page(ui_browser, 
         page.on("pageerror", lambda error: errors.append(str(error)))
         connect_workbench(page, origin, token)
         page.locator("#open-directory").click()
-        page.locator('[data-feature="skills.enable"]').click()
-        expect(page.locator("#directory-detail-title")).to_have_text("文本技能启用")
-        link = page.locator(".directory-destination a")
-        expect(link).to_be_visible()
-        expect(link).to_have_text(re.compile("在现有 V2 工作台打开"))
-        expect(link).to_have_text(re.compile("技能系统"))
-        assert link.get_attribute("href") == "/?page=skills", link.get_attribute("href")
+        page.locator('[data-feature="models.template"]').click()
+        expect(page.locator("#directory-detail-title")).to_have_text("供应商模型预置")
+        page.locator(".directory-destination button").click()
+        preset = page.locator("#model-provider")
+        expect(preset).to_be_focused()
+        preset.select_option("anthropic")
+        expect(page.locator("#model-base-url")).to_have_value("https://api.anthropic.com")
+        expect(page.locator("#model-identifier")).to_have_value(re.compile(r"^anthropic/"))
+        page.locator("#model-identifier").fill("anthropic/fixture-alias")
+        with page.expect_response(
+            lambda item: item.request.method == "POST" and item.url.endswith("/configurations")
+        ) as saved:
+            page.locator("#model-create").click()
+        assert saved.value.ok, saved.value.text()
+        assert saved.value.request.post_data_json["value"]["model"] == "anthropic/fixture-alias"
+        expect(page.locator("#model-dialog")).to_be_hidden()
         assert not errors
     finally:
         context.close()
@@ -104,7 +114,8 @@ def test_the_old_shell_opens_the_page_the_directory_points_at(ui_browser, workwe
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(f"{origin}/?page=skills")
+        page.goto(f"{origin}/#page=skills")
+        expect(page).to_have_url(f"{origin}/v2/#page=skills")
         page.locator("#token").fill(token)
         page.locator("#connect button[type=submit]").click()
         expect(page.locator("#skills")).to_be_visible()
@@ -141,7 +152,13 @@ def test_every_legacy_destination_names_a_page_the_old_shell_can_open(ui_browser
         connect_workbench(page, origin, token)
         page.locator("#open-directory").click()
         navigation = legacy_navigation()
-        seen = 0
+        catalog = json.loads(DIRECTORY.read_text(encoding="utf-8"))
+        promised = {
+            row["id"]: row["destination"]["page"]
+            for row in catalog["features"]
+            if row["destination"]["kind"] == "legacy"
+        }
+        seen = {}
         for row in page.locator("[data-feature]").all():
             feature_id = row.get_attribute("data-feature")
             row.click()
@@ -149,11 +166,11 @@ def test_every_legacy_destination_names_a_page_the_old_shell_can_open(ui_browser
             if not link.count():
                 continue
             href = link.get_attribute("href") or ""
-            match = re.fullmatch(r"/\?page=([a-z-]+)", href)
+            match = re.fullmatch(r"/v2/\?page=([a-z-]+)", href)
             assert match, f"{feature_id} 的旧页链接不是可定位的页：{href}"
             assert match.group(1) in navigation, f"{feature_id} 指向旧壳没有的页：{href}"
-            seen += 1
-        assert seen >= 70, f"旧页条目太少，只验到 {seen} 条"
+            seen[feature_id] = match.group(1)
+        assert seen == promised
     finally:
         context.close()
 
@@ -176,19 +193,25 @@ def test_an_offline_feature_states_its_conditions_and_how_to_check(ui_browser, w
         context.close()
 
 
-def test_a_pending_feature_states_the_reason_and_the_next_step(ui_browser, workweb_server):
+def test_runtime_tools_destination_opens_the_pre_send_preview(ui_browser, workweb_server):
+    """W22：动态工具已是原生入口，从目录进入同一份发送前可用工具面板。"""
     origin, token = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
     try:
         page = context.new_page()
         connect_workbench(page, origin, token)
         page.locator("#open-directory").click()
-        page.locator("#directory-search").fill("受管浏览器导航")
-        page.locator('[data-feature="browser.navigate"]').click()
+        page.locator('[data-feature="runtime_tools"]').click()
         detail = page.locator("#directory-detail-body")
         expect(detail).to_contain_text("怎么抵达")
-        expect(detail).to_contain_text("原因：")
-        expect(detail).to_contain_text("可用下一步：")
+        expect(detail).to_contain_text("主会话工具条")
+        page.locator(".directory-destination button").click()
+        dialog = page.locator("#runtime-tools-dialog")
+        expect(dialog).to_be_visible()
+        expect(page.locator("#runtime-tools-scope")).to_contain_text("作用域")
+        expect(page.locator("#runtime-tools-list .runtime-tools-row")).not_to_have_count(0)
+        page.get_by_role("button", name="关闭", exact=True).last.click()
+        expect(dialog).to_be_hidden()
     finally:
         context.close()
 

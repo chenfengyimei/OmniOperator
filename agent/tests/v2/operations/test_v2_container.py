@@ -67,6 +67,7 @@ class Docker:
                     "private_home": True,
                     "owner_auth": True,
                     "headless": True,
+                    "workweb_entry": True,
                 }
             )
         if command[0] == "stop":
@@ -167,6 +168,9 @@ def test_actual_command_has_bounded_capture_no_diagnostic_body_and_preserves_tim
 
 def test_compose_keeps_remote_origin_explicit_and_image_has_nonroot_private_volume_seed():
     dockerfile = (ROOT / "deploy/v2/Dockerfile").read_text()
+    context = (ROOT / ".dockerignore").read_text().splitlines()
+    assert "COPY WorkWeb/ui WorkWeb/ui" in dockerfile
+    assert {"!WorkWeb/", "!WorkWeb/ui/", "!WorkWeb/ui/**"}.issubset(context)
     assert "install -d -m 0700 -o omni -g omni" in dockerfile
     assert "USER 10001:10001" in dockerfile and "HOME=/home/omni" in dockerfile
     assert 'CMD ["serve", "--host", "127.0.0.1", "--stdout-logs"]' in dockerfile
@@ -209,6 +213,7 @@ def test_exact_in_container_probe_uses_real_owner_api_without_exporting_token_bu
         class Response:
             def __init__(self, response):
                 self.status, self.data = response.status_code, response.content
+                self.path = response.url.path
 
             def __enter__(self):
                 return self
@@ -217,8 +222,11 @@ def test_exact_in_container_probe_uses_real_owner_api_without_exporting_token_bu
                 return False
 
             def read(self, size):
-                assert size == 65537
+                assert size in (4096, 65537)
                 return self.data[:size]
+
+            def geturl(self):
+                return "http://127.0.0.1:8766" + self.path
 
         class Opener:
             def open(self, request, *, timeout):
@@ -259,6 +267,6 @@ def test_exact_in_container_probe_uses_real_owner_api_without_exporting_token_bu
                 return
             exec(program, {"__builtins__": {**vars(builtins), "__import__": imports}})
         proof = json.loads(output.getvalue())
-        assert proof["owner_auth"] and proof["nonroot"] and proof["headless"]
-        assert calls == ["/health/ready", "/api/v1/agents", "/api/v1/agents", "/api/v1/version"]
+        assert proof["owner_auth"] and proof["nonroot"] and proof["headless"] and proof["workweb_entry"]
+        assert calls == ["/health/ready", "/", "/api/v1/agents", "/api/v1/agents", "/api/v1/version"]
         assert (home / "run/owner.token").read_text() not in output.getvalue()

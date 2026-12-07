@@ -15,7 +15,7 @@
 // 百炼 help.aliyun.com/zh/model-studio/models；
 // OpenCode Go opencode.ai/console/go 套餐清单 + models.dev 目录。
 // models 数组首项为推荐默认；ctx/out 为该模型的保守容量建议（可高级区改）。
-const PROVIDERS = [
+export const PROVIDERS = [
   {
     id: 'openai',
     name: 'OpenAI',

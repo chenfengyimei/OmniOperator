@@ -1,5 +1,5 @@
 // Publication requests prepare the shared outbox; this panel never bypasses delivery approval.
-export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
+export function mountBilibili({ api, wrap, getAgent, getGeneration, workweb = false, openDelivery }) {
   const $ = (id) => document.getElementById(id),
     drafts = new Map(),
     writes = new Set(),
@@ -25,7 +25,6 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
     uiDrafts.set(getAgent(), { values: Object.fromEntries(uiFields.map((id) => [id, $(id).value])), selected });
   }
   for (const id of uiFields) $(id).addEventListener('input', saveUI);
-  const path = (agent = getAgent()) => `/agents/${agent}/bilibili`;
   const current = (t) => t.agent === getAgent() && t.generation === getGeneration() && t.epoch === epoch;
   const stamp = () => ({ agent: getAgent(), generation: getGeneration(), epoch });
   function restoreUI(agent) {
@@ -109,7 +108,7 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
       const t = stamp(),
         k = key();
       await Promise.allSettled([...writes]);
-      const data = await api(`${path(t.agent)}/profiles/${selected}`);
+      const data = await api(`/agents/${t.agent}/bilibili/profiles/${encodeURIComponent(selected)}`);
       if (!current(t)) return;
       render(
         drafts.get(k)?.dirty
@@ -135,7 +134,7 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
         k = key(),
         config = selected,
         draft = structuredClone(drafts.get(k));
-      const pending = api(`${path(t.agent)}/profiles/${config}`, {
+      const pending = api(`/agents/${t.agent}/bilibili/profiles/${encodeURIComponent(config)}`, {
         method: 'PUT',
         body: {
           forms: JSON.parse(draft.forms),
@@ -147,6 +146,7 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
       writes.add(pending);
       try {
         const saved = await pending;
+        if (t.generation !== getGeneration()) return;
         const latest = drafts.get(k);
         if (JSON.stringify(latest) === JSON.stringify(draft))
           store(k, {
@@ -170,13 +170,13 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
         sequence = ++readSequence;
       $('bili-read-status').textContent = '正在读取并核验登录账号…';
       try {
-        const data = await api(`${path(t.agent)}/read`, {
+        const data = await api(`/agents/${t.agent}/bilibili/read`, {
           method: 'POST',
           body: {
             config_id: $('bili-config').value.trim(),
             operation: $('bili-read-operation').value,
             target: $('bili-read-target').value.trim(),
-            limit: 10,
+            limit: workweb ? Number($('bili-read-limit').value) : 10,
           },
         });
         if (current(t) && sequence === readSequence) {
@@ -190,6 +190,16 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
     }),
   );
   let request = null;
+  let selectedDelivery = '';
+  function showPublication(row) {
+    $('bili-preview').textContent = JSON.stringify(row, null, 2);
+    if (!workweb) return;
+    selectedDelivery = row?.latest_delivery?.id || row?.deliveries?.[0]?.id || '';
+    $('bili-open-delivery').disabled = !selectedDelivery;
+  }
+  if (openDelivery) $('bili-open-delivery').addEventListener('click', () => {
+    if (selectedDelivery) openDelivery(selectedDelivery);
+  });
   $('bili-prepare-form').addEventListener(
     'submit',
     wrap(async () => {
@@ -206,15 +216,17 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
         request = { fingerprint, agent: t.agent, key: crypto.randomUUID() };
       $('bili-prepare').disabled = true;
       try {
-        const data = await api(`${path(t.agent)}/publications`, {
+        const data = await api(`/agents/${t.agent}/bilibili/publications`, {
           method: 'POST',
           body: { ...body, key: request.key },
         });
         if (!current(t)) return;
-        $('bili-preview').textContent = JSON.stringify(data, null, 2);
+        showPublication(data);
         $('bili-publication-status').textContent =
-          '发布意图已保存。请到「持久投递」核对账号、目标、完整正文和 mention 后逐条审批。';
+          workweb ? '发布意图已保存。打开投递核对账号、目标、正文和提及。' :
+            '发布意图已保存。请到「持久投递」核对账号、目标、完整正文和 mention 后逐条审批。';
         await load();
+        if (current(t) && workweb) $('bili-publication-list').value = data.id;
       } finally {
         $('bili-prepare').disabled = false;
       }
@@ -224,17 +236,28 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
     const t = stamp();
     if (!t.agent) return;
     restoreUI(t.agent);
-    const data = await api(`${path(t.agent)}/publications?limit=50${more && cursor ? `&after=${cursor}` : ''}`);
+    const [data, channels] = await Promise.all([
+      api(`/agents/${t.agent}/bilibili/publications?limit=50${more && cursor ? `&after=${cursor}` : ''}`),
+      workweb && !more ? api(`/agents/${t.agent}/deliveries/channels?limit=200`) : null,
+    ]);
     if (!current(t)) return;
+    if (channels) {
+      const matching = channels.items.filter((row) => row.driver === 'bilibili');
+      $('bili-config-options').replaceChildren(...matching.map((row) => new Option(row.name, row.id)));
+      $('bili-account-hint').textContent = matching.length ? '' : '暂无 B 站通道。先在配置中登记账号和凭据引用。';
+    }
     if (!more) publications.clear();
     for (const row of data.items) publications.set(row.id, row);
     cursor = data.next_after;
     $('bili-more').disabled = !cursor || publications.size >= 200;
+    const previous = $('bili-publication-list').value;
     $('bili-publication-list').replaceChildren(
+      ...(workweb ? [new Option('选择发布记录', '')] : []),
       ...[...publications.values()].map(
         (p) => new Option(`${p.kind} · ${p.latest_delivery?.state || '尚无投递'} · ${p.id}`, p.id),
       ),
     );
+    if (workweb) $('bili-publication-list').value = publications.has(previous) ? previous : '';
     if (drafts.has(key())) render(drafts.get(key()));
   }
   $('bili-publication-list').addEventListener(
@@ -242,10 +265,15 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
     wrap(async () => {
       const t = stamp(),
         identity = $('bili-publication-list').value;
+      if (workweb) {
+        $('bili-preview').textContent = '';
+        $('bili-open-delivery').disabled = true;
+        selectedDelivery = '';
+      }
       if (!identity) return;
-      const data = await api(`${path(t.agent)}/publications/${identity}`);
+      const data = await api(`/agents/${t.agent}/bilibili/publications/${identity}`);
       if (current(t) && $('bili-publication-list').value === identity)
-        $('bili-preview').textContent = JSON.stringify(data, null, 2);
+        showPublication(data);
     }),
   );
   $('bili-refresh').addEventListener(
@@ -263,8 +291,12 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
       $('bili-message').value = id;
       saveUI();
     },
-    reset() {
+    reset({ clearDrafts = false } = {}) {
       if (displayedAgent === getAgent()) saveUI();
+      if (clearDrafts) {
+        uiDrafts.clear();
+        drafts.clear();
+      }
       displayedAgent = '';
       epoch++;
       readSequence++;
@@ -272,6 +304,12 @@ export function mountBilibili({ api, wrap, getAgent, getGeneration }) {
       cursor = null;
       publications.clear();
       request = null;
+      if (workweb) {
+        selectedDelivery = '';
+        $('bili-open-delivery').disabled = true;
+        $('bili-config-options').replaceChildren();
+        $('bili-account-hint').textContent = '';
+      }
       $('bili-profile-fields').disabled = true;
       for (const id of [
         'bili-config',

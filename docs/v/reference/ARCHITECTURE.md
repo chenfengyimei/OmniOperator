@@ -39,7 +39,7 @@ V2 不导入 V1 运行时；数据库访问只在 `adapters/persistence`。组�
 - 取消等待不丢弃实际任务、辅助进程、描述符、锁或释放义务；实际清理完成前不释放归属。
 - 原生代码留固定 worker 资源位置，辅助程序不打开业务库。构建和部署身份覆盖全部规定的源码；更换路径后需重新生成候选，旧证据仅属于原版本。
 - 平台 Python 实现分 desktop、services、releases、runtime，Linux 桌面实现位于 desktop/linux；包导入不探测平台、申请权限或启动进程。
-- 界面唯一源码是根 `web/`；sdist/wheel 资源由现有构建钩子收录。V2 界面与 V1 界面分别定位，不复制第二份源码。
+- 公共令牌及兼容界面源码在根 `web/`，WorkWeb 的唯一源码在 `WorkWeb/ui/`。构建钩子把后者收录到 sdist/wheel 资源树的 `ui/workweb/`。V2 默认页面使用 WorkWeb，旧工作台仍从独立入口访问。
 
 领域细节按 [V2 合同与平台导航](../HANDOFF.md)读取，历史实现过程见 [整理前架构快照](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/history/pre-layout-2026-11-18/ARCHITECTURE.md)。
 

@@ -34,6 +34,16 @@ def main() -> int:
         for p in (ROOT / "web").rglob("*")
         if p.is_file() and "node_modules" not in p.parts and p.suffix in SUFFIXES
     }
+    workweb = ROOT / "WorkWeb/ui"
+    expected.update(
+        {
+            f"ui/workweb/{p.relative_to(workweb).as_posix()}": hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in workweb.rglob("*")
+            if p.is_file()
+            and "node_modules" not in p.parts
+            and (p.suffix in SUFFIXES or p == workweb / "feature-directory.json")
+        }
+    )
     assert "index.html" in expected and "ui/app/main.js" in expected
     kernel = {
         "omni/" + p.relative_to(ROOT / "agent/src/omni").as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -62,7 +72,8 @@ import asyncio, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 from omni.composition.instance import open_instance
-from omni.composition.http import web_assets
+from fastapi.testclient import TestClient
+from omni.composition.http import http_app, web_assets, workweb_assets
 async def check():
     expected = Path(sys.argv[1]) / 'omni/web_assets'
     assert web_assets() == expected
@@ -76,6 +87,15 @@ async def check():
     finally:
         assert (await instance.close())['complete']
 asyncio.run(check())
+assets = web_assets()
+assert workweb_assets(assets) == assets / 'ui/workweb'
+with TestClient(http_app(Path(sys.argv[1]) / 'isolated-web-home')) as client:
+    response = client.get('/')
+    assert response.url.path == '/workweb/' and 'data-workweb' in response.text
+    assert client.get('/workweb/feature-directory.json').json()['features']
+    assert client.get('/workweb/app.js').status_code == 200
+    assert client.get('/?page=skills').url.path == '/v2/'
+    assert 'data-workweb' not in client.get('/v2/').text
 """
                 subprocess.run([sys.executable, "-I", "-c", v2_check, temporary], cwd=temporary, check=True)
     with tarfile.open(next(folder.glob("sdist/*.tar.gz"))) as archive:
@@ -89,7 +109,13 @@ asyncio.run(check())
         "assets": len(expected),
         "sha256": hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest(),
         "chains": ["direct wheel", "sdist to wheel", "isolated import"],
-        "v2": ["packaged assets", "isolated fresh schema", "no V1 imports", "clean shutdown"],
+        "v2": [
+            "packaged assets",
+            "default WorkWeb and legacy V2",
+            "isolated fresh schema",
+            "no V1 imports",
+            "clean shutdown",
+        ],
         "v2_kernel_sha256": hashlib.sha256(json.dumps(kernel, sort_keys=True).encode()).hexdigest(),
     }
     (folder / "evidence.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

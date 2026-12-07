@@ -1,0 +1,48 @@
+{
+ "card": "W09.3",
+ "date": "2026-12-03",
+ "summary": "可信插件来源与本地市场登记原生接入：工具与文件页新增「可信插件」区块（市场扫描候选卡片/来源登记确认框/插件分页与详情回读）；登记按 key+指纹幂等，重名与更新修订 409、目录不存在 422 按真实合同提示。",
+ "files": {
+  "WorkWeb/ui/api.js": "5fce9b763c406ce205d32039ae5ca249d662e512f3befe0d6f9b747ca2cb7dd7",
+  "WorkWeb/ui/app.js": "28b210babd0f5e5c1307cf23e1e0655b048d83bbcf6d5f6760aa9c3d48019d4d",
+  "WorkWeb/ui/index.html": "b710e318c5ad2953d2eeef6102e0706d44ff0c4bb8487d17402eb2a5911afb4b",
+  "WorkWeb/ui/workspace.css": "0e2e02bae1b99001a5cd7409f06424f67ffefdc0615b182167ba35707baa0a70",
+  "WorkWeb/ui/feature-directory.json": "651ee9eb1333d5c278a5d159429cd3399fd29ed1017a18791b3427aa377ac870",
+  "WorkWeb/ui/feature-directory.js": "de60f4a346ffcac76eaaec80f0a8826a8c2c7915807a2191a7edee51149fbeda",
+  "WorkWeb/ui/work-pages.js": "9190345cf05079ef9e415f9e2b23ce8b61b66b83c198e728d7e2da4cac1ec134",
+  "WorkWeb/ui/configuration-page.js": "add6eabbae28e6cf3deda6a6f84d604561cfbbb738c2117a80a98e1d5b00a7fb",
+  "WorkWeb/ui/review-page.js": "a47d68f47b0e4d1e8f14b539a5778fc9b04edfdf060417762d825af675821e2a",
+  "WorkWeb/ui/ticket-page.js": "ed0e159d7695f18e77e46c561b84b3abdb054c62873b992876776b18d3512169",
+  "agent/tests/v2/ui/test_workweb_extensions.py": "10c0e505d9599346fd2533e404dbc417b1cdd33581ce90260ecf9eab4728cd92",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "1f8fcc5d6241440d728372c8ab82f068e0db94645b86efc492c88fd064e4c931",
+  "agent/tests/v2/ui/test_workweb_directory.py": "5dc394d176fef53ca779a6f38aa25e80a93c389263b57a4ed81b9ac74d5eb7ad",
+  "agent/tests/v2/ui/test_workweb_feature_destinations.py": "f9ff8d2a9098bc3512bd07c0c7d42bd39393042723fc71eb5255b6146206eef1",
+  "docs/v/WORKWEB_W093_2026-12-03.md": "293895cf243148b588c860fdc73e3b759adb2e3c9e0cf0a8788cba5f9d371423",
+  "docs/v/WORKWEB_API_MAP.md": "4ab0beb79315ba57b621f39f6433764ea4d51d7350e51d3eb15c5b0c14d01498",
+  "docs/v/WORKWEB_COVERAGE.md": "9d21e2e290d32c09aed5efe690a7adad2016dbef105356cb581833cd38b73177",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "abf7df753bb1f60083cc230cc0397ef2bcaa3374846f3e95ca50223082596bc0",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "9fb1c2ae69331704e68e8453080114b2438e163e2bec5647e359ba9d24ae39e8",
+  "docs/v/HANDOFF.md": "691e4a9ebbef8979a9b4ee65e29ef39843dc11480b37748544ec0100bde3ab7c",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "8425f2cf62ec7510c97a3156a3c7b06bb47a2a979f534928d96c7cb247ff34a2",
+  "docs/v/tasks.json": "6560baa8ee2c391cc6b0601b55d3f780bf53637823a77f53932b71f08126934a"
+ },
+ "contracts": [
+  "POST /extensions {key, source, extension_id, revision}：首次空 extension_id+revision 0；按 key+请求指纹幂等重放；同身份重名 409 extension_name_conflict；更新修订不符 409 revision_conflict；目录不存在或非绝对路径 422（_directory_files invalid），IO 错误才 503 extension_source_unavailable。",
+  "POST /extensions/market {source}：本地市场目录只读清单扫描，候选含 name/version/entry/source/catalog_sha256/installed/is_current_version/update_available；非绝对目录 422。",
+  "GET /extensions?after(sequence 游标,仅满页给 next_after)&limit≤50：行含完整登记快照（版本/修订/包与清单指纹/逐工具 granted/runtime_error_code）。",
+  "GET /extensions/{id}：同一快照的单条回读。",
+  "登记即撤销既有授权（authority_epoch+1）；初始 state=disabled，须逐工具授权后进入回合（W09.4）。"
+ ],
+ "tests": {
+  "专项": "test_workweb_extensions.py 3/3 通过 / 18.58s（登记+详情回读+重名 409；市场扫描+登记+版本变化更新+过期快照 409 重读后成功；422/503 边界）",
+  "专项+守卫合跑": "skills 6 项+守卫 54 项 = 60/60 通过 / 131.75s（legacy 阈值 58；守卫 legacy 样例换 extensions.authorize）",
+  "调用方批次": "20 文件 180 项 ×2 轮（9m50s/轮）：同机深夜 readonly 风暴下两轮各 11 失败+6-7 启动/租约错误，失败集完全随机且互不重叠；19 个唯一失败/错误项逐项串行复跑均过（people_documents 一次 run 被租约抖动取消，单独复跑过）。未放宽任何真实合同断言。",
+  "视觉": "Chromium 四视口三主题 12 张区块截图 + 登记确认框整页截图 = 13 张，仅本机 output/w093-visual。"
+ },
+ "notes": [
+  "过程修复：syncExtensionControls 覆盖「已是当前版本」静态禁用 → data-static-disabled 标记；manifest id 限 [a-z][a-z0-9_]（无连字符），测试身份名按真实合同改；详情「来源」仅快照含值时显示。",
+  "共享工作区文件（feature-directory.json、三个守卫测试）指纹含其他会话在途修改。",
+  "版本 20261202sk3 同步 api/index/workspace/app 及三个页面模块；fd 链 json?v=19、fd.js?v=20、work-pages?v=28。",
+  "未新增路由、未改后端语义；逐工具授权/停用留 W09.4，调用与产物记录留 W09.5。"
+ ]
+}

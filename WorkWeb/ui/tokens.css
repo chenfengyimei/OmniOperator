@@ -66,6 +66,10 @@
   --warning-soft: var(--workweb-warning-soft);
   --running: var(--workweb-running);
   --running-soft: var(--workweb-running-soft);
+  --review: var(--workweb-review);
+  --review-soft: var(--workweb-review-soft);
+  --ok: var(--workweb-ok);
+  --ok-soft: var(--workweb-ok-soft);
   --ambient-left: var(--workweb-ambient-left);
   --ambient-right: var(--workweb-ambient-right);
   --focus: var(--workweb-focus);

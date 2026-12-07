@@ -1,0 +1,137 @@
+{
+  "date_local": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "source": "shared uncommitted worktree; W05.3-W06.3 and other sessions changes preserved",
+  "card": "W06.4",
+  "result": "scoped_worktree_passed",
+  "committed": false,
+  "pushed": false,
+  "backend_contract_changed": false,
+  "previous_evidence": "docs/v/evidence/workweb-w063-2026-12-02.json",
+  "existing_ui_files_changed_this_card": [
+    "WorkWeb/ui/api.js",
+    "WorkWeb/ui/app.js",
+    "WorkWeb/ui/ticket-page.js",
+    "WorkWeb/ui/configuration-page.js",
+    "WorkWeb/ui/review-page.js",
+    "WorkWeb/ui/feature-directory.json"
+  ],
+  "new_ui_files": [],
+  "new_test": "agent/tests/v2/ui/test_workweb_jobs.py",
+  "catalog": {
+    "features": 165,
+    "actions": 211,
+    "backend_routes_added": 0,
+    "native_transition": "chat.omniweave_ticket_options gains managed job detail and cancel actions, catalog version bumped"
+  },
+  "routes_wired": [
+    "GET /api/v1/agents/{agent_id}/omniweave/jobs/{job_id} -> WorkWeb/ui/api.js#jobDetail -> ticket-page.js#loadJob",
+    "POST /api/v1/agents/{agent_id}/omniweave/jobs/{job_id}/cancel -> WorkWeb/ui/api.js#cancelJob -> ticket-page.js#requestCancel"
+  ],
+  "validation": [
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_jobs.py::test_job_detail_and_cancel_close_loop",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 14.65,
+      "scope": "real dispatch job seed (owa_plan -> owa_job_start -> files_write approval pending); detail shows executing/tool/goal v1; cancel receipt registered, task row synced, button disabled; HTTP terminal poll; refresh reload shows cancelled receipt"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_jobs.py::test_unknown_job_action_requires_review_before_any_replay",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 15.83,
+      "scope": "bridged injection sets the job action state to unknown; public phase becomes needs_review with no-replay warning"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_jobs.py::test_late_job_receipt_in_another_agent_never_pollutes_current_view",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 17.76,
+      "scope": "held job detail GET, agent switch, late receipt never renders into the new scope; re-entry in the original scope re-reads normally"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_jobs.py",
+      "passed": 3,
+      "failed": 0,
+      "seconds": 44.52,
+      "scope": "full jobs suite after ruff fixes; earlier full batch 48.17s"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_api_parity.py",
+      "passed": 35,
+      "failed": 0,
+      "seconds": 2.53,
+      "scope": "catalog job actions, destination guard, API parity for the two job routes"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_feature_destinations_ui.py agent/tests/v2/ui/test_workweb_directory.py agent/tests/v2/ui/test_workweb_tickets.py",
+      "passed": 35,
+      "failed": 0,
+      "seconds": 354.65,
+      "scope": "destination buttons, directory page and ticket history callers; 1 setup error from an environmental readonly cancellation, that nodeid passes standalone in 19.12s"
+    },
+    {
+      "command": "uv run --no-sync ruff check agent/tests/v2/ui/test_workweb_jobs.py",
+      "result": "passed after import sort and unused variable fixes"
+    },
+    {
+      "command": "uv run --no-sync ruff format agent/tests/v2/ui/test_workweb_jobs.py",
+      "result": "applied then rerun; suite green afterwards"
+    },
+    {
+      "command": "node --check on ticket-page.js/api.js/app.js copies",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/task_status.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/project_index.py --check",
+      "result": "passed after regeneration (stale MODULES.md/project.json from concurrent sessions)"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed (autocrlf warnings only)"
+    }
+  ],
+  "implementation_fixes_found_by_tests": [
+    "cancel button guard: cancelling is a live state per contract, so the button now disables on cancel_requested === true or terminal state instead of live-state only",
+    "test-side corrections only: public task projection has no job key before the job exists; job action_id is null while queued (wait for running before bridging unknown); bridged UPDATE requires an explicit connection.begin()"
+  ],
+  "visual": {
+    "browser": "chromium",
+    "viewports": [1280, 900, 760, 520],
+    "themes": ["light", "dark", "celadon"],
+    "views": 12,
+    "scope": "ticket history with public task card and job detail block",
+    "location": "local only C:/Users/cy/AppData/Local/Temp/w064shots, not committed, not uploaded"
+  },
+  "environment_notes": [
+    "one job execution receipt failed · database_unavailable and one tickets setup worker run cancelled, both matching the known resident-instance readonly signature; standalone reruns passed; no assertion loosened"
+  ],
+  "remote_heads_read_only": {
+    "origin": {"master": "74b12be1a046e27e4e34154d1f1f73a3057f408e", "v2": "b0e8accd86031002fc5a2ad119906d571537d359"},
+    "github": {"master": "74b12be1a046e27e4e34154d1f1f73a3057f408e", "v2": "d4ce97ea09b029de73252d27776ff6e49b4fdb3f"}
+  },
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "de49ebd4562a733acc18fb0f13cdf7f130f94253d20eb0a13e89f9c5e33e02ab",
+    "WorkWeb/ui/app.js": "c9724bda24a3afd72eb64ac9b84bdb217f6ca05e358cf51699ce4d4ac39296d2",
+    "WorkWeb/ui/ticket-page.js": "0e2e64b5c0da9bbbbbfda88b4e149235bc5c3e3cb24ac03dc0d0c413c0527ef2",
+    "WorkWeb/ui/configuration-page.js": "b1ee5612143e54c81a278c55a69260c9c4770a4e9a425b9a4feab4738c8218ee",
+    "WorkWeb/ui/review-page.js": "8f9c31cbb861ea33d1af26d52ef94404b3baacfcb398ed0089e63621f7c22eed",
+    "WorkWeb/ui/feature-directory.json": "f261ae11038d2be1348aa394728834b4e78011b9378421c1e4c09255c04cc990",
+    "agent/tests/v2/ui/test_workweb_jobs.py": "f18be9b16d2b674e4c6d448621c55de47e9103f540e67faf714bdd78fb744bc9"
+  },
+  "not_validated": [
+    "full-repository pytest on current sources",
+    "production package, real providers, real devices, integration release acceptance",
+    "Edge visual matrix (chromium only)",
+    "omniweave rules GET/PUT (next card scope)"
+  ],
+  "next": "W06.5 authorized real final delivery (admission, worker publish and final delivery accounted separately); then W07-W17; W04.4 contract and vendor preset remain"
+}

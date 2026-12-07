@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import uuid
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import cast
@@ -49,6 +50,7 @@ from .model_calls import ModelCalls
 from .ports import (
     Clock,
     DatabasePort,
+    MessagePage,
     Observer,
     Record,
     RunCapabilityPort,
@@ -57,6 +59,8 @@ from .ports import (
     UnitOfWork,
 )
 from .reflections import REFLECTION, ReflectionService
+from .runtime_tools import Candidate
+from .runtime_tools import preview as runtime_tools_preview
 from .skills import SkillService
 from .todos import TodoService
 
@@ -1389,6 +1393,126 @@ class Application:
     async def settings(self, agent_id: str) -> Record:
         return await self._db.read(lambda u: u.settings(agent_id))
 
+    async def runtime_tools(
+        self,
+        agent_id: str,
+        *,
+        session_id: str = "",
+        mode: str = "",
+        query: str = "",
+        cursor: int = 0,
+        limit: int = 20,
+        lookup: str = "",
+    ) -> Record:
+        """Read-only preview of tools the next turn could offer; never creates a session or Run."""
+        from ..domain.routing import requested
+
+        if type(cursor) is not int or cursor < 0 or type(limit) is not int or not 1 <= limit <= 100:
+            raise BusinessError("invalid_runtime_tools_query", "Use a bounded cursor and limit", status=422)
+        if len(query) > 200:
+            raise BusinessError("invalid_runtime_tools_query", "The search term is too long", status=422)
+        if lookup and not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", lookup):
+            raise BusinessError("invalid_runtime_tools_lookup", "Use an exact public tool name", status=422)
+        checked_mode = requested(mode or None)
+
+        def facts(
+            unit: UnitOfWork,
+        ) -> tuple[Record, Record, list[Record], list[Record], Record | None, str]:
+            unit.get_agent(agent_id)
+            settings_record = unit.settings(agent_id)
+            policy = unit.route_policy(agent_id)
+            extensions = unit.runtime_tools_extension_grants(agent_id)
+            mcp = unit.runtime_tools_mcp_grants(agent_id)
+            session = unit.visible_session(agent_id, session_id) if session_id else None
+            channel = unit.session_channel(agent_id, session_id) if session_id else "chat"
+            return settings_record, policy, extensions, mcp, session, channel
+
+        settings_record, policy, extensions, mcp, session, channel = await self._db.read(facts)
+        settings_payload = settings_record["value"]
+        raw_disabled: object = settings_payload.get("disabled_tools") if isinstance(settings_payload, dict) else None
+        disabled: set[str] = set()
+        if isinstance(raw_disabled, list):
+            for name in cast(list[object], raw_disabled):
+                if isinstance(name, str):
+                    disabled.add(name)
+        readonly = channel == "qq"
+        candidates: list[Candidate] = []
+
+        def offer(spec: ToolSpec, source: str, source_label: str, condition: str, identity: str = "") -> None:
+            if spec.name not in disabled:
+                candidates.append(Candidate(spec, source, source_label, condition, identity or spec.name))
+
+        for capability in self._tools.values():
+            offer(capability.spec, "builtin", "内置", "内置工具；发送后按档位与授权提供。")
+        if self._todos is not None:
+            offer(TODO_LIST, "control", "回合控制", "会话任务清单控制；随回合提供。")
+        if self._clarify is not None:
+            offer(CLARIFY, "control", "回合控制", "向用户发起澄清；随回合提供。")
+        if self._reflections is not None and await self._reflections.available(agent_id):
+            offer(REFLECTION, "control", "回合控制", "反思日志可用时随回合提供。")
+        if self._delegation_enabled:
+            offer(DELEGATE_TASK, "control", "回合控制", "协作开启时随回合提供；受调用方授权约束。")
+        for row in extensions:
+            try:
+                spec = ToolSpec(
+                    name=str(row["name"]),
+                    description=str(row["description"]),
+                    parameters=cast(dict[str, JSON], row["parameters"]),
+                    writes=True,
+                    timeout_s=int(cast(int, row["timeout_s"])),
+                )
+            except (ValueError, TypeError, KeyError):
+                continue
+            identity = "extension:" + ":".join(
+                str(row[key]) for key in ("extension_id", "extension_revision_id", "tool_id")
+            )
+            offer(spec, "extension", str(row["extension_name"]), "已授权且修订有效；随回合提供。", identity)
+        for row in mcp:
+            try:
+                spec = ToolSpec(
+                    name=str(row["exposed_name"]),
+                    description=str(row["description"]),
+                    parameters=cast(dict[str, JSON], row["input_schema"]),
+                    writes=not bool(row["read_only"]),
+                )
+            except (ValueError, TypeError, KeyError):
+                continue
+            identity = "mcp:" + ":".join(str(row[key]) for key in ("server_id", "tool_id", "tool_fingerprint"))
+            offer(spec, "mcp", str(row["server_name"]), "已授权且服务器已连接；随回合提供。", identity)
+
+        notes: list[str] = []
+        if not session:
+            notes.append("当前是新会话：这些参数属于发送后的第一条消息；此查询不会创建会话或 Run。")
+        if extensions:
+            notes.append(f"已授权的插件工具 {len(extensions)} 个。")
+        if mcp:
+            notes.append(f"已授权的 MCP 工具 {len(mcp)} 个。")
+        if disabled:
+            notes.append(f"已停用 {len(disabled)} 个工具，未列出。")
+        scope: dict[str, JSON] = {
+            "agent_id": agent_id,
+            "session_id": str(session["id"]) if session else "",
+            "session_kind": "readonly" if readonly else ("existing" if session else "new"),
+            "channel": channel,
+            "mode_requested": checked_mode,
+            "default_mode": str(policy["default_mode"]),
+            "allow_escalation": bool(policy["allow_escalation"]),
+            "disabled_tool_count": len(disabled),
+        }
+        return runtime_tools_preview(
+            () if readonly else tuple(candidates),
+            scope=scope,
+            extra_notes=tuple(notes),
+            requested_mode=checked_mode,
+            default_mode=str(policy["default_mode"]),
+            allow_escalation=bool(policy["allow_escalation"]),
+            readonly=readonly,
+            query=query,
+            cursor=cursor,
+            limit=limit,
+            lookup=lookup,
+        )
+
     async def get_agent(self, agent_id: str) -> Record:
         return await self._db.read(lambda u: u.get_agent(agent_id))
 
@@ -1472,6 +1596,16 @@ class Application:
 
     async def messages(self, agent_id: str, session_id: str) -> list[Record]:
         rows = await self._db.read(lambda u: u.messages(agent_id, session_id))
+        return await self._project_messages(agent_id, rows)
+
+    async def message_page(
+        self, agent_id: str, session_id: str, limit: int, before: int | None, erasure_count: int | None
+    ) -> MessagePage:
+        page = await self._db.read(lambda u: u.message_page(agent_id, session_id, limit, before, erasure_count))
+        page["items"] = await self._project_messages(agent_id, page["items"])
+        return page
+
+    async def _project_messages(self, agent_id: str, rows: list[Record]) -> list[Record]:
         if self._images is not None:
             return cast(list[Record], await self._images.messages(agent_id, cast(list[dict[str, object]], rows)))
         return rows

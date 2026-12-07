@@ -1,0 +1,266 @@
+{
+  "date_local": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "source": "current uncommitted working tree including preserved changes from other sessions",
+  "result": "scoped_worktree_passed",
+  "committed": false,
+  "pushed": false,
+  "audited_scope": [
+    "W04.5 event stream and session callers",
+    "W05.1 spaces",
+    "W05.2 models",
+    "W05.3 credential authority UI",
+    "W05.4 routing editor draft"
+  ],
+  "previous_audit": "docs/v/evidence/workweb-w053-audit-2026-12-01.json",
+  "findings": [
+    {
+      "id": "C01",
+      "status": "addressed_in_worktree",
+      "note": "Existing uncommitted declaration retained and lifecycle revalidated; old master still lacks the fix."
+    },
+    {
+      "id": "C02",
+      "status": "addressed_in_worktree",
+      "note": "Fixed with permanent browser regression coverage."
+    },
+    {
+      "id": "C03",
+      "status": "addressed_in_worktree",
+      "note": "Fixed with permanent browser regression coverage."
+    },
+    {
+      "id": "C04",
+      "status": "addressed_in_worktree",
+      "note": "Fixed with permanent browser regression coverage."
+    },
+    {
+      "id": "C05",
+      "status": "addressed_in_worktree",
+      "note": "Fixed with permanent browser regression coverage."
+    },
+    {
+      "id": "C06",
+      "status": "addressed_in_worktree",
+      "note": "Fixed with permanent browser regression coverage."
+    }
+  ],
+  "validation": [
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_credentials.py agent/tests/v2/ui/test_workweb_routing.py --tb=short",
+      "passed": 24,
+      "seconds": 130.18,
+      "scope": "Final functional source, credentials 16 + routing 8"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_ui.py --tb=short",
+      "passed": 65,
+      "seconds": 360.84,
+      "scope": "Core callers before final form style, status tone and cache-version update; no later business-logic change. Earlier source digests retained in local evidence."
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_space_setup.py agent/tests/v2/ui/test_workweb_model_setup.py agent/tests/v2/ui/test_workweb_event_stream.py agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_api_parity.py --tb=short",
+      "passed": 18,
+      "failed": 1,
+      "seconds": 103.67,
+      "scope": "Intermediate regression: empty-space mock failed; fixed fixture and revalidated below, not a green batch."
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_space_setup.py::test_empty_instance_creates_space_and_enters_main_session agent/tests/v2/ui/test_workweb_event_stream.py --tb=short",
+      "passed": 3,
+      "seconds": 18.06,
+      "scope": "Resolved empty-space fixture failure and event-stream callback pumping; assertions/timeouts retained."
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_token_source.py agent/tests/test_task_status.py --tb=short",
+      "passed": 48,
+      "seconds": 16.48,
+      "scope": "Directory/caller/theme-token/task guards; overlaps other batches, do not sum as unique tests."
+    }
+  ],
+  "browser": {
+    "engine": "Microsoft Edge via Playwright CLI",
+    "transport": "loopback HTTP",
+    "data": "isolated real application with synthetic LocalModel/Backend and temporary database",
+    "matrix": {
+      "evidence": "isolated-http-synthetic-data",
+      "results": [
+        {
+          "width": 1440,
+          "height": 900,
+          "theme": "light",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "theme": "dark",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 1440,
+          "height": 900,
+          "theme": "celadon",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "theme": "light",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "theme": "dark",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 1024,
+          "height": 768,
+          "theme": "celadon",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 760,
+          "height": 900,
+          "theme": "light",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 760,
+          "height": 900,
+          "theme": "dark",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 760,
+          "height": 900,
+          "theme": "celadon",
+          "pageOverflow": false,
+          "dialogWidth": 560,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "light",
+          "pageOverflow": false,
+          "dialogWidth": 370,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "dark",
+          "pageOverflow": false,
+          "dialogWidth": 370,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "theme": "celadon",
+          "pageOverflow": false,
+          "dialogWidth": 370,
+          "bodyOverflow": false,
+          "unknownOpen": true,
+          "cancelFocused": true,
+          "returnFocused": true
+        }
+      ],
+      "pageErrors": []
+    },
+    "auto": {
+      "auto": [
+        {
+          "system": "dark",
+          "effective": "dark"
+        },
+        {
+          "system": "light",
+          "effective": "light"
+        }
+      ],
+      "reducedMotion": true
+    },
+    "reduced_motion_note": "Media emulation enabled; not a separate accessibility certification.",
+    "screenshots": "Local only: output/playwright/workweb-review-20261201/",
+    "console_note": "No pageerror in capture. A favicon.ico 404 was observed separately from application script errors."
+  },
+  "limits": [
+    "No repository-wide full test run for current source.",
+    "No real credential store, paid model, physical device, real account or final delivery acceptance.",
+    "No official package/lifecycle/72-hour acceptance.",
+    "No assertion that every unrelated repository module was reviewed."
+  ],
+  "next": "Deliver isolated changes through repository workflow, then W05.5 and remaining roadmap; W04.4 history/export needs its own backend contract.",
+  "current_source_sha256": {
+    "WorkWeb/ui/app.js": "fec2627c5688b7317b57690749a8da6d8c40f465a405bb3da1c8c079d4ef7754",
+    "WorkWeb/ui/api.js": "89c402760be67af53d0b9804e4db7355f9a22363198042a1d710b115ed4d3d2c",
+    "WorkWeb/ui/index.html": "e308eb2b308e049b70bf7c64ba6a9859ce9520b9280175efc52b455b3d0325c0",
+    "WorkWeb/ui/workspace.css": "e5e5d2ffd7f10658e7eb16b83f84a1aabeb76e9a2367428fdb7d921b47928bab",
+    "agent/tests/v2/ui/test_workweb_credentials.py": "cacecdbe5a06cc39ce62fc2efef549eca36ab973a07018be6a8703c167b4ee42",
+    "agent/tests/v2/ui/test_workweb_routing.py": "163af38c974aec76d2f64f37f3a8df5e6820b59c32863151190b1067e0375863",
+    "agent/tests/v2/ui/test_workweb_event_stream.py": "d06018f19aed5a923719859f9f0a9cf600c34c3d38abc2e499176ddf6c2373f6",
+    "agent/tests/v2/ui/test_workweb_space_setup.py": "a520a8148ac735ed08f92d9ff880f5f7b67ddcfee6625f0fa20b500fda51c0f7",
+    "agent/tests/v2/ui/test_workweb_ui.py": "174f067975e7d2bc7241e1b505ad267bc35ccd86b71414136c37379073cca92b"
+  },
+  "static_checks": {
+    "ruff": "passed on four changed regression files",
+    "ruff_format": "passed on four changed regression files",
+    "node_check": "passed for WorkWeb app.js/api.js",
+    "git_diff_check": "passed for WorkWeb and UI tests"
+  }
+}

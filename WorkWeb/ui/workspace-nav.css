@@ -1,6 +1,7 @@
 /* Work rail and session browser: A's 64px rail geometry and tight session list. */
 #sessions-pane.sessions-pane {
   gap: 0; padding: 0; overflow: hidden;
+  border-right: 1px solid var(--line-strong);
 }
 #sessions-pane > .session-sidebar {
   display: grid;
@@ -33,10 +34,10 @@
 }
 .work-rail button:disabled:hover { background: transparent; color: var(--muted); }
 .work-rail button[aria-current="page"] {
-  background: var(--surface); color: var(--moss);
-  box-shadow: inset 2px 0 0 var(--moss), 0 1px 3px rgba(30, 36, 29, .05);
+  background: var(--moss-soft); color: var(--moss-ink);
 }
 .work-rail button[aria-current="page"] .rail-icon { stroke-width: 1.95; }
+.work-rail button[aria-current="page"] > .rail-icon + span { font-weight: 650; }
 .rail-icon {
   display: block; width: 17px; height: 17px; flex: 0 0 auto; color: currentColor;
 }
@@ -62,7 +63,7 @@
 .session-browser .search-field {
   display: flex; flex: 0 0 auto; align-items: center; gap: 7px;
   min-width: 0;
-  min-height: 35px; margin: 10px 12px 0; padding: 0 9px;
+  min-height: 35px; margin: 10px 12px; padding: 0 9px;
   border: 1px solid var(--line); border-radius: 5px;
   background: var(--paper); color: var(--muted);
   transition: border-color .15s var(--ease), background .15s var(--ease);
@@ -89,6 +90,7 @@
 .session-browser .session-list {
   display: flex; flex: 1 1 auto; flex-direction: column; gap: 2px;
   min-height: 0; margin: 0; padding: 12px 8px;
+  border-top: 1px solid var(--line);
   overflow-y: auto; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
 }
@@ -102,7 +104,6 @@
 .session-list > li:has(> button[aria-current="true"]) {
   border-color: color-mix(in srgb, var(--moss) 34%, var(--line));
   background: var(--moss-soft);
-  box-shadow: inset 3px 0 0 var(--moss);
 }
 .session-list > li > button:first-child {
   display: flex; flex-direction: column; gap: 4px;

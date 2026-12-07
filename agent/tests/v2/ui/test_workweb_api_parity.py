@@ -95,9 +95,7 @@ def orphaned_operations(
     return sorted(served - documented - promised)
 
 
-def stale_documented_rows(
-    documented: set[tuple[str, str]], served: set[tuple[str, str]]
-) -> list[tuple[str, str]]:
+def stale_documented_rows(documented: set[tuple[str, str]], served: set[tuple[str, str]]) -> list[tuple[str, str]]:
     """Rows the map still documents but the instance no longer serves."""
     return sorted(documented - served)
 
@@ -152,9 +150,7 @@ def field_problems(
                         backward.append((feature["id"], action["name"], missing, method, path))
             unknown = declared - allowed
             manual = {
-                field
-                for field in unknown
-                if method not in BODY_METHODS and field in MANUALLY_PARSED_QUERY_FIELDS
+                field for field in unknown if method not in BODY_METHODS and field in MANUALLY_PARSED_QUERY_FIELDS
             }
             exempt += len(manual)
             for bad in sorted(unknown - manual):

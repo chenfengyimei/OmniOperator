@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-07",
+  "batch": "W22 运行前可用工具",
+  "record": "docs/v/WORKWEB_W22_2026-12-07.md",
+  "plan": "docs/v/WORKWEB_W22_RUNTIME_TOOLS_PLAN_2026-12-07.md",
+  "status": "development_delivered_scoped_verified",
+  "entry": {
+    "conversation": "主会话工具条「可用工具」（#dock-tools）",
+    "directory": "全部功能 → 动态工具与回合专属工具（runtime_tools）；「进入面板」打开同一对话框",
+    "history": "工作进展 → 查看配置与技能快照 → 本轮工具（沿用 W20）"
+  },
+  "contract": {
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runtime-tools",
+    "query": [
+      "session_id",
+      "mode",
+      "query",
+      "cursor",
+      "limit"
+    ],
+    "read_only": true,
+    "creates": {
+      "session": false,
+      "run": false,
+      "model_call": false,
+      "provider_request": false,
+      "write": false
+    },
+    "not_visible": {
+      "unknown_session": 404,
+      "cross_agent_session": 404,
+      "private_worker_or_ticket": 404,
+      "qq_session": "readonly_unavailable"
+    },
+    "response": [
+      "scope",
+      "notes",
+      "items",
+      "next_cursor",
+      "total"
+    ],
+    "item": [
+      "name",
+      "description",
+      "source",
+      "source_label",
+      "writes",
+      "modes",
+      "parameters",
+      "prefill",
+      "condition"
+    ]
+  },
+  "directory": {
+    "version": 37,
+    "features": 173,
+    "destinations": {
+      "native": 161,
+      "compose": 6,
+      "offline": 3,
+      "readonly": 3,
+      "pending": 0
+    },
+    "openapi_paths": 223,
+    "openapi_operations": 274
+  },
+  "changed_files": {
+    "agent/src/omni/application/runtime_tools.py": "69259e427f10aa22fcaf2f8ded580edaeb1077d02e86fcd8ff7235fcf9f7fdb0",
+    "agent/src/omni/application/engine.py": "ab373d7afb39551dc47d278f64f530b387a61ddf88ef6195c1c80c4ce1b30451",
+    "agent/src/omni/application/ports.py": "1b744f85b9cee7e342d385cbbd1bf551cb81c01efd36e1f44b511e7a20c5f594",
+    "agent/src/omni/adapters/http.py": "12ee4ab92904ec105a13be3ca0473f7ca7ed2b90071c1ae414941171caeb0352",
+    "agent/src/omni/adapters/persistence/repository.py": "b7eff9995d5ba7f524196f3a41ec625dbfdc2800424e7ca6e57af2ce35a0d723",
+    "agent/src/omni/adapters/persistence/extension_repository.py": "be9cdde54892a22554d546dafd9942b14219f02f278f595083e679c877f642be",
+    "agent/src/omni/adapters/persistence/mcp_repository.py": "c4a1ad3beead4867092c6e03f7d7bae14581e639c08efc521540c9ac34367c9f",
+    "agent/src/omni/adapters/models.py": "a8babc43408ce1a9fda2e1b9c50064dcdcea927a220f667cf8fce3aada2eb4c4",
+    "agent/tests/v2/http/test_v2_http.py": "446c3a6d05d6283f0b1b41155edcda9c360ec1f2efad5a013e2f40e75fbcf71a",
+    "agent/tests/v2/ui/test_workweb_context_page.py": "9fc4d0df82188371938c5fe6faccd172b4ff263fe69cb04f7a5d4c5f63760a71",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "be58692be9123b7a65a16afac491d4cb02b8041c050b36981d5ca4ea2770fbca",
+    "WorkWeb/ui/api.js": "49b5798f86a402bf939d2343e045cdccb4a86c31eee05dfed980225650fb53b5",
+    "WorkWeb/ui/app.js": "6ebfcfd0355d9a11e981f8cfa05fa57413e22781750d0a1f276a940dfe819e58",
+    "WorkWeb/ui/index.html": "ff8967b853c74d8f50bfe075e8086232cd5f6a6fdce94008494c521340e644c5",
+    "WorkWeb/ui/workspace.css": "20b4fdbee9af7dad323c39db7033326510be59775a578c301328bef164b9a3f8",
+    "WorkWeb/ui/work-pages.js": "dfbf0ad4a2123622fa9b552cdc79312b2649dc78ef90dca3c64f2e19242be260",
+    "WorkWeb/ui/feature-directory.json": "66d10f3262ec1f6d5a69413ce7e41fff5e141837205ba515d3492f5d468d8614",
+    "WorkWeb/ui/feature-directory.js": "0c6665ccccebd9383c54fde6355b288b6e6b66cc6e259eb654e83aaa4ca96d8d",
+    "docs/v/WORKWEB_API_MAP.md": "7e3fc4cc2c9a0981a405777f7f042b086f9f3b41439902822d08298da9c3798b"
+  },
+  "verified": {
+    "affected_tests": {
+      "command": "pytest -q -n 0（HTTP 授权范围与 OpenAPI 对照、API 对照、目录守卫、目录浏览器、上下文页默认入口）",
+      "passed": 59,
+      "failed": 0,
+      "seconds": 104.24
+    },
+    "key_retest": {
+      "passed": 3,
+      "seconds": 20.21
+    },
+    "strict_types": {
+      "files": 521,
+      "errors": 0,
+      "warnings": 0
+    },
+    "ruff_format": "passed",
+    "project_index": {
+      "modules": 65,
+      "files": 961,
+      "routes": 480
+    },
+    "final_ui": {
+      "destinations_ui_and_default_entry_passed": 12,
+      "seconds": 72.0,
+      "prefill_recheck_passed": 2,
+      "prefill_recheck_seconds": 19.03
+    }
+  },
+  "remaining_gaps": [
+    "扩展／MCP 工具只有公开参数展示与面板引导，没有与 W11.2 同级的参数草稿表单",
+    "预览按数据库授权与修订过滤，不重读插件包快照；漂移在发送后的 tools_for_run 阶段拒绝",
+    "工具窗口与 discover_tools 展开只由发送后的 Run 决定",
+    "按要求未跑全量、未冻结候选、未打包、未做真机与跨平台验收"
+  ],
+  "local_artifacts_sha256": {
+    "w22-min-batch1.log": {
+      "sha256": "778dc4645b040961d21c8731f139e917c30668c0364226bf9217549244b5c164",
+      "bytes": 4455
+    },
+    "w22-min-batch2.log": {
+      "sha256": "03336ccb8dff69a80c2a8f387ae79051abd71246c7b61af144c3693463a385d3",
+      "bytes": 3648
+    },
+    "w22-min-batch3.log": {
+      "sha256": "f670b53c97ec526645ac286d568c13d5b47939b2495cd9ba59ad1dfdb2c537ae",
+      "bytes": 1409
+    },
+    "w22-retest.log": {
+      "sha256": "161e5c4c28fd7a5cd6b68c19527d8c8069dc5faefaaa4bd905c490ff3b71ac08",
+      "bytes": 1200
+    },
+    "w22-http-test.log": {
+      "sha256": "452831156fb0c2861971bf6d8b769214e5dffa803b1bc03e51ab50f63a57d2a1",
+      "bytes": 473
+    },
+    "w22-pyright3.json": {
+      "sha256": "0521fc7148390102464cd28a61a84947546b021630deb36c8a9bd2767b84d2ac",
+      "bytes": 267
+    }
+  }
+}

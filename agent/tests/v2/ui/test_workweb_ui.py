@@ -7,12 +7,12 @@ import datetime as dt
 import functools
 import http.server
 import json
-import runpy
 import socket
+import sqlite3
 import threading
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 
 import pytest
 import uvicorn
@@ -21,7 +21,7 @@ from omni_test_support.v2.http import LocalModel
 from playwright.sync_api import expect
 
 from omni.composition.http import http_app
-from omni.domain.contracts import Invocation, ModelReply
+from omni.domain.contracts import BusinessError, Invocation, ModelReply
 
 USER_MEMORY_TEXT = "请记住：我周三下午有空。以后安排事情避开那个时间。"
 MEMORY_QUOTE = "我周三下午有空"
@@ -310,10 +310,8 @@ def workweb_preview():
 
 
 @contextmanager
-def _serve_workweb(tmp_path, model, omniweave_mode="off"):
-    app = http_app(tmp_path, model=model, omniweave_mode=omniweave_mode)
-    dev = runpy.run_path(str(REPOSITORY_ROOT / "WorkWeb/dev.py"))
-    dev["mount_workweb"](app)
+def _serve_workweb(tmp_path, model, omniweave_mode="off", **instance_options):
+    app = http_app(tmp_path, model=model, omniweave_mode=omniweave_mode, **instance_options)
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
         listener.listen(128)
@@ -344,6 +342,19 @@ def _serve_workweb(tmp_path, model, omniweave_mode="off"):
 def workweb_server(tmp_path):
     with _serve_workweb(tmp_path, LocalModel()) as value:
         yield value
+
+
+def wait_workweb_json(request, url, headers, check, timeout=20):
+    deadline = time.monotonic() + timeout
+    while True:
+        response = request.get(url, headers=headers)
+        assert response.ok, response.text()
+        value = response.json()
+        if check(value):
+            return value
+        if time.monotonic() >= deadline:
+            pytest.fail("The instance did not reach the expected state")
+        time.sleep(0.15)
 
 
 @pytest.fixture
@@ -479,9 +490,22 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(disclosure).to_be_focused()
         disclosure.press("Enter")
         expect(chain.locator(".chain-body")).to_be_hidden()
-        expect(page.locator("#jump-latest")).to_be_hidden()
+        # 收起后内容装得下就必须隐藏「回到最新」；窄屏装不下时允许出现，
+        # 但点击后必须回底并隐藏。
+        overflow = page.evaluate(
+            """() => {
+              const m = document.querySelector('#messages');
+              return m.scrollHeight - m.clientHeight;
+            }"""
+        )
+        jump = page.locator("#jump-latest")
+        if overflow <= 36:
+            expect(jump).to_be_hidden()
+        elif jump.is_visible():
+            jump.click()
+            expect(jump).to_be_hidden()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        # Agent 侧带头像贴左、正文无气泡；用户侧渐变气泡贴右，底部时间+复制。
+        # Agent 侧头像贴左、名字紧随头像，正文/调用链与名字行同左缘；用户侧渐变气泡贴右。
         expect(page.locator("#thread-log .message-assistant .message-avatar").first).to_be_visible()
         expect(page.locator("#thread-log .message-user .message-avatar")).to_have_count(0)
         assert page.locator("#thread-log").evaluate(
@@ -489,7 +513,9 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
               const rect = selector => log.querySelector(selector).getBoundingClientRect();
               const bounds = log.getBoundingClientRect();
               const avatar = rect('.message-assistant .message-avatar');
+              const author = rect('.message-assistant .message-author');
               const reply = rect('.message-assistant .message-bubble');
+              const chain = rect('.message-assistant .chain');
               const stamp = rect('.message-user .message-time');
               const userBubble = rect('.message-user .message-bubble');
               const foot = rect('.message-user .message-foot');
@@ -497,7 +523,9 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
                      foot.top >= userBubble.bottom - 1 &&
                      stamp.top >= userBubble.bottom - 1 &&
                      Math.abs(avatar.left - bounds.left) <= 1 &&
-                     avatar.right <= reply.left + 1;
+                     author.left >= avatar.right - 1 &&
+                     Math.abs(reply.left - chain.left) <= 1 &&
+                     Math.abs(reply.left - avatar.left) <= 1;
             }"""
         )
 
@@ -538,7 +566,7 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
 
         page.get_by_role("button", name="周末的出行计划").click()
         expect(page.locator("#session-title")).to_have_text("周末的出行计划")
-        expect(page.locator("#messages")).to_contain_text("让人物在数字具身中真实地生活")
+        expect(page.locator("#messages")).to_contain_text("在下方写一条消息")
         expect(page.locator("#thread-log .chain")).to_have_count(0)
         expect(page.locator("#session-approval")).to_be_hidden()
         expect(right.locator("#artifact-preview")).to_be_hidden()
@@ -665,7 +693,7 @@ def test_work_summary_reads_the_selected_ticket_and_approval_scope(ui_browser, w
         }
 
         def respond(route):
-            path = route.request.url.removeprefix(origin)
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
             requests.append(path)
             if path in responses:
                 route.fulfill(json=responses[path])
@@ -813,7 +841,7 @@ def test_conversation_restores_reading_position_and_can_jump_to_latest(ui_browse
         }
 
         def respond(route):
-            path = route.request.url.removeprefix(origin)
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
             if path.endswith("/messages"):
                 route.fulfill(json={"items": threads[path.split("/")[-2]]})
             elif path == f"{base}/turns":
@@ -903,7 +931,7 @@ def test_artifact_preview_coalesces_pending_reads_and_refreshes_new_versions(ui_
 
         def respond(route):
             nonlocal polls, turns, version
-            path = route.request.url.removeprefix(origin)
+            path = route.request.url.removeprefix(origin).split("?", 1)[0]
             if path == f"{base}/sessions/main/messages":
                 route.fulfill(
                     json={
@@ -1014,10 +1042,17 @@ def test_topbar_theme_controls_and_workspace_actions(ui_browser, workweb_preview
         settings = header.get_by_role("button", name="设置", exact=True)
         settings.click()
         expect(page.get_by_role("dialog", name="静态预览")).to_be_visible()
-        expect(page.locator("#preview-note")).to_contain_text("真实数据只在实例同源")
+        expect(page.locator("#preview-note")).to_contain_text("当前是静态预览")
         expect(page.locator("#preview-facts")).to_contain_text("/workweb/")
         expect(page.locator("#owner-token")).to_be_hidden()
         expect(page.locator("#connect")).to_be_hidden()
+        page.emulate_media(color_scheme="light")
+        follow = page.get_by_role("button", name="跟随系统主题")
+        follow.click()
+        expect(follow).to_have_attribute("aria-pressed", "true")
+        expect(html).to_have_attribute("data-theme", "light")
+        page.emulate_media(color_scheme="dark")
+        expect(html).to_have_attribute("data-theme", "dark")
         page.keyboard.press("Escape")
         expect(settings).to_be_focused()
     finally:
@@ -1094,7 +1129,8 @@ def test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back(ui_brows
         base = f"{origin}/api/v1/agents/{agents[0]['id']}"
         headers = {"Authorization": f"Bearer {token}"}
 
-        page.goto(f"{origin}/workweb/")
+        page.goto(origin)
+        expect(page).to_have_url(f"{origin}/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(page.locator("#session-head")).to_be_visible()
         expect(page.locator("body")).not_to_contain_text("整理明天的待办")
@@ -1350,8 +1386,11 @@ def test_model_missing_state_offers_the_settings_action(ui_browser, workweb_serv
         page.locator("#connect").click()
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(page.locator("#model-banner")).to_be_visible()
-        expect(page.locator("#model-banner")).to_contain_text("还没有可用的模型")
-        expect(page.locator("#model-banner a")).to_have_attribute("href", "/")
+        expect(page.locator("#model-banner")).to_contain_text("启用模型后即可发送消息")
+        page.get_by_role("button", name="配置模型", exact=True).click()
+        expect(page.locator("#settings-dialog")).to_be_visible()
+        page.get_by_role("button", name="关闭设置", exact=True).click()
+        expect(page.locator("#model-settings-link")).to_be_focused()
         expect(page.locator("#draft")).to_be_enabled()
         page.locator("#draft").fill("先记下这句话")
         expect(page.locator("#send")).to_be_disabled()
@@ -1390,7 +1429,7 @@ def test_no_agent_state_offers_instance_admin_and_retry(ui_browser, workweb_serv
         expect(page.locator("#connection-title")).to_have_text("实例里还没有 Agent 空间")
         expect(page.locator("#connection-status")).to_have_text("等待创建 Agent")
         expect(page.locator("#connection-admin")).to_be_visible()
-        expect(page.locator("#connection-admin")).to_have_attribute("href", "/")
+        expect(page.locator("#connection-admin")).to_have_attribute("href", "/v2/?page=settings")
         expect(page.locator("#connection-retry")).to_be_visible()
         expect(page.locator("#session-head")).to_be_hidden()
 
@@ -1461,7 +1500,7 @@ def test_unconfirmed_send_keeps_its_key_across_a_session_switch(ui_browser, work
 
         page.locator("#draft").fill("还没确认的那句话")
         page.get_by_role("button", name="发送", exact=True).click()
-        // W04.3 队列语义后失败发送会入队接管：最终态两种文案都可能稳定出现，断言共同前缀。
+        # W04.3 队列语义后失败发送会入队接管：最终态两种文案都可能稳定出现，断言共同前缀。
         expect(page.locator("#composer-status")).to_contain_text("发送结果待确认。")
         expect(page.locator("#draft")).to_have_value("还没确认的那句话")
 
@@ -1567,11 +1606,106 @@ def test_session_approval_allows_a_real_memory_write_and_rereads(ui_browser, wor
         page.unroute(events_url + "?*", read_events)
         page.get_by_role("button", name="工作进展", exact=True).click()
         expect(page.locator("#work-title")).to_have_text("工作进展")
-        page.locator("#work-list").get_by_text("查看执行记录").first.click()
-        expect(page.locator("#work-list")).to_contain_text("动作已完成")
-        expect(page.locator("#work-list")).to_contain_text("已完成")
+        page.locator("#work-board .board-toggle").first.click()
+        page.locator("#work-board").get_by_text("查看执行记录").first.click()
+        expect(page.locator("#work-board")).to_contain_text("动作已完成")
+        expect(page.locator("#work-board")).to_contain_text("已完成")
     finally:
         context.close()
+
+
+def test_short_window_keeps_approval_buttons_reachable(ui_browser, workweb_approval_server):
+    origin, token = workweb_approval_server
+    context = ui_browser.new_context(viewport={"width": 812, "height": 300})
+    try:
+        page = context.new_page()
+        headers = {"Authorization": f"Bearer {token}"}
+        agent = configure_fixture_model(page, origin, token)[0]["id"]
+        base = f"{origin}/api/v1/agents/{agent}"
+        receipt = page.request.post(
+            base + "/turns",
+            headers=headers,
+            data={"key": "short-approval-ui", "message": USER_MEMORY_TEXT, "mode": "agent"},
+        ).json()
+        wait_api_run(page, base, headers, receipt["run_id"], {"waiting_approval"})
+        page.goto(f"{origin}/workweb/")
+        expect(page.locator("#session-approval")).to_be_visible()
+        for width, height in [(812, 300), (390, 390)]:
+            page.set_viewport_size({"width": width, "height": height})
+            assert page.evaluate(
+                """() => {
+                    const clipping = ["#session-decisions", "#conversation-view"]
+                      .map(selector => document.querySelector(selector).getBoundingClientRect());
+                    const bottom = Math.min(window.innerHeight, ...clipping.map(rect => rect.bottom));
+                    return ["#approval-allow", "#approval-deny"].every(selector => {
+                      const button = document.querySelector(selector);
+                      const rect = button.getBoundingClientRect();
+                      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+                      return rect.height >= 36 && rect.bottom <= bottom + 1 && button.contains(hit);
+                    }) && document.documentElement.scrollWidth <= window.innerWidth;
+                }"""
+            ), (width, height)
+
+        allow = page.locator("#approval-allow")
+        allow.press("Enter")
+        expect(page.get_by_role("dialog", name="允许这一次操作？")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(allow).to_be_focused()
+        composer = page.locator("#draft")
+        composer.scroll_into_view_if_needed()
+        expect(composer).to_be_in_viewport(ratio=1)
+    finally:
+        context.close()
+
+
+def test_session_approval_expiration_shows_reason_and_unstarted_tool(ui_browser, tmp_path):
+    with _serve_workweb(tmp_path, MemoryApprovalModel()) as (origin, token):
+        context = ui_browser.new_context(viewport={"width": 390, "height": 844})
+        try:
+            page = context.new_page()
+            headers = {"Authorization": f"Bearer {token}"}
+            agents = configure_fixture_model(page, origin, token)
+            base = f"{origin}/api/v1/agents/{agents[0]['id']}"
+            page.goto(f"{origin}/workweb/")
+            expect(page.locator("#connection-status")).to_have_text("已连接实例")
+            page.locator("#chat-mode").select_option("agent")
+            page.locator("#draft").fill(USER_MEMORY_TEXT)
+            page.get_by_role("button", name="发送", exact=True).click()
+            expect(page.locator("#session-approval")).to_be_visible()
+            expect(page.locator("#approval-allow")).to_be_enabled()
+            expect(page.locator("#session-approval-scope")).to_contain_text("前有效")
+            run = page.request.get(base + "/runs", headers=headers).json()["items"][0]
+            assert run["state"] == "waiting_approval"
+
+            approvals = page.request.get(base + "/approvals", headers=headers).json()["items"]
+            assert len(approvals) == 1 and approvals[0]["run_id"] == run["id"]
+            with closing(sqlite3.connect(tmp_path / "data/omni.db", timeout=5)) as connection, connection:
+                expired = connection.execute(
+                    "UPDATE approvals SET expires_at=? WHERE id=? AND state='pending'",
+                    ("2020-01-01T00:00:00.000000+00:00", approvals[0]["id"]),
+                )
+                assert expired.rowcount == 1
+            terminal = wait_api_run(page, base, headers, run["id"], {"interrupted"})
+            assert terminal["error_code"] == "approval_expired"
+            events = page.request.get(base + f"/runs/{run['id']}/events", headers=headers).json()["items"]
+            assert not any(event["kind"] == "action.executing" for event in events)
+            expect(page.locator("#session-approval")).to_be_hidden()
+            turn = page.locator("#thread-log .message-live")
+            expect(turn.locator(".message-run-failure")).to_contain_text("审批已超时")
+            expect(turn.locator(".message-run-failure")).to_contain_text("待审批的操作未执行")
+            toggle = turn.locator(".chain-toggle")
+            if toggle.get_attribute("aria-expanded") == "false":
+                toggle.click()
+            tool = turn.locator(".chain-args").last
+            expect(tool).to_contain_text("审批超时 · 未执行")
+            expect(tool).not_to_contain_text("结果待核查")
+            expect(turn.locator(".chain-meta")).to_have_text("· 2 步 · 1 项未执行")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+            page.reload()
+            expect(turn.locator(".message-run-failure")).to_contain_text("审批已超时")
+        finally:
+            context.close()
 
 
 def test_session_approval_deny_reports_and_keeps_memory_unchanged(ui_browser, workweb_approval_server):
@@ -2284,7 +2418,7 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply")
         with page.expect_download() as download_info:
             page.locator("#session-list .session-more").first.click()
-            page.get_by_role("menuitem", name="导出已载入消息").click()
+            page.get_by_role("menuitem", name="导出会话消息").click()
         with open(download_info.value.path(), encoding="utf-8") as handle:
             assert "小林" in handle.read()
         stored = page.evaluate("() => JSON.stringify(localStorage)")
@@ -2295,7 +2429,7 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         with page.expect_download() as download_info:
             page.locator("#session-list .session-more").first.click()
-            page.get_by_role("menuitem", name="导出已载入消息").click()
+            page.get_by_role("menuitem", name="导出会话消息").click()
         with open(download_info.value.path(), encoding="utf-8") as handle:
             assert "小林" in handle.read()
 
@@ -2306,7 +2440,7 @@ def test_owner_display_name_is_local_and_persists(ui_browser, workweb_server):
         page.keyboard.press("Escape")
         with page.expect_download() as download_info:
             page.locator("#session-list .session-more").first.click()
-            page.get_by_role("menuitem", name="导出已载入消息").click()
+            page.get_by_role("menuitem", name="导出会话消息").click()
         with open(download_info.value.path(), encoding="utf-8") as handle:
             assert "## 你" in handle.read()
     finally:
@@ -2990,7 +3124,7 @@ def test_export_transcript_downloads_real_messages(ui_browser, workweb_server):
         page.locator("#session-list .session-more").first.click()
         expect(page.locator("#session-menu")).to_be_visible()
         with page.expect_download() as download_info:
-            page.get_by_role("menuitem", name="导出已载入消息").click()
+            page.get_by_role("menuitem", name="导出会话消息").click()
         downloaded = download_info.value
         assert downloaded.suggested_filename.endswith(".md")
         with open(downloaded.path(), encoding="utf-8") as handle:
@@ -3100,8 +3234,84 @@ def test_run_chain_shows_tier_summary_and_tool_duration(ui_browser, workweb_serv
         # 测试模型不上报用量时按约定显示「未知」，不补 0。
         expect(chain.locator(".chain-summary-text")).to_contain_text("输入 未知")
         expect(chain.locator(".chain-step").first.locator(".chain-args")).to_contain_text("聊天")
+        # 开关行、档位摘要行与工具行共用一条左缘，图标列对齐。
+        assert page.evaluate(
+            """() => {
+              const chain = document.querySelector('#thread-log .message-assistant .chain');
+              const left = sel => {
+                const node = chain.querySelector(sel);
+                return node ? node.getBoundingClientRect().left : null;
+              };
+              const toggle = left('.chain-toggle');
+              const summary = left('.chain-summary');
+              const row = left('.chain-row');
+              const summaryGlyph = left('.chain-summary .chain-glyph');
+              const rowGlyph = left('.chain-row .chain-glyph');
+              return Math.abs(toggle - summary) <= 1 && Math.abs(summary - row) <= 1 &&
+                     Math.abs(summaryGlyph - rowGlyph) <= 1;
+            }"""
+        )
     finally:
         context.close()
+
+
+@pytest.mark.parametrize(
+    "code,title",
+    [
+        ("model_quota_exhausted", "模型额度已用完"),
+        ("model_provider_rate_limited", "模型暂时限流"),
+        ("model_stream_failed", "模型调用失败"),
+    ],
+)
+def test_model_failure_notice_stays_with_its_turn_and_opens_settings(ui_browser, tmp_path, code, title):
+    request = "检查模型故障提示"
+
+    class FailingModel(LocalModel):
+        async def complete(self, messages, tools, settings):
+            if messages[-1]["role"] == "user" and messages[-1]["content"] == request:
+                raise BusinessError(code, "provider-only-canary")
+            return await super().complete(messages, tools, settings)
+
+    with _serve_workweb(tmp_path, FailingModel()) as (origin, token):
+        context = ui_browser.new_context(viewport={"width": 390, "height": 844})
+        try:
+            page = context.new_page()
+            configure_fixture_model(page, origin, token)
+            page.goto(f"{origin}/workweb/")
+            expect(page.locator("#connection-status")).to_have_text("已连接实例")
+            page.locator("#draft").fill(request)
+            page.get_by_role("button", name="发送", exact=True).click()
+
+            failed = page.locator("#thread-log .message-live").filter(has_text=title)
+            notice = failed.locator(".message-run-failure")
+            expect(notice.get_by_text(title, exact=True)).to_be_visible()
+            expect(failed.locator(".message-role")).to_have_text("已失败")
+            expect(notice).not_to_contain_text("provider-only-canary")
+            toggle = failed.locator(".chain-toggle")
+            if toggle.get_attribute("aria-expanded") == "false":
+                toggle.click()
+            expect(failed.locator(".chain-args")).to_contain_text("调用失败")
+            toggle.click()
+            expect(notice).to_be_visible()
+
+            action = notice.get_by_role("button", name="打开模型设置")
+            action.press("Enter")
+            expect(page.locator("#model-section")).to_be_visible()
+            expect(page.locator("#new-model")).to_be_focused()
+            page.keyboard.press("Escape")
+            expect(action).to_be_focused()
+
+            page.locator("#draft").fill("继续正常会话")
+            page.get_by_role("button", name="发送", exact=True).click()
+            expect(page.locator("#thread-log .message-assistant .message-text")).to_have_text("verified reply")
+            expect(notice).to_be_visible()
+
+            page.reload()
+            expect(notice).to_be_visible()
+            expect(page.locator("#thread-log .message-run-failure")).to_have_count(1)
+            assert page.evaluate("document.documentElement.scrollWidth === window.innerWidth")
+        finally:
+            context.close()
 
 
 def test_modifier_key_never_outlines_pointer_focused_controls(ui_browser, workweb_server):
@@ -3145,13 +3355,24 @@ def test_modifier_key_never_outlines_pointer_focused_controls(ui_browser, workwe
         assert page.evaluate(active_ring) == "none"
         page.keyboard.press("Escape")
 
+        # 调用过程开关：点击展开后按住 Shift/Ctrl 也不画环。
+        page.locator("#thread-log .chain-toggle").last.click()
+        expect(page.locator("#thread-log .chain-summary").last).to_be_visible()
+        for key in ("Shift", "Control"):
+            page.keyboard.down(key)
+            assert page.evaluate(active_ring) == "none", key
+            page.keyboard.up(key)
+
         # 打字时按修饰键，既不打断输入也不让别处冒出描边。
         page.locator("#draft").click()
         page.locator("#draft").fill("换行前")
         page.keyboard.press("Shift")
-        assert page.evaluate(
-            "getComputedStyle(document.querySelector('#session-list > li > button:first-child')).outlineStyle"
-        ) == "none"
+        assert (
+            page.evaluate(
+                "getComputedStyle(document.querySelector('#session-list > li > button:first-child')).outlineStyle"
+            )
+            == "none"
+        )
 
         # 键盘导航必须保留焦点环。
         page.locator("#open-directory").focus()

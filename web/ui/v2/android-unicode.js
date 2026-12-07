@@ -1,5 +1,5 @@
 // Profile drafts hold credential references only. Recovery uses the shared owner approval ledger.
-export function mountAndroidUnicode({ api, wrap, path, stamp, current, getGrant, getSession, onSaved, onRun }) {
+export function mountAndroidUnicode({ api, wrap, stamp, current, getGrant, getSession, onSaved, onRun }) {
   const $ = (id) => document.getElementById(id),
     drafts = new Map();
   let active = null,
@@ -47,7 +47,7 @@ export function mountAndroidUnicode({ api, wrap, path, stamp, current, getGrant,
     }
     const draftKey = key(t.agent, grant);
     if (discard) drafts.delete(draftKey);
-    const row = await api(path(t.agent) + `/grants/${grant}/unicode`);
+    const row = await api(`/agents/${t.agent}/android/grants/${grant}/unicode`);
     if (!current(t) || loading !== sequence || grant !== getGrant()) return;
     const draft = drafts.get(draftKey),
       profile = draft?.profile || row;
@@ -76,7 +76,7 @@ export function mountAndroidUnicode({ api, wrap, path, stamp, current, getGrant,
       const t = stamp(),
         selected = { ...active },
         draft = drafts.get(active.key);
-      const row = await api(path(t.agent) + `/grants/${selected.grant}/unicode`, { method: 'PUT', body: draft });
+      const row = await api(`/agents/${t.agent}/android/grants/${selected.grant}/unicode`, { method: 'PUT', body: draft });
       if (!current(t) || selected.grant !== getGrant()) return;
       // Preserve edits made while the save was in flight, including their original base revision.
       if (drafts.get(selected.key) === draft) drafts.delete(selected.key);
@@ -90,7 +90,7 @@ export function mountAndroidUnicode({ api, wrap, path, stamp, current, getGrant,
     const t = stamp(),
       loading = ++environmentSequence;
     const result = await api(
-      path(t.agent) + '/environments?limit=50' + (more && cursor ? '&after=' + encodeURIComponent(cursor) : ''),
+      `/agents/${t.agent}/android/environments?limit=50` + (more && cursor ? '&after=' + encodeURIComponent(cursor) : ''),
     );
     if (!current(t) || loading !== environmentSequence) return;
     if (!more) $('android-environments').replaceChildren();
@@ -126,7 +126,7 @@ export function mountAndroidUnicode({ api, wrap, path, stamp, current, getGrant,
           const session = getSession();
           if (!session) throw new Error('先填写归属会话 UUID');
           requestId ||= crypto.randomUUID();
-          const receipt = await api(path(t.agent) + `/environments/${row.id}/restore`, {
+          const receipt = await api(`/agents/${t.agent}/android/environments/${row.id}/restore`, {
             method: 'POST',
             body: {
               consent: true,

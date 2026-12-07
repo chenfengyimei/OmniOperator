@@ -26,14 +26,18 @@ token = home / "run/owner.token"
 require(not token.is_symlink() and stat.S_IMODE(token.stat().st_mode) == 0o600)
 require(not any(os.environ.get(key) for key in ("DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS")))
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+origin = "http://127.0.0.1:8766"
 def get(path, authorization=None):
     headers = {} if authorization is None else {"Authorization": "Bearer " + authorization}
-    request = urllib.request.Request("http://127.0.0.1:8766" + path, headers=headers)
+    request = urllib.request.Request(origin + path, headers=headers)
     with opener.open(request, timeout=3) as response:
         raw = response.read(65537)
         require(len(raw) <= 65536 and response.status == 200)
         return json.loads(raw)
 require(get("/health/ready")["ready"] is True)
+with opener.open(urllib.request.Request(origin + "/"), timeout=3) as response:
+    require(response.status == 200 and response.geturl() == origin + "/workweb/")
+    require(b"data-workweb" in response.read(4096))
 try:
     get("/api/v1/agents")
 except urllib.error.HTTPError as error:
@@ -51,7 +55,7 @@ require(re.fullmatch(r"v2_[0-9]{4}", version["schema_version"]) is not None)
 require(re.fullmatch(r"[a-f0-9]{64}", version["build_id"]) is not None)
 print(json.dumps({"agent_id": agent, "instance_id": version["instance_id"], "boot_id": version["boot_id"],
     "schema_version": version["schema_version"], "build_id": version["build_id"],
-    "nonroot": True, "private_home": True, "owner_auth": True, "headless": True}))
+    "nonroot": True, "private_home": True, "owner_auth": True, "headless": True, "workweb_entry": True}))
 """
 
 
@@ -138,10 +142,17 @@ def check(image: str, output: Path, *, docker: str = "docker") -> dict:
                         "private_home",
                         "owner_auth",
                         "headless",
+                        "workweb_entry",
                     }
                     or any(
                         value[key] is not True
-                        for key in ("nonroot", "private_home", "owner_auth", "headless")
+                        for key in (
+                            "nonroot",
+                            "private_home",
+                            "owner_auth",
+                            "headless",
+                            "workweb_entry",
+                        )
                     )
                     or any(
                         str(uuid.UUID(value[key])) != value[key]

@@ -1,0 +1,119 @@
+{
+  "card": "W11.1",
+  "date": "2026-12-03",
+  "summary": "通用对象列表/详情/固定/下载原生接入：工具与文件页新增「对象」区块——id 游标分页列表（media_type/固定徽标/人读大小/修订/sha256 前缀）、详情快照回读（引用计数/过期时间/完整 sha256）、固定绑定详情快照修订（409 自动重读并以最新修订重放同一动作）、下载按当前内容返回（内容逐字节比对）；objects.list/read/pin 三条 missing_control 转 native。未新增路由、未改后端语义。",
+  "files": {
+    "WorkWeb/ui/api.js": "ca8c516b761e1322dbbd0e4ae5ae01943cf1e7ec27f802871e7533f46708b9dc",
+    "WorkWeb/ui/app.js": "31c4b500815d55d42c965c631262ba50131bd040b9316a6b49d4e56cf68ab071",
+    "WorkWeb/ui/index.html": "235b8eedf315ddeb7d70cbcc54ff1a18f79d4d6afaf67bada376678d7b361293",
+    "WorkWeb/ui/feature-directory.json": "8f5d8b27fcb866e11db09d85b850d487db759f60e174d37276ad398d141e20cf",
+    "WorkWeb/ui/feature-directory.js": "fbe94db54a8db847206951b200d12b3a7be8a5ebf8c796150a04ca779f658a8c",
+    "WorkWeb/ui/work-pages.js": "8577323c7a90c1bde37bbb37993582083bb30e2ad3e0e989ff6d71532df37d2c",
+    "WorkWeb/ui/configuration-page.js": "7d6dbe1da453026de7bdf492b412075e277e66fdcd5e1f66a425c35294227591",
+    "WorkWeb/ui/review-page.js": "4d37ac1a21765519ddf272910f8f24ab5df386a04faa889bdbc27ef71865dcda",
+    "WorkWeb/ui/ticket-page.js": "5fe2192d3451678da1ee27678d2d9401049b32f389ac2f1bb7d622aac43a2ab5",
+    "agent/tests/v2/ui/test_workweb_objects.py": "1080aa8c477d6b738164443e55d90221a018ef8a5d4479b22ceb015a321b4912",
+    "output/w111_visual.py": "2909e7a9ba7ff35a2f77a6c0da6fc353025dce8485fd0781604fd89eaaafedc3",
+    "docs/v/WORKWEB_W111_2026-12-03.md": "d6c769facd2d1c92f92a1db1366cbe125a75a3440b4da85f8b92243bc518c522",
+    "docs/v/WORKWEB_API_MAP.md": "51a712700ff1e803cc125a58831a0ccd00fc2a60f7535b7472bcbf11750ac406",
+    "docs/v/WORKWEB_COVERAGE.md": "085a385b26c085ae8cadf9ff20cb83ffaa62f1c3b9703160ef846536fbc6dd2d",
+    "docs/v/WORKWEB_UI_ROADMAP.md": "17405a210c688c897946ca200ccc653941f9af84e1701c9ee81455f9ac69aacc",
+    "docs/v/WORKWEB_REMAINING_WORK.md": "98f64b85384133e8fe38ebc9d2f7eaa64997a6142b65afa23abf73f5586b65b6",
+    "docs/v/WORKWEB_HANDOFF_PROMPT.md": "7f5419ccf011010ee29d09cb6706951070a3de63e41d2cd3bdebc447edbeb283",
+    "docs/v/HANDOFF.md": "22acd3af9b14d59c41c4d439c29bf6df1a31132d546bb67581fd3b2e16ce8191",
+    "docs/v/STATUS.md": "6bd3abe925f96f237c9d7c47125ad30ef18df9bbd38d0ca8512c87ae4340ff09",
+    "docs/v/tasks.json": "09a0062b2af319d725a3bf0d8b1182ec37df3f6290e08b2c010a68d4f78cfe06"
+  },
+  "contracts": [
+    "GET /api/v1/agents/{agent_id}/objects——id 游标分页（after UUID 空=首页省略参数，limit 1-200），行排除 OmniWeave 交付物作用域，仅满页给 next_after。",
+    "GET /api/v1/agents/{agent_id}/objects/{object_id}——详情回读含 references 引用计数；未知/交付物作用域 404 not_found。",
+    "GET /api/v1/agents/{agent_id}/objects/{object_id}/content——octet-stream 附件；读取期间引用换代 409 object_scope_conflict。",
+    "PUT /api/v1/agents/{agent_id}/objects/{object_id}/pin——ObjectPinInput {pinned, revision>=1}；修订不符 409 revision_conflict；成功回读行 revision+1。",
+    "feature-directory v25：objects.list/read/pin 转 native（destination files/objects-section）；守卫 legacy 样例保持 media.jobs（W11.5 接时轮换）。"
+  ],
+  "tests": {
+    "specialist": {
+      "file": "agent/tests/v2/ui/test_workweb_objects.py",
+      "count": 2,
+      "result": "2/2 通过（两连跑）",
+      "duration_s": [
+        16.62,
+        18.09
+      ],
+      "note": "列表/详情/固定闭环 + 409 重读重放（重放用户点击动作：取消固定仍取消固定，revision 5 服务端回读一致）+ 下载逐字节比对 + 404 直探 + 25 对象两页分页 + 详情切换整体重建（expect not_to_have_text 等待，同 W10.4 drift 修法）。"
+    },
+    "guards": {
+      "files": [
+        "test_workweb_feature_directory.py",
+        "test_workweb_feature_destinations.py",
+        "test_workweb_feature_destinations_ui.py",
+        "test_workweb_directory.py"
+      ],
+      "count": 49,
+      "result": "49/49 通过",
+      "duration_s": 64.68,
+      "note": "objects 三特性转 native 经 native-calls 守卫核对（api.js 证据方法存在、API_MAP 已登记）；legacy 阈值与样例不变。"
+    },
+    "callers": {
+      "files": [
+        "test_workweb_ui.py",
+        "test_workweb_documents.py",
+        "test_workweb_people_documents.py",
+        "test_workweb_configuration.py",
+        "test_workweb_event_stream.py"
+      ],
+      "count": 90,
+      "result": "87 过 + 3 项环境性抖动逐项复跑均过（未放宽断言）",
+      "duration_s": 568.62,
+      "note": "抖动项：settings_saves_the_agent_persona / modifier_key_never_outlines / real_configuration_and_revision_pagination（后者 database_unavailable 503 种子失败，环境性 readonly 抖动形态，与常驻实例争抢 SQLite）。"
+    },
+    "visual": {
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "count": 12,
+      "files": [
+        "w111-objects-1024x768-celadon.png",
+        "w111-objects-1024x768-dark.png",
+        "w111-objects-1024x768-light.png",
+        "w111-objects-1440x900-celadon.png",
+        "w111-objects-1440x900-dark.png",
+        "w111-objects-1440x900-light.png",
+        "w111-objects-390x844-celadon.png",
+        "w111-objects-390x844-dark.png",
+        "w111-objects-390x844-light.png",
+        "w111-objects-768x1024-celadon.png",
+        "w111-objects-768x1024-dark.png",
+        "w111-objects-768x1024-light.png"
+      ],
+      "location": "output/w111-visual（仅本机）",
+      "script": "output/w111_visual.py"
+    }
+  },
+  "notes": [
+    "上传（POST /objects）沿 W08.2 既有原生入口（资料导入），本卡不重复接。",
+    "对象按 id（UUID）序排列，卡片顺序与上传顺序无关；列表行不含正文与自由文本。",
+    "对象回收由实例维护循环执行（未固定过期收集），UI 只如实显示过期时间；后端无手动回收路由。",
+    "无当前全仓、正式包、真实提供者/真机或集成发布验收；Edge 矩阵另验。剩余：W11.2 受管浏览器/工作区入口、W11.3 视觉输入、W11.4 媒体上传/来源、W11.5 媒体作业。"
+  ]
+}

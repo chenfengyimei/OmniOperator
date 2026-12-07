@@ -326,6 +326,10 @@ html[data-workweb] {
   --workweb-warning-soft: #fbf2e1;
   --workweb-running: #2b6494;
   --workweb-running-soft: #e8f1f8;
+  --workweb-review: #4f46e5;
+  --workweb-review-soft: color-mix(in srgb, #4f46e5 10%, var(--workweb-surface));
+  --workweb-ok: #15803d;
+  --workweb-ok-soft: color-mix(in srgb, #15803d 12%, var(--workweb-surface));
   --workweb-ambient-left: #4a7dbf;
   --workweb-ambient-right: #8a8fa3;
   --workweb-focus: #2f6fbd;
@@ -358,6 +362,10 @@ html[data-workweb][data-theme="dark"] {
   --workweb-warning-soft: #2d2418;
   --workweb-running: #8ab8e8;
   --workweb-running-soft: #16283b;
+  --workweb-review: #7c8cf8;
+  --workweb-review-soft: color-mix(in srgb, #7c8cf8 16%, var(--workweb-surface));
+  --workweb-ok: #4ade80;
+  --workweb-ok-soft: color-mix(in srgb, #4ade80 16%, var(--workweb-surface));
   --workweb-ambient-left: #5f8fd0;
   --workweb-ambient-right: #8a8fa3;
   --workweb-focus: #8fc0f4;
@@ -388,6 +396,8 @@ html[data-workweb][data-theme="celadon"] {
   --workweb-danger-soft: #f9e9e6;
   --workweb-running: #2b6494;
   --workweb-running-soft: #e8f1f8;
+  --workweb-review: #4f46e5;
+  --workweb-review-soft: color-mix(in srgb, #4f46e5 10%, var(--workweb-surface));
   --workweb-ambient-left: #4d9484;
   --workweb-ambient-right: #a3b096;
   --workweb-focus: #2f7d6c;

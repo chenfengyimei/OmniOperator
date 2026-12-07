@@ -88,9 +88,7 @@ def public_workweb_block(theme: str | None) -> str:
     if theme is None:
         match = re.search(r"^html\[data-workweb\] \{(.*?)^\}", source, re.S | re.M)
     else:
-        match = re.search(
-            rf"^html\[data-workweb\]\[data-theme=\"{theme}\"\] \{{(.*?)^\}}", source, re.S | re.M
-        )
+        match = re.search(rf"^html\[data-workweb\]\[data-theme=\"{theme}\"\] \{{(.*?)^\}}", source, re.S | re.M)
     assert match, f"公共源没有 WorkWeb 的主题块：data-theme={theme}"
     return match.group(1)
 
@@ -134,9 +132,7 @@ def test_both_entries_serve_the_same_public_tokens(workweb_preview):
     # 真实入口：V2 静态挂载 /assets/ui/ 指向 web/ui/，同一份文件。
     from omni.config import web_root
 
-    assert (web_root() / "ui/tokens.css").resolve() == PUBLIC_TOKENS.resolve(), (
-        "实例入口的令牌路径没有指向公共真源"
-    )
+    assert (web_root() / "ui/tokens.css").resolve() == PUBLIC_TOKENS.resolve(), "实例入口的令牌路径没有指向公共真源"
 
 
 def test_no_component_stylesheet_carries_a_theme_hex():

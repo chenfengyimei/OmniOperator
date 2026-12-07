@@ -1,0 +1,59 @@
+{
+  "card": "W08.1",
+  "date": "2026-12-02",
+  "baseline": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "scope": "WorkWeb UI-V3 人物、档案与账号关联原生接入：people.list legacy→native、people.profile 与 people.accounts missing_control→native，七条 people 路由登记已调用，未新增路由、未改后端语义；人物常驻文档/导入/擦除与 GET /people/owner 仍在 W08.2",
+  "files_changed": {
+    "WorkWeb/ui/api.js": "peoplePage/createPerson/personDetail/renamePerson/accountsPage/bindAccount/unbindAccount 与 person/account 记录解析；?v=20261202ppl1",
+    "WorkWeb/ui/app.js": "人物与账号区块（列表分页/新建对话框/重命名草稿与 409 保留/账号绑定/解除关联确认框）、三处重置链接入 resetPeopleView/clearPeopleState、files 面板加载；修复列表内按钮渲染于忙态后停留禁用的两处问题（accounts-list 行按钮与 people-more）；?v=20261202ppl1、work-pages v22、feature-directory v13",
+    "WorkWeb/ui/index.html": "people-section 区块、people-add-dialog/account-unbind-dialog 原生对话框；app.js?v=20261202ppl1",
+    "WorkWeb/ui/feature-directory.json": "v10：people.list native（1 action）、people.profile native（新建+重命名 2 actions）、people.accounts native（绑定+解除 2 actions）；documents/erase 保持 gap 至 W08.2",
+    "WorkWeb/ui/feature-directory.js": "json?v=12",
+    "WorkWeb/ui/work-pages.js": "feature-directory.js?v=13",
+    "WorkWeb/ui/configuration-page.js、review-page.js、ticket-page.js": "api.js?v=20261202ppl1 同步（仅版本引用）",
+    "agent/tests/v2/ui/test_workweb_people.py": "新增：新建/重命名/分页、重命名 409 草稿保留与切换清理、账号绑定幂等/他人占用 409/解除关联确认框 三项专项",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "移除 people.list 的 legacy 控件承诺（同 memory.semantics 先例）"
+  },
+  "routes_called": [
+    "GET /api/v1/agents/{agent_id}/people",
+    "POST /api/v1/agents/{agent_id}/people",
+    "GET /api/v1/agents/{agent_id}/people/{person_id}",
+    "PUT /api/v1/agents/{agent_id}/people/{person_id}",
+    "GET /api/v1/agents/{agent_id}/people/{person_id}/accounts",
+    "POST /api/v1/agents/{agent_id}/people/{person_id}/accounts",
+    "DELETE /api/v1/agents/{agent_id}/people/{person_id}/accounts/{account_id}"
+  ],
+  "tests": {
+    "specialty": "agent/tests/v2/ui/test_workweb_people.py 3/3 通过 / 27.14s（隔离实例+离线注入+ui_browser 独立 Context；首轮发现区块忙态按钮禁用残留两处已修复，批量造人物撞 1 次环境性 503 database_unavailable 加测试侧重试）",
+    "guards": "feature_directory/feature_destinations/api_parity/directory 44/44 通过 / 17.22s + token_source 5/5 通过 / 2.03s，合计 49/49",
+    "callers": "test_workweb_ui.py（主回归 65）+ event_stream + token_source + feature_destinations_ui 共 83 项 / 485.72s：82 通过，1 项（test_dispatch_second_artifact_replaces_delivery）环境性 readonly 抖动，失败堆栈为引擎派单 BEGIN IMMEDIATE 写库，与本批改动面（people UI）无交集，单独复跑两次通过，未放宽断言",
+    "visual": "Chromium 四视口三主题（1440x900/1024x768/768x1024/390x844 × light/dark/celadon）12 张 people-section 区块截图通过；≤900px 需先打开会话抽屉；Esc 键盘行为由专项第 3 例覆盖；仅本机 output/w081-visual/"
+  },
+  "contract_notes": [
+    "GET /people 返回 {items, next_after}，next_after 仅满页时给出（person id 游标）；列表含所有者人物（owner_id 非空），UI 用「所有者 · 」前缀如实标注",
+    "PUT /people/{person_id} 修订不符返回 409 revision_conflict；UI 保留脏草稿，重读时基准与修订随服务端刷新并如实提示服务端新名称，再次保存以最新修订提交",
+    "POST /people/{person_id}/accounts 幂等：同一人物重复绑定返回既有记录（201），身份被别人绑定时 409 account_already_bound；通道由服务端 strip+lowercase（如 QQ→qq），非法通道/标识 422",
+    "DELETE /people/{person_id}/accounts/{account_id}?revision=N 绑定列表快照修订；不符 409，账号不属于该人物 404；UI 解除关联走原生确认框，默认取消，Esc 关闭不发请求",
+    "人物名称 1–100 可见字符（422 invalid_person_name）；所有者人物受保护（erase 返回 owner_person_protected，擦除入口属 W08.2 未提供）",
+    "空状态结构性不存在：people_page 强制要求所有者人物存在（否则 503），列表至少含所有者"
+  ],
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "c335ceaa3b8fbf5fee9bca56120009782b3c047b838d34c98030eb16cd1e40bc",
+    "WorkWeb/ui/app.js": "728e4a5c5284c38ab6ae25ee049779d3e12915f344f4c84e6925f2a1afa51353",
+    "WorkWeb/ui/index.html": "0a169dcd1e98fd5f537f10737df60e27d893e5cffd5d8598ce0284094d59d9bd",
+    "WorkWeb/ui/feature-directory.json": "1e8c9c7e5c27a254361ec032e88376d5e8a22030d88e05aa45459f688a11f49d",
+    "WorkWeb/ui/feature-directory.js": "36511286cbb9675752eb02405967ec56ef788379633886b8db10b5621e2a7d00",
+    "WorkWeb/ui/work-pages.js": "d5eeb338d878e59272a6c6883ed46dc7951e1eff9a7c00b24eb6129af54d38ee",
+    "WorkWeb/ui/configuration-page.js": "d9b7349b432f67cc712a123b5a6fd661e1ae07a1d9e7099b49a9853b66fd3750",
+    "WorkWeb/ui/review-page.js": "6573d4224c58e91368d6b4d7031fad5dc4c84f8bc567f6eea29f47a4376a8004",
+    "WorkWeb/ui/ticket-page.js": "85d74d95b32f13664ed3bf02c0e1fa3f5e856c448299cd1cba8dce032b32a5de",
+    "agent/tests/v2/ui/test_workweb_people.py": "9b99b5b9dfe1deea24b45d3f7152e685a94578e84883838480031d873e701824",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "4697f08b1d615c4db960b35d9082b3b8e6c43e9a60db74a697352c8098334d20"
+  },
+  "not_covered": [
+    "人物常驻文档（profile/resident）读取/保存、对象导入、修订历史与人物擦除（W08.2）",
+    "人格成长派生与重建、反思候选批准/拒绝/撤回、记忆评审批次（W08.3–W08.5）",
+    "GET /people/owner 未接入（列表已含所有者，独立端点暂无用户路径）",
+    "真实多端并发改名的跨设备冲突、Edge 浏览器矩阵（Chromium 已验）、当前全仓全量与集成发布验收"
+  ]
+}

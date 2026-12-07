@@ -1,0 +1,87 @@
+{
+  "card": "W07.2 语义索引、降级与维护",
+  "date": "2026-12-02",
+  "head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "committed": false,
+  "pushed": false,
+  "delivery_doc": "docs/v/WORKWEB_W072_2026-12-02.md",
+  "scope": [
+    "memory.semantics legacy 转 native：语义批次读取/逐页索引/生成候选/关联决定",
+    "检索状态行补召回模式、降级原因与向量候选上限",
+    "切换空间/断连/重连清理语义状态与事实选择"
+  ],
+  "not_changed": ["未新增路由", "未改后端语义", "未提交", "未推送"],
+  "tests": {
+    "specialized": {
+      "file": "agent/tests/v2/ui/test_workweb_semantics.py",
+      "passed": 3,
+      "total": 3,
+      "seconds": 18.81,
+      "nodeids": [
+        "test_hybrid_recall_and_semantic_decisions",
+        "test_semantic_degradation_reports_reason_truthfully",
+        "test_conflict_after_change_reports_refresh_needed"
+      ]
+    },
+    "guards": {
+      "files": [
+        "agent/tests/v2/ui/test_workweb_feature_directory.py",
+        "agent/tests/v2/ui/test_workweb_feature_destinations.py",
+        "agent/tests/v2/ui/test_workweb_directory.py",
+        "agent/tests/v2/ui/test_workweb_api_parity.py",
+        "agent/tests/v2/ui/test_workweb_token_source.py"
+      ],
+      "passed": 49,
+      "total": 49,
+      "seconds": 16.89,
+      "note": "feature_destinations 的 legacy 承诺表移除 memory.semantics（转 native 由目录守卫覆盖）"
+    },
+    "callers": {
+      "nodeids": [
+        "test_workweb_ui.py::test_memory_section_adds_and_forgets_a_real_memory",
+        "test_workweb_ui.py::test_session_approval_allows_a_real_memory_write_and_rereads",
+        "test_workweb_ui.py::test_session_approval_deny_reports_and_keeps_memory_unchanged"
+      ],
+      "passed": 3,
+      "total": 3,
+      "seconds": 45.23,
+      "note": "含专项回归同批 3 项"
+    },
+    "visual": {
+      "browser": "Chromium",
+      "panels": 12,
+      "dialogs": 6,
+      "viewports": ["1440x900", "1024x768", "768x1024", "390x844"],
+      "themes": ["light", "dark", "celadon"],
+      "output": "output/w072-visual/ (local only, not committed)",
+      "note": "临时截图脚本跑完即删；viewport2-light 首轮环境性写事务抖动单独复跑通过"
+    }
+  },
+  "source_sha256_16": {
+    "WorkWeb/ui/api.js": "703f6c678b20677d",
+    "WorkWeb/ui/app.js": "10585203a8546410",
+    "WorkWeb/ui/index.html": "412c0f68f6fe053b",
+    "WorkWeb/ui/workspace.css": "7107203be1e604d3",
+    "WorkWeb/ui/feature-directory.json": "61d5d2c108b0a266",
+    "WorkWeb/ui/feature-directory.js": "66f02bf7884c9645",
+    "WorkWeb/ui/configuration-page.js": "218e1f42f98bc752",
+    "WorkWeb/ui/review-page.js": "fe078b6bbe145bc0",
+    "WorkWeb/ui/ticket-page.js": "94f5c796f649fec8",
+    "WorkWeb/ui/work-pages.js": "d17bf187aeb14b48",
+    "agent/tests/v2/ui/test_workweb_semantics.py": "3031172baff0eb91",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "963a8cef6ecb315e"
+  },
+  "versions": {
+    "api.js": "20261202sem1",
+    "app.js": "20261202sem1",
+    "workspace.css": "20261202sem1",
+    "feature-directory.json": 7,
+    "feature-directory.js": "?v=10 (json import ?v=9)"
+  },
+  "remaining": [
+    "W07.3 记忆来源与修订",
+    "W07.4 衰减、关联、整理与候选决定分批",
+    "rules 两路由、W04.4 完整历史/导出合同、供应商预置",
+    "全仓全量、正式包、真实提供者/真机、集成发布验收"
+  ]
+}

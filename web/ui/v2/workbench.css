@@ -2,6 +2,11 @@
   --vvh: 100dvh;
 }
 
+/* This entry also receives legacy bookmarks redirected from WorkWeb. */
+@view-transition {
+  navigation: none;
+}
+
 /* ==========================================================================
    V2 桥接层 —— 只处理 V1 没有的部分，外观一律由 v1/*.css 决定
    --------------------------------------------------------------------------

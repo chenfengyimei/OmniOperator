@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-07",
+  "batch": ["BOARD"],
+  "record": "docs/v/WORKWEB_BOARD_2026-12-07.md",
+  "previous_candidate": "d6bf8d441a11d86a0af5e621395422350ffc6260",
+  "candidate_note": "本批为工作台视图批，未重新冻结候选；d6bf8d44 的全量与闸门对应上一批源码，不代表本批。",
+  "changed_files": {
+    "WorkWeb/ui/work-board.js": "f8335e8077ccf3d29e236a8c7d45dd2b999b1074927d47cda9c9ce0336faa994",
+    "WorkWeb/ui/board.css": "2dacad6e75c3f1fa2564f511cccfe330805afdf672f554bdcd8b3ba7e0171d16",
+    "WorkWeb/ui/tokens.css": "6281439b295db316e509d5764deaaee71e4f852422f42237cd5cc400dcc0b04e",
+    "WorkWeb/ui/work-pages.js": "59d305abde5d7f37cff720b6c9dab7f818d062b19a7f1583937d805bddad397e",
+    "WorkWeb/ui/app.js": "3c30197677f84cf36e7830d45b8a79864e682adce5c0fb5b90fb3e92f65caa3d",
+    "WorkWeb/ui/index.html": "48d4a325590b4e4798fc846b851b8c351d3ac5212c7c53fab1bd72ac60343fba",
+    "WorkWeb/ui/workspace-nav.css": "62e7c7b51292ee704b6ec1ffb364f32bd2b3c19205266b476b3fc82ff439f679",
+    "WorkWeb/ui/workspace.css": "5b0d37af6e40fdd68160eec9c2403c0aa5638c0754f999db211d3a6851d3d06e",
+    "web/ui/tokens.css": "620075791e5c9361c86023db992f32f24337ec22e924279e9c5a2acb5fdaf6f5",
+    "agent/tests/v2/ui/test_workweb_ui.py": "9f0dd632a940d37fd2db85e625662ee35e2a1c699b2a511b40641d63ee275f8f",
+    "agent/tests/v2/ui/test_workweb_context_page.py": "200982b9a97ab31a755f9aceec9ae2913ef9bee062fde4064215ad2a1db2f784"
+  },
+  "verified": {
+    "affected_tests": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_context_page.py agent/tests/v2/ui/test_workweb_ui.py::test_tasks_page_reads_real_session_todos agent/tests/v2/ui/test_workweb_ui.py::test_session_approval_allows_a_real_memory_write_and_rereads agent/tests/v2/ui/test_workweb_ui.py::test_work_navigation_keeps_deliverables_separate --tb=short",
+      "passed": 13,
+      "failed": 0,
+      "seconds": 50.81,
+      "scope": [
+        "token_source 令牌单源守卫 5 项",
+        "context_page 全文件 5 项（含看板展开与本轮工具快照）",
+        "任务页读真实 todos",
+        "会话审批记忆写入后看板展开读回",
+        "工作导航交付物分离"
+      ]
+    },
+    "callers": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_session_head.py agent/tests/v2/ui/test_workweb_ui.py::test_work_summary_reads_the_selected_ticket_and_approval_scope agent/tests/v2/ui/test_workweb_ui.py::test_conversation_restores_reading_position_and_can_jump_to_latest agent/tests/v2/ui/test_workweb_ui.py::test_dispatch_binding_ticket_worker_and_artifact --tb=short",
+      "passed": 6,
+      "failed": 0,
+      "seconds": 58.61,
+      "scope": [
+        "session_head 全文件（任务页导航换头）",
+        "工作摘要 Ticket 与审批范围",
+        "会话阅读位置恢复（1440/390）",
+        "协作分工 Ticket/Worker/产物"
+      ]
+    },
+    "rail_swap_rerun": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_context_page.py agent/tests/v2/ui/test_workweb_session_head.py agent/tests/v2/ui/test_workweb_ui.py::test_tasks_page_reads_real_session_todos agent/tests/v2/ui/test_workweb_ui.py::test_session_approval_allows_a_real_memory_write_and_rereads agent/tests/v2/ui/test_workweb_ui.py::test_work_navigation_keeps_deliverables_separate agent/tests/v2/ui/test_workweb_ui.py::test_work_summary_reads_the_selected_ticket_and_approval_scope agent/tests/v2/ui/test_workweb_ui.py::test_conversation_restores_reading_position_and_can_jump_to_latest agent/tests/v2/ui/test_workweb_ui.py::test_dispatch_binding_ticket_worker_and_artifact --tb=short",
+      "passed": 19,
+      "failed": 0,
+      "seconds": 128.88,
+      "scope": "侧栏进展与 Worker 互换后，守卫＋上下文页＋看板直接专项＋导航调用方合并复跑"
+    },
+    "flat_pass": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_queue.py agent/tests/v2/ui/test_workweb_session_head.py agent/tests/v2/ui/test_workweb_ui.py::test_model_failure_notice_stays_with_its_turn_and_opens_settings agent/tests/v2/ui/test_workweb_ui.py::test_run_chain_shows_tier_summary_and_tool_duration agent/tests/v2/ui/test_workweb_ui.py::test_work_navigation_keeps_deliverables_separate --tb=short",
+      "passed": 17,
+      "failed": 0,
+      "seconds": 99.37,
+      "scope": "扁平化后：令牌守卫、失败提示三参数、调用链左缘对齐、队列全文件、导航选中态"
+    },
+    "flat_chain_detail": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_ui.py::test_session_approval_allows_a_real_memory_write_and_rereads --tb=short",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 13.87,
+      "scope": "chain-detail 均匀边框后可见性与正文断言"
+    },
+    "flat_visual": {
+      "command": "uv run --no-sync python output/flat_visual_check.py && uv run --no-sync python output/board_visual_check.py",
+      "screenshots": 21,
+      "local_dir": "output/",
+      "repo_uploaded": false,
+      "states": [
+        "flat_failure_1440_light/dark",
+        "flat_failure_390_light/dark",
+        "看板四视口三主题复跑（扁平选中态）"
+      ],
+      "no_horizontal_overflow": [1440, 390],
+      "issues_found_and_fixed": [
+        "首版脚本未建档模型导致输入框禁用超时；改走 configure_fixture_model 与自动连接后通过"
+      ]
+    },
+    "divider_pass": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_session_head.py agent/tests/v2/ui/test_workweb_ui.py::test_work_navigation_keeps_deliverables_separate --tb=short && uv run --no-sync python output/board_visual_check.py",
+      "passed": 9,
+      "failed": 0,
+      "seconds": 23.18,
+      "scope": "侧栏右缘竖线＋搜索/列表水平分组线后：守卫、导航换头、交付物分离；看板截图复跑四视口无溢出"
+    },
+    "visual": {
+      "command": "uv run --no-sync python output/board_visual_check.py",
+      "viewports": ["1440x900", "1000x700", "760x900", "390x844"],
+      "themes": ["light", "dark", "celadon"],
+      "screenshots": 17,
+      "local_dir": "output/",
+      "repo_uploaded": false,
+      "no_horizontal_overflow": [1440, 1000, 760, 390],
+      "issues_found_and_fixed": [
+        "窄列宽下卡片底部状态文字竖排：meta 换行＋状态/时间 nowrap 后复检通过",
+        "三列同属蓝色系：待确认 review 紫、进行中琥珀、已完成 ok 绿补齐后复检通过"
+      ]
+    }
+  },
+  "palette": {
+    "columns": {
+      "todo": "teal",
+      "doing": "amber（--workweb-warning 既有）",
+      "attention": "review（--workweb-review 断点前新增）",
+      "done": "ok（--workweb-ok 本批新增，复用已登记 --ok 色值）",
+      "stopped": "danger"
+    },
+    "new_tokens": ["--workweb-ok", "--workweb-ok-soft"],
+    "celadon": "继承浅底 ok 值；待办海绿与已完成森林绿同族可辨"
+  },
+  "rail_order": ["conversation", "workers", "activity", "tasks", "approvals", "files", "context"],
+  "boundaries": [
+    "任务页为会话 todos 只读投影，无新建／编辑合同，看板不放新建按钮",
+    "进度百分比按状态推导（progressOf 注释明示），非服务端进度",
+    "展开复用执行记录与 runSnapshot，不新增写接口"
+  ],
+  "note": "小批验证，不含全量；断点前运行已被合并树复跑取代。候选冻结、同源全量、闸门与外部平台回执按台账 RC 行后续执行。",
+  "local_artifacts_sha256": {
+    "board-batch-13.log": {
+      "sha256": "2070d611f1428df7cf00eed16fd22cfb411b748b9186df33ae65ef3da2a216d6",
+      "bytes": 1241
+    },
+    "board-callers-6.log": {
+      "sha256": "134035c8d0769de7a76707ed86ac16aaf8c4d9fbc9425b3400f732219f9d56a6",
+      "bytes": 1329
+    },
+    "board-visual-final.log": {
+      "sha256": "cefc4b1a934815b7b741ffeef6d5434a4f38777f796ba89c191e004d6fce0689",
+      "bytes": 118
+    },
+    "board-rail-swap-19.log": {
+      "sha256": "a25b728367a68644ae32b7233d0a2b405bdf249e5e58f63004bb7c9bfe5f302c",
+      "bytes": 1296
+    },
+    "flat-batch-17.log": {
+      "sha256": "9863aacf9a4a04e6375f868c8f9cb5cb989bce580ae37a52be78e0327adb84bf",
+      "bytes": 1520
+    },
+    "flat-chain-detail-1.log": {
+      "sha256": "a275b769b2f9b10aa0768a11e929558331130e62aaf200a1de1012d1da908dd5",
+      "bytes": 509
+    },
+    "flat-visual-final.log": {
+      "sha256": "ca47f696e5471568e9961d1fab3dc561cb2f93e7909af29898269dd6002a2db3",
+      "bytes": 179
+    },
+    "divider-batch-9.log": {
+      "sha256": "7e972ac450e6cfb4145179a1f3bcb430c429d1a26d7035812434fdb7e4cb8be3",
+      "bytes": 1418
+    }
+  },
+  "concurrent_work_preserved": {
+    "scope": "同一工作树其他会话的 W19–W21、凭据与配置等未提交修改全部保留，本批只改看板相关文件与版本串",
+    "integration": "W20 快照用例与看板展开断言在合并树复跑通过（context_page 5 项含在内）"
+  }
+}

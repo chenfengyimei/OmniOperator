@@ -211,7 +211,7 @@ def reveal_settings(page):
 
 
 def connect_people(page, url, token):
-    page.goto(url)
+    page.goto(f"{url}/v2/")
     page.locator("#token").fill(token)
     page.get_by_role("button", name="连接实例", exact=True).click()
     expect(page.locator("#agents option")).to_have_count(1)
@@ -227,7 +227,7 @@ def delivery_scenario(ui_browser, v2_server, width, theme):
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
