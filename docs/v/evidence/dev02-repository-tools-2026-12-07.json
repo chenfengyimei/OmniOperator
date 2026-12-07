@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "DEV-02.1",
+    "DEV-02.2",
+    "DEV-02.3"
+  ],
+  "plan": "docs/v/AGENT_ENGINEERING_PLAN.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "DEV-02.1": {
+      "tools": [
+        "repo_status",
+        "repo_diff",
+        "repo_worktree"
+      ],
+      "baseline": "git status --porcelain=v2 --branch -z（提交、分支/游离、main/linked worktree、未提交文件与数量）；git rev-parse HEAD 交叉核对",
+      "diff": "相对 HEAD/HEAD~N/提交号的有界 unified diff（最多 8 个路径），返回变更文件与补丁文本",
+      "worktree": "在工作区内创建 detached 隔离 worktree 并回读其基线；写入类操作按既有审批",
+      "boundaries": "git 仅接受受校验的 revision/pathspec，固定 --no-pager --no-optional-locks、颜色/策略/外部 diff 关闭；清空继承的 GIT_*、禁止终端交互与系统配置；工作区必须是仓库根"
+    },
+    "DEV-02.2": {
+      "receipts": "shell_execute 回执记录 cwd、check_targets、argv_sha256、退出码、stdout/stderr 截断标志与 verified_files；分类命令测试失败/命令无法启动(command_unavailable, effect none)/超时(command_timeout 或 capability_timeout，写工具保持 unknown)/结果未知",
+      "engine_timeout": "asyncio.wait_for 超时不再退化为通用中断：结算动作时记录 command_timeout/capability_timeout，写能力保持 unknown effect 并进入核查"
+    },
+    "DEV-02.3": {
+      "patch_guard": "repo_apply_patch 要求 expected_baseline 等于当前 HEAD 且每个目标文件无未提交改动；冲突时保留现有内容并列出 baseline_changed/working_tree_dirty/patch_context_mismatch，不应用",
+      "apply": "git apply --check 通过后才写入；成功返回补丁 sha256、基线、变更文件与最终内容版本",
+      "delivery": "Run 详情 delivery 增加 baseline 与 patches（kind=diff/apply、文件、截断），应用补丁后的文件版本继续纳入读回/检查核验；V2 时间线与 WorkWeb 快照渲染仓库基线与补丁范围"
+    }
+  },
+  "changed_files": {
+    "agent/src/omni/domain/repository_tools.py": "4124c67b6600ca21787871d4ec53438e851c870b6488df1e4d27369a4c45bafb",
+    "agent/src/omni/domain/engineering_delivery.py": "d5640a8feea6be9d7521b06ecd5bd1bb5ccd6b39b73330a905dc4eed7e902297",
+    "agent/src/omni/adapters/workers/main.py": "95dca41f3829a390272eee2f553b231e2528524407bd1f0b726a9d2c602ea483",
+    "agent/src/omni/application/engine.py": "eaf78261fe90a98ce90597b7eaaa572575fde7d00d5778e05fe827ca3782220d",
+    "agent/src/omni/composition/capabilities.py": "141bf0d0456bc36d946c92c4a9f12a5bba95794d21eefc809805fb1324e17c20",
+    "agent/tests/v2/core/test_v2_repository_tools.py": "c60e6efb43e350405ff9348cca89684c11ffed8dba8e5b99b1fa7f6855033b27",
+    "agent/tests/v2/core/test_v2_engineering_delivery.py": "3ffe56a0c08b2f79ec60bb1f6c38a9af54fd73d3310f9915709e579402622cca",
+    "web/ui/v2/timeline.js": "b1f00d626fe484e07967d0bc940694b673c6edf22dce6c675b4342a97e86ee5a",
+    "web/ui/v2/main.js": "b0062c02c2a6187986387ec9d26aebe223af2c21339989c20256be94abaaac7d",
+    "WorkWeb/ui/work-pages.js": "316816cf2a53ad6117460e35006959c17c711605d5fdfde95048edbac3a3a164",
+    "WorkWeb/ui/app.js": "1f1a970c7682b7a090f8e371be0752ebbc0c140792ed51d5fe6b229ae2c0230e"
+  },
+  "verified": {
+    "batch_end_serial": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_repository_tools.py agent/tests/v2/core/test_v2_engineering_delivery.py agent/tests/v2/core/test_v2_worker_safety.py agent/tests/v2/core/test_v2_capability_plugins.py agent/tests/v2/core/test_v2_capabilities.py agent/tests/v2/http/test_v2_http.py::test_runtime_tools_preview_is_scoped_readonly_and_creates_no_run agent/tests/v2/ui/test_v2_engineering_delivery_ui.py agent/tests/v2/ui/test_workweb_runtime_tool_drafts.py",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 143.28,
+      "scope": [
+        "域规则：revision/pathspec/branch 边界、固定 git 配置、porcelain=v2 -z 解析、补丁目标与冲突、回执分类",
+        "真实仓库端到端：repo_status → 写文件 → repo_diff → 还原 → 基线校验后应用补丁 → 隔离 worktree；补丁冲突保留双方内容",
+        "shell 回执：无法启动 vs 测试失败；超时结算为 capability_timeout + unknown effect",
+        "worker 安全性回归、能力插件组装、运行时工具预览调用方",
+        "浏览器：V2 执行时间线与 WorkWeb 快照仍显示 delivery（含新增基线与补丁区块的渲染路径）"
+      ]
+    },
+    "formatting_rerun": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_repository_tools.py agent/tests/v2/core/test_v2_engineering_delivery.py",
+      "passed": 23,
+      "failed": 0,
+      "seconds": 60.74,
+      "note": "ruff check --fix 与 ruff format 后复跑（仅导入顺序/换行变化）"
+    },
+    "ruff": "check passed; format check passed (7 files)",
+    "generated_docs": "task_status.py --check passed; project_index.py --check passed（modules=65 files=963）"
+  },
+  "remaining_gaps": [
+    "全量 pytest 未运行；旧 V2/WorkWeb 全量 UI 套件与其它模块调用方未覆盖",
+    "长检查的受管作业进度/取消/终态取回未接入（当前复用 shell_execute 的 60s 界限与 256KB 截断输出）",
+    "浏览器页面核验（受管浏览器读取可观察结果并关联任务）未在本批接入；DEV-02.3 仅保留既有 browser_* 工具入口",
+    "补丁应用只针对工作区根仓库；子目录工作区、submodule 与 LFS 指针未覆盖",
+    "工作台多视口三主题截图验收未做（两处 delivery 渲染路径由浏览器测试覆盖）"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "commit": "8d4dd9c4dd032c8d5608f9fba9ee4400d00e991e",
+    "parent": "2e1eba7dda06751fcb80c35d83199481eda2dc16",
+    "base": "fc576b2807b8fc44eed9fa180550b4277383beb5",
+    "pushed": null,
+    "scope": "独立工作树；不改动共享工作树中其它会话的未提交修改"
+  }
+}
