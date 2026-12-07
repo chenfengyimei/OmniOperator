@@ -1952,6 +1952,11 @@ export class WorkbenchClient {
       }));
   }
 
+  /** DEV-09: read-only long-running queue snapshot (running/waiting/delivered metrics). */
+  async devQueue(signal) {
+    return json(await this.#request(this.#scope("/dev-queue"), signal));
+  }
+
   async send(session, message, key, signal, goalUpdate, picks) {
     const body = { session_id: session || null, key, message };
     if (picks?.mode) body.mode = picks.mode;

@@ -54,6 +54,7 @@ from ..application.desktop_actions import DesktopActions
 from ..application.desktop_control import DesktopControlService
 from ..application.desktop_portal import DesktopPortalService
 from ..application.desktop_services import DesktopServices
+from ..application.dev_queue import DevQueueService
 from ..application.documents import DocumentService
 from ..application.engine import Application
 from ..application.extensions import ExtensionService
@@ -592,6 +593,7 @@ async def open_instance(
             skills=skills,
             todos=TodoService(database) if capabilities is None else None,
             plan=TaskPlanService(database, clock) if capabilities is None else None,
+            queue=DevQueueService(database, clock),
             reflections=learning.reflections if capabilities is None else None,
             delegation_enabled=capabilities is None if delegation_enabled is None else delegation_enabled,
             worker_workspace=WorkerWorkspaces(paths.home).prepare if omniweave_mode == "dispatch" else None,

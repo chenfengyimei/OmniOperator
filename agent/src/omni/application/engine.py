@@ -54,6 +54,7 @@ from .capabilities import Capability as Capability
 from .capabilities import CapabilityPlugin, CapabilityRegistry
 from .clarify import ClarifyService
 from .context import ContextService
+from .dev_queue import DevQueueService
 from .hooks import HookService, TaskExtensionService
 from .images import ImageService
 from .isolation import IsolationService
@@ -118,6 +119,7 @@ class Application:
         skills: SkillService | None = None,
         todos: TodoService | None = None,
         plan: TaskPlanService | None = None,
+        queue: DevQueueService | None = None,
         reflections: ReflectionService | None = None,
         delegation_enabled: bool = False,
         worker_workspace: Callable[[str], str] | None = None,
@@ -143,6 +145,7 @@ class Application:
         self._skills = skills
         self._todos = todos
         self._plan = plan
+        self._queue = queue
         self._reflections = reflections
         if REFLECTION.name in self._tools and reflections:
             raise ValueError("Reflection control name is reserved")
@@ -1259,6 +1262,12 @@ class Application:
 
     async def session_todos(self, agent_id: str, session_id: str) -> Record:
         return await self._db.read(lambda u: u.todo_get(agent_id, session_id))
+
+    async def dev_queue(self, agent_id: str, *, limit: int = 20) -> Record:
+        """Read-only long-running queue view: running, waiting-for-what, deliverable and delivered."""
+        if self._queue is None:
+            return {"accepting": False, "counts": {}, "entries": [], "metrics": {}, "owner_actions": []}
+        return await self._queue.snapshot(agent_id, accepting=bool(self._ready and not self._closing), limit=limit)
 
     async def session_task_plan(self, agent_id: str, session_id: str) -> Record:
         """Read-only engineering plan projection for the owner; empty when none is registered."""

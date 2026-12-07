@@ -39,6 +39,7 @@ from .bilibili_repository import BilibiliRepositories
 from .clarify_repository import ClarifyRepositories
 from .context_repository import ContextRepositories
 from .delegation_repository import DelegationRepositories
+from .dev_queue_repository import DevQueueRepositories
 from .event_retention_repository import EventRetentionRepositories
 from .extension_repository import ExtensionRepositories
 from .history_repository import HistoryRepositories
@@ -111,6 +112,7 @@ class Repositories(
     HistoryRepositories,
     IsolationRepositories,
     TaskPlanRepositories,
+    DevQueueRepositories,
     SessionSearchRepositories,
     ObjectRepositories,
     OmniWeaveRepositories,

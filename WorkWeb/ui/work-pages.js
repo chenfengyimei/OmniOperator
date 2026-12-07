@@ -409,6 +409,44 @@ const profileLabels = {
   documentation: "文档",
 };
 
+async function renderDevQueue(page, more, api, current, active) {
+  if (page !== "activity" || !api || !current?.id) return;
+  try {
+    const queue = await api.devQueue(current.controller.signal);
+    if (!active()) return;
+    const metrics = queue.metrics || {};
+    const rate = typeof metrics.delivery_rate === "number"
+      ? " · 交付率 " + Math.round(metrics.delivery_rate * 100) + "%" : "";
+    more.append(node("p",
+      "开发队列：交付 " + (metrics.delivered || 0) + " · 等待 " + (queue.waiting_count || 0) +
+      " · 运行 " + (queue.active_count || 0) + (queue.accepting ? "" : " · 已暂停接收") +
+      " · 计划内审批 " + (metrics.planned_approvals || 0) + rate, "work-detail"));
+    if (queue.next_ready?.title) {
+      more.append(node("p", "下一项可开始：" + queue.next_ready.title, "work-detail"));
+    }
+    const actions = Array.isArray(queue.owner_actions) ? queue.owner_actions : [];
+    if (actions.length) {
+      more.append(node("strong", "需要你决定或等待"));
+      const list = node("ul", "", "activity-list");
+      const labels = { approve: "待审批", review: "待核查", wait_remote: "等待远端" };
+      for (const item of actions.slice(0, 6)) {
+        const label = labels[item.action] || item.action || "待处理";
+        list.append(node("li", label + " · 运行 " + String(item.run_id || "").slice(0, 8) +
+          (item.detail ? " · " + item.detail : "")));
+      }
+      more.append(list);
+    }
+    if (metrics.unexpected_takeovers) {
+      const reasons = (metrics.unexpected_reasons || [])
+        .map((row) => row.reason_code || row.error_code).filter(Boolean).join("、");
+      more.append(node("p",
+        "意外接管 " + metrics.unexpected_takeovers + " 项" + (reasons ? "：" + reasons : ""), "work-detail"));
+    }
+  } catch {
+    if (active()) more.append(node("p", "开发队列暂时读取失败。", "work-detail"));
+  }
+}
+
 function workerLabel(worker) {
   const raw = typeof worker.profile === "string" && worker.profile ? worker.profile : worker.label;
   return Object.hasOwn(profileLabels, raw) ? profileLabels[raw] : raw || "协作角色";
@@ -1214,6 +1252,7 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
         input: item.boardInput || "",
         expand: item.boardExpand || null,
       })));
+      void renderDevQueue(page, more, api, current, active);
       return;
     }
     empty.textContent = emptyLabels[page];

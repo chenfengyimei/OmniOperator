@@ -14,7 +14,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal, cast
 
-from fastapi import APIRouter, Depends, FastAPI, Query, Request
+from fastapi import APIRouter, Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import Field
 
@@ -741,6 +741,12 @@ def create_app(
     @router.get("/agents/{agent_id}/sessions/{session_id}/task-plan")
     async def session_task_plan(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
         return await runtime(request).application.session_task_plan(str(agent_id), str(session_id))
+
+    @router.get("/agents/{agent_id}/dev-queue")
+    async def dev_queue(agent_id: uuid.UUID, request: Request, limit: int = 20):
+        if not 1 <= limit <= 40:
+            raise HTTPException(status_code=422, detail="limit must be between 1 and 40")
+        return await runtime(request).application.dev_queue(str(agent_id), limit=limit)
 
     @router.get("/agents/{agent_id}/runs/{run_id}/delegations")
     async def run_delegations(agent_id: uuid.UUID, run_id: uuid.UUID, request: Request):
