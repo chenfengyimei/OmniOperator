@@ -64,7 +64,11 @@ class RetentionRepositories(DeliveryRepositories):
                 update(s.summaries)
                 .where(s.summaries.c.session_id == session_id)
                 .values(
-                    content="", state="invalidated", error_code="source_erased", revision=s.summaries.c.revision + 1
+                    content="",
+                    anchors=None,
+                    state="invalidated",
+                    error_code="source_erased",
+                    revision=s.summaries.c.revision + 1,
                 )
             )
             self.delivery_invalidate_session(agent_id, session_id)
@@ -109,6 +113,7 @@ class RetentionRepositories(DeliveryRepositories):
                 .values(state="cancelled")
             )
             self.audit(agent_id, "context.invalidated", session_id, {"floor_seq": session["next_seq"]})
+        self.project_handoff_scrub_sessions(agent_id, sessions)
         return derived
 
     def _memory_sessions(self, agent_id: str, memory_id: str) -> set[str]:

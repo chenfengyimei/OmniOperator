@@ -807,6 +807,51 @@ def create_app(
         """会话级上下文总览（对齐 V1 上下文页）：窗口估算/分解/缓存统计/固定提示词，只读。"""
         return await runtime(request).application.session_context_overview(str(agent_id), str(session_id))
 
+    @router.get("/agents/{agent_id}/project-context")
+    async def project_context(
+        agent_id: uuid.UUID,
+        request: Request,
+        session_id: uuid.UUID | None = None,
+        project_key: str = Query(default="", max_length=200),
+    ):
+        """读取已持久化的项目接手摘要（来源、版本与可见范围随事实返回）。"""
+        return await runtime(request).application.project_context(
+            str(agent_id),
+            session_id=str(session_id) if session_id else "",
+            project_key=project_key,
+        )
+
+    @router.post("/agents/{agent_id}/project-context")
+    async def refresh_project_context(
+        agent_id: uuid.UUID,
+        request: Request,
+        session_id: uuid.UUID | None = None,
+        project_key: str = Query(default="", max_length=200),
+    ):
+        """从当前持久事实重新投影一份接手摘要；旧修订保留在历史中可回读。"""
+        return await runtime(request).application.refresh_project_context(
+            str(agent_id),
+            session_id=str(session_id) if session_id else "",
+            project_key=project_key,
+        )
+
+    @router.get("/agents/{agent_id}/project-context/history")
+    async def project_context_history(
+        agent_id: uuid.UUID,
+        request: Request,
+        session_id: uuid.UUID | None = None,
+        project_key: str = Query(default="", max_length=200),
+        after: int = Query(default=0, ge=0),
+        limit: int = Query(default=20, ge=1, le=100),
+    ):
+        return await runtime(request).application.project_context_history(
+            str(agent_id),
+            session_id=str(session_id) if session_id else "",
+            project_key=project_key,
+            after=after,
+            limit=limit,
+        )
+
     @router.get("/agents/{agent_id}/approvals")
     async def approvals(agent_id: uuid.UUID, request: Request):
         return {"items": await runtime(request).application.approvals(str(agent_id))}

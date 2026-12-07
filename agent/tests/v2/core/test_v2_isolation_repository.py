@@ -401,8 +401,8 @@ def test_additive_migration_keeps_v68_rows_and_creates_empty_isolation_tables(tm
     async def read_after_upgrade():
         database = Database(paths.database, SystemClock(), UUIDs(), objects_root=paths.objects)
         try:
-            assert database.schema_version == "v2_0070"
-            assert len(s.metadata.tables) == 176
+            assert database.schema_version == "v2_0071"
+            assert len(s.metadata.tables) == 178
 
             def checked(u):
                 assert dict(u.connection.execute(select(s.principals)).mappings().one())["id"] == principal

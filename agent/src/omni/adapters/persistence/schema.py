@@ -666,6 +666,57 @@ context_summaries = scoped(
     scoped_fk("summary_id", "summaries"),
     UniqueConstraint("snapshot_id"),
 )
+# Deterministic goal/constraint anchors captured before a lossy model summary; a summary
+# keeps them even after the source turns leave the live window.
+summaries.append_column(Column("anchors", JSON))
+project_handoffs = scoped(
+    "project_handoffs",
+    Column("project_key", String(200), nullable=False, server_default=""),
+    Column("kind", String(16), nullable=False, server_default="workspace"),
+    Column("scope_id", String(200), nullable=False, server_default=""),
+    Column("revision", Integer, nullable=False),
+    Column("state", String(16), nullable=False, server_default="ready"),
+    Column("error_code", String(80), nullable=False, server_default=""),
+    Column("session_epoch", Integer, nullable=False, server_default="0"),
+    Column("goal_version", Integer, nullable=False, server_default="0"),
+    Column("goal_ticket_id", String(36)),
+    Column("goal_run_id", String(36)),
+    Column("goal_sha256", String(64), nullable=False, server_default=""),
+    Column("baseline_ref", String(200), nullable=False, server_default=""),
+    Column("baseline_sha256", String(64), nullable=False, server_default=""),
+    Column("facts", JSON, nullable=False),
+    Column("chars", Integer, nullable=False, server_default="0"),
+    Column("fact_count", Integer, nullable=False, server_default="0"),
+    Column("stale", JSON, nullable=False),
+    Column("audience", String(16), nullable=False, server_default="owner"),
+    UniqueConstraint("agent_id", "project_key", "revision"),
+    CheckConstraint(
+        "revision>0 AND chars>=0 AND fact_count>=0 AND session_epoch>=0 AND goal_version>=0 "
+        "AND json_valid(facts) AND json_type(facts)='array' "
+        "AND json_valid(stale) AND json_type(stale)='array' "
+        "AND state IN ('ready','invalidated','failed') "
+        "AND audience IN ('owner','worker') "
+        "AND length(goal_sha256) IN (0,64) AND length(baseline_sha256) IN (0,64)",
+        name="bounds",
+    ),
+)
+Index(
+    "ix_project_handoffs_scope",
+    project_handoffs.c.agent_id,
+    project_handoffs.c.project_key,
+    project_handoffs.c.revision,
+)
+project_handoff_sources = scoped(
+    "project_handoff_sources",
+    Column("handoff_id", String(36), nullable=False),
+    Column("position", Integer, nullable=False),
+    Column("source_kind", String(20), nullable=False),
+    Column("source_id", String(36), nullable=False),
+    Column("source_version", String(80), nullable=False, server_default=""),
+    scoped_fk("handoff_id", "project_handoffs"),
+    UniqueConstraint("handoff_id", "position"),
+    CheckConstraint("position>=0", name="position"),
+)
 work_items = scoped(
     "work_items",
     Column("run_id", String(36)),

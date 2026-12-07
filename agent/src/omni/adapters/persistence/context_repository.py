@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import json
 from typing import cast
 
 from sqlalchemy import Select, delete, func, select, update
+from sqlalchemy.exc import OperationalError
 
 from ...application.ports import Record, UnitOfWork
 from ...domain.context import RECENT_TURNS, SUMMARY_CHARS, batch, source_digest, tail, turns
 from ...domain.contracts import BusinessError
 from ...domain.metering import TokenEstimate
+from ...domain.project_context import summary_anchors
 from . import schema as s
 from .memory_organization_predicates import memory_is_organized
 from .qq_authority import qq_run, qq_run_authorized
@@ -63,22 +66,37 @@ class ContextRepositories(RetentionRepositories):
 
     def context_plan(self, agent_id: str, run_id: str) -> Record:
         run, session, statement = self._history(agent_id, run_id)
-        parent = (
+        summary_filters = (
+            s.summaries.c.agent_id == agent_id,
+            s.summaries.c.session_id == session["id"],
+            s.summaries.c.state == "ready",
+            s.summaries.c.session_epoch == session["content_epoch"],
+            s.summaries.c.last_seq < self._one(s.messages, agent_id, cast(str, run["input_message_id"]))["seq"],
+        )
+        # `anchors` joined `summaries` in the project-context migration. Pinned pre-v69
+        # fixture schemas seed the older shape, so the base columns drive the plan and the
+        # anchor payload is read separately only when a ready summary actually exists.
+        base_columns = [column for column in s.summaries.c if column.name != "anchors"]
+        parent_row = (
             self.connection.execute(
-                select(s.summaries)
-                .where(
-                    s.summaries.c.agent_id == agent_id,
-                    s.summaries.c.session_id == session["id"],
-                    s.summaries.c.state == "ready",
-                    s.summaries.c.session_epoch == session["content_epoch"],
-                    s.summaries.c.last_seq < self._one(s.messages, agent_id, cast(str, run["input_message_id"]))["seq"],
-                )
-                .order_by(s.summaries.c.last_seq.desc())
-                .limit(1)
+                select(*base_columns).where(*summary_filters).order_by(s.summaries.c.last_seq.desc()).limit(1)
             )
             .mappings()
             .first()
         )
+        parent: Record | None = cast(Record, dict(parent_row)) if parent_row else None
+        if parent is not None:
+            try:
+                parent["anchors"] = self.connection.execute(
+                    select(s.summaries.c.anchors)
+                    .where(*summary_filters)
+                    .order_by(s.summaries.c.last_seq.desc())
+                    .limit(1)
+                ).scalar_one_or_none()
+            except OperationalError as exc:
+                if "anchors" not in str(exc):
+                    raise
+                parent["anchors"] = None
         total = self.connection.execute(select(func.count()).select_from(statement.subquery())).scalar_one()
         if parent:
             statement = statement.where(statement.selected_columns.turn_seq > parent["last_seq"])
@@ -321,6 +339,9 @@ class ContextRepositories(RetentionRepositories):
                 "first_seq": parent["first_seq"] if parent else sources[0]["turn_seq"],
                 "last_seq": sources[-1]["turn_seq"],
                 "covered_count": (cast(int, parent["covered_count"]) if parent else 0) + len(sources),
+                # Deterministically captured before the lossy model call: the compressed
+                # window keeps the original goal and explicit constraints verbatim.
+                "anchors": summary_anchors(sources),
             },
             agent_id,
         )
@@ -388,6 +409,7 @@ class ContextRepositories(RetentionRepositories):
             .values(
                 state=state,
                 content=content.strip(),
+                anchors=None if state == "invalidated" else row["anchors"],
                 error_code=error_code,
                 revision=cast(int, row["revision"]) + 1,
             )
@@ -415,6 +437,8 @@ class ContextRepositories(RetentionRepositories):
         plan = self.context_plan(agent_id, run_id)
         parent = cast(Record | None, plan["parent"]) if include_summary else None
         summary_chars = len(cast(str, parent["content"])) + 256 if parent else 0
+        if parent and parent.get("anchors"):
+            summary_chars += len(json.dumps(parent["anchors"], ensure_ascii=False, separators=(",", ":")))
         run = self._one(s.runs, agent_id, run_id)
         incoming = self._one(s.messages, agent_id, cast(str, run["input_message_id"]))
         if incoming["deleted_at"] or cast(int, incoming["seq"]) <= cast(int, plan["floor_seq"]):

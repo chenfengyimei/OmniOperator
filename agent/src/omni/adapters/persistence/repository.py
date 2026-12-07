@@ -55,6 +55,7 @@ from .omniweave_jobs import OmniWeaveJobRepositories
 from .omniweave_repository import OmniWeaveRepositories
 from .operations_repository import OperationsRepositories
 from .people_repository import PeopleRepositories
+from .project_context_repository import ProjectContextRepositories
 from .qq_repository import QQRepositories
 from .reference_release_repository import ReferenceReleaseRepositories
 from .routing_repository import RoutingRepositories
@@ -112,6 +113,7 @@ class Repositories(
     OmniWeaveRepositories,
     OmniWeaveJobRepositories,
     PeopleRepositories,
+    ProjectContextRepositories,
     ContextRepositories,
     ScheduleRepositories,
     OperationsRepositories,
