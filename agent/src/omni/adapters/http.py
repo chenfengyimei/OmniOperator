@@ -282,6 +282,7 @@ class TurnInput(StrictInput):
     image_ids: list[uuid.UUID] = Field(default_factory=cast(Callable[[], list[uuid.UUID]], list), max_length=4)
     mode: Literal["auto", "chat", "retrieval", "agent"] | None = None
     skill_ids: list[uuid.UUID] = Field(default_factory=cast(Callable[[], list[uuid.UUID]], list), max_length=4)
+    task_key: str = Field(default="", max_length=100)
     goal_update: GoalUpdateInput | None = None
 
 
@@ -628,6 +629,7 @@ def create_app(
             tuple(str(x) for x in data.image_ids),
             data.mode,
             tuple(str(x) for x in data.skill_ids),
+            task_key=data.task_key,
             admission_observer=observer,
             goal_update=goal,
         )
@@ -643,6 +645,7 @@ def create_app(
         limit: int = Query(default=20, ge=1, le=100),
         lookup: str = Query(default="", max_length=100),
         snapshot: bool = Query(default=False),
+        task_key: str = Query(default="", max_length=100),
     ):
         """Read-only pre-send tool preview; no session, Run, provider call or write.
 
@@ -659,6 +662,7 @@ def create_app(
             cursor=cursor,
             limit=limit,
             lookup=lookup,
+            task_key=task_key,
         )
         if not snapshot:
             return payload

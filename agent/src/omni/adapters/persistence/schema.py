@@ -3958,6 +3958,109 @@ reflection_slots = scoped(
     scoped_fk("active_candidate", "reflection_candidates"),
 )
 
+hook_subscriptions = scoped(
+    "hook_subscriptions",
+    Column("name", String(64), nullable=False),
+    Column("event", String(24), nullable=False),
+    Column("task_key", String(100), nullable=False, server_default=""),
+    Column("handler_id", String(64), nullable=False),
+    Column("handler_revision", Integer, nullable=False),
+    Column("role", String(10), nullable=False),
+    Column("scope", JSON, nullable=False),
+    Column("enabled", Boolean, nullable=False),
+    Column("revision", Integer, nullable=False),
+    UniqueConstraint("agent_id", "name"),
+    CheckConstraint(
+        "length(name) BETWEEN 1 AND 64 AND event IN ('tool.before_dispatch','action.settled','run.end') "
+        "AND length(task_key)<=100 AND length(handler_id) BETWEEN 1 AND 64 AND role IN ('observe','guard') "
+        "AND enabled IN (0,1) AND typeof(handler_revision)='integer' AND handler_revision BETWEEN 1 AND 1000000 "
+        "AND typeof(revision)='integer' AND revision BETWEEN 1 AND 1000000",
+        name="identity",
+    ),
+    CheckConstraint(
+        "json_valid(scope) AND json_type(scope)='object' AND length(CAST(scope AS BLOB))<=4096", name="scope"
+    ),
+)
+hook_subscription_revisions = scoped(
+    "hook_subscription_revisions",
+    Column("subscription_id", String(36), nullable=False),
+    Column("revision", Integer, nullable=False),
+    Column("snapshot", JSON, nullable=False),
+    Column("enabled", Boolean, nullable=False),
+    scoped_fk("subscription_id", "hook_subscriptions"),
+    UniqueConstraint("subscription_id", "revision"),
+    CheckConstraint(
+        "typeof(revision)='integer' AND revision BETWEEN 1 AND 1000000 AND enabled IN (0,1) "
+        "AND json_valid(snapshot) AND json_type(snapshot)='object' AND length(CAST(snapshot AS BLOB))<=4096",
+        name="bounds",
+    ),
+)
+hook_invocations = scoped(
+    "hook_invocations",
+    Column("subscription_id", String(36), nullable=False),
+    Column("subscription_revision", Integer, nullable=False),
+    Column("handler_id", String(64), nullable=False),
+    Column("handler_revision", Integer, nullable=False),
+    Column("event", String(24), nullable=False),
+    Column("event_id", String(64), nullable=False),
+    Column("run_id", String(36), nullable=False),
+    Column("tool", String(100), nullable=False, server_default=""),
+    Column("role", String(10), nullable=False),
+    Column("state", String(20), nullable=False),
+    Column("summary", JSON(none_as_null=True)),
+    Column("error_code", String(64), nullable=False, server_default=""),
+    Column("duration_ms", Integer, nullable=False, server_default="0"),
+    scoped_fk("subscription_id", "hook_subscriptions"),
+    UniqueConstraint("agent_id", "event_id", "subscription_id", "handler_revision"),
+    CheckConstraint(
+        "event IN ('tool.before_dispatch','action.settled','run.end') "
+        "AND length(event_id)=64 AND event_id NOT GLOB '*[^0-9a-f]*' AND length(run_id)=36 "
+        "AND length(tool)<=100 AND role IN ('observe','guard') "
+        "AND state IN ('ok','failed','blocked','guard_failed','skipped') "
+        "AND typeof(subscription_revision)='integer' AND subscription_revision BETWEEN 1 AND 1000000 "
+        "AND typeof(handler_revision)='integer' AND handler_revision BETWEEN 1 AND 1000000 "
+        "AND length(error_code)<=64 AND typeof(duration_ms)='integer' AND duration_ms BETWEEN 0 AND 300000 "
+        "AND (summary IS NULL OR (json_valid(summary) AND json_type(summary)='object' "
+        "AND length(CAST(summary AS BLOB))<=4096))",
+        name="bounds",
+    ),
+    Index("ix_hook_invocations_run", "agent_id", "run_id", "created_at"),
+    Index("ix_hook_invocations_subscription", "agent_id", "subscription_id", "created_at"),
+)
+task_extension_bindings = scoped(
+    "task_extension_bindings",
+    Column("task_key", String(100), nullable=False),
+    Column("kind", String(12), nullable=False),
+    Column("target_id", String(36), nullable=False),
+    Column("target_revision_id", String(36), nullable=False),
+    Column("target_sha256", String(64), nullable=False),
+    Column("tool_name", String(100), nullable=False, server_default=""),
+    Column("label", String(160), nullable=False, server_default=""),
+    Column("revision", Integer, nullable=False),
+    UniqueConstraint("agent_id", "task_key", "kind"),
+    CheckConstraint(
+        "length(task_key) BETWEEN 1 AND 100 AND kind IN ('skill','extension','mcp') "
+        "AND length(target_id) BETWEEN 1 AND 36 AND length(target_revision_id) BETWEEN 1 AND 36 "
+        "AND length(target_sha256)=64 AND target_sha256 NOT GLOB '*[^0-9a-f]*' "
+        "AND length(tool_name)<=100 AND length(label)<=160 "
+        "AND typeof(revision)='integer' AND revision BETWEEN 1 AND 1000000",
+        name="identity",
+    ),
+    Index("ix_task_extension_bindings_task", "agent_id", "task_key"),
+)
+run_task_bindings = scoped(
+    "run_task_bindings",
+    Column("run_id", String(36), nullable=False),
+    Column("task_key", String(100), nullable=False),
+    Column("bindings_sha256", String(64), nullable=False),
+    scoped_fk("run_id", "runs"),
+    UniqueConstraint("run_id"),
+    CheckConstraint(
+        "length(task_key) BETWEEN 1 AND 100 AND length(bindings_sha256)=64 AND bindings_sha256 NOT GLOB '*[^0-9a-f]*'",
+        name="identity",
+    ),
+)
+
 # Compute once after every object-owning table is declared; live queries and
 # offline foreign-key inventory must recognize exactly the same owners.
 OBJECT_REFERENCES = tuple(

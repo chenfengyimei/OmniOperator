@@ -1,13 +1,13 @@
 {
-  "version": 37,
-  "updated_at": "2026-12-05",
+  "version": 38,
+  "updated_at": "2026-12-07",
   "baseline": {
     "head": "9ee988d0c049b9fcafc309694fb0f1a73bd0e042",
     "branch": "master",
     "v2_pages": 26,
     "v2_domains": 28,
-    "openapi_paths": 223,
-    "openapi_operations": 274
+    "openapi_paths": 235,
+    "openapi_operations": 290
   },
   "notes": [
     "本清单只含公开功能定义。实例对象、权限和实际数据由真实请求提供，清单里不出现任何实例标识或凭据。",

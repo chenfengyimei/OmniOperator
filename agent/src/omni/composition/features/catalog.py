@@ -34,6 +34,7 @@ from .deliveries import install_deliveries
 from .desktop import install_desktop
 from .documents import install_documents
 from .extensions import install_extensions
+from .hooks import install_hooks
 from .learning import install_learning
 from .maintenance import install_maintenance
 from .mcp import install_mcp
@@ -80,6 +81,7 @@ BUILTIN_FEATURES = (
         extra_paths=("/agents/{agent_id}/runs/{run_id}/skills",),
     ),
     FeaturePlugin("extensions", factory=extensions_router, install=install_extensions),
+    FeaturePlugin("hooks", factory=None, install=install_hooks),
     FeaturePlugin("mcp", factory=mcp_router, install=install_mcp),
     FeaturePlugin("desktop", factory=desktop_router, install=install_desktop),
     FeaturePlugin("bilibili", factory=bilibili_router, install=install_bilibili),

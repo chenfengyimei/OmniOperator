@@ -40,6 +40,7 @@ from .event_retention_repository import EventRetentionRepositories
 from .extension_repository import ExtensionRepositories
 from .history_repository import HistoryRepositories
 from .history_sequence import allocate_history
+from .hook_repository import HookRepositories
 from .maintenance_repository import MaintenanceRepositories
 from .mcp_repository import MCPRepositories
 from .media_repository import MediaRepositories
@@ -81,6 +82,7 @@ class Repositories(
     DelegationRepositories,
     TodoRepositories,
     SkillRepositories,
+    HookRepositories,
     MemorySemanticRepositories,
     RoutingRepositories,
     RunCheckpointRepositories,
@@ -299,6 +301,7 @@ class Repositories(
         skill_ids: tuple[str, ...] = (),
         skill_platform: str = "",
         goal_update: GoalUpdate | None = None,
+        task_binding: tuple[str, str] | None = None,
     ) -> Record:
         if origin not in {"chat", "qq", "schedule"}:
             raise BusinessError("invalid_turn_origin", "Unknown turn origin")
@@ -336,6 +339,7 @@ class Repositories(
                     **({"image_ids": images} if images else {}),
                     **({"mode": route_mode} if route_mode != "default" else {}),
                     **({"skill_ids": selected_skills} if selected_skills else {}),
+                    **({"task_binding": [task_binding[0], task_binding[1]]} if task_binding else {}),
                     **(
                         {"goal_update": [goal_update.ticket_id, goal_update.expected_goal_version]}
                         if goal_update
@@ -409,6 +413,10 @@ class Repositories(
         if model_required and origin != "qq":
             self.extension_capture_run(agent_id, cast(str, run["id"]))
             self.skill_capture_run(agent_id, cast(str, run["id"]), selected_skills, skill_platform)
+        if model_required and task_binding is not None:
+            # Same transaction as acceptance: a task-scoped Run never exists without
+            # the reviewed binding digest it was admitted under.
+            self.run_task_binding_capture(agent_id, cast(str, run["id"]), task_binding[0], task_binding[1])
         self._record(
             s.inbox,
             {"channel": channel, "key": key, "run_id": run["id"], "request_fingerprint": request_fingerprint},

@@ -14,6 +14,7 @@ from ...adapters.platform.runtime.paths import InstancePaths
 from ...application.android import AndroidPort
 from ...application.background_review import ReadDispatch
 from ...application.capabilities import Capability, CapabilityPlugin, RunCapabilityProvider
+from ...application.hooks import HookHandler
 from ...application.images import ImageService
 from ...application.mcp import MCPTransportPort
 from ...application.media import MediaProcessingPort
@@ -65,6 +66,7 @@ class FeatureContext:
     android_backend: AndroidPort | None = None
     media_processor: MediaProcessingPort | None = None
     mcp_transport: MCPTransportPort | None = None
+    hook_handlers: tuple[HookHandler, ...] = ()
 
     @property
     def home(self) -> Path:
