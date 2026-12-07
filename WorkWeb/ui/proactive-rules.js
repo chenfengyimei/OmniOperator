@@ -1,4 +1,4 @@
-import { RequestError } from "./api.js?v=20261207w23r1";
+import { RequestError } from "./api.js?v=20261208dev09";
 
 const modeLabels = { off: "关闭", observe: "仅观察", auto: "自动派发（按来源限权）" };
 

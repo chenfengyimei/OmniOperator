@@ -1,4 +1,4 @@
-import { RequestError, imagePreview } from "./api.js?v=20261207w23r1";
+import { RequestError, imagePreview } from "./api.js?v=20261208dev09";
 
 const MIME_TYPES = new Set([
   "audio/wav", "audio/x-wav", "audio/mpeg", "audio/mp4", "audio/aac", "audio/ogg",

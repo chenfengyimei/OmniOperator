@@ -1,4 +1,4 @@
-import { RequestError } from "./api.js?v=20261207w23r1";
+import { RequestError } from "./api.js?v=20261208dev09";
 
 const element = (id) => document.getElementById(id);
 

@@ -452,6 +452,11 @@ export const offlineFamilies = [
         "name": "request",
         "usage": "python -m omni.composition.cli [--home <实例目录>] request [-h] [--url URL] path",
         "help": "python -m omni.composition.cli request --help"
+      },
+      {
+        "name": "paired-executor",
+        "usage": "python -m omni.composition.cli paired-executor [-h] --config CONFIG [--check]",
+        "help": "python -m omni.composition.cli paired-executor --help"
       }
     ]
   }
