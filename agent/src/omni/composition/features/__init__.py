@@ -14,6 +14,7 @@ from ...adapters.platform.runtime.paths import InstancePaths
 from ...application.android import AndroidPort
 from ...application.background_review import ReadDispatch
 from ...application.capabilities import Capability, CapabilityPlugin, RunCapabilityProvider
+from ...application.hooks import HookHandler
 from ...application.images import ImageService
 from ...application.mcp import MCPTransportPort
 from ...application.media import MediaProcessingPort
@@ -69,6 +70,7 @@ class FeatureContext:
     isolation_backend: IsolationBackendPort | None = None
     redact_text: Callable[[str], str] | None = None
     workspace_validator: Callable[[str], None] | None = None
+    hook_handlers: tuple[HookHandler, ...] = ()
 
     @property
     def home(self) -> Path:

@@ -57,6 +57,7 @@ from ..application.desktop_services import DesktopServices
 from ..application.documents import DocumentService
 from ..application.engine import Application
 from ..application.extensions import ExtensionService
+from ..application.hooks import HookHandler
 from ..application.images import ImageService
 from ..application.isolation import IsolationService
 from ..application.learning_services import LearningServices
@@ -108,6 +109,7 @@ from .capabilities import BROWSER_TOOLS, builtin_plugins
 from .channel_providers import register_channel_providers
 from .features import FeatureContext, FeaturePlugin, KernelFeatureContext, WorkflowFeatureContext, install_features
 from .features.catalog import BUILTIN_FEATURES, BUILTIN_KERNEL_FEATURES, BUILTIN_WORKFLOW_FEATURES
+from .features.hooks import HooksServices
 from .lifecycle import Lifetime, close_sync
 from .model_providers import register_model_transport
 from .platform_providers import platform_provider
@@ -242,6 +244,7 @@ class Instance:
     reflections: ReflectionService
     persona_growth: PersonaGrowthService
     extensions: ExtensionService
+    hooks: HooksServices
     action_reviews: ActionReviewService
     isolation: IsolationService
     terminals: TerminalService
@@ -297,6 +300,7 @@ class Instance:
             "memory_organization": self.memory_organization.health(),
             "background_review": self.background_review.health(),
             "extensions": self.extensions.health(),
+            "hooks": self.hooks.hooks.health(),
             "images": _record(self.images.health()),
             "shutdown_residual": list(self._lifetime.residual),
             "platform_acceptance": "pending",
@@ -341,6 +345,7 @@ async def open_instance(
     capabilities: tuple[Capability, ...] | None = None,
     capability_plugins: tuple[CapabilityPlugin, ...] = (),
     feature_plugins: tuple[FeaturePlugin[FeatureContext], ...] = (),
+    hook_handlers: tuple[HookHandler, ...] = (),
     delegation_enabled: bool | None = None,
     verify_on_stop: bool = False,
     model_recovery: bool = False,
@@ -517,6 +522,7 @@ async def open_instance(
             isolation_backend=isolation_backend,
             redact_text=sink.redactor.text,
             workspace_validator=validate_workspace,
+            hook_handlers=hook_handlers,
         )
         features = await install_features(initial_plugins, feature_context, registered_services)
         media = features.require("media", MediaService)
@@ -530,6 +536,7 @@ async def open_instance(
         body = features.require("body", BodyRuntime)
         skills = features.require("skills", SkillService)
         extensions = features.require("extensions", ExtensionService)
+        hooks = features.require("hooks", HooksServices)
         mcp = features.require("mcp", MCPService)
         deliveries = features.require("deliveries", DeliveryService)
         terminal = features.require("terminals", TerminalServices)
@@ -587,6 +594,8 @@ async def open_instance(
             model_recovery=model_recovery,
             plugins=(*plugins, *workflow_features.capabilities, *capability_plugins),
             isolation=isolation,
+            hooks=hooks.hooks,
+            task_extensions=hooks.tasks,
         )
         lifetime.own(
             "runs", 0, lambda budget: application.close(budget, close_database=False), application.stop_accepting
@@ -696,6 +705,7 @@ async def open_instance(
             reflections=learning.reflections,
             persona_growth=people.persona,
             extensions=extensions,
+            hooks=hooks,
             action_reviews=action_reviews,
             isolation=isolation,
             terminals=terminal.terminals,

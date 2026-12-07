@@ -45,6 +45,7 @@ from .capabilities import Capability as Capability
 from .capabilities import CapabilityPlugin, CapabilityRegistry
 from .clarify import ClarifyService
 from .context import ContextService
+from .hooks import HookService, TaskExtensionService
 from .images import ImageService
 from .isolation import IsolationService
 from .memory_semantics import MemorySemanticService
@@ -112,6 +113,8 @@ class Application:
         verify_on_stop: bool = False,
         model_recovery: bool = False,
         isolation: IsolationService | None = None,
+        hooks: HookService | None = None,
+        task_extensions: TaskExtensionService | None = None,
     ) -> None:
         self._db, self._calls, self._contexts, self._clock, self._observer = database, calls, contexts, clock, observer
         self._capabilities = CapabilityRegistry(_CONTROL_NAMES, capabilities, owner_capabilities)
@@ -136,6 +139,12 @@ class Application:
         self._verify_on_stop = verify_on_stop
         self._model_recovery = model_recovery
         self._isolation = isolation
+        self._hooks = hooks
+        self._task_extensions = task_extensions
+        if hooks is not None:
+            # Handler-requested actions re-enter the ordinary executor so approval,
+            # policy and the action ledger stay authoritative.
+            hooks.bind(self)
         self._child_ids: set[str] = set()
         self._worker_ids: set[str] = set()
         if delegation_enabled and DELEGATE_TASK.name in self._tools:
@@ -204,6 +213,7 @@ class Application:
         mode: str | None = None,
         skill_ids: tuple[str, ...] = (),
         *,
+        task_key: str = "",
         admission_observer: TurnAdmissionObserver | None = None,
         goal_update: GoalUpdate | None = None,
     ) -> Record:
@@ -211,6 +221,20 @@ class Application:
             raise BusinessError("not_ready", "Application is not accepting work", status=503)
         if goal_update is not None and admission_observer is None:
             raise BusinessError("owa_dispatch_disabled", "Goal updates require OmniWeave dispatch", status=409)
+        checked_task = task_key.strip()
+        task_facts: Record | None = None
+        if checked_task:
+            if self._task_extensions is None:
+                raise BusinessError(
+                    "task_extensions_unavailable", "Task extension bindings are unavailable", status=503
+                )
+            if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", checked_task) is None:
+                raise BusinessError("invalid_task_key", "A bounded task identity is required", status=422)
+            # Preview and acceptance read the same live grants; an unknown task is
+            # rejected here, while a revoked binding still starts the Run and is
+            # re-checked at the real dispatch point.
+            task_facts = await self._task_extensions.capture_facts(agent_id, checked_task)
+            await self._task_extensions.assert_skill_selection(agent_id, checked_task, skill_ids)
 
         def accept(u: UnitOfWork) -> tuple[Record, TurnCancellation | None]:
             receipt = u.accept_turn(
@@ -224,6 +248,9 @@ class Application:
                 skill_ids=skill_ids,
                 skill_platform=self._skills.platform if self._skills else "",
                 goal_update=goal_update,
+                task_binding=(checked_task, str(task_facts["binding_sha256"]))
+                if checked_task and task_facts is not None
+                else None,
             )
             return receipt, admission_observer(u, receipt) if admission_observer is not None else None
 
@@ -436,6 +463,20 @@ class Application:
                 if owa_job is None:
                     await self._cancel_join_children(agent_id, run_id)
                     await self._end_error(agent_id, run_id, "failed", "internal_error")
+            finally:
+                # Run-end hooks observe the final recorded state; a hook failure is
+                # recorded and never resurrects or rewrites the Run.
+                await self._run_end_hooks(agent_id, run_id)
+
+    async def _run_end_hooks(self, agent_id: str, run_id: str) -> None:
+        if self._hooks is None:
+            return
+        try:
+            await self._hooks.run_end(agent_id, run_id)
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # noqa: BLE001 -- teardown evidence never fails the Run
+            log.exception("Run end hook dispatch failed", extra={"event": "hook.run_end_failed"})
 
     async def _run_owner_command(self, agent_id: str, run_id: str, run: Record, command: Record) -> None:
         await self._checkpoint(agent_id, run_id)
@@ -1346,6 +1387,67 @@ class Application:
             return ActionResult(
                 Outcome.ERROR, "Tool arguments do not match its schema", error_code="invalid_tool_arguments"
             )
+        if self._task_extensions is not None:
+            denial = await self._task_extensions.guard_dispatch(agent_id, run_id, name)
+            if denial is not None:
+                await self._db.write(
+                    lambda u: u.event(
+                        agent_id,
+                        run_id,
+                        "task.binding_denied",
+                        {"tool": name, "code": denial["code"], "state": denial["state"]},
+                    )
+                )
+                steps = "；".join(str(step) for step in cast(list[object], denial["next_steps"]))
+                return ActionResult(
+                    Outcome.DENIED,
+                    "派发前复核工程任务的扩展绑定失败：" + str(denial["message"]) + " 可继续的步骤：" + steps,
+                    error_code=str(denial["code"]),
+                    data={"task_binding": cast(JSON, denial)},
+                )
+        if self._hooks is not None:
+            decision = await self._hooks.before_dispatch(
+                agent_id, run_id, tool=name, writes=cap.spec.writes, arguments=arguments, policy=policy
+            )
+            if decision["blocked"]:
+                await self._db.write(
+                    lambda u: u.event(
+                        agent_id,
+                        run_id,
+                        "hook.blocked",
+                        {"tool": name, "hook_id": cast(JSON, decision.get("hook_id")), "reason": decision["reason"]},
+                    )
+                )
+                return ActionResult(
+                    Outcome.DENIED,
+                    "派发前钩子阻止了该工具：" + str(decision["reason"]),
+                    error_code=str(decision["error_code"]),
+                    data={
+                        "hook_id": cast(JSON, decision.get("hook_id")),
+                        "summaries": cast(JSON, decision.get("summaries", [])),
+                    },
+                )
+            if decision["unavailable"]:
+                await self._db.write(
+                    lambda u: u.event(
+                        agent_id,
+                        run_id,
+                        "hook.guard_failed",
+                        {"tool": name, "hook_id": cast(JSON, decision.get("hook_id")), "reason": decision["reason"]},
+                    )
+                )
+                # A guard that cannot decide keeps the attempted action undispatched;
+                # the owner can repair or disable the hook and retry the same tool.
+                return ActionResult(
+                    Outcome.ERROR,
+                    "负责阻止派发的钩子处理器失败；动作未派发，可修复或停用该钩子后重试。",
+                    error_code="hook_guard_unavailable",
+                    retryable=True,
+                    data={
+                        "hook_id": cast(JSON, decision.get("hook_id")),
+                        "summaries": cast(JSON, decision.get("summaries", [])),
+                    },
+                )
         action = await self._db.write(lambda u: u.prepare_action(agent_id, run_id, cap.spec, arguments, policy))
         action_id = str(action["id"])
         if job_bind is not None:
@@ -1368,6 +1470,7 @@ class Application:
                     raise BusinessError("approval_expired", "Action approval expired")
                 await asyncio.sleep(0.1)
         lock = self._resources.setdefault(cap.spec.resource or name, asyncio.Lock())
+        failure: BaseException | None = None
         async with lock:
             await self._checkpoint(agent_id, run_id)
             await self._db.write(lambda u: u.authorize_action(agent_id, action_id))
@@ -1402,21 +1505,46 @@ class Application:
                     Effect.UNKNOWN if cap.spec.writes else Effect.NONE,
                     error_code="command_timeout" if name == "shell_execute" else "capability_timeout",
                 )
-                await self._db.write(lambda u: u.settle_action(agent_id, action_id, result))
-                return result
-            except BaseException as exc:
+            except BaseException as exc:  # noqa: BLE001 -- settle unknown on cancellation before it propagates
+                failure = exc
                 result = ActionResult(
                     Outcome.UNKNOWN if cap.spec.writes else Outcome.ERROR,
                     "Action outcome is unknown" if cap.spec.writes else "Capability failed",
                     Effect.UNKNOWN if cap.spec.writes else Effect.NONE,
                     error_code="action_interrupted" if isinstance(exc, asyncio.CancelledError) else "capability_failed",
                 )
-                await self._db.write(lambda u: u.settle_action(agent_id, action_id, result))
-                if isinstance(exc, asyncio.CancelledError):
-                    raise
-                return result
-            await self._db.write(lambda u: u.settle_action(agent_id, action_id, result))
+        await self._db.write(lambda u: u.settle_action(agent_id, action_id, result))
+        if failure is not None:
+            if isinstance(failure, asyncio.CancelledError):
+                raise failure
             return result
+        if self._hooks is not None:
+            # Receipt hooks run only after the action row is durable and outside the
+            # tool resource lock, so a handler-requested action cannot deadlock.
+            await self._hooks.after_receipt(
+                agent_id,
+                run_id,
+                action_id=action_id,
+                tool=name,
+                state=result.status.value,
+                effect=result.effect.value,
+                error_code=result.error_code,
+                policy=policy,
+            )
+        return result
+
+    async def hook_request_action(
+        self, agent_id: str, run_id: str, tool: str, arguments: Record, policy: int
+    ) -> ActionResult:
+        """Trusted hook callback: use the ordinary executor so approval, budget and ledger apply."""
+        if self._closing or not self._ready:
+            raise BusinessError("not_ready", "Application is not accepting work", status=503)
+        run = await self._db.read(lambda u: u.get_run(agent_id, run_id))
+        if run["state"] != "running":
+            raise BusinessError("hook_action_unavailable", "Run is not running", status=409)
+        return await self._execute(
+            agent_id, run_id, tool, arguments, self._revision(run["policy_epoch"]), registry=self._tools
+        )
 
     async def query(
         self, kind: str, agent_id: str, *, after: int = 0, limit: int = 100, **filters: str
@@ -1436,6 +1564,7 @@ class Application:
         cursor: int = 0,
         limit: int = 20,
         lookup: str = "",
+        task_key: str = "",
     ) -> Record:
         """Read-only preview of tools the next turn could offer; never creates a session or Run."""
         from ..domain.routing import requested
@@ -1514,6 +1643,30 @@ class Application:
             offer(spec, "mcp", str(row["server_name"]), "已授权且服务器已连接；随回合提供。", identity)
 
         notes: list[str] = []
+        task_report: Record | None = None
+        if task_key:
+            if self._task_extensions is None:
+                raise BusinessError(
+                    "task_extensions_unavailable", "Task extension bindings are unavailable", status=503
+                )
+            task_report = await self._task_extensions.preview(agent_id, task_key)
+            allowed = {
+                str(item["tool_name"])
+                for item in cast(list[Record], task_report["items"])
+                if item["kind"] in {"extension", "mcp"} and item["state"] == "valid"
+            }
+            # A task-scoped preview only offers the reviewed, still-live external
+            # tools; stale references stay in the task report with follow-up steps.
+            candidates = [
+                candidate
+                for candidate in candidates
+                if candidate.source not in {"extension", "mcp"} or candidate.spec.name in allowed
+            ]
+            notes.append(
+                "该预览按工程任务的扩展绑定复核：只显示仍有效的外部工具。"
+                if task_report["state"] == "valid"
+                else "工程任务的部分扩展绑定已失效，相关工具未列出；请按任务报告中的后续步骤更新绑定。"
+            )
         if not session:
             notes.append("当前是新会话：这些参数属于发送后的第一条消息；此查询不会创建会话或 Run。")
         if extensions:
@@ -1544,7 +1697,7 @@ class Application:
             cursor=cursor,
             limit=limit,
             lookup=lookup,
-        )
+        ) | ({"task": cast(JSON, task_report)} if task_report is not None else {})
 
     async def get_agent(self, agent_id: str) -> Record:
         return await self._db.read(lambda u: u.get_agent(agent_id))
