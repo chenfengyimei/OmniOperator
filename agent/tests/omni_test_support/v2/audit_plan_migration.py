@@ -98,7 +98,7 @@ def baseline(paths):
 
 def assert_schema(unit):
     reflection = inspect(unit.connection)
-    assert len(s.metadata.tables) == 179
+    assert len(s.metadata.tables) == 181
     assert set(s.metadata.tables) <= set(reflection.get_table_names())
     for name in NEW_TABLES:
         table = s.metadata.tables[name]

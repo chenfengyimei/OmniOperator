@@ -164,9 +164,10 @@ def test_extracted_route_sources_methods_and_request_models_match_openapi():
             "retention-preview",
             "retention",
             "retention-pin",
+            "paired-runner",
         }
     }
-    assert extracted == expected and len(expected) == 231
+    assert extracted == expected and len(expected) == 259
     for schema in ["SkillImportInput", "SkillSaveInput", "SkillStateInput", "SkillRollbackInput"]:
         model = next(m for m in index["request_models"] if m["name"] == schema)
         assert model["source"].endswith("http_routes/skills.py")

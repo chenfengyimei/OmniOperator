@@ -635,7 +635,7 @@ def test_worker_authorization_expiry_is_marked_without_replaying_work(tmp_path):
 def test_schema_head_declares_handoff_tables_and_summary_anchors(tmp_path):
     async def scenario():
         async with opened(tmp_path, Clock()) as (_, db, _, _):
-            assert db.schema_version == "v2_0072"
+            assert db.schema_version == "v2_0073"
             tables = {
                 row[0]
                 for row in await db.read(

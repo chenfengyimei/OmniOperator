@@ -422,3 +422,20 @@ print('过期', sorted(set(listed) - actual))
 assert actual == set(listed) and len(listed) == len(actual)
 '@ | uv run --no-sync python -
 ```
+
+## 配对远程执行（待映射）
+
+| 方法与完整路径 | WorkWeb 当前 | 查询／载荷线索 | 处理函数 |
+| --- | --- | --- | --- |
+| `GET /api/v1/agents/{agent_id}/paired-runner/machines` | 待映射 | 列出已配对机器、能力引用与最近核对状态；不返回凭据、端点或密钥 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `POST /api/v1/agents/{agent_id}/paired-runner/machines` | 待映射 | 所有者显式配对：登记机器键、仓库、允许操作与隔离档；凭据只在宿主 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `GET /api/v1/agents/{agent_id}/paired-runner/machines/{machine_id}` | 待映射 | 读取一台配对机器的能力与状态 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `DELETE /api/v1/agents/{agent_id}/paired-runner/machines/{machine_id}` | 待映射 | 删除配对记录（不回收远端凭据） | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `POST /api/v1/agents/{agent_id}/paired-runner/machines/{machine_id}/disconnect` | 待映射 | 断开连接但保留配对，可重连 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `POST /api/v1/agents/{agent_id}/paired-runner/machines/{machine_id}/revoke` | 待映射 | 撤销配对（终态），旧凭据立即失效 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `POST /api/v1/agents/{agent_id}/paired-runner/machines/{machine_id}/rotate` | 待映射 | 轮换共享凭据引用与代次 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `POST /api/v1/agents/{agent_id}/paired-runner/machines/{machine_id}/refresh` | 待映射 | 重新探测执行端能力与仓库基线 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `GET /api/v1/agents/{agent_id}/paired-runner/dispatches` | 待映射 | 列出远程派发回执与对账状态 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `GET /api/v1/agents/{agent_id}/paired-runner/dispatches/{dispatch_id}` | 待映射 | 读取一次派发的信封/回执/基线核对 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `POST /api/v1/agents/{agent_id}/paired-runner/dispatches/{dispatch_id}/reconcile` | 待映射 | 断连后核对原动作：not_seen 重投、completed 取回、unknown 进入核查 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |
+| `GET /api/v1/agents/{agent_id}/paired-runner/runs/{run_id}` | 待映射 | 按 Run 汇总远程派发与产物回执 | [paired_runner](../../agent/src/omni/adapters/http_routes/paired_runner.py) |

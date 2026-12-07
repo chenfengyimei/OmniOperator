@@ -21,6 +21,7 @@ from .commands.installation import seal_installation as seal_installation
 from .commands.maintenance import BACKUP, INDEXES, OBJECTS, RESTORE, VECTORS
 from .commands.operations import DIAGNOSTICS, DOCTOR, local_origin
 from .commands.operations import diagnostic_download as diagnostic_download
+from .commands.paired_runner import PAIRED_EXECUTOR
 from .commands.retention import RETENTION_COMMANDS
 from .instance import open_instance
 from .serving import serve_instance
@@ -131,6 +132,7 @@ COMMANDS = register_commands(
     ),
     DIAGNOSTICS,
     CommandPlugin("serve", run_serve, configure=serve_arguments),
+    PAIRED_EXECUTOR,
     BACKUP,
     RESTORE,
     CommandPlugin(
