@@ -113,6 +113,12 @@ Profile 与 Mandate 批 `5e7baa36` 通过 64 项生产入口与内核专项、59
 
 Phase 3 的完整链路由一条生产入口场景验收：所有者在私有 Web 主会话发起"校园助手"目标，Router 规划 Research、Coding、Verification、Documentation；Research 发布调查产物并与 Coding 完成带引用的定向问答；Coding 在私有工作区写盘、读回核验后发布原型；Verification 读取调查与原型；Documentation 依赖三者并发布手册。实例重启后同一 Ticket 续接，所有者在原会话追加要求并修订到第 2 版：沿用的三个任务按已验收计入，新 Documentation 在工作区产出更新手册，交付在原会话提交一次，沿用证据保持可下载。[场景测试](../../../agent/tests/v2/http/test_v2_omniweave_campus.py)
 
+### 工程分工与结果交付（DEV-05）
+
+- **05.1 分工与隔离。** `owa_plan` 的任务可声明 `repo: {base, paths?}`（仅 coding/documentation），Router 指定的版本是本会话所选工作区的 git 修订；准入仍核对根 Mandate 的工具、预算、期限与容量。编码 Worker 领取时由平台在 `<home>/owa-workspaces/<task_run_id>` 创建 DEV-02 固定参数的 detached linked worktree，模型只看到自己的工作副本，不改动所有者工作区。核验 Worker 用 `verifies: [编码任务键]` 绑定待验补丁（只读 Profile，工具限于 files 读取与 `repo_status`/`repo_diff`），依赖必须覆盖全部被验任务，且同一核验副本只接受同一基线。`v2_0074` 新增 `owa_task_workspaces`：每个任务与目标版本记录模式、仓库、请求版本、解析基线、私有副本路径、状态、补丁指纹与变更文件；`detail` 保存有界统一补丁文本使核验与交付在重启后仍可归约。[迁移](../../../agent/src/omni/adapters/persistence/migrations/versions/v0074.py) · [仓储](../../../agent/src/omni/adapters/persistence/omniweave_workspaces.py) · [副本](../../../agent/src/omni/adapters/platform/runtime/workspaces.py)
+- **05.2 通信与修订。** 补丁以平台采集的指纹记录：编码任务每次尝试结束（含重启后的续接尝试）在同一事务写回 `patch_sha256` 与变更文件，重复采集幂等；核验副本由平台把待验补丁逐一 `git apply` 到自己的基线副本，`applied`/`conflicts` 与来源任务键写入绑定。定向邮箱、产物订阅与依赖通知继续传递问题、回执与产物版本；重复回信、迟到回信、失败子任务与目标换代沿用既有 Ticket 家族归属和版本校验，旧版本任务不重做，只有受影响任务在新版本重新规划。目标修订可 `reuse` 已验收的编码结果，其补丁候选保留原补丁指纹与第 N 版核验回执。
+- **05.3 汇总与冲突。** 交付归约新增 `patches`、`conflicts`、`dependency_failures`、`owner_decisions`：每个补丁候选带来源 Run、基线、指纹与变更文件；同一基线上变更路径相交的两个候选保留为独立候选，不自动合并或覆盖，并列入冲突路径与待所有者裁决项；核验任务只有在自己的副本实际应用了该候选、动作账本存在独立读取/差异检查且运行成功时才计为通过；失败任务列出直接依赖受影响的任务，仍缺证据的候选、未采集的副本与失败任务进入待决定项。归约仍要求证据指纹与当前目标一致并在原主会话只提交一次最终交付；修订前的交付记录与候选保持可按来源回查。[归约](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py) · [场景测试](../../../agent/tests/v2/http/test_v2_omniweave_engineering_split.py) · [计划规则](../../../agent/tests/v2/core/test_v2_omniweave_engineering_binding.py)
+
 ## Phase 4 受管长作业
 
 `v2_0064` 在同一个业务库登记作业身份、参数指纹、取消请求与终态回执。Router 的任务计划显式授予长作业能力后，Worker 可以调用 `owa_job_start`，同一任务和请求键返回稳定的 `job_id`。活动作业投影为 `waiting_external`，通过现有 Worker 邮箱续接已落盘的回执。 [迁移](../../../agent/src/omni/adapters/persistence/migrations/versions/v0064.py) · [作业仓储](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py)

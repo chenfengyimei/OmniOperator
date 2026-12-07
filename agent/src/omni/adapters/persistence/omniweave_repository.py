@@ -37,6 +37,7 @@ from .omniweave_authority import assert_mandate_action, evidence_authorized, man
 from .omniweave_delivery import OmniWeaveDeliveryRepositories
 from .omniweave_goals import current_goal, goal_job_runs, prior_goal_blocker
 from .omniweave_mailbox import waiting_for_peer
+from .omniweave_workspaces import workspace_binding_view
 
 
 class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
@@ -529,6 +530,15 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         if root is None:
             raise BusinessError("owa_mandate_missing", "Submit a new owner turn to authorize a Worker plan")
         grants = cast(Record, root["tools"])
+        workspace = ""
+        if any(task.repo is not None for task in tasks) or any(task.verifies for task in tasks):
+            workspace = str(unit.run_settings(agent_id, run_id).get("workspace") or "")
+            if not workspace:
+                raise BusinessError(
+                    "owa_repo_workspace_missing",
+                    "Select a repository workspace in this conversation before planning repository tasks",
+                    status=422,
+                )
         inbound = {peer for task in tasks for peer in task.peers}
         artifact_inbound = {reader for task in tasks for reader in task.artifact_readers}
         toolsets: dict[str, tuple[str, ...]] = {}
@@ -673,6 +683,47 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 },
                 agent_id,
             )
+        bases = {task.key: cast(str, task.repo.base) if task.repo is not None else "" for task in tasks}
+        for task in tasks:
+            if task.repo is None:
+                continue
+            self._record(
+                s.owa_task_workspaces,
+                {
+                    "ticket_id": ticket_id,
+                    "task_id": records[task.key]["id"],
+                    "source_task_id": None,
+                    "goal_version": version,
+                    "mode": "isolated",
+                    "repo": workspace[:1000],
+                    "base": task.repo.base,
+                    "detail": {"paths": cast(JSON, list(task.repo.paths)), "requested_by": run_id},
+                    "updated_at": now.isoformat(timespec="microseconds"),
+                },
+                agent_id,
+            )
+        for task in tasks:
+            if not task.verifies:
+                continue
+            source_ids = [records[key]["id"] for key in task.verifies]
+            self._record(
+                s.owa_task_workspaces,
+                {
+                    "ticket_id": ticket_id,
+                    "task_id": records[task.key]["id"],
+                    "source_task_id": source_ids[0],
+                    "goal_version": version,
+                    "mode": "verify",
+                    "repo": workspace[:1000],
+                    "base": bases[task.verifies[0]],
+                    "detail": {
+                        "sources": cast(JSON, source_ids),
+                        "keys": cast(JSON, list(task.verifies)),
+                    },
+                    "updated_at": now.isoformat(timespec="microseconds"),
+                },
+                agent_id,
+            )
         unit.event(
             agent_id,
             run_id,
@@ -785,13 +836,29 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
 
         delivery = (
             self.connection.execute(
-                select(s.owa_deliveries.c.run_id, s.owa_deliveries.c.message_id, s.owa_deliveries.c.outcome)
+                select(
+                    s.owa_deliveries.c.run_id,
+                    s.owa_deliveries.c.message_id,
+                    s.owa_deliveries.c.outcome,
+                    s.owa_deliveries.c.evidence,
+                )
                 .join(s.messages, s.messages.c.id == s.owa_deliveries.c.message_id)
                 .where(s.owa_deliveries.c.ticket_id == ticket["id"], s.messages.c.deleted_at.is_(None))
             )
             .mappings()
             .first()
         )
+        delivery_view: Record | None = None
+        if delivery is not None:
+            evidence = cast(Record, delivery["evidence"]) if isinstance(delivery["evidence"], dict) else {}
+            delivery_view = {
+                "run_id": delivery["run_id"],
+                "message_id": delivery["message_id"],
+                "outcome": delivery["outcome"],
+                "patches": cast(JSON, evidence.get("patches") or []),
+                "conflicts": cast(JSON, evidence.get("conflicts") or []),
+                "owner_decisions": cast(JSON, evidence.get("owner_decisions") or []),
+            }
         root_id = str(ticket["run_id"])
         unit = cast(UnitOfWork, self)
         rows = self.connection.execute(
@@ -801,6 +868,9 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         ).all()
         tasks: list[JSON] = []
         summary_limit = SUMMARY_CHARS // max(1, len(rows))
+        bindings: dict[str, Record] = {}
+        for binding in self.omniweave_workspace_bindings(agent_id, str(ticket["id"])):
+            bindings[str(binding["task_id"])] = binding
         for task_pk, key, child_id in rows:
             result = unit.delegation_result(agent_id, root_id, child_id)
             item: Record = {
@@ -812,6 +882,8 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             }
             if captured := mandate(self, agent_id, child_id):
                 item.update({name: captured[name] for name in ("profile", "profile_version", "goal_version")})
+            if (binding := bindings.get(str(task_pk))) is not None:
+                item["repository"] = cast(JSON, workspace_binding_view(binding))
             if item["state"] == "succeeded" and waiting_for_peer(self, agent_id, child_id):
                 item["state"] = "waiting_peer"
                 if include_results:
@@ -863,6 +935,8 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 "unknown_model_calls": False,
                 "reused_from_version": source_version,
             }
+            if (binding := bindings.get(str(source_id))) is not None:
+                item["repository"] = cast(JSON, workspace_binding_view(binding))
             if child_id is not None:
                 if captured := mandate(self, agent_id, child_id):
                     item.update({name: captured[name] for name in ("profile", "profile_version", "goal_version")})
@@ -881,7 +955,7 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             ),
             "plan_submitted": ticket["plan_sha256"] is not None,
             "cancel_requested": ticket["cancelled_at"] is not None,
-            "delivery": cast(Record, dict(delivery)) if delivery is not None else None,
+            "delivery": delivery_view,
             "tasks": tasks,
             "artifacts": self._owa_public_artifacts(agent_id, str(ticket["id"])),
         }

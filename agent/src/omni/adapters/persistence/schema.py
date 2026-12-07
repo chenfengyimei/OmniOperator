@@ -1839,6 +1839,41 @@ owa_artifact_grants = scoped(
     scoped_fk("ack_run_id", "runs"),
 )
 
+# DEV-05.1 engineering split: the independent checkout a coding Worker received from
+# the root Router run's repository, and the pending patches a verification Worker has
+# bound to its own copy. `detail` keeps the captured unified patch text (bounded by the
+# DEV-02 patch limit) so verification materialization and delivery reduction survive a
+# restart without the original worker process.
+owa_task_workspaces = scoped(
+    "owa_task_workspaces",
+    Column("ticket_id", String(36), nullable=False),
+    Column("task_id", String(36), nullable=False),
+    Column("source_task_id", String(36)),
+    Column("goal_version", Integer, nullable=False),
+    Column("mode", String(8), nullable=False),
+    Column("repo", String(1000), nullable=False),
+    Column("base", String(80), nullable=False),
+    Column("baseline", String(64), nullable=False, server_default=""),
+    Column("workspace", String(1000), nullable=False, server_default=""),
+    Column("status", String(12), nullable=False, server_default="planned"),
+    Column("patch_sha256", String(64), nullable=False, server_default=""),
+    Column("changed_files", JSON, nullable=False, server_default="[]"),
+    Column("detail", JSON, nullable=False, server_default="{}"),
+    Column("updated_at", String(40), nullable=False),
+    scoped_fk("ticket_id", "owa_tickets"),
+    scoped_fk("task_id", "owa_tasks"),
+    scoped_fk("source_task_id", "owa_tasks"),
+    Index("ix_owa_task_workspaces_ticket", "agent_id", "ticket_id", "goal_version"),
+    CheckConstraint("mode IN ('isolated','verify')", name="mode"),
+    CheckConstraint("status IN ('planned','prepared','captured','failed')", name="status"),
+    CheckConstraint("(mode='verify') = (source_task_id IS NOT NULL)", name="source"),
+    CheckConstraint("length(base) BETWEEN 1 AND 80", name="base"),
+    CheckConstraint("length(baseline) IN (0,40) AND baseline NOT GLOB '*[^0-9a-f]*'", name="baseline"),
+    CheckConstraint("length(patch_sha256) IN (0,64) AND patch_sha256 NOT GLOB '*[^0-9a-f]*'", name="patch"),
+    CheckConstraint("json_valid(changed_files) AND json_type(changed_files)='array'", name="changed_files"),
+    CheckConstraint("json_valid(detail) AND json_type(detail)='object'", name="detail"),
+)
+
 source_documents = scoped(
     "source_documents",
     Column("title", String(200), nullable=False),
@@ -4228,6 +4263,100 @@ task_plans = scoped(
         "AND length(state) BETWEEN 1 AND 16 AND length(updated_at) BETWEEN 1 AND 40",
         name="bounds",
     ),
+)
+
+
+# Paired remote machines: one explicit owner pairing per (Agent, executor identity).
+# The row keeps only the host-managed credential reference, its fingerprint and the
+# rotated generation; the pairing secret itself stays in the host credential store.
+paired_runner_machines = scoped(
+    "paired_runner_machines",
+    Column("machine_id", String(80), nullable=False),
+    Column("name", String(80), nullable=False),
+    Column("endpoint", String(200), nullable=False),
+    Column("credential_reference", String(200), nullable=False),
+    Column("credential_sha256", String(64), nullable=False),
+    Column("credential_generation", Integer, nullable=False),
+    Column("pairing_epoch", Integer, nullable=False),
+    Column("state", String(12), nullable=False),
+    Column("control_identity", String(80), nullable=False),
+    Column("capabilities", JSON, nullable=False),
+    Column("capabilities_sha256", String(64), nullable=False),
+    Column("platform", String(40), nullable=False),
+    Column("last_seen_at", String(40)),
+    Column("revision", Integer, nullable=False),
+    Column("updated_at", String(40), nullable=False),
+    UniqueConstraint("agent_id", "machine_id"),
+    CheckConstraint(
+        "length(machine_id) BETWEEN 1 AND 80 AND length(name) BETWEEN 1 AND 80 "
+        "AND length(endpoint) BETWEEN 8 AND 200 "
+        "AND length(credential_reference) BETWEEN 1 AND 200 "
+        "AND length(credential_sha256)=64 AND credential_sha256 NOT GLOB '*[^0-9a-f]*' "
+        "AND length(capabilities_sha256)=64 AND capabilities_sha256 NOT GLOB '*[^0-9a-f]*' "
+        "AND length(control_identity) BETWEEN 1 AND 80 "
+        "AND state IN ('paired','disconnected','revoked') "
+        "AND typeof(credential_generation)='integer' AND credential_generation BETWEEN 1 AND 1000000 "
+        "AND typeof(pairing_epoch)='integer' AND pairing_epoch BETWEEN 1 AND 1000000 "
+        "AND typeof(revision)='integer' AND revision BETWEEN 1 AND 1000000 "
+        "AND json_valid(capabilities) AND json_type(capabilities)='object'",
+        name="bounds",
+    ),
+)
+Index("ix_paired_runner_machines_state", paired_runner_machines.c.agent_id, paired_runner_machines.c.state)
+
+# One authoritative control-side dispatch record per V2 action. The request envelope is
+# replayed verbatim; the remote store is only asked for dedupe/outcome reconciliation.
+paired_runner_dispatches = scoped(
+    "paired_runner_dispatches",
+    Column("machine_id", String(80), nullable=False),
+    Column("pairing_epoch", Integer, nullable=False),
+    Column("action_id", String(36), nullable=False),
+    Column("run_id", String(36), nullable=False),
+    Column("request_sha256", String(64), nullable=False),
+    Column("operation", String(24), nullable=False),
+    Column("repo_key", String(64), nullable=False),
+    Column("state", String(12), nullable=False),
+    Column("fence", Integer, nullable=False),
+    Column("lease_token", String(36), nullable=False),
+    Column("deadline_at", String(40), nullable=False),
+    Column("attempts", Integer, nullable=False),
+    Column("request", JSON, nullable=False),
+    Column("receipt", JSON(none_as_null=True)),
+    Column("receipt_sha256", String(64)),
+    Column("artifacts", JSON, nullable=False),
+    Column("baseline", JSON(none_as_null=True)),
+    Column("reconciled_at", String(40)),
+    Column("error_code", String(80), nullable=False),
+    Column("updated_at", String(40), nullable=False),
+    UniqueConstraint("agent_id", "action_id"),
+    scoped_fk("action_id", "actions"),
+    scoped_fk("run_id", "runs"),
+    CheckConstraint(
+        "length(machine_id) BETWEEN 1 AND 80 AND length(repo_key) BETWEEN 1 AND 64 "
+        "AND length(request_sha256)=64 AND request_sha256 NOT GLOB '*[^0-9a-f]*' "
+        "AND length(lease_token)=36 AND length(deadline_at) BETWEEN 20 AND 40 "
+        "AND operation IN ('repo_status','repo_check','repo_diff','repo_apply_patch') "
+        "AND state IN ('pending','sent','succeeded','failed','unknown','cancelled') "
+        "AND typeof(pairing_epoch)='integer' AND pairing_epoch BETWEEN 1 AND 1000000 "
+        "AND typeof(fence)='integer' AND fence BETWEEN 1 AND 1000000 "
+        "AND typeof(attempts)='integer' AND attempts BETWEEN 1 AND 1000 "
+        "AND json_valid(request) AND json_type(request)='object' "
+        "AND json_valid(artifacts) AND json_type(artifacts)='array' "
+        "AND ((receipt IS NULL AND receipt_sha256 IS NULL) OR "
+        "(receipt IS NOT NULL AND json_valid(receipt) AND json_type(receipt)='object' "
+        "AND length(receipt_sha256)=64 AND receipt_sha256 NOT GLOB '*[^0-9a-f]*'))",
+        name="bounds",
+    ),
+)
+Index(
+    "ix_paired_runner_dispatches_run",
+    paired_runner_dispatches.c.agent_id,
+    paired_runner_dispatches.c.run_id,
+)
+Index(
+    "ix_paired_runner_dispatches_live",
+    paired_runner_dispatches.c.agent_id,
+    paired_runner_dispatches.c.state,
 )
 
 

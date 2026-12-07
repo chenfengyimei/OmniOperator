@@ -13,6 +13,7 @@ from typing import Literal, cast
 from .contracts import JSON, BusinessError, ToolSpec
 from .delegation import TASK_PROPERTIES, request, tool_hash
 from .omniweave_artifacts import ARTIFACT_TOOL_NAMES, ARTIFACTS_PER_ROOT
+from .repository_tools import MAX_PATHS, valid_pathspec, valid_revision
 
 OmniWeaveMode = Literal["off", "observe", "dispatch", "enabled"]
 OMNIWEAVE_MODES: tuple[OmniWeaveMode, ...] = ("off", "observe", "enabled", "dispatch")
@@ -24,6 +25,17 @@ RULE_MODES = ("off", "observe", "auto")
 RULE_SOURCES = ("qq", "schedule")
 WORKER_READ_TOOLS = ("files_list", "files_read", "files_search")
 WORKER_TOOLS = (*WORKER_READ_TOOLS, "files_write", "files_patch")
+# DEV-05.1 engineering split: a coding Worker gets a platform-provided isolated
+# checkout (no model-chosen repository), a verification Worker gets that patch bound
+# read-only. The repository tools keep their DEV-02 fixed-argv/approval semantics.
+REPO_READ_TOOLS = ("repo_status", "repo_diff")
+REPO_WRITE_TOOLS = ("repo_apply_patch",)
+REPO_WORKER_TOOLS = (*REPO_READ_TOOLS, *REPO_WRITE_TOOLS)
+WORKER_WORKSPACE_TOOLS = (*WORKER_TOOLS, *REPO_WORKER_TOOLS)
+WORKER_WRITE_TOOLS = frozenset({"files_write", "files_patch", *REPO_WRITE_TOOLS})
+WORKSPACE_BINDING_MODES = ("isolated", "verify")
+WORKSPACE_BINDING_STATES = ("planned", "prepared", "captured", "failed")
+VERIFY_PATCHES_PER_TASK = 4
 BODY_EXECUTE_ARGUMENTS: dict[str, JSON] = {
     "type": "object",
     "properties": {
@@ -215,17 +227,64 @@ WORKER_PROFILES = {
     for profile in (
         WorkerProfile("research", 1, WORKER_READ_TOOLS, "Cite evidence, its limits, and open questions."),
         WorkerProfile(
-            "coding", 1, (*WORKER_TOOLS, *BODY_WORKER_TOOLS), "Report the patch or version and how you checked it."
+            "coding",
+            1,
+            (*WORKER_TOOLS, *REPO_WORKER_TOOLS, *BODY_WORKER_TOOLS),
+            "Report the patch or version and how you checked it.",
         ),
-        WorkerProfile("verification", 1, WORKER_READ_TOOLS, "Report independent checks and the version they cover."),
+        WorkerProfile(
+            "verification",
+            1,
+            (*WORKER_READ_TOOLS, *REPO_READ_TOOLS),
+            "Report independent checks and the version they cover.",
+        ),
         WorkerProfile(
             "documentation",
             1,
-            (*WORKER_TOOLS, *BODY_WORKER_TOOLS),
+            (*WORKER_TOOLS, *REPO_WORKER_TOOLS, *BODY_WORKER_TOOLS),
             "Report the document version, dependencies, and gaps.",
         ),
     )
 }
+
+
+@dataclass(frozen=True)
+class RepoBinding:
+    """A coding Worker's independent copy request: the root run's repository at a version."""
+
+    base: str
+    paths: tuple[str, ...] = ()
+
+
+def checked_repo(value: JSON) -> RepoBinding:
+    """Validate a plan-time repository binding; the root workspace is captured separately.
+
+    Only a revision expression and up to eight repository-relative focus paths are accepted.
+    The repository itself is always the root Router run's captured workspace, never a
+    model-supplied host path.
+    """
+    if not isinstance(value, dict) or set(value) - {"base", "paths"}:
+        raise BusinessError(
+            "owa_repo_binding_invalid", "Repository bindings accept a base revision and optional paths", status=422
+        )
+    base = valid_revision(value.get("base", "HEAD"))
+    if not base:
+        raise BusinessError(
+            "owa_repo_binding_invalid", "Repository base must be HEAD, HEAD~N or a commit id", status=422
+        )
+    raw_paths = value.get("paths", [])
+    if not isinstance(raw_paths, list) or len(raw_paths) > MAX_PATHS:
+        raise BusinessError("owa_repo_binding_invalid", "Repository paths must be a bounded list", status=422)
+    paths: list[str] = []
+    for item in raw_paths:
+        normalized = valid_pathspec(item)
+        if not normalized:
+            raise BusinessError(
+                "owa_repo_binding_invalid", "Repository paths must be workspace-relative paths", status=422
+            )
+        if normalized not in paths:
+            paths.append(normalized)
+    return RepoBinding(base, tuple(paths))
 
 
 def goal_fingerprint(value: JSON) -> str:
@@ -250,9 +309,11 @@ OWA_PLAN = ToolSpec(
     "After a goal revision, declare reuse for unaffected tasks whose accepted result from a prior goal version "
     "still stands. Choose a goal and profile, share only the context the Worker needs, and select needed workspace tools. "
     "Research and Verification are read-only. Coding and Documentation can request workspace writes. "
-    "Workers use private workspaces, bounded model budgets and separate approval for every write. "
-    "Submission returns immediately. Use owa_status to read progress or results in this conversation. "
-    "Reply to the owner with the plan or progress while work is running.",
+    "A coding task may declare repo={base} to receive a platform-created independent copy of this conversation's "
+    "workspace at that git revision; a verification task declares verifies=[coding keys] to receive those pending "
+    "patches applied read-only in its own copy. Workers use private workspaces, bounded model budgets and separate "
+    "approval for every write. Submission returns immediately. Use owa_status to read progress or results in this "
+    "conversation. Reply to the owner with the plan or progress while work is running.",
     {
         "type": "object",
         "properties": {
@@ -288,7 +349,31 @@ OWA_PLAN = ToolSpec(
                         "tools": {
                             "type": "array",
                             "uniqueItems": True,
-                            "items": {"type": "string", "enum": list((*WORKER_TOOLS, *BODY_WORKER_TOOLS))},
+                            "items": {
+                                "type": "string",
+                                "enum": list((*WORKER_WORKSPACE_TOOLS, *BODY_WORKER_TOOLS)),
+                            },
+                        },
+                        "repo": {
+                            "type": "object",
+                            "properties": {
+                                "base": {"type": "string", "minLength": 1, "maxLength": 80},
+                                "paths": {
+                                    "type": "array",
+                                    "maxItems": MAX_PATHS,
+                                    "uniqueItems": True,
+                                    "items": {"type": "string", "minLength": 1, "maxLength": 400},
+                                },
+                            },
+                            "required": ["base"],
+                            "additionalProperties": False,
+                        },
+                        "verifies": {
+                            "type": "array",
+                            "minItems": 1,
+                            "maxItems": VERIFY_PATCHES_PER_TASK,
+                            "uniqueItems": True,
+                            "items": _TASK_KEY,
                         },
                         "reuse": {
                             "type": "object",
@@ -444,6 +529,8 @@ class WorkerTask:
     artifact_readers: tuple[str, ...]
     reuse: tuple[str, int] | None = None
     jobs: bool = False
+    repo: RepoBinding | None = None
+    verifies: tuple[str, ...] = ()
 
 
 def checked_plan(value: dict[str, JSON], reservation: int) -> list[WorkerTask]:
@@ -465,6 +552,28 @@ def checked_plan(value: dict[str, JSON], reservation: int) -> list[WorkerTask]:
         raise invalid_plan()
     if any(task.reuse is not None and (task.needs or task.peers or task.artifact_readers) for task in result):
         raise invalid_plan()
+    by_key = {task.key: task for task in result}
+    for task in result:
+        for target in task.verifies:
+            candidate = by_key.get(target)
+            if candidate is None or candidate.repo is None or candidate.profile not in ("coding", "documentation"):
+                raise BusinessError(
+                    "owa_verify_target_invalid",
+                    "A verification task must verify a coding task that requested a repository copy",
+                    status=422,
+                )
+            if candidate.reuse is not None:
+                raise BusinessError(
+                    "owa_verify_target_invalid",
+                    "Reused results keep their prior verification; re-plan the affected coding task instead",
+                    status=422,
+                )
+        if task.verifies and len({cast(RepoBinding, by_key[target].repo).base for target in task.verifies}) > 1:
+            raise BusinessError(
+                "owa_verify_target_invalid",
+                "One verification copy can only bind patches from the same repository baseline",
+                status=422,
+            )
     try:
         TopologicalSorter(graph).prepare()
     except CycleError:
@@ -484,6 +593,8 @@ def _checked_task(value: JSON, reservation: int) -> WorkerTask:
     deadline = value.get("deadline_seconds")
     reuse = value.get("reuse")
     jobs = value.get("jobs", False)
+    raw_repo = value.get("repo")
+    raw_verifies = value.get("verifies", [])
     if (
         not isinstance(key, str)
         or not re.fullmatch(_KEY, key)
@@ -494,14 +605,33 @@ def _checked_task(value: JSON, reservation: int) -> WorkerTask:
         or not isinstance(readers, list)
         or not all(isinstance(item, str) and re.fullmatch(_KEY, item) for item in readers)
         or not isinstance(tools, list)
-        or not all(isinstance(item, str) and item in (*WORKER_TOOLS, *BODY_WORKER_TOOLS) for item in tools)
+        or not all(isinstance(item, str) and item in (*WORKER_WORKSPACE_TOOLS, *BODY_WORKER_TOOLS) for item in tools)
         or not isinstance(profile, str)
         or profile not in WORKER_PROFILES
         or (deadline is not None and (type(deadline) is not int or not 1 <= deadline <= ROOT_DEADLINE_S))
         or jobs is not True
         and jobs is not False
+        or not isinstance(raw_verifies, list)
+        or not all(isinstance(item, str) and re.fullmatch(_KEY, item) for item in raw_verifies)
     ):
         raise invalid_plan()
+    verifies = tuple(cast(list[str], raw_verifies))
+    if (
+        len(verifies) > VERIFY_PATCHES_PER_TASK
+        or len(verifies) != len(set(verifies))
+        or key in verifies
+        or (verifies and (profile != "verification" or set(verifies) - set(cast(list[str], dependencies))))
+    ):
+        raise invalid_plan()
+    repo: RepoBinding | None = None
+    if raw_repo is not None:
+        if profile not in ("coding", "documentation") or reuse is not None:
+            raise BusinessError(
+                "owa_repo_binding_invalid",
+                "Only fresh coding or documentation tasks can request a repository copy",
+                status=422,
+            )
+        repo = checked_repo(raw_repo)
     carried: tuple[str, int] | None = None
     if reuse is not None:
         if not isinstance(reuse, dict) or set(reuse) != {"task_key", "goal_version"}:
@@ -517,6 +647,8 @@ def _checked_task(value: JSON, reservation: int) -> WorkerTask:
             or peers
             or readers
             or jobs
+            or raw_repo is not None
+            or verifies
         ):
             raise invalid_plan()
         carried = (prior_key, prior_version)
@@ -548,6 +680,8 @@ def _checked_task(value: JSON, reservation: int) -> WorkerTask:
                 "artifact_readers",
                 "reuse",
                 "jobs",
+                "repo",
+                "verifies",
             }
         },
         reservation,
@@ -563,6 +697,8 @@ def _checked_task(value: JSON, reservation: int) -> WorkerTask:
         tuple(sorted(artifact_readers)),
         carried,
         bool(jobs),
+        repo,
+        tuple(sorted(verifies)),
     )
 
 

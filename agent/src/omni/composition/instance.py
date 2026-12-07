@@ -575,6 +575,9 @@ async def open_instance(
         vision = workflow_features.require("vision", VisionServices)
         learning = workflow_features.require("learning", LearningServices)
         maintenance = workflow_features.require("maintenance", MaintenanceService)
+        # DEV-05.1: one workspace backend serves the ordinary private Worker room and the
+        # Router-planned engineering copies (isolated checkout / verification copy).
+        worker_workspaces = WorkerWorkspaces(paths.home) if omniweave_mode == "dispatch" else None
         application = Application(
             database,
             calls,
@@ -591,7 +594,7 @@ async def open_instance(
             plan=TaskPlanService(database, clock) if capabilities is None else None,
             reflections=learning.reflections if capabilities is None else None,
             delegation_enabled=capabilities is None if delegation_enabled is None else delegation_enabled,
-            worker_workspace=WorkerWorkspaces(paths.home).prepare if omniweave_mode == "dispatch" else None,
+            worker_workspace=worker_workspaces.prepare if worker_workspaces is not None else None,
             background_review=learning.review if capabilities is None else None,
             clarify=ClarifyService(database) if capabilities is None else None,
             verify_on_stop=verify_on_stop,
@@ -617,6 +620,7 @@ async def open_instance(
                 sink=sink,
                 omniweave_mode=omniweave_mode,
                 worker_tool_specs=tuple(cap.spec for cap in agent_capabilities),
+                worker_checkouts=worker_workspaces,
             ),
             registered_services,
         )
@@ -629,8 +633,9 @@ async def open_instance(
         action_reviews = kernel_features.require("action-reviews", ActionReviewService)
         operations = kernel_features.require("system", OperationsService)
         if omniweave_mode == "dispatch":
-            application.attach_omniweave_delivery(
-                kernel_features.require("omniweave", OmniWeaveService).finish_delivery
+            application.attach_omniweave_delivery(omniweave_service.finish_delivery)
+            application.attach_omniweave_worker(
+                omniweave_service.prepare_worker_workspace, omniweave_service.finish_worker_turn
             )
         for plugin in kernel_features.capabilities:
             application.attach_plugin(plugin)
