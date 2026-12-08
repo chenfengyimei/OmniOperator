@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from playwright.async_api import Browser, BrowserContext, Dialog, Page, Playwright
 
 from ...domain import repository_tools
+from ...domain.browsers import PAGE_TEXT_CHARS
 from ...domain.contracts import JSON, ActionResult, Effect, Outcome
 from ...domain.files_patch import PatchError, patch_replace
 from ...domain.files_search import (
@@ -1044,8 +1045,22 @@ class Worker:
                     json.dumps({"pending_dialogs": rows}, ensure_ascii=False),
                     data={"url": page.url, "pending_dialogs": cast(list[JSON], rows)},
                 )
-            body = (await page.locator("body").inner_text())[:80_000]
-            return ActionResult(Outcome.OK, body, data=await _page_evidence(page, body))
+            expected_url = args.get("expected_url")
+            offset, limit = args.get("offset", 0), args.get("limit", PAGE_TEXT_CHARS)
+            if type(offset) is not int or offset < 0 or type(limit) is not int or not 1 <= limit <= PAGE_TEXT_CHARS:
+                raise ValueError("Use a non-negative character offset and a bounded limit")
+            page_url = page.url
+            text = await page.locator("body").inner_text() if expected_url in {None, page_url} else ""
+            if (expected_url is not None and expected_url != page_url) or page.url != page_url:
+                return ActionResult(
+                    Outcome.ERROR, "The page URL changed; observe it again", error_code="browser_page_changed"
+                )
+            end = offset + limit
+            body = text[offset:end]
+            data = await _page_evidence(page, body)
+            if args or end < len(text):
+                data.update(offset=offset, next_offset=end if end < len(text) else None)
+            return ActionResult(Outcome.OK, body, data=data)
         if name == "browser_dialog":
             if not pending:
                 raise ValueError("No native dialog is pending")

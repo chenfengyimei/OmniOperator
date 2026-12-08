@@ -38,11 +38,14 @@ from omni_test_support.v2.execution import (
 from omni_test_support.v2.v2_configuration_helpers import model_instance
 
 from omni.domain.context import (
+    CONTEXT_CHARS,
     RUN_COMPACT_KEEP_ROUNDS,
+    bounded_tool_previews,
     bounded_tool_summary_sources,
     run_compaction_window,
     tool_round_starts,
 )
+from omni.domain.metering import serialized_request
 from omni.domain.model_recovery import ModelRejected
 
 
@@ -297,7 +300,44 @@ def test_compaction_summary_tool_calls_rejected_without_actions(tmp_path):
     asyncio.run(scenario())
 
 
-def test_compaction_never_splits_the_kept_recent_rounds(tmp_path):
+def test_single_oversized_tool_output_preserves_the_receipt_and_turn(tmp_path):
+    async def scenario():
+        model = CompactionModel(rounds=1)
+        reader = BigReader(size=80_000)
+        spec = big_spec()
+        instance = await open_instance(tmp_path, model=model, capabilities=(Capability(spec, reader),))
+        try:
+            app = instance.application
+            agent = await configure(app, instance._database)
+            receipt = await app.submit_turn(agent, None, "go", "go")
+            await wait_state(app, agent, receipt["run_id"], {"succeeded"})
+            assert reader.count == 1 and model.main == 2 and model.summary == 0
+            final = model.main_inputs[-1]
+            text = next(m["content"] for m in final if m["role"] == "tool")
+            assert "Tool output shortened for context" in text and "ROUND1_" in text
+            assert pairs_intact(final) and len(serialized_request(final, (spec,))) <= CONTEXT_CHARS
+            [action] = await app.query("actions", agent, run_id=receipt["run_id"])
+            assert action["result"]["text"] == "ROUND1_" + "X" * 80_000
+            calls = await app.query("calls", agent, run_id=receipt["run_id"])
+            assert len(calls) == 2 and all(record["state"] == "settled" for record in calls)
+        finally:
+            await instance.close()
+
+    asyncio.run(scenario())
+
+
+def test_tool_preview_keeps_image_references_and_non_tool_messages_intact():
+    image = {"type": "omni_image", "part_id": "example"}
+    mixed = tool("c0", [{"type": "text", "text": "z" * 5000}, image])
+    rows = transcript(0) + [assistant("c0"), mixed]
+    bounded = bounded_tool_previews(rows, 256)
+    assert bounded[:3] == rows[:3] and pairs_intact(bounded)
+    assert bounded[-1]["content"][1] == image
+    assert "showing 256 of 5000" in bounded[-1]["content"][0]["text"]
+    assert mixed["content"][0]["text"] == "z" * 5000
+
+
+def test_token_budget_shortens_recent_tool_outputs_without_splitting_pairs(tmp_path):
     async def scenario():
         model = CompactionModel(rounds=2)
         reader = BigReader(size=20000)
@@ -307,10 +347,13 @@ def test_compaction_never_splits_the_kept_recent_rounds(tmp_path):
             agent = await configure(app, instance._database)
             await model_instance(instance, agent, context_tokens=12288)
             receipt = await app.submit_turn(agent, None, "go", "go")
-            await wait_state(app, agent, receipt["run_id"], {"failed"})
+            await wait_state(app, agent, receipt["run_id"], {"succeeded"})
             assert model.summary == 0
-            assert reader.count == 2
-            assert pairs_intact(model.main_inputs[-1])
+            assert reader.count == 2 and model.main == 3
+            final = model.main_inputs[-1]
+            assert pairs_intact(final)
+            text = [message["content"] for message in final if message["role"] == "tool"]
+            assert all("Tool output shortened for context" in output for output in text)
         finally:
             await instance.close()
 

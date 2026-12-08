@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Mapping, Sequence
 from typing import cast
 
-from ..domain.context import CONTEXT_CHARS
+from ..domain.context import CONTEXT_CHARS, TOOL_PREVIEW_LIMITS, bounded_tool_previews
 from ..domain.contracts import BusinessError, ModelReply, Outcome, ToolSpec
 from ..domain.images import references
 from ..domain.metering import TokenEstimate, serialized_request
@@ -110,6 +110,18 @@ class ModelCalls:
         output = settings["summary_tokens"] if summary else settings["output_tokens"]
         return estimate.tokens + output + settings["margin_tokens"] <= settings["context_tokens"]
 
+    async def _fit_tool_previews(
+        self, messages: Sequence[Record], tools: Sequence[ToolSpec], settings: Settings
+    ) -> tuple[list[Record], TokenEstimate] | None:
+        for limit in TOOL_PREVIEW_LIMITS:
+            bounded = bounded_tool_previews(messages, limit)
+            if bounded is None or len(serialized_request(bounded, tools)) > CONTEXT_CHARS:
+                continue
+            estimate = await self.estimate(bounded, tools, settings)
+            if self.fits(estimate, settings):
+                return bounded, estimate
+        return None
+
     async def _invoke_once(
         self,
         agent_id: str,
@@ -138,11 +150,19 @@ class ModelCalls:
                 raise BusinessError("image_protocol_unavailable", "Image materialization is unavailable for this call")
             await self._db.read(lambda u: u.assert_context(agent_id, run_id))
             await self._db.read(lambda u: u.assert_model_authorized(agent_id, run_id))
-            if len(serialized_request(messages, tools)) > CONTEXT_CHARS:
+            estimate = (
+                await self.estimate(messages, tools, settings)
+                if len(serialized_request(messages, tools)) <= CONTEXT_CHARS
+                else None
+            )
+            if not reserved_id and (estimate is None or not self.fits(estimate, settings)):
+                bounded = await self._fit_tool_previews(messages, tools, settings)
+                if bounded is not None:
+                    messages, estimate = bounded
+            if estimate is None:
                 raise BusinessError(
                     "context_budget_exceeded", "The serialized request exceeds the character safety limit"
                 )
-            estimate = await self.estimate(messages, tools, settings)
 
             def register(u: UnitOfWork) -> None:
                 u.assert_context(agent_id, run_id)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import cast
 
-from .contracts import BusinessError, ToolSpec
+from .contracts import JSON, ActionResult, BusinessError, Outcome, ToolSpec
 from .terminals import identity as uuid_value
 
 
@@ -56,6 +56,29 @@ TOOL_PARAMETERS: dict[str, dict[str, object]] = {
     },
 }
 
+PAGE_TEXT_CHARS = 4_000
+READ_PROPERTIES: dict[str, JSON] = {
+    "offset": {"type": "integer", "minimum": 0},
+    "limit": {"type": "integer", "minimum": 1, "maximum": PAGE_TEXT_CHARS},
+    "expected_url": {"type": "string"},
+}
+
+
+def model_page_text(tool: str, result: ActionResult) -> str:
+    """Keep the navigation receipt intact and make the model's preview actionable."""
+    if result.status == Outcome.OK:
+        if tool == "browser_navigate" and len(result.text) > PAGE_TEXT_CHARS:
+            return (
+                f"[Showing the first {PAGE_TEXT_CHARS} characters. "
+                f"Continue with browser_read offset={PAGE_TEXT_CHARS} if needed.]\n" + result.text[:PAGE_TEXT_CHARS]
+            )
+        if tool == "browser_read" and type(offset := result.data.get("next_offset")) is int:
+            return (
+                f"[More page text is available. Continue with browser_read offset={offset} if needed.]\n{result.text}"
+            )
+    return result.text
+
+
 MAX_ARGUMENTS_BYTES = 4096
 
 
@@ -71,7 +94,9 @@ def tool_arguments(tool: str, value: object) -> dict[str, object]:
         raise invalid()
     for name, item in fields.items():
         bound = properties.get(name)
-        enum = bound.get("enum") if isinstance(bound, dict) else None
+        enum = (
+            cast(list[object] | None, cast(dict[str, object], bound).get("enum")) if isinstance(bound, dict) else None
+        )
         if enum is None and not isinstance(item, str):
             raise invalid()
         if enum is not None and item not in enum:
@@ -88,10 +113,10 @@ def tool_arguments(tool: str, value: object) -> dict[str, object]:
 
 def browser_command(value: object) -> dict[str, object]:
     """One owner browser command: exact consent, session, request identity and a write tool."""
-    if not isinstance(value, dict) or set(value) != {"consent", "session_id", "request_id", "tool", "arguments"}:
+    if not isinstance(value, dict):
         raise invalid()
     checked = cast(dict[str, object], value)
-    if checked["consent"] is not True:
+    if set(checked) != {"consent", "session_id", "request_id", "tool", "arguments"} or checked["consent"] is not True:
         raise invalid()
     tool = checked["tool"]
     if not isinstance(tool, str) or tool not in WRITES:

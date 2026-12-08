@@ -7,7 +7,10 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import cast
 
+from .contracts import JSON
+
 CONTEXT_CHARS = 48_000
+TOOL_PREVIEW_LIMITS = (4_000, 1_000, 256)
 SUMMARY_CHARS = 4_000
 SUMMARY_INPUT_CHARS = 32_000
 SUMMARY_BATCH_MESSAGES = 64
@@ -83,6 +86,37 @@ def run_compaction_window(
     if len(starts) <= keep_rounds:
         return None
     return starts[0], starts[-keep_rounds]
+
+
+def bounded_tool_previews(messages: Sequence[dict[str, JSON]], limit: int) -> list[dict[str, JSON]] | None:
+    """Shorten only model-facing tool text, leaving tool IDs and image references intact."""
+
+    def preview(text: str) -> str:
+        if len(text) <= limit:
+            return text
+        return f"[Tool output shortened for context: showing {limit} of {len(text)} characters.]\n" + text[:limit]
+
+    def preview_part(part: JSON) -> JSON:
+        if isinstance(part, dict) and part.get("type") == "text" and isinstance(text := part.get("text"), str):
+            return {**part, "text": preview(text)}
+        return part
+
+    bounded = list(messages)
+    changed = False
+    for index, message in enumerate(messages):
+        if message.get("role") != "tool":
+            continue
+        content = message.get("content")
+        if isinstance(content, str):
+            shortened: JSON = preview(content)
+        elif isinstance(content, list):
+            shortened = [preview_part(part) for part in content]
+        else:
+            continue
+        if shortened != content:
+            bounded[index] = {**message, "content": shortened}
+            changed = True
+    return bounded if changed else None
 
 
 def _is_image_part(part: object) -> bool:

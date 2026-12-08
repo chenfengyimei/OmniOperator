@@ -314,11 +314,8 @@ def test_input_queued_before_erasure_reports_source_invalidation_and_keeps_origi
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("large_tool", [False, True])
-def test_live_request_erasure_and_large_tool_results_never_produce_false_success(tmp_path, large_tool):
-    from omni.application.engine import Capability
+def test_live_request_erasure_never_produces_false_success(tmp_path):
     from omni.composition.instance import open_instance
-    from omni.domain.contracts import ActionResult, Outcome, ToolSpec
 
     class RuntimeModel:
         def __init__(self):
@@ -327,48 +324,32 @@ def test_live_request_erasure_and_large_tool_results_never_produce_false_success
 
         async def complete(self, messages, tools, settings):
             self.calls += 1
-            if large_tool:
-                return ModelReply("", (Invocation("one", "large", {}),), cost_micro=7)
             self.started.set()
             await self.release.wait()
             return ModelReply("stale-sensitive-response", cost_micro=7)
 
-    class Tool:
-        async def invoke(self, *args, **kwargs):
-            return ActionResult(Outcome.OK, "x" * 50000)
-
-        async def close(self, timeout_s):
-            return True
-
     async def scenario():
         model = RuntimeModel()
-        instance = await open_instance(
-            tmp_path, model=model, capabilities=(Capability(ToolSpec("large", "test", {}), Tool()),)
-        )
+        instance = await open_instance(tmp_path, model=model, capabilities=())
         app = instance.application
         try:
             agent = (await app.query("agents", ""))[0]["id"]
             await model_instance(instance, agent)
             turn = await app.submit_turn(agent, None, "one", "input")
-            if not large_tool:
-                async with asyncio.timeout(10):
-                    await model.started.wait()
-                message = (await app.messages(agent, turn["session_id"]))[0]
-                await app.erase_message(agent, message["id"])
-                model.release.set()
+            async with asyncio.timeout(10):
+                await model.started.wait()
+            message = (await app.messages(agent, turn["session_id"]))[0]
+            await app.erase_message(agent, message["id"])
+            model.release.set()
             async with asyncio.timeout(10):
                 while (await app.get_run(agent, turn["run_id"]))["state"] not in {"failed", "succeeded"}:
                     await asyncio.sleep(0.01)
             checked = await app.get_run(agent, turn["run_id"])
-            assert checked["state"] == "failed" and checked["error_code"] == (
-                "context_budget_exceeded" if large_tool else "context_invalidated"
-            )
+            assert checked["state"] == "failed" and checked["error_code"] == "context_invalidated"
             assert model.calls == 1
             assert all(m["role"] != "assistant" for m in await app.messages(agent, turn["session_id"]))
             calls = await app.query("calls", agent)
             assert sum(c["cost_micro"] or 0 for c in calls) == 7
-            if large_tool:
-                assert any(c["state"] == "not_sent" and c["cost_micro"] == 0 for c in calls)
         finally:
             model.release.set()
             await instance.close()

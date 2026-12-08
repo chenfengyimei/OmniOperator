@@ -13,6 +13,7 @@ from typing import cast
 from jsonschema import Draft202012Validator
 
 from ..domain.agents import MAX_AGENTS, name_value, revision_value
+from ..domain.browsers import model_page_text
 from ..domain.clarify import CLARIFY, CLARIFY_TIMEOUT_S, build_result, normalize_questions, render_result
 from ..domain.contracts import (
     JSON,
@@ -1512,10 +1513,11 @@ class Application:
         tool_name: str,
     ) -> JSON:
         """Same-turn tool-image attachment; mirrors with_images selection for the in-memory transcript."""
+        text = model_page_text(tool_name, result)
         if not result.images:
-            return result.text
+            return text
         config = await self._db.read(lambda u: u.run_image_policy(agent_id, run_id))
-        text_part: dict[str, JSON] = {"type": "text", "text": result.text}
+        text_part: dict[str, JSON] = {"type": "text", "text": text}
         parts: list[JSON] = [text_part]
         if config["protocol"] == "disabled":
             for _image in result.images:

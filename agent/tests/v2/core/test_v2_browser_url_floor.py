@@ -8,15 +8,25 @@ import threading
 from pathlib import Path
 
 import pytest
+from omni_test_support.v2.execution import wait_state
+from omni_test_support.v2.v2_configuration_helpers import model_instance
 
 from omni.adapters.workers.main import Worker, _blocked_host, _blocked_url
-from omni.domain.contracts import Effect, Outcome
+from omni.composition.instance import open_instance
+from omni.domain.browsers import PAGE_TEXT_CHARS
+from omni.domain.context import CONTEXT_CHARS
+from omni.domain.contracts import Effect, Invocation, ModelReply, Outcome
+from omni.domain.metering import serialized_request
 
 OK_PAGE = """<!doctype html><html><head><title>floor fixture</title></head><body><div>fixture-ok</div></body></html>"""
 IMG_PAGE = """<!doctype html><html><head>
 <script src="http://169.254.169.254/blocked.js"></script></head><body><div>fixture-img</div></body></html>"""
 ALLOWED_IMG_PAGE = """<!doctype html><html><body><div>fixture-allowed-img</div>
 <img src="/pixel" alt="allowed"></body></html>"""
+
+
+LONG_TEXT = "首" * PAGE_TEXT_CHARS + "continue-here" + "后" * 85_000
+LONG_PAGE = f"<!doctype html><html><body>{LONG_TEXT}</body></html>"
 
 
 class _Handler(http.server.BaseHTTPRequestHandler):
@@ -35,6 +45,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             payload, content_type = IMG_PAGE.encode("utf-8"), "text/html; charset=utf-8"
         elif self.path == "/allowed-img":
             payload, content_type = ALLOWED_IMG_PAGE.encode("utf-8"), "text/html; charset=utf-8"
+        elif self.path == "/long":
+            payload, content_type = LONG_PAGE.encode("utf-8"), "text/html; charset=utf-8"
         else:
             payload, content_type = OK_PAGE.encode("utf-8"), "text/html; charset=utf-8"
         self.send_response(200)
@@ -185,6 +197,80 @@ def test_same_origin_subresource_is_still_allowed(tmp_path, base_url):
             assert result.status == Outcome.OK and result.effect == Effect.APPLIED
             assert result.data["blocked_requests"] == 0
             assert _Handler.hits.get("/pixel") == 1
+        finally:
+            await worker.close()
+
+    asyncio.run(scenario())
+
+
+def test_long_page_navigation_and_read_continue_in_the_same_agent_run(tmp_path, base_url):
+    url = base_url + "/long"
+
+    class BrowserModel:
+        def __init__(self):
+            self.requests = []
+
+        async def complete(self, messages, tools, settings):
+            self.requests.append((messages, tools))
+            if len(self.requests) == 1:
+                return ModelReply("", (Invocation("navigate", "browser_navigate", {"url": url}),), cost_micro=0)
+            if len(self.requests) == 2:
+                return ModelReply(
+                    "",
+                    (
+                        Invocation(
+                            "read", "browser_read", {"offset": PAGE_TEXT_CHARS, "limit": 20, "expected_url": url}
+                        ),
+                    ),
+                    cost_micro=0,
+                )
+            return ModelReply("continue-here", cost_micro=0)
+
+    async def scenario():
+        model = BrowserModel()
+        instance = await open_instance(tmp_path, model=model)
+        app = instance.application
+        try:
+            agent = (await app.query("agents", ""))[0]["id"]
+            await model_instance(instance, agent, context_tokens=128_000)
+            turn = await app.submit_turn(agent, None, "long-page", "Read the page", mode="agent")
+            run_id = turn["run_id"]
+            await wait_state(app, agent, run_id, {"waiting_approval"})
+            [approval] = await app.approvals(agent)
+            assert approval["tool"] == "browser_navigate"
+            await app.approve(agent, approval["id"], True, approval["policy_revision"])
+            final = await wait_state(app, agent, run_id, {"succeeded", "failed"})
+            assert final["state"] == "succeeded", final
+            assert len(model.requests) == 3
+            assert all(len(serialized_request(messages, tools)) <= CONTEXT_CHARS for messages, tools in model.requests)
+            preview = next(m["content"] for m in model.requests[1][0] if m["role"] == "tool")
+            assert f"browser_read offset={PAGE_TEXT_CHARS}" in preview and "continue-here" not in preview
+            excerpt = next(m["content"] for m in model.requests[2][0] if m.get("tool_call_id") == "read")
+            assert f"browser_read offset={PAGE_TEXT_CHARS + 20}" in excerpt and "continue-here" in excerpt
+            actions = {a["tool"]: a for a in await app.query("actions", agent, run_id=run_id)}
+            assert actions["browser_navigate"]["result"]["text"] == LONG_TEXT[:80_000]
+            assert actions["browser_navigate"]["effect"] == "applied"
+            assert actions["browser_read"]["result"]["text"] == LONG_TEXT[PAGE_TEXT_CHARS : PAGE_TEXT_CHARS + 20]
+        finally:
+            assert (await instance.close())["complete"]
+
+    asyncio.run(scenario())
+
+
+def test_browser_read_validates_page_and_can_read_past_the_navigation_receipt(tmp_path, base_url):
+    async def scenario():
+        worker = Worker()
+        context = _context(tmp_path)
+        url = base_url + "/long"
+        try:
+            assert (await worker.invoke("browser_navigate", {"url": url}, context)).status == Outcome.OK
+            stale = await worker.invoke("browser_read", {"expected_url": base_url + "/ok"}, context)
+            assert stale.status == Outcome.ERROR and stale.error_code == "browser_page_changed"
+            offset = len(LONG_TEXT) - 5
+            last = await worker.invoke("browser_read", {"offset": offset, "expected_url": url}, context)
+            assert last.text == LONG_TEXT[-5:] and last.data["next_offset"] is None
+            invalid = await worker.invoke("browser_read", {"offset": -1}, context)
+            assert invalid.status == Outcome.ERROR and invalid.effect == Effect.NONE
         finally:
             await worker.close()
 

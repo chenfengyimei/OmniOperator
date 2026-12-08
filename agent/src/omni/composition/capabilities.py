@@ -11,7 +11,7 @@ from ..application.memory_semantics import MemorySemanticService
 from ..application.memory_tools import MemoryCapabilities
 from ..application.ports import DatabasePort
 from ..application.session_search import SessionSearchCapabilities
-from ..domain.browsers import TOOL_PARAMETERS
+from ..domain.browsers import READ_PROPERTIES, TOOL_PARAMETERS
 from ..domain.contracts import ToolSpec
 
 # The managed browser worker's tool manifest. The worker subprocess and the
@@ -185,7 +185,16 @@ def builtin_plugins(
             browser,
             "browser",
         ),
-        ("browser_read", "Read the current browser page", {}, [], False, browser, "browser"),
+        (
+            "browser_read",
+            "Read a bounded slice of the current page text by character offset, or list pending native dialogs. "
+            "Use the returned next offset to continue and expected_url to confirm the page.",
+            READ_PROPERTIES,
+            [],
+            False,
+            browser,
+            "browser",
+        ),
         (
             "browser_click",
             "Click a unique selector on the approved page",
