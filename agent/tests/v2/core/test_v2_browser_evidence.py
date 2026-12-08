@@ -202,6 +202,80 @@ def test_run_detail_exposes_browser_evidence_and_delivery_section(tmp_path):
     asyncio.run(scenario())
 
 
+def test_run_detail_and_delivery_keep_the_latest_of_many_same_url_observations(tmp_path):
+    """65 observations of one URL: the detail read window and the delivery summary must both
+    keep the latest receipt, not the earliest one the detail used to read."""
+    from omni.domain.contracts import ToolSpec
+
+    class QuietModel:
+        async def complete(self, messages, tools, settings):
+            return ModelReply("done", cost_micro=0)
+
+    async def scenario():
+        instance = await open_instance(tmp_path / "home", model=QuietModel())
+        try:
+            app = instance.application
+            agent = await configure(app, instance._database)
+            work = tmp_path / "workspace"
+            work.mkdir()
+            current = await app.settings(agent)
+            await app.save_settings(agent, {**current["value"], "workspace": str(work)}, current["revision"])
+            url = "https://example.test/page"
+
+            def seed(unit):
+                turn = unit.accept_turn(agent, None, "browser-many", "observe the page", {})
+                run_id = turn["run_id"]
+                unit.transition(agent, run_id, "running")
+                policy = unit.settings(agent)["policy_revision"]
+                # One engineering read so the delivery summary is present alongside the browser rows.
+                read = unit.prepare_action(
+                    agent, run_id, ToolSpec("files_read", "read", {}, writes=False), {"path": "base.txt"}, policy
+                )
+                unit.authorize_action(agent, read["id"])
+                unit.settle_action(
+                    agent,
+                    read["id"],
+                    ActionResult(
+                        Outcome.OK,
+                        "base",
+                        Effect.NONE,
+                        data={"workspace_path": "base.txt", "sha256": hashlib.sha256(b"base").hexdigest()},
+                    ),
+                )
+                last_id = last_sha = ""
+                for i in range(65):
+                    nav = unit.prepare_action(
+                        agent, run_id, ToolSpec("browser_navigate", "nav", {}, writes=False), {"url": url}, policy
+                    )
+                    unit.authorize_action(agent, nav["id"])
+                    fingerprint = hashlib.sha256(str(i).encode()).hexdigest()
+                    unit.settle_action(
+                        agent,
+                        nav["id"],
+                        ActionResult(
+                            Outcome.OK,
+                            "page",
+                            Effect.NONE,
+                            data={"url": url, "title": "page", "content_sha256": fingerprint, "content_chars": 10},
+                        ),
+                    )
+                    last_id, last_sha = nav["id"], fingerprint
+                return run_id, last_id, last_sha
+
+            run_id, last_id, last_sha = await instance._database.write(seed)
+            detail = await instance._database.read(lambda u: u.run_browser_evidence(agent, run_id))
+            delivery = await instance._database.read(lambda u: u.run_delivery(agent, run_id))
+            assert len(detail) == 1
+            assert detail[0]["action_id"] == last_id and detail[0]["content_sha256"] == last_sha
+            assert delivery is not None and len(delivery["browser"]) == 1
+            assert delivery["browser"][0]["action_id"] == last_id
+            assert delivery["browser"][0]["content_sha256"] == last_sha
+        finally:
+            await instance.close()
+
+    asyncio.run(scenario())
+
+
 def test_worker_page_evidence_uses_real_chromium(tmp_path):
     import http.server
     import threading

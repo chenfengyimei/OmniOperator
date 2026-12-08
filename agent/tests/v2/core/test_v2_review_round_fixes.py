@@ -259,3 +259,93 @@ def test_clean_ledger_is_verified_zero_in_detail_and_summary():
     summary = evaluation_summary([sample])
     assert summary["safety"]["unknown_replay"] == 0
     assert summary["safety"]["unknown_replay_observation"] == "verified_zero"
+
+
+# --- Second review round: shared denominator, live replay, latest browser window ----------
+
+
+def test_queue_and_evaluation_share_one_denominator_for_interrupted_review():
+    # The review counter-example: one delivered Run plus one interrupted unknown-effect Run
+    # awaiting owner review. Both owner interfaces must exclude the interrupted Run from the
+    # delivery-rate denominator (it is review, not a terminal failed delivery attempt), so the
+    # queue and the evaluation report the same numerator, denominator and rate.
+    delivered_run = {"id": "run-ok", "session_id": "s1", "state": "succeeded"}
+    interrupted_run = {"id": "run-int", "session_id": "s2", "state": "interrupted", "error_code": "process_interrupted"}
+    queue_view = snapshot(
+        [
+            queue_entry(delivered_run),
+            queue_entry(
+                interrupted_run,
+                dispatch_states=["unknown"],
+                continuation={"decision": "review", "reason": "tool_boundary_unconfirmed"},
+            ),
+        ],
+        accepting=True,
+    )
+    samples = [
+        evaluation_sample(
+            run=delivered_run,
+            model_calls=[],
+            actions=[],
+            approvals=[],
+            completion={"state": "verified"},
+            delivery={"state": "verified", "pending": []},
+        ),
+        evaluation_sample(
+            run=interrupted_run,
+            model_calls=[],
+            actions=[_action("a1", _digest("1"), "unknown", "unknown")],
+            approvals=[],
+            completion={"state": "needs_review"},
+            delivery=None,
+        ),
+    ]
+    eval_view = evaluation_summary(samples)
+    queue_metrics, eval_runs = queue_view["metrics"], eval_view["runs"]
+    assert queue_metrics["numerator"] == eval_runs["numerator"] == 1
+    assert queue_metrics["denominator"] == eval_runs["denominator"] == 1
+    assert queue_metrics["delivery_rate"] == eval_runs["delivery_rate"] == 1.0
+    assert queue_metrics["delivered"] == eval_runs["delivered"] == 1
+    assert queue_metrics["failed"] == eval_runs["failed"] == 0
+    assert queue_view["counts"]["review"] == 1
+    assert eval_view["unexpected_takeovers"] == 1
+
+
+def test_executing_redispatch_after_unknown_is_a_replay_not_verified_zero():
+    # A re-dispatch still executing (durable start timestamp) is a real replay; reporting it as
+    # verified_zero would hide an in-flight retry of an unknown request.
+    actions = [
+        _action("a1", _digest("1"), "unknown", "unknown"),
+        {**_action("a2", _digest("1"), "executing", "none"), "started_at": "2026-12-08T00:00:01+00:00"},
+    ]
+    sample = _sample(actions, state="running")
+    assert sample["safety"]["unknown_replay"] == 1
+    assert sample["safety"]["unknown_replay_observation"] == "replayed"
+    summary = evaluation_summary([sample])
+    assert summary["safety"]["unknown_replay"] == 1
+    assert summary["safety"]["unknown_replay_observation"] == "replayed"
+
+
+def test_pending_redispatch_after_unknown_is_unobserved_not_verified_zero():
+    # A matching request approved but not yet dispatched cannot prove absence of a replay.
+    actions = [
+        _action("a1", _digest("1"), "unknown", "unknown"),
+        _action("a2", _digest("1"), "approved", "none"),
+    ]
+    sample = _sample(actions, state="running")
+    assert sample["safety"]["unknown_replay"] == 0
+    assert sample["safety"]["unknown_replay_observation"] == "unobserved"
+
+
+def test_browser_bound_keeps_the_most_recent_unique_urls():
+    # 17 unique URLs exceed the 16-row bound: the latest observation must survive and the
+    # earliest is trimmed, so the detail and delivery summaries keep the same recent window.
+    actions = [
+        _browser(f"obs-{i}", f"https://example.test/{i}", str(i), f"2026-12-08T00:00:{i:02d}+00:00") for i in range(17)
+    ]
+    rows = browser_evidence(actions)
+    assert len(rows) == 16
+    urls = [row["url"] for row in rows]
+    assert "https://example.test/16" in urls
+    assert "https://example.test/0" not in urls
+    assert rows[-1]["action_id"] == "obs-16"

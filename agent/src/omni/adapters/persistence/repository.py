@@ -1317,7 +1317,11 @@ class Repositories(
         return evaluation_summary(samples, window=max(1, min(int(limit), 50)))
 
     def run_browser_evidence(self, agent_id: str, run_id: str) -> list[Record]:
-        """Successful browser page observations for the Run detail (bounded receipts)."""
+        """Successful browser page observations for the Run detail (bounded receipts).
+
+        Read the most recent browser actions so the detail and the delivery summary trim on
+        the same latest valid receipts; an early read window must not shadow a later observation.
+        """
         rows = [
             dict(row)
             for row in self.connection.execute(
@@ -1335,10 +1339,11 @@ class Repositories(
                     s.actions.c.run_id == run_id,
                     s.actions.c.tool.in_(tuple(BROWSER_TOOLS)),
                 )
-                .order_by(literal_column("actions.rowid"))
+                .order_by(literal_column("actions.rowid").desc())
                 .limit(64)
             ).mappings()
         ]
+        rows.reverse()
         return cast(list[Record], browser_evidence(rows))
 
     def run_delivery(self, agent_id: str, run_id: str) -> Record | None:

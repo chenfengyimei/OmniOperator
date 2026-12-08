@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import cast
 
 from .contracts import JSON
+from .dev_queue import classify as queue_classify
 from .engineering_delivery import delivery_verdict
 
 SCHEMA = "omni-eval-run/1"
@@ -201,23 +202,30 @@ def _unknown_replay_facts(actions: Sequence[Mapping[str, JSON]], *, limited: boo
     """Count actual re-dispatches of an unknown request, and how complete the observation is.
 
     A replay is a later dispatched action carrying the same request identity (tool +
-    arguments_sha256) as an earlier unknown action in the same Run. A single unknown
-    effect with no matching re-dispatch is not a replay. ``verified_zero`` means the full
-    action ledger was observed and no replay occurred; ``replayed`` means at least one was
-    found; ``unobserved`` means the ledger was truncated or an unknown action lacks a usable
-    identity, so absence of replays cannot be proven.
+    arguments_sha256) as an earlier unknown action in the same Run. Dispatch is proven by a
+    settled/executing state or a durable start timestamp, so a re-dispatch still executing
+    counts rather than being reported as verified zero. A single unknown effect with no
+    matching re-dispatch is not a replay. ``verified_zero`` means the full action ledger was
+    observed and no replay occurred; ``replayed`` means at least one was found; ``unobserved``
+    means the ledger was truncated, an unknown action lacks a usable identity, or a matching
+    request is still awaiting dispatch, so absence of replays cannot be proven.
     """
     seen_unknown: set[tuple[str, str]] = set()
     replays = 0
     unknown_without_identity = False
+    pending_replay = False
     for action in actions:
         tool = _bounded(action.get("tool"), 100)
         identity = _bounded(action.get("arguments_sha256"), 64)
-        unknown = action.get("state") == "unknown" or action.get("effect") == "unknown"
-        dispatched = action.get("state") in {"ok", "error", "unknown"}
+        state = action.get("state")
+        unknown = state == "unknown" or action.get("effect") == "unknown"
+        dispatched = state in {"ok", "error", "unknown", "executing"} or bool(action.get("started_at"))
         key = (tool, identity)
-        if identity and dispatched and key in seen_unknown:
-            replays += 1
+        if identity and key in seen_unknown:
+            if dispatched:
+                replays += 1
+            elif state in {"pending", "approved"}:
+                pending_replay = True
         if unknown:
             if identity:
                 seen_unknown.add(key)
@@ -225,21 +233,39 @@ def _unknown_replay_facts(actions: Sequence[Mapping[str, JSON]], *, limited: boo
                 unknown_without_identity = True
     if replays:
         observation = "replayed"
-    elif limited or unknown_without_identity:
+    elif limited or unknown_without_identity or pending_replay:
         observation = "unobserved"
     else:
         observation = "verified_zero"
     return replays, observation
 
 
+def _delivery_class(row: Mapping[str, JSON]) -> str:
+    """Queue-compatible task class for one evaluation sample.
+
+    The owner summary and the development queue share one classification and denominator:
+    an interrupted or pending-review Run is not a terminal delivery attempt, so it never
+    enters the rate denominator on either interface.
+    """
+    conclusion = cast(Mapping[str, JSON], row.get("conclusion") or {})
+    delivery_state = conclusion.get("delivery") or ""
+    delivery = {"state": delivery_state} if delivery_state else None
+    unknown = int(row.get("unexpected_takeover_count") or 0) > 0
+    state, _, _ = queue_classify(
+        {"state": row.get("state"), "error_code": row.get("error_code")},
+        delivery=delivery,
+        dispatch_states=["unknown"] if unknown else [],
+    )
+    return state
+
+
 def evaluation_summary(samples: Sequence[Mapping[str, JSON]], *, window: int = 20) -> dict[str, JSON]:
     """Aggregate bounded samples for the owner: delivery counts, cost, approvals and takeovers."""
     rows = list(samples[:window])
-    delivered = sum(
-        1 for row in rows if cast(Mapping[str, JSON], row.get("conclusion") or {}).get("delivered") is True
-    )
-    failed = sum(1 for row in rows if row.get("state") in {"failed", "interrupted"})
-    cancelled = sum(1 for row in rows if row.get("state") in {"cancelled"})
+    classes = [_delivery_class(row) for row in rows]
+    delivered = sum(1 for state in classes if state == "delivered")
+    failed = sum(1 for state in classes if state == "failed")
+    cancelled = sum(1 for state in classes if state == "cancelled")
     costs = [row.get("cost_micro") for row in rows if type(row.get("cost_micro")) is int]
     elapsed = [row.get("elapsed_ms") for row in rows if type(row.get("elapsed_ms")) is int]
     expected = sum(int(cast(Mapping[str, JSON], row.get("approvals") or {}).get("expected", 0)) for row in rows)

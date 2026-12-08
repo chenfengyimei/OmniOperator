@@ -153,15 +153,13 @@ def test_worker_patch_capture_includes_new_untracked_files(tmp_path):
     asyncio.run(scenario())
 
 
-def test_patch_capture_with_held_index_lock_fails_retryably_then_completes(tmp_path):
-    from omni.domain.contracts import BusinessError
-
+def test_patch_capture_preserves_staged_deletion_and_ignores_real_index_lock(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
     _git(repo, "init")
     _git(repo, "config", "user.email", "worker@example.test")
     _git(repo, "config", "user.name", "Worker")
-    (repo / "tracked.txt").write_text("base", encoding="utf-8")
+    (repo / "retire.txt").write_text("retire base", encoding="utf-8")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-m", "base")
     baseline = _git(repo, "rev-parse", "HEAD")
@@ -173,27 +171,28 @@ def test_patch_capture_with_held_index_lock_fails_retryably_then_completes(tmp_p
     async def scenario():
         prepared = await workspaces.prepare_repository("33333333-3333-4333-8333-333333333333", str(repo), baseline)
         workspace = Path(prepared["workspace"])
-        (workspace / "tracked.txt").write_text("changed", encoding="utf-8")
+        # Stage a deletion while keeping the working copy, then add a brand new file.
+        _git(workspace, "rm", "--cached", "retire.txt")
         (workspace / "new.txt").write_text("brand new", encoding="utf-8")
-        # Stage the tracked edit so the capture must preserve existing staged content.
-        _git(workspace, "add", "tracked.txt")
+        staged_before = _git(workspace, "diff", "--cached", "--name-status")
+        tree_before = _git(workspace, "write-tree")
+        assert "D\tretire.txt" in staged_before
         git_dir = Path(_git(workspace, "rev-parse", "--absolute-git-dir"))
         lock = git_dir / "index.lock"
         lock.write_text("", encoding="utf-8")
         try:
-            with pytest.raises(BusinessError) as caught:
-                await workspaces.capture_patch(str(workspace), baseline)
-            assert caught.value.retryable is True
-            assert caught.value.code in {"owa_patch_index_busy", "owa_patch_unavailable"}
+            # A private capture index exports completely even while the real index is locked.
+            captured = await workspaces.capture_patch(str(workspace), baseline)
         finally:
             lock.unlink()
-        # After the lock releases, the retry exports both files completely.
-        captured = await workspaces.capture_patch(str(workspace), baseline)
-        assert captured["changed_files"] == ["new.txt", "tracked.txt"], captured["changed_files"]
+        assert captured["changed_files"] == ["new.txt"], captured["changed_files"]
         assert captured["truncated"] is False
         assert "brand new" in captured["patch"] and "new file mode" in captured["patch"]
-        assert captured["patch_sha256"]
-        # The receiver restores both files on the original baseline.
+        # The real index is untouched: the staged deletion survives byte-for-byte.
+        assert _git(workspace, "diff", "--cached", "--name-status") == staged_before
+        assert _git(workspace, "write-tree") == tree_before
+        assert (workspace / "retire.txt").read_text(encoding="utf-8") == "retire base"
+        # The receiver restores the new file on the original baseline.
         verification = await workspaces.materialize_verification(
             "44444444-4444-4444-8444-444444444444",
             str(repo),
@@ -201,12 +200,36 @@ def test_patch_capture_with_held_index_lock_fails_retryably_then_completes(tmp_p
             [{"task_key": "coding", "patch": captured["patch"], "patch_sha256": captured["patch_sha256"]}],
         )
         assert verification["applied"] == ["coding"] and verification["conflicts"] == []
-        copy = Path(verification["workspace"])
-        assert (copy / "new.txt").read_text(encoding="utf-8") == "brand new"
-        assert (copy / "tracked.txt").read_text(encoding="utf-8") == "changed"
-        # Existing staged content survives the capture (the tracked edit stays staged).
-        staged = _git(workspace, "diff", "--cached", "--name-only")
-        assert "tracked.txt" in staged
+        assert (Path(verification["workspace"]) / "new.txt").read_text(encoding="utf-8") == "brand new"
+
+    asyncio.run(scenario())
+
+
+def test_patch_capture_preserves_existing_staged_edit(tmp_path):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "worker@example.test")
+    _git(repo, "config", "user.name", "Worker")
+    (repo / "tracked.txt").write_text("base", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "base")
+    baseline = _git(repo, "rev-parse", "HEAD")
+    home = tmp_path / "home"
+    home.mkdir()
+    workspaces = WorkerWorkspaces(home)
+
+    async def scenario():
+        prepared = await workspaces.prepare_repository("55555555-5555-4555-8555-555555555555", str(repo), baseline)
+        workspace = Path(prepared["workspace"])
+        (workspace / "tracked.txt").write_text("changed", encoding="utf-8")
+        (workspace / "new.txt").write_text("brand new", encoding="utf-8")
+        _git(workspace, "add", "tracked.txt")
+        tree_before = _git(workspace, "write-tree")
+        captured = await workspaces.capture_patch(str(workspace), baseline)
+        assert captured["changed_files"] == ["new.txt", "tracked.txt"]
+        assert _git(workspace, "write-tree") == tree_before
+        assert "tracked.txt" in _git(workspace, "diff", "--cached", "--name-only")
         assert "new.txt" not in _git(workspace, "diff", "--cached", "--name-only")
 
     asyncio.run(scenario())

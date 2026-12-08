@@ -12,7 +12,10 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import shutil
 import subprocess
+import tempfile
+from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 from uuid import UUID
@@ -93,10 +96,18 @@ class WorkerWorkspaces:
         return str(folder)
 
     async def _git(
-        self, cwd: Path | str, args: list[str], *, stdin: bytes | None = None, timeout_s: float = 30.0
+        self,
+        cwd: Path | str,
+        args: list[str],
+        *,
+        stdin: bytes | None = None,
+        timeout_s: float = 30.0,
+        extra_env: Mapping[str, str] | None = None,
     ) -> dict[str, object]:
         argv = git_argv(*args)
         env = git_env(os.environ)
+        if extra_env:
+            env.update(extra_env)
 
         def run() -> subprocess.CompletedProcess[bytes]:
             return subprocess.run(
@@ -239,7 +250,13 @@ class WorkerWorkspaces:
         return [item for item in str(listed.get("stdout") or "").split("\x00") if item]
 
     async def capture_patch(self, workspace: str, baseline: str) -> dict[str, JSON]:
-        """Read the settled unified patch of a coding copy against its admitted baseline."""
+        """Read the settled unified patch of a coding copy against its admitted baseline.
+
+        The patch is generated against a private temporary index seeded from the real one,
+        so intent-to-add marking of new files never mutates the working copy's actual index:
+        staged deletions, additions and edits survive the capture byte-for-byte, and a held
+        real index lock cannot block or corrupt the export.
+        """
         root = Path(self._git_root(Path(workspace)))
         expected = normalize_baseline(baseline)
         if not expected:
@@ -251,23 +268,40 @@ class WorkerWorkspaces:
                 "owa_patch_baseline_changed", "The engineering copy moved off its admitted baseline", status=409
             )
         untracked = await self._untracked(root)
-        marked = False
-        if untracked:
-            # `git diff` never shows new files. Mark them intent-to-add in this private
-            # copy so the settled patch carries their full content, then restore the
-            # index (the copy is only ever used to capture and verify a patch).
-            added = await self._git(root, ["add", "-N", "--", *untracked])
-            if added.get("code") != 0:
-                # A held index lock leaves the new files unmarked; exporting now would
-                # silently omit them. Fail retryably instead of returning a partial patch.
-                raise BusinessError(
-                    "owa_patch_index_busy",
-                    "The repository index is busy; new files were not marked. Retry the patch capture",
-                    retryable=True,
-                    status=503,
-                )
-            marked = True
+        located = await self._git(root, ["rev-parse", "--absolute-git-dir"])
+        if located.get("code") != 0:
+            raise BusinessError(
+                "owa_patch_unavailable", "The repository index location could not be read", retryable=True, status=503
+            )
+        git_dir = Path(str(located["stdout"]).strip())
+        handle, temp_name = tempfile.mkstemp(prefix="owa-capture-index-")
+        os.close(handle)
+        temp_index = Path(temp_name)
+        private = {"GIT_INDEX_FILE": str(temp_index)}
         try:
+            real_index = git_dir / "index"
+            if real_index.is_file():
+                shutil.copyfile(real_index, temp_index)
+            else:
+                seeded = await self._git(root, ["read-tree", expected], extra_env=private)
+                if seeded.get("code") != 0:
+                    raise BusinessError(
+                        "owa_patch_unavailable",
+                        "The capture index could not be seeded",
+                        retryable=True,
+                        status=503,
+                    )
+            if untracked:
+                # `git diff` never shows new files; mark them intent-to-add in the private
+                # index so the settled patch carries their full content.
+                added = await self._git(root, ["add", "-N", "--", *untracked], extra_env=private)
+                if added.get("code") != 0:
+                    raise BusinessError(
+                        "owa_patch_index_busy",
+                        "New files could not be marked in the capture index; retry the patch capture",
+                        retryable=True,
+                        status=503,
+                    )
             diff = await self._git(
                 root,
                 [
@@ -280,17 +314,14 @@ class WorkerWorkspaces:
                     "--dst-prefix=b/",
                     expected,
                 ],
+                extra_env=private,
             )
         finally:
-            if marked:
-                restored = await self._git(root, ["reset", "--quiet", "--", *untracked])
-                if restored.get("code") != 0:
-                    raise BusinessError(
-                        "owa_patch_index_busy",
-                        "The repository index could not be restored; retry the patch capture",
-                        retryable=True,
-                        status=503,
-                    )
+            for path in (temp_index, Path(temp_name + ".lock")):
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
         if diff.get("unavailable") or diff.get("timed_out"):
             raise BusinessError("owa_patch_unavailable", "git is unavailable to capture the pending patch", status=503)
         if diff.get("code") != 0:

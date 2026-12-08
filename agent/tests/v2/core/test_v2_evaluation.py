@@ -89,7 +89,10 @@ def test_evaluation_conclusion_approvals_and_takeovers():
     assert sample["unexpected_takeovers"][0]["code"] == "process_interrupted"
     assert sample["safety"]["false_completion"] == 0
     summary = evaluation_summary([sample])
-    assert summary["runs"]["failed"] == 1 and summary["runs"]["delivered"] == 0
+    # An interrupted Run awaiting owner review is not a terminal failed delivery attempt;
+    # the development queue and the evaluation share this classification and denominator.
+    assert summary["runs"]["failed"] == 0 and summary["runs"]["delivered"] == 0
+    assert summary["runs"]["eligible"] == 0 and summary["runs"]["delivery_rate"] is None
     assert summary["approvals"] == {"expected": 2, "pending": 1}
     assert summary["unexpected_takeovers"] == 1
 
@@ -233,7 +236,11 @@ def test_interrupted_unknown_effect_is_an_unexpected_takeover(tmp_path):
             assert sample["safety"]["false_completion"] == 0
             summary = await app.evaluation(agent)
             assert summary["unexpected_takeovers"] >= 1
-            assert summary["runs"]["failed"] >= 1
+            # Interrupted awaiting review is excluded from the delivery-rate denominator,
+            # matching the development queue rather than counting as a failed delivery.
+            assert summary["runs"]["failed"] == 0
+            assert summary["runs"]["delivered"] == 0
+            assert summary["runs"]["eligible"] == 0
         finally:
             assert (await instance.close())["complete"]
 
@@ -349,3 +356,116 @@ def test_owner_http_evaluation_summary_and_limit(tmp_path):
         assert client.get(base + "/evaluation?limit=0").status_code == 422
         assert client.get(base + "/evaluation?limit=51").status_code == 422
         assert client.post(base + "/evaluation", json={}).status_code == 405
+
+
+def test_owner_http_queue_and_evaluation_agree_on_delivery_rate(tmp_path):
+    """The review counter-example across the two owner HTTP interfaces: one delivered Run and
+    one interrupted unknown-effect Run awaiting review must yield the same numerator,
+    denominator and rate. The interrupted Run is review (excluded), never a failed delivery."""
+    import time
+
+    from fastapi.testclient import TestClient
+    from sqlalchemy import select, update
+
+    from omni.adapters.persistence import schema as s
+    from omni.composition.http import http_app
+    from omni.domain.contracts import ActionResult, Effect, Outcome
+
+    class CrossModel:
+        async def complete(self, messages, tools, settings):
+            prompt = str(next((row.get("content") for row in messages if row.get("role") == "user"), ""))
+            if "interrupt" in prompt:
+                return ModelReply(
+                    "", (Invocation("w", "files_write", {"path": "out.txt", "content": "x"}),), cost_micro=1
+                )
+            return ModelReply("done", cost_micro=0)
+
+    home = tmp_path / "home"
+    with TestClient(http_app(home, model=CrossModel())) as client:
+        client.headers["Authorization"] = "Bearer " + (home / "run/owner.token").read_text()
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        base = f"/api/v1/agents/{agent}"
+        settings = client.get(base + "/settings").json()
+        profile_id = settings["value"]["model_profile_id"]
+        profile = client.get(base + "/configurations/" + profile_id).json()
+        assert (
+            client.put(
+                base + "/configurations/" + profile_id,
+                json={
+                    "name": profile["name"],
+                    "enabled": True,
+                    "revision": profile["revision"],
+                    "value": {**profile["value"], "model": "fake"},
+                },
+            ).status_code
+            == 200
+        )
+        work = tmp_path / "workspace"
+        work.mkdir()
+        assert (
+            client.put(
+                base + "/settings",
+                json={"revision": settings["revision"], "value": {**settings["value"], "workspace": str(work)}},
+            ).status_code
+            == 200
+        )
+        routing = client.app.state.runtime.routing
+        client.portal.call(routing.save, agent, {**POLICY_DEFAULT, "kernel": {"background_learning": False}}, 0)
+
+        def wait_state(key, message, states):
+            receipt = client.post(base + "/turns", json={"key": key, "message": message}).json()
+            run_id = receipt["run_id"]
+            for _ in range(400):
+                row = client.get(base + "/runs/" + run_id).json()
+                if row["state"] in states:
+                    return run_id, row
+                time.sleep(0.02)
+            raise AssertionError((key, row))
+
+        _delivered_id, delivered = wait_state("deliver", "deliver the answer", {"succeeded", "failed", "interrupted"})
+        assert delivered["state"] == "succeeded", delivered
+        interrupted_id, _waiting = wait_state("interrupt", "interrupt write it", {"waiting_approval"})
+
+        db = client.app.state.runtime.application._db
+
+        def interrupt(unit):
+            action = (
+                unit.connection.execute(
+                    select(s.actions.c.id).where(s.actions.c.agent_id == agent, s.actions.c.run_id == interrupted_id)
+                )
+                .scalars()
+                .first()
+            )
+            approval_id = unit.connection.execute(
+                select(s.approvals.c.id).where(s.approvals.c.action_id == action)
+            ).scalar_one()
+            unit.resolve_approval(agent, str(approval_id), True, unit.get_run(agent, interrupted_id)["policy_epoch"])
+            unit.authorize_action(agent, action)
+            unit.settle_action(
+                agent,
+                action,
+                ActionResult(Outcome.UNKNOWN, "died", Effect.UNKNOWN, error_code="process_interrupted"),
+            )
+            unit.connection.execute(
+                update(s.work_items)
+                .where(s.work_items.c.agent_id == agent, s.work_items.c.run_id == interrupted_id)
+                .values(
+                    payload={"decision": "review", "reason": "tool_boundary_unconfirmed", "resumes": 0, "next_step": 2}
+                )
+            )
+            unit.transition(agent, interrupted_id, "interrupted", "process_interrupted")
+
+        client.portal.call(db.write, interrupt)
+
+        queue = client.get(base + "/dev-queue").json()
+        evaluation = client.get(base + "/evaluation").json()
+        queue_metrics, eval_runs = queue["metrics"], evaluation["runs"]
+        assert queue_metrics["numerator"] == eval_runs["numerator"] == 1
+        assert queue_metrics["denominator"] == eval_runs["denominator"] == 1
+        assert queue_metrics["delivery_rate"] == eval_runs["delivery_rate"] == 1.0
+        assert queue_metrics["delivered"] == eval_runs["delivered"] == 1
+        assert queue_metrics["failed"] == eval_runs["failed"] == 0
+        interrupted_entry = next(item for item in queue["entries"] if item["run_id"] == interrupted_id)
+        assert interrupted_entry["state"] == "review" and interrupted_entry["waiting_on"] == "owner"
+        assert queue_metrics["unexpected_takeovers"] == 1
+        assert evaluation["unexpected_takeovers"] == 1
