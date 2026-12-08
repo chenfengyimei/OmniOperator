@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`7dc0df953548d7098545255e84dc91e680b0c3737741640223f101b07bbb81c1`。包含 65 个职责模块、1000 个源码/界面文件。
+源码指纹：`f621cfe5f5188ccd296edd854e99bd705c2c82cda7e7f8dafe445faeabce1cdf`。包含 65 个职责模块、1001 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -688,6 +688,7 @@
 | [web/ui/v2/documents.js](../../../web/ui/v2/documents.js) | V2 | 487 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/event-stream.js](../../../web/ui/v2/event-stream.js) | V2 | 168 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/extensions.js](../../../web/ui/v2/extensions.js) | V2 | 659 | 原生源码、平台脚本或界面资源 |
+| [web/ui/v2/hooks.js](../../../web/ui/v2/hooks.js) | V2 | 254 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/index.html](../../../web/ui/v2/index.html) | V2 | 2328 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/inspector.js](../../../web/ui/v2/inspector.js) | V2 | 266 | 原生源码、平台脚本或界面资源 |
 | [web/ui/v2/lifecycle.js](../../../web/ui/v2/lifecycle.js) | V2 | 117 | 原生源码、平台脚本或界面资源 |

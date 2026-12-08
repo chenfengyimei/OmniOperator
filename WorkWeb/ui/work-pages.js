@@ -1,5 +1,5 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=39";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=40";
 import { hideBoard, isBoardPage, showBoard } from "./work-board.js?v=4";
 
 /**
@@ -41,6 +41,7 @@ export const workTitles = {
   configurations: "配置与运行设置",
   tickets: "Ticket 历史",
   reviews: "动作核查",
+  hooks: "Hooks 生命周期与回执",
 };
 
 export const runLabels = {
@@ -74,6 +75,7 @@ const descriptions = {
   files: "当前会话的产物和实例提供的能力。",
   context: "当前会话的窗口估算、保留历史、回合快照、供应商缓存与持久摘要（只读，数字来自已落库事实）。",
   directory: "按任务分组浏览 V2 的全部功能。搜索只是快捷方式。",
+  hooks: "查看、编辑、启停、回滚与试运行 Hook 订阅，并读取修订历史与最近回执。",
 };
 
 const emptyLabels = {

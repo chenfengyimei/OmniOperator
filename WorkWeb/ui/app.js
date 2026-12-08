@@ -8,14 +8,14 @@ import {
   imagePreview,
   readReadiness,
 } from "./api.js?v=20261208dev09";
-import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=63";
+import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=64";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById } from "./feature-directory.js?v=39";
+import { featureById } from "./feature-directory.js?v=40";
 import { mountMediaPage } from "./media-page.js?v=8";
 import { mountScheduleHistory } from "./schedule-history.js?v=6";
 import { mountDeliveryPage } from "./delivery-page.js?v=6";
 import { mountBilibiliRisk } from "./bilibili-risk.js?v=2";
-import { mountOwnerPanels } from "./owner-panels.js?v=9";
+import { mountOwnerPanels } from "./owner-panels.js?v=10";
 import { mountProactiveRules } from "./proactive-rules.js?v=1";
 import { mountOfflineGuide } from "./offline-guide.js?v=1";
 import { mountConfigurationPage } from "./configuration-page.js?v=10";

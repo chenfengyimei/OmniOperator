@@ -5,7 +5,7 @@
 // at call time. The Python guard in agent/tests/v2/ui/test_workweb_feature_directory.py
 // reads the same JSON file, so the catalog cannot drift away from its checks.
 
-import directory from "./feature-directory.json?v=39" with { type: "json" };
+import directory from "./feature-directory.json?v=40" with { type: "json" };
 
 /** The whole catalog as published. */
 export const featureDirectory = directory;

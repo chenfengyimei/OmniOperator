@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "7dc0df953548d7098545255e84dc91e680b0c3737741640223f101b07bbb81c1",
+  "source_sha256": "f621cfe5f5188ccd296edd854e99bd705c2c82cda7e7f8dafe445faeabce1cdf",
   "modules": [
     {
       "id": "v2-domain",
@@ -732,6 +732,7 @@
         "web/ui/v2/documents.js",
         "web/ui/v2/event-stream.js",
         "web/ui/v2/extensions.js",
+        "web/ui/v2/hooks.js",
         "web/ui/v2/index.html",
         "web/ui/v2/inspector.js",
         "web/ui/v2/lifecycle.js",
@@ -763,7 +764,7 @@
         "web/ui/v2/v1/workbench.css",
         "web/ui/v2/workbench.css"
       ],
-      "lines": 30048,
+      "lines": 30302,
       "dependencies": []
     },
     {
@@ -138365,6 +138366,17 @@
       "module": "v2-workbench",
       "python_module": null,
       "lines": 659,
+      "imports": [],
+      "symbols": [],
+      "kind": "asset",
+      "summary": "原生源码、平台脚本或界面资源"
+    },
+    {
+      "path": "web/ui/v2/hooks.js",
+      "version": "V2",
+      "module": "v2-workbench",
+      "python_module": null,
+      "lines": 254,
       "imports": [],
       "symbols": [],
       "kind": "asset",

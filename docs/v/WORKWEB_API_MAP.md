@@ -200,18 +200,18 @@
 
 | 方法与完整路径 | WorkWeb 当前 | 查询／载荷线索 | 处理函数 |
 | --- | --- | --- | --- |
-| `GET /api/v1/agents/{agent_id}/extensions/hooks` | 待映射 | 查询 `after`（页游标）、`limit≤50`；行含事件、任务范围、处理器与修订、启停、快照指纹 `sha256` | [hook_page](../../agent/src/omni/adapters/http_routes/extensions.py#L61) |
-| `POST /api/v1/agents/{agent_id}/extensions/hooks` | 待映射 | 正文 `name`、`event`（tool.before_dispatch／action.settled／run.end）、`task_key`、`handler_id`、`scope`；创建即停用，处理器与修订由服务端解析 | [hook_create](../../agent/src/omni/adapters/http_routes/extensions.py#L70) |
-| `GET /api/v1/agents/{agent_id}/extensions/hooks/handlers` | 待映射 | 返回已登记处理器清单（id／修订／事件／角色／超时），不接受任意代码 | [hook_handlers](../../agent/src/omni/adapters/http_routes/extensions.py#L40) |
+| `GET /api/v1/agents/{agent_id}/extensions/hooks` | 已调用 | 查询 `after`（页游标）、`limit≤50`；行含事件、任务范围、处理器与修订、启停、快照指纹 `sha256` | [hook_page](../../agent/src/omni/adapters/http_routes/extensions.py#L61) |
+| `POST /api/v1/agents/{agent_id}/extensions/hooks` | 已调用 | 正文 `name`、`event`（tool.before_dispatch／action.settled／run.end）、`task_key`、`handler_id`、`scope`；创建即停用，处理器与修订由服务端解析 | [hook_create](../../agent/src/omni/adapters/http_routes/extensions.py#L70) |
+| `GET /api/v1/agents/{agent_id}/extensions/hooks/handlers` | 已调用 | 返回已登记处理器清单（id／修订／事件／角色／超时），不接受任意代码 | [hook_handlers](../../agent/src/omni/adapters/http_routes/extensions.py#L40) |
 | `GET /api/v1/agents/{agent_id}/extensions/hooks/invocations` | 待映射 | 查询 `after`、`limit≤50`、`hook_id`、`run_id`；行含事件 ID、状态、错误码、耗时与只读摘要 | [hook_invocations](../../agent/src/omni/adapters/http_routes/extensions.py#L44) |
 | `GET /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}` | 待映射 | 详情附 `last_invocation`（最近一次调用结果） | [hook_detail](../../agent/src/omni/adapters/http_routes/extensions.py#L74) |
-| `PUT /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}` | 待映射 | 正文含观测 `revision` 与订阅字段；修订不符 409，成功后处理器修订重新固定 | [hook_update](../../agent/src/omni/adapters/http_routes/extensions.py#L78) |
+| `PUT /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}` | 已调用 | 正文含观测 `revision` 与订阅字段；修订不符 409，成功后处理器修订重新固定 | [hook_update](../../agent/src/omni/adapters/http_routes/extensions.py#L78) |
 | `DELETE /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}` | 待映射 | 正文 `revision`；删除订阅及其调用回执 | [hook_delete](../../agent/src/omni/adapters/http_routes/extensions.py#L84) |
-| `POST /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/state` | 待映射 | 正文 `revision`、`enabled`；启停产生新修订，旧派发不受影响 | [hook_state](../../agent/src/omni/adapters/http_routes/extensions.py#L90) |
-| `POST /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/rollback` | 待映射 | 正文 `revision`、`target_revision`；复制为新的停用修订，须重新审阅启用 | [hook_rollback](../../agent/src/omni/adapters/http_routes/extensions.py#L96) |
-| `POST /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/dry-run` | 待映射 | 正文 `tool`、`writes`、`arguments`、`task_key`；只读试运行，返回选择结果与摘要，不写调用回执、不产生副作用 | [hook_dry_run](../../agent/src/omni/adapters/http_routes/extensions.py#L102) |
-| `GET /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/history` | 待映射 | 查询 `after`（修订号游标）、`limit≤50`；返回每次启停／修订的配置快照与指纹 | [hook_history](../../agent/src/omni/adapters/http_routes/extensions.py#L108) |
-| `GET /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/invocations` | 待映射 | 查询 `after`、`limit≤50`；按订阅分页回读调用回执 | [hook_subscription_invocations](../../agent/src/omni/adapters/http_routes/extensions.py#L118) |
+| `POST /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/state` | 已调用 | 正文 `revision`、`enabled`；启停产生新修订，旧派发不受影响 | [hook_state](../../agent/src/omni/adapters/http_routes/extensions.py#L90) |
+| `POST /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/rollback` | 已调用 | 正文 `revision`、`target_revision`；复制为新的停用修订，须重新审阅启用 | [hook_rollback](../../agent/src/omni/adapters/http_routes/extensions.py#L96) |
+| `POST /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/dry-run` | 已调用 | 正文 `tool`、`writes`、`arguments`、`task_key`；只读试运行，返回选择结果与摘要，不写调用回执、不产生副作用 | [hook_dry_run](../../agent/src/omni/adapters/http_routes/extensions.py#L102) |
+| `GET /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/history` | 已调用 | 查询 `after`（修订号游标）、`limit≤50`；返回每次启停／修订的配置快照与指纹 | [hook_history](../../agent/src/omni/adapters/http_routes/extensions.py#L108) |
+| `GET /api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/invocations` | 已调用 | 查询 `after`、`limit≤50`；按订阅分页回读调用回执 | [hook_subscription_invocations](../../agent/src/omni/adapters/http_routes/extensions.py#L118) |
 | `GET /api/v1/agents/{agent_id}/extensions/tasks` | 待映射 | 返回已登记工程任务标识、绑定数与整体状态 | [task_list](../../agent/src/omni/adapters/http_routes/extensions.py#L130) |
 | `GET /api/v1/agents/{agent_id}/extensions/tasks/{task_key}` | 待映射 | 逐项复核：技能修订、插件快照、MCP 授权；失效项给出可继续的后续步骤与 `blocked_tools` | [task_detail](../../agent/src/omni/adapters/http_routes/extensions.py#L134) |
 | `PUT /api/v1/agents/{agent_id}/extensions/tasks/{task_key}` | 待映射 | 正文 `kind`（skill／extension／mcp）与观测身份：技能 `skill_id`+`revision_id`；插件 `extension_id`+公开工具名；MCP `config_id`+公开工具名。只冻结当前已授权修订 | [task_bind](../../agent/src/omni/adapters/http_routes/extensions.py#L138) |

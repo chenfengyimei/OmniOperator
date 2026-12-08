@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "FIX-07"
+  ],
+  "source": "continuation objective: Hooks notebook entry through the normal WorkWeb product surface",
+  "status": "implemented_scoped_passed",
+  "delivery": {
+    "defect": "DEV-06 交付了 Hook 生命周期、修订、试运行、回滚与回执 API，但 WorkWeb 没有入口：所有者只能在 API/测试里操作，工作台无法查看、编辑、启停、试运行或读取回执。",
+    "fix": [
+      "WorkWeb「全部功能」新增 automation.hooks：动作覆盖列出订阅与处理器、新建、按观察修订更新、启停、回滚、只读试运行、修订历史与最近回执，均指向真实 HTTP 端点。",
+      "新增 Hooks 所有者面板（web/ui/v2/hooks.js，惰性加载）与工作台分区：列表带启停与修订、编辑表单固定当前 revision、启停/回滚/试运行/历史/回执按钮、只读试运行参数 JSON；全部文本 textContent 渲染，HTTP 路径经 ownerPanelRequest。",
+      "WorkWeb 目录/标题/描述与 owner panel 定义接入；feature-directory.js 缓存版本递增；API 对照表 9 条 hooks 端点从待映射更新为已调用。"
+    ],
+    "evidence": "test_workweb_hooks：连接实例 → 全部功能 → Hooks 面板新建订阅（默认停用）→ 选择处理器/事件、启用、只读试运行、发送普通回合触发 run.end、读取回执与历史、回滚上一修订，全程无页面错误；API 对照与目录守卫通过。"
+  },
+  "verification": {
+    "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_hooks.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/test_feature_navigation.py agent/tests/v2/ui/test_workweb_directory.py agent/tests/v2/core/test_v2_hooks_contract.py agent/tests/v2/integrations/test_v2_hooks.py",
+    "passed": 65,
+    "failed": 0,
+    "seconds": 105.3,
+    "scope": [
+      "Hooks 工作台入口浏览器用例",
+      "目录/API 对照/功能导航守卫",
+      "目录浏览器回归",
+      "Hooks 域契约与集成回归"
+    ]
+  },
+  "node": "node --check passed（hooks.js/owner-panels/work-pages/app/feature-directory）",
+  "remaining": [
+    "FIX-08 内核评测采集",
+    "冻结源码默认离线全量"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "pushed": null
+  }
+}
