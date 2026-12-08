@@ -31,10 +31,17 @@ from ..domain.engineering_delivery import unresolved_followup
 from ..domain.images import model_tokens, references, zoom_part_id
 from ..domain.memory_decay import TOUCH_LIMIT
 from ..domain.model_recovery import ModelRejected
-from ..domain.omniweave import JOB_PREEMPTED_CODES, WORKER_CONCURRENCY, WORKER_INTERNAL_TOOL_NAMES, GoalUpdate
+from ..domain.omniweave import (
+    JOB_EXECUTION_CEILING_S,
+    JOB_PREEMPTED_CODES,
+    WORKER_CONCURRENCY,
+    WORKER_INTERNAL_TOOL_NAMES,
+    GoalUpdate,
+)
 from ..domain.repetition import is_degenerate_reply
 from ..domain.routing import DISCOVER_TOOLS, REQUEST_MODE, discover, select_tools, tool_window
 from ..domain.routing import notice as route_notice
+from ..domain.scheduling import instant
 from ..domain.settings import Settings, agent_settings_value, settings_value
 from ..domain.task_plan import (
     MAX_CONSECUTIVE_FAILURES,
@@ -564,6 +571,19 @@ class Application:
             raise BusinessError(result.error_code or "owner_command_failed", result.text)
         await self._db.write(lambda u: u.finish(agent_id, run_id, result.text))
 
+    def _job_timeout(self, job: Record) -> float | None:
+        """A managed job may use up to its own deadline, not the short direct-tool bound."""
+        deadline = job.get("deadline_at")
+        if not deadline:
+            return None
+        try:
+            remaining = (instant(str(deadline)) - instant(self._clock.now())).total_seconds()
+        except ValueError:
+            return None
+        if remaining <= 0:
+            return 1.0
+        return min(float(JOB_EXECUTION_CEILING_S), max(1.0, remaining))
+
     async def _execute_job(self, agent_id: str, run_id: str, token: str, fence: int, workspace_id: str | None) -> None:
         try:
             job = await self._db.read(lambda u: u.omniweave_job_manifest(agent_id, run_id, token, fence))
@@ -610,6 +630,7 @@ class Application:
                 policy,
                 workspace=workspace,
                 job_bind=run_id,
+                timeout_s=self._job_timeout(job),
             )
             if result.effect == Effect.UNKNOWN:
                 raise BusinessError("action_outcome_unknown", "Managed job action requires independent verification")
@@ -1608,6 +1629,7 @@ class Application:
         registry: Mapping[str, Capability] | None = None,
         workspace: str | None = None,
         job_bind: str | None = None,
+        timeout_s: float | None = None,
     ) -> ActionResult:
         cap = (registry if registry is not None else self._tools).get(name)
         if cap is None:
@@ -1740,7 +1762,8 @@ class Application:
                         else str((await self._db.read(lambda u: u.run_settings(agent_id, run_id)))["workspace"]),
                     )
                     result = await asyncio.wait_for(
-                        cap.adapter.invoke(name, arguments, operation_id=action_id, context=context), cap.spec.timeout_s
+                        cap.adapter.invoke(name, arguments, operation_id=action_id, context=context),
+                        timeout_s if timeout_s is not None else cap.spec.timeout_s,
                     )
                     if not isinstance(cast(object, result), ActionResult):
                         raise TypeError("Capability must return ActionResult")

@@ -27,6 +27,7 @@ from ..domain.omniweave import (
     PEER_TOOLS,
     RULE_MODES,
     RULE_SOURCES,
+    WORKER_JOB_ONLY_TOOLS,
     WORKER_WORKSPACE_TOOLS,
     WORKER_WRITE_TOOLS,
     GoalUpdate,
@@ -65,6 +66,7 @@ class OmniWeaveService:
             if spec.name in WORKER_WORKSPACE_TOOLS and spec.writes == (spec.name in WORKER_WRITE_TOOLS)
         }
         catalog = {**workspace, **{spec.name: spec for spec in (*PEER_TOOLS, *ARTIFACT_TOOLS, OWA_JOB_START)}}
+        catalog.update({spec.name: spec for spec in self.worker_tool_specs if spec.name in WORKER_JOB_ONLY_TOOLS})
         if self.body is not None:
             # Registered body capabilities join the worker plan vocabulary; the root
             # Mandate capture and the plan admission still gate every grant by policy.

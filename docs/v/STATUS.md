@@ -2,7 +2,7 @@
 
 > 从 [开发台账](tasks.json) 生成。更新台账后运行 `uv run --no-sync python scripts/task_status.py`。
 
-WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。 后续收口批次（FIX-01..FIX-04 已交付/专项通过）修复 OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径；FIX-05..FIX-08（长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集）开发中。 全部修复集成后将在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起。真实模型、双机与正式验收仍待外部条件。
+WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。 后续收口批次：FIX-01..FIX-05 已交付/专项通过——OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消（受管作业）；FIX-06..FIX-08（浏览器证据关联、Hooks 工作台入口、内核评测采集）开发中。 全部修复集成后将在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起。
 
 | 任务 | 内容 | 当前状态 | 下一步或验收条件 | 依据 |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@ WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开�
 | FIX-02 | Worker 补丁包含新建文件 | 已实现／专项通过 | 补丁采集用 intent-to-add 包含未跟踪新文件后恢复索引；新建文件进入 changed_files/patch 并可在核验副本应用。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[workspaces](agent/src/omni/adapters/platform/runtime/workspaces.py) |
 | FIX-03 | 末次检查失败不报通过 | 已实现／专项通过 | 交付采信要求最后一次检查通过；fail→pass→fail 保留 passing 供阅读但 accepted=False、check_failed 缺项、文件未核验。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[engineering_delivery](agent/src/omni/domain/engineering_delivery.py) |
 | FIX-04 | 开发队列私有过滤与交付率口径 | 已实现／专项通过 | 队列仅含 owner 可见 Run（排除私有 Worker/委派子 Run），交付率按 owner 终态排除 cancelled，返回 rate_basis/eligible/cancelled_excluded/window_runs/private_excluded。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[dev_queue_repository](agent/src/omni/adapters/persistence/dev_queue_repository.py)、[dev_queue](agent/src/omni/domain/dev_queue.py) |
-| FIX-05 | 长检查进度与取消 | 开发中 | 把长检查接入既有受管作业，所有者可查看进度、取消并取回终态；正常入口与调用方接通后登记证据。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
+| FIX-05 | 长检查进度与取消 | 已实现／专项通过 | 长检查通过既有受管作业交付：jobs=true 的 Worker 获得 job-only shell 授予，owa_job_start 接受有界 argv，作业执行上限取作业 deadline（≤3600 秒），进度/取消/终态沿用所有者 /omniweave/jobs/{id} 与 Worker 回信；批准前可见 running/phase，批准后取回 exit_code/stdout/receipt。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch2-2026-12-08](evidence/dev-fix-batch2-2026-12-08.json)、[omniweave](agent/src/omni/domain/omniweave.py)、[test_v2_omniweave_jobs](agent/tests/v2/http/test_v2_omniweave_jobs.py) |
 | FIX-06 | 浏览器证据关联 | 开发中 | 把浏览器页面核验产物（截图/快照/回执）关联到 Run/动作证据，并在 Run 详情与工作台可回查。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
 | FIX-07 | Hooks 工作台入口 | 开发中 | 为既有 Hooks 能力提供 WorkWeb 入口（查看/编辑/试运行/回执），走所有者 HTTP API 与受控审批。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
 | FIX-08 | 内核评测采集 | 开发中 | 复用内核评测采集器记录源码/模型版本、结论、费用、耗时、预期审批与意外接管，并接入交付结束路径。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |

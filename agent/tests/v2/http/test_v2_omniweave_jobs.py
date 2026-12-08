@@ -201,6 +201,109 @@ def test_job_runs_detached_and_delivers_receipt_followup(tmp_path):
         assert _rows(tmp_path, "SELECT state FROM leases WHERE run_id=? AND state='held'", (run_id,)) == []
 
 
+class LongCheckModel:
+    """Plans one job-capable task whose managed job is a long shell check."""
+
+    def __init__(self):
+        self.receipts: list[str] = []
+
+    async def complete(self, messages, tools, settings):
+        if messages[0]["content"] == REVIEW_PROMPT:
+            return ModelReply("No reusable procedure in this test turn", cost_micro=0)
+        if str(messages[0]["content"]).startswith("OMNI_CONTEXT_SUMMARY_V1"):
+            return ModelReply("Long check scenario", cost_micro=0)
+        current = str(next(row["content"] for row in reversed(messages) if row["role"] == "user"))
+        last = messages[-1]
+        if current.startswith("OmniWeave Worker. Continue"):
+            self.receipts.append(current)
+            return ModelReply("Check receipt processed", cost_micro=0)
+        if current.startswith("OmniWeave Worker."):
+            assert "owa_job_start" in {tool.name for tool in tools}
+            if last["role"] == "tool":
+                return ModelReply("Long check submitted; ending at a safe boundary", cost_micro=0)
+            request = {
+                "key": "long-check-1",
+                "tool": "shell_execute",
+                "arguments": {
+                    "argv": [sys.executable, "-I", "-c", "print('LONG CHECK OK')"],
+                    "verify_paths": [],
+                },
+                "deadline_seconds": 120,
+            }
+            return ModelReply("Check", (Invocation("check", "owa_job_start", request),), cost_micro=0)
+        if last["role"] == "tool":
+            return ModelReply("Plan queued in the main conversation", cost_micro=0)
+        tasks = [
+            {
+                "key": "build",
+                "goal": "run the long check as a managed job",
+                "profile": "coding",
+                "tools": [],
+                "max_calls": 4,
+                "jobs": True,
+            }
+        ]
+        return ModelReply("Plan", (Invocation("plan", "owa_plan", {"tasks": tasks}),), cost_micro=0)
+
+
+def test_long_shell_check_runs_as_managed_job_with_progress_and_receipt(tmp_path):
+    model = LongCheckModel()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+        base = _model_base(client, _authorize(client, tmp_path))
+        session_id = _select_main(client, base)
+        receipt = client.post(
+            base + "/turns", json={"key": "jobs", "session_id": session_id, "message": "Run a managed job"}
+        ).json()
+        assert receipt["run_id"]
+        job_rows: list = []
+        for _ in range(1200):
+            job_rows = _rows(
+                tmp_path,
+                "SELECT id, run_id, state FROM owa_jobs WHERE state IN ('running','succeeded','failed','cancelled')",
+            )
+            if job_rows:
+                break
+            time.sleep(0.05)
+        assert job_rows, "the Worker never submitted the long-check job"
+        [job_id, run_id, job_state] = job_rows[0]
+        assert job_state == "running", (job_state, job_rows)
+        # Progress: the owner sees the job executing before the write approval resolves.
+        detail = client.get(base + f"/omniweave/jobs/{job_id}")
+        assert detail.status_code == 200, detail.text
+        assert detail.json()["state"] == "running" and detail.json()["phase"] in {"waiting", "executing"}
+        [(job_action,)] = _wait_job(tmp_path, "SELECT id FROM actions WHERE run_id=?", (run_id,))
+        assert _rows(tmp_path, "SELECT tool FROM actions WHERE id=?", (job_action,)) == [("shell_execute",)]
+        [approval] = _wait_approval(client, base)
+        allowed = client.post(
+            base + f"/approvals/{approval['id']}",
+            json={"allowed": True, "policy_revision": approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+        [(_state, receipt_text)] = _wait_job(
+            tmp_path,
+            "SELECT state, receipt FROM owa_jobs WHERE id=? AND state='succeeded'",
+            (job_id,),
+        )
+        import json as _json
+
+        recorded = _json.loads(receipt_text)
+        assert recorded["status"] == "ok"
+        [(exit_code, recorded_result)] = _rows(
+            tmp_path,
+            "SELECT json_extract(result,'$.data.exit_code'), result FROM actions WHERE id=?",
+            (job_action,),
+        )
+        assert exit_code == 0 and "LONG CHECK OK" in str(recorded_result)
+        terminal = client.get(base + f"/omniweave/jobs/{job_id}").json()
+        assert terminal["state"] == "succeeded"
+        # The Worker receives the terminal receipt in its private conversation.
+        deadline = 400
+        while deadline and not model.receipts:
+            time.sleep(0.025)
+            deadline -= 1
+        assert model.receipts and '"state": "succeeded"' in model.receipts[0]
+
+
 def test_job_cancel_is_idempotent_and_rejects_stale_fence(tmp_path):
     model = JobFlowModel()
     with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:

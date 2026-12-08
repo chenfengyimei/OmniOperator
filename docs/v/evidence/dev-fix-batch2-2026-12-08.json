@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "FIX-05"
+  ],
+  "source": "continuation objective: long check progress/cancel through the existing managed-job machinery",
+  "status": "implemented_scoped_passed",
+  "delivery": {
+    "defect": "长检查没有受管作业入口：Worker Profile 不允许 shell_execute，owa_job_start 的 arguments schema 只接受标量，受管作业执行仍用直接工具 60 秒上限；所有者无法在长检查上查看进度、取消或取回终态。",
+    "fix": [
+      "Worker 任务 jobs=true 时向 mandate 追加 job-only 的 shell_execute 授予（不直接提供给 Worker 的工具窗口），计划准入/委托授权/Profile 校验接受该 job-only 集合。",
+      "owa_job_start arguments 允许有界字符串数组（argv），共享受管作业状态机；shell 作业仍走审批、预算、租约、fence、取消/未知核查。",
+      "受管作业执行上限改为作业剩余 deadline（封顶 3600 秒），不再被命令工具的直接超时截断；作业进度/终态/取消沿用既有 /omniweave/jobs/{job_id} 所有者入口。",
+      "计划拒绝信息现在点名未授权的 Worker 工具，便于所有者修复策略。"
+    ],
+    "evidence": "test_long_shell_check_runs_as_managed_job_with_progress_and_receipt：Worker 计划 jobs=true → owa_job_start(shell_execute, argv) → 所有者在审批前看到 job running/phase、批准后 job succeeded、动作账本 exit_code=0 且 stdout 含 LONG CHECK OK、终态 receipt 与 Worker 私有回信可取回。"
+  },
+  "verification": {
+    "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_jobs.py -k 'not crash' agent/tests/v2/http/test_v2_omniweave_engineering_split.py agent/tests/v2/http/test_v2_omniweave_campus.py agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py agent/tests/v2/core/test_v2_omniweave_migration.py agent/tests/v2/core/test_v2_delegation.py",
+    "passed": 77,
+    "failed": 0,
+    "deselected": 4,
+    "seconds": 800.03,
+    "scope": [
+      "长检查受管作业新用例",
+      "OWA 作业非崩溃全组（取消清理/仓位/修订/预算/取消幂等）",
+      "工程分工补丁与核验",
+      "campus 全链、body 工具、迁移头、委派"
+    ]
+  },
+  "ruff": "check/format passed",
+  "remaining": [
+    "FIX-06 浏览器证据关联",
+    "FIX-07 Hooks 工作台入口",
+    "FIX-08 内核评测采集",
+    "冻结源码默认离线全量"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "base": "fc9b29e0a3dba1cfac24e0bec23aa885488aea3c",
+    "pushed": null
+  }
+}

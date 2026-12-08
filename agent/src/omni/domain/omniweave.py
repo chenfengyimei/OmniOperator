@@ -32,6 +32,9 @@ REPO_READ_TOOLS = ("repo_status", "repo_diff")
 REPO_WRITE_TOOLS = ("repo_apply_patch",)
 REPO_WORKER_TOOLS = (*REPO_READ_TOOLS, *REPO_WRITE_TOOLS)
 WORKER_WORKSPACE_TOOLS = (*WORKER_TOOLS, *REPO_WORKER_TOOLS)
+# Job-only grants: usable as a managed job target, never offered as a direct Worker tool.
+WORKER_JOB_ONLY_TOOLS = ("shell_execute",)
+JOB_EXECUTION_CEILING_S = 3600
 WORKER_WRITE_TOOLS = frozenset({"files_write", "files_patch", *REPO_WRITE_TOOLS})
 WORKSPACE_BINDING_MODES = ("isolated", "verify")
 WORKSPACE_BINDING_STATES = ("planned", "prepared", "captured", "failed")
@@ -468,7 +471,14 @@ JOB_ARGUMENTS_CHARS = 16_000
 _JOB_ARGUMENTS: dict[str, JSON] = {
     "type": "object",
     "maxProperties": 16,
-    "additionalProperties": {"type": ["string", "integer", "number", "boolean"]},
+    # Scalar launch fields plus a bounded argv array; the target tool validates its own
+    # schema again before dispatch. Arrays of arrays/objects stay disallowed.
+    "additionalProperties": {
+        "anyOf": [
+            {"type": ["string", "integer", "number", "boolean"]},
+            {"type": "array", "items": {"type": "string"}, "maxItems": 100},
+        ]
+    },
 }
 OWA_JOB_START = ToolSpec(
     "owa_job_start",

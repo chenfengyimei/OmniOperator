@@ -23,6 +23,7 @@ from ...domain.omniweave import (
     ROOT_CALL_LIMIT,
     ROOT_DEADLINE_S,
     TRIGGER_VERSION,
+    WORKER_JOB_ONLY_TOOLS,
     WORKER_PROFILES,
     GoalUpdate,
     WorkerTask,
@@ -545,7 +546,9 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         for task in tasks:
             tools = task.tools
             if task.jobs:
-                tools += (OWA_JOB_START.name,)
+                # A long check runs as a managed job; the shell capability is granted to
+                # the mandate but never offered directly to the Worker.
+                tools += (OWA_JOB_START.name, *WORKER_JOB_ONLY_TOOLS)
             if task.peers:
                 tools += (REQUEST_PEER.name,)
             if task.key in inbound:
@@ -555,14 +558,18 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
             if task.key in artifact_inbound:
                 tools += (READ_SHARED.name, SUBSCRIBE_ARTIFACTS.name)
             toolsets[task.key] = tools
-        if any(
-            name not in catalog or grants.get(name) != mandate_tool(catalog[name])
-            for names in toolsets.values()
-            for name in names
-        ):
+        unauthorized = sorted(
+            {
+                name
+                for names in toolsets.values()
+                for name in names
+                if name not in catalog or grants.get(name) != mandate_tool(catalog[name])
+            }
+        )
+        if unauthorized:
             raise BusinessError(
                 "owa_worker_tool_not_authorized",
-                "Worker tools must be allowed by the current Agent policy and root Mandate",
+                "Worker tools must be allowed by the current Agent policy and root Mandate: " + ", ".join(unauthorized),
             )
         if any(cast(int, task.request["budget_micro"]) > cast(int, root["budget_micro"]) for task in tasks):
             raise BusinessError("owa_mandate_budget_denied", "Worker budget exceeds the root Mandate")

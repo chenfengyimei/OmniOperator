@@ -28,6 +28,7 @@ from ...domain.omniweave import (
     REPO_WORKER_TOOLS,
     ROOT_CALL_LIMIT,
     WORKER_INTERNAL_TOOL_NAMES,
+    WORKER_JOB_ONLY_TOOLS,
     WORKER_TASK_LIMIT,
     WORKER_TOOLS,
     WorkerProfile,
@@ -141,10 +142,17 @@ class DelegationRepositories(ContextRepositories):
                 or not execution["plan_sha256"]
                 or offered[source_tool.name] != tool_hash(source_tool)
                 or set(worker_tools)
-                - (set(WORKER_TOOLS) | set(REPO_WORKER_TOOLS) | WORKER_INTERNAL_TOOL_NAMES | set(BODY_WORKER_TOOLS))
+                - (
+                    set(WORKER_TOOLS)
+                    | set(REPO_WORKER_TOOLS)
+                    | WORKER_INTERNAL_TOOL_NAMES
+                    | set(BODY_WORKER_TOOLS)
+                    | set(WORKER_JOB_ONLY_TOOLS)
+                )
                 or worker_tools.keys() & disabled
                 or worker_profile is None
-                or set(worker_tools) - (set(worker_profile.tools) | WORKER_INTERNAL_TOOL_NAMES)
+                or set(worker_tools)
+                - (set(worker_profile.tools) | WORKER_INTERNAL_TOOL_NAMES | set(WORKER_JOB_ONLY_TOOLS))
             ):
                 raise BusinessError(
                     "owa_worker_tool_not_authorized", "Worker tools must be allowed by the current Agent policy"
