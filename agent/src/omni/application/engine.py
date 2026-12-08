@@ -2075,6 +2075,11 @@ class Application:
             plan = self._plan_projection(u, run, delivery)
             if plan is not None:
                 run["plan"] = plan
+            # DEV-05 browser verification: the same page observations the delivery
+            # summary derives are reachable from the Run/action detail directly.
+            browser = u.run_browser_evidence(agent_id, run_id)
+            if browser:
+                run["browser"] = cast(JSON, browser)
             if run["state"] in {"failed", "interrupted", "cancelled"}:
                 advice = recovery_advice(str(run.get("error_code") or ""), continuation, delivery)
                 if advice["reason_code"] or advice["missing_evidence"]:

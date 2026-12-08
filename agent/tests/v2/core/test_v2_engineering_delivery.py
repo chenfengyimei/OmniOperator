@@ -101,6 +101,8 @@ def test_red_to_green_repair_is_accepted_only_with_matching_versions():
     assert pair["accepted"] is True and pair["scope"] == "command_exit_and_file_version"
     assert [attempt["exit_code"] for attempt in pair["attempts"]] == [1, 0]
     assert delivery["counts"] == {
+        "browser": 0,
+        "browser_failed": 0,
         "files": 1,
         "verified_files": 1,
         "checks": 1,

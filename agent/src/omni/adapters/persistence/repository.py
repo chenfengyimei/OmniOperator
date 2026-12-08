@@ -23,8 +23,8 @@ from ...domain.contracts import (
     check_transition,
 )
 from ...domain.desktop_actions import DESKTOP_BODY_SCOPE
+from ...domain.engineering_delivery import BROWSER_TOOLS, browser_evidence, engineering_delivery
 from ...domain.engineering_delivery import MAX_ACTIONS as DELIVERY_MAX_ACTIONS
-from ...domain.engineering_delivery import engineering_delivery
 from ...domain.execution_isolation import OS_ISOLATED
 from ...domain.omniweave import GoalUpdate
 from ...domain.run_recovery import arguments_digest
@@ -1209,6 +1209,31 @@ class Repositories(
         ):
             objects.setdefault(row.action_id, []).append({"id": row.id, "sha256": row.sha256})
         return completion_report(rows[:200], objects, limited=len(rows) > 200 or sum(map(len, objects.values())) > 200)
+
+    def run_browser_evidence(self, agent_id: str, run_id: str) -> list[Record]:
+        """Successful browser page observations for the Run detail (bounded receipts)."""
+        rows = [
+            dict(row)
+            for row in self.connection.execute(
+                select(
+                    s.actions.c.id,
+                    s.actions.c.tool,
+                    s.actions.c.state,
+                    s.actions.c.result,
+                    s.actions.c.created_at,
+                    s.actions.c.ended_at,
+                    s.actions.c.body_pruned_at,
+                )
+                .where(
+                    s.actions.c.agent_id == agent_id,
+                    s.actions.c.run_id == run_id,
+                    s.actions.c.tool.in_(tuple(BROWSER_TOOLS)),
+                )
+                .order_by(literal_column("actions.rowid"))
+                .limit(64)
+            ).mappings()
+        ]
+        return cast(list[Record], browser_evidence(rows))
 
     def run_delivery(self, agent_id: str, run_id: str) -> Record | None:
         """Engineering delivery summary (DEV-01) derived from this run's receipts.

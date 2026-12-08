@@ -93,7 +93,8 @@ def test_alert_held_listed_and_accepted(tmp_path, base_url):
                 assert blocked.error_code == "invalid_capability_request"
             accepted = await worker.invoke("browser_dialog", {"action": "accept", "expected_url": url}, context)
             assert accepted.status == Outcome.OK and accepted.effect == Effect.APPLIED
-            assert accepted.data == {"dialog_id": dialog_id, "type": "alert", "action": "accept"}
+            assert accepted.data["dialog_id"] == dialog_id and accepted.data["type"] == "alert"
+            assert accepted.data["action"] == "accept" and accepted.data["url"] == url
             after = await worker.invoke("browser_read", {}, context)
             assert "pending_dialogs" not in after.data and "alert" in after.text
         finally:
@@ -255,7 +256,9 @@ def test_read_without_pending_shape_unchanged(tmp_path, base_url):
             url = await _navigate(worker, context, base_url)
             read = await worker.invoke("browser_read", {}, context)
             assert read.status == Outcome.OK and read.effect == Effect.NONE
-            assert read.data == {"url": url} and "untouched" in read.text
+            assert read.data["url"] == url and "untouched" in read.text
+            assert read.data["title"] == "dialog fixture" and len(read.data["content_sha256"]) == 64
+            assert read.data["content_chars"] > 0
         finally:
             await worker.close()
 

@@ -175,6 +175,17 @@ def _verification_files(workspace: str, paths: list[str]) -> dict[str, str]:
     return versions
 
 
+async def _page_evidence(page: "Page", text: str | None = None) -> dict[str, object]:
+    """Bounded page fingerprint for Run/action evidence; the model sees the text separately."""
+    body = text if text is not None else (await page.locator("body").inner_text())[:80_000]
+    return {
+        "url": page.url,
+        "title": await page.title(),
+        "content_sha256": hashlib.sha256(body.encode("utf-8")).hexdigest(),
+        "content_chars": len(body),
+    }
+
+
 class Worker:
     def __init__(self) -> None:
         self._playwright: Playwright | None = None
@@ -1017,12 +1028,13 @@ class Worker:
                     verification=page.url,
                     data={"url": page.url, "pending_dialogs": len(pending), "blocked_requests": blocked},
                 )
+            body = (await page.locator("body").inner_text())[:80_000]
             return ActionResult(
                 Outcome.OK,
-                (await page.locator("body").inner_text())[:80_000],
+                body,
                 Effect.APPLIED,
                 verification=page.url,
-                data={"title": await page.title(), "url": page.url, "blocked_requests": blocked},
+                data={**await _page_evidence(page, body), "blocked_requests": blocked},
             )
         if name == "browser_read":
             if pending:
@@ -1032,7 +1044,8 @@ class Worker:
                     json.dumps({"pending_dialogs": rows}, ensure_ascii=False),
                     data={"url": page.url, "pending_dialogs": cast(list[JSON], rows)},
                 )
-            return ActionResult(Outcome.OK, (await page.locator("body").inner_text())[:80_000], data={"url": page.url})
+            body = (await page.locator("body").inner_text())[:80_000]
+            return ActionResult(Outcome.OK, body, data=await _page_evidence(page, body))
         if name == "browser_dialog":
             if not pending:
                 raise ValueError("No native dialog is pending")
@@ -1068,7 +1081,12 @@ class Worker:
                 "Dialog responded",
                 Effect.APPLIED,
                 verification=page.url,
-                data={"dialog_id": entry.id, "type": entry.type, "action": action},
+                data={
+                    "dialog_id": entry.id,
+                    "type": entry.type,
+                    "action": action,
+                    "url": page.url,
+                },
             )
         if name in {"browser_click", "browser_fill"}:
             if pending:
@@ -1097,9 +1115,15 @@ class Worker:
                     "Browser action completed; a native dialog is pending — call browser_read then browser_dialog",
                     Effect.APPLIED,
                     verification=page.url,
-                    data={"pending_dialogs": len(pending)},
+                    data={"url": page.url, "pending_dialogs": len(pending)},
                 )
-            return ActionResult(Outcome.OK, "Browser action completed", Effect.APPLIED, verification=page.url)
+            return ActionResult(
+                Outcome.OK,
+                "Browser action completed",
+                Effect.APPLIED,
+                verification=page.url,
+                data=await _page_evidence(page),
+            )
         raise ValueError("Unknown browser capability")
 
     async def close(self) -> None:

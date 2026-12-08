@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "FIX-06"
+  ],
+  "source": "continuation objective: browser page verification evidence associated with Run/action",
+  "status": "implemented_scoped_passed",
+  "delivery": {
+    "defect": "浏览器页面核验只有模型可读的页面文本，没有可回查的持久证据：Run 详情/交付摘要无法说明看过哪个页面、页面标题与内容指纹，工作台只能看到模型描述。",
+    "fix": [
+      "browser_navigate/browser_read/browser_click/browser_fill/browser_dialog 的回执 data 增加 URL、标题、正文 SHA-256 与字符数（有界 80k 字符），由真实托管浏览器 worker 产生；对话文本不进入证据。",
+      "交付摘要新增 browser 列表与 counts.browser/counts.browser_failed：成功页面观测进入证据，失败的浏览器动作成为 browser_failed 缺项（影响 partial/needs_review），未知效果仍走既有 unknown_effect。",
+      "Run 详情新增 browser 投影（GET /runs/{id} 原样返回），与 delivery.browser 使用同一批动作回执；运行中也可查看。"
+    ],
+    "evidence": "test_worker_page_evidence_uses_real_chromium（真实 Chromium：navigate/read 返回 title/url/content_sha256/content_chars）；test_run_detail_exposes_browser_evidence_and_delivery_section（Run 详情与 delivery 均含 browser，navigate 动作可回查）；browser_evidence/delivery 单元用例覆盖失败动作缺项。"
+  },
+  "verification": {
+    "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_browser_evidence.py agent/tests/v2/core/test_v2_engineering_delivery.py agent/tests/v2/core/test_v2_engineering_fixes.py agent/tests/v2/core/test_v2_browser_dialog.py agent/tests/v2/core/test_v2_browser_url_floor.py agent/tests/v2/core/test_v2_dev_queue.py",
+    "passed": 60,
+    "failed": 0,
+    "seconds": 175.63,
+    "scope": [
+      "浏览器证据单元与真实 Chromium worker",
+      "交付摘要/缺项",
+      "Run 详情投影",
+      "浏览器 dialog/URL 底线回归",
+      "开发队列"
+    ]
+  },
+  "ui": "WorkWeb 活动快照交付用例单独运行通过（33.84 秒）；与多个真实 Chromium 用例并发时存在既有浏览器资源竞争抖动，全量时需按实际记录。",
+  "ruff": "check/format passed",
+  "remaining": [
+    "FIX-07 Hooks 工作台入口",
+    "FIX-08 内核评测采集",
+    "冻结源码默认离线全量"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "pushed": null
+  }
+}

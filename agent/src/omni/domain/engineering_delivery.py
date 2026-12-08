@@ -32,6 +32,8 @@ SHELL = "shell_execute"
 REPO_STATUS = "repo_status"
 REPO_DIFF = "repo_diff"
 REPO_APPLY = "repo_apply_patch"
+BROWSER_TOOLS = frozenset({"browser_navigate", "browser_read", "browser_click", "browser_fill", "browser_dialog"})
+MAX_BROWSER = 16
 
 MAX_ACTIONS = 200
 MAX_ITEMS = 24
@@ -57,6 +59,7 @@ MISSING_LABELS = {
     "file_changed_after_check": "检查后又改写了文件，最终版本未经核验",
     "file_unverified": "改动后没有读回或检查确认最终版本",
     "patch_conflict": "补丁因基线或工作区冲突未应用，现有改动已保留",
+    "browser_failed": "浏览器动作失败，页面核验证据未建立",
 }
 
 
@@ -124,6 +127,40 @@ def _patch_files(data: Mapping[str, JSON]) -> list[str]:
     return paths
 
 
+def _browser_evidence(actions: Sequence[Mapping[str, JSON]]) -> list[dict[str, JSON]]:
+    """Successful browser observations recorded by this run, bounded and de-duplicated by URL."""
+    rows: list[dict[str, JSON]] = []
+    seen: set[str] = set()
+    for action in actions:
+        tool = _bounded(action.get("tool"), 100)
+        if tool not in BROWSER_TOOLS or action.get("state") != "ok" or action.get("body_pruned_at"):
+            continue
+        data = _document(_document(action.get("result")).get("data"))
+        url = _bounded(data.get("url"), MAX_TARGET)
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        rows.append(
+            {
+                "action_id": _bounded(action.get("id"), 64),
+                "tool": tool,
+                "url": url,
+                "title": _bounded(data.get("title"), 200),
+                "content_sha256": _digest(data.get("content_sha256")),
+                "content_chars": data.get("content_chars") if type(data.get("content_chars")) is int else None,
+                "at": _stamp(action),
+            }
+        )
+        if len(rows) >= MAX_BROWSER:
+            break
+    return rows
+
+
+def browser_evidence(actions: Sequence[Mapping[str, JSON]]) -> list[dict[str, JSON]]:
+    """Run-detail projection: browser page observations are receipts, not model prose."""
+    return _browser_evidence(actions)
+
+
 def engineering_delivery(
     actions: Sequence[Mapping[str, JSON]],
     *,
@@ -140,6 +177,8 @@ def engineering_delivery(
     nothing is inferred from the model's prose.
     """
     files: dict[str, dict[str, JSON]] = {}
+    browser: list[dict[str, JSON]] = []
+    browser_failed = 0
     checks: list[dict[str, JSON]] = []
     patches: list[dict[str, JSON]] = []
     pending: list[dict[str, JSON]] = []
@@ -157,6 +196,22 @@ def engineering_delivery(
             continue
         if state == "unknown" or effect == "unknown":
             pending.append({"code": "unknown_effect", "action_id": identity, "tool": tool})
+            continue
+        if tool in BROWSER_TOOLS:
+            if state == "ok" and not action.get("body_pruned_at"):
+                evidence = _browser_evidence([action])
+                if evidence and evidence[0]["url"] not in {row["url"] for row in browser}:
+                    browser.append(evidence[0])
+            elif state == "error":
+                browser_failed += 1
+                pending.append(
+                    {
+                        "code": "browser_failed",
+                        "action_id": identity,
+                        "tool": tool,
+                        "detail": MISSING_LABELS["browser_failed"],
+                    }
+                )
             continue
         if tool not in _ENGINEERING_TOOLS or state not in {"ok", "error"}:
             continue
@@ -397,8 +452,11 @@ def engineering_delivery(
         "patches": cast(JSON, patches[-MAX_ITEMS:]),
         "checks": cast(JSON, pairs[-MAX_ITEMS:]),
         "pending": cast(JSON, pending[-MAX_PENDING:]),
+        "browser": cast(JSON, browser[-MAX_BROWSER:]),
         "counts": {
             "files": len(files),
+            "browser": len(browser),
+            "browser_failed": browser_failed,
             "verified_files": verified_files,
             "checks": len(groups),
             "failed_checks": failed_unresolved,
