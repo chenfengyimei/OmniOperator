@@ -1,0 +1,69 @@
+{
+  "date": "2026-12-08",
+  "batch": ["UNIFY", "UI-V3", "WorkWeb-integration"],
+  "status": "development_delivered_integrated_to_v2",
+  "record": "docs/v/WORKWEB_UNIFY_2026-12-08.md",
+  "spec": "docs/v/design/WORKWEB_UI_COMPONENTS.md",
+  "integration": {
+    "v2_base": "f51846ae3d946a29b8cd0bffd2b37c1c60f1897f",
+    "workweb_unify_complete_snapshot": "8c35eac6d6789aa27bba349354462ffc0ad0a8ae",
+    "merge_commit": "50714bb5",
+    "merge_parents": ["f51846ae", "8c35eac6"],
+    "conflicts_resolved": 40,
+    "staged_files": 55,
+    "resolution_policy": "后端取 v2（schema／DEV-01..09 工程交付／dev-receipts 评审修复／OWA／上下文压缩锚点），UI 与 MCP 来源（Monika 伴侣）特性取 unify；engine／http／repository／ports 同时保留 task_key＋mcp_source＋task_binding 与 handoff＋companion 双通知；tasks.json 按 UNIFY 取 unify、DEV 取 v2；HANDOFF／MASTER_PLAN／W17／W18／W23_W25／HANDOFF_PROMPT／API_MAP 取 v2 主线集成版；索引与状态页再生",
+    "complete_snapshot_scope": "8c35eac6 收拢主仓 232 项未提交 WorkWeb 工作：13 个页面模块（work-board／media-page／configuration-page／ticket-page／delivery-page／review-page／administration-pages／owner-panels／proactive-rules／schedule-history／offline-guide／offline-command-help／bilibili-risk）、runtime_tools.py、约 40 个 test_workweb_*.py、UNIFY 皮肤与组件规范、Monika 桌面伴侣计划与证据；.gitignore 增 /mn/"
+  },
+  "combined_files_sha256": {
+    "agent/src/omni/application/engine.py": "d0b6c9a33b391611646be765e91c02f7fe4791fffcfc39895ca186372be9f8ef",
+    "agent/src/omni/adapters/http.py": "ed8c8ecf1b5429045650a6ac9718813e3b2d60eddd9e2a2c89a9ba790f38a940",
+    "agent/src/omni/adapters/persistence/repository.py": "6ecb32d22c5126191cbdf6042d6e1790bc474209954c0d6a5ed9a6b9c0cd9aa7",
+    "agent/src/omni/application/ports.py": "935d30b479fc1ce46cf8dd03e71aeca17501458fa8d31e8565327da49871c613",
+    "agent/src/omni/application/context.py": "404e4138ff12b12c4eda24ea752dfe4fe78183b668d19be2f9d2b00fbd256435",
+    "WorkWeb/ui/components.css": "89a00b06de71122c35510ec83f83a16babdd6dc5dff12fe6312d858bcd37d80d"
+  },
+  "combined_files_note": "components.css 哈希与 workweb-unify-2026-12-08.json 一致，UI 皮肤层按 unify 已验收快照原样并入；后端五文件为 v2＋unify 合并终版",
+  "verified": {
+    "dev_regressions": {
+      "files": "dev-receipts 评审修复＋工程交付核心回归",
+      "passed": 51,
+      "failed": 0,
+      "seconds": 87.13
+    },
+    "unify_guards_and_owa_engineering": {
+      "files": "test_workweb_components／test_workweb_token_source／test_v2_omniweave_engineering_binding／test_v2_engineering_delivery／test_v2_omniweave_engineering_split",
+      "passed": 35,
+      "failed": 0,
+      "seconds": 106.07
+    },
+    "owa_http_backend": {
+      "files": "test_v2_omniweave_jobs／campus／http／receipt_resume／watchdog",
+      "passed": 72,
+      "failed": 0,
+      "seconds": 979.50,
+      "note": "覆盖 MCP 来源回合、崩溃恢复、Worker 作业、campus 全链、router 交付与产物版本"
+    },
+    "workweb_ui": {
+      "files": "test_workweb_ui／mcp／api_parity／runtime_tool_drafts／queue",
+      "passed": 92,
+      "failed": 0,
+      "seconds": 471.17,
+      "note": "主壳／MCP（含 oauth 回环）／API  parity／运行时工具草稿／开发队列；默认 loadfile 4-worker"
+    },
+    "total_targeted_passed": 250,
+    "static_checks": "合并后导入通过；engine role_notice 同时含 MCP companion 与 v2 handoff（817-822／870-882）；http 保留 HTTPException＋task_key Query＋MCPSourceInput；repository request_fingerprint 合并 task_binding＋mcp_source；ports 保留 run_execution_source 与 mcp_run_tool_names；tasks.json JSON 校验通过",
+    "full_suite": "按所有者豁免（feedback-targeted-testing）；本批源码尚未被全量覆盖，留发布冻结集成收尾",
+    "visual_acceptance": "UI 字节与 unify 已验收快照一致（components.css 哈希相同），继承 UNIFY 视觉矩阵 15/15 no_overflow＋三主题对比度 AA；本批 WorkWeb UI 92 项为合并后渲染冒烟"
+  },
+  "remaining_gaps": [
+    "全量验证留发布冻结集成收尾；本批源码尚未被全量覆盖",
+    "MCP 来源（Monika 伴侣）特性无专属单测，由 OWA http 72＋WorkWeb UI mcp 间接覆盖；后续可补来源回合专项",
+    "真实模型、双机、容器与正式验收仍待外部条件"
+  ],
+  "git": {
+    "merge_commit": "50714bb5",
+    "task_branches_local_only": ["workweb-unify", "dev-receipts"],
+    "push_target": "v2＋master 两库（Gitee origin 镜像 GitHub）",
+    "pushed": "pending"
+  }
+}
