@@ -120,5 +120,21 @@
       "owa-validation",
       "tool-output-budget"
     ]
+  },
+  "residue_sweep": {
+    "method": "全仓深度排查：git stash list／所有工作树未提交+未跟踪扫描／19 本地分支对 v2 祖先与内容核实／git fsck 游离提交／逐 stash 文件在 v2 存在性",
+    "lost_development": "无。所有分支内容已在 v2；5 个 stash（Nov-28/30）均已取代（基提交在 v2 历史、项目文件都在 v2、stash@{4} 的 P5-c 分口径账本已在 v2 完成 state_schema v15+usage.py、stash@{3} 已被 f6a5c5be/f7e41be2 收编）；59 个游离提交为历史碎片（删除分支 codex/architecture-v2/owa-recovery 的孤儿 WIP stash〔3-4 父〕、amend/rebase 重复〔W17 候选×7、CHANGELOG×6〕、候选冻结快照），其功能模块 persona_growth/reflection/visual_subagent/X11 frame 裁剪都在 v2；最新游离提交 Dec-07，无本批丢失",
+    "stashes_dropped": 5,
+    "stash_shas": [
+      "ced5605c",
+      "fb298dda",
+      "23ecf8ad",
+      "52999d6f",
+      "f3e3db83"
+    ],
+    "dangling_commits_pruned": 59,
+    "artifact_removed": "pytest-of-cy/",
+    "preserved": "stale v2 工作树 OmniOperator-v2-integration-683a25d0 及其暂存的过时 Nov-29 检查点批注（OMNIWEAVE-HANDOFF-PROMPT.md，blob 69d498d6；gc 前 prune dry-run 确认受工作树索引保护，gc 后仍存在）",
+    "post_cleanup": "git gc --prune=now 后：游离提交 0、stash 0、master a646a577、14 工作树完整、主仓干净"
   }
 }
