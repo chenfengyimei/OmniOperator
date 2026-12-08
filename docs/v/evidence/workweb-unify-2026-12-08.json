@@ -72,7 +72,7 @@
     "全量验证留发布冻结集成收尾（HANDOFF 纪律）；本批源码尚未被全量覆盖",
     "批 B/C 跑于精修前后混合源码：精修仅 CSS 视觉层（nowrap/图标化/列宽/mix），不改变其断言面；几何面由守卫＋ui 子集＋视觉矩阵复钉",
     "配置/核查/工单对话框本体由业务专项与组件守卫覆盖；视觉矩阵截到目录详情卡与设置对话框",
-    "未经用户授权不 commit"
+    "用户授权后已提交推送分支 workweb-unify（工作 94b833cf／台账 28176068），主线未合并"
   ],
   "local_artifacts_sha256": {
     "unify-visual-final.log": {"sha256": "f7c2ebd8899059450aef975719010415a8cd207b9f3b45d4f0875e79981f160b", "bytes": 733},
@@ -91,9 +91,13 @@
     "unify-visual/unify_settings_390_light.png": {"sha256": "8b6d14e29faa3aff5ed34340e4d171d90a215ae52ce11436781e67220cb8e35e", "bytes": 48532}
   },
   "git": {
-    "branch": "master",
-    "commit": null,
-    "pushed": null,
-    "scope": "shared worktree snapshot; uncommitted (no user authorization); includes parallel sessions' uncommitted changes; mainline untouched"
+    "branch": "workweb-unify",
+    "work_commit": "94b833cf23e442b92bc152ec3d251fdbf1dc9537",
+    "commit": "28176068d07e27ac8a2405736c2fe6d17945030d",
+    "pushed": {
+      "gitee": "https://gitee.com/chenfengloveyuri/OmniOperator/tree/workweb-unify",
+      "github": "https://github.com/chenfengyimei/OmniOperator/tree/workweb-unify"
+    },
+    "scope": "shared worktree snapshot; index.html/workspace.css 含其他会话未提交区块；board.css 等五页面 CSS 与公共 review/ok 令牌为看板批遗留未提交文件（index 链接与映射依赖，随本批入库）；其余 234 项其他会话修改保留未提交；主线未合并"
   }
 }

@@ -1,6 +1,6 @@
 # WorkWeb UI 风格统一与 UI 开发规范（UNIFY 批）
 
-日期：2026-12-08。共享工作树快照：本批改动未提交，工作树同时含其他会话未提交修改；`index.html` 与 `workspace.css` 的哈希为快照值（含对方区块），主线未合并。
+日期：2026-12-08。共享工作树快照：本批经用户授权提交推送（分支 `workweb-unify`）；工作树同时含其他会话未提交修改；`index.html` 与 `workspace.css` 的哈希为快照值（含对方区块），主线未合并。
 
 ## 背景与方向
 
@@ -51,4 +51,4 @@
 
 ## 台账
 
-evidence：`docs/v/evidence/workweb-unify-2026-12-08.json`；tasks.json UI-V3 next 追加＋evidence 登记；新增文件后跑 `scripts/project_index.py` 与 `scripts/task_status.py`。未经用户授权不 commit。
+evidence：`docs/v/evidence/workweb-unify-2026-12-08.json`；tasks.json UI-V3 next 追加＋evidence 登记；新增文件后跑 `scripts/project_index.py` 与 `scripts/task_status.py`。用户授权后提交推送：分支 `workweb-unify`，工作提交 `94b833cf`、台账提交 `28176068`，已推 Gitee 与 GitHub（共享工作树快照，主线未合并；其他会话 234 项未提交修改保留）。
