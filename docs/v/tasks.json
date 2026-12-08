@@ -1,26 +1,103 @@
 {
-  "summary": "OWA 功能闭环迭代：调度 auto 只读、桌面动作回执落账、浏览器 Body、多 Trigger 订阅续接、终端 Body 五条链路均已提交并验证；当前源码合并专项 253 项通过；本轮进度与接续提示词已更新。72 小时采样持续运行。余项：Android Body 链路、GitHub 推送凭据。",
+  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务已排入 DEV-01 至 DEV-09，先做 DEV-01.1 的工程交付证据。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
-    "summary": "候选 7022d6fb 在本机隔离实例完成新装、跨 schema 升级、备份恢复和保留数据卸载。Windows 用户域服务的 14 步注册、启动、状态、停止、卸载回执属于 30bea914。干净机仍需使用最终产物复验，登记 wheel SHA、PID 和就绪回执。"
+    "summary": "候选 d6bf8d44 的同一 wheel 通过本机隔离新装、启动器、v2_0067 到 v2_0068 升级、备份恢复和保留数据卸载，包内业务 UI 12 项通过。干净 Windows 系统服务验收仍待取得，全量结论见 RC。"
   },
   "requirements": [
     {
+      "id": "DEV-01",
+      "title": "工程交付证据与修复后判定",
+      "status": "waiting_for_development_completion",
+      "next": "从 01.1 开始，在现有 Run 详情关联目标、文件版本和检查动作，接着做 01.2–01.3。先红后绿的修复可追溯两次尝试和最终版本，错测、晚改与未知效果保留缺项。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-02",
+      "title": "本地仓库、终端、测试与浏览器",
+      "status": "waiting_for_development_completion",
+      "next": "先做 02.1 的 Git 基线、未提交差异和隔离工作区，再接按范围运行的命令、页面核验与补丁交付。与 DEV-01 合并结果时核对测试对应版本和既有用户改动。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-03",
+      "title": "持久计划、长作业与故障恢复",
+      "status": "waiting_for_development_completion",
+      "next": "从 03.1 的验收条件、计划修订和下一步开始，接入失败分类、让出容量和检查点。联调 DEV-01，将派发前、已结算和效果未知的中断分别恢复到可解释状态。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-04",
+      "title": "项目上下文与跨会话接手",
+      "status": "waiting_for_development_completion",
+      "next": "从 04.1 用已有摘要、待办与产物生成有来源的接手摘要。连通压缩、重启、新会话、Worker 授权及擦除失效，可独立于仓库执行器开发。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-05",
+      "title": "多 Agent 仓库分工与结果交付",
+      "status": "waiting_for_development_completion",
+      "next": "从 05.1 在既有 OWA 工单绑定编码与核验职责。由 DEV-02、DEV-03、DEV-04 提供工作区版本、计划修订与接手摘要，汇合定向通信、冲突补丁与一次最终交付。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-06",
+      "title": "MCP、技能、自定义工具与可配置 Hooks",
+      "status": "waiting_for_development_completion",
+      "next": "从 06.1 的工程任务扩展绑定接到 06.2 的首个只读 Hook。沿用工具目录和逐次授权，完成去重、撤权、失败处理与回滚，独立交付。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-07",
+      "title": "执行环境隔离、授权与审计",
+      "status": "waiting_for_development_completion",
+      "next": "先做 07.1 的执行环境选择与能力探测，再实现受限容器执行及取消回收。无引擎时先交付提供者和不可用路径，真实隔离边界另行实证。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-08",
+      "title": "已配对远程机器的工程执行",
+      "status": "waiting_for_development_completion",
+      "next": "先做 08.1–08.2 的显式配对与本机双进程正式传输。结合 DEV-02、DEV-07 验证仓库检查和产物。第二台机器就绪后再做跨机复验与断连对账。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
+      "id": "DEV-09",
+      "title": "长期开发队列与真实任务交付",
+      "status": "waiting_for_development_completion",
+      "next": "先做 09.1 的本机任务接续和等待原因，联入 DEV-01、DEV-02、DEV-03。继续接入已就绪的协作、扩展、隔离和远端能力，记录自主交付与人工接管。正式长跑归原发布台账。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": []
+    },
+    {
       "id": "RC",
       "title": "候选与离线回归",
-      "status": "waiting_for_development_completion",
-      "next": "被测源码 7022d6fba124059e62d28fb2dd0eb868fd8889e8。本次拟晋级提交 1b61bb1b8671522fbac8cdd779f9e619cae3afb8，冻结后为收尾文档变更。同源 JUnit 8943 项完整匹配，8915 通过、0 失败、28 跳过。候选闸门因零跳过要求阻塞。继续按各任务核对干净 Windows、Mac/Linux 原生与平台包、真实场景和 72 小时验收。",
+      "status": "code_audit_in_progress",
+      "next": "W17 四项失败已复核：失败入队反馈与人物重命名冲突提示是真实界面竞态并已修复（各补确定性并发回归）；两条交付失败经并发采样证实为四 worker 下交付管线时延逼近原超时，界面显示顺序无缺陷。候选 d6bf8d44 的同源全量 9211 项为 9181 通过、2 失败（与本批无关的负载偶发）、28 跳过；候选闸门在 Windows 因平台跳过无法满足零跳过，其余闸门报告齐全。下一步按台账补外部平台、真实账号设备与 72 小时回执。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-candidate-05b44447-2026-11-24.json",
         "docs/v/evidence/plugin-architecture-final-2026-11-25.json",
-        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json",
+        "docs/v/WORKWEB_W17_2026-12-05.md",
+        "docs/v/evidence/workweb-w17-2026-12-05.json",
+        "docs/v/WORKWEB_W18_2026-12-07.md",
+        "docs/v/evidence/workweb-w18-2026-12-07.json",
+        "docs/v/WORKWEB_HANDOFF_PROMPT.md"
       ]
     },
     {
       "id": "SOAK",
       "title": "连续 72 小时",
       "status": "waiting_for_external_acceptance",
-      "next": "最终候选 7022d6fb 缺 72 小时通过回执。旧 Mac wheel dec4e828… 的采样自 2026-11-29 15:18 开始，交接时 120 个样本通过，最早 2026-12-02 15:18 满 72 小时，时间均为 UTC+8。旧 Windows 采样归属 05b44447。",
+      "next": "等待候选 d6bf8d44 对应的正式实例、已授权任务和采样限额。旧 Mac 和 Windows 的样本随各自候选留档。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-candidate-05b44447-2026-11-24.json",
         "docs/v/MACOS-CLOSEOUT-2026-11-29.md"
@@ -30,11 +107,28 @@
       "id": "WIN",
       "title": "Windows 干净机",
       "status": "waiting_for_external_acceptance",
-      "next": "统一候选已在 Windows 本机隔离目录复验官方包生命周期。干净 Windows 仍需复验实际服务注册、启动、停止、卸载、端口清理及数据保留。",
+      "next": "候选 d6bf8d44 的同一 wheel 在 Windows 本机隔离目录验证新装、启动器、跨结构升级、备份恢复和卸载。干净 Windows 仍需实际服务注册、启动、停止、卸载、端口清理及数据回执。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-clean-machine-kit-dae24cf7-2026-11-24.json",
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-service-chain-current-30bea914-2026-11-24.json",
-        "docs/v/evidence/v2-windows-integration-2026-11-29.json"
+        "docs/v/evidence/v2-windows-integration-2026-11-29.json",
+        "docs/v/evidence/workweb-w17-2026-12-05.json"
+      ]
+    },
+    {
+      "id": "MONIKA-DESKTOP",
+      "title": "Monika 桌面立绘与分段回复",
+      "status": "implemented_scoped_passed",
+      "next": "0.1.6 已接回本机原会话。修复其他软件在前台时拖动被提前取消，使用 Windows 鼠标事件移动和保存位置。35 项插件测试通过，隔离 V2 复验另一进程窗口上方的拖动与同会话收发，空缓存离线安装回滚通过。验证范围为插件和直接调用方，主仓全量待独立验收。",
+      "contract": "docs/v/MONIKA_DESKTOP_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/monika-desktop-0.1.6-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.5-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.4-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.3-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.2-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-0.1.1-2026-12-02.json",
+        "docs/v/evidence/monika-desktop-2026-12-02.json"
       ]
     },
     {
@@ -57,7 +151,7 @@
       "id": "MAC",
       "title": "macOS 交付",
       "status": "implemented_scoped_passed",
-      "next": "owa-completion 候选 0d88c4ea 的同源 arm64 helper（双 Swift 门禁 9+8 通过、严格签名、cdhash 留档）、wheel 41c018a6…、104 wheel 依赖包、离线新装 verified 与预检六项全绿已登记；该候选 72h 采样 2026-11-30 00:36 UTC+8 起采（截止 2026-12-03 00:36），输出本机 temp/build/owa-closeout/soak-72h。固定路径 ~/Applications helper 仍为旧候选，更新与 TCC 重授权待所有者执行；旧候选采样按原配置继续。",
+      "next": "owa-completion 候选 0d88c4ea 的同源 arm64 helper（双 Swift 门禁 9+8 通过、严格签名、cdhash 留档）、wheel 41c018a6…、104 wheel 依赖包、离线新装 verified 与预检六项全绿已登记；该候选 72h 采样 2026-11-30 00:36 UTC+8 起采（截止 2026-12-03 00:36），输出本机 temp/build/owa-closeout/soak-72h。固定路径 ~/Applications helper 仍为旧候选，更新与 TCC 重授权待所有者执行；旧候选最终采样回执待从原生环境核实。WorkWeb d6bf8d44 仍需同源 arm64 安装、桌面故障链与 TCC 回执。",
       "evidence": [
         "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-scope-2026-11-24.json",
         "docs/v/evidence/v2-macos-candidate-2026-11-28.json",
@@ -73,18 +167,24 @@
       "id": "LINUX",
       "title": "Linux 图形会话",
       "status": "waiting_for_external_acceptance",
-      "next": "在有 portal 的真实 Wayland 会话验证观察、授权和撤回；X11 复核受支持窗口的按键及有限文本追加。",
+      "next": "候选 d6bf8d44 的同一 wheel（cde4dbf3…）已在 WSL2 Ubuntu 复验离线新装、启动器、默认 WorkWeb、旧 /v2/ 入口、目录 v36 与保留数据卸载，数据保留、候选移除、依赖清单哈希一致。本机 Docker Desktop 引擎尝试启动失败：com.docker.service 未运行且当前会话无权限启动，engine 超过 10 分钟无响应；镜像构建与运行仍待外部平台。真实 Wayland portal 与 X11 桌面会话待原生 Linux 环境。",
       "evidence": [
-        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-scope-2026-11-24.json"
+        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-release-scope-2026-11-24.json",
+        "docs/v/evidence/workweb-w17-2026-12-05.json",
+        "docs/v/WORKWEB_W18_2026-12-07.md",
+        "docs/v/evidence/workweb-w18-2026-12-07.json",
+        "docs/v/WORKWEB_W19_W20_W21_2026-12-07.md",
+        "docs/v/evidence/workweb-w19-w21-2026-12-07.json"
       ]
     },
     {
       "id": "MEDIA",
       "title": "可选媒体依赖",
       "status": "implemented_scoped_passed",
-      "next": "最终包分别验证默认安装的缺组件提示、[asr] 安装的解帧及转写；记录平台和素材。",
+      "next": "候选 9aac6190 的 wheel 的 Windows 默认安装回报缺组件；[asr] 安装解码音频、从本地视频提取 3 帧，并用固定模型离线转写中英文合成语音。空模型缓存回报缺离线模型。真实语音质量随发布矩阵核对。",
       "evidence": [
-        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-media-asr-install-2026-11-24.json"
+        "https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-media-asr-install-2026-11-24.json",
+        "docs/v/evidence/workweb-w17-2026-12-05.json"
       ]
     },
     {
@@ -160,10 +260,11 @@
     {
       "id": "UI-V3",
       "title": "OmniOperator 新 Agent 工作台",
-      "status": "development_in_progress",
-      "next": "W05.3 凭据登记／轮换／核查完成（2026-12-01 Windows，实现与台账同批）。凭据区在实例连接面板（设置对话框新增凭据 section）：登记引用（POST /credentials/register，允许未来尝试使用、不读密钥）、写入／轮换（PUT /credentials?reference=，输入先清空、成功后确认记录、失败不残留密钥）、删除（DELETE，二次确认模式：第一次点击只武装按钮 5 秒内再点才执行）、核查（仅 unknown 状态：结论 allow_current/revoke + 必填依据，用详情快照的修订/代次/指纹/策略提交；核查表单平时收起、unknown 自动展开——对齐旧 credentials.js 渐进披露）。状态四态显示（ready/changing/unknown/revoked）+ 操作与核查历史（operations/reviews）；页面只管授权状态，明示不证明密钥或账号有效，密钥值不进任何浏览器存储。服务端语义核验：保存 model/channel/mcp 配置即登记引用占位；存储不可用（503 credential_store_unavailable）→ 操作 settle unknown → 引用「待人工核查」并阻塞后续使用，直到显式核查。证据：test_workweb_credentials.py 3 用例两连跑全绿（登记+写入+backend 实际收到值+密钥不泄漏、失败→unknown→核查自动展开→提交恢复 ready、删除二次确认+backend 值清除）。本卡 UI 缺陷修复两处：凭据状态行被列表/详情刷新覆盖（成功文案改为刷新后写）；policy 字段误用 record() 包装字符串导致核查 422（改 text()）。测试要点：register 成功后引用输入框被清空，再次写入需重填或从列表选择；select_option 后写入不必等详情（列表选中项兜底解析引用名）；detail 加载的稳定标志是 tech 行（修订/代次/指纹，只有详情加载写它）；readonly 负载 flake 依然存在，GET 重试 helper 沿用。next：W05.4 路由、档位预留、预算、内核开关——打开旧 web/ui/v2/routing.js 与 agent/tests/v2/ui/test_v2_routing_ui.py，查 WORKWEB_API_MAP.md 的 routing 路由（GET/PUT /agents/{id}/routing、RoutingInput revision+value、runs/{id}/routing 只读快照）；验收动作：改路由一项后回读完整值并核对其他字段，409 留草稿其他字段原值回读。",
+      "status": "implemented_scoped_passed",
+      "next": "UNIFY 批已交付（2026-12-08，未提交，共享工作树快照）：WorkWeb 全界面组件语言统一——新增 components.css 统一皮肤层（按钮 36/28/40 档、输入/select/textarea 单点配方、搜索容器、chip/badge、callout、dialog 族、触靶升档），令牌结构层补 --text-10/11、--radius-xs、--control-h 族、--disabled-opacity 并删玻璃死令牌；七页面 CSS 只留布局与状态语义；扁平红线固化（实色壳、投影仅浮层、禁 blur/sheen/glow/translateY）；唯一焦点环保留 pointer 抑制二态；选中＝浅底＋墨字＋650。规范文档 WORKWEB_UI_COMPONENTS.md（令牌表/组件目录/新增流程/验收/判例例外）＋MASTER/STANDARD/DESIGN_SYSTEM 同步。精修：按钮标签 nowrap、≤520 设置图标化、看板列 minmax(140px,1fr)＋板内横向滚动（修看板批 1000px 既成缺口）、review/ok 状态文字 color-mix(tone 60%, ink) 保 AA、视觉探针 lum 自适应 color(srgb 0–1)。验证：守卫＋组件 13 过 12.49s、ui 几何子集 6 过 46.03s、批 A 79 过 576.60s、批 B 105 过 1015.88s、批 C 47 过 528.55s；视觉 4 视口×3 主题＋live×3 共 15 组 no_overflow 全 True、对比度三主题全 ≥4.5；board/flat 回归全 True。全量留发布冻结。见 [UNIFY 记录](WORKWEB_UNIFY_2026-12-08.md) 与 [证据](evidence/workweb-unify-2026-12-08.json)。W23–W25 已交付，开发队列清空：插件与 MCP 工具从「可用工具 → 填写参数」按公开字段生成可编辑草稿，生成前复核 Agent／会话／档位／授权／定义／插件快照；搜索换词立即撤旧请求，分页按 list_version 发现授权或工具集合变化后撤页并从起点重读；选中插件工具在参数表单打开与确认时只读核对所选修订缓存（verified／drift_confirmed／cache_missing／not_authorized），漂移阻止写草稿，缓存缺失沿用执行中重建路径。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告。正式验收、全量、候选冻结、打包与真机按约定暂缓。见 [W23–W25 记录](WORKWEB_W23_W25_2026-12-07.md) 与 [证据](evidence/workweb-w23-w25-2026-12-07.json)；节点分支 `workweb-w23-w25`，提交 `bf879972d3011e454d2f1ec8f5900354a3213fe0`，已推送 Gitee 与 GitHub（共享工作树快照，主线未合并）。W22 已交付：发送前按 Agent／会话／档位／有效授权只读查询工具与公开参数（GET /runtime-tools，不创建会话或 Run；新会话可查，跨 Agent、私有 Worker／Ticket 会话 404，QQ 会话只读不可用）；主会话工具条「可用工具」与「全部功能 → 动态工具与回合专属工具」打开同一面板；公开参数展示、搜索、分页，files_read／files_write／files_search／browser_*／visual_subagent 复用既有预填表单只写可编辑草稿，由用户显式发送并走原 Run。开发专项 59 项通过（HTTP 授权范围与 OpenAPI 对照、API 对照、目录守卫、目录浏览器、默认入口路径），另关键复跑 3 项；Pyright 521 文件 0 错误 0 警告，Ruff／格式通过。目录 v37 共 173 项，按去向 161 原生／6 会话预填／3 只读／3 离线／0 待合同；OpenAPI 274 操作／223 路径。正式验收、全量、候选冻结、打包与真机按要求暂缓。W19–W21 已交付：MCP 授权链接只随当前服务器显示，切换即撤下文案、href 与状态，回环后可重连复查；主会话 Run 快照显示本轮实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验无新阻断。目录 v36 共 173 项，按去向 160 原生／6 会话预填／3 只读／3 离线／1 待合同（运行前动态枚举）。W19–W21 已冻结候选 3d47cae2 并从独立检出完成同源全量（9213 收集、9185 通过、0 失败、28 项 Windows 平台跳过、4344.19 秒）、候选闸门（7/8；唯一 blocker 为零跳过要求与 Windows 平台跳过冲突）、包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内业务 14 项。外部平台、真实账号设备与 72 小时条件见 RC、WIN、MAC、LINUX、SOAK 与候选记录。W18 候选 d6bf8d44 的历史结果见 RC。进展／任务看板已交付并在合并树复验（见 WORKWEB_BOARD_2026-12-07）：五列状态卡片、搜索与状态筛选、展开复用执行记录与配置快照，配色 teal／amber／review／ok／danger 走令牌单源；任务页仍为会话 todos 只读投影，无新建入口。 WorkWeb 主会话已接入模型额度、限流、计费与鉴权失败提醒，提醒随回合保留。模型流、内核回退与压缩、HTTP、WorkWeb 会话及队列共 90 项专项通过，其中额度回执与会话提醒在 Windows 开发工作树复验；Edge 四视口三主题验收。本批源码的全量验证待后续集成。 审批过期时主会话保留「审批已超时」，调用过程标明待审批的工具未执行。超时、允许及拒绝 3 项浏览器专项通过，Edge 四视口三主题复验。 短窗口优先显示审批和澄清卡片，输入区可随会话滚动到达。布局、允许、过期与澄清 4 项浏览器专项通过，Edge 完成四个标准视口和两个短视口的三主题复验。",
       "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
       "evidence": [
+        "docs/v/WORKWEB_MASTER_PLAN.md",
         "docs/v/WORKWEB_UI_ROADMAP.md",
         "docs/v/WORKWEB_COVERAGE.md",
         "docs/v/WORKWEB_API_MAP.md",
@@ -184,7 +285,71 @@
         "../../agent/src/omni/adapters/http.py",
         "../../agent/tests/v2/ui/test_workweb_token_source.py",
         "../../agent/tests/v2/ui/test_workweb_session_head.py",
-        "../../WorkWeb/preview.py"
+        "../../WorkWeb/preview.py",
+        "docs/v/WORKWEB_REMAINING_WORK.md",
+        "docs/v/evidence/workweb-w053-audit-2026-12-01.json",
+        "../../agent/tests/v2/ui/test_workweb_credentials.py",
+        "docs/v/WORKWEB_REVIEW_FIXES_2026-12-01.md",
+        "docs/v/evidence/workweb-review-fixes-2026-12-01.json",
+        "docs/v/WORKWEB_W055_2026-12-01.md",
+        "docs/v/evidence/workweb-w055-2026-12-01.json",
+        "../../agent/tests/v2/ui/test_workweb_configuration.py",
+        "docs/v/WORKWEB_W061_2026-12-01.md",
+        "docs/v/evidence/workweb-w061-2026-12-01.json",
+        "../../agent/tests/v2/ui/test_workweb_tickets.py",
+        "docs/v/WORKWEB_W062_2026-12-01.md",
+        "docs/v/evidence/workweb-w062-2026-12-01.json",
+        "../../agent/tests/v2/ui/test_workweb_decisions.py",
+        "docs/v/WORKWEB_W063_2026-12-02.md",
+        "docs/v/evidence/workweb-w063-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_reviews.py",
+        "docs/v/WORKWEB_W064_2026-12-02.md",
+        "docs/v/evidence/workweb-w064-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_jobs.py",
+        "docs/v/WORKWEB_W081_2026-12-02.md",
+        "docs/v/evidence/workweb-w081-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_people.py",
+        "docs/v/WORKWEB_W082_2026-12-02.md",
+        "docs/v/evidence/workweb-w082-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_people_documents.py",
+        "docs/v/WORKWEB_W083_2026-12-02.md",
+        "docs/v/evidence/workweb-w083-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_persona_growth.py",
+        "docs/v/WORKWEB_W084_2026-12-02.md",
+        "docs/v/evidence/workweb-w084-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_reflections.py",
+        "docs/v/WORKWEB_W085_2026-12-02.md",
+        "docs/v/evidence/workweb-w085-2026-12-02.json",
+        "../../agent/tests/v2/ui/test_workweb_review_batches.py",
+        "docs/v/WORKWEB_CLOSEOUT_2026-12-05.md",
+        "docs/v/evidence/workweb-closeout-2026-12-05.json",
+        "agent/tests/v2/ui/test_workweb_media.py",
+        "docs/v/WORKWEB_W12_2026-12-05.md",
+        "docs/v/evidence/workweb-w12-2026-12-05.json",
+        "docs/v/WORKWEB_W13_2026-12-05.md",
+        "docs/v/evidence/workweb-w13-2026-12-05.json",
+        "docs/v/WORKWEB_W14_2026-12-05.md",
+        "docs/v/evidence/workweb-w14-2026-12-05.json",
+        "docs/v/WORKWEB_W15_2026-12-05.md",
+        "docs/v/evidence/workweb-w15-2026-12-05.json",
+        "docs/v/WORKWEB_W16_2026-12-05.md",
+        "docs/v/evidence/workweb-w16-2026-12-05.json",
+        "docs/v/WORKWEB_W17_2026-12-05.md",
+        "docs/v/evidence/workweb-w17-2026-12-05.json",
+        "docs/v/WORKWEB_W18_2026-12-07.md",
+        "docs/v/evidence/workweb-w18-2026-12-07.json",
+        "docs/v/WORKWEB_W19_W20_W21_2026-12-07.md",
+        "docs/v/evidence/workweb-w19-w21-2026-12-07.json",
+        "docs/v/WORKWEB_BOARD_2026-12-07.md",
+        "docs/v/evidence/workweb-board-2026-12-07.json",
+        "docs/v/WORKWEB_W19_W21_CANDIDATE_2026-12-07.md",
+        "docs/v/evidence/workweb-w19-w21-candidate-2026-12-07.json",
+        "docs/v/WORKWEB_W22_2026-12-07.md",
+        "docs/v/evidence/workweb-w22-2026-12-07.json",
+        "docs/v/WORKWEB_W23_W25_2026-12-07.md",
+        "docs/v/evidence/workweb-w23-w25-2026-12-07.json",
+        "docs/v/WORKWEB_UNIFY_2026-12-08.md",
+        "docs/v/evidence/workweb-unify-2026-12-08.json"
       ]
     },
     {
@@ -262,9 +427,10 @@
       "id": "WIN-SYNC",
       "title": "Windows 与 Mac 最新提交同步核对",
       "status": "implemented_scoped_passed",
-      "next": "2026-11-30 Windows：三个本地工作树已快进至 b0e8accd86031002fc5a2ad119906d571537d359，master/v2 与 Gitee 同点。保留原 stash、全部未提交 WorkWeb 源码及三份计划文档；清除上一轮残留文档冲突和重复段落，旧 v2 检查点另存为历史段。WorkWeb 61 项通过（313.46 秒），架构/导航/状态 28 项通过（14.60 秒），OWA/Body/调度/迁移/委派与调用方 259 项通过、25 项 macOS 平台跳过（1547.07 秒）。合计 348 通过、0 失败、0 错误；未跑当前源码全仓及 Mac 实机。GitHub master/v2 仍落后 Gitee；本次没有提交或推送其他会话的在途改动。",
+      "next": "2026-11-30 Windows：三个本地工作树已快进至 b0e8accd86031002fc5a2ad119906d571537d359，master/v2 与 Gitee 同点。保留原 stash、全部未提交 WorkWeb 源码及三份计划文档；清除上一轮残留文档冲突和重复段落，旧 v2 检查点另存为历史段。WorkWeb 61 项通过（313.46 秒），架构/导航/状态 28 项通过（14.60 秒），OWA/Body/调度/迁移/委派与调用方 259 项通过、25 项 macOS 平台跳过（1547.07 秒）。合计 348 通过、0 失败、0 错误；未跑当前源码全仓及 Mac 实机。GitHub master/v2 仍落后 Gitee；本次没有提交或推送其他会话的在途改动。 2026-12-01 只读补核：两库 master 已同为 74b12be1，Gitee v2=b0e8accd、GitHub v2=d4ce97ea 仍不同；这是当前快照，未在本次文档收尾中集成或推送，交付前需重新回读并核对差异。",
       "evidence": [
-        "docs/v/evidence/windows-sync-2026-11-30.json"
+        "docs/v/evidence/windows-sync-2026-11-30.json",
+        "docs/v/evidence/workweb-w053-audit-2026-12-01.json"
       ]
     }
   ]
