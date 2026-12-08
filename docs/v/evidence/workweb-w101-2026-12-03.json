@@ -1,0 +1,47 @@
+{
+ "card": "W10.1",
+ "date": "2026-12-03",
+ "summary": "MCP 配置创建引导与显式连接原生接入：工具与文件页新增「MCP 服务器」区块（下拉/详情回读/显式连接/断开/重置）；连接失败是合同内回执 connected=false+error_code 如实显示；409 重读后再连接成功。",
+ "files": {
+  "WorkWeb/ui/api.js": "99579c0108c99b2cf517c84f77ead9856afd7008a994b929ccd40a4b4daa9a2b",
+  "WorkWeb/ui/app.js": "9883147577d28074c2550a4926f96e396efbe13fe24c29a2607ea4a98ec82285",
+  "WorkWeb/ui/index.html": "122ea6a60ef3bdd0a3fc62dcd271fc968dd9dcca5066a9a24011419aa4a81c71",
+  "WorkWeb/ui/feature-directory.json": "cda321727fd1ad69fadf05b38ceddad17b26216e0d4edde8679ed16274201a09",
+  "WorkWeb/ui/feature-directory.js": "d39e8f1812acfd771981297a4ccb32335229899ddff52fab59d961c2378f6360",
+  "WorkWeb/ui/work-pages.js": "fd881cf2409aa1d4427bab980a96ecc9e10cbb7f543c52cb0f7e30c5f2d71965",
+  "WorkWeb/ui/configuration-page.js": "3ef4cf74744b2c6e17260b9e614d765ac54da80b1f2a945d6875843b19387938",
+  "WorkWeb/ui/review-page.js": "b9502afb57af46de7a213a08189267305dcd26d479254240f5cfc8a5ce8531d4",
+  "WorkWeb/ui/ticket-page.js": "c1bc04278e494a21887ce6094d8750d47e474d1ba3248d9924112d1a800885ef",
+  "agent/tests/v2/ui/test_workweb_mcp.py": "18e8b8cb7eb2bb3148757676c5a849b1bda6d706f9406db20a11923540b606ef",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "0b6dd724bdce0379922716e0e1f99c4ab8eed1b89030eb5b924c6009e29d7afc",
+  "agent/tests/v2/ui/test_workweb_directory.py": "99f03235d157b98558b07d0cebcf714e8248a41d65e12787ea639c4b11322277",
+  "agent/tests/v2/ui/test_workweb_feature_destinations.py": "4aa2287db2eb3131d356bcc50d6a7cb1ef1b79c8f9d6a6dfebdda068a31bd1cf",
+  "docs/v/WORKWEB_W101_2026-12-03.md": "c91360fdf25ebdb1462b9d296ea4582853ce55fdf2f2c6293fec42111cf580b7",
+  "docs/v/WORKWEB_API_MAP.md": "b6d23a207306b26f9844204c5ec54253392a89ba27b8f3dcbeede7c2c7bb936a",
+  "docs/v/WORKWEB_COVERAGE.md": "92a2de90c4f4c348adccc97d99c0898caa3b7e30d7d202e0d9640b21253a189c",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "57e7e4dfbc4cb6764af0b0cf57a338fdc6751986efaac9d3c9e6264bf461c3d6",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "817ae57c3a4453a787852af7eb7b16dc1b3afe3efec5036ce4c24b0f4094cc6e",
+  "docs/v/HANDOFF.md": "dfcdc7da22956af8c79d88d4299e74c44e1b7762248d90286337764b54eb10a6",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "b9e0ea555a456e3861f2ca257f7ba7a986bacc958a3d03530d60664c6d56ca3f",
+  "docs/v/tasks.json": "a94e2707e7d4a3cbf3bc95f9a7d8fcb78d2f2aec7d9a91212664d2f993c1af25"
+ },
+ "contracts": [
+  "POST /mcp/servers/{id}/connect {revision}：配置修订不符 409 mcp_revision_conflict；握手+目录失败是合同内回执 connected=false（服务器状态记录失败+error_code），不是异常；成功 state=ready。",
+  "POST /mcp/servers/{id}/disconnect、/reset：无正文；均幂等（重复提交不产生新状态）；断开保持工具授权；重置清错误码。",
+  "GET /mcp/servers（概览行含配置快照+运行状态）、GET /mcp/servers/{id}（单条回读）。",
+  "MCP state 枚举：idle/starting/ready/failed/unknown——UI 映射与按钮禁用判定按真实枚举（专项抓住 ready 时连接按钮未禁用）。"
+ ],
+ "tests": {
+  "专项": "test_workweb_mcp.py 2/2 通过 / 17.64s（连接生命周期+断开确认框 Esc+重置幂等+409 重读再连接；crash_at_start 失败回执如实显示+重置清错误码）",
+  "守卫": "5 文件 54/54 通过 / 68.32s（legacy 阈值 52；守卫 legacy 样例换 mcp.catalog）",
+  "调用方批次": "21 文件 187 项 ×2 轮（10m05s/轮）：深夜负载下两轮 12-13 项随机 readonly/启动错误（Dispatcher iteration failed 刷屏），12 个唯一项逐项复跑全部通过（末 2 项单独复跑过）。未放宽任何真实合同断言。",
+  "视觉": "Chromium 四视口三主题 12 张区块截图 + 断开确认框整页截图 = 13 张，仅本机 output/w101-visual。"
+ },
+ "notes": [
+  "MCP 配置的创建/编辑沿设置页配置区（W05.5 已接），区块文案引导；打开区块不会自动连接。",
+  "MCP 传输为 stdio fixture 服务器脚本（本机子进程，从不联网），V2 测试同款隔离传输。",
+  "共享工作区文件（feature-directory.json、三个守卫测试）指纹含其他会话在途修改。",
+  "版本 20261203mc1 同步 api/index/app 及三个页面模块；fd 链 json?v=21、fd.js?v=22、work-pages?v=30。",
+  "未新增路由、未改后端语义；目录授权留 W10.2、调用记录 W10.3、OAuth W10.4。"
+ ]
+}

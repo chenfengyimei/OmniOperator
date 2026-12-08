@@ -79,9 +79,7 @@ def test_directory_entry_keeps_head_on_business_title_then_restores(ui_browser, 
         expect(page.locator("#session-title")).to_have_text("工作进展")
         expect(page.locator("#view-location")).to_have_text("工作进展")
 
-        page.get_by_role("navigation", name="工作区").get_by_role(
-            "button", name="主会话", exact=True
-        ).click()
+        page.get_by_role("navigation", name="工作区").get_by_role("button", name="主会话", exact=True).click()
         expect(page.locator("#session-title")).to_have_text(welcome)
     finally:
         context.close()

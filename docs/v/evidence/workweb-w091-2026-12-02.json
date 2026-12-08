@@ -1,0 +1,45 @@
+{
+ "card": "W09.1",
+ "date": "2026-12-02",
+ "summary": "文本技能新建与保存为修订原生接入：工具与文件页新增「文本技能」区块（列表 id 游标分页/frontmatter 模板新建/保存为停用新修订/409 保留草稿以最新修订再提交/422 如实提示/脏草稿切换确认框）。",
+ "files": {
+  "WorkWeb/ui/api.js": "61592d71b152dba3f708a50debbc9dca1cda723ee17215f200a0552f4c8b02f2",
+  "WorkWeb/ui/app.js": "d7a26daa2dfb5d55b974c80f42ba8d902aa85d86207931f30cf41296fd6be311",
+  "WorkWeb/ui/index.html": "e4101c632b1f929b1c67e3dd9566a916ec2ee29e2a8262bcd393dbadbebc66de",
+  "WorkWeb/ui/workspace.css": "97ce2f479253d37a18280b425a127da512aadb573e71d404c7f0e1225ccd6f63",
+  "WorkWeb/ui/feature-directory.json": "fc881f139f74473f1d9a8c58e15522ed9d34657c0a0bd45b9958b30186b47a44",
+  "WorkWeb/ui/feature-directory.js": "85094bdedc052ecaa420fa8cc58823f30c623abecce1c39714986cd8f19dc1dd",
+  "WorkWeb/ui/work-pages.js": "29129ce4f6b44c259bcbb0685ce2fa1f01dc94cdd5993d58e89ec6009c151fbe",
+  "WorkWeb/ui/configuration-page.js": "6cc1d5ee8ae41663d9b8361ffb25b88a043bee312490eea3a9a22216f32dbb33",
+  "WorkWeb/ui/review-page.js": "4f834d8312a4ffe3be570048d64d5257a84de5b7d0a12ffc2233e64119d5efd1",
+  "WorkWeb/ui/ticket-page.js": "190e0b71e16b1d41feb4db213aa523b1d490fcecc4d1aa22db5b24b92a2c9a8d",
+  "agent/tests/v2/ui/test_workweb_skills.py": "c029ac82d79b07f7cce0762c6e472471e23bcb48a3e154b945f69b54eb9e505c",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "ed8ec4c45741dbd3dca951d226e80502fc0d4c9121ab0db362bb6e90a37284ac",
+  "agent/tests/v2/ui/test_workweb_organization.py": "9445b05bb9ce6a709d356f4890b13b447c6af9a3e4eeb2c54f1860a903284cbe",
+  "docs/v/WORKWEB_W091_2026-12-02.md": "c23491bb9c2e729cb3d662290dc0702abbb7157cdda83c42b5a9d3eda0df634b",
+  "docs/v/WORKWEB_API_MAP.md": "f5045bd28fb640b8130d94b3b28bbb260b0aed0de3960bf6e61eccb19625564b",
+  "docs/v/WORKWEB_COVERAGE.md": "8f4c623dfbd53ca45f9a1e67e9f6236fe76bb65a6409d3e82824a1bc33947a7a",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "03eee9c9815dd54d349dc7b4a9f9a361e4896d30ea57198a9022a69fc724d33e",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "1d36157aeee95910f982aa467db2b9b6d21888089894506c8263042d36a6dec7",
+  "docs/v/HANDOFF.md": "fc06dac72b21e0141bf6bbc7a4d2d6bb4cda5a88859209d94de1aabe0d784762",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "1131bf305fae50fef9131ce7f1e39b83b4bd350dab59d5439b08c8bde9f0aa01",
+  "docs/v/tasks.json": "e75ba5f0c26e562b91cc5a8735f21669694395d72b88c7c0fa16bca3bec9de03"
+ },
+ "contracts": [
+  "GET /skills?after(技能 id 游标)&limit≤50 返回 {items, next_after}（仅满页给游标）；行含编辑修订 revision、状态与头修订清单信息；UI 每页 50，空游标省略参数。",
+  "POST /skills {content≤32000, skill_id, revision}：新建 skill_id=null 且 revision=0；更新绑定详情快照的编辑修订，修订不符或已归档 409 revision_conflict；改名 422；正文校验 422（frontmatter name/description/platforms、四个小节各一次、正文 50–24000 字）；保存后状态必为停用，须重新审阅启用（启停属 W09.2）。",
+  "GET /skills/{skill_id} 返回头修订详情：content_revision、revision、manifest_sha256、files[{path,sha256,bytes}] 与 SKILL.md 正文。",
+  "内容修订 content_revision 与编辑修订 revision 是两个计数：保存各推进 1；UI 分开显示。"
+ ],
+ "tests": {
+  "专项": "agent/tests/v2/ui/test_workweb_skills.py 3/3 通过 / 25.59s（新建+保存+详情回读+二次保存推进；409 保留草稿+重读+最新修订再提交；422+51 技能两页分页+脏草稿切换确认框）",
+  "守卫": "目录/去向/对照/legacy 阈值(68→66)/token_source 54/54 通过 / 65.53s",
+  "调用方批次": "19 文件 174 项 ×2 轮：同机常驻实例（omni-heartbeat/omni-qq/monika_desktop/preview 8775）负载下 readonly 与预存时序断言失败逐项单独复跑均过；test_workweb_organization 提案准备断言与真实合同冲突（异步准备可能在首次回读前完成）按两态接受修正；skills 批量种子 503 抖动加自愈重试。未放宽任何真实合同断言。",
+  "视觉": "Chromium 四视口三主题 12 张区块截图 + 草稿切换确认框整页截图 = 13 张，仅本机 output/w091-visual。"
+ },
+ "notes": [
+  "feature-directory.json 是共享工作区文件，指纹包含其他会话未提交修改；test_workweb_feature_destinations_ui.py 同样包含在途修改与本轮阈值调整。",
+  "版本 20261202sk1 同步 api/app/index/workspace.css/feature-directory.js·json/work-pages/configuration-page/review-page/ticket-page 全部导入方。",
+  "未新增路由、未改后端语义；启停/归档、导入导出、回滚、修订历史分页留 W09.2。"
+ ]
+}

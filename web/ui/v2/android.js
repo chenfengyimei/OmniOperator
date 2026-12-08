@@ -1,6 +1,7 @@
-import { mountAndroidUnicode } from './android-unicode.js?v=20261121v173';
+import { mountAndroidUnicode } from './android-unicode.js?v=20261205w14';
+import { imageDataUrl } from '../image-data.js?v=1';
 // Device content is ephemeral. Input preparation uses the shared approval/run ledger.
-export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession }) {
+export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession, workweb = false }) {
   const $ = (id) => document.getElementById(id),
     drafts = new Map();
   let epoch = 0,
@@ -11,7 +12,6 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
     cursor = null,
     probe = null,
     observation = null,
-    imageURL = null,
     pendingAction = null,
     lastRun = null;
   let accessCursor = null,
@@ -19,13 +19,11 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
     appRows = [];
   const draftFields = ['android-kind', 'android-direction', 'android-duration', 'android-key', 'android-package'];
   let displayedAgent = '';
-  const path = (agent = getAgent()) => `/agents/${agent}/android`;
   const stamp = () => ({ agent: getAgent(), generation: getGeneration(), epoch });
   const current = (t) => t.agent === getAgent() && t.generation === getGeneration() && t.epoch === epoch;
   const unicode = mountAndroidUnicode({
     api,
     wrap,
-    path,
     stamp,
     current,
     getGrant: () => $('android-list').value,
@@ -46,13 +44,11 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
     });
   }
   function clearCapture() {
-    if (imageURL) URL.revokeObjectURL(imageURL);
-    imageURL = null;
     $('android-image').removeAttribute('src');
     $('android-image').hidden = true;
   }
   function release(value) {
-    if (value) api(path(value.agent) + `/observations/${value.observation_id}`, { method: 'DELETE' }).catch(() => {});
+    if (value) api(`/agents/${value.agent}/android/observations/${value.observation_id}`, { method: 'DELETE' }).catch(() => {});
   }
   function clearObservation() {
     pendingAction = null;
@@ -81,7 +77,9 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
   $('android-config').addEventListener('change', () => {
     save();
     deactivate();
+    updateWorkWebControls();
   });
+  if (workweb) $('android-consent').addEventListener('change', updateWorkWebControls);
   $('android-text').addEventListener('input', save);
   for (const id of draftFields) $(id).addEventListener('change', save);
   function renderReference() {
@@ -93,6 +91,15 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
           2,
         )
       : '';
+    updateWorkWebControls();
+  }
+  function updateWorkWebControls() {
+    if (!workweb) return;
+    const value = rows.get($('android-list').value);
+    const ready = Boolean(value && !value.revoked_at);
+    $('android-probe').disabled = !$('android-config').value || !$('android-consent').checked;
+    if ($('android-probe').disabled) $('android-grant').disabled = true;
+    for (const action of ['apps', 'observe', 'capture', 'revoke']) $('android-' + action).disabled = !ready;
   }
   $('android-refresh').addEventListener(
     'click',
@@ -115,8 +122,9 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
     const t = stamp(),
       selected = $('android-list').value;
     const [grants, configs] = await Promise.all([
-      api(path(t.agent) + '/grants?limit=50' + (more && cursor ? '&after=' + encodeURIComponent(cursor) : '')),
-      api(`/agents/${t.agent}/configurations?kind=channel&limit=200`),
+      api(`/agents/${t.agent}/android/grants?limit=50` + (more && cursor ? '&after=' + encodeURIComponent(cursor) : '')),
+      api(workweb ? `/agents/${t.agent}/deliveries/channels?limit=200` :
+        `/agents/${t.agent}/configurations?kind=channel&limit=200`),
     ]);
     if (!current(t) || loading !== loadSequence) return;
     if (!more) rows = new Map();
@@ -134,9 +142,12 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
       prior = $('android-config').value || draft?.config;
     $('android-config').replaceChildren(
       new Option('选择已启用的安卓通道', ''),
-      ...configs.items.map((r) => new Option(`${r.name} · ${r.enabled ? '启用' : '停用'}`, r.id)),
+      ...configs.items.filter((r) => !workweb || r.driver === 'android').map((r) => (
+        new Option(`${r.name}${workweb ? '' : r.enabled ? ' · 启用' : ' · 停用'}`, r.id)
+      )),
     );
     if ([...$('android-config').options].some((o) => o.value === prior)) $('android-config').value = prior;
+    updateWorkWebControls();
     if (draft && (displayedAgent !== t.agent || document.activeElement !== $('android-text')))
       $('android-text').value = draft.text;
     if (draft?.fields) for (const [id, value] of Object.entries(draft.fields)) $(id).value = value;
@@ -154,7 +165,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
   async function loadAccess(more = false) {
     const t = stamp();
     const value = await api(
-      path(t.agent) + '/access?limit=50' + (more && accessCursor ? '&after=' + encodeURIComponent(accessCursor) : ''),
+      `/agents/${t.agent}/android/access?limit=50` + (more && accessCursor ? '&after=' + encodeURIComponent(accessCursor) : ''),
     );
     if (!current(t)) return;
     if (!more) $('android-access-list').replaceChildren();
@@ -181,7 +192,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
       button.addEventListener(
         'click',
         wrap(async () => {
-          await api(path(t.agent) + `/access/${row.id}/revoke`, { method: 'POST', body: { revision: row.revision } });
+          await api(`/agents/${t.agent}/android/access/${row.id}/revoke`, { method: 'POST', body: { revision: row.revision } });
           if (current(t)) await loadAccess();
         }),
       );
@@ -201,7 +212,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
   async function apps(more = false) {
     const row = selected(),
       t = stamp();
-    const result = await api(path(t.agent) + `/grants/${row.id}/apps`, {
+    const result = await api(`/agents/${t.agent}/android/grants/${row.id}/apps`, {
       method: 'POST',
       body: { consent: true, after: more ? appCursor || '' : '' },
     });
@@ -231,7 +242,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
       const t = stamp(),
         config = $('android-config').value;
       if (!config) throw new Error('先在配置中建立并选择安卓通道');
-      const value = await api(path(t.agent) + '/probe', {
+      const value = await api(`/agents/${t.agent}/android/probe`, {
         method: 'POST',
         body: { config_id: config, consent: true },
       });
@@ -246,7 +257,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
     wrap(async () => {
       if (!probe || !$('android-consent').checked) throw new Error('重新核验设备并确认授权');
       const t = stamp();
-      await api(path(t.agent) + '/grants', {
+      await api(`/agents/${t.agent}/android/grants`, {
         method: 'POST',
         body: { probe_id: probe.probe_id, consent: true },
       });
@@ -261,7 +272,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
     wrap(async () => {
       const row = selected(),
         t = stamp();
-      await api(path(t.agent) + `/grants/${row.id}/revoke`, {
+      await api(`/agents/${t.agent}/android/grants/${row.id}/revoke`, {
         method: 'POST',
         body: { revision: row.revision },
       });
@@ -278,7 +289,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
       clearObservation();
       const reading = ++readSequence;
       const t = stamp();
-      const value = await api(path(t.agent) + `/grants/${row.id}/observe`, {
+      const value = await api(`/agents/${t.agent}/android/grants/${row.id}/observe`, {
         method: 'POST',
         body: { consent: true },
       });
@@ -309,15 +320,15 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
         session = $('android-session').value.trim(),
         t = stamp();
       if (!session) throw new Error('截图需要归属会话 UUID');
-      const value = await api(path(t.agent) + `/grants/${row.id}/capture`, {
+      const value = await api(`/agents/${t.agent}/android/grants/${row.id}/capture`, {
         method: 'POST',
         body: { consent: true, session_id: session },
       });
       const blob = await api(`/agents/${t.agent}/objects/${value.object_id}/content`, { binary: true });
+      const source = await imageDataUrl(blob, 'image/png');
       if (!current(t) || row.id !== $('android-list').value) return;
       clearCapture();
-      imageURL = URL.createObjectURL(blob);
-      $('android-image').src = imageURL;
+      $('android-image').src = source;
       $('android-image').hidden = false;
       $('android-status').textContent = `截图已保存到会话 · ${value.width}×${value.height} · 未自动附加模型`;
     }),
@@ -355,7 +366,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
       };
       const signature = JSON.stringify(request);
       if (pendingAction?.signature !== signature) pendingAction = { signature, request_id: crypto.randomUUID() };
-      const value = await api(path(t.agent) + '/actions', {
+      const value = await api(`/agents/${t.agent}/android/actions`, {
         method: 'POST',
         body: { ...request, request_id: pendingAction.request_id },
       });
@@ -379,8 +390,9 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
   return {
     load,
     deactivate,
-    reset() {
+    reset({ clearDrafts = false } = {}) {
       deactivate();
+      if (clearDrafts) drafts.clear();
       rows.clear();
       cursor = null;
       lastRun = null;
@@ -398,6 +410,7 @@ export function mountAndroid({ api, wrap, getAgent, getGeneration, getSession })
       draftFields.forEach((id, index) => {
         $(id).value = defaults[index];
       });
+      updateWorkWebControls();
     },
   };
 }

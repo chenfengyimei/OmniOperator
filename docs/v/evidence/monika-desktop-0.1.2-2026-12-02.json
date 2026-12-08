@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-02",
+  "platform": "Windows x64，Python 3.12.14",
+  "omnioperator_base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "plugin_release": {
+    "version": "0.1.2",
+    "active_slot": "0.1.2-20e88e09ff7b",
+    "archive_sha256": "1249dca482544997899ad83f58fcc3f09e4d6ace79a9250339f71f7670312273",
+    "wheel_sha256": "66400cef9f526428cf3c9902250b5327b202d8499aa3ef943a6cc5aa2249f0aa",
+    "requirements_sha256": "3770ecd5384b26d3bee95787adcd25bafd00808dddf682440b5530e6f3347d0e"
+  },
+  "scoped_tests": [
+    {"scope": "mn 独立 pytest 全套", "passed": 26, "duration_seconds": 1.91},
+    {"scope": "V2 MCP 生命周期与任务台账", "passed": 11, "duration_seconds": 164.28}
+  ],
+  "acceptance": {
+    "shortcut": "登录桌面从 Windows 快捷方式打开已安装版。再次打开复用同一窗口。核对未绑定状态和真实素材缩略图。",
+    "workbench_start": "通过控制台启动逻辑在隔离目录和端口启动真正的 V2 命令，读取测试 Agent。再次启动复用已运行的 V2。",
+    "launcher_flow": "已安装版在专用 Windows 测试桌面验证 Agent 与会话选择、预览切换、V2 启动 stdio 人物、打开输入框、停止后保存会话及重新连接。连接完成时工具授权数为零。",
+    "workbench_integration": "已安装版使用同一隔离 V2 和 Edge，完成已批准换表情与显隐、工具拒绝、中文输入共享会话、断线回读、同键重试以及停用期间的普通聊天。",
+    "release": "在隔离安装目录用空 uv 依赖缓存从解压包离线安装 0.1.2，回滚 0.1.1 后重新安装。依赖被篡改时拒绝切换。"
+  },
+  "not_covered": "所有者真实会话与模型、不同物理机器上的控制台 DPI、主仓全量。"
+}

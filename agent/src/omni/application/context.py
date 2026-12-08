@@ -19,6 +19,7 @@ from ..domain.context import (
 )
 from ..domain.contracts import BusinessError, ToolSpec
 from ..domain.metering import context_notice, history_request, serialized_request
+from ..domain.model_recovery import ModelRejected
 from ..domain.settings import Settings
 from ..domain.turn_prompt import append_runtime_notice
 from .images import ImageService
@@ -311,7 +312,7 @@ class ContextService:
             # already_settled and failed a run whose compaction actually succeeded.
             reply = await self._calls.invoke(agent_id, run_id, prompt, (), settings, reserved_id=call_id)
         except BusinessError as exc:
-            if exc.code in {
+            if (exc.code == "model_quota_exhausted" and isinstance(exc, ModelRejected)) or exc.code in {
                 "token_budget_exceeded",
                 "context_budget_exceeded",
                 "model_context_rejected",

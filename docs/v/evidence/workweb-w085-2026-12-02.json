@@ -1,0 +1,44 @@
+{
+  "card": "W08.5",
+  "date": "2026-12-02",
+  "summary": "记忆评审批次原生接入：工具与文件页新增「记忆评审批次」区块（提交评审/列表游标分页/详情候选采纳拒绝撤销/取消确认框），W08 全卡收束。",
+  "files": {
+    "WorkWeb/ui/api.js": "35225e542ea51941e65ba4f182adc2d38d83deecff4144fdc255344895c2c284",
+    "WorkWeb/ui/app.js": "749676b2098c082e10f769b58e75be4480d3d2d5ea5c7e2de8e07f3592bc88e6",
+    "WorkWeb/ui/index.html": "417af8a95f3ca4a1798735710ea452b49728db635b793ab178af7705fcc6cdcb",
+    "WorkWeb/ui/workspace.css": "ae976fa32585aa3f2c293dfc7af6bf6da6c1a3ddfeba8c4f80cf45153ddd26ff",
+    "WorkWeb/ui/feature-directory.json": "c92b0f93d88315bd485d7067e905e58e63ca5390e4948515d7d41bcec7509247",
+    "WorkWeb/ui/feature-directory.js": "a514bdeec50465f3b32942673fb7ae8f027cc144b06b6ebebc4f4de57e4717e3",
+    "WorkWeb/ui/work-pages.js": "0d7266079240472d7b6be81a4410abe16005d2a70c881c6b8d262d33e5d0a578",
+    "WorkWeb/ui/configuration-page.js": "e09d4eb642a86e18ea42971086d98ef0d71e9a6aa61cfecbec34c1f4eb978c87",
+    "WorkWeb/ui/review-page.js": "bc6fe2893e640a25ea1659d7bbc70b556240e364ed091d4715111651f844c1a0",
+    "WorkWeb/ui/ticket-page.js": "cd730f8838eb722238f4617c213b6c7122eb526101dbc830e01cd70bbe47b973",
+    "agent/tests/v2/ui/test_workweb_review_batches.py": "f2bf31178872292bf78f60951c0a8d10d1ac719f84efbedc4efbf433c790f2d8"
+  },
+  "contracts": [
+    "POST /memory/reviews {run_id}：仅已完成回合（否则 422；未知回合 404）；同回合幂等返回同一批次；共享维护队列满 503。",
+    "GET /memory/reviews?after(sequence 游标)&limit≤50 返回 {items, next_after}（仅满页给游标）；行含 valid（history_epoch 判定）。after 空串会被 422——UI 拼参时省略空游标。",
+    "GET /memory/reviews/{id} 详情含状态机、修订、历史纪元与候选列表（proposal 展开、valid 标志）。",
+    "POST /{batch_id}/cancel {revision}：修订不符 409、已完成 422、已取消幂等；取消把 pending 候选作废（revision+1、error_code=background_review_cancelled）。",
+    "POST /candidates/{id}/decision {decision: apply/reject/undo, revision, fingerprint, epoch}：修订/指纹/纪元不符或批次取消均 409/422；apply memory_remember 经 remember 写入、undo 经 forget 链回退；最后一条决定后批次 ready→complete。",
+    "结果未知（提交生效但响应丢失 503）时 UI 在 409 分支先显式核对刷新后的候选实际状态，已按请求落定则如实报成功，不误导为失效。",
+    "v0043 触发器：批次/候选 UPDATE 强制 revision+1 与状态机推进；DELETE 拒绝（审计证据不可删除）——测试种子用合法状态推进（INSERT 候选行 + revision+1 推进批次）。"
+  ],
+  "tests": {
+    "specialist": "agent/tests/v2/ui/test_workweb_review_batches.py 3/3 通过（提交/幂等/列表详情；候选采纳+撤销+记忆写入回退；取消确认框 Esc 取消+候选作废+再次取消按钮禁用）；最终一轮 3/3 全过，此前数轮 setup/call 阶段有环境性 readonly 抖动（同机常驻实例争抢 SQLite，已知形态），单独复跑均过",
+    "guards": "目录/去向/对照/token_source 49/49 通过",
+    "callers": "主回归+调用方批次 91 项：88 过 + 3 项环境性抖动（worker_view、dispatch、review_submit seed）单独复跑均过，未放宽断言；批次耗时 595.04s",
+    "visual": "Chromium 四视口三主题 12 张区块截图 + 取消确认框共 13 张，仅本机 output/w085-visual"
+  },
+  "fixes": [
+    "after 空游标 422：api.js 拼参时省略空游标。",
+    "决定提交「结果未知」（写生效但响应 503→用户重试 409）误报「候选已失效」：409 分支改为刷新后显式核对候选实际状态，已落定则如实报成功。",
+    "种子稳定性：同进程第二次 open_instance 的 submit_turn 依赖引擎全局状态不可重复——fixture 改模块级共享（两 ready 批次、各测试用不重叠批次）；种子 turn 加环境抖动自愈重试（换 key 重提交，不涉断言放宽）。"
+  ],
+  "not_covered": [
+    "Edge 浏览器矩阵、当前全仓全量、正式包、真实提供者/真机、集成发布验收",
+    "两列超过 50 条（20 条/页 UI 上限）的翻页交互在当前台账单页足够",
+    "批次被评审服务后台演进（seed 后 ready 批次可能被自动推进）在视觉脚本中自适应处理，专项时序下未复现干扰"
+  ],
+  "next": "W08 全卡收束（W08.1–W08.5 已交付）；下一卡按台账为 W09 或集成收尾"
+}

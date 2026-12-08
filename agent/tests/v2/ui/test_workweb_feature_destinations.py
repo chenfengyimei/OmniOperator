@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
 
@@ -25,7 +24,8 @@ WORKBENCH_HTML = REPOSITORY_ROOT / "WorkWeb/ui/index.html"
 LEGACY_HTML = REPOSITORY_ROOT / "web/ui/v2/index.html"
 LEGACY_MAIN = REPOSITORY_ROOT / "web/ui/v2/main.js"
 
-DESTINATION_KINDS = {"native", "readonly", "legacy", "offline", "pending", "gap"}
+# compose：W11.2 带参数会话入口（回合内工具调用合同，目录里填参数预填主会话草稿）。
+DESTINATION_KINDS = {"native", "readonly", "legacy", "offline", "pending", "gap", "compose"}
 
 
 def feature_directory() -> dict:
@@ -62,9 +62,7 @@ def legacy_controls_by_page() -> dict[str, set[str]]:
     html = LEGACY_HTML.read_text(encoding="utf-8")
     controls: dict[str, set[str]] = {}
     for match in re.finditer(r'<section id="([a-z-]+)" class="page"[^>]*>(.*?)</section>', html, re.S):
-        controls.setdefault(match.group(1), set()).update(
-            re.findall(r'\bid="([a-z0-9-]+)"', match.group(2))
-        )
+        controls.setdefault(match.group(1), set()).update(re.findall(r'\bid="([a-z0-9-]+)"', match.group(2)))
     return controls
 
 
@@ -126,36 +124,10 @@ def test_legacy_destinations_name_a_page_the_old_shell_can_open():
     assert not problems, f"旧页去向不是旧壳能打开的页：{problems}"
 
 
-def test_legacy_destinations_reach_the_control_they_promise():
-    """A legacy entry must land on a page that really holds its control."""
+def test_legacy_pages_keep_the_controls_used_by_existing_bookmarks():
     controls = legacy_controls_by_page()
-    promised = {
-        "skills.enable": "skills-enable",
-        "skills.import": "skills-import",
-        "skills.rollback": "skills-rollback",
-        "skills.export": "skills-export",
-        "schedules.create_interval": "schedule-interval",
-        "schedules.create_once": "schedule-start",
-        "terminals.input": "terminal-input",
-        "mcp.oauth": "mcp-oauth-start",
-        "chat.action_review": "action-review-submit",
-        "people.list": "person-select",
-        "memory.semantics": "semantic-search",
-    }
-    features = {feature["id"]: feature for feature in feature_directory()["features"]}
-    problems = []
-    for feature_id, control in promised.items():
-        feature = features.get(feature_id)
-        if feature is None:
-            problems.append((feature_id, "目录里没有这一条"))
-            continue
-        destination = feature["destination"]
-        if destination["kind"] != "legacy":
-            problems.append((feature_id, "不是旧页条目"))
-            continue
-        if control not in controls.get(destination["page"], set()):
-            problems.append((feature_id, destination["page"], control))
-    assert not problems, f"旧页去向没有落到承诺的控件：{problems}"
+    assert "ctx-cards" in controls["context"]
+    assert "mo-providers" in controls["models"]
 
 
 def test_offline_destinations_state_the_conditions_and_the_verification():
@@ -212,13 +184,14 @@ def test_the_old_shell_consumes_the_page_only_after_it_is_initialised():
 
 def test_the_guard_names_the_missing_id_when_a_destination_is_removed():
     features = feature_directory()["features"]
+    # mcp.configure/connect/catalog/authorize_tool/calls/oauth 已随 W10.1–W10.4 转原生；守卫样例改用待开发的 media.jobs（W11）。
     broken = [
         {key: value for key, value in feature.items() if key != "destination"}
-        if feature["id"] == "skills.enable"
+        if feature["id"] == "media.jobs"
         else feature
         for feature in features
     ]
-    assert missing_destination_ids(broken) == ["skills.enable"]
+    assert missing_destination_ids(broken) == ["media.jobs"]
     assert missing_destination_ids(features) == []
 
 
@@ -228,10 +201,7 @@ def test_the_guard_names_the_page_that_lost_its_destination():
     broken = [
         feature
         for feature in features
-        if not any(
-            source["kind"] == "v2_page" and source["ref"] == "skills"
-            for source in feature["sources"]
-        )
+        if not any(source["kind"] == "v2_page" and source["ref"] == "skills" for source in feature["sources"])
     ]
     assert pages_without_destination(broken, pages) == ["skills"]
     assert pages_without_destination(features, pages) == []
@@ -249,7 +219,6 @@ def test_a_broken_native_destination_is_reported_with_the_feature_id():
     reported = [
         feature["id"]
         for feature in broken
-        if feature["destination"]["kind"] in ("native", "readonly")
-        and feature["destination"]["focus"] not in controls
+        if feature["destination"]["kind"] in ("native", "readonly") and feature["destination"]["focus"] not in controls
     ]
     assert reported == ["chat.send"]

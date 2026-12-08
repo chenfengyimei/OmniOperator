@@ -1,0 +1,45 @@
+{
+  "batch": "W16.1–W16.5",
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "base_head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "checks": [
+    {
+      "passed": 55,
+      "seconds": 195.53,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_administration.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_v2_capabilities_ui.py agent/tests/v2/ui/test_v2_owner_token_ui.py agent/tests/v2/ui/test_v2_ui.py::test_operational_metrics_and_diagnostic_download"
+    }
+  ],
+  "edge": {
+    "version": "158.0.4370.45",
+    "viewports": [
+      "1440×900",
+      "1024×768",
+      "760×900",
+      "390×844"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "count": 72,
+    "local_directory": "output/playwright/workweb-w16/"
+  },
+  "offline_commands": {
+    "groups": 10,
+    "roots": 31,
+    "subcommands": 44
+  },
+  "component_source_sha256": {
+    "WorkWeb/ui/administration-pages.js": "ae1ce4bbaae841f762db2c24152027a33ea516c9f5c658134a441f4fd3aed77c",
+    "WorkWeb/ui/owner-panels.js": "8e4f646998ba6cf3adb95574d81c9b0554e2669ff027043b36fb0458b897ae0d",
+    "WorkWeb/ui/offline-guide.js": "c4ab7a162c7675840ef7768b27eb02dab1609d8a0cbc1b005315f64eac54786c",
+    "WorkWeb/ui/offline-command-help.js": "d9c554fb905dd8efbff266b8083ab94bda83915ed37803be1ea199d0dd81a306",
+    "WorkWeb/ui/owner-controls.css": "1c690c131b5d0bfb112055f2231f7920f617a52b35d0dd1b08c368a30e1e7756",
+    "web/ui/v2/tokens.js": "03f68fa0c0a085a1287a7bbf1acef289ce6f8c693a546eb5b5306c11629e6570",
+    "web/ui/v2/maintenance.js": "46d2fefaafff9456765373090c6d1de614cd02747163446048fb6db8f0357ea3",
+    "web/ui/v2/operations.js": "51d45aeef5c65129724c17d4b1e6bbf1e95d46698f40eedf986924909d95c1f7",
+    "agent/tests/v2/ui/test_workweb_administration.py": "a17712f837b4d584b3fa0f706ab364e8808edee54adf734a1c10f5d3e00ce6be"
+  }
+}

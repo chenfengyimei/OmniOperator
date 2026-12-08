@@ -1,8 +1,9 @@
 import { ask } from '../dialog.js?v=20261103v7';
 
-export function mountTokens({ api, wrap, getGeneration, onRotated }) {
+export function mountTokens({ api, wrap, getGeneration, onRotated, visible = () => true }) {
   const $ = (id) => document.getElementById(id);
   let read = 0;
+  let rotating = false;
 
   function reset() {
     read++;
@@ -52,6 +53,7 @@ export function mountTokens({ api, wrap, getGeneration, onRotated }) {
   }
 
   async function rotate() {
+    if (rotating) return;
     const generation = getGeneration();
     if (
       !(await ask({
@@ -62,14 +64,22 @@ export function mountTokens({ api, wrap, getGeneration, onRotated }) {
     )
       return;
     if (generation !== getGeneration()) return;
+    rotating = true;
+    $('token-rotate').disabled = true;
+    $('token-new').textContent = '';
     $('token-status').textContent = '正在轮换令牌…';
-    const result = await api('/owner-token/rotate', { method: 'POST', body: {} });
-    if (generation !== getGeneration()) return;
-    onRotated(result.token);
-    $('token-new').textContent = result.token;
-    await load();
-    if (generation !== getGeneration()) return;
-    $('token-status').textContent += ' 已轮换：新令牌仅显示一次，旧令牌已失效。';
+    try {
+      const result = await api('/owner-token/rotate', { method: 'POST', body: {} });
+      if (generation !== getGeneration()) return;
+      onRotated(result.token);
+      if (visible()) $('token-new').textContent = result.token;
+      await load();
+      if (generation !== getGeneration()) return;
+      $('token-status').textContent += ' 已轮换：新令牌仅显示一次，旧令牌已失效。';
+    } finally {
+      rotating = false;
+      $('token-rotate').disabled = false;
+    }
   }
 
   $('token-refresh').addEventListener('click', wrap(load));
@@ -77,5 +87,5 @@ export function mountTokens({ api, wrap, getGeneration, onRotated }) {
   $('token-hide').addEventListener('click', () => {
     $('token-new').textContent = '';
   });
-  return { reset, load };
+  return { reset, load, deactivate: () => { $('token-new').textContent = ''; } };
 }

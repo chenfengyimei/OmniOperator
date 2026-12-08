@@ -15,6 +15,16 @@
 
 ## 当前接续顺序
 
+V2 长程工程开发已排入 DEV-01 至 DEV-09。先从 DEV-01.1 接入工程交付证据，再做本地仓库工具和故障恢复。项目上下文、扩展 Hooks 与执行隔离都有独立起手项。开发批末集中做受影响专项，外部平台和 72 小时留给原发布台账。[长程开发计划](AGENT_ENGINEERING_PLAN.md) · [可复制的接手任务](AGENT_ENGINEERING_PLAN.md#接手用的开发任务) · [开发台账](tasks.json)
+
+WorkWeb W23–W25 已交付：插件与 MCP 工具按公开参数生成可编辑草稿（生成前复核 Agent、会话、档位、授权、定义与插件快照，用户显式发送后走原 Run）；换搜索词立即撤旧请求，分页按 `list_version` 发现授权/集合变化后撤页重读；选中插件工具只读核对所选修订缓存，漂移阻止写草稿、缓存缺失沿用执行中重建。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告；目录 v37 共 173 项，待合同项归零；开发队列清空。正式验收、全量、候选冻结与真机暂缓。[W23–W25 交付记录](WORKWEB_W23_W25_2026-12-07.md) · [总计划](WORKWEB_MASTER_PLAN.md) · [复制开发提示词](WORKWEB_HANDOFF_PROMPT.md#复制到新会话)
+
+WorkWeb 的 2026-12-07 开发收尾 W19–W21 已交付：MCP 授权链接只随当前服务器显示并在切换时撤下，`protocol.oauth_callback` 已接回 MCP 面板；主会话 Run 快照的「本轮工具」显示实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验未发现新阻断。目录 v36 共 173 项，按去向为原生 160、会话预填 6、只读 3、离线 3、待合同 1（运行前动态枚举）。受影响专项与直接调用方 63 项通过，五条日常路径 11 项通过，48 张四视口三主题截图仅留本机。W19–W21 已冻结候选 `3d47cae2` 并从独立检出完成同源全量与候选检查：9213 项收集、9185 通过、0 失败、28 项 Windows 平台跳过（4344.19 秒）；闸门 7/8 通过，唯一 blocker 为零跳过要求与 Windows 平台跳过冲突；包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内 WorkWeb 业务 14 项通过。下一步按 RC、WIN、MAC、LINUX、SOAK 补外部平台、真实账号设备与 72 小时。[W19–W21 记录](WORKWEB_W19_W20_W21_2026-12-07.md) · [开发收尾计划](WORKWEB_DEVELOPMENT_PLAN_2026-12-07.md) · [复制接手提示词](WORKWEB_HANDOFF_PROMPT.md)
+
+2026-12-05 已在共享工作树切换 V2 默认浏览器入口。正常 `/` 转到 `/workweb/`，`/v2/` 保留旧页，历史页链接继续可用。W11.4–W11.5 已接入媒体面板。[入口与媒体验证](WORKWEB_CLOSEOUT_2026-12-05.md)之后，[W12 计划与投递](WORKWEB_W12_2026-12-05.md)已完成，[W13 QQ 与 B 站](WORKWEB_W13_2026-12-05.md)也已闭环，[W14 设备](WORKWEB_W14_2026-12-05.md)和[W15 终端](WORKWEB_W15_2026-12-05.md)已交付，[W16 运维](WORKWEB_W16_2026-12-05.md)已交付。[W17 开发差集](WORKWEB_W17_2026-12-05.md)已补齐，进入同源候选验收。
+
+2026-12-07 的 WorkWeb 断点是候选 `d6bf8d44`。四项全量失败已复核：失败入队反馈与人物重命名冲突提示是真实界面竞态并已修复（各补确定性并发回归）；两条交付失败是四 worker 并发下交付管线时延逼近原超时，界面显示顺序无缺陷。调度写放大实验留档后回退。同源全量 9211 项为 9181 通过、2 失败（两条与本批无关的负载偶发）、28 跳过；Windows 平台跳过使候选闸门无法满足零跳过，其余闸门回执齐全。剩余为干净 Windows 服务、原生 Mac/Linux、真实账号设备与 72 小时。[W18 本批记录](WORKWEB_W18_2026-12-07.md) · [复制接手提示词](WORKWEB_HANDOFF_PROMPT.md)
+
 拿到功能需求后，在仓库根用一句任务或一个功能名定位生产入口、组装点、改动影响和专项命令。例如：
 
 ```powershell
@@ -29,7 +39,7 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 接手 OmniWeave 时读当前提示词，再查询 `--feature OWA` 定位生产路径与回归。日常每批跑通受影响的真实入口和直接调用方，核对结果，再记录源码 SHA、验证范围和剩余工作。候选全量、真机和 72 小时采样在正式发布准备时集中安排。[Mac mini 接续提示词](OMNIWEAVE-HANDOFF-PROMPT.md) · [功能闭环迭代进度](OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md) · [OWA 收口开发手册](OMNIWEAVE-COMPLETION.md) · [Phase 7 批次记录](OMNIWEAVE-RELEASE-PROGRESS.md) · [技术规格 V1.0](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md) · [现行实现和验证](reference/OMNIWEAVE.md)
 
-接手 UI V3 WorkWeb，从 UI-V3 任务行取下一张小卡。2026-11-30 在本机 `master c9418573` 加已有未提交改动复核，同源开发入口为 `/workweb/`，正常 V2 启动仍从 `/` 进入。WorkWeb 专项 61 项通过（299.84 秒）。真实会话、审批、Worker、交付物和部分管理表单已有基础。长期开发先做 W01.1 的 V2 功能目录数据和覆盖守卫，再接可浏览目录及白、黑、青瓷主题。历史集成与真实供应商证据保存在原实施记录。全仓与发布按各自候选验证。[长期开发计划](WORKWEB_UI_ROADMAP.md) · [26 页与页外功能去向](WORKWEB_COVERAGE.md) · [逐接口对照](WORKWEB_API_MAP.md) · [接续开发提示词](WORKWEB_HANDOFF_PROMPT.md) · [原实施记录](WORKWEB_IMPLEMENTATION.md)
+接手 UI V3 WorkWeb，从 UI-V3 任务行取下一张小卡。W06.3 已在当前工作区完成动作核查与证据历史的原生闭环，见[本批交付](WORKWEB_W063_2026-12-02.md)及[源码证据](evidence/workweb-w063-2026-12-02.json)。标题栏「动作核查」页提供待核查列表分页、详情快照、结论＋必填依据确认提交与历史分页；409保留草稿，未知结果显式核对后重放相同请求，原始unknown与核查结论分开显示，两个Agent／动作草稿与挂起请求隔离，迟到回执不污染，证据清除后旧结论不作当前状态。浏览器专项7项通过/42.52秒，守卫35项通过/2.42秒，调用方20项通过/73.34秒；Chromium四视口三主题24张视图通过，截图仅本机。W06.4已在当前工作区完成受管作业公开详情与幂等取消：Ticket历史任务卡的作业详情（阶段/回执/目标已换代/待核查不重放）与取消入口，见[本批交付](WORKWEB_W064_2026-12-02.md)及[源码证据](evidence/workweb-w064-2026-12-02.json)。浏览器专项3项通过/44.52秒，守卫35项/2.53秒，调用方35项/354.65秒（1次环境性抖动单独复跑过）；Chromium四视口三主题12张视图通过，截图仅本机。W06.5已在当前工作区完成授权真实最终delivery的阶段记账：Ticket历史公开详情的交付阶段区块把受理、Worker发布与最终交付三行分别以服务端回执显示，部分交付与未登记如实警告，见[本批交付](WORKWEB_W065_2026-12-02.md)及[源码证据](evidence/workweb-w065-2026-12-02.json)；专项3项通过，守卫49项/18.46秒，调用方19项通过（含环境性抖动单独复跑），Chromium四视口三主题12张视图通过，截图仅本机。W07.1已在当前工作区完成资料列表与修订历史的游标分页、索引状态如实呈现，见[本批交付](WORKWEB_W071_2026-12-02.md)及[源码证据](evidence/workweb-w071-2026-12-02.json)；专项3项通过/23.61秒，守卫49项/18.51秒，调用方3项通过，Chromium四视口三主题12张视图通过，截图仅本机。W07.2已在当前工作区完成语义索引/降级/维护的原生接入，见[本批交付](WORKWEB_W072_2026-12-02.md)及[源码证据](evidence/workweb-w072-2026-12-02.json)；专项3项通过/18.81秒，守卫49项/16.89秒，调用方3项+回归3项通过，Chromium四视口三主题12张视图通过，截图仅本机。W07.3已在当前工作区完成记忆来源与修订的原生接入：长期记忆每行「来源与修订」对话框按服务端修订号升序游标分页回读修订与五类来源（含依据摘录），忘记后正文与来源如实清除，硬删除404提示并清空旧内容，切换对象整体重建，见[本批交付](WORKWEB_W073_2026-12-02.md)及[源码证据](evidence/workweb-w073-2026-12-02.json)；专项3项通过/20.54秒，守卫49项/16.19秒，调用方35项通过，主回归65项通过（2项环境性readonly抖动单独复跑均过），Chromium四视口三主题12张视图与键盘验收通过，截图仅本机。W07.4已在当前工作区完成记忆衰减与整理批次的原生接入：长期记忆区块新增「整理重复事实」（提案受理后异步准备候选，批次sequence游标分页，候选保留/重复成对在原生确认框决定应用/拒绝/撤销，批次取消绑定快照修订，外部先决定后409框内提示）与「记忆衰减」（状态如实回读，当日重复执行409后显式强制重跑），见[本批交付](WORKWEB_W074_2026-12-02.md)及[源码证据](evidence/workweb-w074-2026-12-02.json)；专项3项通过/21.53秒（1次环境性readonly抖动单独复跑过），守卫49项/17.32秒，调用方41项/79.85秒，主回归65项通过（2项环境性readonly抖动单独复跑均过），Chromium四视口三主题24张区块视图与键盘验收通过，截图仅本机。W08.1已在当前工作区完成人物、档案名称与账号关联的原生接入（人物id游标分页、新建对话框、重命名409留草稿并以最新修订再提交、账号绑定幂等/他人占用409/解除关联确认框绑定快照修订），专项3项/27.14秒、守卫49项、调用方83项（1项环境性readonly抖动单独复跑两次过）、Chromium四视口三主题12张区块截图，见[本批交付](WORKWEB_W081_2026-12-02.md)及[源码证据](evidence/workweb-w081-2026-12-02.json)。W08.2已在当前工作区完成人物常驻文档与擦除的原生接入（双草稿409保留并以最新修订再提交、清空即清除、对象导入422如实提示、修订历史复用来源与修订对话框、擦除确认框绑定快照修订且所有者禁用、410 回读提示），专项3项/20.51秒、守卫49项、主回归64+1项（1项环境性readonly抖动单独复跑过）+调用方13项、Chromium四视口三主题13张截图，见[本批交付](WORKWEB_W082_2026-12-02.md)及[源码证据](evidence/workweb-w082-2026-12-02.json)。W08.3已在当前工作区完成人格成长派生视图与显式重建的原生接入（就绪回读、409 过期清空旧正文不残留、显式重建回读一致；新区块 growth-* 前缀避开设置页 id，误伤引用已修复），专项1项/9.35秒、守卫49项、主回归63+2项（2项抖动复跑过）+批次83项、Chromium四视口三主题13张截图，见[本批交付](WORKWEB_W083_2026-12-02.md)及[源码证据](evidence/workweb-w083-2026-12-02.json)。W08.4已在当前工作区完成反思信笺闭环的原生接入（两列+详情八栏与来源锚点、批准/拒绝/撤回确认框快照修订与指纹、编辑对话框409留草稿并以最新修订再提交、撤回后派生视图不残留），专项3项/20.53秒、守卫49项、批次88项（1项抖动复跑过）、Chromium四视口三主题14张截图，见[本批交付](WORKWEB_W084_2026-12-02.md)及[源码证据](evidence/workweb-w084-2026-12-02.json)。W08.5已在当前工作区完成记忆评审批次闭环的原生接入（提交幂等/422/404/503 如实提示、候选采纳/拒绝/撤销绑定修订+指纹+纪元且结果未知先显式核对、取消确认框快照修订），专项3项通过、守卫49项、批次91项（88过+3项抖动复跑过）、Chromium四视口三主题13张截图，见[本批交付](WORKWEB_W085_2026-12-02.md)及[源码证据](evidence/workweb-w085-2026-12-02.json)。W09.1已在当前工作区完成文本技能新建与保存为修订的原生接入（技能id游标分页、新建frontmatter模板草稿、保存为停用新修订、409保留草稿并自动重读详情快照以最新修订再提交、422如实提示、脏草稿切换确认框），专项3项/26.58秒、守卫54项/65.53秒（legacy阈值68→66）、调用方批次见证据与台账、Chromium四视口三主题13张截图，见[本批交付](WORKWEB_W091_2026-12-02.md)及[源码证据](evidence/workweb-w091-2026-12-02.json)。W09.2已在当前工作区完成技能导入／导出、审阅启停、回滚与修订历史的原生接入（状态决定快照三件套 409 重读、回滚复制为新停用修订并重读同步正文、导入客户端拦截与 422/409 如实提示、导出 ZIP 下载、修订历史修订号游标分页），专项6项/64.26秒、守卫54项/67.29秒（legacy 样例换 extensions.register）、调用方批次见证据与台账、Chromium 四视口三主题13张截图，见[本批交付](WORKWEB_W092_2026-12-02.md)及[源码证据](evidence/workweb-w092-2026-12-02.json)。W09.3已在当前工作区完成可信插件来源与本地市场登记的原生接入（市场扫描候选卡片、来源登记确认框与幂等 key、插件分页与详情回读、409/422/503 按真实合同提示），专项3项/18.58秒、专项加守卫合跑60项/131.75秒（legacy 样例换 extensions.authorize）、调用方批次见证据与台账、Chromium 四视口三主题13张截图，见[本批交付](WORKWEB_W093_2026-12-03.md)及[源码证据](evidence/workweb-w093-2026-12-03.json)。W09.4已在当前工作区完成插件逐工具授权与停用的原生接入（快照四件套授权、409 重读再提交、幂等停用撤销授权），专项5项/30.64秒、专项加守卫合跑65项64过+1项抖动复跑过、守卫54项（legacy 样例换 extensions.actions）、调用方批次见证据与台账、Chromium 四视口三主题13张截图，见[本批交付](WORKWEB_W094_2026-12-03.md)及[源码证据](evidence/workweb-w094-2026-12-03.json)。W09.5已在当前工作区完成插件动作与产物记录的原生接入（调用记录 id 游标分页、状态/效果标签、产物元数据、空态与失败显式提示），**W09 全卡（W09.1–W09.5）收束**。专项6项/38.88秒、守卫54项（legacy 样例换 mcp.configure）、调用方批次见证据与台账、Chromium 四视口三主题12张截图，见[本批交付](WORKWEB_W095_2026-12-03.md)及[源码证据](evidence/workweb-w095-2026-12-03.json)。W10.1已在当前工作区完成 MCP 配置创建引导与显式连接的原生接入（MCP 服务器区块：下拉/详情/连接/断开/重置，失败回执如实显示，409 重读再连接），专项2项/17.64秒（stdio fixture）、守卫54项（legacy 样例换 mcp.catalog）、调用方批次见证据与台账、Chromium 四视口三主题13张截图，见[本批交付](WORKWEB_W101_2026-12-03.md)及[源码证据](evidence/workweb-w101-2026-12-03.json)。W10.2已在当前工作区完成工具目录分页与逐工具授权的原生接入（目录卡片/授权徽标/审查依据必填/409 重读），专项5项/34.70秒、守卫54项（legacy 样例换 mcp.calls）、调用方批次见证据与台账、Chromium 四视口三主题12张截图，见[本批交付](WORKWEB_W102_2026-12-03.md)及[源码证据](evidence/workweb-w102-2026-12-03.json)。W10.3已在当前工作区完成调用记录与健康的原生接入（调用记录 id 游标分页+终态徽标/写操作/截断/错误码/run、action 短标识、健康快照、未连接短路引导、断开后历史保留、切换清理重读），专项7项/48.61秒、守卫49项（legacy 样例换 mcp.oauth）、调用方批次3文件84项（81过+3项抖动复跑过）、Chromium 四视口三主题12张截图，见[本批交付](WORKWEB_W103_2026-12-03.md)及[源码证据](evidence/workweb-w103-2026-12-03.json)。W10.4已在当前工作区完成 OAuth 授权回环的原生接入（streamable_http+oauth 才可发起、授权链接/有效期/回环提示、422/502/503 如实提示、state 单次重放 409、本机假提供方全链验证），专项8项两连跑/57.76秒与54.37秒（并修复 drift 测试断言竞态）、守卫49项（legacy 样例换 media.jobs）、调用方批次3文件84项（81过+3项抖动复跑过）、Chromium 四视口三主题12张截图，见[本批交付](WORKWEB_W104_2026-12-03.md)及[源码证据](evidence/workweb-w104-2026-12-03.json)。W11.1已在当前工作区完成通用对象列表/详情/固定/下载的原生接入（「对象」区块：id 游标分页/引用计数详情/固定快照修订 409 重读重放/下载内容比对），专项2项两连跑/16.62秒与18.09秒、守卫49项、调用方批次5文件90项（87过+3项抖动复跑过）、Chromium 四视口三主题12张截图，见[本批交付](WORKWEB_W111_2026-12-03.md)及[源码证据](evidence/workweb-w111-2026-12-03.json)。W11.2已在当前工作区完成文件工作区／受管浏览器的带参数会话入口（compose 目录表单：参数校验/模板替换预填主会话草稿/不自动发送/旧草稿存回；五条 missing_contract 特性 pending→compose，顶层公布 kind），专项1项/6.86秒、守卫50项（pending 样例换 chat.history_paging）、调用方批次4文件86项（83过+3项抖动复跑过）、Chromium 四视口三主题13张截图，见[本批交付](WORKWEB_W112_2026-12-03.md)及[源码证据](evidence/workweb-w112-2026-12-03.json)。W11.3已在当前工作区完成视觉输入与来源收口（对象图片「校验并附加到消息」走 prepare 合同、非图片按钮隐藏、422 直探核对；vision.subagent 转 compose 会话入口；chat.images/vision.input 转 native 收正目录描述），专项4项/34.34秒、守卫50项+图片专项组合轮54项/102.25秒、调用方批次4文件72项（69过+3项抖动复跑过）、Chromium 四视口三主题13张截图，见[本批交付](WORKWEB_W113_2026-12-03.md)及[源码证据](evidence/workweb-w113-2026-12-03.json)。**W08全卡收束、W09全卡收束、W10全卡收束。**上述为各小卡当时的验证记录。当前入口与接续点见本节开头。集成前重查两库和各批源码归属，保留其他会话修改。[未完成项](WORKWEB_REMAINING_WORK.md) · [接续提示词](WORKWEB_HANDOFF_PROMPT.md)
 
 添加产品工具时查询 `--feature 能力注册`。接入传输或后端时分别查询「模型提供者」「渠道提供者」「平台提供者」。挂载、授权和关闭规则见 [V2 能力插件与组装](reference/CAPABILITY_PLUGINS.md)。
 
@@ -55,26 +65,20 @@ uv run --no-sync python scripts/project_index.py --feature 排查安卓截图
 
 ## Gitee 与 GitHub 同步
 
-Windows 和 Mac mini 都从 Gitee 的 `origin/v2` 接续开发。任务分支、`v2` 集成、`master` 晋级和 `v1` 维护均将同一提交推送至两库。评审与合入沿用 [Gitee PR 流程](../../CONTRIBUTING.md)。
+Gitee（`origin`）是主仓，GitHub（`github`）是 Gitee 的单向镜像。Windows 和 Mac mini 从 Gitee 的 `origin/v2` 接续开发。任务分支、`v2` 集成、`master` 晋级和 `v1` 维护先在 Gitee 确定提交，随后把同名分支的同一 SHA 同步到 GitHub。评审与合入沿用 [Gitee PR 流程](../../CONTRIBUTING.md)。
 
-在每台设备的 Gitee 开发克隆中配置一次。先用 `git remote -v` 确认 `origin` 指向 Gitee。如果尚未登记 `github`，执行 `git remote add github https://github.com/chenfengyimei/OmniOperator.git`。使用 HTTPS 的配置如下。
+开发克隆用 `origin` 读取 Gitee。缺少 `github` 远端时，用 `git remote add github https://github.com/chenfengyimei/OmniOperator.git` 登记镜像。若 `origin` 已配置两个推送地址，先使用 Gitee 仓库地址单独推送，以便先完成主仓操作。
 
-```sh
-git config --local --replace-all remote.origin.pushurl https://gitee.com/chenfengloveyuri/OmniOperator.git
-git config --local --add remote.origin.pushurl https://github.com/chenfengyimei/OmniOperator.git
-git remote get-url --push --all origin
-```
-
-用 `git push -u origin <任务分支>` 交付新任务分支。通过 Gitee 网页合并后，由合并人补推同一 SHA，并核对两库分支指向。以 `v2` 为例，执行以下命令。
+Gitee 上的目标分支更新后，从 Gitee 取回该分支并同步至 GitHub。以 `v2` 为例。
 
 ```sh
-git fetch origin
-git push origin refs/remotes/origin/v2:refs/heads/v2
+git fetch origin refs/heads/v2:refs/remotes/origin/v2
+git push github refs/remotes/origin/v2:refs/heads/v2
 git ls-remote origin refs/heads/v2
 git ls-remote github refs/heads/v2
 ```
 
-两端可能分别成功或失败。遇到拒绝时，分别取回两库分支并核对祖先关系，再快进落后一端。有独有改动时按相应分支流程集成并验证后同步。
+回读两库同名分支并确认 SHA 一致。镜像拒绝快进时先核对两端的祖先关系与 GitHub 独有提交的归属，按实际情况处理镜像分歧。主线的开发与合入仍以 Gitee 为准。
 
 ## 文档怎么放
 

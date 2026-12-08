@@ -1,5 +1,22 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=3";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=39";
+import { hideBoard, isBoardPage, showBoard } from "./work-board.js?v=4";
+
+/**
+ * W20.2：已有公开会话预填入口的工具名 → 目录功能 ID。
+ * 只登记已有业务字段的六个 W11.2 入口；其余工具只读展示或在各自面板授权。
+ */
+export const TOOL_PREFILL = {
+  files_read: "file_tools.read",
+  files_write: "file_tools.write",
+  files_search: "file_tools.search",
+  browser_navigate: "browser.navigate",
+  browser_click: "browser.act",
+  browser_fill: "browser.act",
+  browser_read: "browser.act",
+  browser_dialog: "browser.act",
+  visual_subagent: "vision.subagent",
+};
 
 export const workTitles = {
   activity: "工作进展",
@@ -7,8 +24,23 @@ export const workTitles = {
   tasks: "任务",
   approvals: "审批",
   files: "工具与文件",
+  media: "媒体",
+  deliveries: "投递",
+  qq: "QQ 通道",
+  bilibili: "B 站",
+  android: "安卓设备",
+  desktop: "桌面能力",
+  terminals: "所有者终端",
+  capabilities: "能力报告",
+  tokens: "所有者会话",
+  logs: "指标与诊断",
+  audit: "审计",
+  offline: "离线操作",
   context: "会话上下文",
   directory: "全部功能",
+  configurations: "配置与运行设置",
+  tickets: "Ticket 历史",
+  reviews: "动作核查",
 };
 
 export const runLabels = {
@@ -145,6 +177,8 @@ function activityRecord(row, current, api, active) {
   const input = row.inputId ? current.rows.find((message) => message.id === row.inputId)?.text.trim() : "";
   const label = row.label || (input && input.split("\n", 1)[0].slice(0, 96)) || "会话中的工作";
   const item = record({ ...row, label });
+  item.boardLabel = label;
+  item.boardInput = input;
   if (!api || !row.id) return item;
   const details = node("details", "", "activity-events");
   const body = node("div", "", "activity-events-body");
@@ -173,8 +207,121 @@ function activityRecord(row, current, api, active) {
       if (active()) body.replaceChildren(node("p", "暂时无法读取执行记录。", "work-detail"));
     });
   });
-  item.append(details);
+  const snapshot = runSnapshot(row.id, current, api, active);
+  item.append(details, snapshot);
+  item.boardExpand = [details, snapshot];
   return item;
+}
+
+function runSnapshot(runId, current, api, active) {
+  const details = node("details", "", "activity-events");
+  const body = node("div", "", "activity-events-body");
+  details.append(node("summary", "查看配置与技能快照"), body);
+  let request;
+  details.addEventListener("toggle", async () => {
+    request?.abort();
+    if (!details.open) return;
+    const controller = new AbortController();
+    request = controller;
+    body.replaceChildren(node("p", "正在读取本次运行的快照…", "work-detail"));
+    const signal = AbortSignal.any([controller.signal, current.controller.signal, AbortSignal.timeout(10000)]);
+    const [configuration, skills, routing] = await Promise.allSettled([
+      api.runConfiguration(runId, signal), api.runSkills(runId, signal), api.routingReport(runId, signal),
+    ]);
+    if (!active() || !details.open || request !== controller || controller.signal.aborted) return;
+
+    const config = configuration.value;
+    let summary = "暂时无法读取配置快照。";
+    if (config) {
+      const model = config.model || (config.execution_kind === "owner" ? "所有者操作" : "模型未登记");
+      const fields = [model];
+      if (config.model_revision_id) fields.push("模型修订 " + config.model_revision_id);
+      if (Number.isInteger(config.context_tokens)) fields.push("上下文上限 " + config.context_tokens + " tokens");
+      if (Number.isInteger(config.output_tokens)) fields.push("输出上限 " + config.output_tokens + " tokens");
+      summary = fields.join(" · ");
+    }
+    body.replaceChildren(node("strong", "运行配置"), node("p", summary, "work-detail"));
+    body.append(node("strong", "本轮技能"));
+    const report = skills.value;
+    if (report?.captured && Array.isArray(report.items) && report.items.length) {
+      const list = node("ul", "", "activity-list");
+      for (const skill of report.items) {
+        const line = [skill.name || "未命名技能", skill.active ? "本轮已用" : "本轮未用",
+          skill.available ? "授权有效" : "当前不可用"];
+        if (skill.revision_id) line.push("修订 " + skill.revision_id);
+        list.append(node("li", line.join(" · ")));
+      }
+      body.append(list);
+    } else {
+      const message = !report ? "暂时无法读取技能快照。" : report.captured ? "本轮快照没有技能条目。" : "本轮未登记技能快照。";
+      body.append(node("p", message, "work-detail"));
+    }
+    // W20.1：本次运行实际提供给模型调用的工具清单（来自路由报告，只读）。读取失败不影响上面的配置与技能。
+    body.append(node("strong", "本轮工具"));
+    const route = routing.value;
+    if (routing.status !== "fulfilled" || !route) {
+      body.append(node("p", "暂时无法读取工具快照。", "work-detail"));
+    } else {
+      const calls = Array.isArray(route.calls) ? route.calls : [];
+      if (!calls.length) {
+        body.append(node("p", route.route && route.route.recorded === false ?
+          "这次运行没有登记工具快照（较早的运行或所有者操作）。" : "这次运行没有可读的工具记录。", "work-detail"));
+      } else {
+        const list = node("ul", "", "activity-list tools-list");
+        const unmapped = new Set();
+        calls.forEach((call, index) => {
+          const names = (Array.isArray(call?.tools) ? call.tools : [])
+            .map((tool) => String(tool?.name || "")).filter(Boolean);
+          const sequence = Number.isInteger(call?.ordinal) ? call.ordinal : index + 1;
+          const item = node("li", "第 " + sequence + " 次调用");
+          if (!names.length) {
+            item.append(" · 没有工具记录");
+            list.append(item);
+            return;
+          }
+          item.append(" · 工具 " + names.length + " 个：");
+          names.forEach((name, nameIndex) => {
+            if (nameIndex) item.append("、");
+            const featureId = TOOL_PREFILL[name];
+            if (!featureId) {
+              unmapped.add(name);
+              item.append(name);
+              return;
+            }
+            const control = node("button", name, "text-button");
+            control.type = "button";
+            control.title = "打开「全部功能」中该工具的会话预填表单";
+            control.addEventListener("click", () => {
+              document.dispatchEvent(new CustomEvent("workweb:compose-tool", {
+                detail: { featureId, tool: name },
+              }));
+            });
+            item.append(control);
+          });
+          list.append(item);
+        });
+        body.append(list);
+        const hints = [];
+        if ([...unmapped].some((name) => name.startsWith("mcp__"))) {
+          hints.push("MCP 工具在「MCP 服务器」面板逐项授权后随回合提供。");
+        }
+        if ([...unmapped].some((name) => name.startsWith("ext__"))) {
+          hints.push("扩展工具在「可信插件」面板逐项授权后随回合提供。");
+        }
+        if ([...unmapped].some((name) => !name.startsWith("mcp__") && !name.startsWith("ext__"))) {
+          hints.push("没有公开会话参数合同的工具这里只展示名称。");
+        }
+        if (hints.length) body.append(node("p", hints.join(" "), "work-detail"));
+        if (route.has_more) {
+          body.append(node("p", "报告只列出前 64 次调用；更早的调用未在这里展示。", "work-detail"));
+        }
+        if (Number.isInteger(route.unrecorded_turn_calls) && route.unrecorded_turn_calls > 0) {
+          body.append(node("p", "另有 " + route.unrecorded_turn_calls + " 次回合调用未被报告登记。", "work-detail"));
+        }
+      }
+    }
+  });
+  return details;
 }
 
 const profileLabels = {
@@ -490,11 +637,12 @@ function openWorkerDetail(worker, trigger, current, api, active) {
   });
 }
 
-function approvalRow(request, api, active, finish, onApprovalDecided, confirm) {
+function approvalRow(request, api, active, finish, onApprovalDecided, confirm, decisions) {
   const item = node("li", "");
   const status = node("span", "待决定", "state-pill");
   status.dataset.state = "waiting_approval";
   item.append(node("strong", approvalLabel(request)), status);
+  if (request.runId) item.append(node("p", "所属运行：" + request.runId, "work-detail"));
   if (request.arguments && Object.keys(request.arguments).length) {
     const details = node("details", "");
     details.append(node("summary", "查看请求详情"), node("pre", JSON.stringify(request.arguments, null, 2)));
@@ -503,8 +651,28 @@ function approvalRow(request, api, active, finish, onApprovalDecided, confirm) {
   const actions = node("div", "", "work-actions approval-actions");
   const feedback = node("p", "", "work-detail");
   feedback.setAttribute("role", "status");
+  let pending = false;
+  const render = () => {
+    const info = api && decisions ? decisions.state(request) : {};
+    for (const control of actions.querySelectorAll("button")) control.disabled = pending || Boolean(info.blocked);
+    if (info.message) feedback.textContent = info.message;
+    feedback.dataset.tone = info.tone || "muted";
+  };
   const decide = async (allowed) => {
-    if (allowed && confirm && !(await confirm(request))) return;
+    if (!active() || pending || (api && decisions?.state(request).blocked)) return;
+    const trigger = document.activeElement;
+    pending = true; render();
+    if (api && decisions) {
+      try {
+        const result = await decisions.submit(request, allowed, trigger);
+        if (!active()) return;
+        if (result?.resolved) finish(item, result.message);
+        else feedback.textContent = result?.message || "未提交决定。";
+      } finally { pending = false; if (active()) render(); }
+      return;
+    }
+    if (allowed && confirm && !(await confirm(request))) { pending = false; render(); return; }
+    if (!active()) return;
     for (const control of actions.querySelectorAll("button")) control.disabled = true;
     feedback.textContent = "正在提交决定…";
     try {
@@ -525,6 +693,7 @@ function approvalRow(request, api, active, finish, onApprovalDecided, confirm) {
     }
   };
   actions.append(button("拒绝", () => void decide(false)), button("允许一次", () => void decide(true)));
+  render();
   item.append(actions, feedback);
   return item;
 }
@@ -577,7 +746,9 @@ function renderDirectoryGroups() {
   const trimmed = query.trim();
   const matched = searchFeatures(trimmed);
   const host = element("directory-groups");
+  const jumps = element("directory-jumps");
   host.replaceChildren();
+  jumps.replaceChildren();
   let shown = 0;
   for (const group of groupedFeatures()) {
     const rows = matched.filter((feature) => feature.group === group.id);
@@ -586,12 +757,22 @@ function renderDirectoryGroups() {
     const section = node("section", "", "directory-group");
     const heading = node("h3", `${group.name}（${rows.length} 项）`, "directory-group-title");
     heading.id = `directory-group-${group.id}`;
+    heading.tabIndex = -1;
+    const jump = node("button", group.name, "quiet-button");
+    jump.type = "button";
+    jump.setAttribute("aria-controls", heading.id);
+    jump.addEventListener("click", () => {
+      heading.scrollIntoView({ block: "start" });
+      heading.focus({ preventScroll: true });
+    });
+    jumps.append(jump);
     section.setAttribute("aria-labelledby", heading.id);
     const list = node("ul", "", "directory-list");
     for (const feature of rows) list.append(directoryRow(feature));
     section.append(heading, list);
     host.append(section);
   }
+  jumps.hidden = !shown;
   element("directory-status").textContent = !trimmed
     ? `共 ${shown} 项功能。`
     : shown
@@ -617,13 +798,13 @@ function directoryDestination(feature, goToPanel) {
       control.type = "button";
       control.dataset.goPanel = destination.panel;
       control.dataset.goFocus = destination.focus;
-      control.addEventListener("click", () => goToPanel(destination.panel, destination.focus));
+      control.addEventListener("click", () => goToPanel(destination.panel, destination.focus, feature.id));
       box.append(control, node("p", destination.hint, "directory-hint"));
       return box;
     }
     case "legacy": {
       const link = node("a", `在现有 V2 工作台打开「${destination.page_label}」`, "primary-button");
-      link.href = `/?page=${encodeURIComponent(destination.page)}`;
+      link.href = `/v2/?page=${encodeURIComponent(destination.page)}`;
       link.target = "_blank";
       link.rel = "noopener";
       link.dataset.legacyPage = destination.page;
@@ -636,6 +817,10 @@ function directoryDestination(feature, goToPanel) {
       list.append(node("li", "结果核对：" + destination.verify));
       list.append(node("li", "命令：" + destination.command));
       box.append(list);
+      const open = node("button", "查看本机命令参数", "primary-button");
+      open.type = "button";
+      open.addEventListener("click", () => goToPanel("offline", "offline-command", feature.id));
+      box.append(open);
       return box;
     }
     case "pending":
@@ -645,6 +830,48 @@ function directoryDestination(feature, goToPanel) {
       if (destination.parent) list.append(node("li", "父任务：" + destination.parent));
       list.append(node("li", "可用下一步：" + destination.next));
       box.append(list);
+      return box;
+    }
+    case "compose": {
+      /* 带参数会话入口：合同只有回合内工具调用，没有 HTTP 路由。
+         表单只预填主会话草稿，不自动发送——用户确认后才真正发起。 */
+      const list = node("ul", "", "directory-steps");
+      list.append(node("li", "执行方式：" + destination.how));
+      const form = node("div", "", "directory-compose");
+      const inputs = [];
+      for (const field of destination.fields || []) {
+        const label = node("label", field.label, "compose-label");
+        const input = document.createElement(field.multiline ? "textarea" : "input");
+        input.className = "compose-input";
+        if (!field.multiline) input.type = "text";
+        input.placeholder = field.placeholder || "";
+        if (field.empty) input.dataset.empty = field.empty;
+        label.append(input);
+        form.append(label);
+        inputs.push([field, input]);
+      }
+      const status = node("p", "", "directory-hint");
+      status.setAttribute("role", "status");
+      const button = node("button", "在主会话发起", "primary-button");
+      button.type = "button";
+      button.addEventListener("click", () => {
+        const values = [];
+        for (const [field, input] of inputs) {
+          const text = input.value.trim();
+          if (!text && !input.dataset.empty) {
+            status.textContent = "请先填写：" + field.label;
+            input.focus();
+            return;
+          }
+          values.push(text || input.dataset.empty || "");
+        }
+        goToPanel("conversation", "draft", feature.id, {
+          template: destination.template,
+          values,
+        });
+      });
+      form.append(button, status);
+      box.append(list, form, node("p", destination.readback, "directory-hint"));
       return box;
     }
     default:
@@ -722,7 +949,7 @@ export function selectDirectoryFeature(id, goToPanel) {
   return feature;
 }
 
-export async function showWorkPage(page, current, api, active, openReport, onApprovalDecided, confirm) {
+export async function showWorkPage(page, current, api, active, openReport, onApprovalDecided, confirm, decisions) {
   bindWorkerDetail();
   clearWorkerDetail();
   const list = element("work-list");
@@ -731,6 +958,7 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
   const note = element("work-status");
   element("work-title").textContent = workTitles[page];
   element("work-description").textContent = descriptions[page];
+  hideBoard();
   list.replaceChildren();
   more.replaceChildren();
   empty.hidden = true;
@@ -779,9 +1007,12 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
       note.textContent = "";
       return;
     }
-    let overview;
+    let overview, constants;
     try {
-      overview = await api.contextOverview(current.id, current.controller.signal);
+      [overview, constants] = await Promise.all([
+        api.contextOverview(current.id, current.controller.signal),
+        api.contextConstants(current.controller.signal).catch(() => null),
+      ]);
     } catch {
       if (active()) note.textContent = "暂时读不到上下文概览，稍后再试。";
       return;
@@ -825,6 +1056,36 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
           "暂无就绪摘要；擦除消息后旧摘要会失效，并在新回合重建。",
       }),
     );
+    if (Number.isInteger(constants?.summary_trigger_messages) && Number.isInteger(constants?.summary_calls_per_turn)) {
+      list.append(record({
+        label: "摘要策略", state: "ready",
+        detail: "消息数达到 " + constants.summary_trigger_messages +
+          " 时检查摘要条件，每回合最多 " + constants.summary_calls_per_turn + " 次摘要调用。",
+      }));
+    }
+    if (overview.run_id) {
+      const output = node("pre", "", "reflection-detail");
+      const check = node("button", "查看当前输出", "quiet-button");
+      check.type = "button";
+      check.addEventListener("click", async () => {
+        check.disabled = true;
+        output.textContent = "正在读取…";
+        try {
+          const receipt = await api.runLiveOutput(overview.run_id, current.controller.signal);
+          if (!active()) return;
+          output.textContent = receipt.run_id === overview.run_id && receipt.state === "streaming"
+            ? String(receipt.text || "当前没有输出。")
+            : "当前没有可读取的临时输出。";
+        } catch {
+          if (active()) output.textContent = "暂时读不到输出。";
+        } finally {
+          check.disabled = false;
+        }
+      });
+      const preview = node("li", "", "context-live-output");
+      preview.append(check, output);
+      list.append(preview);
+    }
     // 摘要正文：最近运行的上下文登记里找最新摘要引用，读回执显示内容或失效原因。
     try {
       if (!overview.run_id) return;
@@ -859,6 +1120,24 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
     const rows = await rowsFor(page, current, api);
     if (!active()) return;
     note.textContent = "";
+    if (isBoardPage(page)) {
+      const items = rows.map((row) => page === "activity" ?
+        activityRecord(row, current, api, active) :
+        record({ ...row, label: row.label || "会话中的工作" }));
+      list.append(...items);
+      empty.textContent = emptyLabels[page];
+      empty.hidden = rows.length > 0;
+      showBoard(page, items.map((item, index) => ({
+        label: item.boardLabel || rows[index].label || "会话中的工作",
+        state: rows[index].state,
+        at: rows[index].at || "",
+        kind: page === "activity" ? "run" : rows[index].kind || "todo",
+        detail: rows[index].detail || "",
+        input: item.boardInput || "",
+        expand: item.boardExpand || null,
+      })));
+      return;
+    }
     empty.textContent = emptyLabels[page];
     empty.hidden = rows.length > 0;
     const finish = (item, receipt) => {
@@ -868,7 +1147,7 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
       element("work-title").focus({ preventScroll: true });
     };
     list.append(...rows.map((row) => {
-      if (page === "approvals") return approvalRow(row, api, active, finish, onApprovalDecided, confirm);
+      if (page === "approvals") return approvalRow(row, api, active, finish, onApprovalDecided, confirm, decisions);
       if (page === "workers") {
         return workerRecord(row, (control) => openWorkerDetail(row, control, current, api, active));
       }

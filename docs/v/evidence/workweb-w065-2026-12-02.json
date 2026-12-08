@@ -1,0 +1,74 @@
+{
+  "date_local": "2026-12-02",
+  "timezone": "UTC+8",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "card": "W06.5 授权真实最终 delivery：受理、Worker 发布与最终交付分别记账",
+  "committed": false,
+  "pushed": false,
+  "source": {
+    "WorkWeb/ui/ticket-page.js": "567c881f52481c89",
+    "WorkWeb/ui/app.js": "72a5e824185e3fc0",
+    "WorkWeb/ui/work-pages.js": "0d7fe78b75cb8d34",
+    "WorkWeb/ui/feature-directory.js": "20a2b7e87a4f6590",
+    "WorkWeb/ui/feature-directory.json": "9a59cfafb7fa7253",
+    "agent/tests/v2/ui/test_workweb_delivery.py": "876b77b6c295c637"
+  },
+  "result": {
+    "specialist": {
+      "file": "agent/tests/v2/ui/test_workweb_delivery.py",
+      "tests": 3,
+      "passed": 3,
+      "seconds": 55.3,
+      "note": "首轮 25.43 秒含 1 项环境性 readonly 抖动，单独复跑 29.86 秒全绿；未放宽断言"
+    },
+    "guards": {
+      "files": [
+        "agent/tests/v2/ui/test_workweb_feature_directory.py",
+        "agent/tests/v2/ui/test_workweb_feature_destinations.py",
+        "agent/tests/v2/ui/test_workweb_directory.py",
+        "agent/tests/v2/ui/test_workweb_api_parity.py",
+        "agent/tests/v2/ui/test_workweb_token_source.py"
+      ],
+      "tests": 49,
+      "passed": 49,
+      "seconds": 18.46
+    },
+    "callers": {
+      "files": [
+        "agent/tests/v2/ui/test_workweb_tickets.py",
+        "agent/tests/v2/ui/test_workweb_jobs.py"
+      ],
+      "tests": 19,
+      "passed": 19,
+      "seconds": 477.5,
+      "note": "批次 405.16 秒 15 过；4 项环境性抖动（启动写库/renew_run_leases readonly）单独复跑全绿"
+    },
+    "visual": {
+      "browser": "Chromium",
+      "viewports": [
+        [1440, 900],
+        [1024, 768],
+        [768, 1024],
+        [390, 844]
+      ],
+      "themes": ["light", "dark", "celadon"],
+      "shots": 12,
+      "directory": "output/w065-visual（仅本机，不入库不上传）",
+      "note": "3 参数环境性复跑后 12/12 通过；抽查桌面浅色、手机青瓷、平板深色"
+    }
+  },
+  "contract_notes": [
+    "数据全部来自既有 GET /omniweave/sessions/{session_id}/tickets 公开投影：plan_submitted、tasks、delivery.outcome",
+    "owa_deliveries 槽受理即建（message_id/outcome 为空为待交付），完成后 outcome ∈ completed/partial/failed",
+    "核验任务被授予产物但未实际读取 → verification_passed=False → partial；UI 不把部分交付记为完成",
+    "管理作业回执属任务阶段，与最终交付分账；未登记最终交付时显示等待文案，不做 UI 侧推测",
+    "未新增路由、未改后端语义"
+  ],
+  "not_proven": [
+    "当前源码没有全仓全量、正式包、真实提供者／真机或集成发布验收",
+    "真实外部环境的最终交付回执另登记，离线替身不证明真实外发成功"
+  ],
+  "next": "W06.5 已交付，后续功能卡从 W07 接续；rules 两路由、W04.4 完整历史/导出合同、供应商预置保留"
+}

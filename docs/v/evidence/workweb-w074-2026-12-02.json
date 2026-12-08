@@ -1,0 +1,50 @@
+{
+ "card": "W07.4",
+ "date": "2026-12-02",
+ "baseline": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+ "scope": "WorkWeb UI-V3 记忆衰减与整理批次原生接入：memory.decay missing_control→native、memory.organization legacy→native，七条既有路由登记已调用，未新增路由、未改后端语义",
+ "files_changed": {
+  "WorkWeb/ui/api.js": "decayState/runDecay/organizationBatches/organizationDetail/proposeOrganization/decideOrganization/cancelOrganization 与详情解析；?v=20261202org1",
+  "WorkWeb/ui/app.js": "整理区块（批次列表/详情/候选决定/取消）与衰减区块（状态/执行/强制重跑）函数、选择联动、三处重置链与面板加载、事件接线；修复两处 semantic-link 类名作正文泄漏（含 W07.2 遗留一处）；?v=20261202org1、feature-directory v12",
+  "WorkWeb/ui/index.html": "organization-block/decay-block 区块、organization-decide-dialog/organization-cancel-dialog 原生确认框；资源 ?v= 升级",
+  "WorkWeb/ui/workspace.css": "?v=20261202org1（样式复用 semantic-block/semantic-link，无新增规则）",
+  "WorkWeb/ui/work-pages.js": "feature-directory.js?v=12",
+  "WorkWeb/ui/feature-directory.js": "json?v=11",
+  "WorkWeb/ui/feature-directory.json": "v9：memory.decay native（2 actions）、memory.organization native（5 actions），evidence 指向本卡",
+  "agent/tests/v2/ui/test_workweb_organization.py": "新增：整理闭环+取消、外部先决定 409、衰减状态/执行/当日409强制 三项专项"
+ },
+ "routes_called": [
+  "GET /api/v1/agents/{agent_id}/memory/decay",
+  "POST /api/v1/agents/{agent_id}/memory/decay",
+  "GET /api/v1/agents/{agent_id}/memory/organizations",
+  "POST /api/v1/agents/{agent_id}/memory/organizations",
+  "GET /api/v1/agents/{agent_id}/memory/organizations/{batch_id}",
+  "POST /api/v1/agents/{agent_id}/memory/organizations/{batch_id}/cancel",
+  "POST /api/v1/agents/{agent_id}/memory/organizations/candidates/{candidate_id}/decision"
+ ],
+ "tests": {
+  "specialty": "agent/tests/v2/ui/test_workweb_organization.py 3/3 通过 / 21.53s（隔离实例+离线注入+ui_browser 独立 Context；1次环境性readonly抖动单独复跑过）",
+  "guards": "directory/destinations/directory-page/api_parity/token_source 49/49 通过 / 17.32s",
+  "callers": "semantics/documents/memory_sources/organization/目录守卫 41/41 通过 / 79.85s",
+  "regression": "test_workweb_ui.py 63+2 通过 / 508.02s（2项环境性readonly抖动单独复跑均过，未放宽断言）",
+  "visual": "Chromium 四视口三主题 整理+衰减区块各12=24张截图 + Esc 决定确认框键盘验收，仅本机 output/w074-visual/"
+ },
+ "contract_notes": [
+  "GET /memory/organizations 返回 {items, next_after}，next_after 仅满页时给出（sequence 游标）",
+  "批次每次状态变化推进 revision（_organization_change），决定/取消绑定详情快照 revision/fingerprint/epoch（epoch 为 UUID 字符串）",
+  "最后一条 pending 候选决定后批次 ready→complete，撤销合并仍合法（LIVE_BATCHES 含 complete）——首版只在 ready 渲染撤销按钮，已修",
+  "实例维护循环在 DECAY_DAILY_HOUR=4 点后对未衰减 Agent 自动执行当日衰减，UI 首开可能已显示当日衰减日期，属真实状态",
+  "对账：整理提案 POST 返回 202 与完整批次详情；候选分组按内容+person+session，保留方按服务端来源顺序"
+ ],
+ "source_sha256": {
+  "WorkWeb/ui/api.js": "cef0451283cc737869a4b78c4d2ee97f8cf2be27c4860e54ab23f63a1c168d6a",
+  "WorkWeb/ui/app.js": "0cea0c7aa94a94a341080afc0a6425c1e844f8094061957769ff65821b238fc9",
+  "WorkWeb/ui/index.html": "c6590a252d14f22af7840f95b73625af6a4b901c3520aec674d7fda9e6abd135",
+  "WorkWeb/ui/workspace.css": "5210a2ade796aec39a11cd8f17cab23db4501ddaac8e88d44f86a9edcee084e4",
+  "WorkWeb/ui/work-pages.js": "3b17d9ff1f3848e2e54d585504be81af8aa2ff83915fa6aa2f28d3b47c59344d",
+  "WorkWeb/ui/feature-directory.js": "ccc01ad3a62c67dcc7c5dc2ed74ef9c7235fa87eabbbf4c91a0b533484e82b8d",
+  "WorkWeb/ui/feature-directory.json": "3b1aa5ccb31f8ee6ccd93da925ea54798074436829671367164968b43367f10f",
+  "agent/tests/v2/ui/test_workweb_organization.py": "2d7acf2df46bebeacdce63dc75bd4dc5183bd5320e53141af50b8c5db35c41e5"
+ },
+ "not_covered": "当前源码未做全仓全量、正式包、真实提供者／真机或集成发布验收；Edge 矩阵另验；两库 master 同 74b12be1，origin/v2 与 github/v2 仍分歧"
+}

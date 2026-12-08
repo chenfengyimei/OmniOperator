@@ -1,0 +1,88 @@
+{
+  "card": "W07.1",
+  "title": "资料列表与修订历史游标分页、索引状态如实呈现",
+  "date": "2026-12-02",
+  "baseline": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "committed": false,
+  "pushed": false,
+  "scope": [
+    "api.js documentsPage/documentHistoryPage 游标分页，documentIndexes 补齐构建行/向量状态/erasure_job，searchDocuments 补 unindexed_documents 与 vector_candidates_limited",
+    "app.js 资料列表与修订历史按 next_after 续载，载入上限 500，状态行如实显示已载入范围",
+    "阅读对话框索引状态逐构建行显示，向量 configured_unverified/不可用原因/清理请求如实呈现",
+    "index.html 新增 document-more 与 document-history-more 按钮，全部 ?v= 同步",
+    "feature-directory.json version 6：documents.list/history/index hint 与 evidence 更新"
+  ],
+  "routes": {
+    "added": [],
+    "backend_changed": false,
+    "used": [
+      "GET /api/v1/agents/{agent_id}/documents?after&limit",
+      "GET /api/v1/agents/{agent_id}/documents/{document_id}/revisions?after&limit",
+      "GET /api/v1/agents/{agent_id}/documents/{document_id}/indexes?after&limit",
+      "POST /api/v1/agents/{agent_id}/documents/{document_id}/indexes",
+      "GET /api/v1/agents/{agent_id}/documents/search?q&limit"
+    ]
+  },
+  "tests": {
+    "specialty": {
+      "file": "agent/tests/v2/ui/test_workweb_documents.py",
+      "results": "3 passed",
+      "duration_seconds": 23.61,
+      "cases": [
+        "test_document_list_paginates_with_server_cursor",
+        "test_document_history_loads_older_revisions_with_cursor",
+        "test_document_index_status_reports_vector_fallback_truthfully"
+      ]
+    },
+    "guards": {
+      "files": [
+        "agent/tests/v2/ui/test_workweb_feature_directory.py",
+        "agent/tests/v2/ui/test_workweb_feature_destinations.py",
+        "agent/tests/v2/ui/test_workweb_directory.py",
+        "agent/tests/v2/ui/test_workweb_api_parity.py",
+        "agent/tests/v2/ui/test_workweb_token_source.py"
+      ],
+      "results": "49 passed",
+      "duration_seconds": 18.51
+    },
+    "callers": {
+      "nodeids": [
+        "agent/tests/v2/ui/test_workweb_ui.py::test_documents_section_creates_opens_edits_and_deletes",
+        "agent/tests/v2/ui/test_workweb_ui.py::test_documents_search_reads_real_full_text_results",
+        "agent/tests/v2/ui/test_workweb_ui.py::test_documents_imports_a_text_file"
+      ],
+      "results": "3 passed",
+      "duration_seconds": 26.51
+    },
+    "visual": {
+      "browser": "Chromium",
+      "viewports": ["1440x900", "1024x768", "768x1024", "390x844"],
+      "themes": ["light", "dark", "celadon"],
+      "shots": 15,
+      "location": "output/w071-visual/ (local only)",
+      "note": "首轮 768 冷启动抖动与 390 侧栏收起（改经功能目录进入）复跑全过；临时截图脚本已删除"
+    },
+    "full_suite": "not run; no current full-repo, packaging, real-provider or release acceptance"
+  },
+  "source_sha256_16": {
+    "WorkWeb/ui/api.js": "4c52759f30c06824",
+    "WorkWeb/ui/app.js": "e18f1382a7b734a7",
+    "WorkWeb/ui/index.html": "e5f3ed2f2b851999",
+    "WorkWeb/ui/feature-directory.json": "63110618f971c186",
+    "WorkWeb/ui/feature-directory.js": "153d554e8d603789",
+    "WorkWeb/ui/work-pages.js": "cb574b2f495c2e8c",
+    "WorkWeb/ui/configuration-page.js": "53f91fea15bc7fe6",
+    "WorkWeb/ui/review-page.js": "348540d1d144bb6c",
+    "WorkWeb/ui/ticket-page.js": "8945456d07248a8e",
+    "agent/tests/v2/ui/test_workweb_documents.py": "40c094a0b6dfa1ca"
+  },
+  "seeds": {
+    "note": "合成资料/修订为桥接单事务种子（redacted 修订行满足延迟外键），仅覆盖列表与历史分页读取，不用于对象正文回读"
+  },
+  "remaining": [
+    "W07.2 语义索引/降级和维护",
+    "W07.3 记忆来源与修订",
+    "W07.4 衰减/关联/整理与候选决定分批",
+    "W04.4 完整历史/导出合同、供应商预置、W08-W17"
+  ]
+}

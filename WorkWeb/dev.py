@@ -1,4 +1,4 @@
-"""Run WorkWeb and an explicitly selected V2 development instance on one origin."""
+"""Run the regular V2 web app with an isolated development instance."""
 
 from __future__ import annotations
 
@@ -12,7 +12,9 @@ from omni.composition.http import http_app
 
 
 def mount_workweb(app: FastAPI) -> None:
-    """Attach the new workbench to this development app."""
+    """Support local scripts that still mount WorkWeb on a preview app."""
+    if any(getattr(route, "name", None) == "workweb_index" for route in app.routes):
+        return
     app.mount(
         "/workweb",
         StaticFiles(directory=Path(__file__).with_name("ui"), html=True),
@@ -27,10 +29,8 @@ def main() -> None:
     )
     parser.add_argument("--port", type=int, default=8774)
     args = parser.parse_args()
-    app = http_app(args.home)
-    mount_workweb(app)
     uvicorn.run(
-        app,
+        http_app(args.home),
         host="127.0.0.1",
         port=args.port,
         loop="omni.adapters.platform.runtime.event_loop:create_event_loop",

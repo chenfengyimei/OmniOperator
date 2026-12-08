@@ -5,6 +5,7 @@ COPY pyproject.toml uv.lock ./
 COPY agent/pyproject.toml agent/README.md agent/LICENSE agent/hatch_build.py agent/
 COPY agent/src agent/src
 COPY web web
+COPY WorkWeb/ui WorkWeb/ui
 RUN uv export --frozen --no-dev --no-emit-workspace --package omnioperator --output-file /requirements.txt
 RUN uv build --package omnioperator --wheel --out-dir /wheels
 

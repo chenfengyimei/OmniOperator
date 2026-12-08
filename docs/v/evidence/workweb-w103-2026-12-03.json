@@ -1,0 +1,116 @@
+{
+  "card": "W10.3",
+  "date": "2026-12-03",
+  "summary": "MCP 调用记录与健康原生接入：选中服务器后 id 游标分页调用记录（暴露名/终态徽标/写操作/截断/错误码/run、action 短标识）与健康快照（在途业务/常驻会话/OAuth 待决）；服务器行不存在（authority_epoch=0）短路引导不发请求，API 直探核对 404 mcp_not_connected；断开后历史保留，切换清理重读。未新增路由、未改后端语义。",
+  "files": {
+    "WorkWeb/ui/api.js": "2a6dbf869c4d789cd89f76001f756efe3df5f1698d287b67c93c68682c0f0e97",
+    "WorkWeb/ui/app.js": "491c1cd56563950ffa7827c971c7d0c2a4ff530077c81b3f46b6ebb14b3771a1",
+    "WorkWeb/ui/index.html": "f9e6cad50d9eb9a842768566bb4a105148e288b63f4b34019be817c52a668e0c",
+    "WorkWeb/ui/workspace.css": "4707e7ea8edb13fa6343f79a8c59f36916cdd57284cf57c500654a2cdffd1494",
+    "WorkWeb/ui/feature-directory.json": "77fb364c3cde41f8624f93f0e8dfbe5fee248c960e4f4d8fdc15ccf8b32d429f",
+    "WorkWeb/ui/feature-directory.js": "7e29f47252678b011daea7193c6ffb249fb8f6c726f12a6358746bf6e4ddf793",
+    "WorkWeb/ui/work-pages.js": "44e3b568f4b3759c932ac10189e948ad861435e762f6c04ddd58ecaa1ca8fda2",
+    "WorkWeb/ui/configuration-page.js": "72c2919bfa235d6ed541e46c18123b1f476a55cf62f82a1898ca2a5f04654a51",
+    "WorkWeb/ui/review-page.js": "95bea2f62530d732e0c25e6b142aee7b7b43d35a37e748e7ace9e2ccd16542e4",
+    "WorkWeb/ui/ticket-page.js": "8b2da1ad5302b891949b9a04b8b150e36c002c176f3402c17959b028477d102c",
+    "agent/tests/v2/ui/test_workweb_mcp.py": "7f662e2fb9dc935205e2a38e0e3b49ff622013c10f423897574e230e258f505f",
+    "agent/tests/v2/ui/test_workweb_directory.py": "c74c44ed66693e611dc9ea3664be6162e1163aa761a536455f0a2ccc81559869",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "8e1e49e6bae7531f3fa34b240f4b0273ff9d80a8b967d1e7b3faed79a7aa9713",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "a77e314dffdc709a741931d021c553a003ffc32f12072f26edc9dd106725f8f8",
+    "output/w103_visual.py": "42a7a70436a8dde94c6719bfce2e7e78e5ed24a6ba77a36f2ca4c83bc5fab8be",
+    "docs/v/WORKWEB_W103_2026-12-03.md": "7ee3d09a08a0db77448ff985cb40ba7892e706d12c9eab000a054a50a83b40d0",
+    "docs/v/WORKWEB_API_MAP.md": "0ba677cebd852e2d5de3d5dfa19420d1a4f7f6bf056588b9f28043c67d8436ed",
+    "docs/v/WORKWEB_COVERAGE.md": "09bc204d6806918d764f8ab53b26fc277a2148eef417537e4d341571a1086490",
+    "docs/v/WORKWEB_UI_ROADMAP.md": "f0b909e9ddaf76e2a879dcc01b6102e853f3afa14abc51fea56856e3347f43bf",
+    "docs/v/WORKWEB_REMAINING_WORK.md": "9e847f608dbf04bef29f4b5889921ce0b7cce9e69e51144cc73dbae7841b3a52",
+    "docs/v/WORKWEB_HANDOFF_PROMPT.md": "565748f010fd112009d33ce6a5ad9ba36f64374fa5bba53913e6fa1e4f534fc3",
+    "docs/v/HANDOFF.md": "e6eb4e29d85afce6b612b01cabac7959b940f45737c77ed2dfc27598a0539b72",
+    "docs/v/STATUS.md": "3cfdb9134558b6c5a6bb9f4de66c9e2561c32f1f32e91e75daddf0c5dc94d20e",
+    "docs/v/tasks.json": "d1f0ebacf33bec07091976a44120db42cd19a7a0cd8afd788a0060693abb12b7"
+  },
+  "contracts": [
+    "GET /api/v1/agents/{agent_id}/mcp/servers/{config_id}/calls——id 游标分页（after UUID 空=首页省略参数，limit 1-100 默认 50），仅满页给 next_after；行含 name/writes/state/error_code/text_chars/truncated/duration_ms/created_at/finished_at/run_id/action_id；服务器无运行行 404 mcp_not_connected；终态 done/failed/denied/unknown/cancelled，unknown/failed/denied 必带 error_code，denied 只能从 prepared 转移。",
+    "GET /api/v1/agents/{agent_id}/mcp/health——运行时健康快照（closing/pending/max_pending/cleanup_pending/transports：resident/max_sessions/oauth.pending/sessions[]），只读无需先连接。",
+    "feature-directory v23：mcp.calls（读取调用记录+读取 MCP 健康）转 native；守卫 legacy 样例轮换至 mcp.oauth（W10.4）。"
+  ],
+  "tests": {
+    "specialist": {
+      "file": "agent/tests/v2/ui/test_workweb_mcp.py",
+      "count": 7,
+      "result": "7/7 通过",
+      "duration_s": 48.61,
+      "note": "新增：调用记录生命周期与健康（未连接引导+404 直探、五终态徽标/写操作/截断/错误码、切换清理恢复）、55 条两页分页与断开保留历史；种子走真实 run→capture→prepare_action 链（denied 从 prepared 转移、写动作 prepare 后转回 running、结束取消 run）。两次组合跑各 1 项负载型抖动单独复跑均过。"
+    },
+    "guards": {
+      "files": [
+        "test_workweb_feature_directory.py",
+        "test_workweb_feature_destinations.py",
+        "test_workweb_feature_destinations_ui.py",
+        "test_workweb_directory.py"
+      ],
+      "count": 49,
+      "result": "49/49 通过",
+      "duration_s": 63.64,
+      "note": "legacy 阈值 51→50；legacy 样例 mcp.calls→mcp.oauth。"
+    },
+    "callers": {
+      "files": [
+        "test_workweb_ui.py",
+        "test_workweb_event_stream.py",
+        "test_workweb_configuration.py"
+      ],
+      "count": 84,
+      "result": "81 过 + 3 项负载型抖动逐项复跑均过（未放宽断言）",
+      "duration_s": 535.03,
+      "note": "抖动项：clarification_can_be_skipped / dispatch_second_artifact_replaces_delivery / composer_dock_sends_mode_and_reads_turn_skills（均与 MCP 无关路径，复跑通过，dispatch 项 32.80s 负载偏慢）。"
+    },
+    "visual": {
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "count": 12,
+      "files": [
+        "w103-mcp-1024x768-celadon.png",
+        "w103-mcp-1024x768-dark.png",
+        "w103-mcp-1024x768-light.png",
+        "w103-mcp-1440x900-celadon.png",
+        "w103-mcp-1440x900-dark.png",
+        "w103-mcp-1440x900-light.png",
+        "w103-mcp-390x844-celadon.png",
+        "w103-mcp-390x844-dark.png",
+        "w103-mcp-390x844-light.png",
+        "w103-mcp-768x1024-celadon.png",
+        "w103-mcp-768x1024-dark.png",
+        "w103-mcp-768x1024-light.png"
+      ],
+      "location": "output/w103-visual（仅本机）",
+      "script": "output/w103_visual.py"
+    }
+  },
+  "notes": [
+    "未连接短路判据 authority_epoch>=1：首次连接插入 server 行 epoch=1，断开/重置不清零（mcp_servers_identity 触发器禁止 epoch 回退）。",
+    "调用记录名称为服务端暴露名（mcp__<slug>__<tool> 命名空间），UI 原样显示不重放参数与自由文本。",
+    "seed_mcp_calls 单事务直连 Database 走真实合同链满足 runs/actions 外键；不执行真实工具调用；stdio fixture 本机子进程从不联网。",
+    "无当前全仓、正式包、真实提供者/真机或集成发布验收；Edge 矩阵另验。剩余：W10.4 OAuth 回环（守卫样例已换 mcp.oauth）；批量授权路由（PUT /authorization）无特性引用未实现。"
+  ]
+}

@@ -10,6 +10,12 @@
 
 这些源码与离线注入结果尚不证明干净机器 install→update→rollback→uninstall、真实系统服务、macOS/Linux 构建、容器、签名或长跑完成。本轮没有安装、切换或启停用户服务，V1保留显式回退，Windows候选默认入口为V2。
 
+## V2 默认界面（2026-12-05）
+
+V2 正式浏览器入口 `/` 转到 `/workweb/`。构建从 `WorkWeb/ui/` 收录 WorkWeb 静态资源及功能目录 JSON，在 sdist 与 wheel 中都放入资源树的 `ui/workweb/`。旧页从 `/v2/` 或目录里的具体页链接进入。构建检查同时核对 direct wheel、sdist 到 wheel 和隔离启动入口。见[本批交付](../WORKWEB_CLOSEOUT_2026-12-05.md)。
+
+Docker 构建上下文也收录 `WorkWeb/ui/`。容器检查在新建与重开时均访问 `/`，核对实际进入 `/workweb/` 且返回 WorkWeb 页面。
+
 ## 跨平台新装检查入口（2026-11-17 开发接续）
 
 `scripts/check_v2_installation.py`接收固定应用wheel、固定本地依赖包、未使用的绝对输出目录及可选基础Python。控制器使用当前开发环境，实际安装器由`-I`基础解释器执行，先确认其不能导入Omni；随后创建独立维护环境和候选环境，核对解释器/包路径与隔离状态，执行生成的启动脚本、读取当前候选，再从外部维护解释器卸载。全程不注册服务、不下载依赖或访问账号/模型/设备。示例：

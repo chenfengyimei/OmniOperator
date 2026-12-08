@@ -1,0 +1,56 @@
+{
+  "card": "W08.2",
+  "date": "2026-12-02",
+  "baseline": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "scope": "WorkWeb UI-V3 人物常驻文档与擦除原生接入：people.documents 与 people.erase missing_control→native（directory 升 v11），四条 people 路由登记已调用，未新增路由、未改后端语义；人格成长/反思/学习批次仍在 W08.3–W08.5",
+  "files_changed": {
+    "WorkWeb/ui/api.js": "objectsPage/personalDocument/savePersonalDocument/importPersonalDocument/erasePerson 与文档记录解析；?v=20261202ppl2",
+    "WorkWeb/ui/app.js": "常驻文档双草稿（档案正文/常驻资料：保存、409 保留草稿、重读刷新基准与修订、清空即清除、历史复用 W07.3 来源与修订对话框）、对象导入（未选/脏草稿拦截、UTF-8 与 32000 字节 422）、擦除（勾选确认+原生确认框绑定详情快照修订、所有者禁用、410 回读提示）；重置链接入；修复成功文案写在 await loadPeople 之前被刷新覆盖的问题；?v=20261202ppl2、work-pages v23、feature-directory v14",
+    "WorkWeb/ui/index.html": "常驻文档区块、导入表单、擦除区块与 person-erase-dialog；资源 ?v= 升级",
+    "WorkWeb/ui/workspace.css": "person-doc 文档样式、semantic-actions label 行、?v=20261202ppl2",
+    "WorkWeb/ui/feature-directory.json": "v11：people.documents native（读取/保存/导入 3 actions，fields 含 entry_id/revision/content/object_id）、people.erase native（擦除 1 action，fields person_id+revision）",
+    "WorkWeb/ui/feature-directory.js": "json?v=13",
+    "WorkWeb/ui/work-pages.js": "feature-directory.js?v=14",
+    "WorkWeb/ui/configuration-page.js、review-page.js、ticket-page.js": "api.js?v=20261202ppl2 同步（仅版本引用）",
+    "agent/tests/v2/ui/test_workweb_people_documents.py": "新增：保存/冲突/清除/历史、对象导入与限制、擦除流程 三项专项"
+  },
+  "routes_called": [
+    "GET /api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}",
+    "PUT /api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}",
+    "POST /api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}/import",
+    "DELETE /api/v1/agents/{agent_id}/people/{person_id}"
+  ],
+  "tests": {
+    "specialty": "agent/tests/v2/ui/test_workweb_people_documents.py 3/3 通过 / 20.51s（与 W08.1 人物专项合跑 6/6 通过 / 47.85s；过程中修复两处测试缺陷——绑定账号会推进人物修订导致外部改名快照过时、擦除回读是 410 而非 404——并按 410 合同修正 UI 提示）",
+    "guards": "feature_directory/feature_destinations/api_parity/directory/token_source 49/49 通过 / 15.27s",
+    "callers": "test_workweb_ui.py 主回归 64+1 通过 / 400.28s（test_dispatch_second_artifact_replaces_delivery 1 项环境性 readonly 抖动，失败堆栈为引擎派单 BEGIN IMMEDIATE 写库，与本批改动面无交集，单独复跑通过）+ event_stream/feature_destinations_ui 13/13 通过 / 64.51s",
+    "visual": "Chromium 四视口三主题 12 张人物区块截图 + 1 张擦除确认框截图，仅本机 output/w082-visual/；Esc 行为由专项覆盖"
+  },
+  "contract_notes": [
+    "人物文档无文档时 entry_id 空、修订 0、正文空；保存 PUT {content, entry_id, revision}，不符 409（UI 保留草稿，重读后以最新修订再提交）；正文 strip 后上限 8000 字（422）；清空正文保存即 forget 清除文档（entry_id 回到空、修订 0）",
+    "对象导入：POST import {object_id, entry_id, revision}，服务端要求 UTF-8（utf-8-sig）文本且 ≤32000 字节，否则 422（document_too_large / invalid_document_encoding）；导入以 object_id+quote 记录来源",
+    "文档修订历史走 GET /memory/{entry_id}/revisions（W07.3 已调用的既有路由），UI 复用「来源与修订」对话框按修订号升序分页",
+    "擦除 DELETE /people/{person_id}?revision=N 绑定详情快照；所有者 owner_person_protected（409）；修订不符 409；成功后人物软删除——GET 详情与账号返回 410 Gone（不是 404），UI 按 410 如实提示；擦除级联解除账号并遗忘该人物记忆",
+    "擦除成功文案写在 await loadPeople() 之后（刷新会重写状态行，先写必被覆盖——第三次犯，已修）",
+    "导入下拉用 GET /objects?limit=100（sha256 前 16 位 + 字节数标签），失败不阻塞人物详情"
+  ],
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "cf5d7554ebe164ee3409bd7c7bf0493abf33ecfee0a361745e632db018881b05",
+    "WorkWeb/ui/app.js": "0dd7005f5889d06538b0e29f278b166efbdef3fe8884b5a3ee8dc73346b95940",
+    "WorkWeb/ui/index.html": "ce1ca7b8d58e9ddf2101efc63c55191b955237375ef6e00348699095c40a2d37",
+    "WorkWeb/ui/workspace.css": "8ca1c71640c846db25b79393c98826e7fb6b0644cc5ea475fb8c09abac41d5f9",
+    "WorkWeb/ui/feature-directory.json": "79262ac71fd9b6c25a95fa258a60d4ab09e9f36e8adec0a6e775d7b030be45d6",
+    "WorkWeb/ui/feature-directory.js": "6d0b753e0ff98936eab4ae6a57ff1b456b653553121febfd96f202f439dff8bf",
+    "WorkWeb/ui/work-pages.js": "5a7b95345de5f34461004c7303f7aac82ae7bdc241e28ff0ead79df5b4847db4",
+    "WorkWeb/ui/configuration-page.js": "011a7947bb63b98f34af5afc91c9d7be632f6525ba603a2615466eab4f2b2b90",
+    "WorkWeb/ui/review-page.js": "57291c95ecff1bb65dc3d85a3ea86c34b0a6692fdc84db27b6e978acf7e0a098",
+    "WorkWeb/ui/ticket-page.js": "652324e4b0269d39d3c533daffad81154c85479049f41420d3687a6b214d737d",
+    "agent/tests/v2/ui/test_workweb_people_documents.py": "ca5307228aa99ed0f96406c7af791cb7af54cbf033f9e88082cbced7f7063f65"
+  },
+  "not_covered": [
+    "人格成长派生与重建（W08.3）、反思批准/拒绝/撤回与来源锚点（W08.4）、记忆评审批次与取消（W08.5）",
+    "GET /people/owner 独立端点未接入（列表已含所有者）",
+    "擦除后派生正文（人格成长）不残留的验证在 W08.3 交付时核对",
+    "Edge 浏览器矩阵、真实多端并发、当前全仓全量与集成发布验收"
+  ]
+}

@@ -80,7 +80,7 @@ def test_mcp_panel_connects_authorizes_calls_revokes_and_disconnects(ui_browser,
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         assert f"main.js?v={asset_version()}" in page.content()
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()

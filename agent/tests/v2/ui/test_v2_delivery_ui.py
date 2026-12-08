@@ -183,7 +183,7 @@ def delivery_page(ui_browser, v2_server, width):
             },
         ).json()
         assert row["state"] == "awaiting_approval"
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)

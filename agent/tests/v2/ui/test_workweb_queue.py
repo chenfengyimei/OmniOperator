@@ -9,6 +9,8 @@
 
 from __future__ import annotations
 
+import time
+
 from omni_test_support.v2.images import png
 from playwright.sync_api import expect
 
@@ -149,11 +151,17 @@ def test_rate_limited_enqueues_with_images_and_queue_survives_reconnect(ui_brows
         settings = page.request.get(base + "/settings", headers=headers).json()
         profile_url = base + "/configurations/" + settings["value"]["model_profile_id"]
         profile = page.request.get(profile_url, headers=headers).json()
-        assert page.request.put(profile_url, headers=headers, data={
-            "name": profile["name"], "enabled": True, "revision": profile["revision"],
-            "value": {**profile["value"], "model": "gpt-4o"},
-            "image_policy": {"protocol": "openai_low", "per_call_limit": 4, "run_budget": 12},
-        }).ok
+        assert page.request.put(
+            profile_url,
+            headers=headers,
+            data={
+                "name": profile["name"],
+                "enabled": True,
+                "revision": profile["revision"],
+                "value": {**profile["value"], "model": "gpt-4o"},
+                "image_policy": {"protocol": "openai_low", "per_call_limit": 4, "run_budget": 12},
+            },
+        ).ok
         _connect(page, origin, token)
 
         sent = []
@@ -174,9 +182,7 @@ def test_rate_limited_enqueues_with_images_and_queue_survives_reconnect(ui_brows
         # 带图发送遇 429：入队且条目标注附件数（不是「未被接受」的拒绝语义）。
         page.locator("#dock-more").click()
         expect(page.locator("#dock-extra")).to_be_visible()
-        page.locator("#image-file").set_input_files(
-            {"name": "queue.png", "mimeType": "image/png", "buffer": png()}
-        )
+        page.locator("#image-file").set_input_files({"name": "queue.png", "mimeType": "image/png", "buffer": png()})
         expect(page.locator("#image-drafts")).to_contain_text("80 × 40")
         page.locator("#draft").fill("带图限流这条")
         page.get_by_role("button", name="发送", exact=True).click()
@@ -207,5 +213,39 @@ def test_rate_limited_enqueues_with_images_and_queue_survives_reconnect(ui_brows
         assert len(sent[2]["image_ids"]) == 1, "附件必须随队列条目一起重发"
         expect(page.locator("#queue-strip")).to_be_hidden()
         expect(page.locator("#image-drafts")).to_be_hidden()
+    finally:
+        context.close()
+
+
+def test_enqueue_feedback_survives_a_late_conversation_refresh(ui_browser, workweb_server):
+    """W04.3 并发回归：失败入队提示写入后，迟到的会话回读不能清空这行提示。
+
+    会话回读（loadConversation → refreshActivitySummary）可能在 503 入队之后才完成；
+    入队反馈必须由当前队列状态重新推导，而不是被任意一次无参重渲染抹掉。
+    """
+    origin, token = workweb_server
+    context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
+    try:
+        page = context.new_page()
+
+        def slow_messages(route):
+            if route.request.method == "GET" and "/messages" in route.request.url:
+                time.sleep(2.5)
+            route.continue_()
+
+        page.route("**/messages*", slow_messages)
+        configure_fixture_model(page, origin, token)
+        _connect(page, origin, token)
+        page.route(
+            "**/api/v1/agents/*/turns",
+            lambda route: route.fulfill(status=503, json={"error": {"code": "overloaded", "message": "busy"}}),
+        )
+        page.locator("#draft").fill("这条先进队列")
+        page.get_by_role("button", name="发送", exact=True).click()
+        expect(page.locator("#queue-count")).to_have_text("输入队列 · 1 条（本地草稿，未提交）")
+        expect(page.locator("#composer-status")).to_contain_text("已存入本地队列")
+        # 迟到的会话回读完成后再看一次：入队提示必须仍然如实显示。
+        page.wait_for_timeout(3500)
+        expect(page.locator("#composer-status")).to_contain_text("已存入本地队列")
     finally:
         context.close()

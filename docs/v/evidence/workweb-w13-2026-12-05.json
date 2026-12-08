@@ -1,0 +1,67 @@
+{
+  "batch": "W13.1–W13.4",
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "base_head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "scope": "Windows shared working tree, browsers and APIs against isolated transport; real accounts pending",
+  "checks": [
+    {
+      "passed": 54,
+      "seconds": 180.94,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_channels.py agent/tests/v2/ui/test_workweb_message_delivery.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/http/test_v2_qq_http.py agent/tests/v2/http/test_v2_bilibili_http.py agent/tests/v2/ui/test_v2_qq_ui.py agent/tests/v2/ui/test_v2_bilibili_ui.py"
+    }
+  ],
+  "edge": {
+    "version": "158.0.4370.45",
+    "viewports": [
+      "1440×900",
+      "1024×768",
+      "760×900",
+      "390×844"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "views": [
+      "conversation",
+      "qq",
+      "bilibili",
+      "delivery"
+    ],
+    "count": 48,
+    "local_directory": "output/playwright/workweb-w13/"
+  },
+  "catalog": {
+    "version": 31,
+    "entries": 168,
+    "native": 115,
+    "legacy": 30,
+    "gap": 9,
+    "pending": 3,
+    "compose": 6,
+    "readonly": 3,
+    "offline": 2
+  },
+  "workbench_source_sha256": {
+    "WorkWeb/ui/api.js": "b9e1dbaa2d27e5f8f871893be601e02a262f1518ea15b1572d0c0cf89efe8a3a",
+    "WorkWeb/ui/app.js": "cb01d3b143e74829497112292a73d449af29f62b4303071c325e0772cb6223a5",
+    "WorkWeb/ui/index.html": "55628aa98748e203363c5006acbd96b7fca6ad4453fc4134e84f9595ca9c2b57",
+    "WorkWeb/ui/workspace.css": "eaf3b86a145516dca1eb978a12a62f755a46f7e57ebbade99257e0468eae7f58",
+    "WorkWeb/ui/work-pages.js": "16f56e0009144d514e3983e750461121e65b6675376ed03ba369f5e65fda51e2",
+    "WorkWeb/ui/feature-directory.js": "8e1cf1692ff5e37a1a8dda978ca61ecce1f8ecc61cd4e48dcdb242ecb73796a5",
+    "WorkWeb/ui/feature-directory.json": "b57914e9a30cce4ac52d0951de7d421e24f7cd1118484ba22982e1775cc21b68",
+    "WorkWeb/ui/owner-panels.js": "22360f316112cf06d45b52150b584300a161086aec3d46174fe7b049c61d2749",
+    "WorkWeb/ui/bilibili-risk.js": "dfa085f6c8d027963437f35fb4bfac05ca9a5f0aed5138c8639fdaaf8292cbfa",
+    "WorkWeb/ui/delivery-page.js": "1c7a0a8df4f1219b9e7c2a10edd358e3c601f7ab753ba56491f41ea816b77c69",
+    "web/ui/v2/qq.js": "cb4b9759b65e9b27f1ed2af451acb4c1fce81cbd9771cf854931b07948a4e39a",
+    "web/ui/v2/bilibili.js": "26239fa7afb85848d816b2694064b99d445032e80ebd198941fc1e35ecbf1e9e",
+    "web/ui/v2/main.js": "86d2fb0eda6f0c97dea806dd8a185ad99c167d6ac5bf4cd888c4401e295d21e8",
+    "web/ui/v2/index.html": "d1840e27c82026faab8c79c1d3594025bcbd79e8d1475f9a0e7e093152cb01bd",
+    "agent/tests/v2/ui/test_workweb_channels.py": "36b862d3af83342b8e2d270d9f1c5d9ceba060ef713eb7ef9302ecef0b8fed88",
+    "agent/tests/v2/ui/test_workweb_feature_directory.py": "85f5ca3f35a703f3007bac722aee479ee6990b52b740304cd9046e344aa5aab5",
+    "docs/v/WORKWEB_API_MAP.md": "54ac20dd57b2ea08282f90cd70577475cef70ae25c11abcc091118cbdff00cca"
+  }
+}

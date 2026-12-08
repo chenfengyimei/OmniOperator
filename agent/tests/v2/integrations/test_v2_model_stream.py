@@ -256,7 +256,7 @@ def test_failed_transport_reclamation_remains_queryable_and_blocks_instance_clos
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize("fault", ["none", "no_usage", "no_finish"])
+@pytest.mark.parametrize("fault", ["none", "no_usage", "no_finish", "quota"])
 def test_production_litellm_async_stream_uses_only_the_isolated_http_server(tmp_path, monkeypatch, fault):
     import litellm
     from omni_test_support.v2.model_stream import use_offline_sdk_tokenizer
@@ -293,6 +293,24 @@ def test_production_litellm_async_stream_uses_only_the_isolated_http_server(tmp_
                 body = json.loads(await reader.readexactly(length))
                 requests.append(body)
                 assert body["stream"] is True and body["stream_options"] == {"include_usage": True}
+                if fault == "quota":
+                    payload = json.dumps(
+                        {
+                            "type": "error",
+                            "error": {
+                                "type": "GoUsageLimitError",
+                                "message": "provider-only-canary",
+                                "metadata": {"limitName": "monthly"},
+                            },
+                        }
+                    ).encode()
+                    writer.write(
+                        b"HTTP/1.1 429 Too Many Requests\r\nContent-Type: application/json\r\n"
+                        + f"Content-Length: {len(payload)}\r\nConnection: close\r\n\r\n".encode()
+                        + payload
+                    )
+                    await writer.drain()
+                    return
                 writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n")
                 payloads = [chunk("sdk中文")]
                 if fault != "no_finish":
@@ -327,7 +345,7 @@ def test_production_litellm_async_stream_uses_only_the_isolated_http_server(tmp_
             )
             turn = await instance.application.submit_turn(agent, None, "sdk", "request")
             run = await wait_state(instance.application, agent, turn["run_id"], {"succeeded", "failed"})
-            assert run["state"] == ("failed" if fault == "no_finish" else "succeeded"), {
+            assert run["state"] == ("failed" if fault in {"no_finish", "quota"} else "succeeded"), {
                 "error": run["error_code"],
                 "chunks": captured_chunks,
                 "requests": len(requests),
@@ -337,6 +355,13 @@ def test_production_litellm_async_stream_uses_only_the_isolated_http_server(tmp_
                 lambda u: list(u.connection.execute(select(s.model_calls)).mappings())
             )
             assert calls[0]["state"] == ("settled" if fault == "none" else "unknown"), calls
+            if fault == "quota":
+                assert run["error_code"] == "model_quota_exhausted"
+                assert calls[0]["cost_micro"] is None
+                assert not await instance.application.query("actions", agent, run_id=turn["run_id"])
+                history = await instance.application.history("events", agent, run_id=turn["run_id"])
+                failure = history["items"][-1]
+                assert failure["kind"] == "run.failed" and failure["data"] == {"error_code": "model_quota_exhausted"}
             assert len(requests) == 1 and not tasks and not errors
             assert instance.application.health()["model_streaming"]["owned"] == 0
         finally:

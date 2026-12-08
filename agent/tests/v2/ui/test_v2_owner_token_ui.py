@@ -60,7 +60,7 @@ def test_token_page_lists_sessions_rotates_and_hands_off_the_new_token(ui_browse
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(old_token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -108,7 +108,7 @@ def test_local_bootstrap_connects_without_pasting_and_stays_loopback_only(token_
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         # 完全不填令牌，等自动连接完成
         expect(page.locator("#agents option")).to_have_count(1, timeout=15000)
         expect(page.locator("body")).to_have_attribute("data-connected", "true")
@@ -147,7 +147,7 @@ def test_manual_token_entry_wins_over_local_bootstrap(token_server, ui_browser):
             "**/api/v1/owner-token/local",
             lambda route: (time.sleep(1.2), route.continue_()),
         )
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1, timeout=15000)
@@ -173,7 +173,7 @@ def test_manual_input_during_bootstrap_initialization_is_preserved(token_server,
         held = []
         page.route("**/api/v1/agents/*/settings", lambda route: held.append(route))
         with page.expect_request("**/api/v1/agents/*/settings"):
-            page.goto(url)
+            page.goto(f"{url}/v2/")
         expect(page.locator("#agents option")).to_have_count(1)
         with page.expect_event("requestfailed", predicate=lambda request: request.url.endswith("/settings")):
             page.locator("#token").fill("manually entered draft")
@@ -209,7 +209,7 @@ def test_superseded_bootstrap_cannot_unlock_manual_connection(token_server, ui_b
         settings, versions = [], []
         page.route("**/api/v1/agents/*/settings", lambda route: settings.append(route))
         with page.expect_request("**/api/v1/agents/*/settings"):
-            page.goto(url)
+            page.goto(f"{url}/v2/")
         expect(page.locator("#agents option")).to_have_count(1)
         page.route("**/api/v1/version", lambda route: versions.append(route))
         page.locator("#token").fill(token)

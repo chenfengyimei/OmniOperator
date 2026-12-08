@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 
 
 def connect(page, url, token):
-    page.goto(url)
+    page.goto(f"{url}/v2/")
     page.locator("#token").fill(token)
     page.get_by_role("button", name="连接实例", exact=True).click()
     expect(page.locator("body")).to_have_attribute("data-connected", "true")

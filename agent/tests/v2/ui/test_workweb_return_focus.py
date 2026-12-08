@@ -70,16 +70,12 @@ def test_mobile_roundtrip_keeps_focus_draft_and_reading_spot(ui_browser, workweb
 
         page.locator("#open-sessions").click()
         expect(page.locator("#sessions-pane")).to_be_visible()
-        page.get_by_role("navigation", name="工作区").get_by_role(
-            "button", name="审批", exact=True
-        ).click()
+        page.get_by_role("navigation", name="工作区").get_by_role("button", name="审批", exact=True).click()
         expect(page.locator("#session-title")).to_have_text("审批")
         expect(page.locator("#sessions-pane")).to_be_hidden()
 
         page.locator("#open-sessions").click()
-        page.get_by_role("navigation", name="工作区").get_by_role(
-            "button", name="主会话", exact=True
-        ).click()
+        page.get_by_role("navigation", name="工作区").get_by_role("button", name="主会话", exact=True).click()
         expect(page.locator("#session-title")).not_to_have_text("审批")
         expect(page.locator("#sessions-pane")).to_be_hidden()
         expect(page.locator("#draft")).to_be_focused()

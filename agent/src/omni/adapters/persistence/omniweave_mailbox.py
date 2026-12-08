@@ -44,6 +44,7 @@ from .omniweave_artifacts import (
 )
 from .omniweave_attempts import latest_run_id, task_for_run
 from .omniweave_authority import mandate
+from .omniweave_bodies import OmniWeaveBodyRepositories
 from .repository_base import RepositoryBase
 
 _requests = s.owa_peer_requests
@@ -127,7 +128,7 @@ def _raw_references(value: JSON) -> list[tuple[str, int]]:
     return parsed
 
 
-class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories):
+class OmniWeaveMailboxRepositories(OmniWeaveArtifactRepositories, OmniWeaveBodyRepositories):
     def _owa_reference_viewer(
         self, agent_id: str, artifact_id: str, version: JSON, goal_version: int, ticket_id: str, viewer_task_id: str
     ) -> bool:

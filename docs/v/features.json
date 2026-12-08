@@ -818,7 +818,8 @@
         "docs/v/reference/VIDEO_UNDERSTANDING.md"
       ],
       "tests": [
-        "agent/tests/v2/integrations/test_v2_media.py"
+        "agent/tests/v2/integrations/test_v2_media.py",
+        "agent/tests/v2/ui/test_workweb_media.py"
       ]
     }
   },

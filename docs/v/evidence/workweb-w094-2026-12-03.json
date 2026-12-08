@@ -1,0 +1,48 @@
+{
+ "card": "W09.4",
+ "date": "2026-12-03",
+ "summary": "插件逐工具授权与停用原生接入：可信插件区块新增逐工具勾选区与授权/停用按钮行；授权绑定详情快照四件套，409 重读后再提交；停用幂等撤销授权。",
+ "files": {
+  "WorkWeb/ui/api.js": "48a9dec3c2f4c36bbe256816136f46a6e0970cc3f51dfb1c6271b496bb59115f",
+  "WorkWeb/ui/app.js": "38f8fc568930d5f3fc3f70a6227d17ad62fe42ee058789de7914b9a9d5fe7277",
+  "WorkWeb/ui/index.html": "d313e993e181b3f675ef53e99105309eeeefda3b338b27b03e814321620f4b50",
+  "WorkWeb/ui/workspace.css": "e77c7a8be85ff7b2f086196e3af608fe719a05dadeb475d671bcf29201dbd39f",
+  "WorkWeb/ui/feature-directory.json": "bd3dcb893ab1c5a37c42d6f8659decd7d7b92d5b5e30111b4301c9bce2ca8b5f",
+  "WorkWeb/ui/feature-directory.js": "5e48213548ec26d3b620c63b5552eb388db25bdfeb7c854ab3c99e0d11f0f6e3",
+  "WorkWeb/ui/work-pages.js": "fac6d650fe8ea2fe5b49cc1ebe6ed59a726776cc0c462d648a24f52ec1f7a302",
+  "WorkWeb/ui/configuration-page.js": "d11beb15a4fc33a4ee9255bb8455d8fa04bde2f89967c2905919af0a955aa007",
+  "WorkWeb/ui/review-page.js": "765b854167f1288e401d5cfa3e8fa27e5352a7924a02ca949cb13c74f188de9a",
+  "WorkWeb/ui/ticket-page.js": "e33cd6742088ee4a2d97b0e46594548f9c687566b74157ac5ca1170ca65190a2",
+  "agent/tests/v2/ui/test_workweb_extensions.py": "e558149119ecc8f0cb5ca9d5076e9a1596b49d85e2d272a2b1260615084b0667",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "cc4dfc1109a21674cb17570ee4015f013bbc2110ab80a5cf9a4bd5fa945f8e34",
+  "agent/tests/v2/ui/test_workweb_directory.py": "06fedf78a64cd3fe32906db36363cb75ba5001b70a95806373334d57a8c06324",
+  "agent/tests/v2/ui/test_workweb_feature_destinations.py": "ee2f243510e8321142e7cac34903673c9df5b40ecc0102184d85925131a703f4",
+  "docs/v/WORKWEB_W094_2026-12-03.md": "fade603785bc5c1ace38403af1f44ba3b4f40ad095b814dd8acb115f01a56577",
+  "docs/v/WORKWEB_API_MAP.md": "e3ca2928b8bb43a2bc0c88b0ce8e709b25f79d574af4899ccb843a25810f6475",
+  "docs/v/WORKWEB_COVERAGE.md": "2c3a7ceea03c57b63c66f1c949d89a73cadebfaa9b2eacbafcd9ee979f5df908",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "d2e7021f5f0e787123dec3b3736c8161b23c3e380a68ca4482cd4253c4e01c17",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "99307a5c78d6cd73e3e02cd7c05baab9f0b11f2717054c8591c5368d72c67466",
+  "docs/v/HANDOFF.md": "b4a4d80069d6762b0991a9f267f956de84db8f2e72dd4158c696a68d1921db6f",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "3b0df8575c698b7cb1b2bb8430cad9e16d580dc5266bdf0896f75aa7ee2c88dd",
+  "docs/v/tasks.json": "55e659e38c1698e1922cc828aaec1722257e71a0887a8b22b010555ffaf907d4"
+ },
+ "contracts": [
+  "PUT /extensions/{id}/authorization：六字段严校验 {revision, package_sha256, catalog_sha256, history_epoch, tools, trust:true}；tools 1–16 个去重且须来自当前目录；修订不符 409 revision_conflict、指纹/纪元过期或 drifted 409、越目录/容量超 64 启用工具 422；成功撤销旧授权（authority_epoch+1）并取消排队调用。",
+  "POST /extensions/{id}/disable：{revision≥1}；不符 409；已停用幂等返回（不新增修订或审计）；成功撤销全部授权。",
+  "回执为 _public 详情（剥 object_id/cancel_operations/retired_authority_epoch）；UI 以回执更新快照并重渲染勾选区。",
+  "登记 key+请求指纹幂等：同 key 不同请求体 409 idempotency_conflict（测试 key 参数化避开）。"
+ ],
+ "tests": {
+  "专项": "test_workweb_extensions.py 5/5 通过 / 30.64s（新增：授权/停用生命周期+Esc 取消+幂等停用；外部先授权/停用/更新的过期快照 409 重读再提交）",
+  "专项+守卫合跑": "7 文件 65 项：64 过 + 1 项负载抖动单独复跑过 / 152.98s",
+  "守卫": "5 文件 54/54 通过 / 64.95s（legacy 阈值 56；守卫 legacy 样例换 extensions.actions）",
+  "调用方批次": "20 文件 183 项：180 过 + 3 项抖动（review_batches/ui×2，均非本轮改动路径）串行复跑全过 / 9m54s。未放宽任何真实合同断言。",
+  "视觉": "Chromium 四视口三主题 12 张区块截图 + 停用确认框整页截图 = 13 张，仅本机 output/w094-visual。"
+ },
+ "notes": [
+  "过程修复：register_via_api 固定 key 撞 idempotency_conflict → key 参数化；外部更新版本后插件保持登记停用态 → 幂等停用不推进修订，断言按真实合同修正。",
+  "共享工作区文件（feature-directory.json、三个守卫测试）指纹含其他会话在途修改。",
+  "版本 20261202sk4 同步 api/index/workspace/app 及三个页面模块；fd 链 json?v=20、fd.js?v=21、work-pages?v=29。",
+  "未新增路由、未改后端语义；动作与产物记录留 W09.5。"
+ ]
+}

@@ -7,6 +7,7 @@ those steps and passes already-validated catalog rows in.
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Sequence
 from typing import cast
 
@@ -58,6 +59,18 @@ class MCPRepositories(ContextRepositories):
         if server is None:
             raise BusinessError("mcp_not_connected", "This MCP server has no runtime state yet", status=404)
         return server
+
+    def _mcp_input_source(self, agent_id: str, config_id: str) -> Record:
+        config = self.mcp_configuration(agent_id, config_id)
+        server = self._mcp_server(agent_id, config_id)
+        if (
+            server is None
+            or server["state"] != "ready"
+            or server["config_revision_id"] != config["revision_id"]
+            or cast(Record, config["value"])["transport"] != "stdio"
+        ):
+            raise BusinessError("mcp_turn_source_unavailable", "The local MCP source is not connected", status=409)
+        return {"kind": "mcp", "config_id": config_id, "server_id": server["id"], "name": config["name"]}
 
     def _mcp_counts(self, agent_id: str, server_id: str) -> Record:
         total = self.connection.execute(
@@ -270,6 +283,10 @@ class MCPRepositories(ContextRepositories):
             raise BusinessError("mcp_catalog_too_large", "The MCP catalog exceeds its bound", status=502)
         fingerprint = catalog_fingerprint([dict(tool) for tool in tools])
         catalog = self._mcp_catalog(agent_id, str(server["id"]), fingerprint)
+        # Identical tools on a new configuration need their own immutable evidence.
+        if catalog is not None and catalog["config_revision_id"] != revision_id:
+            fingerprint = hashlib.sha256(f"{revision_id}:{fingerprint}".encode("ascii")).hexdigest()
+            catalog = self._mcp_catalog(agent_id, str(server["id"]), fingerprint)
         if catalog is None:
             catalog = self._record(
                 s.mcp_catalogs,
@@ -654,6 +671,52 @@ class MCPRepositories(ContextRepositories):
         )
         return cast(Select[tuple[object, ...]], statement)
 
+    def runtime_tools_mcp_grants(self, agent_id: str) -> list[Record]:
+        """Current live MCP grants for the pre-send preview; never captures, connects or calls a server."""
+        rows = self.connection.execute(
+            select(
+                s.mcp_grants.c.id.label("grant_id"),
+                s.mcp_grants.c.read_only,
+                s.mcp_grants.c.server_id,
+                s.mcp_tools.c.id.label("tool_id"),
+                s.mcp_tools.c.tool_fingerprint,
+                s.mcp_tools.c.name.label("tool_name"),
+                s.mcp_tools.c.exposed_name,
+                s.mcp_tools.c.description,
+                s.mcp_tools.c.input_schema,
+                s.mcp_servers.c.config_id,
+                s.configurations.c.name.label("server_name"),
+            )
+            .join(
+                s.mcp_servers,
+                and_(
+                    s.mcp_servers.c.id == s.mcp_grants.c.server_id, s.mcp_servers.c.agent_id == s.mcp_grants.c.agent_id
+                ),
+            )
+            .join(
+                s.mcp_tools,
+                and_(s.mcp_tools.c.id == s.mcp_grants.c.tool_id, s.mcp_tools.c.agent_id == s.mcp_grants.c.agent_id),
+            )
+            .join(
+                s.configurations,
+                and_(
+                    s.configurations.c.id == s.mcp_servers.c.config_id,
+                    s.configurations.c.agent_id == s.mcp_servers.c.agent_id,
+                ),
+            )
+            .where(
+                s.mcp_grants.c.agent_id == agent_id,
+                s.mcp_grants.c.revoked_at.is_(None),
+                s.mcp_servers.c.state == "ready",
+                s.mcp_servers.c.authority_epoch == s.mcp_grants.c.authority_epoch,
+                s.mcp_servers.c.fingerprint == s.mcp_grants.c.catalog_fingerprint,
+                s.mcp_tools.c.tool_fingerprint == s.mcp_grants.c.tool_fingerprint,
+            )
+            .order_by(s.mcp_tools.c.exposed_name)
+            .limit(MAX_TOOLS + 1)
+        ).mappings()
+        return [cast(Record, dict(row)) for row in rows]
+
     def _mcp_capture_row(self, agent_id: str, run_id: str, binding_id: str) -> Record:
         binding = self._one(s.mcp_run_tools, agent_id, binding_id)
         if str(binding["run_id"]) != run_id:
@@ -796,6 +859,19 @@ class MCPRepositories(ContextRepositories):
                 if exc.code != "mcp_not_authorized":
                     raise
         return result
+
+    def mcp_run_tool_names(self, agent_id: str, run_id: str, server_id: str) -> tuple[str, ...]:
+        return tuple(
+            self.connection.execute(
+                select(s.mcp_run_tools.c.name)
+                .where(
+                    s.mcp_run_tools.c.agent_id == agent_id,
+                    s.mcp_run_tools.c.run_id == run_id,
+                    s.mcp_run_tools.c.server_id == server_id,
+                )
+                .order_by(s.mcp_run_tools.c.name)
+            ).scalars()
+        )
 
     def mcp_bind_action(self, agent_id: str, run_id: str, action_id: str, spec: ToolSpec) -> None:
         if not spec.name.startswith("mcp__"):

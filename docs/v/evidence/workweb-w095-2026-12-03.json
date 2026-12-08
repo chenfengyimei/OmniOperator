@@ -1,0 +1,46 @@
+{
+ "card": "W09.5",
+ "date": "2026-12-03",
+ "summary": "插件动作与产物记录原生接入，W09 全卡（W09.1–W09.5）收束：可信插件区块新增调用记录列表（id 游标分页/状态效果标签/产物元数据 ≤4 条/空态与失败显式提示）。",
+ "files": {
+  "WorkWeb/ui/api.js": "697e8008d4b10ab40cac83514ad124857902fcd66116abf221c93428ae0f938d",
+  "WorkWeb/ui/app.js": "edffbd3661d36eb89a8e1b97d3d01700dba24de0cd45c5620e20169e582f6ec3",
+  "WorkWeb/ui/index.html": "1916382aa0dd4fb766691bc55d07219f35409e0e88aea6fdff92b669c092ce1a",
+  "WorkWeb/ui/workspace.css": "d173fbc60af84bc26818871a080405381f9ed912e914b6c2a0b7ed85a51065dc",
+  "WorkWeb/ui/feature-directory.json": "5b85a56e696fbc2b9a529148ce7244e17f2d48d991ae9c9b0df75e0e588c6e32",
+  "WorkWeb/ui/feature-directory.js": "5e48213548ec26d3b620c63b5552eb388db25bdfeb7c854ab3c99e0d11f0f6e3",
+  "WorkWeb/ui/work-pages.js": "fac6d650fe8ea2fe5b49cc1ebe6ed59a726776cc0c462d648a24f52ec1f7a302",
+  "WorkWeb/ui/configuration-page.js": "fed20d05d0e02e9261a323c67fb400cbf4eb61d91e87af856b535bce6f82471d",
+  "WorkWeb/ui/review-page.js": "2d2c6724bf0275aa946aa14cdb0d4bcd872baeafca4a4ae687d33b9b0e421e98",
+  "WorkWeb/ui/ticket-page.js": "200b14a8a85195623ca773c8cb2e612ee8f3939da23cccf2ef5e4bc0572bdb0f",
+  "agent/tests/v2/ui/test_workweb_extensions.py": "c61547092d36774b362d86a7e7ed39b237c66934ff6837a41843b73e36cae688",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "a6849e1dd1961dfc8441a2b037e8f60e010422690f21c9d5cbcf6e15d6f33e2e",
+  "agent/tests/v2/ui/test_workweb_directory.py": "4be939dc7b317159eb653251a7d4b38574596e2063f185ac456bdc9ff709eb51",
+  "agent/tests/v2/ui/test_workweb_feature_destinations.py": "8f74d83e3960c65e3fb2bb02413b8d3440c378280fe81c089c9809f030dacff2",
+  "docs/v/WORKWEB_W095_2026-12-03.md": "0f33bf8e8e47408272f2875679f978201090bdfb54dfe0395f3672abc07d748d",
+  "docs/v/WORKWEB_API_MAP.md": "98925865db03cc763bc765dc8798f09a6233b50106721a45532868839b02557f",
+  "docs/v/WORKWEB_COVERAGE.md": "6a31347d160e84ce79527e8576438244344c0eae7a1605e95174435663b9d385",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "e9948e5ddc7b16be00eece9ba1aeb15d8e6c951c6b4728b4a068e624eaff8303",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "dd3bdc0abe5ab7a94bcb7e8631f11301635b4fd95bc161cf72c0de2f0d9961dd",
+  "docs/v/HANDOFF.md": "21e11150867b0cf9f9706a11fa626cdcb25cf6ecdd228f18f10c895797b81dea",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "b7d3437a5d05a04c5f229ff79d8cf96abd26c60e531899904953b860c3acb61d",
+  "docs/v/tasks.json": "1ef44b1d73fb9463bbc707095377217c2a47d717c8b2b129c0ed373d29ecc7f4"
+ },
+ "contracts": [
+  "GET /extensions/{id}/actions?after(动作 id 游标, 仅满页给 next_after)&limit≤50：行只含工具/状态/效果/结束时间与产物元数据（≤4 条 id/media_type/bytes），不含参数与自由文本；游标长度 >36 或非法 limit 422。",
+  "种子方法：单事务直连 Database 完成 accept_turn→claim→start→transition→prepare_action→审批→执行→settle_action 全链；引擎看不到排队中间态免竞争；产物经 ActionResult(data={'artifacts':[...]}) 结算。",
+  "accept_turn 捕获 run_extension_tools 绑定需要活的工具授权（登记≠授权）；动作按 id（UUID）排序，不保证插入序。"
+ ],
+ "tests": {
+  "专项": "test_workweb_extensions.py 6/6 通过 / 38.88s（新增：21 动作两页分页+已完成/已生效+产物元数据+20 待审批+切到未调用插件空态）",
+  "守卫": "5 文件 54/54 通过 / 66.53s（legacy 阈值 54；守卫 legacy 样例换 mcp.configure，W10）",
+  "调用方批次": "20 文件 183 项 ×2 轮（10m26s/轮）：深夜 readonly 风暴（Dispatcher iteration failed 刷屏）下两轮 16/18 项随机失败/启动错误，18 个唯一项逐项串行复跑全部通过（末 3 项单独复跑过）。未放宽任何真实合同断言。",
+  "视觉": "Chromium 四视口三主题 12 张区块截图（含调用记录列表），仅本机 output/w095-visual。"
+ },
+ "notes": [
+  "过程修复：asyncio.run 撞主线程事件循环 → 种子线程化；登记≠授权（种子前先经真实合同授权）；动作 UUID 排序 → 断言用 has_text 过滤；页面打开后 API 登记的插件需手动刷新再选。",
+  "共享工作区文件（feature-directory.json、三个守卫测试）指纹含其他会话在途修改。",
+  "版本 20261202sk5 同步 api/index/workspace/app 及三个页面模块；fd 链 json?v=20、fd.js?v=21、work-pages?v=29。",
+  "extensions.list 特性条目仍 readonly（列表已原生，随集成收尾归并）；MCP 待 W10。"
+ ]
+}

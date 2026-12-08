@@ -1,0 +1,179 @@
+{
+  "date_local": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "source": "current uncommitted working tree; other sessions changes preserved",
+  "result": "scoped_worktree_passed",
+  "committed": false,
+  "pushed": false,
+  "card": "W05.5",
+  "backend_contract_changed": false,
+  "implementation": [
+    "configuration lifecycle for channel/mcp/preset/model",
+    "all editable runtime settings and settings revision history",
+    "conditional snapshots, pending action ownership, uncertainty and conflict guards",
+    "late empty automatic bootstrap preserves manually opened settings",
+    "browser-native credential reference pattern escaped for Unicode-sets validation; invalid references rejected before POST"
+  ],
+  "catalog_features": 165,
+  "catalog_limitation": "models.template vendor presets retain legacy destination; generic server templates do not cover vendor preset selection",
+  "validation": [
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_configuration.py",
+      "passed": 12,
+      "failed": 3,
+      "seconds": 95.35,
+      "scope": "development batch, not final; corrected canonical tool ordering, wait for original POST acknowledgement, and misplaced assertion"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_configuration.py agent/tests/v2/ui/test_workweb_credentials.py agent/tests/v2/ui/test_workweb_routing.py agent/tests/v2/ui/test_workweb_model_setup.py agent/tests/v2/ui/test_workweb_space_setup.py agent/tests/v2/ui/test_workweb_event_stream.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_token_source.py",
+      "passed": 70,
+      "failed": 1,
+      "seconds": 323.16,
+      "scope": "integration of affected UI callers before final bootstrap fix; empty-instance dialog race reproduced, not a fully green batch"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_space_setup.py::test_empty_instance_creates_space_and_enters_main_session agent/tests/v2/ui/test_workweb_space_setup.py::test_late_empty_bootstrap_preserves_open_connection_dialog",
+      "passed": 2,
+      "failed": 0,
+      "seconds": 10.59,
+      "scope": "fixed real late automatic-bootstrap dialog race with deterministic regression, retained original empty-instance assertions"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_configuration.py agent/tests/v2/ui/test_workweb_space_setup.py agent/tests/v2/ui/test_workweb_event_stream.py agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/ui/test_workweb_ui.py::test_connect_and_send_through_the_v2_api agent/tests/v2/ui/test_workweb_ui.py::test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back agent/tests/v2/ui/test_workweb_ui.py::test_instance_entry_falls_back_to_a_manual_owner_token agent/tests/v2/ui/test_workweb_ui.py::test_instance_entry_retries_after_a_failed_bootstrap agent/tests/v2/ui/test_workweb_ui.py::test_disconnect_clears_the_workspace_and_reconnects",
+      "passed": 67,
+      "failed": 0,
+      "seconds": 174.3,
+      "scope": "main scoped batch before final credential-reference native pattern correction; configuration 16 plus impacted connection/space/event/token/catalog/parity callers",
+      "subsequently_changed_sha256": {
+        "WorkWeb/ui/configuration-page.js": "ef68f91835ceca42a7332a34109f71d00a94e6266bd653029425a51092f485d6",
+        "agent/tests/v2/ui/test_workweb_configuration.py": "8e98ccb3b13a8f6dd9a4d8bf200c2f8260b75f7f019b7a001cf81277c04569a7"
+      }
+    },
+    {
+      "command": "uv run --no-sync ruff check agent/tests/v2/ui/test_workweb_configuration.py agent/tests/v2/ui/test_workweb_space_setup.py",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync ruff format --check agent/tests/v2/ui/test_workweb_configuration.py agent/tests/v2/ui/test_workweb_space_setup.py",
+      "result": "2 files already formatted"
+    },
+    {
+      "command": "node --check for every WorkWeb/ui/*.js",
+      "result": "7 files passed"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/test_task_status.py",
+      "passed": 5,
+      "seconds": 0.22
+    },
+    {
+      "command": "uv run --no-sync python scripts/task_status.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/project_index.py --check",
+      "result": "passed; modules=65 files=959 routes=476 declared_tools=94"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "delivery checks: source SHA256, HTML IDs/inline handlers, local document links, JS syntax",
+      "result": "20 hashes match; 477 unique IDs; 8 linked documents checked; 7 JS files passed"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_configuration.py::test_credential_reference_native_validation_rejects_invalid_name_before_write agent/tests/v2/ui/test_workweb_configuration.py::test_channel_template_preview_create_edit_and_reopen agent/tests/v2/ui/test_workweb_configuration.py::test_mcp_stdio_arguments_and_remote_configuration_stay_passive agent/tests/v2/ui/test_workweb_configuration.py::test_model_editor_preserves_advanced_fields_and_probe_is_explicit",
+      "passed": 5,
+      "failed": 0,
+      "seconds": 29.57,
+      "scope": "final source: only native reference pattern and its regression changed after the 67-test batch; affected channel (two widths), MCP and model paths revalidated, invalid reference blocked before POST",
+      "source_sha256": {
+        "WorkWeb/ui/configuration-page.js": "b7c605d6bc31a4f5a72ed4e2946fd294ef072e36854a65e8ec5fcb197f6e1a0c",
+        "agent/tests/v2/ui/test_workweb_configuration.py": "791646781a44752bf70bebe6c754d8d8a59e451952b7e7df746bb2109f1d28e6"
+      }
+    }
+  ],
+  "visual": {
+    "tool": "playwright-cli with local Edge; isolated real HTTP, synthetic data, offline injected backend/model",
+    "viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        760,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "matrix_surfaces": [
+      "configuration",
+      "runtime top",
+      "runtime bottom",
+      "directory",
+      "tools",
+      "conversation"
+    ],
+    "matrix_samples": 72,
+    "horizontal_overflow": false,
+    "supplemental": [
+      "saved configuration",
+      "native archive confirmation",
+      "model advanced desktop/mobile",
+      "MCP remote mobile",
+      "loading and error mobile"
+    ],
+    "cancel_initial_focus": true,
+    "escape_restores_trigger_focus": true,
+    "supplemental_page_errors": [],
+    "screenshots_local_only": "output/playwright/workweb-config-20261201/",
+    "notes": "Initial cancel focus defect found and fixed. Repeated visual seed caused an expected duplicate-name 409; visual script now reuses its own saved object. Intentional HTTP failure injection and favicon 404 are not JS page errors."
+  },
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "c524498425ae0220a5f9bbafcf2e958910488a16ab02b2c2b33e749f53b14eff",
+    "WorkWeb/ui/app.js": "545d9753f2606dc818b2b91fac5e7ac9aa15f159295d2979806ce864f59ec1ef",
+    "WorkWeb/ui/index.html": "6a4174ea2ad0b9b1d551c4f32ef6afacbf078e4c9952e78c18a15b1c296bfb80",
+    "WorkWeb/ui/configuration-page.js": "b7c605d6bc31a4f5a72ed4e2946fd294ef072e36854a65e8ec5fcb197f6e1a0c",
+    "WorkWeb/ui/configuration.css": "101b8177e752b8141368120f312c33ba6bf41b0b2250a5982de3b7a98c31694b",
+    "WorkWeb/ui/feature-directory.json": "499dfb59cae4a6045bb234e34cb0d53d57dafaa7eb65306916bc387a59a5b793",
+    "WorkWeb/ui/feature-directory.js": "d8e57113fbe5a578f94ca69dba4f27f2685d304a4603cc8d6b37ca7daa344261",
+    "WorkWeb/ui/work-pages.js": "240dc70f97c34f73d076f13f294e2fa908f63f879f4f20042c39181506bd0b25",
+    "WorkWeb/ui/workspace.css": "e5e5d2ffd7f10658e7eb16b83f84a1aabeb76e9a2367428fdb7d921b47928bab",
+    "agent/tests/v2/ui/test_workweb_configuration.py": "791646781a44752bf70bebe6c754d8d8a59e451952b7e7df746bb2109f1d28e6",
+    "agent/tests/v2/ui/test_workweb_space_setup.py": "b8a505721ba4bd7e2f514fe0a8ea224dd4008801078b27184c5048607397e9dd",
+    "agent/tests/v2/ui/test_workweb_credentials.py": "cacecdbe5a06cc39ce62fc2efef549eca36ab973a07018be6a8703c167b4ee42",
+    "agent/tests/v2/ui/test_workweb_routing.py": "163af38c974aec76d2f64f37f3a8df5e6820b59c32863151190b1067e0375863",
+    "agent/tests/v2/ui/test_workweb_model_setup.py": "5fb5bbce077decc94822bcc4b4289205d973f8a6f0e41d3332bf90149e065f53",
+    "agent/tests/v2/ui/test_workweb_event_stream.py": "d06018f19aed5a923719859f9f0a9cf600c34c3d38abc2e499176ddf6c2373f6",
+    "agent/tests/v2/ui/test_workweb_token_source.py": "0c633a61a88f5ef8a37c05bdb3590c77219e34be9a54b249945d5d974d0e9540",
+    "agent/tests/v2/ui/test_workweb_feature_directory.py": "c6197d9d67b08dac270f3dfcf13dfcb74998071be8c88f1917d7b1c3ce0f40e1",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "ddcebd4adb86c0c0d3f5aa346531c2e0dced8521a3dfe83749a27ca9b94146e7",
+    "agent/tests/v2/ui/test_workweb_api_parity.py": "7741ae77fe909ad5e8b5cc3a9cf92c085dd592e6e45872c6dd39c05de23f09ea",
+    "agent/tests/v2/ui/test_workweb_ui.py": "174f067975e7d2bc7241e1b505ad267bc35ccd86b71414136c37379073cca92b"
+  },
+  "full_suite_current_source": false,
+  "limitations": [
+    "not a release approval; normal root still serves legacy V2",
+    "vendor preset selector still legacy",
+    "no real model, credential store, channel account, MCP transport or device acceptance",
+    "W04.4 requires separate authorized history/export contract work",
+    "W06-W17 remaining action and field coverage, packaging/install/rollback/platform/72h remain"
+  ],
+  "next": "W06.1 historical Ticket selection and authorized detail; see WORKWEB_HANDOFF_PROMPT.md"
+}

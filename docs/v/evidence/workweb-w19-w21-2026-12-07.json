@@ -1,0 +1,203 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "W19",
+    "W20",
+    "W21"
+  ],
+  "plan": "docs/v/WORKWEB_DEVELOPMENT_PLAN_2026-12-07.md",
+  "record": "docs/v/WORKWEB_W19_W20_W21_2026-12-07.md",
+  "previous_candidate": "d6bf8d441a11d86a0af5e621395422350ffc6260",
+  "candidate_note": "本批为开发收尾批，未重新冻结候选；d6bf8d44 的全量与闸门对应上一批源码，不代表本批。",
+  "directory": {
+    "version": 36,
+    "features": 173,
+    "reach": {
+      "native": 160,
+      "missing_contract": 7,
+      "offline": 3,
+      "readonly": 3
+    },
+    "destinations": {
+      "native": 160,
+      "compose": 6,
+      "offline": 3,
+      "readonly": 3,
+      "pending": 1
+    },
+    "remaining_pending": [
+      "runtime_tools（运行前动态枚举；历史入口已交付）"
+    ],
+    "resource_version": "feature-directory.js?v=37"
+  },
+  "changed_files": {
+    "WorkWeb/ui/app.js": "ef11781ef6d63478e162178460ab3ab5f8b8fde28baa7afb10d475567c6f72f7",
+    "WorkWeb/ui/work-pages.js": "0190c611bda719cc981b6fb08b9b4144f5f55d2383b7d76309dde40053d7acad",
+    "WorkWeb/ui/workspace.css": "39750cd402f39e165ebc0bd7e1911771a6d80bfb6b24e71ddd73f90fffa6d656",
+    "WorkWeb/ui/feature-directory.json": "4cd260b40fbd7d62edbfb47faae8390745e57c075de43896369e9776d74df39d",
+    "WorkWeb/ui/feature-directory.js": "96f29a2f057a82a29cd32287b7520e1963ab153ae9f0c9aeed3c6c53f6456cc3",
+    "WorkWeb/ui/index.html": "2032e0599110326640706367298079d9d4d505e05510d3b17bcf9c9335468956",
+    "agent/tests/v2/ui/test_workweb_mcp.py": "43eb2d4794977d4c37459a4671bd450501595dab04b6893bd88afc6b2466d8de",
+    "agent/tests/v2/ui/test_workweb_context_page.py": "200982b9a97ab31a755f9aceec9ae2913ef9bee062fde4064215ad2a1db2f784"
+  },
+  "verified": {
+    "affected_tests": {
+      "command": "uv run --no-sync pytest -q -n 0 <目录守卫/目录浏览器/上下文页/Worker 详情/MCP 文件>",
+      "passed": 64,
+      "failed": 0,
+      "seconds": 208.92,
+      "scope": [
+        "feature_directory 静态守卫",
+        "feature_destinations 静态守卫",
+        "feature_destinations_ui",
+        "directory 浏览器",
+        "context_page（含 W20/W21 新用例）",
+        "worker 详情",
+        "workweb_mcp 全文件（含扩展的 OAuth 用例）",
+        "看板卡片展开（合并另一会话的进展看板）"
+      ]
+    },
+    "w21_daily_paths": {
+      "passed": 10,
+      "failed": 0,
+      "seconds": 115.78,
+      "paths": [
+        "默认入口发消息读回",
+        "Agent/会话切换",
+        "Ticket/Worker/交付",
+        "文件/视觉/媒体",
+        "配置/模型/队列"
+      ]
+    },
+    "w19_oauth": {
+      "passed": 8,
+      "seconds": 61.07,
+      "file": "agent/tests/v2/ui/test_workweb_mcp.py",
+      "new_assertions": [
+        "切换到 stdio 时链接行隐藏、href 移除、文案清空",
+        "切回原服务器链接恢复且可完成回环",
+        "回环成功后重连得到真实连接回执并核对 authority_epoch"
+      ]
+    },
+    "w20_snapshot": {
+      "passed": 4,
+      "seconds": 39.95,
+      "file": "agent/tests/v2/ui/test_workweb_context_page.py",
+      "new_assertions": [
+        "真实 Run 的本轮工具与路由报告逐项一致",
+        "无快照运行如实显示且不沿用上一条",
+        "has_more 与未登记调用提示",
+        "工具名打开预填表单并在主会话草稿落模板"
+      ]
+    },
+    "w21_default_entry": {
+      "passed": 1,
+      "seconds": 11.67,
+      "file": "agent/tests/v2/ui/test_workweb_context_page.py::test_default_entry_walks_run_tools_and_directory_history"
+    },
+    "visual": {
+      "viewports": [
+        "1440x900",
+        "1024x768",
+        "760x900",
+        "390x844"
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "states": [
+        "activity-board-tools",
+        "directory-runtime-tools",
+        "mcp-oauth-link",
+        "mcp-oauth-switched"
+      ],
+      "screenshots": 48,
+      "local_dir": "output/w19w21-visual",
+      "repo_uploaded": false,
+      "issues_found_and_fixed": [
+        "本轮工具行沿用 activity-list 两列网格导致按钮错行；新增 tools-list 行内样式后复检通过"
+      ],
+      "seconds": 53.47
+    }
+  },
+  "remaining_contract": {
+    "id": "runtime_tools",
+    "gap": "运行前按当前 Agent、会话、角色与撤权状态动态枚举工具及可公开参数（含分页与无授权/撤权/不适用响应）没有公开只读投影合同",
+    "available_today": [
+      "工作进展 → 查看配置与技能快照 → 本轮工具（历史 Run 路由报告）",
+      "files_read/write/search、browser_*、visual_subagent 六个既有会话预填入口"
+    ],
+    "code_entry": [
+      "agent/src/omni/adapters/persistence/routing_repository.py#route_report",
+      "agent/src/omni/application/engine.py（回合能力组装与撤权）",
+      "WorkWeb/ui/work-pages.js#runSnapshot"
+    ]
+  },
+  "external_acceptance": [
+    "clean_windows_service",
+    "native_macos_tcc",
+    "linux_wayland_x11_docker",
+    "real_accounts",
+    "real_devices",
+    "72h"
+  ],
+  "note": "小批验证，不含全量；候选冻结、同源全量、闸门与外部平台回执按台账后续执行。",
+  "local_artifacts_sha256": {
+    "w19w21-final-batch.log": {
+      "sha256": "f9fdf6822e7c657579a5837e5061a34b1854fcf585c339073d17f39b50e087c0",
+      "bytes": 1191
+    },
+    "w21-walkthrough.log": {
+      "sha256": "00864476580b100edf53845ba1f5d8ce140ddeb994b4a1c3420d4df3f0262fbe",
+      "bytes": 1271
+    },
+    "w19w21-visual2.log": {
+      "sha256": "3c527a10ce0e89c1e3514697fa80bdb17cbd2884f29fd5f74509d2c7e5230173",
+      "bytes": 1153
+    },
+    "w19-mcp-oauth-final.log": {
+      "sha256": "4da942c7986512d314eeeb5e761cdc0e0b0cfcb5c29cd6b73039b57023ab097f",
+      "bytes": 389
+    },
+    "w20-tests-3.log": {
+      "sha256": "8068c3ab2190898c0c1d8c8b2d183e270d4ee8d5b486ffa2b498d432c8cc1276",
+      "bytes": 1310
+    },
+    "w19-directory-guards.log": {
+      "sha256": "3b02375c233bf538fceeff60e7323e3c5a92a145682ef425e000e239bb05522e",
+      "bytes": 983
+    },
+    "w19-directory-ui.log": {
+      "sha256": "7ce3c0789a48e8c81e77d6287f4e7c6f496a29966bdfb3922b97eb23e2ac3214",
+      "bytes": 1499
+    },
+    "w19-mcp-file.log": {
+      "sha256": "69b4e1f1bb1d2d77d8ae15afcf30dcc5c00cce797d3ce741ca784cf701dcce76",
+      "bytes": 1046
+    },
+    "w19w21-final-merged-batch.log": {
+      "sha256": "594b516e8ccc74e8d0d596c6d3bc7510b4bd60309d75152d1e9f7b325debc36a",
+      "bytes": 1192
+    },
+    "w21-walkthrough-final.log": {
+      "sha256": "dc78e67b60a0b1f145f591f068dcea9e0cd57d560f8f92b9330e91f157295bcf",
+      "bytes": 1251
+    },
+    "w19w21-visual4.log": {
+      "sha256": "c1c95f33b59ed89dfa7c3f6eb5207c0e13b982d64c3524a6bffa2d1f16f31d31",
+      "bytes": 1156
+    }
+  },
+  "concurrent_work_preserved": {
+    "scope": "另一会话在同一工作树交付的进展／任务看板视图，本批保留且未重复验收",
+    "files": {
+      "WorkWeb/ui/work-board.js": "79a1df1e6b1147bc4609ccd335b8e845b602301742df25294da561d69696189c",
+      "WorkWeb/ui/board.css": "70bd82b33b782409cb690dc4ee6388ebf164c1df2104f4b2736bc1303e1703eb",
+      "WorkWeb/ui/api.js": "a3cace3e04a53b283e3994ba70052abf1fcc788d248800f7ec9e6cfa19d4c08a",
+      "WorkWeb/ui/tokens.css": "9629b32de1c7e0db2c25aeae716bf779c7cbab60d8791c7f61d59b8af693c171"
+    },
+    "integration": "本批 W20 快照与 W21 用例已按 .board-card + .board-toggle 适配；受影响批次 64 项与日常路径 10 项在合并后的树复跑通过"
+  }
+}

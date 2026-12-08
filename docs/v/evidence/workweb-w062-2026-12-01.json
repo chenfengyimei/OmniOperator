@@ -1,0 +1,224 @@
+{
+  "date_local": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "source": "shared uncommitted worktree; W05.3-W06.1 and other sessions changes preserved",
+  "card": "W06.2",
+  "result": "scoped_worktree_passed",
+  "committed": false,
+  "pushed": false,
+  "backend_contract_changed": false,
+  "previous_evidence": "docs/v/evidence/workweb-w061-2026-12-01.json",
+  "previous_source_hash_mismatches_at_start": [],
+  "existing_ui_files_changed_this_card": [
+    "WorkWeb/ui/app.js",
+    "WorkWeb/ui/index.html",
+    "WorkWeb/ui/workspace.css",
+    "WorkWeb/ui/work-pages.js",
+    "WorkWeb/ui/feature-directory.js",
+    "WorkWeb/ui/feature-directory.json"
+  ],
+  "new_test": "agent/tests/v2/ui/test_workweb_decisions.py",
+  "catalog": {
+    "features": 165,
+    "actions": 209,
+    "backend_routes_added": 0
+  },
+  "validation": [
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_decisions.py::test_multi_open_skipped_and_unanswered_resume_original_run",
+      "passed": 0,
+      "failed": 2,
+      "seconds": 20.35,
+      "scope": "intermediate; incorrect test expected raw JSON instead of rendered clarify result; replaced by exact per-question text/status/selection assertions"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_decisions.py",
+      "passed": 5,
+      "failed": 2,
+      "seconds": 61.07,
+      "scope": "intermediate seven-case revision; same two incorrect test result-format expectations"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_decisions.py agent/tests/v2/ui/test_workweb_ui.py::test_session_clarification_answers_and_resumes agent/tests/v2/ui/test_workweb_ui.py::test_session_clarification_can_be_skipped agent/tests/v2/ui/test_workweb_ui.py::test_session_approval_allows_a_real_memory_write_and_rereads agent/tests/v2/ui/test_workweb_ui.py::test_session_approval_deny_reports_and_keeps_memory_unchanged agent/tests/v2/ui/test_workweb_ui.py::test_clarifications_stay_scoped_to_the_selected_session agent/tests/v2/ui/test_workweb_ui.py::test_pending_clarifications_stay_scoped_across_agents",
+      "passed": 17,
+      "failed": 0,
+      "seconds": 213.4,
+      "scope": "main new 11 + existing 6; before final cancel-focus regression and button label/catalog/resource-only refinements"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_decisions.py::test_inline_and_list_share_one_approval_post_and_resume_same_run agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/ui/test_workweb_tickets.py::test_select_historical_ticket_and_run_and_reopen_same_choice agent/tests/v2/ui/test_workweb_configuration.py::test_configuration_409_preserves_draft_and_requires_explicit_reload",
+      "passed": 38,
+      "failed": 0,
+      "seconds": 50.95,
+      "scope": "direct callers and initial inline Escape focus restoration; before global trigger propagation and catalog v6"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_clarify.py",
+      "passed": 13,
+      "failed": 0,
+      "seconds": 55.14,
+      "scope": "unchanged backend normalization, revision/policy, timeout/cancel, same-Run and immutable evidence contract"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_decisions.py::test_inline_and_list_share_one_approval_post_and_resume_same_run",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 18.86,
+      "scope": "final focus code, both global/inline Escape, one approval POST and memory write"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/ui/test_workweb_decisions.py::test_approval_unknown_requires_recheck_before_an_opposite_decision agent/tests/v2/ui/test_workweb_decisions.py::test_multi_open_skipped_and_unanswered_resume_original_run",
+      "passed": 38,
+      "failed": 0,
+      "seconds": 38.13,
+      "scope": "final resources/catalog and status labels, unknown approval and wide/narrow structured answers; overlaps previous batches"
+    },
+    {
+      "command": "uv run --no-sync ruff check agent/tests/v2/ui/test_workweb_decisions.py",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync ruff format --check agent/tests/v2/ui/test_workweb_decisions.py",
+      "result": "passed"
+    },
+    {
+      "command": "initial full workspace CSS token validation",
+      "result": "failed; three pre-existing undefined variables found, references fixed and final static/Edge checks rerun"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/test_task_status.py",
+      "passed": 5,
+      "seconds": 0.23
+    },
+    {
+      "command": "uv run --no-sync python scripts/task_status.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/project_index.py --check",
+      "result": "passed; modules65 files959 routes476 declared_tools94"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "final static checks: SHA256, JS syntax/import versions, HTML IDs/handlers, CSS tokens/breakpoints/font minimum, local document links and screenshot count",
+      "result": "15 source hashes; 8 JS files; 491 unique HTML IDs; 8 documents; 127 current + 2 before screenshots; passed"
+    }
+  ],
+  "visual": {
+    "tool": "local Edge via playwright-cli",
+    "data": "isolated HTTP, offline injected DecisionModel; HTTP503/read delays injected",
+    "viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        760,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "matrix_surfaces": [
+      "questions top",
+      "questions bottom",
+      "workers empty",
+      "tasks empty",
+      "inline approval",
+      "approvals list",
+      "native confirmation"
+    ],
+    "matrix_samples": 84,
+    "additional_states": [
+      "submitting",
+      "unknown",
+      "rechecked",
+      "approvals loading",
+      "approvals error",
+      "continued original Run",
+      "approvals empty"
+    ],
+    "total_current_samples": 127,
+    "before_samples": 2,
+    "horizontal_overflow": false,
+    "composer_safe": true,
+    "safe_default_focus_and_escape_restore": true,
+    "page_errors": [],
+    "console_notes": [
+      "favicon404",
+      "intentional synthetic503",
+      "existing Chromium complex-settings-form advisory"
+    ],
+    "screenshots_local_only": "output/playwright/workweb-decision-20261201/",
+    "shared_css_regression_samples": 36,
+    "shared_css_surfaces": [
+      "memory metadata",
+      "document index dialog",
+      "routing settings hints"
+    ],
+    "computed_css_assertions": "memory metadata/intros and document index resolve 12px; routing hint resolves existing muted color in all four viewports and three themes",
+    "final_css_reran_decision_matrix": true
+  },
+  "remote_heads_read_only": {
+    "origin": {
+      "master": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+      "v2": "b0e8accd86031002fc5a2ad119906d571537d359"
+    },
+    "github": {
+      "master": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+      "v2": "d4ce97ea09b029de73252d27776ff6e49b4fdb3f"
+    }
+  },
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "c2ed36fc153f894e1a1946b3c7f1e6542d2a6cba9c239b64733db8ab09178f2a",
+    "WorkWeb/ui/app.js": "a20b91f52e68bde76df0b70c84e170d51e3199790677dd15ae12cdf005153057",
+    "WorkWeb/ui/index.html": "4dbcc4661ff25e2dca8137bff0c0408046e4b694d8a25fbe3d978eb158ecc317",
+    "WorkWeb/ui/workspace.css": "d2f750b82fccbb3eb6f2246e5966b93a81dea2b3e7f933028d7ce1c73f3cf607",
+    "WorkWeb/ui/work-pages.js": "6a52adfc9ff68170f78f6e349aff0439442eb23509bf80d47cb58c7eeeb38b78",
+    "WorkWeb/ui/feature-directory.js": "87289388541d71999715a5578bcf031aa3ecffde129b92715a9c6bb03fa9e92d",
+    "WorkWeb/ui/feature-directory.json": "91d27aabb064816f7fcc859e52a012954f65e5b98a4bab506926be1db3cd9073",
+    "WorkWeb/ui/configuration-page.js": "5220d733b2967fe80a2cb88d4885c820ab338fad7bb69a504de39bb6a843fd6f",
+    "WorkWeb/ui/ticket-page.js": "6aa8f0b828381eb3b0bebf40e8a5300a4e3672f86946d55d0d0a171a54710622",
+    "agent/tests/v2/ui/test_workweb_decisions.py": "f6f7678e1bcc6e71e4b638271c3f969b6280f41f043718a746146a646ac0f1b2",
+    "agent/tests/v2/ui/test_workweb_ui.py": "174f067975e7d2bc7241e1b505ad267bc35ccd86b71414136c37379073cca92b",
+    "agent/tests/v2/ui/test_workweb_feature_directory.py": "c6197d9d67b08dac270f3dfcf13dfcb74998071be8c88f1917d7b1c3ce0f40e1",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "ddcebd4adb86c0c0d3f5aa346531c2e0dced8521a3dfe83749a27ca9b94146e7",
+    "agent/tests/v2/ui/test_workweb_api_parity.py": "7741ae77fe909ad5e8b5cc3a9cf92c085dd592e6e45872c6dd39c05de23f09ea",
+    "agent/tests/v2/core/test_v2_clarify.py": "3c8fe89b707f9228f2051501a4b60a50661070aa2cde964b38bb997b5b55ed30"
+  },
+  "not_validated": [
+    "current whole repository pytest",
+    "packaged default entry/install/upgrade/rollback",
+    "real providers/devices/external final delivery",
+    "72-hour acceptance",
+    "cross-page/browser persistent decision deduplication"
+  ],
+  "next": "W06.3 action reviews and evidence history; W06.4-W06.5 then W07-W17; W04.4 contract and vendor preset remain",
+  "shared_css_fix": {
+    "found_by": "final static CSS token validation",
+    "undefined_references": [
+      "--text-10",
+      "--text-11",
+      "--ink-soft"
+    ],
+    "resolution": "reuse --text-12 and --muted in five existing rules; no new tokens or colors",
+    "backend_or_behavior_changed": false
+  }
+}

@@ -24,42 +24,71 @@ from .model_stream import PreparedStream
 CACHE_KEY_PROVIDERS = ("xai/", "x-ai/", "openai/", "gpt-", "o1", "o3", "o4")
 
 
-def _rejection(error: Exception) -> ModelRejected | None:
-    response: object = getattr(error, "response", None)
-    if not isinstance(response, HTTPResponse):
-        return None
-    status = response.status_code
-    if status == 429:
-        rejected = ModelRejected("model_rate_limited", "Provider rejected admission before generation", status=429)
-    elif status in {400, 413} and type(error).__name__ == "ContextWindowExceededError":
-        rejected = ModelRejected("model_context_rejected", "Provider rejected the context window", status=422)
-    else:
-        return None
-    # LiteLLM can replace the outer response with a status-only response. Look for the actual
-    # matching HTTP receipt in this exception chain, including its explicit zero usage.
+def _error_payloads(error: Exception, status: int) -> list[dict[str, object]]:
+    # The SDK can wrap the real HTTP receipt in a response that has only a status.
+    payloads: list[dict[str, object]] = []
     current: BaseException | None = error
     for _ in range(8):
         if current is None:
             break
         receipt: object = getattr(current, "response", None)
-        if isinstance(receipt, HTTPResponse) and receipt.status_code == status and _zero_usage(receipt):
-            return rejected
+        if isinstance(receipt, HTTPResponse) and receipt.status_code == status and receipt.headers.get("content-type"):
+            try:
+                payload: object = receipt.json()
+            except (ResponseNotRead, ValueError, RecursionError):
+                pass
+            else:
+                if isinstance(payload, dict):
+                    payloads.append(cast(dict[str, object], payload))
         current = current.__cause__ or current.__context__
-    return None
+    return payloads
 
 
-def _zero_usage(response: HTTPResponse) -> bool:
-    if not response.headers.get("content-type"):
-        return False
-    try:
-        record: object = response.json()
-    except (ResponseNotRead, ValueError):
-        return False
-    raw_usage = cast(dict[str, object], record).get("usage") if isinstance(record, dict) else None
+def _zero_usage(payload: dict[str, object]) -> bool:
+    raw_usage = payload.get("usage")
     if not isinstance(raw_usage, dict):
         return False
     usage = cast(dict[str, object], raw_usage)
     return all(type(usage.get(key)) is int and usage[key] == 0 for key in ("prompt_tokens", "completion_tokens"))
+
+
+def _quota_exhausted(payload: dict[str, object]) -> bool:
+    detail = payload.get("error")
+    if not isinstance(detail, dict):
+        return False
+    error = cast(dict[str, object], detail)
+    return any(error.get(key) in ("insufficient_quota", "GoUsageLimitError") for key in ("code", "type"))
+
+
+def _provider_failure(error: Exception, *, verify_rejection: bool = False) -> BusinessError | None:
+    response: object = getattr(error, "response", None)
+    if not isinstance(response, HTTPResponse):
+        return None
+    status = response.status_code
+    # Provider authorization failures are gateway errors for the local API.
+    if status == 401:
+        return BusinessError("model_provider_unauthorized", "Model provider authentication failed", status=502)
+    if status == 402:
+        return BusinessError("model_billing_required", "Model provider requires billing attention", status=502)
+    if status == 403:
+        return BusinessError("model_provider_forbidden", "Model provider denied access", status=502)
+    if status == 429:
+        payloads = _error_payloads(error, status)
+        rejected = verify_rejection and any(_zero_usage(payload) for payload in payloads)
+        failure = ModelRejected if rejected else BusinessError
+        public_status = 429 if rejected else 502
+        if any(_quota_exhausted(payload) for payload in payloads):
+            return failure("model_quota_exhausted", "Model provider quota is exhausted", status=public_status)
+        code = "model_rate_limited" if rejected else "model_provider_rate_limited"
+        return failure(code, "Model provider rate limited the request", status=public_status)
+    if (
+        verify_rejection
+        and status in {400, 413}
+        and type(error).__name__ == "ContextWindowExceededError"
+        and any(_zero_usage(payload) for payload in _error_payloads(error, status))
+    ):
+        return ModelRejected("model_context_rejected", "Provider rejected the context window", status=422)
+    return None
 
 
 def prompt_cache_key(settings: Settings) -> str | None:
@@ -126,9 +155,8 @@ class LiteLLMModel:
             try:
                 return await litellm.acompletion(**kwargs, stream=True, stream_options={"include_usage": True})
             except Exception as exc:
-                rejected = _rejection(exc)
-                if rejected is not None:
-                    raise rejected from None
+                if failure := _provider_failure(exc, verify_rejection=True):
+                    raise failure from None
                 raise
 
         # Credential preparation can yield. Enforce capacity again before publishing ownership.
@@ -140,7 +168,7 @@ class LiteLLMModel:
         def price(payload: dict[str, Any]) -> int | None:
             return self._price(litellm.ModelResponse(**payload))
 
-        prepared = PreparedStream(send, price, lambda: self._streams.discard(prepared))
+        prepared = PreparedStream(send, price, lambda: self._streams.discard(prepared), failure=_provider_failure)
         self._streams.add(prepared)
         return prepared
 
@@ -238,9 +266,8 @@ class LiteLLMModel:
         except asyncio.CancelledError:
             raise
         except Exception as exc:
-            rejected = _rejection(exc)
-            if rejected is not None:
-                raise rejected from None
+            if failure := _provider_failure(exc, verify_rejection=True):
+                raise failure from None
             raise BusinessError(
                 "model_call_failed", "Model request failed; its charge may require reconciliation", status=502
             ) from exc

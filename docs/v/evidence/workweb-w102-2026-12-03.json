@@ -1,0 +1,47 @@
+{
+ "card": "W10.2",
+ "date": "2026-12-03",
+ "summary": "工具目录分页与逐工具授权原生接入：MCP 服务器区块连接成功后自动加载目录（position 游标分页），工具卡片含授权/只读徽标与 inputSchema 折叠，审查依据必填后逐工具授予/撤销（绑定目录快照指纹），409 重读。",
+ "files": {
+  "WorkWeb/ui/api.js": "c70fd467fe6bcd8e2e02122bbeb2a84e7c398c64f4ebcb1f5ff1d5fc8b942930",
+  "WorkWeb/ui/app.js": "3b18a6c9fe4c663322d53c4dc7906c073dbbb79a12e042e6b07751c1c0dbc7b0",
+  "WorkWeb/ui/index.html": "51d26af6004caf765bf874c954acca2f58ef6cf52b89911f92e3edea33539693",
+  "WorkWeb/ui/workspace.css": "872da095234505226ecfec670360891d4e60b26389d3590a84f71f851dafae91",
+  "WorkWeb/ui/feature-directory.json": "fe329b3e3637d2d4a9f03de77bbcd6841673bb6d56c003ed16d9943f6399aea7",
+  "WorkWeb/ui/feature-directory.js": "5c75fcd71ae0140ff63b3d21ef8a98658024270d8f9666f8a97880f49b311cbf",
+  "WorkWeb/ui/work-pages.js": "fffaea8143d22c5ff48428f42f930ee7991dba49f0828c09e31c5bb11be8adec",
+  "WorkWeb/ui/configuration-page.js": "59da8b7f1f7246b0e0d4725696a52817c2f7372ea2deb6f2894be66442553477",
+  "WorkWeb/ui/review-page.js": "5e0d1bf79882e23f38320a5d54c2032554e4fdd2a1f466a71a1f94aae60a4020",
+  "WorkWeb/ui/ticket-page.js": "d9c4dfaefb116e6ccc27b2c7ee831fc2f1101e31a1aaebe933181eba905806af",
+  "agent/tests/v2/ui/test_workweb_mcp.py": "a3943628e9c1cf0a4979c96c4e1b5c0650e4e57f3461a5fa1023f89bedc7e56e",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "1c501cc3c792f3c68258e1c31986f684775b7e89415c4d66e079cde053ee4758",
+  "agent/tests/v2/ui/test_workweb_directory.py": "aecf856a76c3c9338a7458633f1fcd0915ffc168950958313449c7274405b6e4",
+  "agent/tests/v2/ui/test_workweb_feature_destinations.py": "ac4776192c1b9e58b1f573d9c428d74112dac87c26e92eb4becc027aea73a4a6",
+  "docs/v/WORKWEB_W102_2026-12-03.md": "4de9590861098b85efeaac644891d1c4876c4840b59ef56de7afb38dd7a292ea",
+  "docs/v/WORKWEB_API_MAP.md": "9f8422e5cc5cfd94247d567ebee13220483df303beffb1b5f20dcea001768454",
+  "docs/v/WORKWEB_COVERAGE.md": "8dd9516c94a7777d5dda6131d6e92cf1569a88b7b946cb0fd940b82a288700dd",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "97029ef151efc57f576facbf640215d4e2496ad0dc00cef0820280fa41c08540",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "735243ac26898ec28e2e3ca1f06e53a7bdd16f654a27426235de8a7fb2c76058",
+  "docs/v/HANDOFF.md": "d0caee3cb902631af20d9db10ebcb0cc5548ca143d6590f9b687f6125054ad07",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "46ee7d3aa5da2d2c72c338e218f2066c7d0f06a330d88271f42db571515458c7",
+  "docs/v/tasks.json": "8e0866038c8daf305aeee027f4283051d60b5bd1617eed6faf1ee4659425cddc"
+ },
+ "contracts": [
+  "GET /mcp/servers/{id}/catalog?after(position, 空省略默认 -1)&limit≤100：外层 server 视图+catalog 指纹/计数+authorized 清单；行含 tool_id/name/exposed_name/description/input_schema/tool_fingerprint/position/authorized/read_only；next_after 仅满页；未 ready（无 server 行）请求会失败——UI 短路渲染引导文案。",
+  "PUT /mcp/servers/{id}/tools/{tool_id}/authorization {catalog_fingerprint, read_only, authorized, evidence(1-200)}：服务器须 ready；指纹不符 409 mcp_catalog_changed；工具不在当前目录 422；audit mcp.authorization_reviewed。",
+  "MCP 配置 MCPOptions 校验：arguments 每项 ≤1000 字节——大工具目录不能内联 argv（bulk fixture server 改从文件读）。",
+  "批量授权路由（PUT /authorization）无 feature-directory 特性引用，本轮未实现（API_MAP 保留待映射）。"
+ ],
+ "tests": {
+  "专项": "test_workweb_mcp.py 5/5 通过 / 34.70s（新增：目录授权生命周期——依据必填/授予/只读勾选/撤销+服务端回读；21 工具两页分页+游标后工具授予；drift 指纹冲突——连接后自动重读消除 409 窗口+旧指纹直探 409）",
+  "守卫": "5 文件 54/54 通过 / 66.78s（legacy 阈值 51；守卫 legacy 样例换 mcp.calls）",
+  "调用方批次": "21 文件 188 项 ×2 轮（9m47s/轮）：深夜负载下两轮 12/14 项随机失败/启动错误，14 个唯一项逐项复跑全部通过（末 4 项单独复跑过）。未放宽任何真实合同断言。",
+  "视觉": "Chromium 四视口三主题 12 张区块截图（含已授权徽标/只读勾选/inputSchema 折叠），仅本机 output/w102-visual。"
+ },
+ "notes": [
+  "过程修复：未 ready 短路不发 catalog 请求；连接成功后补拉目录；arguments 1000 字节限制→bulk server 从文件读；授予回执覆盖目录状态行→计数经服务端回读核对。",
+  "共享工作区文件（feature-directory.json、三个守卫测试）指纹含其他会话在途修改。",
+  "版本 20261203mc2 同步 api/index/workspace/app 及三个页面模块；fd 链 json?v=22、fd.js?v=23、work-pages?v=31。",
+  "未新增路由、未改后端语义；调用记录留 W10.3、OAuth 留 W10.4。"
+ ]
+}

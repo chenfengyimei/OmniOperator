@@ -1,4 +1,5 @@
 import { renderDesktopActions } from './desktop-actions.js?v=20261121v173';
+import { imageDataUrl } from '../image-data.js?v=1';
 
 export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession }) {
   const $ = (id) => document.getElementById(id);
@@ -25,7 +26,6 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
   const previews = new Set();
   let portalGrant = null;
   let controlGrant = null;
-  const root = (agent = owner) => `/agents/${agent}/desktop`;
   const target = () => ({ agent: owner, generation: getGeneration(), session: getSession(), view, viewId });
   const current = (captured) =>
     active &&
@@ -37,6 +37,8 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
 
   function controls() {
     $('desktop-refresh').disabled = !active || busy;
+    const readStatus = $('desktop-read-status');
+    if (readStatus) readStatus.disabled = !active || busy;
     $('desktop-probe').disabled = !active || busy || !established;
     $('desktop-list').disabled = !active || busy || !available || !established;
     for (const button of $('desktop-targets').querySelectorAll('button'))
@@ -147,14 +149,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
         perform(async () => {
           if (!currentSession(captured)) return;
           const blob = await api(`/agents/${captured.agent}/objects/${item.object_id}/content`, { binary: true });
-          // A single bounded data URL uses the existing img-src policy and carries no owner token.
-          if (blob.size > 16 * 1024 * 1024) throw new Error('Screenshot exceeds the display limit');
-          const source = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = () => reject(new Error('Screenshot could not be read'));
-            reader.readAsDataURL(new Blob([blob], { type: 'image/png' }));
-          });
+          const source = await imageDataUrl(blob, 'image/png');
           if (!currentSession(captured) || !article.isConnected) return;
           for (const other of previews) {
             other.removeAttribute('src');
@@ -253,7 +248,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
   function forget(agent, id) {
     if (!agent || !id) return;
     // Detach survives the main page's old-request abort. It never cancels an owned native operation.
-    api(root(agent) + '/snapshot?view_id=' + encodeURIComponent(id), {
+    api(`/agents/${agent}/desktop/snapshot?view_id=` + encodeURIComponent(id), {
       method: 'DELETE',
       signal: AbortSignal.timeout(6000),
     }).catch(() => {});
@@ -264,7 +259,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
     const pending = previous
       .catch(() => {})
       .then(() =>
-        api(root(captured.agent) + '/view', {
+        api(`/agents/${captured.agent}/desktop/view`, {
           method: 'POST',
           body: { consent: true, view_id: captured.viewId },
           signal: AbortSignal.timeout(6000),
@@ -317,7 +312,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
         if (!$('desktop-control-consent').checked) return;
         const devices = Number($('desktop-control-devices').value);
         $('desktop-control-consent').checked = false;
-        const grant = await api(root(captured.agent) + '/control', {
+        const grant = await api(`/agents/${captured.agent}/desktop/control`, {
           method: 'POST',
           body: { consent: true, purpose: 'interactive-input', view_id: captured.viewId, devices },
         });
@@ -331,7 +326,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
     'click',
     wrap(() =>
       perform(async (captured) => {
-        const value = await api(root(captured.agent) + '/control?view_id=' + encodeURIComponent(captured.viewId));
+        const value = await api(`/agents/${captured.agent}/desktop/control?view_id=` + encodeURIComponent(captured.viewId));
         if (current(captured)) renderControl(value.grant);
       }),
     ),
@@ -343,8 +338,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
         const grant = controlGrant;
         if (!grant) return;
         await api(
-          root(captured.agent) +
-            '/control?view_id=' +
+          `/agents/${captured.agent}/desktop/control?view_id=` +
             encodeURIComponent(captured.viewId) +
             '&grant_id=' +
             encodeURIComponent(grant.grant_id),
@@ -362,7 +356,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
     'click',
     wrap(() =>
       perform(async (captured) => {
-        const grant = await api(root(captured.agent) + '/portal', {
+        const grant = await api(`/agents/${captured.agent}/desktop/portal`, {
           method: 'POST',
           body: { consent: true, view_id: captured.viewId },
         });
@@ -376,7 +370,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
     'click',
     wrap(() =>
       perform(async (captured) => {
-        const value = await api(root(captured.agent) + '/portal?view_id=' + encodeURIComponent(captured.viewId));
+        const value = await api(`/agents/${captured.agent}/desktop/portal?view_id=` + encodeURIComponent(captured.viewId));
         if (current(captured)) renderPortal(value.grant);
       }),
     ),
@@ -388,8 +382,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
         const grant = portalGrant;
         if (!grant) return;
         await api(
-          root(captured.agent) +
-            '/portal?view_id=' +
+          `/agents/${captured.agent}/desktop/portal?view_id=` +
             encodeURIComponent(captured.viewId) +
             '&grant_id=' +
             encodeURIComponent(grant.grant_id),
@@ -405,7 +398,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
       perform(async (captured) => {
         const grant = portalGrant;
         if (!grant || !currentSession(captured) || !captured.session) return;
-        const saved = await api(root(captured.agent) + '/portal/capture', {
+        const saved = await api(`/agents/${captured.agent}/desktop/portal/capture`, {
           method: 'POST',
           body: {
             consent: true,
@@ -428,7 +421,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
       perform(async (captured) => {
         clearTargets();
         render(null, null);
-        const value = await api(root(captured.agent) + '/probe', {
+        const value = await api(`/agents/${captured.agent}/desktop/probe`, {
           method: 'POST',
           body: { consent: true, view_id: captured.viewId },
         });
@@ -445,7 +438,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
     wrap(() =>
       perform(async (captured) => {
         clearTargets();
-        const value = await api(root(captured.agent) + '/targets', {
+        const value = await api(`/agents/${captured.agent}/desktop/targets`, {
           method: 'POST',
           body: { consent: true, view_id: captured.viewId, limit: 50 },
         });
@@ -483,7 +476,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
             wrap(() =>
               perform(async (checking) => {
                 if (!snapshot || snapshot.snapshot_id !== value.snapshot_id) return;
-                const verified = await api(root(checking.agent) + '/verify', {
+                const verified = await api(`/agents/${checking.agent}/desktop/verify`, {
                   method: 'POST',
                   body: {
                     consent: true,
@@ -514,7 +507,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
                 contents.textContent = '';
                 commands.replaceChildren();
                 if (!snapshot || snapshot.snapshot_id !== value.snapshot_id) return;
-                const observed = await api(root(checking.agent) + '/observe', {
+                const observed = await api(`/agents/${checking.agent}/desktop/observe`, {
                   method: 'POST',
                   body: {
                     consent: true,
@@ -560,7 +553,7 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
               perform(async (checking) => {
                 if (!currentSession(checking) || !checking.session || snapshot?.snapshot_id !== value.snapshot_id)
                   return;
-                const saved = await api(root(checking.agent) + '/capture', {
+                const saved = await api(`/agents/${checking.agent}/desktop/capture`, {
                   method: 'POST',
                   body: {
                     consent: true,
@@ -657,5 +650,12 @@ export function mountDesktop({ api, wrap, getAgent, getGeneration, getSession })
     wrap(() => perform((captured) => loadCaptures(captured, true))),
   );
   $('desktop-refresh').addEventListener('click', wrap(load));
+  $('desktop-read-status')?.addEventListener('click', wrap(() => perform(async (captured) => {
+    const state = await api(`/agents/${captured.agent}/desktop`);
+    if (!current(captured)) return;
+    renderRuntime(state.runtime);
+    const checked = state.checked_at ? `最近检查 ${state.checked_at}` : '尚无桌面能力检查记录';
+    $('desktop-status').textContent = `${checked}。当前观察记录有 ${state.snapshot_targets ?? 0} 个窗口。`;
+  })));
   return { load, deactivate, reset };
 }

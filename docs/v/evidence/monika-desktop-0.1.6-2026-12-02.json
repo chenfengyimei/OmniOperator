@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-02",
+  "platform": "Windows x64，Python 3.12.14",
+  "omnioperator_base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "plugin_release": {
+    "version": "0.1.6",
+    "active_slot": "0.1.6-6048676ab026",
+    "archive_sha256": "678685273dac911a6c5432e47f48be778a7e88a30b5ccd2902f0a77c9ee41022",
+    "wheel_sha256": "4bfa751866005c150baf34cea0e3969e79d27206d4fc39549266205bb4105993",
+    "requirements_sha256": "1953a88819b78ed55de52c13348be1170a9e0ba96b8cd8fd34e5ae463746c1d9"
+  },
+  "scoped_tests": [
+    {"scope": "mn 独立 pytest", "passed": 35, "duration_seconds": 3.11}
+  ],
+  "acceptance": {
+    "reproduction": "全局鼠标状态查询返回零时，旧版在下一次窗口消息前结束拖动。原生窗口专项先复现失败，修复后通过。",
+    "drag": "以窗口消息注入验证拖动时对话框与输入框随动。通过 Win32 查询验证设备订阅仅在拖动期间存在，注入窗口外的释放事件验证落点保存及注销，隐藏人物也会注销。",
+    "integration": "在隔离 Windows 桌面向 V2 启动的已安装版本注入拖动消息，窗口位于另一进程窗口上方，坐标更新并保存，焦点状态保持。隔离 V2 同会话链路通过，本机原会话已接回。",
+    "release": "空缓存离线安装、回滚、重新安装和篡改文件拒绝均通过。"
+  },
+  "pending_external_acceptance": "多物理显示器和主仓全量测试。"
+}

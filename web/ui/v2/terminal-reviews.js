@@ -27,7 +27,6 @@ export function mountTerminalReviews({ api, getAgent, getGeneration }) {
   const target = () => ({ agent: getAgent(), generation: getGeneration(), view, selected });
   const current = (t) =>
     active && t.agent === getAgent() && t.generation === getGeneration() && t.view === view && t.selected === selected;
-  const root = (agent = getAgent()) => `/agents/${agent}/terminal-reviews`;
   const note = () => drafts.get(key()) || { decision: '', evidence: '', acknowledge: false };
 
   function controls() {
@@ -102,7 +101,7 @@ export function mountTerminalReviews({ api, getAgent, getGeneration }) {
   }
   async function loadList(t, more = false) {
     const ticket = ++sequence;
-    const result = await api(`${root(t.agent)}?after=${encodeURIComponent(more ? after : '')}&limit=20`);
+    const result = await api(`/agents/${t.agent}/terminal-reviews?after=${encodeURIComponent(more ? after : '')}&limit=20`);
     if (!current(t) || ticket !== sequence) return;
     const retained = rows.get(selected);
     if (!more) rows.clear();
@@ -119,7 +118,7 @@ export function mountTerminalReviews({ api, getAgent, getGeneration }) {
       : '暂无未知终端操作。';
   }
   async function history(t, more = false) {
-    const result = await api(`${root(t.agent)}/${t.selected}/history?after=${more ? historyAfter : 0}&limit=20`);
+    const result = await api(`/agents/${t.agent}/terminal-reviews/${t.selected}/history?after=${more ? historyAfter : 0}&limit=20`);
     if (!current(t)) return;
     if (!more) $('history').replaceChildren();
     for (const row of result.items) {
@@ -134,7 +133,7 @@ export function mountTerminalReviews({ api, getAgent, getGeneration }) {
         if (!current(t)) return;
         return run(async (captured) => {
           if (!(await ask('清除这条核查说明？原始回执与核查结论仍保留。')) || !current(captured) || !current(t)) return;
-          await api(`${root(t.agent)}/${t.selected}/history/${row.id}/evidence`, { method: 'DELETE', body: {} });
+          await api(`/agents/${t.agent}/terminal-reviews/${t.selected}/history/${row.id}/evidence`, { method: 'DELETE', body: {} });
           const identity = key(t.agent, t.selected);
           if (pending.get(identity)?.review_id === row.id) {
             pending.delete(identity);
@@ -151,7 +150,7 @@ export function mountTerminalReviews({ api, getAgent, getGeneration }) {
   async function refresh(t) {
     if (!t.selected) return;
     const ticket = ++sequence;
-    const result = await api(`${root(t.agent)}/${t.selected}`);
+    const result = await api(`/agents/${t.agent}/terminal-reviews/${t.selected}`);
     if (!current(t) || ticket !== sequence) return;
     detail = result;
     remember(result);
@@ -187,7 +186,7 @@ export function mountTerminalReviews({ api, getAgent, getGeneration }) {
       controls();
     }
     if (!request) return;
-    await api(`${root(t.agent)}/${t.selected}`, { method: 'POST', body: request });
+    await api(`/agents/${t.agent}/terminal-reviews/${t.selected}`, { method: 'POST', body: request });
     pending.delete(identity);
     drafts.delete(identity);
     if (current(t)) await refresh(t);

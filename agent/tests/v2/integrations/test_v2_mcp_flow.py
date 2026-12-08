@@ -137,6 +137,42 @@ def test_catalog_drift_revokes_authorization_and_old_fingerprint_cannot_confirm(
         client.__exit__(None, None, None)
 
 
+def test_unchanged_tool_catalog_connects_on_new_configuration_revision(tmp_path):
+    definition, _ = stdio_server(tmp_path / "server", "ok")
+    client, _agent, base = owner_client(tmp_path, CallModel("mcp__notes__search", {"q": "x"}))
+    try:
+        config = configure(client, base, "notes", definition)
+        server = base + f"/mcp/servers/{config['id']}"
+        assert connect(client, base, config)["connected"] is True
+        first = client.get(server + "/catalog").json()
+        authorize_search(client, base, config, next(tool for tool in first["items"] if tool["name"] == "search"))
+
+        saved = client.put(
+            base + f"/configurations/{config['id']}",
+            json={
+                "name": config["name"],
+                "enabled": True,
+                "revision": config["revision"],
+                "value": {**definition, "arguments": [*definition["arguments"], "updated"]},
+            },
+        )
+        assert saved.status_code == 200, saved.json()
+        config = saved.json()
+        assert connect(client, base, config)["connected"] is True
+        second = client.get(server + "/catalog").json()
+        assert second["catalog"]["fingerprint"] != first["catalog"]["fingerprint"]
+        assert [tool["name"] for tool in second["items"]] == [tool["name"] for tool in first["items"]]
+        assert second["authorized"] == []
+        authorize_search(client, base, config, next(tool for tool in second["items"] if tool["name"] == "search"))
+        assert client.post(server + "/disconnect").json()["reclaimed"] is True
+        assert connect(client, base, config)["connected"] is True
+        reconnected = client.get(server + "/catalog").json()
+        assert reconnected["catalog"]["fingerprint"] == second["catalog"]["fingerprint"]
+        assert reconnected["read_only"] == ["search"]
+    finally:
+        client.__exit__(None, None, None)
+
+
 def test_crashed_server_keeps_unknown_and_never_replays(tmp_path):
     definition, _ = stdio_server(tmp_path / "server", "crash")
     model = CallModel("mcp__notes__search", {"q": "x"})

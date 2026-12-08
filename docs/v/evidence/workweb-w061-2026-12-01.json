@@ -1,0 +1,165 @@
+{
+  "date_local": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "source": "current shared uncommitted working tree; other sessions modifications preserved",
+  "card": "W06.1",
+  "result": "scoped_worktree_passed",
+  "committed": false,
+  "pushed": false,
+  "backend_contract_changed": false,
+  "previous_evidence": "docs/v/evidence/workweb-w055-2026-12-01.json",
+  "previous_source_hash_mismatches_at_start": [],
+  "catalog": {
+    "features": 165,
+    "actions": 209
+  },
+  "scope": [
+    "Ticket and Run selectors using the owning main conversation",
+    "current public goal version, tasks, unknown effects, artifact metadata and readers",
+    "selection retention by Agent/session with auth reset; stale reads cannot overwrite new views",
+    "filter exclusivity, response identity checks, no implicit latest fallback",
+    "source selector preserves the currently displayed goal rather than picking a delivery Run"
+  ],
+  "validation": [
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_tickets.py",
+      "passed": 14,
+      "failed": 1,
+      "seconds": 218.6,
+      "scope": "intermediate; incorrect fixture assumed null main binding creates another session; replaced with real ordinary/main conversation scope test without changing backend"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_tickets.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/ui/test_workweb_configuration.py::test_configuration_409_preserves_draft_and_requires_explicit_reload agent/tests/v2/ui/test_workweb_configuration.py::test_runtime_conflict_keeps_original_snapshot_and_permission_change_needs_confirmation agent/tests/v2/ui/test_workweb_ui.py::test_work_summary_reads_the_selected_ticket_and_approval_scope agent/tests/v2/ui/test_workweb_ui.py::test_dispatch_binding_ticket_worker_and_artifact agent/tests/v2/ui/test_workweb_ui.py::test_disconnect_clears_the_workspace_and_reconnects agent/tests/v2/ui/test_workweb_feature_destinations_ui.py::test_a_native_feature_opens_a_work_panel_and_focuses_its_control",
+      "passed": 57,
+      "failed": 0,
+      "seconds": 279.21,
+      "scope": "main source before last selector-default continuity and cache version adjustment; Ticket16, catalog/parity, configuration conflicts, existing coordination/delivery/reconnect callers"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_tickets.py::test_select_historical_ticket_and_run_and_reopen_same_choice agent/tests/v2/ui/test_workweb_tickets.py::test_old_root_run_resolves_current_goal_version_without_old_private_body agent/tests/v2/ui/test_workweb_tickets.py::test_selected_run_without_a_selectable_plan_does_not_show_latest_ticket agent/tests/v2/ui/test_workweb_tickets.py::test_late_detail_from_another_agent_never_restores_foreign_history",
+      "passed": 4,
+      "failed": 0,
+      "seconds": 86.83,
+      "scope": "last functional change: preserving selected Ticket when switching selector type; resource-only version updates separately checked via final Edge and static checks"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py::test_web_scope_rejects_cross_agent_and_cross_main_session_references agent/tests/v2/http/test_v2_omniweave_http.py::test_private_worker_bodies_stay_off_public_list_detail_search_and_stream",
+      "passed": 2,
+      "failed": 0,
+      "seconds": 20.55,
+      "scope": "unchanged backend authorization and public projection contract"
+    },
+    {
+      "command": "uv run --no-sync ruff check agent/tests/v2/ui/test_workweb_tickets.py",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync ruff format --check agent/tests/v2/ui/test_workweb_tickets.py",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/test_task_status.py",
+      "passed": 5,
+      "seconds": 0.25
+    },
+    {
+      "command": "uv run --no-sync python scripts/task_status.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/project_index.py --check",
+      "result": "passed; modules65 files959 routes476 declared_tools94"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "command": "delivery checks: SHA256, JavaScript syntax/import versions, unique HTML IDs, CSS token references and local document links",
+      "result": "18 hashes match; 8 JS files passed; 486 unique IDs; 8 documents checked"
+    }
+  ],
+  "visual": {
+    "tool": "local Edge through playwright-cli",
+    "data": "isolated HTTP instance with offline injected model/Workers and synthetic goals",
+    "viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        760,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "matrix_surfaces": [
+      "tickets",
+      "ticket bottom",
+      "workers",
+      "tasks",
+      "conversation",
+      "directory"
+    ],
+    "matrix_samples": 72,
+    "additional_states": [
+      "loading",
+      "error",
+      "empty"
+    ],
+    "total_matrix_samples": 75,
+    "horizontal_overflow": false,
+    "keyboard_selection_and_refresh_focus": true,
+    "mobile_pane_escape": true,
+    "page_errors": [],
+    "supplement": [
+      "unknown effect and model-call warning (mocked public projection)",
+      "real selected root Run after switching source"
+    ],
+    "screenshots_local_only": "output/playwright/workweb-ticket-20261201/",
+    "notes": "Supplement initially selected an ordinary/delivery Run without a Ticket and correctly got 404; selector continuity improved and covered by four final regressions. Favicon404 and intentional503 are HTTP errors, not JS page errors."
+  },
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "c2ed36fc153f894e1a1946b3c7f1e6542d2a6cba9c239b64733db8ab09178f2a",
+    "WorkWeb/ui/app.js": "f431641bac6afe6cda8bef5c9edd339cf015a5fbfd635162dd87248de8ae54e2",
+    "WorkWeb/ui/index.html": "757930340d4853d35118263766dd773c465e06d721930da220f77348b12e3122",
+    "WorkWeb/ui/ticket-page.js": "6aa8f0b828381eb3b0bebf40e8a5300a4e3672f86946d55d0d0a171a54710622",
+    "WorkWeb/ui/ticket.css": "be99437a3f60b9e4641431770ea35a7845142624e6ce2e572ec52bedbfc5322f",
+    "WorkWeb/ui/work-pages.js": "5400a22e62426cd3e53797646beef2d104c9dd00097d88b4cfedd98cb8884620",
+    "WorkWeb/ui/feature-directory.js": "371fd59fd73cc141e4af7ea68971293fbef488dfdf171dcabad9a4e8d2d4d3e6",
+    "WorkWeb/ui/feature-directory.json": "81e5be9b6ae3030cb7f6a139e0082c339ebdba73148e07c595a5e8978e67686e",
+    "WorkWeb/ui/configuration-page.js": "5220d733b2967fe80a2cb88d4885c820ab338fad7bb69a504de39bb6a843fd6f",
+    "WorkWeb/ui/workspace.css": "e5e5d2ffd7f10658e7eb16b83f84a1aabeb76e9a2367428fdb7d921b47928bab",
+    "agent/tests/v2/ui/test_workweb_tickets.py": "cb66574e07b9a97a9898d03f14b1eac7563e9094a3e12ca91390312f47d19fe2",
+    "agent/tests/v2/ui/test_workweb_configuration.py": "791646781a44752bf70bebe6c754d8d8a59e451952b7e7df746bb2109f1d28e6",
+    "agent/tests/v2/ui/test_workweb_ui.py": "174f067975e7d2bc7241e1b505ad267bc35ccd86b71414136c37379073cca92b",
+    "agent/tests/v2/ui/test_workweb_feature_directory.py": "c6197d9d67b08dac270f3dfcf13dfcb74998071be8c88f1917d7b1c3ce0f40e1",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "ddcebd4adb86c0c0d3f5aa346531c2e0dced8521a3dfe83749a27ca9b94146e7",
+    "agent/tests/v2/ui/test_workweb_api_parity.py": "7741ae77fe909ad5e8b5cc3a9cf92c085dd592e6e45872c6dd39c05de23f09ea",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "5e8fc8b7f82ceda71d434a2b44bdc79e7d30e40e69a82f396e06ba06b50204a3",
+    "agent/tests/v2/http/test_v2_omniweave_http.py": "7f63b55f8656a9b6e813e981bd1b59fb9042e4a03d38f9e18c8125beba3fda21"
+  },
+  "full_suite_current_source": false,
+  "limits": [
+    "current selectable roots limited to50; no arbitrary past goal-version reader",
+    "artifact metadata only; Worker private conversation/logs not read",
+    "not release acceptance; no real provider/device/account/MCP or72h validation",
+    "current normal root still serves legacy V2; worktree not committed/pushed"
+  ],
+  "next": "W06.2 clarify multi/open answers and same-Run approval/recovery, audit existing functionality first"
+}

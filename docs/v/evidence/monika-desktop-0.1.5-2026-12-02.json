@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-02",
+  "platform": "Windows x64，Python 3.12.14",
+  "omnioperator_base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "plugin_release": {
+    "version": "0.1.5",
+    "active_slot": "0.1.5-f5ddff63a710",
+    "archive_sha256": "ddd815c1ec5abfcad36dab8dfe2265bc7aebef9e81b8da53390c39930bd6b897",
+    "wheel_sha256": "4ed9a1153954fd81b2bc094fff4f9991146f085a0cd951a429437816ad610bd7",
+    "requirements_sha256": "0a56673408781b5f5f6c96efb1ddf73a1b19cc8a0458fafe972a154516af6ec4"
+  },
+  "scoped_tests": [
+    {"scope": "mn 独立 pytest", "passed": 34, "duration_seconds": 3.67}
+  ],
+  "acceptance": {
+    "placement": "拖动人物时输入框与对话框随动，释放后保存工作区相对位置。验证重启位置恢复、锁定、恢复右下角，并以 96、144、192 DPI 检查三个窗口的工作区边界。",
+    "interaction": "人物像素可命中，透明边缘穿透，拖动采用无激活窗口。使用本机 MAS 立绘验证 Win32 右键菜单可显示和收起，其他用例验证聊天入口、阅读入口、穿透快捷键和控制台恢复。",
+    "integration": "隔离 V2 验证预览、同一会话、桌面来源、丢失回执重试、工具审批和停用。本机人物接回原会话，控制台从原有快捷方式重新打开。",
+    "release": "空缓存离线安装、回滚、重新安装和篡改文件拒绝均通过。"
+  },
+  "pending_external_acceptance": "多物理显示器及主仓全量测试。"
+}

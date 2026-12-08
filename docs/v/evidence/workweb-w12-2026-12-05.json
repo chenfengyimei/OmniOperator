@@ -1,0 +1,89 @@
+{
+  "batch": "W12.1–W12.4",
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "base_head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "scope": "Windows shared working tree, isolated offline verification, no release candidate",
+  "checks": [
+    {
+      "passed": 7,
+      "seconds": 66.92,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_schedules.py agent/tests/v2/ui/test_workweb_message_delivery.py"
+    },
+    {
+      "passed": 46,
+      "seconds": 117.86,
+      "scope": "Before adding optional schedule fields and the denial/cancellation test",
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/ui/test_workweb_schedules.py agent/tests/v2/ui/test_workweb_message_delivery.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_feature_destinations_ui.py"
+    },
+    {
+      "passed": 30,
+      "seconds": 248.1,
+      "command": "uv run --no-sync pytest -q -n 0 --tb=short agent/tests/v2/http/test_v2_delivery_http.py agent/tests/v2/http/test_v2_http.py::test_schedule_api_validation_scope_pagination_and_soft_archive agent/tests/v2/core/test_v2_schedule_review_blocker.py agent/tests/v2/ui/test_v2_ui.py::test_schedules_drafts_revision_conflict_history_and_archive agent/tests/v2/ui/test_v2_ui.py::test_schedule_drafts_are_isolated_across_agents agent/tests/v2/ui/test_v2_ui.py::test_delivery_draft_approval_preview_receipt_and_archive"
+    }
+  ],
+  "edge": {
+    "version": "158.0.4370.45",
+    "viewports": [
+      "1440×900",
+      "1024×768",
+      "760×900",
+      "390×844"
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "views": [
+      "conversation",
+      "schedule",
+      "schedule-execution",
+      "history",
+      "delivery"
+    ],
+    "count": 60,
+    "local_directory": "output/playwright/workweb-w12/",
+    "checks": [
+      "effective theme verified",
+      "no document horizontal overflow",
+      "schedule close focus returns to New Schedule",
+      "history and delivery readback",
+      "no page errors"
+    ]
+  },
+  "catalog": {
+    "version": 30,
+    "entries": 168,
+    "native": 109,
+    "legacy": 35,
+    "gap": 10,
+    "pending": 3,
+    "compose": 6,
+    "readonly": 3,
+    "offline": 2
+  },
+  "workbench_source_sha256": {
+    "WorkWeb/ui/api.js": "77bd33e47b5f30cce21b2eb8fcb1e0b9909ad9486df41eeea3c444cd48f3f2e9",
+    "WorkWeb/ui/app.js": "1a876a3185afb63a24ca0fb8c30b1d52edda61950ec11141e9f5e3667e13c776",
+    "WorkWeb/ui/index.html": "7934c1a81406ccce919ce3179f93308a0fd6673f2f732522769d3b3d34759845",
+    "WorkWeb/ui/workspace.css": "9398adf837c16c5c926015ec2c0425140fa5969d45a0ea6b2a00a27c8636fbcf",
+    "WorkWeb/ui/work-pages.js": "ae342592eda785bfb4d8f2e64a46b712ef79f1419455c3d605a1635f7014d08a",
+    "WorkWeb/ui/feature-directory.js": "5aea082a6083b51d948ee4617e19f193956730d94193973f0e243484aeb7758f",
+    "WorkWeb/ui/feature-directory.json": "25431329d7a3e4bb88cf2ce31f6d3e3c1bb12bd72df268b98ecd896d14b6c317",
+    "WorkWeb/ui/schedule-history.js": "0b701276933feda7bf96d96fe113bd388239213db22e51fc787751a07d70f755",
+    "WorkWeb/ui/delivery-page.js": "424601682f75278a7d0004316c752ffb914080d72ada74b875383f78e657974f",
+    "web/ui/v2/index.html": "350d3dbb583d4241fbaea3916467acff719333f62571ef24fc26a90b68b4e51e",
+    "web/ui/v2/workbench.css": "72bcc60846fa0cf2ec0056b44c69ea0b873e2b2987460c4ed6e818b2f76ae068",
+    "agent/tests/omni_test_support/v2/history_ui.py": "23a26f2a6dd963761e46d9a3e60c21d7c8fa38232b74c088893b9abec806d844",
+    "agent/tests/omni_test_support/v2/ui.py": "e948f5cafa60db342dbae48c193ea3f5d32042d629a983917c65958ef6e44e31",
+    "agent/tests/v2/ui/test_workweb_schedules.py": "c0888324e75c9cf9e286f3f2ca88f0fac06a2685b15a59a1574f033f9707b960",
+    "agent/tests/v2/ui/test_workweb_message_delivery.py": "cddfbac716c17d08fddbce5d8dcec9b3ebc8e258fe821efce2e3b065cf471d51",
+    "agent/tests/v2/ui/test_workweb_ui.py": "57d062cbd1b50f031a8c4c73ef008b2550ac306d15ca6c7e7f647b2b3e16d746",
+    "agent/tests/v2/ui/test_workweb_feature_directory.py": "2c020ec7cf8a8539788f957653f822739a925ee2350581cff89f1e77e753162e",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "96c46240cc3793b72495c505e2d003b4a7d7c0b14a63625fedd2fed77d93df37",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "c599b81847fb209e6f55a6a468a75e623d70f9a6f5b0e0d55b3551e4b3b6f78e",
+    "docs/v/WORKWEB_API_MAP.md": "39fe5685bb9bca5b61957629d1c88351bc5e226641cdd3128fbd87063f1ae199"
+  }
+}

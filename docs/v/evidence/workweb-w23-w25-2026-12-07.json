@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "W23",
+    "W24",
+    "W25"
+  ],
+  "record": "docs/v/WORKWEB_W23_W25_2026-12-07.md",
+  "master_plan": "docs/v/WORKWEB_MASTER_PLAN.md",
+  "w23_plan": "docs/v/WORKWEB_W23_TOOL_DRAFTS_PLAN_2026-12-07.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "W23": {
+      "entry": "主会话「可用工具」→ 插件/MCP 行「填写参数」→ 生成草稿 → 原发送",
+      "contract": "GET /runtime-tools 增加 definition、draft(公开字段与约束) 与 lookup 精确复核",
+      "draft_template": "固定中文模板 + 工具名/来源 + 序列化参数 JSON；可编辑、不自动发送"
+    },
+    "W24": {
+      "entry": "搜索框与「读取更多」",
+      "contract": "响应增加 list_version；客户端换词立即撤旧请求，分页版本变化撤页并从起点有界重读"
+    },
+    "W25": {
+      "entry": "插件工具参数表单打开与生成草稿确认",
+      "contract": "snapshot=true&lookup= 只读核对所选修订本地缓存；verified/drift_confirmed/cache_missing/not_authorized/unavailable；MCP 与内置 not_applicable",
+      "no_side_effects": [
+        "不重建缓存",
+        "不标记漂移",
+        "不执行插件",
+        "不创建 Run"
+      ]
+    }
+  },
+  "changed_files": {
+    "agent/src/omni/application/runtime_tools.py": "316f4d58da1fa000c264d90ec97d63db5a4d3d55e582fee29a576158ee00499c",
+    "agent/src/omni/application/engine.py": "b33391b0e8644cf603c5ad66373865512ecaa55f13e6802bed63c7faf03e97cc",
+    "agent/src/omni/application/ports.py": "398db0737d309f76d0907d0341cc688975e97e832a00bbf6600411a9fda9aa6b",
+    "agent/src/omni/application/extensions.py": "bb984820d5e8d7f305cf3954215f2c55e770d9660ce8771a5769d29c13493021",
+    "agent/src/omni/adapters/http.py": "b86331539d077ec8ab67dfc30e7428614c174906973cc051c3a5a95624c5877e",
+    "agent/src/omni/adapters/extensions/packages.py": "3b8a4c205e1a2086dbcea8f7c91348dbbe84d36690b5da91aec60dc337a79c6f",
+    "agent/src/omni/adapters/persistence/extension_repository.py": "11891dbaaafdda3180ffc6c788b5660893527cc0671af32a33073ddb0ae13732",
+    "agent/src/omni/adapters/persistence/mcp_repository.py": "a3c8a125a2e7114956c04a2df935a2fed4a8fcc673305cdd230756d85a9a3a47",
+    "agent/tests/v2/http/test_v2_http.py": "b2c2aa03bba2988820016541929a8b0abadc0ea6dd76b9cb4d2db894e0688048",
+    "agent/tests/v2/ui/test_workweb_runtime_tool_drafts.py": "c69a80f9ba415946210ee20f4269f91b41afb65867397b97f578ba47cade5e3b",
+    "agent/tests/v2/ui/test_workweb_context_page.py": "52adfce3545ebf9a4f4dd1908f5145cfd2e3ee7162fc9d9e199c96ca41630f2a",
+    "WorkWeb/ui/api.js": "b5e543adcb299ca0f3c2d952c796079faeacad3520692a1c77dff073bcacadcd",
+    "WorkWeb/ui/app.js": "f3efc4ac2f3faafaec23a5d1e2182ef56465a25bfb46a92e12b4992cbc0747fd",
+    "WorkWeb/ui/index.html": "420b8f03a30575968adcdaa0e0b8b68ee6fa0ea010c4b210345171b3aa1bd6a3",
+    "WorkWeb/ui/workspace.css": "8b665d7f47f7291a07ec56e90165ca60010dab61dcda3f61ecad565c87604564",
+    "WorkWeb/ui/feature-directory.json": "21f132f1447fd11c1304ec086dc596463c962ad92eff9dd6045f1a3e12e27265",
+    "WorkWeb/ui/feature-directory.js": "57cc9914a6a106e63db66d0ea2ffb1d055379d67e961f5d1105cb3ccd60cef0f",
+    "WorkWeb/ui/work-pages.js": "9e4b6f0f4bdad192c5f392dfa5b3aea35fe58a3f13a1a6503ea34debb3623e6e",
+    "docs/v/WORKWEB_API_MAP.md": "e78900a3de8832b4faf03a38863d2c434b893b7adec23f49bb789c09a060dd44"
+  },
+  "verified": {
+    "affected_tests": {
+      "command": "pytest -q -n 0（OpenAPI 对照、runtime-tools HTTP 新旧用例、API 对照、目录守卫、目录入口、默认入口、插件/MCP 草稿与快照、旧搜索隔离）",
+      "passed": 44,
+      "failed": 0,
+      "seconds": 68.55
+    },
+    "strict_types": {
+      "files": 521,
+      "errors": 0,
+      "warnings": 0
+    },
+    "ruff_format": "passed",
+    "http_coverage": [
+      "extension draft fields/constraints and exact lookup",
+      "MCP draft fields via authorized stdio tool",
+      "list_version stable across pages and changed after revoke",
+      "plugin snapshot verified → drift_confirmed → cache_missing → not_authorized",
+      "MCP snapshot not_applicable",
+      "no Run created by preview"
+    ],
+    "browser_coverage": [
+      "extension parameters → editable draft without sending",
+      "MCP parameters → editable draft without sending",
+      "confirmed snapshot drift blocks draft",
+      "delayed old search response cannot backfill new list"
+    ]
+  },
+  "remaining_gaps": [
+    "复杂 schema（对象/数组/pattern/format/组合类型）只读展示，不生成动态草稿",
+    "快照核对只读，不持久化漂移状态；实际 Run 仍负责漂移处理与缓存重建",
+    "工具窗口与 discover_tools 展开仍由发送后的 Run 决定",
+    "正式验收、全量、候选、打包、真机与跨平台按要求暂缓"
+  ],
+  "queue": {
+    "status": "empty",
+    "note": "原定 W23–W25 开发队列已清空；未发现原范围内其它可独立接入的真实开发缺口"
+  },
+  "local_artifacts_sha256": {
+    "w23-w25-final-batch.log": {
+      "sha256": "145b3a3886a86472025e4f6c58bebe37b36525740dba9855be431195c4e2b135",
+      "bytes": 1346
+    },
+    "w23-http-draft.log": {
+      "sha256": "076fa15342563297376da95499f2581cabe18cfcf71ce2381d8a1f36492f7a8b",
+      "bytes": 469
+    },
+    "w23-ui-tests.log": {
+      "sha256": "ec6a8f69ccc22433f4ee294595a8a235f7205eb18cd39c18dd74e6da4eb0fb10",
+      "bytes": 1355
+    },
+    "w23-context-retest.log": {
+      "sha256": "10679269dac8c9f61b577822aec9022aea9aa3228b8041398a406e3feb598cba",
+      "bytes": 527
+    },
+    "w23-pyright3.json": {
+      "sha256": "e4802a1f6b53faa52b7d21c908f1f825f886b6dad5e646fc6c6aa42742e47da2",
+      "bytes": 267
+    }
+  },
+  "git": {
+    "branch": "workweb-w23-w25",
+    "commit": "bf879972d3011e454d2f1ec8f5900354a3213fe0",
+    "parent": "598db408a330a17b1e0e3cb7c86b2863b6aede0a",
+    "pushed": {
+      "gitee": "https://gitee.com/chenfengloveyuri/OmniOperator/tree/workweb-w23-w25",
+      "github": "https://github.com/chenfengyimei/OmniOperator/tree/workweb-w23-w25"
+    },
+    "scope": "shared worktree snapshot; includes parallel sessions' uncommitted changes; mainline untouched"
+  }
+}

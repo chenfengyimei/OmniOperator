@@ -8,9 +8,9 @@ import json
 from dataclasses import asdict
 from typing import Any, cast
 
-from sqlalchemy import and_, insert, literal_column, select, update
+from sqlalchemy import and_, func, insert, literal_column, select, update
 
-from ...application.ports import Record
+from ...application.ports import MessagePage, Record
 from ...domain.browsers import BROWSER_BODY_SCOPE
 from ...domain.contracts import (
     JSON,
@@ -46,7 +46,6 @@ from .media_repository import MediaRepositories
 from .memory_organization_repository import MemoryOrganizationRepositories
 from .memory_semantic_repository import MemorySemanticRepositories
 from .object_repository import ObjectRepositories
-from .omniweave_bodies import OmniWeaveBodyRepositories
 from .omniweave_jobs import OmniWeaveJobRepositories
 from .omniweave_repository import OmniWeaveRepositories
 from .operations_repository import OperationsRepositories
@@ -105,7 +104,6 @@ class Repositories(
     ObjectRepositories,
     OmniWeaveRepositories,
     OmniWeaveJobRepositories,
-    OmniWeaveBodyRepositories,
     PeopleRepositories,
     ContextRepositories,
     ScheduleRepositories,
@@ -187,14 +185,16 @@ class Repositories(
         self.audit(agent_id, "agent.renamed", None, {"revision": revision + 1})
         return cast(Record, dict(row))
 
-    def rename_session(self, agent_id: str, session_id: str, title: str) -> Record:
+    def rename_session(self, agent_id: str, session_id: str, title: object) -> Record:
         if (
             not isinstance(title, str)
             or not title.strip()
             or len(title) > 80
             or any(ord(character) < 32 or 127 <= ord(character) <= 159 for character in title)
         ):
-            raise BusinessError("invalid_session_title", "Use a session title with 1 to 80 printable characters", status=422)
+            raise BusinessError(
+                "invalid_session_title", "Use a session title with 1 to 80 printable characters", status=422
+            )
         title = title.strip()
         current = self._one(s.sessions, agent_id, session_id)
         if current["title"] == title:
@@ -213,6 +213,34 @@ class Repositories(
             raise BusinessError("not_found", "Resource does not exist in this Agent space", status=404)
         self.audit(agent_id, "session.renamed", session_id, {"title": title})
         return cast(Record, dict(row))
+
+    def visible_session(self, agent_id: str, session_id: str) -> Record:
+        """Owner-visible session only: private Worker/Ticket sessions stay outside the public scope."""
+        private_sessions = select(s.runs.c.session_id).join(s.owa_tasks, s.owa_tasks.c.run_id == s.runs.c.id)
+        row = (
+            self.connection.execute(
+                select(s.sessions).where(
+                    s.sessions.c.id == session_id,
+                    s.sessions.c.agent_id == agent_id,
+                    s.sessions.c.deleted_at.is_(None),
+                    s.sessions.c.id.not_in(private_sessions),
+                )
+            )
+            .mappings()
+            .first()
+        )
+        if row is None:
+            raise BusinessError("not_found", "Session does not exist in this Agent space", status=404)
+        return dict(row)
+
+    def session_channel(self, agent_id: str, session_id: str) -> str:
+        """Which public channel owns a visible session; QQ conversations accept no owner writes."""
+        bound = self.connection.execute(
+            select(s.qq_bindings.c.id).where(
+                s.qq_bindings.c.agent_id == agent_id, s.qq_bindings.c.session_id == session_id
+            )
+        ).first()
+        return "qq" if bound is not None else "chat"
 
     def issue_token(self, token_hash: str, expires_at: str) -> None:
         self.connection.execute(
@@ -271,9 +299,12 @@ class Repositories(
         skill_ids: tuple[str, ...] = (),
         skill_platform: str = "",
         goal_update: GoalUpdate | None = None,
+        mcp_source: str | None = None,
     ) -> Record:
         if origin not in {"chat", "qq", "schedule"}:
             raise BusinessError("invalid_turn_origin", "Unknown turn origin")
+        if mcp_source and (origin != "chat" or not model_required or session_id is None or goal_update is not None):
+            raise BusinessError("invalid_turn_source", "An MCP turn requires an existing owner session", status=422)
         from ...domain.routing import requested
 
         route_mode = requested(mode)
@@ -308,6 +339,7 @@ class Repositories(
                     **({"image_ids": images} if images else {}),
                     **({"mode": route_mode} if route_mode != "default" else {}),
                     **({"skill_ids": selected_skills} if selected_skills else {}),
+                    **({"mcp_source": mcp_source} if mcp_source else {}),
                     **(
                         {"goal_update": [goal_update.ticket_id, goal_update.expected_goal_version]}
                         if goal_update
@@ -333,6 +365,7 @@ class Repositories(
             return {"run_id": run["id"], "session_id": run["session_id"], "duplicate": True}
         if not key or len(key) > 200 or (not text and not images) or len(text) > 200_000:
             raise BusinessError("invalid_turn", "A bounded message and idempotency key are required", status=422)
+        input_source = self._mcp_input_source(agent_id, mcp_source) if mcp_source else None
         settings = self.settings(agent_id)
         # RoutingRepositories 尚未纳入 strict；用局部 Any 桥接其未类型化解析结果。
         routing: Any = self
@@ -389,10 +422,16 @@ class Repositories(
         self.connection.execute(update(s.messages).where(s.messages.c.id == message["id"]).values(run_id=run["id"]))
         self._record(
             s.work_items,
-            {"run_id": run["id"], "kind": "turn", "state": "pending", "payload": {}, "attempt": 0},
+            {
+                "run_id": run["id"],
+                "kind": "turn",
+                "state": "pending",
+                "payload": {"input_source": input_source} if input_source else {},
+                "attempt": 0,
+            },
             agent_id,
         )
-        self.event(agent_id, cast(str, run["id"]), "run.queued", {})
+        self.event(agent_id, cast(str, run["id"]), "run.queued", {"source": input_source} if input_source else {})
         if route:
             self.event(
                 agent_id,
@@ -542,6 +581,15 @@ class Repositories(
     def get_run(self, agent_id: str, run_id: str) -> Record:
         return self._one(s.runs, agent_id, run_id)
 
+    def run_input_source(self, agent_id: str, run_id: str) -> Record | None:
+        payload = self.connection.execute(
+            select(s.work_items.c.payload).where(
+                s.work_items.c.agent_id == agent_id, s.work_items.c.run_id == run_id, s.work_items.c.kind == "turn"
+            )
+        ).scalar_one_or_none()
+        source = cast(Record, payload).get("input_source") if isinstance(payload, dict) else None
+        return cast(Record, source) if isinstance(source, dict) else None
+
     def transition(self, agent_id: str, run_id: str, state: str, error_code: str = "") -> None:
         run = self.get_run(agent_id, run_id)
         target = RunState(state)
@@ -611,20 +659,37 @@ class Repositories(
 
     def messages(self, agent_id: str, session_id: str, limit: int = 50) -> list[Record]:
         self._one(s.sessions, agent_id, session_id)
-        rows = (
-            self.connection.execute(
-                select(s.messages)
-                .where(
-                    s.messages.c.agent_id == agent_id,
-                    s.messages.c.session_id == session_id,
-                    s.messages.c.deleted_at.is_(None),
-                )
-                .order_by(s.messages.c.seq.desc())
-                .limit(min(200, max(1, limit)))
+        return self._message_rows(agent_id, session_id, min(200, max(1, limit)), None)
+
+    def message_page(
+        self, agent_id: str, session_id: str, limit: int, before: int | None, erasure_count: int | None
+    ) -> MessagePage:
+        self._one(s.sessions, agent_id, session_id)
+        erased = self.connection.execute(
+            select(func.count(s.messages.c.deleted_at)).where(
+                s.messages.c.agent_id == agent_id, s.messages.c.session_id == session_id
             )
-            .mappings()
-            .all()
+        ).scalar_one()
+        if erasure_count is not None and erasure_count != erased:
+            raise BusinessError("message_history_changed", "Message history changed during paging", status=409)
+        rows = self._message_rows(agent_id, session_id, limit + 1, before)
+        has_more = len(rows) > limit
+        items = rows[-limit:]
+        return {
+            "items": items,
+            "next_before": cast(int, items[0]["seq"]) if has_more else None,
+            "erasure_count": erased,
+        }
+
+    def _message_rows(self, agent_id: str, session_id: str, limit: int, before: int | None) -> list[Record]:
+        query = select(s.messages).where(
+            s.messages.c.agent_id == agent_id,
+            s.messages.c.session_id == session_id,
+            s.messages.c.deleted_at.is_(None),
         )
+        if before is not None:
+            query = query.where(s.messages.c.seq < before)
+        rows = self.connection.execute(query.order_by(s.messages.c.seq.desc()).limit(limit)).mappings().all()
         return [dict(row) for row in reversed(rows)]
 
     def run_context(self, agent_id: str, run_id: str) -> list[Record]:

@@ -21,7 +21,7 @@ CHECKS = (
     "windows_lifecycle",
     "business_ui",
 )
-SOURCE_DIRS = ("agent/src", "agent/tests", "agent/scripts", "scripts", "web", "deploy/v2")
+SOURCE_DIRS = ("agent/src", "agent/tests", "agent/scripts", "scripts", "web", "WorkWeb", "deploy/v2")
 CONFIGS = (
     "pyproject.toml",
     "agent/pyproject.toml",
@@ -33,6 +33,7 @@ CONFIGS = (
     "README.md",
     ".gitattributes",
     ".gitignore",
+    ".dockerignore",
     "start.bat",
     "start-v1.bat",
     "CONTRIBUTING.md",

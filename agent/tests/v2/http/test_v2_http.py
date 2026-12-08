@@ -1,5 +1,7 @@
 """Authenticated V2 HTTP use cases use a fresh database and injected model."""
 
+import uuid
+
 from omni_test_support.v2.http import (
     LocalModel as LocalModel,
 )
@@ -50,7 +52,15 @@ def test_auth_chat_and_revision_contract(tmp_path):
         client.headers["Authorization"] = "Bearer " + token
         agent = client.get("/api/v1/agents").json()["items"][0]["id"]
         base = f"/api/v1/agents/{agent}"
-        assert client.get("/").status_code == 200
+        entry = client.get("/")
+        assert entry.status_code == 200 and entry.url.path == "/workweb/"
+        assert "data-workweb" in entry.text
+        assert client.get("/workweb/feature-directory.json").json()["features"]
+        assert client.get("/workweb/app.js").status_code == 200
+        assert client.get("/workweb/missing.js").status_code == 404
+        legacy = client.get("/?page=skills")
+        assert legacy.status_code == 200 and legacy.url.path == "/v2/"
+        assert legacy.url.params["page"] == "skills" and "data-workweb" not in legacy.text
         assert client.get("/assets/ui/v2/main.js").status_code == 200
         cfg = client.get(base + "/settings").json()
         identity = cfg["value"]["model_profile_id"]
@@ -135,9 +145,7 @@ def test_session_rename_updates_title_and_validates_input(tmp_path):
         assert client.put(base + "/sessions/" + session, json={"title": "  "}).status_code == 422
         assert client.put(base + "/sessions/" + session, json={"title": "x" * 81}).status_code == 422
         assert (
-            client.put(
-                base + "/sessions/00000000-0000-0000-0000-000000000000", json={"title": "缺失"}
-            ).status_code
+            client.put(base + "/sessions/00000000-0000-0000-0000-000000000000", json={"title": "缺失"}).status_code
             == 404
         )
 
@@ -266,3 +274,139 @@ def test_schedule_api_validation_scope_pagination_and_soft_archive(tmp_path):
         assert archived[0]["id"] == row["id"] and archived[0]["deleted_at"]
         assert client.get(base + "/" + row["id"]).json()["deleted_at"]
         assert "private-schedule-canary" not in client.get("/api/v1/system/logs").text
+
+
+def test_runtime_tools_preview_is_scoped_readonly_and_creates_no_run(tmp_path):
+    """W22：发送前查询只用当前作用域和有效授权，不创建会话／Run，撤权与跨 Agent 不泄漏。"""
+    with TestClient(http_app(tmp_path, model=LocalModel())) as client:
+        client.headers["Authorization"] = "Bearer " + (tmp_path / "run/owner.token").read_text()
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        base = f"/api/v1/agents/{agent}"
+        assert client.get(base + "/runtime-tools").status_code == 200
+        preview = client.get(base + "/runtime-tools").json()
+        assert preview["scope"]["agent_id"] == agent
+        assert preview["scope"]["session_kind"] == "new"
+        assert preview["scope"]["available"] is True
+        names = {item["name"] for item in preview["items"]}
+        assert {"files_read", "files_write", "files_search"} <= names
+        read = next(item for item in preview["items"] if item["name"] == "files_read")
+        assert read["prefill"] is True and read["source"] == "builtin"
+        assert any(parameter["name"] for parameter in read["parameters"])
+        assert client.get(base + "/runtime-tools?mode=unknown").status_code == 422
+        assert client.get(base + "/runtime-tools?limit=0").status_code == 422
+        assert client.get(base + "/runs").json()["items"] == []
+
+        settings = client.get(base + "/settings").json()
+        disabled = {**settings["value"], "disabled_tools": ["files_read"]}
+        assert (
+            client.put(base + "/settings", json={"revision": settings["revision"], "value": disabled}).status_code
+            == 200
+        )
+        revoked = client.get(base + "/runtime-tools").json()
+        assert "files_read" not in {item["name"] for item in revoked["items"]}
+        assert "files_write" in {item["name"] for item in revoked["items"]}
+        assert client.get(base + "/runs").json()["items"] == []
+
+        other = client.post("/api/v1/agents", json={"name": "另一个空间"}).json()
+        other_base = f"/api/v1/agents/{other['id']}"
+        receipt = client.post(other_base + "/turns", json={"key": "w22-other", "message": "你好"})
+        assert receipt.status_code == 202, receipt.text
+        session = receipt.json()["session_id"]
+        deadline = time.monotonic() + 10
+        while client.get(other_base + f"/runs/{receipt.json()['run_id']}").json()["state"] not in {
+            "succeeded",
+            "failed",
+        }:
+            assert time.monotonic() < deadline
+            time.sleep(0.01)
+        hidden = client.get(base + "/runtime-tools", params={"session_id": session})
+        assert hidden.status_code == 404, hidden.text
+        assert client.get(base + "/runtime-tools", params={"session_id": str(uuid.uuid4())}).status_code == 404
+        assert client.get(base + "/runs").json()["items"] == []
+
+
+def test_runtime_tools_plugin_mcp_drafts_snapshot_and_list_version(tmp_path):
+    """W23–W25：插件/MCP 公开参数草稿、快照只读核对、列表版本与分页一致性。"""
+    from omni_test_support.v2.mcp_flow import authorize_search, configure, connect, owner_client
+    from omni_test_support.v2.v2_extension_helpers import authorization, installation, plugin_source
+    from omni_test_support.v2.v2_mcp_helpers import stdio_server
+
+    client, agent, base = owner_client(tmp_path, LocalModel())
+    try:
+        source = plugin_source(tmp_path / "plugin")
+        installed = client.post(base + "/extensions", json=installation(source))
+        assert installed.status_code == 201, installed.text
+        extension = installed.json()
+        enabled = client.put(base + f"/extensions/{extension['id']}/authorization", json=authorization(extension))
+        assert enabled.status_code == 200, enabled.text
+
+        first = client.get(base + "/runtime-tools").json()
+        assert isinstance(first["list_version"], str) and len(first["list_version"]) == 64
+        plugin = client.get(base + "/runtime-tools", params={"lookup": "ext__fixture__echo"}).json()["items"][0]
+        assert plugin["source"] == "extension"
+        assert plugin["draft"]["available"] is True, plugin
+        assert plugin["draft"]["fields"] == [
+            {
+                "name": "value",
+                "type": "string",
+                "required": True,
+                "control": "text",
+                "minLength": 0,
+                "maxLength": 1024,
+            }
+        ], plugin["draft"]
+        assert len(plugin["definition"]) == 64 and plugin["prefill"] is False
+
+        page = client.get(base + "/runtime-tools", params={"limit": 1}).json()
+        second = client.get(base + "/runtime-tools", params={"limit": 1, "cursor": page["next_cursor"]}).json()
+        assert page["list_version"] == second["list_version"] == first["list_version"]
+
+        looked = client.get(base + "/runtime-tools", params={"lookup": plugin["name"], "snapshot": "true"}).json()
+        assert len(looked["items"]) == 1, looked
+        assert looked["items"][0]["snapshot"]["state"] == "verified", looked["items"][0]
+        assert client.get(base + "/runtime-tools", params={"snapshot": "true"}).status_code == 422
+
+        cache = tmp_path / "cache/extensions" / agent / str(extension["package_sha256"])
+        entry = cache / "plugin.py"
+        entry.write_bytes(entry.read_bytes() + b"\n# owner-visible drift fixture\n")
+        drifted = client.get(base + "/runtime-tools", params={"lookup": plugin["name"], "snapshot": "true"}).json()
+        assert drifted["items"][0]["snapshot"]["state"] == "drift_confirmed", drifted["items"][0]
+
+        moved = cache.with_name(cache.name + "-away")
+        cache.rename(moved)
+        try:
+            missing = client.get(base + "/runtime-tools", params={"lookup": plugin["name"], "snapshot": "true"}).json()
+        finally:
+            moved.rename(cache)
+        assert missing["items"][0]["snapshot"]["state"] == "cache_missing", missing["items"][0]
+
+        value, _ = stdio_server(tmp_path / "mcp")
+        config = configure(client, base, "mcp-alpha", value)
+        connection = connect(client, base, config)
+        assert connection["connected"] is True, connection
+        catalog = client.get(base + f"/mcp/servers/{config['id']}/catalog").json()
+        authorize_search(client, base, config, catalog["items"][0])
+        mcp_name = catalog["items"][0].get("exposed_name") or ("mcp__mcp-alpha__" + str(catalog["items"][0]["name"]))
+        mcp_tool = client.get(base + "/runtime-tools", params={"lookup": mcp_name}).json()["items"][0]
+        assert mcp_tool["source"] == "mcp", mcp_tool
+        assert mcp_tool["draft"]["available"] is True, mcp_tool["draft"]
+        assert [field["name"] for field in mcp_tool["draft"]["fields"]] == ["q"]
+        mcp_snapshot = client.get(
+            base + "/runtime-tools", params={"lookup": mcp_tool["name"], "snapshot": "true"}
+        ).json()
+        assert mcp_snapshot["items"][0]["snapshot"]["state"] == "not_applicable"
+
+        current_revision = client.get(base + f"/extensions/{extension['id']}").json()["revision"]
+        disabled = client.post(base + f"/extensions/{extension['id']}/disable", json={"revision": current_revision})
+        assert disabled.status_code == 200, disabled.text
+        revoked = client.get(base + "/runtime-tools").json()
+        assert plugin["name"] not in {
+            item["name"]
+            for item in client.get(base + "/runtime-tools", params={"lookup": plugin["name"]}).json()["items"]
+        }
+        assert revoked["list_version"] != first["list_version"]
+        gone = client.get(base + "/runtime-tools", params={"lookup": plugin["name"], "snapshot": "true"}).json()
+        assert gone["items"] == [] and gone["snapshot"]["state"] == "not_authorized", gone
+        assert client.get(base + "/runs").json()["items"] == []
+    finally:
+        client.close()

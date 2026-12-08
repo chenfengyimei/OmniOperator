@@ -1,0 +1,119 @@
+{
+  "card": "W10.4",
+  "date": "2026-12-03",
+  "summary": "MCP OAuth 授权回环原生接入（W10 全卡 W10.1–W10.4 收束）：streamable_http+oauth 服务器发起授权，显示提供方授权链接（新标签）/有效期/回环提示；非 oauth 禁用并提示；422/502/503 如实提示；回环页 state 单次重放 409 与 error 回执经本机假提供方全链验证（发现→注册→授权→302 回环→令牌交换→撤权 epoch+1），从不外发。未新增路由、未改后端语义。",
+  "files": {
+    "WorkWeb/ui/api.js": "74f475587aa1e24dbec69f933824199be259f710b6a9e18d9ac2e07d006ff5e5",
+    "WorkWeb/ui/app.js": "0408d63adf0586acc013b2a2725fbe47b70d578fdd231ccf18f9c3dd108f9574",
+    "WorkWeb/ui/index.html": "e1928e4c9f7e32c42d601cce03890ff7b86ef192295abba53f258d44c063f64d",
+    "WorkWeb/ui/feature-directory.json": "ef8da0513ef666fa3bd87e630e85ab24e36e5a9a3e3014809b6bf7157d14b36c",
+    "WorkWeb/ui/feature-directory.js": "a6d742e42781c25f231949955db7cb475054ef25156e9b0223cb3905ecebe2ad",
+    "WorkWeb/ui/work-pages.js": "179681efdeede93c5e1c4a17ba97e19e5fe1c73909b4c221dadae1ad1f95a737",
+    "WorkWeb/ui/configuration-page.js": "715a8e3d5fdaf17857623eae16300d0b91a3d7ff226573163121b82d856a059d",
+    "WorkWeb/ui/review-page.js": "67f4b912d38009fa77fa51c315aa7140f323def323f006585949b3a434c8042e",
+    "WorkWeb/ui/ticket-page.js": "c551461c221b9c074a285915032fd43e1f994a90c64786bb281147ca58c1e311",
+    "agent/tests/v2/ui/test_workweb_mcp.py": "95ca748f30a6bab432f62befa1f1fcad9f60566c9170039940f290e7f6614ef0",
+    "agent/tests/v2/ui/test_workweb_directory.py": "08c86556c3b86aa4e80f55167b34d776ce8e3626b59a9845cc0399e2d2b5860a",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "785fe49ab656273acb900dbdbc29f4c01154b96e6f4beb019de74a69be191014",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "4ff0e666f3b5516eb2017e40dc11c4d8727db95582296b72098948bd016c36f6",
+    "output/w104_visual.py": "abc73048ede1f046f0bbe77c8f5f05f071c82f5766d078e6b90aa3fb8803e997",
+    "docs/v/WORKWEB_W103_2026-12-03.md": "7ee3d09a08a0db77448ff985cb40ba7892e706d12c9eab000a054a50a83b40d0",
+    "docs/v/WORKWEB_W104_2026-12-03.md": "db1b945f0223c379e8bacb1fe641f044717c24eaf7b465c7f294e1ad5ef3b38a",
+    "docs/v/WORKWEB_API_MAP.md": "ab095a55fcc4c245b5a24233c2fd344e954a16f1b3fab99f6c915bff72f6d0e6",
+    "docs/v/WORKWEB_COVERAGE.md": "40fe6574f1dfbef6b70c5706d8f1ec71c4455f2e9785824b6bdf45495dfa8c8a",
+    "docs/v/WORKWEB_UI_ROADMAP.md": "e6128c1248fe069d522e39135989a7b22866acbd3c2a9217ccacfc0c59f6f22b",
+    "docs/v/WORKWEB_REMAINING_WORK.md": "bbe713385ba851285e5aa6403860e43813b28e820896f54e49ce2f924a581012",
+    "docs/v/WORKWEB_HANDOFF_PROMPT.md": "f18d4af453e8baaccef6a60a948db718bb5aa4f007cdd080044020f163ab4b0a",
+    "docs/v/HANDOFF.md": "759941d9d480d50e47b6bc5369281bcc7bc22e26113574d9d3b64eb0b48b589e",
+    "docs/v/STATUS.md": "aebdb33dec695d5ac6684acda2d335121ae0a38685917e79f907de0791988274",
+    "docs/v/tasks.json": "feb4c15fd97035161a30a0388bcf43e714df8cd9efa42b8e1b337a98b3e24bf2"
+  },
+  "contracts": [
+    "POST /api/v1/agents/{agent_id}/mcp/servers/{config_id}/oauth/start——redirect_uri 可省（默认本机回环 /oauth/callback）；仅 streamable_http+oauth 否则 422 mcp_oauth_not_configured；回环地址校验 422 mcp_oauth_redirect_invalid；元数据发现/注册失败 502；每服务器单待授权 503；返回 authorization_url/expires_at/redirect_uri/scope/server。",
+    "GET /oauth/callback——协议提供的免鉴权回环页：完成页提示重连复查；error 参数通用提示；state 单次使用，重放/未知 409 不回显 code；成功后 mcp_oauth_authorized 撤权并 authority_epoch+1（需重连）。",
+    "feature-directory v24：mcp.oauth 转 native（tools 组 legacy 清零）；守卫 legacy 样例轮换至 media.jobs（W11），legacy 阈值 50→49。"
+  ],
+  "tests": {
+    "specialist": {
+      "file": "agent/tests/v2/ui/test_workweb_mcp.py",
+      "count": 8,
+      "result": "8/8 通过（两连跑）",
+      "duration_s": [
+        57.76,
+        54.37
+      ],
+      "note": "新增：OAuth 回环全链（stdio 422 直探+UI 禁用提示 → 发起 → 授权链接合同断言 → 302 回环 → 令牌交换 → 完成页 → 服务端回读 → state 重放 409 → error 页 → 重新发起）。同时修复 drift 测试断言竞态（状态行更新晚于卡片渲染，改 expect 自动重试等待）——此前数轮隔次失败的根因。"
+    },
+    "guards": {
+      "files": [
+        "test_workweb_feature_directory.py",
+        "test_workweb_feature_destinations.py",
+        "test_workweb_feature_destinations_ui.py",
+        "test_workweb_directory.py"
+      ],
+      "count": 49,
+      "result": "49/49 通过",
+      "duration_s": 65.98,
+      "note": "legacy 阈值 50→49；legacy 样例 mcp.oauth→media.jobs（tools 组 legacy 清零，directory 守卫改全局定位）；旧页控件承诺 mcp.oauth→media.jobs/media-job-form。"
+    },
+    "callers": {
+      "files": [
+        "test_workweb_ui.py",
+        "test_workweb_event_stream.py",
+        "test_workweb_configuration.py"
+      ],
+      "count": 84,
+      "result": "81 过 + 3 项负载型抖动逐项复跑均过（未放宽断言）",
+      "duration_s": 562.62,
+      "note": "抖动项：settings_creates_a_model / modifier_key_never_outlines / assistant_markdown_renders（均与 MCP 无关路径）。"
+    },
+    "visual": {
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "count": 12,
+      "files": [
+        "w104-mcp-1024x768-celadon.png",
+        "w104-mcp-1024x768-dark.png",
+        "w104-mcp-1024x768-light.png",
+        "w104-mcp-1440x900-celadon.png",
+        "w104-mcp-1440x900-dark.png",
+        "w104-mcp-1440x900-light.png",
+        "w104-mcp-390x844-celadon.png",
+        "w104-mcp-390x844-dark.png",
+        "w104-mcp-390x844-light.png",
+        "w104-mcp-768x1024-celadon.png",
+        "w104-mcp-768x1024-dark.png",
+        "w104-mcp-768x1024-light.png"
+      ],
+      "location": "output/w104-visual（仅本机）",
+      "script": "output/w104_visual.py"
+    }
+  },
+  "notes": [
+    "OAuth 端点校验合同：MCP 端点允许 http 环回（allow_loopback），发行方/授权/令牌/注册端点经 _endpoint 校验（环回 http 可用）；redirect_uri 必须恰为 http://<环回>/oauth/callback 无 query/fragment。",
+    "mcp_oauth_authorized：服务器行可缺省（首次授权创建 epoch=1 行）；已连接则撤权+epoch+1+回 idle，需重连并复查工具。",
+    "无当前全仓、正式包、真实提供者/真机或集成发布验收；Edge 矩阵另验；真实提供方联调与令牌刷新属真实提供者验收。",
+    "剩余：W11（媒体/对象，守卫样例已挂 media.jobs）或集成收尾；批量授权路由（PUT /authorization）无特性引用未实现。"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "card": "W08.4",
+  "date": "2026-12-02",
+  "summary": "反思信笺列表/详情/批准/拒绝/撤回/编辑原生接入：工具与文件页新增「反思信笺」区块（待决定与已批准两列、详情八栏正文与来源锚点、决定与撤回确认框、编辑对话框 409 留草稿）。",
+  "files": {
+    "WorkWeb/ui/api.js": "d61081cbeb107423fad40b06bd9890ca25c5277c42c6a2d7c54faa55475b52b7",
+    "WorkWeb/ui/app.js": "e1c4ba31665e8e9aa1ceffea5b6a363f67f34d8f2163f4ffe4ce4c886d26c090",
+    "WorkWeb/ui/index.html": "22df9be5059038bc259a2a7dd0a0cfa1c351a205281bfbf59f88d8725f8123e6",
+    "WorkWeb/ui/workspace.css": "b3c5a01cc0de5b617e347a524330059eb8de0d1945adc17c0919e419535028e9",
+    "WorkWeb/ui/feature-directory.json": "22bc1015f5012024af19fefcd936c8abc289bf7e2c170f6441da2d336d265afc",
+    "WorkWeb/ui/feature-directory.js": "ae8cd890e29ccaed6d0f1f7b30060a9ba41e3a1283198098d7c9902d3a94bc78",
+    "WorkWeb/ui/work-pages.js": "b1b647775a0371b7563af976bac56796481703382c1007429935719ea5b2b5e8",
+    "WorkWeb/ui/configuration-page.js": "a7e092e2227eb0a47bbe8585a9feed7efd4b2b5ffd712baa0855004c9aec18ce",
+    "WorkWeb/ui/review-page.js": "167fccde364a0ca8a913d4341dc24a231775d1e101aa89e4d01864cb31bab269",
+    "WorkWeb/ui/ticket-page.js": "108299e92076d455a71d91ad2b8413d3db1469b0a5343234a939f71230ba8952",
+    "agent/tests/v2/ui/test_workweb_reflections.py": "bb6d3a5215c16146f2daac7686c13554ad8d4818368bebca854cec46ad723a88",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "a3b64b1541b832ada21ce0b2a719614d7d56ebda63b4537342007d1b503ee088"
+  },
+  "contracts": [
+    "GET /reflections?after&limit≤50&approved 返回 {items}，无 next 标志；条数达上限才可能还有下一页（当前台账单页足够）。",
+    "GET /reflections/{id} 详情：八栏正文、sources（文档捕获含 field/start/end/sha256，媒体含 kind=frame/asr）、candidate（id/revision/digest/state/field/start/end）、withdrawn、slot_candidate；来源失效 409。",
+    "POST /reflections/candidates/{id}/decision：正文 decision/revision/digest；指纹或修订不符 409；同向重复决定幂等返回候选；approve 要求候选 proposed 且摘录与正文一致，retract 要求候选 approved/superseded 且为该来源日活动候选。",
+    "PUT /reflections/{id}：正文 revision+body（八栏，encounter/missing 必填非空 ≤12000 字）；修订不符 409；正文变化（fingerprint 变）让既有 approved/proposed 候选 superseded。",
+    "摘要按 UTF-16 码元截取（JS slice）：含 emoji 的候选区间与 Python 码位不同，如实按 offset 截取显示，不改后端语义。"
+  ],
+  "tests": {
+    "specialist": "agent/tests/v2/ui/test_workweb_reflections.py 3/3 通过 / 20.53s",
+    "guards": "目录/去向/对照/token_source 49/49 通过（44 项 / 15.17s + token_source 5 项）",
+    "callers": "主回归+调用方批次 88 项：86 过 + test_dispatch_second_artifact_replaces_delivery 环境性 readonly 抖动单独复跑过 + destinations UI 阈值随批次同步（legacy 70→68）后 12 项全过",
+    "visual": "Chromium 四视口三主题 12 张区块截图 + 撤回确认框 + 编辑对话框共 14 张，仅本机 output/w084-visual"
+  },
+  "fixes": [
+    "对话框内 label 列布局被 .dialog-body label（display:block，同优先级靠后）破坏：改用 #reflection-edit-dialog 前缀提高优先级，恢复文字在上输入在下。",
+    "撤回/编辑对话框误加 cancel preventDefault 阻止 Esc 关闭：移除，恢复惯例（Esc=默认取消、关闭不发请求）。",
+    "撤销摘录文本断言：JS slice 按 UTF-16 码元（emoji 占 2），与 Python 码位差 1——测试按真实合同调整而非改 UI 或后端。"
+  ],
+  "not_covered": [
+    "Edge 浏览器矩阵（历史批次曾验，当前批次仅 Chromium）",
+    "当前全仓全量、正式包、真实提供者/真机、集成发布验收",
+    "两列均超过 50 条时的翻页交互（当前台账单页足够，加载更多按钮未提供）"
+  ],
+  "next": "W08.5 记忆评审批次（POST/GET /memory/reviews、cancel、候选决定）"
+}

@@ -1,0 +1,53 @@
+{
+  "card": "W08.3",
+  "date": "2026-12-02",
+  "baseline": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "scope": "WorkWeb UI-V3 人格成长派生视图与显式重建原生接入：persona_growth.view 与 persona_growth.rebuild legacy→native（directory 升 v12），两条 persona-growth 路由登记已调用，未新增路由、未改后端语义；反思决定与学习批次仍在 W08.4–W08.5",
+  "files_changed": {
+    "WorkWeb/ui/api.js": "personaGrowth/rebuildPersonaGrowth；?v=20261202gr1",
+    "WorkWeb/ui/app.js": "工具与文件页新增 growth-section 区块（就绪回读/409 过期清空旧正文/显式重建）、clearPersonaGrowthState 接入三处重置链与 files 面板加载；修复全量改名误伤设置页 loadPersona 与设置对话框 section 显隐两处引用（element(growth-section) 改回 persona-section）；?v=20261202gr1、work-pages v24、feature-directory v15",
+    "WorkWeb/ui/index.html": "growth-section 区块（id 避开设置页既有 persona-section/persona-status/persona-title）；资源 ?v= 升级",
+    "WorkWeb/ui/workspace.css": "persona-content 等宽只读正文样式；?v=20261202gr1",
+    "WorkWeb/ui/feature-directory.json": "v12：persona_growth.view native（focus growth-refresh）、persona_growth.rebuild native（focus growth-rebuild）",
+    "WorkWeb/ui/feature-directory.js": "json?v=14",
+    "WorkWeb/ui/work-pages.js": "feature-directory.js?v=15",
+    "WorkWeb/ui/configuration-page.js、review-page.js、ticket-page.js": "api.js?v=20261202gr1 同步（仅版本引用）",
+    "agent/tests/v2/ui/test_workweb_persona_growth.py": "新增：就绪读取/显式重建/撤回后过期不残留 一项综合专项（种子沿 V2 persona fixture：服务线程内批准一条反思并构建缓存）"
+  },
+  "routes_called": [
+    "GET /api/v1/agents/{agent_id}/persona-growth",
+    "POST /api/v1/agents/{agent_id}/persona-growth/rebuild"
+  ],
+  "tests": {
+    "specialty": "agent/tests/v2/ui/test_workweb_persona_growth.py 1/1 通过 / 9.35s（就绪回读、显式重建幂等、撤回后 GET 409 且旧正文不残留、重建后 0 条已批准回读一致）",
+    "guards": "feature_directory/feature_destinations/api_parity/directory/token_source 49/49 通过 / 17.14s",
+    "callers": "主回归 test_workweb_ui.py 63+2 通过（test_dispatch_second_artifact_replaces_delivery 与 test_tools_page_toggles_a_schedule 各 1 次环境性 readonly/lease 抖动，单独复跑均通过，未放宽断言）+ test_settings_saves_the_agent_persona 修复误伤后单独通过 + event_stream/destinations_ui/people/people_documents/persona_growth 批次 83 项（82 通过 + 1 项环境性抖动单独复跑过）/ 562.17s",
+    "visual": "Chromium 四视口三主题 12 张 growth-section 区块截图 + 1 张过期态截图（撤回后 409 提示、旧正文清空）通过，仅本机 output/w083-visual/"
+  },
+  "contract_notes": [
+    "GET /persona-growth：缓存与当前渲染逐字节一致时 200 ready（content/sha256/bytes/approved_count/included_count/truncated/built_at）；不一致（如来源撤回、新批准）返回 409 persona_growth_stale——UI 清空旧正文并提示需要重建，不显示过期内容",
+    "POST /persona-growth/rebuild 无正文：按当前已批准反思重渲染并原子替换缓存，返回完整记录；UI 始终提供显式重建",
+    "渲染规则（domain/persona_growth.py）：最新批准日优先、正文上限 1 MiB / 2000 行、单句 ≤240 字；truncated 时 UI 如实提示完整台账在反思记录里",
+    "种子方式：沿 V2 persona fixture 在服务线程内 asyncio.run(seed_persona(home))（主线程有运行中事件循环，不能在 fixture 里直接 asyncio.run）；撤回用既有 reflections decision 路由作外部变化驱动，其 UI 接线在 W08.4",
+    "ID 冲突教训：设置页（W05.2/W05.5）已占用 persona-section/persona-status/persona-title/persona-draft 等 id——本批新区块统一用 growth-* 前缀，并对全量改名做过回查（loadPersona 与设置对话框显隐两处引用被误改后已改回）"
+  ],
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "a7bfe894e5a5f1b1802b746b827ec98e0588f3205f12602d2e077c1960257349",
+    "WorkWeb/ui/app.js": "182eb1798427ff334eaa9a53caa7208f2b447b918b646bd84544878a32e6fdef",
+    "WorkWeb/ui/index.html": "2f2debdabc245b9ece307719196cf9f47cda08238c949f9e655f8a9a7b1647a0",
+    "WorkWeb/ui/workspace.css": "d668149952d4d495ed14fed36b221e9929b1e841834eb0a68d739867dfd9d05a",
+    "WorkWeb/ui/feature-directory.json": "88d433aa58d2cc1f1c8bbcd2780774ff8ed2ef29ba69c9ba1a8d7fe97d18123a",
+    "WorkWeb/ui/feature-directory.js": "8c69d7dfdc499dc4c42fcd2284caf7832c885467e3ee6825e218da2b06f94ecf",
+    "WorkWeb/ui/work-pages.js": "9bfbaec3e7be58743b8cc27da0728696c8bcf50362b1df605d979384a63482c2",
+    "WorkWeb/ui/configuration-page.js": "f0e0852a50e843acbc0bb6253534fca0153892b496365652e62d12d31a098d4b",
+    "WorkWeb/ui/review-page.js": "2994216607405605153e7238b80c5bca1ecb231fc3cb69ad52a5ac2223c66743",
+    "WorkWeb/ui/ticket-page.js": "4560e40acc91faeba1452bc231c78ee6a8d5267045fb2622f27a6251a957f489",
+    "agent/tests/v2/ui/test_workweb_persona_growth.py": "fc4d5d341b80693d5b5b5a4d3d4d15b88129d0aeccd6f2170681d5822b991d4e"
+  },
+  "not_covered": [
+    "反思信笺列表/详情/编辑与候选批准/拒绝/撤回的 UI 接线（W08.4）",
+    "记忆评审批次（memory/reviews）与取消（W08.5）",
+    "人格成长正文超长截断（2000 行 / 1 MiB）的视觉呈现未造样",
+    "Edge 浏览器矩阵、当前全仓全量与集成发布验收"
+  ]
+}

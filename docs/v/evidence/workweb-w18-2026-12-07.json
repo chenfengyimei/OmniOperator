@@ -1,0 +1,292 @@
+{
+  "date": "2026-12-07",
+  "candidate": "d6bf8d441a11d86a0af5e621395422350ffc6260",
+  "tree": "1dc02a1df797fe3ee2d79782c4d859db6b45a506",
+  "base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "previous_candidate": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+  "source_sha256": "40a74750e2839e025808a14de570a057897e644fee6020e2fa7a0c6e7635c199",
+  "wheel_sha256": "cde4dbf31449090bd2ae168c9e49c5101b33bf794eb8a61c62b5f77288fa920d",
+  "assets": 159,
+  "output": "D:\\xm\\OmniOperator\\output\\w17-candidate2-2026-12-07",
+  "changed_from_previous": [
+    "WorkWeb/ui/app.js",
+    "agent/tests/v2/ui/test_workweb_people.py",
+    "agent/tests/v2/ui/test_workweb_queue.py",
+    "docs/v/HANDOFF.md",
+    "docs/v/STATUS.md",
+    "docs/v/WORKWEB_HANDOFF_PROMPT.md",
+    "docs/v/WORKWEB_REMAINING_WORK.md",
+    "docs/v/WORKWEB_W17_2026-12-05.md",
+    "docs/v/evidence/workweb-w17-2026-12-05.json",
+    "docs/v/index/MODULES.md",
+    "docs/v/index/project.json",
+    "docs/v/tasks.json"
+  ],
+  "concern": {
+    "four_full_run_failures": {
+      "previous_candidate": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+      "previous_full_run": {
+        "collected": 9209,
+        "passed": 9177,
+        "failed": 4,
+        "skipped": 28
+      },
+      "review_scope": "原 nodeid、原断言、原等待上限；离线隔离实例；并发下记录请求、服务端回执与页面显示顺序",
+      "queue_feedback": "确定复现：503 入队提示写入后，迟到的会话回读把 composer-status 清空 3.5 s 以上；改为按队列状态推导",
+      "people_conflict": "确定复现：刷新与选择人物触发两次重叠详情回读，后到者把冲突提示清空 15 s 以上；草稿基准不再被回读改写",
+      "workweb_delivery": "界面在服务端回执后 37–406 ms 内显示；失败来自四 worker 并发时交付管线时延",
+      "owa_v2_delivery": "同上：根 Run 已终态而 Ticket 任务未在 20 s 内完成"
+    },
+    "scheduler_write_amplification": {
+      "serial_delivery_seconds": [
+        5.77,
+        6.44
+      ],
+      "four_process_delivery_before_seconds": [
+        10.08,
+        10.09,
+        10.11,
+        10.13
+      ],
+      "four_process_delivery_after_first_change_seconds": [
+        8.97,
+        9.03,
+        9.09,
+        9.36
+      ],
+      "four_process_delivery_after_batching_seconds": [
+        7.36,
+        7.39,
+        7.42,
+        7.5
+      ],
+      "change": "扫描改为唤醒驱动并保留 1 s 兜底；探活/续租/邮箱与投递游标/认领合并为单个写事务；无在途运行不续租"
+    }
+  },
+  "full_pytest": {
+    "candidate": "d6bf8d441a11d86a0af5e621395422350ffc6260",
+    "source_sha256": "40a74750e2839e025808a14de570a057897e644fee6020e2fa7a0c6e7635c199",
+    "wheel_sha256": "cde4dbf31449090bd2ae168c9e49c5101b33bf794eb8a61c62b5f77288fa920d",
+    "returncode": 1,
+    "collection_returncode": 0,
+    "collected": 9211,
+    "junit_cases": 9211,
+    "junit_matches_collection": true,
+    "missing_nodes": [],
+    "unexpected_nodes": [],
+    "passed": 9181,
+    "failed": 2,
+    "errors": 0,
+    "skipped": 28,
+    "summary_line": "2 failed, 9181 passed, 28 skipped, 6 warnings in 4172.41s (1:09:32)",
+    "problems": [
+      {
+        "nodeid": "agent/tests/test_command_jobs.py::test_cancel_reclaims_owned_child_process",
+        "time_seconds": 0.524
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_pending_audit_is_not_authorized_until_explicit_refresh[dark-1024]",
+        "time_seconds": 13.987
+      }
+    ]
+  },
+  "gate_assessment": {
+    "format": "omni-v2-candidate-assessment-1",
+    "source_sha256": "40a74750e2839e025808a14de570a057897e644fee6020e2fa7a0c6e7635c199",
+    "ready_for_windows_offline_review": false,
+    "blockers": [
+      "full_pytest:ValueError:failed_or_stale_report"
+    ],
+    "whole_v2_complete": false,
+    "production_release_ready": false,
+    "unverified_release_gates": [
+      "real_accounts",
+      "real_devices",
+      "native_desktop",
+      "72h",
+      "other_platforms"
+    ]
+  },
+  "checks": {
+    "strict_types": {
+      "filesAnalyzed": 521,
+      "errorCount": 0,
+      "warningCount": 0,
+      "timeInSec": 31.398
+    },
+    "ruff": "All checks passed!",
+    "python_format": "1620 files already formatted",
+    "frontend": {
+      "node_tests": "6 passed",
+      "javascript_count": 114
+    },
+    "package": {
+      "assets": 159,
+      "sha256": "81af0446487ade402de6743f057575aebd11a05abd83c738c1044e40dd7347fc",
+      "chains": [
+        "direct wheel",
+        "sdist to wheel",
+        "isolated import"
+      ],
+      "v2": [
+        "packaged assets",
+        "default WorkWeb and legacy V2",
+        "isolated fresh schema",
+        "no V1 imports",
+        "clean shutdown"
+      ],
+      "v2_kernel_sha256": "0dfaf3b620a29ff9f370f3988a61f24a9ff1ae581b5f63594adaeed36f3a3f9a"
+    },
+    "same_wheel_docker_input": true,
+    "docker_runtime_verified": false
+  },
+  "lifecycles": {
+    "installation": {
+      "state": "verified",
+      "verified": true,
+      "data_kept": true,
+      "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f"
+    },
+    "upgrade": {
+      "state": "verified",
+      "previous_source_commit": "8fae462480fd598795c39ce4d5f2103e7a2e3ed5",
+      "previous_wheel_sha256": "79358c9d362488f2575329369fb2283a123bb3737e30b7ce938e3f6a203c582d",
+      "target_wheel_sha256": "cde4dbf31449090bd2ae168c9e49c5101b33bf794eb8a61c62b5f77288fa920d"
+    }
+  },
+  "packaged_business_ui": {
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 12
+  },
+  "external_acceptance_pending": [
+    "clean_windows_service",
+    "native_macos_helper_tcc",
+    "linux_wayland_x11_docker",
+    "real_accounts",
+    "real_devices",
+    "72h"
+  ],
+  "release_note": "候选闸门在 Windows 上无法满足零跳过（Darwin/POSIX/macOS 预检共 28 项平台条件跳过）；按候选闸门结果登记，正式发布仍需外部平台、账号、设备与 72 小时回执。",
+  "local_artifacts_sha256": {
+    "freeze.json": "c7dd2feda8c43b8d639d8528dad8bfc393198156c9311ed8eb441e3c3b7cdd58",
+    "candidate.bundle": "4911ebb8b6e35d470a7aebef1063ef5404400fa278f440ce4a2eb5b1c513d6cd",
+    "source.json": "21979d69e42bf530611bc93ae0e077a97982430091bdfc88afeb6debca466410",
+    "collected.json": "228b62db838efbc12f3784dbb97b311bf4c6a3246f9cfbd22703141b575f5c22",
+    "collection.log": "773e950989220679cbeea1ff0b81475e3c4cc59ef7beeae8654390f0c858ddb7",
+    "full.xml": "3685920b5aef2b5ff2e8c41fc8c3ca1a457f8e85b49114d63d58b3e9e2a9a5bf",
+    "full.log": "1a303077175ff52245044b019844966c4b17b399ddf824c298f35a0383b808d2",
+    "assessment.json": "8e0743feedfcdb09709b01e0710f5fe1ee395818836618ad89c3bf5204aeb9ec",
+    "manifest.json": "a3ee212db759c3b66dd9ffdb67c9957e674b4f832f111ecd27b61948efe189cc",
+    "strict-types.json": "2fd9b50cc702d78d2733efc06da6a2b595d4649ec4d3454693f7a560a7a57c6b",
+    "ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "python-format.log": "c6504aa890cff22e09e7986226cf7723ded9cae94fbf67d8c7009195907d2a7d",
+    "frontend-node.log": "9e4a26a66bd2762f6e4c6b50e5bf56681a72e60081634d5c6ca9d514716cbe93",
+    "frontend-count.txt": "669d8001b807d882f343927ffc543db063f15ce2b6cd1f9d2009b299fd8d5205",
+    "package/evidence.json": "663b4724b82b6836c7500d0436e6b1ec76f97e2da2f7033595345f3a359d3a4f",
+    "docker-context.json": "1b719f21e39125e65c362883de32fbc71f6a1af2fc97711efa0bf5e740b3b141",
+    "wheel": "cde4dbf31449090bd2ae168c9e49c5101b33bf794eb8a61c62b5f77288fa920d",
+    "installation.json": "2f028a3e276c9500bcdfce39b965312e04cb22d7564e07774966ded0071664c6",
+    "upgrade.json": "7c0aad60c5393c42232ea99460d37ea87909b898df08b9cea5ea6ff08b540d2f",
+    "business-ui.xml": "deed15a98e5aae4d4e9f8cad9144a33096ad77edf1abb8a4b65c1eec33a7ad05",
+    "diagnostics-queue.jsonl": "fdc872163cd0abf0885fa185f6227f3918f0e237a8224c2b194d69d8ba310039",
+    "diagnostics-people.jsonl": "afe0a0f265134aac1cfde68d1af5654ec1e8b7f1f41c5e84131467ad3a0ba192",
+    "diagnostics-delivery.jsonl": "1f9060d01dd274cd08637a5e0997cc22eb090e6fb73dab7a02000e6367352102",
+    "diagnostics-latency.jsonl": "866d47aeb41cbdfe172e68343ad6d5b85b26f1a6ecac7ffe3411b9cd83242825",
+    "four-nodeids-recheck.log": "a538dbd234a0c58b3eac808f907f8a0a5cc98e9c8b7d1843ab47d6115ef1a9f9",
+    "four-nodeids-recheck.xml": "79fd52e610547c2a7f4b96740b64df7278adccc0a5dc660103c00e16e7d75a2f",
+    "four-nodeids-recheck.exit": "5be2f65901a8d54f028f060dc0432f445b19115eb765a72b5f9ae80f368ce978",
+    "full-failures-recheck.log": "7bd988fd8624b18c8ca26fe278faa3b6d3009a56e0c67d74ed77baf072439528",
+    "stress-reverted.log": "9c2204dc2688dcd663c7074bf37c60a890ff244b0b0ec8446bf86fda86052a80",
+    "linux-installation.json": "3453213e17b94471e0989356c3f708fc8a4666480e6e01446b728eac32ade76c",
+    "linux-workweb.json": "25251db613adb6241d133f6560066288241c882f9df1f07b008b3a35bde1145c",
+    "linux-installation.log": "e9cf3128a10e57564ad7090cd03049887dd7d7de03e77d6932ded31445befa7a",
+    "linux-installation.exit": "358ee4956c20d51bbbe73bf0078572df50e43562c91b8e514e3fed041cedb6ea",
+    "docker-info.log": "b399593f1ee818b2abaa99ccc60888d15be72ac2a53a517d2047f5b40aa71540",
+    "docker-info-after-stop.log": "69086c046842d92dceca48790cf7757be322fa21cdcfb480dc2621c1c6e70610",
+    "docker-engine-attempt.json": "57ac679843f634e3a29a5bab310403e1b41dec63630a1761e2a91559cba42224"
+  },
+  "generated_at": "2026-12-06T21:13:17.748632+00:00",
+  "four_nodeids_recheck": {
+    "nodeids": [
+      "agent/tests/v2/ui/test_workweb_ui.py::test_dispatch_second_artifact_replaces_delivery",
+      "agent/tests/v2/ui/test_v2_agents_ui.py::test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact[omniweave]",
+      "agent/tests/v2/ui/test_workweb_queue.py::test_failed_send_enqueues_and_explicit_retry_reuses_the_key",
+      "agent/tests/v2/ui/test_workweb_queue.py::test_enqueue_feedback_survives_a_late_conversation_refresh",
+      "agent/tests/v2/ui/test_workweb_people.py::test_people_rename_conflict_keeps_draft_and_switch_cleanup",
+      "agent/tests/v2/ui/test_workweb_people.py::test_people_conflict_notice_survives_refresh_and_reselect"
+    ],
+    "passed": 6,
+    "failed": 0,
+    "seconds": 73.75,
+    "workers": 0,
+    "scope": "候选受验源码；原断言与原等待上限；离线隔离实例"
+  },
+  "concurrency_stress": {
+    "rounds": 3,
+    "tests_per_round": 6,
+    "passed": 18,
+    "failed": 0,
+    "seconds": [
+      38.63,
+      38.45,
+      38.33
+    ],
+    "workers": 4,
+    "dist": "loadfile"
+  },
+  "unrelated_full_run_failures": {
+    "note": "与 UI-V3 改动范围无关的既有用例在四 worker 负载下偶发；隔离复跑可过，保留原回执。",
+    "cases": [
+      {
+        "nodeid": "agent/tests/test_command_jobs.py::test_cancel_reclaims_owned_child_process",
+        "observed": "Windows 子进程树取消后回收状态为 unknown 而非 cancelled",
+        "isolation": "3 轮中 2 轮通过"
+      },
+      {
+        "nodeid": "agent/tests/v2/ui/test_v2_portal_ui.py::test_pending_audit_is_not_authorized_until_explicit_refresh[dark-1024]",
+        "observed": "门户就绪回执断言偶发不满足",
+        "isolation": "3 轮全部通过"
+      }
+    ]
+  },
+  "scheduler_experiment": {
+    "scope": "未纳入候选；留档于 output/w17-candidate2-2026-12-07/attempt-engine-optimized/",
+    "result": "四进程并发交付 7.36/7.39/7.42/7.50 秒；六项 UI 专项四 worker 三轮 18/18；调度/交付/作业/看门狗/恢复 83 项通过",
+    "reverted_because": "该改动令既有 test_mailbox_citation_rechecked_before_consumption[replaced] 从复跑 11 次 0 失败变为 10 次 2 失败（暴露既有用例的时序假设）",
+    "attempt_full_run": {
+      "collected": 9211,
+      "passed": 9179,
+      "failed": 4,
+      "skipped": 28
+    }
+  },
+  "linux_wsl2": {
+    "environment": "WSL2 Linux",
+    "kernel": "6.18.33.2-microsoft-standard-WSL2",
+    "wheel_sha256": "cde4dbf31449090bd2ae168c9e49c5101b33bf794eb8a61c62b5f77288fa920d",
+    "dependency_bundle_sha256": "0d35aac3fda7fbe597fb2fe5052a685bb740493f5f25e3898fa1972485cefd6e",
+    "installation_verified": true,
+    "data_kept": true,
+    "candidate_removed": true,
+    "default_entry": "/workweb/",
+    "legacy_entry": "/v2/",
+    "directory_version": 36,
+    "scope": "同一候选 wheel 的 WSL2 Ubuntu 离线新装、启动器、默认 WorkWeb、旧 /v2/ 入口、保留数据卸载"
+  },
+  "docker_engine_attempt": {
+    "attempted_at": "2026-12-07T05:20-05:45+08:00",
+    "prerequisites": {
+      "hypervisor_present": true,
+      "wsl_version": "2.7.11.0",
+      "com_docker_service": "Stopped（Start-Service 报 Cannot open service，需管理员权限）",
+      "docker_desktop": "已启动 GUI 与 backend，VM backend 未运行"
+    },
+    "observed": "docker info: Docker Desktop is unable to start；apiproxy 等待 engine _ping 超过 10 分钟无响应；docker desktop start 同样无法拉起 engine",
+    "image_build_run": false,
+    "conclusion": "本机 Docker 引擎不可用，镜像构建与实跑仍属外部验收；候选 Dockerfile 构建输入与 wheel 一致性已由 docker-context.json 覆盖",
+    "cleanup": "尝试后已停止 Docker Desktop 与残留进程，com.docker.service 恢复为 Stopped，WSL 发行版停止"
+  }
+}

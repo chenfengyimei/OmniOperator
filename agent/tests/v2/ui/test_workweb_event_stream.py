@@ -12,8 +12,8 @@ from __future__ import annotations
 import time
 
 from playwright.sync_api import expect
-
-from test_workweb_ui import configure_fixture_model, workweb_server  # noqa: F401 - fixtures
+from test_workweb_ui import configure_fixture_model
+from test_workweb_ui import workweb_server as workweb_server
 
 RUN_ID = "11111111-2222-4333-8444-555555555555"
 
@@ -26,8 +26,7 @@ def _history_frame(cursor):
     return (
         "id: " + cursor + "\n"
         "event: history\n"
-        "data: " + '{"count":1,"run_ids":["' + RUN_ID + '"],"has_more":false,"history_trimmed":false}'
-        + "\n\n"
+        "data: " + '{"count":1,"run_ids":["' + RUN_ID + '"],"has_more":false,"history_trimmed":false}' + "\n\n"
     )
 
 
@@ -47,7 +46,7 @@ def test_event_stream_frames_refresh_the_conversation_and_resume(ui_browser, wor
                 route.fulfill(
                     status=200,
                     content_type="text/event-stream",
-                    body=_sse(["event: reset\ndata: {\"code\":\"history_cursor_expired\"}\n\n"]),
+                    body=_sse(['event: reset\ndata: {"code":"history_cursor_expired"}\n\n']),
                 )
                 return
             if state["mode"] == "unauth":
@@ -65,14 +64,22 @@ def test_event_stream_frames_refresh_the_conversation_and_resume(ui_browser, wor
             )
 
         def handle_messages(route):
-            route.fulfill(json={"items": [{
-                "id": "m-marker", "role": "user",
-                "content": state["marker"], "created_at": "2026-12-01T09:00:00+08:00",
-            }]})
+            route.fulfill(
+                json={
+                    "items": [
+                        {
+                            "id": "m-marker",
+                            "role": "user",
+                            "content": state["marker"],
+                            "created_at": "2026-12-01T09:00:00+08:00",
+                        }
+                    ]
+                }
+            )
 
         # 流随连接建立开启：路由必须先于 connect 安装。
         page.route("**/api/v1/agents/*/events/stream*", handle_stream)
-        page.route("**/api/v1/agents/*/sessions/*/messages", handle_messages)
+        page.route("**/api/v1/agents/*/sessions/*/messages*", handle_messages)
         page.goto(f"{origin}/workweb/")
         page.get_by_role("button", name="设置", exact=True).click()
         page.locator("#owner-token").fill(token)
@@ -88,7 +95,7 @@ def test_event_stream_frames_refresh_the_conversation_and_resume(ui_browser, wor
         # 流在连接后已开启并随帧结束续位重连（空闲看门狗会自愈卡住的连接）。
         deadline = time.monotonic() + 22
         while time.monotonic() < deadline and len(state["stream_requests"]) < 2:
-            time.sleep(0.1)
+            page.wait_for_timeout(100)
         assert len(state["stream_requests"]) >= 2, state["stream_requests"]
         assert state["stream_requests"][0] == "", "首次连接不带续位头"
         assert state["stream_requests"][1] == "c1", "重连必须携带上一帧的 Last-Event-ID"
@@ -113,14 +120,7 @@ def test_event_stream_stops_when_connection_expires(ui_browser, workweb_server):
         page = context.new_page()
         configure_fixture_model(page, origin, token)
 
-        state = {"stream_requests": 0, "expire": False, "has_pump": None, "tdiag": []}
-        page.on("console", lambda msg: state["tdiag"].append(msg.text) if msg.text.startswith("TDIAG") else None)
-        served = page.request.get(origin + "/workweb/app.js").text()
-        state["has_pump"] = "pumpEventStream" in served
-        state["served_markers"] = {
-            "abort_any": "AbortSignal.any" in served,
-            "expire_log": "TDIAG expire" in served,
-        }
+        state = {"stream_requests": 0, "expire": False}
 
         def handle_stream(route):
             state["stream_requests"] += 1
@@ -142,16 +142,8 @@ def test_event_stream_stops_when_connection_expires(ui_browser, workweb_server):
 
         deadline = time.monotonic() + 40
         while time.monotonic() < deadline and state["stream_requests"] < 2:
-            time.sleep(0.1)
-        if state["stream_requests"] < 2:
-            # 主线程冻结诊断：能响应说明定时器/事件循环活着，不能响应说明有同步长任务。
-            try:
-                page.evaluate("() => { window.__probe = 0; setTimeout(() => { window.__probe = 1; }, 150); }")
-                page.wait_for_function("() => window.__probe === 1", timeout=3000)
-                state["page_alive"] = "timers-alive"
-            except Exception as exc:
-                state["page_alive"] = "timers-frozen: " + str(exc)[:60]
-        assert state["stream_requests"] >= 2, ("连接后流必须已开启并重连（含空闲自愈）", state["served_markers"], state.get("page_alive", "n/a"), state["tdiag"][-8:])
+            page.wait_for_timeout(100)
+        assert state["stream_requests"] >= 2, "连接后流必须已开启并重连（含空闲自愈）"
 
         # 触发 401：turns 被拒 → expireConnection → 流停止（确定性，不依赖真实 run）。
         state["expire"] = True
@@ -165,7 +157,7 @@ def test_event_stream_stops_when_connection_expires(ui_browser, workweb_server):
         expect(page.locator("#connection-status")).to_have_text("未连接", timeout=15000)
 
         after = state["stream_requests"]
-        time.sleep(1.5)
+        page.wait_for_timeout(1500)
         assert state["stream_requests"] == after, "断连后不得再发起新的事件流请求"
     finally:
         context.close()

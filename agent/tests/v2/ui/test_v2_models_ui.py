@@ -52,7 +52,7 @@ def test_models_page_renders_providers_and_masks_key(ui_browser, models_server, 
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -95,7 +95,7 @@ def test_models_save_stores_key_server_side_and_offline_probe_refuses(ui_browser
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -129,7 +129,7 @@ def test_models_custom_headers_roundtrip_and_auth_guard(ui_browser, models_serve
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)

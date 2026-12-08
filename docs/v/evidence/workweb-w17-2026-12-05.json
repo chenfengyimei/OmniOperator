@@ -1,0 +1,589 @@
+{
+  "date": "2026-12-05",
+  "candidate": "9aac6190449090ef7527c2848b265b18b5bc8185",
+  "tree": "5c209d8f19707a4a38ea68f513c70b64e1873d67",
+  "base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "source_sha256": "1670cdf1a25183c4996da1befa51b37be5d5b997c0d49848bfa15491b423c735",
+  "wheel_sha256": "23e31d47b7ff6f5beebd0d3520d5c7c352b30057d342ee761729e162c6400902",
+  "sdist_sha256": "90cd602219844c48104a98044a8e1193b493b22b1bd9887b25fd8191bb1e8413",
+  "assets": 158,
+  "assets_sha256": "9ca4bbcb2e24d6483ff3c42f2f72737f8628daddb43ba8c88dd2b53e6ecd456a",
+  "shares_exact_wheel_with": "d27120dae04b5f0c48ef5cb93a64afd149ada2b3",
+  "output": "output/w17-cf14fc08",
+  "review": {
+    "format": "omni-v2-candidate-assessment-1",
+    "source_sha256": "1670cdf1a25183c4996da1befa51b37be5d5b997c0d49848bfa15491b423c735",
+    "ready_for_windows_offline_review": false,
+    "blockers": [
+      "full_pytest:ValueError:failed_or_stale_report"
+    ],
+    "whole_v2_complete": false,
+    "production_release_ready": false,
+    "unverified_release_gates": [
+      "real_accounts",
+      "real_devices",
+      "native_desktop",
+      "72h",
+      "other_platforms"
+    ]
+  },
+  "full_pytest": {
+    "candidate": "9aac6190449090ef7527c2848b265b18b5bc8185",
+    "source_sha256": "1670cdf1a25183c4996da1befa51b37be5d5b997c0d49848bfa15491b423c735",
+    "wheel_sha256": "23e31d47b7ff6f5beebd0d3520d5c7c352b30057d342ee761729e162c6400902",
+    "returncode": 1,
+    "collection_returncode": 0,
+    "collected": 9208,
+    "junit_cases": 9208,
+    "passed": 9179,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 28,
+    "junit_matches_collection": true,
+    "duration_seconds": 4956.617,
+    "skip_reasons": {
+      "could not import 'dbus_next': No module named 'dbus_next'": 1,
+      "file symlinks require extra Windows privileges": 1,
+      "Darwin/POSIX socket transport": 17,
+      "macOS candidate preflight": 8,
+      "POSIX directory descriptors": 1
+    },
+    "problems": [
+      {
+        "nodeid": "agent/tests/v2/ui/test_workweb_terminals.py::test_workweb_terminal_detach_reconnect_and_close_never_replays_input",
+        "phase": "failure",
+        "message": "AssertionError: Locator expected to contain text '已确认退出'\nActual value: 终端 68b62c81-1f45-4eef-bdb8-2b00cdabc547 · 进程运行中\nShell bash\n工作目录 C:\\Users\\cy\\AppData\\Local\\Temp\\pytest-of-cy\\pytest-6182\\popen-gw1\\test_workweb_terminal_detach_r0\\workspace\n启动 12aea603-98d0-490f-8dc7-323f4b27c015 · 修订 3\n尺寸 46×21 · PID 777\n连接状态与进程状态分别核验；关闭面板不会请求结束 Shell。 \nCall log:\n  - Expect \"to_contain_text\" locator(\"#terminal-"
+      }
+    ],
+    "missing_nodes": [],
+    "unexpected_nodes": []
+  },
+  "checks": {
+    "strict_files": 521,
+    "frontend_tests": 6,
+    "javascript_files": 102,
+    "container_and_candidate_guards": 39,
+    "browser_business": 6,
+    "omniweave_schedule_mcp_and_gate_cases": 61
+  },
+  "edge": {
+    "browser": "Edge 158.0.4370.45",
+    "matrix_screenshots": 48,
+    "views": [
+      [
+        1440,
+        900
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        760,
+        900
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "local_report_sha256": "abf408debfe6b68f31cf97c06960a078df24fcf3fece3220d7f2992a41fb2129"
+  },
+  "windows_isolated": {
+    "fresh_and_uninstall_preserved_data": true,
+    "installed_launcher_verified": true,
+    "schema_before": "v2_0067",
+    "schema_after": "v2_0068",
+    "schema_restored": "v2_0067",
+    "existing_agent_preserved": true
+  },
+  "wsl2_posix_diagnostics": {
+    "passed": 15,
+    "failed": 10,
+    "skipped": 1,
+    "native_macos_evidence": false
+  },
+  "linux_wsl2_isolated": {
+    "fresh_and_uninstall_preserved_data": true,
+    "root": "/workweb/",
+    "legacy": "/v2/"
+  },
+  "media_windows": {
+    "default": "media_component_missing",
+    "extras_video_frames": 3,
+    "extras_audio_samples": 16000,
+    "extras_empty_model_cache": "media_asr_model_missing",
+    "asr_model_revision": "d90ca5fe260221311c53c58e660288d3deb8d356",
+    "asr_language_samples": [
+      "en",
+      "zh"
+    ],
+    "asr_audio": "local synthesized test speech"
+  },
+  "external_acceptance_pending": [
+    "Clean Windows registered service",
+    "native macOS helper, TCC and service",
+    "native Linux Wayland/X11 and actual Docker image",
+    "authorized real providers and test devices",
+    "same candidate continuous 72-hour acceptance",
+    "owner release approval"
+  ],
+  "local_artifacts_sha256": {
+    "freeze.json": "2ea2db12d2c7e69a6b3d82106036335e5b9848860c24c13fe9ff19dff442405d",
+    "source.json": "1c36d9bc5443f0f42d4366fd07ad1fdcab10e770c968b78e20867b65c3098c46",
+    "candidate.bundle": "6ea200c75ce39d39f889f032ee609e71f63bcce0824875f8b469890fe2248b8b",
+    "package/evidence.json": "f5659f2f9f63d64f3f6f5b775ee593779785f11dc14c42914525347f2aebb5a9",
+    "docker-context.json": "6504f1a00f3aa8b1431c0c45b341b828aac26c0da09f9cfde2672e54e6a1be32",
+    "installation.json": "05367b7a35365840c674c0fbe71f7b7540f55cf1f8a53c682578ab83746df54f",
+    "upgrade.json": "82ffb8c9d704c52ea0cceb77a6a839767ec04b918d5b2dd75e45ab533a84d096",
+    "linux-installation.json": "7a89c16d0e65ef56ea72725231863e41391a19a99080a6a3b088dd7eedf57ab3",
+    "linux-workweb.json": "04dbff5db0e2acf8c27aa36f92cb89b74530c77a3a8dd09fe557dcb449c7ff70",
+    "media-packaging.json": "8e77caa0550c1798592a1b6b96052157044bbc0bf9fddb3f84ca4e95e8a8f5e6",
+    "asr-smoke.json": "5ec991ee63ab76f73bac5f21a3df3e93ec4ba3adb032930959004da11ac1a2de",
+    "business-ui.xml": "6927efcbcf771d0ebb7201224e4cbbcc878925cce0c74380b2caa60a65039b7d",
+    "collection.log": "7a184b1a11d2338fd1ef682b6ce502277f48cd2c25ae07383c23d9c434179e33",
+    "strict-types.json": "9c4ef82e369912595c214aea2426842a50160dca1960c5296df7ed6686ea880d",
+    "ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+    "python-format.log": "c6504aa890cff22e09e7986226cf7723ded9cae94fbf67d8c7009195907d2a7d",
+    "frontend-node.log": "6b298655e3c235723141529fce87ad957831bf6a3c9bbe7a1093bb01bdc5aeab",
+    "full-environment.json": "e63a8381cd93a0c28e2bbe96a499e18bac56ec38af42f85fe3c9691d2c3049f0",
+    "origin-preflight.xml": "1b6a69c20ba3d33fd56defcff979baf52eda7307a80233145912f313e762f316",
+    "windows-skips-declared.json": "1502856693ecee627b754665b0e4707e669667194780f684748a93b431e8b5d7",
+    "posix-skips.xml": "8e48af8919c2fa571eb7e1a238365de5fe0e73dbb41af73a62a92900e6cc039f",
+    "verification.json": "4b1bd08ad9dd1820bfdb3e7d8c8f9b89b83f130f03c1458599e3ce26970cff40",
+    "assessment.json": "de145184e62caf8cbb4657ac976a29a56b6dfedd4fa786937d79abe8182cfbb6",
+    "manifest.json": "7c8bb6fb1ae3e8ee28f6c2fb2bb6d081c1dd821aa00992c95c80c8a223e8c87c",
+    "full.xml": "4409e7bb2618c05b8a9733143d766685ae4f56cc7e43a074687e77e14108fccc"
+  },
+  "last_operations": {
+    "directory_version": 36,
+    "features": 173,
+    "destinations": {
+      "native": 159,
+      "compose": 6,
+      "readonly": 3,
+      "offline": 3,
+      "pending": 2
+    },
+    "actions": 278,
+    "field_mentions": 610,
+    "distinct_action_http_operations": 233,
+    "browser_checks": {
+      "late-guards": {
+        "tests": 35,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 35,
+        "seconds": 6.13
+      },
+      "late-first-ui": {
+        "tests": 6,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 6,
+        "seconds": 92.43
+      },
+      "late-final-targets": {
+        "tests": 2,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 2,
+        "seconds": 26.14
+      },
+      "late-callers": {
+        "tests": 67,
+        "errors": 0,
+        "failures": 4,
+        "skipped": 0,
+        "passed": 63,
+        "seconds": 1406.29
+      }
+    },
+    "edge": {
+      "browser": "Edge 158.0.4370.45",
+      "views": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          760,
+          900
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "matrix_screenshots": 60,
+      "local_report_sha256": "c8581cb81052b91afd076ffda14bdfa714375de37524b77c48737f819c2e145f",
+      "system_theme": [
+        {
+          "viewport": [
+            1440,
+            900
+          ],
+          "observed": [
+            "light",
+            "dark",
+            "light"
+          ]
+        },
+        {
+          "viewport": [
+            390,
+            844
+          ],
+          "observed": [
+            "light",
+            "dark",
+            "light"
+          ]
+        }
+      ]
+    }
+  },
+  "final_candidate": {
+    "candidate": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+    "tree": "111e0a9904a473f89f2e8e9ba9dee166dc5761e1",
+    "base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+    "source_sha256": "2f7716552c454b02f619e24efd420d9f30c57921d57a5c374d48ffb6695da308",
+    "wheel_sha256": "6234c7d01531fb63779ab6821850d9945741ec2ad79be9b1d9ec4965e175ffda",
+    "assets": 159,
+    "output": "output/w17-b31f55f6",
+    "previous_candidate": "9e4c435858ae8a6d324e901047f4343561c98815",
+    "default_entry": "/workweb/",
+    "collection": 9209,
+    "full_pytest": {
+      "candidate": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+      "source_sha256": "2f7716552c454b02f619e24efd420d9f30c57921d57a5c374d48ffb6695da308",
+      "wheel_sha256": "6234c7d01531fb63779ab6821850d9945741ec2ad79be9b1d9ec4965e175ffda",
+      "returncode": 1,
+      "collection_returncode": 0,
+      "collected": 9209,
+      "junit_cases": 9209,
+      "junit_matches_collection": true,
+      "passed": 9177,
+      "failed": 4,
+      "errors": 0,
+      "skipped": 28,
+      "duration_seconds": 4600.885,
+      "console_duration_seconds": 4601.04,
+      "skip_reasons": {
+        "could not import 'dbus_next': No module named 'dbus_next'": 1,
+        "file symlinks require extra Windows privileges": 1,
+        "Darwin/POSIX socket transport": 17,
+        "macOS candidate preflight": 8,
+        "POSIX directory descriptors": 1
+      },
+      "problems": [
+        {
+          "nodeid": "agent/tests/v2/ui/test_workweb_ui.py::test_dispatch_second_artifact_replaces_delivery",
+          "phase": "failure",
+          "assertion": [
+            "agent\\tests\\v2\\ui\\test_workweb_ui.py:1972: in test_dispatch_second_artifact_replaces_delivery",
+            "    expect(page.locator(\"#artifact-body\")).to_contain_text(\"交付正文\", timeout=30000)",
+            "E   AssertionError: Locator expected to contain text '交付正文'"
+          ]
+        },
+        {
+          "nodeid": "agent/tests/v2/ui/test_v2_agents_ui.py::test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact[omniweave]",
+          "phase": "failure",
+          "assertion": [
+            "agent\\tests\\v2\\ui\\test_v2_agents_ui.py:45: in test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact",
+            "    expect(page.locator(\"#messages\")).to_contain_text(\"OmniWeave 交付 · 第 1 版 · 已完成\", timeout=20000)",
+            "E   AssertionError: Locator expected to contain text 'OmniWeave 交付 · 第 1 版 · 已完成'"
+          ]
+        },
+        {
+          "nodeid": "agent/tests/v2/ui/test_workweb_queue.py::test_failed_send_enqueues_and_explicit_retry_reuses_the_key",
+          "phase": "failure",
+          "assertion": [
+            "agent\\tests\\v2\\ui\\test_workweb_queue.py:57: in test_failed_send_enqueues_and_explicit_retry_reuses_the_key",
+            "    expect(page.locator(\"#composer-status\")).to_contain_text(\"已存入本地队列\")",
+            "E   AssertionError: Locator expected to contain text '已存入本地队列'"
+          ]
+        },
+        {
+          "nodeid": "agent/tests/v2/ui/test_workweb_people.py::test_people_rename_conflict_keeps_draft_and_switch_cleanup",
+          "phase": "failure",
+          "assertion": [
+            "agent\\tests\\v2\\ui\\test_workweb_people.py:154: in test_people_rename_conflict_keeps_draft_and_switch_cleanup",
+            "    expect(page.locator(\"#person-detail-status\")).to_contain_text(\"名称已被其他人改为「别人先改」\")",
+            "E   AssertionError: Locator expected to contain text '名称已被其他人改为「别人先改」'"
+          ]
+        }
+      ],
+      "terminal_race_regression": "passed"
+    },
+    "gate_assessment": {
+      "format": "omni-v2-candidate-assessment-1",
+      "source_sha256": "2f7716552c454b02f619e24efd420d9f30c57921d57a5c374d48ffb6695da308",
+      "ready_for_windows_offline_review": false,
+      "blockers": [
+        "full_pytest:ValueError:failed_or_stale_report"
+      ],
+      "whole_v2_complete": false,
+      "production_release_ready": false,
+      "unverified_release_gates": [
+        "real_accounts",
+        "real_devices",
+        "native_desktop",
+        "72h",
+        "other_platforms"
+      ]
+    },
+    "strict_types": {
+      "filesAnalyzed": 521,
+      "errorCount": 0,
+      "warningCount": 0,
+      "informationCount": 0,
+      "timeInSec": 34.792
+    },
+    "packaged_business_ui": {
+      "tests": 12,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 12,
+      "seconds": 243.68
+    },
+    "same_wheel_docker_input": true,
+    "docker_runtime_verified": false,
+    "lifecycles": {
+      "installation": {
+        "state": "verified",
+        "verified": true,
+        "data_kept": true
+      },
+      "upgrade": {
+        "state": "verified",
+        "previous_schema": "v2_0067",
+        "target_schema": "v2_0068",
+        "restored_schema": "v2_0067",
+        "agent_record_preserved": true
+      },
+      "linux-installation": {
+        "state": "verified",
+        "verified": true,
+        "data_kept": true
+      },
+      "linux-workweb": {
+        "state": "verified",
+        "environment": "WSL2 Linux",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "wheel_sha256": "6234c7d01531fb63779ab6821850d9945741ec2ad79be9b1d9ec4965e175ffda",
+        "root": "/workweb/",
+        "legacy": "/v2/",
+        "directory_version": 36
+      }
+    },
+    "local_artifacts_sha256": {
+      "freeze.json": "514e0b4c1731f1a51b5e2810e51def00e2d45599f25928ce46d2a8aea0f3bf48",
+      "candidate.bundle": "99dfde1be463d48050f5bbe4f32ed8298b37c76772ebd1ee73a239368bba0feb",
+      "source.json": "d4d4674b76a57ede3fb3d1e2f7f96af508e24ec39b6126dd2082648ca6e5d84d",
+      "package/evidence.json": "9adaf795e013ef4b709807e7c93dcc2773843c3673578ea6bd53cce71354bac6",
+      "docker-context.json": "9d0b06a7eee3eb0b905202e44d75f86c2bbddc837e859681e15df90cc0641395",
+      "collection.log": "40746d3e080840df086fafee9bfe23344a84b0e38657636e6c3c0b84072c12b7",
+      "origin-preflight.xml": "b320414d76ec686dcd6e613fb7fea8836e30213d64f2e096769df733cfbcf0ce",
+      "full-environment.json": "9d380d6265e2b2cc1654161bc479ec7d1669feefc2f4b831edea33ff61481bee",
+      "strict-types.json": "c704963c5caa687878d2d64f2ea9f69e41ed4423bccc23c725a44fce716d54e7",
+      "frontend-node.log": "2e838b757b43b91907901e1f4407806e1b31c73896055d40f6f821bab40fa455",
+      "frontend-count.txt": "6f13a8864e197cf5732d8d0247b7a64364100f4105e2b55ccbc1b1ddfae2662c",
+      "python-format.log": "c6504aa890cff22e09e7986226cf7723ded9cae94fbf67d8c7009195907d2a7d",
+      "ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "upgrade.json": "683e14dbc31fc935e43e25bfc1fefd23d5a2c58fd2ba1d63a260cc531964f1dd",
+      "verification.json": "67c0dcc8b3261cc994925d9dec965dce844481e168d247b3506d629f69b5f43f",
+      "assessment.json": "2c1ed6fa4642119d5f742016ac7a1749cd1328610187da4eb9cf41ee455b1423",
+      "manifest.json": "2f9d05bd60a710edbf5b594ebed1907bf7bfd55996703491aa82d76604b17301",
+      "collected.json": "3bd186eaab45bdbde24b91b433cea69423f8e9510225da03b4efcc3cc976f116",
+      "full.log": "4335ca4aaac74a05ea44683f851336e1abc02c8ead689227134bc37c6350e481",
+      "full.xml": "e1d7e5b445839e0e1d1d1b96d6bf4e6a4ab7900f327accff8329ebbf9fb2db18",
+      "full.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "full-failures-recheck.log": "fb4ad66403946de017bdfbd548ec1b012462e0971c150e22ac7f904ece30d19b",
+      "full-failures-recheck.xml": "c85ae1b90f7d494971a0439615e226653776732e2c89ececac067bc54d9fa54c",
+      "full-failures-recheck.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "checkout-comparison-2026-12-06.json": "7345beebc08c6f786e709fac36d896fde79a9b4611907224eaa442aa704b279e",
+      "business-ui.xml": "10dc53536fc6cb1d8598963e144eb8ff17c232a125a1156de3debcc50ee6d7e2",
+      "installation.json": "9b855a9d964c85f740b00016adecd5a66bc09e96c36dd005712254247ea7bf7e",
+      "linux-installation.json": "03b6aa44d2e29162a86574b02b6ff8187f730415da6e728ef3dae71dc0d75540",
+      "linux-workweb.json": "3048f2c186f158032660975dcb4e1b4ba0928ce9dc3622cab353cdcd61e15b4d"
+    },
+    "full_failures_recheck": {
+      "tests": 4,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 4,
+      "seconds": 53.91,
+      "console_duration_seconds": 53.92,
+      "workers": 0,
+      "source_commit": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+      "checked_date": "2026-12-06",
+      "nodeids": [
+        "agent/tests/v2/ui/test_workweb_ui.py::test_dispatch_second_artifact_replaces_delivery",
+        "agent/tests/v2/ui/test_v2_agents_ui.py::test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact[omniweave]",
+        "agent/tests/v2/ui/test_workweb_queue.py::test_failed_send_enqueues_and_explicit_retry_reuses_the_key",
+        "agent/tests/v2/ui/test_workweb_people.py::test_people_rename_conflict_keeps_draft_and_switch_cleanup"
+      ]
+    },
+    "shared_checkout_comparison": {
+      "checked_date": "2026-12-06",
+      "candidate": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+      "shared_head": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+      "source_matches_frozen_manifest": true,
+      "bundle_verified": true,
+      "shared_working_tree_differences_in_source_scope": [],
+      "shared_working_tree_differences_other": [
+        "docs/v/STATUS.md",
+        "docs/v/WORKWEB_W17_2026-12-05.md",
+        "docs/v/evidence/workweb-w17-2026-12-05.json",
+        "docs/v/tasks.json"
+      ]
+    }
+  },
+  "candidate_before_terminal_fix": {
+    "candidate": "9e4c435858ae8a6d324e901047f4343561c98815",
+    "tree": "44a97caa9d5320e164bf13830d459db58b183251",
+    "base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+    "source_sha256": "e54d3380c3e6c0af618b3b07ac2611b6bb83306ddcc3e1ac3216e68d756da9d1",
+    "wheel_sha256": "d6fa3787e09050fed6a7c860884e47129fb04509b8010d9832122849055d145d",
+    "assets": 159,
+    "output": "output/w17-9bc83ab5",
+    "default_entry": "/workweb/",
+    "previous_candidate": "9aac6190449090ef7527c2848b265b18b5bc8185",
+    "collection": 9209,
+    "full_pytest": {
+      "state": "superseded_before_start",
+      "collected": 9209
+    },
+    "gate_assessment": null,
+    "strict_types": {
+      "filesAnalyzed": 521,
+      "errorCount": 0,
+      "warningCount": 0,
+      "informationCount": 0,
+      "timeInSec": 47.353
+    },
+    "packaged_business_ui": {
+      "tests": 11,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "passed": 11,
+      "seconds": 215.79
+    },
+    "same_wheel_docker_input": true,
+    "docker_runtime_verified": false,
+    "lifecycles": {
+      "installation": {
+        "state": "verified",
+        "data_kept": true,
+        "verified": true,
+        "restored_schema": null
+      },
+      "upgrade": {
+        "state": "verified",
+        "data_kept": null,
+        "verified": null,
+        "restored_schema": "v2_0067"
+      },
+      "linux-installation": {
+        "state": "verified",
+        "data_kept": true,
+        "verified": true,
+        "restored_schema": null
+      },
+      "linux-workweb": {
+        "state": "verified",
+        "data_kept": null,
+        "verified": null,
+        "restored_schema": null
+      }
+    },
+    "local_artifacts_sha256": {
+      "freeze.json": "79cd0456a5ea8f86403b22ed28057b255b783416f850bee35405f42480edacdc",
+      "candidate.bundle": "ad981dbffdb01a3224865811f6bdbc99d0690163e514d472728a1951b141636f",
+      "source.json": "77fd62ca5792ae6b9e29f458a922b2a8d2a239692dbd2b8ea186e82ac274af4a",
+      "package/evidence.json": "91093ec47c1e908d2ac83fe386dee2a683ccc7868acff295a482f253776b5e19",
+      "docker-context.json": "6a03e3c6e6426e6cdcc18ca3291dc86c886d9165b8c4e99960e51040b62042b5",
+      "collection.log": "cb441c1273b9976433e8e95349cd422e9d4c1756d466715a99e554c0c3378054",
+      "origin-preflight.xml": "002598a043f55eb735b747c1d11927c1512e3144374473be3bff3eafa87634ad",
+      "strict-types.json": "5ab0e8db59aff2abb37efe9de9168ce85a2d0d9f8f04e050f9c5154a6d1be6d7",
+      "frontend-node.log": "beb14c6b3400339554650144e2fd50889e3a627fb9212f62c1b91b90c24da456",
+      "ruff.log": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "python-format.log": "c6504aa890cff22e09e7986226cf7723ded9cae94fbf67d8c7009195907d2a7d",
+      "business-ui.xml": "f6c9e654a08d9af4e1506cf523c9d6838f988f5b9575d1768a27d0cfbcf74e44",
+      "installation.json": "e01ff8d03b4e4e8e816d12dfdd152b289b5280e00fbda79c812078092ca6dab8",
+      "upgrade.json": "6a7d9974e550f54c860c3c5f59d0a32ed78e70c5efbcbd512f58b9ffa6148c83",
+      "linux-installation.json": "254094fcd30a25ee2f075a92ae5253ce482741efe94d45259b1967e78ff0aa85",
+      "linux-workweb.json": "f2262ef7139303d17cafe9899ccc606f078ef649cb0848e6790ac17b8c747fe0",
+      "remote-tips.json": "5eef5aa823f49dd3f59ee3a09d1f7890becf9c86e6badc8b655ff7aaa1acda53",
+      "installation-attempt1.json": "9778737f06bd572c71b64f28d7eaee792d11d8ba6e6b5afec76bb7aa39b6ea4b",
+      "upgrade-attempt1.json": "3cc32068256fd4b152aaf7d2b12c7cadd5d87394bd73f85a4e11efa3cd81a96c",
+      "peer-trace.xml": "fb69ec6ad7861f716308a66b9f681346b656b5fe1c79f8d7f77ff864ef459237",
+      "peer-isolated.xml": "5609f883b76c319dd2d710b7526219e804e164bc4f63c5a95a1e37ac855e6b1a",
+      "peer-recheck.xml": "d6f660f6a7da08ea5f9d4f628a9553b90991db551535f53ee04a07eff89380fe",
+      "peer-citations.xml": "ad02cfa7bb4c10a62316ab1f65c6879c051114d84579fbed5921d9933e690d4a",
+      "edge-system-theme.json": "7add5b887fd2452a724f349568fb69531879a517b4348e15a1ccb243a9c0763a"
+    }
+  },
+  "terminal_close_regression": {
+    "raw_junit": {
+      "terminal-before-fix.xml": {
+        "tests": 1,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 0,
+        "passed": 0,
+        "seconds": 42.67
+      },
+      "terminal-fixed-callers.xml": {
+        "tests": 7,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 7,
+        "seconds": 58.6
+      },
+      "terminal-fixed-edge.xml": {
+        "tests": 1,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "passed": 1,
+        "seconds": 14.85
+      }
+    },
+    "output": "output/w17-9bc83ab5",
+    "sha256": {
+      "terminal-before-fix.xml": "a3c335a99340ab52a3ec5d6e36075a9d5d13bc13edc7835c67498d785ea9d858",
+      "terminal-fixed-callers.xml": "3fb81afe8a3d6bee00e5f08b7c4fee21007caaa23b1b02be110bbaaa842afbc6",
+      "terminal-fixed-edge.xml": "93b7dc98b739543272c1cb820f6741998eed62c6a13947de623d13a98499744c"
+    }
+  },
+  "handoff": {
+    "date": "2026-12-06",
+    "prompt": "docs/v/WORKWEB_HANDOFF_PROMPT.md",
+    "candidate": "3716d36b5e9eb3623604bec8494d1f57e9f739ad",
+    "development_scope": "W11–W17 implemented; WorkWeb is the default V2 browser entry",
+    "release_status": "offline gate not passed; original full suite contains four failures and 28 skips"
+  }
+}

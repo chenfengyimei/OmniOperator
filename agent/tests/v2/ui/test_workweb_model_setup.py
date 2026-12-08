@@ -74,16 +74,12 @@ def test_first_model_profile_create_probe_and_switch_roundtrip(ui_browser, workw
         # 新档案 API 回读逐字一致：模型 ID、凭据引用为空、凭据未登记也能建档。
         items = _get_json(page, f"{origin}/api/v1/agents", api_headers)["items"]
         agent_id = items[0]["id"]
-        configs = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations?kind=model", api_headers
-        )["items"]
+        configs = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations?kind=model", api_headers)["items"]
         created = [row for row in configs if row["name"] == "备用模型"]
         assert len(created) == 1
         created_id = created[0]["id"]
         assert created_id != default_id
-        profile = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations/{created_id}", api_headers
-        )
+        profile = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations/{created_id}", api_headers)
         assert profile["value"]["model"] == "fixture"
         assert profile["value"]["credential_ref"] == ""
         assert profile["value"]["base_url"] == ""
@@ -98,9 +94,7 @@ def test_first_model_profile_create_probe_and_switch_roundtrip(ui_browser, workw
         # 切换默认模型：实例设置回读逐字一致，页面回显同步。
         page.locator("#switch-model").click()
         expect(page.locator("#model-status")).to_contain_text("已切换", timeout=15000)
-        settings = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/settings", api_headers
-        )
+        settings = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/settings", api_headers)
         assert settings["value"]["model_profile_id"] == created_id
         assert page.locator("#model-select").input_value() == created_id
 
@@ -108,9 +102,7 @@ def test_first_model_profile_create_probe_and_switch_roundtrip(ui_browser, workw
         page.locator("#model-select").select_option(default_id)
         page.locator("#switch-model").click()
         expect(page.locator("#model-status")).to_contain_text("已切换", timeout=15000)
-        settings = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/settings", api_headers
-        )
+        settings = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/settings", api_headers)
         assert settings["value"]["model_profile_id"] == default_id
     finally:
         context.close()
@@ -139,14 +131,10 @@ def test_probe_refusal_path_and_credential_reference_registration(ui_browser, wo
 
         items = _get_json(page, f"{origin}/api/v1/agents", api_headers)["items"]
         agent_id = items[0]["id"]
-        configs = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations?kind=model", api_headers
-        )["items"]
+        configs = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations?kind=model", api_headers)["items"]
         created = [row for row in configs if row["name"] == "带凭据模型"]
         assert len(created) == 1
-        profile = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations/{created[0]['id']}", api_headers
-        )
+        profile = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations/{created[0]['id']}", api_headers)
         assert profile["value"]["credential_ref"] == "ui-test-key"
 
         # 保存配置即登记引用：凭据列表里出现这条引用（授权生命周期归 W05.3）。
@@ -156,7 +144,8 @@ def test_probe_refusal_path_and_credential_reference_registration(ui_browser, wo
         # 实例拒绝探测（409，如模型未启用或凭据未授权）时，页面如实显示拒绝而非静默成功。
         def refuse(route):
             route.fulfill(
-                status=409, content_type="application/json",
+                status=409,
+                content_type="application/json",
                 body=json.dumps({"detail": "Model is not ready: credential_unregistered"}),
             )
 
@@ -192,9 +181,7 @@ def test_model_edit_conflict_keeps_draft_until_rechecked(ui_browser, workweb_ser
 
         items = _get_json(page, f"{origin}/api/v1/agents", api_headers)["items"]
         agent_id = items[0]["id"]
-        configs = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations?kind=model", api_headers
-        )["items"]
+        configs = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations?kind=model", api_headers)["items"]
         created = [row for row in configs if row["name"] == "备用模型"]
         assert len(created) == 1
         profile_id = created[0]["id"]
@@ -206,9 +193,7 @@ def test_model_edit_conflict_keeps_draft_until_rechecked(ui_browser, workweb_ser
         expect(page.locator("#model-name")).to_have_value("备用模型", timeout=10000)
         page.locator("#model-name").fill("冲突草稿")
         page.locator("#model-cred-ref").fill("ui-draft-ref")
-        record = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations/{profile_id}", api_headers
-        )
+        record = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations/{profile_id}", api_headers)
         response = page.request.put(
             f"{origin}/api/v1/agents/{agent_id}/configurations/{profile_id}",
             headers=api_headers,
@@ -240,9 +225,7 @@ def test_model_edit_conflict_keeps_draft_until_rechecked(ui_browser, workweb_ser
         # 核对后再保存：成功且 API 回读逐字一致。
         page.locator("#model-create").click()
         expect(dialog).to_be_hidden()
-        final = _get_json(
-            page, f"{origin}/api/v1/agents/{agent_id}/configurations/{profile_id}", api_headers
-        )
+        final = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations/{profile_id}", api_headers)
         assert final["name"] == "冲突草稿"
         assert final["value"]["credential_ref"] == "ui-draft-ref"
         expect(page.locator("#model-status")).to_contain_text("已保存")

@@ -492,6 +492,31 @@ class ExtensionPackages:
 
         await self._execute(perform)
 
+    async def snapshot_status(self, agent_id: str, revision: Record) -> str:
+        """Read-only cache state for one revision; never creates, rebuilds or marks drift."""
+
+        def perform() -> str:
+            try:
+                if str(uuid.UUID(agent_id)) != agent_id:
+                    return "unavailable"
+                _, _, package_sha, _ = _check_revision(revision)
+                path = self._root / agent_id / package_sha
+                no_links(path)
+                if not path.exists():
+                    return "cache_missing"
+                self._verify(str(path), revision)
+                return "verified"
+            except BusinessError as exc:
+                if exc.code == "extension_snapshot_missing":
+                    return "cache_missing"
+                if exc.code == "extension_snapshot_drift":
+                    return "drift_confirmed"
+                return "unavailable"
+            except (OSError, ValueError, TypeError, KeyError, UnicodeError):
+                return "unavailable"
+
+        return await self._execute(perform)
+
     def _prepare(self, agent_id: str, revision: Record, payload: bytes) -> str:
         try:
             if str(uuid.UUID(agent_id)) != agent_id or ("agent_id" in revision and revision["agent_id"] != agent_id):

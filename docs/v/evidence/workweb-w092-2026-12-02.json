@@ -1,0 +1,48 @@
+{
+ "card": "W09.2",
+ "date": "2026-12-02",
+ "summary": "技能导入／导出、审阅启停、回滚与修订历史原生接入：文本技能区块新增操作行、修订历史分页、导入表单与通用确认对话框；状态决定绑定详情快照三件套；回滚重读详情同步正文。",
+ "files": {
+  "WorkWeb/ui/api.js": "2200b5f96294189a6245470fbb80dd933fab3af9815f8985d2b15462d584e559",
+  "WorkWeb/ui/app.js": "3f3bab1b291cf73bb6dd341867fd06614855d099a137fabb13f90c5959b244a3",
+  "WorkWeb/ui/index.html": "d8400270fcf35084e181d9d0078b59df8349cf7160c5a7a864965995082cf739",
+  "WorkWeb/ui/workspace.css": "9f616949102778d480916147d8772dc4100da2456e70fe3f20bc7e7cd817054a",
+  "WorkWeb/ui/feature-directory.json": "196155d03e1c9b9ccd50aa351922d595b73621b6922d505bf90b3ebf9d0275e2",
+  "WorkWeb/ui/feature-directory.js": "f933f8d10782a7eb04d1c78c5c8c1deaf0bcad9e315f9e667506c7ab50b55326",
+  "WorkWeb/ui/work-pages.js": "458c71a802a35c4089739f99ed32345ff57eefa709e1fa46f1ee7046802fbf08",
+  "WorkWeb/ui/configuration-page.js": "8b90d61927f7519a22daf8a78d5883f11d47f113243c0a4ff7dd287a0fc38acd",
+  "WorkWeb/ui/review-page.js": "dfb99242a8ed2ca5377d71f4b28f3503eecb4faf0f6afccfe39971a8e9196622",
+  "WorkWeb/ui/ticket-page.js": "2defcf737fad71132b854b568e0aab9e73b319039ae0b53eed56fe65f790276f",
+  "agent/tests/v2/ui/test_workweb_skills.py": "d856c8db9065abb16bba6039cd76ed5c1bff370f07223eee468bb65dccf64c08",
+  "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "08731bec859edc4b18395df5fa224f1b8e358af809f12d47a8831a54bbf1ed72",
+  "agent/tests/v2/ui/test_workweb_directory.py": "133de43ca613ced2cc62a3b204b7cabc344bab2820795ef271062d348fb136de",
+  "agent/tests/v2/ui/test_workweb_feature_destinations.py": "f5d37583fe8e33a06cf1f5d8cdc43fc8dc3f141893586aa6d6ad4d7898ae87ff",
+  "docs/v/WORKWEB_W092_2026-12-02.md": "1d2321238307fadc8287fb338864c5b5c69fd721e963374171fa3132596927a1",
+  "docs/v/WORKWEB_API_MAP.md": "e868b454aa6c421d7558f869290579647db1fedf33a2c90e667b02f1cbba3cc7",
+  "docs/v/WORKWEB_COVERAGE.md": "040f4260010a295700e804adb960f869e589f5a59a47d62a3ce484cffbca77b5",
+  "docs/v/WORKWEB_UI_ROADMAP.md": "63913e52d33d8d641c944fa9d35baf12c314af6d1457052f97864278e7cc930c",
+  "docs/v/WORKWEB_REMAINING_WORK.md": "5bfe5f2404a5568a46e76c102ba178a2cc4cf395981f316f85244790490b2e24",
+  "docs/v/HANDOFF.md": "f4c858fb23d6cd5dea75851c8cbe869ad47e729ceddc8218af5d845826f82ac9",
+  "docs/v/WORKWEB_HANDOFF_PROMPT.md": "2fa52f2756d24f5a43a396f787d02c72ea4b9accedab0f453861af7ac04a82e0",
+  "docs/v/tasks.json": "86656aa9d08438a462aa5a3e2783250e8507da406abae615febe7065c6a3938a"
+ },
+ "contracts": [
+  "PUT /skills/{id}/state {revision, state(enabled/disabled/archived), revision_id, manifest_sha256}：快照三件套不符 409；归档只能恢复为停用；最多 32 个启用 422。",
+  "POST /skills/{id}/rollback {revision, revision_id}：复制历史为新停用修订，不改写历史；修订不符/已归档 409；上限 128 修订 422。",
+  "POST /skills/import {object_id, format(markdown/zip), skill_id, revision}：导入即停用修订；更新绑定编辑修订（409 同保存）；文件集合校验 422；新技能重名 409 skill_name_exists。",
+  "POST /skills/{id}/export?revision_id：返回 {object_id, filename(名称-r内容修订.zip), sha256}；ZIP 正文经 GET /objects/{id}/content 下载。",
+  "GET /skills/{id}/history?after(修订号游标, 仅满页给 next_after)&limit≤50：行仅含元数据（修订号/时间/清单指纹），无正文。"
+ ],
+ "tests": {
+  "专项": "test_workweb_skills.py 6/6 通过 / 64.26s（W09.1 三项+W09.2 三项：状态机生命周期与 Esc 取消+409 重读；55 修订历史两页分页+回滚+409 再提交；导入新技能/422/409/导出 ZIP 文件名与 PK 头）",
+  "守卫": "54/54 通过 / 67.29s（legacy 阈值 66→60；目录可达性/旧页链接/promised 控件/缺失 id 命名四处的 legacy 样例从 skills.enable 换为 extensions.register）",
+  "调用方批次": "19 文件 177 项：172 过 + 5 项负载抖动（readonly/时序，与上轮不同文件不同用例）单独复跑均过（tickets 用例两次复跑过），未放宽断言",
+  "视觉": "Chromium 四视口三主题 12 张区块截图 + 审阅启用确认框整页截图 = 13 张，仅本机 output/w092-visual。"
+ },
+ "notes": [
+  "过程修复：回滚后编辑框残留旧头修订正文（回执不含 content）→ 成功路径重读详情同步；专项断言抓住。",
+  "共享工作区文件（feature-directory.json、destinations_ui/directory/destinations 三个守卫测试）指纹含其他会话在途修改。",
+  "版本 20261202sk2 同步 api/index/workspace/app 及三个页面模块；fd 链 json?v=18、fd.js?v=19、work-pages?v=27。",
+  "未新增路由、未改后端语义；插件来源/市场、授权停用、调用记录留 W09.3–W09.5。"
+ ]
+}

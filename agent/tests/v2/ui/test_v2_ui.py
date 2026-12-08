@@ -74,7 +74,7 @@ def test_credential_unknown_review_and_save_use_current_api(ui_browser, v2_serve
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -129,7 +129,7 @@ def test_workbench_chat_memory_and_theme(ui_browser, v2_server, width, theme):
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -355,7 +355,7 @@ def test_summary_and_erasure_are_visible_in_the_workbench(ui_browser, v2_server,
                 assert time.monotonic() < deadline, checked
                 time.sleep(0.09)
             assert checked["state"] == "succeeded", checked
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         page.locator("#sessions li", has_text="history 0").first.click()
@@ -405,7 +405,7 @@ def test_configuration_drafts_import_apply_and_export(ui_browser, v2_server, wid
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -504,7 +504,7 @@ def test_configuration_reload_waits_for_pending_write_and_agent_drafts_are_isola
     context = ui_browser.new_context(viewport={"width": 760, "height": 1000})
     try:
         page = context.new_page()
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(2)
@@ -555,7 +555,7 @@ def test_import_replacement_requires_explicit_draft_choice(ui_browser, v2_server
     context = ui_browser.new_context(viewport={"width": 390, "height": 1000})
     try:
         page = context.new_page()
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -602,7 +602,7 @@ def test_source_documents_revision_draft_import_search_and_erasure(ui_browser, v
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -697,7 +697,7 @@ def test_document_reload_waits_for_save_and_late_read_does_not_replace_selection
         base = f"{url}/api/v1/agents/{agent}/documents"
         one = page.request.post(base, headers=headers, data={"title": "One", "content": "first source"}).json()
         two = page.request.post(base, headers=headers, data={"title": "Two", "content": "second source"}).json()
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -739,7 +739,7 @@ def test_source_document_drafts_and_selection_are_isolated_across_agents(ui_brow
                     data={"title": f"Source {i}", "content": f"agent {i} source"},
                 ).json()
             )
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(2)
@@ -770,7 +770,7 @@ def test_source_document_delete_waits_for_index_rebuild_and_refresh(ui_browser, 
         source = page.request.post(
             base, headers=headers, data={"title": "Index race", "content": "isolated source"}
         ).json()
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -812,7 +812,7 @@ def test_schedules_drafts_revision_conflict_history_and_archive(ui_browser, v2_s
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -881,7 +881,7 @@ def test_schedule_drafts_are_isolated_across_agents(ui_browser, v2_server):
     context = ui_browser.new_context(viewport={"width": 1024, "height": 1000})
     try:
         page = context.new_page()
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(2)
@@ -920,7 +920,7 @@ def test_operational_metrics_and_diagnostic_download(ui_browser, v2_server, widt
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
         expect(page.locator("#agents option")).to_have_count(1)
@@ -978,7 +978,7 @@ def test_narrow_settings_navigation_closes_sessions_drawer(ui_browser, v2_server
     context = ui_browser.new_context(viewport={"width": 760, "height": 1000})
     try:
         page = context.new_page()
-        page.goto(url)
+        page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例").click()
         expect(page.locator("#agents option")).to_have_count(1)

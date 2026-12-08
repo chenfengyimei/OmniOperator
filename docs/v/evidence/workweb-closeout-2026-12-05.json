@@ -1,0 +1,134 @@
+{
+  "date_local": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "working_tree": "共享工作树内的未提交源码，保留其他会话修改。",
+  "workweb": {
+    "default": "/ -> /workweb/",
+    "legacy": [
+      "/v2/",
+      "/?page=skills",
+      "/#page=skills"
+    ],
+    "media": "W11.4–W11.5 七个原生目录入口，独立面板与工具页快捷入口",
+    "directory": {
+      "total": 165,
+      "native": 99,
+      "legacy": 41,
+      "gap": 11,
+      "pending": 3,
+      "compose": 6,
+      "readonly": 3,
+      "offline": 2
+    }
+  },
+  "validation": {
+    "affected_suite": {
+      "passed": 74,
+      "elapsed_seconds": 208.99,
+      "scope": "WorkWeb 媒体／图片／评审批次、四组目录守卫、首页／模型／无 Agent／主题、旧 V2 媒体、HTTP 和打包合同。",
+      "note": "该批开始于独立媒体面板调整前，最终媒体入口与受影响测试从最终工作树单独复验。"
+    },
+    "final_scoped": {
+      "passed": 12,
+      "elapsed_seconds": 70.18,
+      "scope": "媒体两条实走、评审批次三项、图片并发复现、原生控制与 API 调用、目录分组及首次默认入口。"
+    },
+    "race_probe": "用当前 app.js 的登记与回执函数控制响应顺序，确认并发附件不覆盖、限制四张、迟到报告不写到另一个会话。",
+    "browser": {
+      "name": "Microsoft Edge",
+      "version": "158.0.4370.45",
+      "local": "output/playwright/workweb-closeout/final",
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          760,
+          900
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "surfaces": [
+        "conversation",
+        "directory",
+        "media",
+        "settings"
+      ],
+      "count": 48,
+      "checks": [
+        "默认入口",
+        "无横向溢出",
+        "焦点返回",
+        "系统明暗切换",
+        "媒体标题和上传表单位于视口内"
+      ]
+    },
+    "package": {
+      "local": "output/workweb-closeout/final-package",
+      "artifact_sha256": {
+        "sdist/omnioperator-0.1.0-py3-none-any.whl": "5a60b14f233a814fd484097bb64ae0e96b5305d351f2a5f692945a286e54b8f2",
+        "sdist/omnioperator-0.1.0.tar.gz": "6313a2de1bf386fe48d4c96b8f9b28fef5194eb44467ac647752c45b317e96f0",
+        "direct/omnioperator-0.1.0-py3-none-any.whl": "5a60b14f233a814fd484097bb64ae0e96b5305d351f2a5f692945a286e54b8f2"
+      },
+      "assets": 149,
+      "sha256": "ded96e59aabc6bad3fd48a62c3ba3ec59c79e48172fb08a2d300a052d4a65dbb",
+      "chains": [
+        "direct wheel",
+        "sdist to wheel",
+        "isolated import"
+      ],
+      "v2": [
+        "packaged assets",
+        "default WorkWeb and legacy V2",
+        "isolated fresh schema",
+        "no V1 imports",
+        "clean shutdown"
+      ],
+      "v2_kernel_sha256": "159d6c5ecc01de0c659e7f3e4f2d39285a2e112e2a80ffe29c5d6870319b6c52"
+    },
+    "whole_repository": "未做冻结候选的全仓和正式发布验收。"
+  },
+  "source_sha256": {
+    "agent/src/omni/adapters/http.py": "44290420bcc80e30bea915bd1cec25d11bb081f591bcadfb150d1c52951e87b5",
+    "agent/src/omni/composition/http.py": "2d307744969b753e8f3d0cc17b90119f504f805953fb5decf283c8edc0d53dd8",
+    "agent/hatch_build.py": "ce0676a730cef9791c3954aa213d1adf32b4a134a24b3f5fa6cc95545986c6c0",
+    "agent/scripts/check_package.py": "6b7629fc2b36afc74c49170c376714b44a15987e8366643a30fad9b04ed34a20",
+    "WorkWeb/dev.py": "768c63d87c23328e242d7f115ddad0e9ee648500c25d6cf0e3c29ea06604b446",
+    "WorkWeb/ui/index.html": "e315d2dd5c1ac989d9a4a5634a965588763f09bd9f81684284226545a33c5197",
+    "WorkWeb/ui/workspace.css": "ebf73ccc3a7f5d08dc41151b4ea18437187d358bef55854f2ec807273f426ca6",
+    "WorkWeb/ui/app.js": "d56c0e3f5c686a2a81f5e7bc6f111c8bd9c7ca3338915d0593063f31764258f1",
+    "WorkWeb/ui/api.js": "ad8c63255f34bd035c8d29676cbe10569c7141ab16576a3b9805582b00d071e1",
+    "WorkWeb/ui/feature-directory.js": "c93bfed6a6bd4bb9d965d41cb0803fbcedb6146b5ab710b63d4fa6c67ad8a941",
+    "WorkWeb/ui/feature-directory.json": "67d642046b149aa679f86ca19220a4984fb968fe4f66a4ba728c5a319d925e57",
+    "WorkWeb/ui/work-pages.js": "0386ca213916cb947bf473262eaac6158913626a19262212e85d7c3bdf32f954",
+    "WorkWeb/ui/media-page.js": "d34270f412ad58cc0d5e6d41df38f7b0e5c308a3dd967e8ed85be3d6039b4930",
+    "WorkWeb/ui/review-page.js": "5300f88147f1fd0e32a9afa9660bf5d8b1dd2f5e53eec55c75008e83838c1953",
+    "WorkWeb/ui/ticket-page.js": "47ba81a8301ed2e85d04a93c0bf89f904a6632bca3f0e5cd6b23ff1f519e467c",
+    "WorkWeb/ui/configuration-page.js": "3ff16cba90ca5be63d76fd7449ed2db91941a76f7057b768d263013101a88adc",
+    "agent/tests/v2/http/test_v2_http.py": "64f9d9e0b9fe8d1146f6bac0db3ce3f8eb04a331b1fc0c4d6a173b996190e28e",
+    "agent/tests/v2/ui/test_workweb_media.py": "217a719e6affb426ef9294ce909e47927c27d80fe5bb624326db2ef6a736cf8f",
+    "agent/tests/v2/ui/test_workweb_images.py": "a82031c812f7dfb9923d5785f755f1b9922fb4eab8b4ed40d61bcb6a32cd5baa",
+    "agent/tests/v2/ui/test_workweb_review_batches.py": "327d1de019e28216c5dda23a28d3caef2349c135a68fbb43d5c46e03a6fbc2ef",
+    "agent/tests/v2/ui/test_workweb_ui.py": "2e7a184e23649df31f7335331a615db29e5f4867042e0fdeddeec3a3680d4aeb",
+    "agent/tests/v2/ui/test_workweb_directory.py": "0e2b6c2da30fa3401686dfe5e33e06f362c937fb9ee7da43d52f65fa33221f0b",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "e7d82cafb7e80d6ab83feb16ab5c7b83e66fa54e9f79d9deb57360e51c7f0af5",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "2fa335433c1d1e6643cdca991838252d14f3336754304780666393ddeb26654b",
+    "docs/v/WORKWEB_CLOSEOUT_2026-12-05.md": "153248315489ae4849c165f5d93c94e3cf8322dd2077d7ce9798453ff2695f5c"
+  },
+  "next": "W12 计划与投递。W17 保留集成、正式生命周期和同源发布验收。"
+}

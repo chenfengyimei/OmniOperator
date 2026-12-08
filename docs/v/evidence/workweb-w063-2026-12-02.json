@@ -1,0 +1,166 @@
+{
+  "date_local": "2026-12-02",
+  "timezone": "Asia/Shanghai",
+  "platform": "Windows",
+  "base_commit": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "branch": "master",
+  "source": "shared uncommitted worktree; W05.3-W06.2 and other sessions changes preserved",
+  "card": "W06.3",
+  "result": "scoped_worktree_passed",
+  "committed": false,
+  "pushed": false,
+  "backend_contract_changed": false,
+  "previous_evidence": "docs/v/evidence/workweb-w062-2026-12-01.json",
+  "existing_ui_files_changed_this_card": [
+    "WorkWeb/ui/api.js",
+    "WorkWeb/ui/app.js",
+    "WorkWeb/ui/index.html",
+    "WorkWeb/ui/work-pages.js",
+    "WorkWeb/ui/feature-directory.js",
+    "WorkWeb/ui/feature-directory.json"
+  ],
+  "new_ui_files": [
+    "WorkWeb/ui/review-page.js",
+    "WorkWeb/ui/review.css"
+  ],
+  "new_test": "agent/tests/v2/ui/test_workweb_reviews.py",
+  "catalog": {
+    "features": 165,
+    "actions": 209,
+    "backend_routes_added": 0,
+    "native_transition": "chat.action_review destination now native, catalog version bumped"
+  },
+  "validation": [
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_reviews.py::test_submit_binds_snapshot_and_keeps_original_unknown_intact",
+      "passed": 1,
+      "failed": 0,
+      "seconds": 11.37,
+      "scope": "first binding case; after fixing composite-key POST path, missing history_epoch in snapshot, and status/id assertions"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_reviews.py",
+      "passed": 7,
+      "failed": 0,
+      "seconds": 42.52,
+      "scope": "full review suite: snapshot binding, unknown preservation, 409 draft retention, unknown recheck then same-identity replay, two-agent late receipt isolation, evidence erasure, list/history pagination, ineligible read-only; multiple consecutive green batches"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_reviews.py",
+      "passed": 6,
+      "failed": 1,
+      "seconds": 45.49,
+      "scope": "batch with intermittent 'attempt to write a readonly database' (database_unavailable 503) matching the known resident-instance environment signature; failing nodeid passes on single rerun; pagination seeding moved to a single transaction to reduce exposure"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_feature_destinations.py agent/tests/v2/ui/test_workweb_api_parity.py",
+      "passed": 35,
+      "failed": 0,
+      "seconds": 2.42,
+      "scope": "catalog native transition, destination guard for action-review-submit, API parity for four routes"
+    },
+    {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_feature_destinations_ui.py agent/tests/v2/ui/test_workweb_directory.py",
+      "passed": 20,
+      "failed": 0,
+      "seconds": 73.34,
+      "scope": "destination buttons and directory page callers after index.html/app.js wiring"
+    },
+    {
+      "command": "uv run --no-sync ruff check agent/tests/v2/ui/test_workweb_reviews.py",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync ruff format agent/tests/v2/ui/test_workweb_reviews.py",
+      "result": "applied then rerun; suite green afterwards"
+    },
+    {
+      "command": "node --check on review-page.js/api.js/app.js/work-pages.js/feature-directory.js copies",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/task_status.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "uv run --no-sync python scripts/project_index.py --check",
+      "result": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed"
+    }
+  ],
+  "implementation_fixes_found_by_tests": [
+    "submit path concatenated agentId/actionId into one encoded action_id; now api.submitActionReview receives the plain action id",
+    "snapshot request omitted history_epoch (undefined dropped by JSON); now bound from the parsed detail",
+    "submitting lock did not release on agent/scope switch; suspend() now clears it while pending keeps the per-scope record"
+  ],
+  "visual": {
+    "tool": "local Chromium via Playwright",
+    "data": "isolated HTTP, offline seeded unknown action; no real providers",
+    "viewports": [
+      [
+        1280,
+        940
+      ],
+      [
+        900,
+        940
+      ],
+      [
+        760,
+        940
+      ],
+      [
+        520,
+        940
+      ]
+    ],
+    "themes": [
+      "light",
+      "dark",
+      "celadon"
+    ],
+    "surfaces": [
+      "reviews list + detail + form",
+      "native confirmation dialog"
+    ],
+    "samples": 24,
+    "horizontal_overflow": false,
+    "truncation_or_overlap": false,
+    "dialog_theme_tokens_follow": true,
+    "screenshots_local_only": "C:/Users/cy/AppData/Local/Temp/w063shots/"
+  },
+  "remote_heads_read_only": {
+    "origin": {
+      "master": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+      "v2": "b0e8accd86031002fc5a2ad119906d571537d359"
+    },
+    "github": {
+      "master": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+      "v2": "d4ce97ea09b029de73252d27776ff6e49b4fdb3f"
+    }
+  },
+  "source_sha256": {
+    "WorkWeb/ui/api.js": "4cc304e7412f9e78eb22226af80deadabf3d6e45e0a6d33d32b47a33deee4f3f",
+    "WorkWeb/ui/app.js": "9c7514125b1987e7071983663847c00f4d3834ee5c5c225c63d11ca7a63b3686",
+    "WorkWeb/ui/index.html": "2e4911dec6a764f884fba95ec2d09ef75b891d1275bd51141d7afae333bf90c6",
+    "WorkWeb/ui/work-pages.js": "5aa26e7bd8dd0d4d97a5a35d683ce39a48e728577a6f2f9fe301710ff73bb5d4",
+    "WorkWeb/ui/feature-directory.js": "87289388541d71999715a5578bcf031aa3ecffde129b92715a9c6bb03fa9e92d",
+    "WorkWeb/ui/feature-directory.json": "a5e1cf5e851e9c19efbdf3f65ff12a73787995d443b634246b051b9253c14d71",
+    "WorkWeb/ui/review-page.js": "777acd3bc6ee2f20bdcbe997c000576d0e9b7b5ee070e1bdbde3370b7995e778",
+    "WorkWeb/ui/review.css": "b002250622cf3e9479d2adb7d6aa6538ea4d87b7c4998475a8a6c54ddbb12152",
+    "agent/tests/v2/ui/test_workweb_reviews.py": "094075167af4a9c60708e30a6acfa659fdba4b4e8b35b92f9ccaf6e9f4b2973d",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "9f93041eb287b5509e84fc38b11cc57c973596ece31692c42ab48f66011c80b5",
+    "agent/tests/v2/ui/test_workweb_api_parity.py": "7741ae77fe909ad5e8b5cc3a9cf92c085dd592e6e45872c6dd39c05de23f09ea"
+  },
+  "not_validated": [
+    "current whole repository pytest",
+    "packaged default entry/install/upgrade/rollback",
+    "real providers/devices/external final delivery",
+    "72-hour acceptance",
+    "Edge browser (visual pass used Chromium; W06.2 used Edge)"
+  ],
+  "next": "W06.4 worker public detail / partial completion / artifact versions and revocation; W06.5 then W07-W17; W04.4 contract and vendor preset remain"
+}

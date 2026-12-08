@@ -1,0 +1,114 @@
+{
+  "card": "W11.3",
+  "date": "2026-12-03",
+  "summary": "视觉输入、来源及 Run 报告差集收口：图片能力主链路（composer 附件 4 张/16MiB/上传登记/发送带 image_ids/气泡缩略图/Run 图像报告）W04.2 已原生实现。本卡补齐两条缺口——①视觉来源：对象区块 image/* 对象「校验并附加到消息」（prepare 校验登记→进图片草稿→随消息发送），非图片对象按钮隐藏，404/422/503 分别提示，发送后可再次附加（prepare 幂等）；②vision.subagent 走 W11.2 compose 会话入口。chat.images/vision.input 转 native 收正目录过时描述。未新增路由、未改后端语义。",
+  "files": {
+    "WorkWeb/ui/api.js": "fc1b2abdd34a41d266bed7bcc872f742488ec2eed15406354df960d85cc8ff94",
+    "WorkWeb/ui/app.js": "72f611348ddf40206b512f12da151e5ae6614f62e67e297f9ea7568b71b9816e",
+    "WorkWeb/ui/index.html": "137ff3847b0b8e35386d59c442c72ada92dc81c745a84c5264de1b0ff1c59bec",
+    "WorkWeb/ui/feature-directory.json": "5d350b4b023cfdc1603a66e179d7395f8cac855fff09353cbcde6498707d5b7a",
+    "WorkWeb/ui/feature-directory.js": "88b8fa90753bed67cb75c6660bbd4a09eeeb87a441322ddfcb1d8eeabcb26139",
+    "WorkWeb/ui/work-pages.js": "bb5cb6816b2b7892ae8b2c451401f393669fecbc4e9c40a62d7c8326db111b38",
+    "WorkWeb/ui/configuration-page.js": "cefbc460e50bbf716a4b647910d658ca0822b4cc8bbf2c9f4b154433173516d8",
+    "WorkWeb/ui/review-page.js": "18647bf0cf7ba6e681ef69d2a8b5eeb81670977f45eef4eb1aea38d74f2c11bc",
+    "WorkWeb/ui/ticket-page.js": "4a1f2c6b45c5489da4c0a1488f7ce6220b454e15ab53fc105e83a18b69bbf55d",
+    "agent/tests/v2/ui/test_workweb_images.py": "f1126770b497f7d91cf63a4ddeba9af69986021e723db060e673222ea8b89fad",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "bddcd1141d3371f8741ee85998f69bf6c78d708fe5d756bede78b30bb8a46f94",
+    "output/w113_visual.py": "cf65a63a2f7a154adf9827e305ca56e819388ce2ea74873d1bd0cc710f9ad264",
+    "docs/v/WORKWEB_W113_2026-12-03.md": "772d89d0c8a03f3333031f408ab4fc60494de58055c54ebd1bf0b5e183ff2a02",
+    "docs/v/WORKWEB_API_MAP.md": "65e0e12ee494376f184d2c255e90c9ed3717f6c1882a788254d289aeed79716e",
+    "docs/v/WORKWEB_COVERAGE.md": "cd2203b795fd5874b480101551afbde75422fdf7954ea51663d0e384b34dbf30",
+    "docs/v/WORKWEB_UI_ROADMAP.md": "863662a2c9ee9ead425324fb305454295de81fc48763512f48b7fed673e5a22c",
+    "docs/v/WORKWEB_REMAINING_WORK.md": "38c9e4adad207b504318d76cfd3e9e7f856904f274c827aaea91ba0aa3efa7d5",
+    "docs/v/WORKWEB_HANDOFF_PROMPT.md": "610cea417fab7e63221d18318299def5d15feaa3c195f2cdb27bf1b67a2a90fc",
+    "docs/v/HANDOFF.md": "a027086f178ec77953aed23da925dcec51a926b82285c5c20a6383ae7ad55012",
+    "docs/v/STATUS.md": "789f18cf3077df7b5c03e66804c8cb116cc148ae4a260a4d78a60008a65c11f8",
+    "docs/v/tasks.json": "619f77c16fc68016b87b4dff4a741d3442eee42d9a47c3373e3b00944c3cca35"
+  },
+  "contracts": [
+    "POST /api/v1/agents/{agent_id}/images/{object_id}/prepare——对既有对象做图像校验登记（codec 校验 + image_register，sha256/bytes 与对象一致性核对）；非图像内容 422 image_invalid；返回登记记录（width/height/media_type/bytes/state）。同对象重复 prepare 幂等（元数据一致则返回既有行）。",
+    "POST /api/v1/agents/{agent_id}/images——上传即校验登记（≤16 MiB、503 upload_busy、408 超时），W04.2 已接，本卡登记已调用。",
+    "GET /api/v1/agents/{agent_id}/runs/{run_id}/images——运行图像报告（预算 used/budget + 各请求附加状态），W04.2 已接，本卡登记已调用。",
+    "feature-directory v27：chat.images → native（uploadImage/prepareImage/addImageDraft/attachSelectedImage，conversation/draft）；vision.input → native（runImages/showImageRunReceipt，conversation/composer-status）；vision.subagent pending → compose（回合内工具调用合同，问题必填+可选补充说明）；守卫 legacy 阈值 49→48。"
+  ],
+  "tests": {
+    "specialist": {
+      "file": "agent/tests/v2/ui/test_workweb_images.py",
+      "count": 4,
+      "result": "4/4 通过（34.34s；守卫组合轮 102.25s 二轮确认）",
+      "note": "新增：对象图片 prepare 附加闭环（真实上传 PNG/文本对象、文本按钮隐藏+422 直探 image_invalid、image_ids 随发送断言、verified reply、草稿清空后再次附加）；视觉子代理 compose 预填（空替位、不自动发送）。既有两项（上传发送链、气泡缩略图）回归通过。"
+    },
+    "guards": {
+      "files": [
+        "test_workweb_feature_directory.py",
+        "test_workweb_feature_destinations.py",
+        "test_workweb_feature_destinations_ui.py",
+        "test_workweb_directory.py"
+      ],
+      "count": 50,
+      "result": "50/50 通过",
+      "note": "chat.images/vision.input 转 native 经 native-calls 守卫核对（API_MAP 已登记 + api.js 方法存在）；legacy 阈值 49→48（chat.images 转出）。"
+    },
+    "callers": {
+      "files": [
+        "test_workweb_ui.py",
+        "test_workweb_objects.py",
+        "test_workweb_event_stream.py",
+        "test_workweb_queue.py"
+      ],
+      "count": 72,
+      "result": "69 过 + 3 项负载型抖动逐项复跑均过（未放宽断言）",
+      "note": "抖动项：dispatch_second_artifact_replaces_delivery（31.95s 偏慢）/settings_switches_the_real_model_profile/main_session_binding_failures_stay_in_real_state（ERROR 为 fixture 抖动附带）；均与图片路径无关。"
+    },
+    "visual": {
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "count": 13,
+      "files": [
+        "w113-attach-1024x768-celadon.png",
+        "w113-attach-1024x768-dark.png",
+        "w113-attach-1024x768-light.png",
+        "w113-attach-1440x900-celadon.png",
+        "w113-attach-1440x900-dark.png",
+        "w113-attach-1440x900-light.png",
+        "w113-attach-390x844-celadon.png",
+        "w113-attach-390x844-dark.png",
+        "w113-attach-390x844-light.png",
+        "w113-attach-768x1024-celadon.png",
+        "w113-attach-768x1024-dark.png",
+        "w113-attach-768x1024-light.png",
+        "w113-vision-compose-1440x900-light.png"
+      ],
+      "location": "output/w113-visual（仅本机）",
+      "script": "output/w113_visual.py",
+      "note": "对象区块附加按钮+状态行 12 张 + 视觉子代理 compose 表单 1 张。"
+    }
+  },
+  "notes": [
+    "测试侧修正（未改后端语义）：prepare 非图像 422 错误码为 image_invalid（application 层 image_protocol_invalid 仅在 codec 返回无效时）；对象卡片不含 id（sha256 前 12 位定位，顺序与上传无关）；上传对象须显式 Content-Type；fixture 模型带图发送须显式 image_policy（openai_low）；发送后草稿清空，重复附加是新登记。",
+    "prepare 的 wire 物化（data URL、低细节）由实例在派发时执行；UI 不重放参数与自由文本。",
+    "vision.subagent 真实子代理效果属回合能力合同与真实提供者验收。",
+    "无当前全仓、正式包、真实提供者/真机或集成发布验收；Edge 矩阵另验。剩余：W11.4 媒体上传/来源、W11.5 作业/取消/转写/帧/删除（守卫 legacy 样例挂 media.jobs）。"
+  ]
+}

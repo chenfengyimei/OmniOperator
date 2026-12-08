@@ -1,0 +1,371 @@
+{
+  "date": "2026-12-07",
+  "batch": [
+    "W19",
+    "W20",
+    "W21"
+  ],
+  "format": "workweb-w19-w21-candidate-evidence-1",
+  "candidate": {
+    "id": "w19w21-2026-12-07",
+    "candidate": "3d47cae22001178964beed3d9b9acbe88650a04c",
+    "tree": "9e09d699eadc21720142b2bdd9ce702003fb0141",
+    "base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+    "previous_candidate": "d6bf8d441a11d86a0af5e621395422350ffc6260",
+    "root": "D:\\xm\\OmniOperator",
+    "output": "D:\\xm\\OmniOperator\\output\\integration-w19w21-2026-12-07",
+    "bundle_sha256": "14b18a73812e6d135ff7e3c496d5540d1c94e7637829286f697da09f6d8fe1cc",
+    "source_sha256": "8b2aff4d10d3876505947874e2ed0f7903c7da0bd88f16d3161d1e57aecbcb11",
+    "changed_from_previous": [
+      "WorkWeb/ui/api.js",
+      "WorkWeb/ui/app.js",
+      "WorkWeb/ui/board.css",
+      "WorkWeb/ui/feature-directory.js",
+      "WorkWeb/ui/feature-directory.json",
+      "WorkWeb/ui/index.html",
+      "WorkWeb/ui/tokens.css",
+      "WorkWeb/ui/work-board.js",
+      "WorkWeb/ui/work-pages.js",
+      "WorkWeb/ui/workspace.css",
+      "agent/tests/v2/ui/test_workweb_context_page.py",
+      "agent/tests/v2/ui/test_workweb_mcp.py",
+      "agent/tests/v2/ui/test_workweb_ui.py",
+      "docs/v/HANDOFF.md",
+      "docs/v/STATUS.md",
+      "docs/v/WORKWEB_API_MAP.md",
+      "docs/v/WORKWEB_COVERAGE.md",
+      "docs/v/WORKWEB_DEVELOPMENT_PLAN_2026-12-07.md",
+      "docs/v/WORKWEB_HANDOFF_PROMPT.md",
+      "docs/v/WORKWEB_REMAINING_WORK.md",
+      "docs/v/WORKWEB_W17_2026-12-05.md",
+      "docs/v/WORKWEB_W18_2026-12-07.md",
+      "docs/v/WORKWEB_W19_W20_W21_2026-12-07.md",
+      "docs/v/evidence/workweb-w18-2026-12-07.json",
+      "docs/v/evidence/workweb-w19-w21-2026-12-07.json",
+      "docs/v/index/MODULES.md",
+      "docs/v/index/project.json",
+      "docs/v/tasks.json",
+      "web/ui/tokens.css"
+    ],
+    "additional_shared_work_excluded": [
+      "pytest-of-cy/"
+    ],
+    "note": "W19–W21 收尾候选：MCP 授权链接按服务器隔离、主 Run 本轮工具快照与六个既有会话预填入口、默认入口日常收口用例；同时并入另一会话的进展／任务看板视图（work-board.js/board.css 等，按其自身验证保留）。",
+    "bundle_bytes": 718540
+  },
+  "wheel": {
+    "file": "omnioperator-0.1.0-py3-none-any.whl",
+    "bytes": 3334656,
+    "sha256": "4c34457e0733b4da751c46107db0580b08c7299535a0a2ebba3014accfa52717",
+    "package_evidence": {
+      "path": "output/integration-w19w21-2026-12-07/package/evidence.json",
+      "sha256": "cf8c2b6a759ff4bdd5ec12bb676d161baf09762a4b9827ef37ff0a2620eedab7",
+      "bytes": 436
+    }
+  },
+  "full_suite": {
+    "collected": 9213,
+    "summary": "9185 passed, 28 skipped, 6 warnings in 4344.19s (1:12:24)",
+    "failed": 0,
+    "skipped": 28,
+    "skipped_note": "Windows 平台用例按设计跳过；闸门要求零跳过，结构上不可满足",
+    "seconds": 4344.19,
+    "artifacts": {
+      "junit": {
+        "path": "output/integration-w19w21-2026-12-07/full.xml",
+        "sha256": "0be53391ce68fd4cb36a61dc3cdb9be81308ed20d8ad611d0df04cfe8115c224",
+        "bytes": 1466837
+      },
+      "log": {
+        "path": "output/integration-w19w21-2026-12-07/full.log",
+        "sha256": "0ed7cea5c9878c1436147f54b6c1a44bc2edc5f5aab0b64a35bd55212b634cda",
+        "bytes": 13739
+      },
+      "collected": {
+        "path": "output/integration-w19w21-2026-12-07/collected.json",
+        "sha256": "e74f85dbe6532c29a6e2ccbf10bd2e4b886a6c8e2b47ecbe47d55fb1585a4092",
+        "bytes": 1110803
+      }
+    }
+  },
+  "gate": {
+    "assessment": {
+      "format": "omni-v2-candidate-assessment-1",
+      "source_sha256": "8b2aff4d10d3876505947874e2ed0f7903c7da0bd88f16d3161d1e57aecbcb11",
+      "ready_for_windows_offline_review": false,
+      "blockers": [
+        "full_pytest:ValueError:full_suite_has_failures_or_skips"
+      ],
+      "whole_v2_complete": false,
+      "production_release_ready": false,
+      "unverified_release_gates": [
+        "real_accounts",
+        "real_devices",
+        "native_desktop",
+        "72h",
+        "other_platforms"
+      ]
+    },
+    "manifest": {
+      "path": "output/integration-w19w21-2026-12-07/manifest.json",
+      "sha256": "34bb614143e2914f976be59aa87b7246182de1249be8ba2e9848787381240a8a",
+      "bytes": 1419
+    },
+    "reports": {
+      "full_pytest": {
+        "path": "output/integration-w19w21-2026-12-07/full_pytest-gate.json",
+        "sha256": "5ed875a432439c2892712e692e4fb064c7dbec4703be4e1effadc931b0836bd2",
+        "bytes": 979
+      },
+      "strict_types": {
+        "path": "output/integration-w19w21-2026-12-07/strict_types-gate.json",
+        "sha256": "f076bc07b2afe9cef5ecb86beff6019320269218db442b64e415ba261cf26616",
+        "bytes": 571
+      },
+      "ruff": {
+        "path": "output/integration-w19w21-2026-12-07/ruff-gate.json",
+        "sha256": "9ecf8d969fa3044e9f8b08f952992bc6f67ab4f9ecb7ffa668be5814f70c34d2",
+        "bytes": 427
+      },
+      "python_format": {
+        "path": "output/integration-w19w21-2026-12-07/python_format-gate.json",
+        "sha256": "569ee7cc791a603dcad0d4f1692728487f4fa3503549af51087a15c07472ea49",
+        "bytes": 571
+      },
+      "frontend": {
+        "path": "output/integration-w19w21-2026-12-07/frontend-gate.json",
+        "sha256": "748be4d867d76788c691dfe65c052d30a46af74eb1c9f929e72ed04ab7639fff",
+        "bytes": 591
+      },
+      "package": {
+        "path": "output/integration-w19w21-2026-12-07/package-gate.json",
+        "sha256": "f2abee9b60a49dcca56d75edbc4c667b2b5e5771e3562969bc13b3a94a3ec077",
+        "bytes": 1004
+      },
+      "windows_lifecycle": {
+        "path": "output/integration-w19w21-2026-12-07/windows_lifecycle-gate.json",
+        "sha256": "415aed19a8c9c64526b5c4e8b1d0a413a95da061941551ec751b41df14552ed2",
+        "bytes": 1216
+      },
+      "business_ui": {
+        "path": "output/integration-w19w21-2026-12-07/business_ui-gate.json",
+        "sha256": "48f69f14db30b21a8d12fd8e1aed5e645d2cdbcae89a68db0d89a2703d533ed5",
+        "bytes": 830
+      }
+    },
+    "source_snapshot": {
+      "path": "output/integration-w19w21-2026-12-07/source.json",
+      "sha256": "08fa45255b2839938383fd163c917c439341b027af6c3d0cad2717c599a3c936",
+      "bytes": 227845
+    }
+  },
+  "checks": {
+    "strict_types": {
+      "files": 521,
+      "errors": 0,
+      "warnings": 0,
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/strict-types.json",
+        "sha256": "d8eab689d1929efbaa8eb7e8496df428070882150ff6fb0001a62c086c9f2a97",
+        "bytes": 267
+      }
+    },
+    "ruff": {
+      "exit": 0,
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/ruff.log",
+        "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+        "bytes": 20
+      }
+    },
+    "python_format": {
+      "exit": 0,
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/python-format.log",
+        "sha256": "c6504aa890cff22e09e7986226cf7723ded9cae94fbf67d8c7009195907d2a7d",
+        "bytes": 30
+      }
+    },
+    "frontend": {
+      "modules": 115,
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/frontend-node.log",
+        "sha256": "1a335a31cf0108f5ad9e3873affaf589ab2392274292c2aed17052b5889d0d69",
+        "bytes": 38
+      }
+    },
+    "package": {
+      "assets": 161,
+      "wheel_sha256": "4c34457e0733b4da751c46107db0580b08c7299535a0a2ebba3014accfa52717",
+      "docker_context": {
+        "state": "verified",
+        "scope": "wheel built offline with explicit Dockerfile COPY inputs",
+        "wheel_sha256": "4c34457e0733b4da751c46107db0580b08c7299535a0a2ebba3014accfa52717",
+        "docker_runtime_verified": false
+      },
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/package.log",
+        "sha256": "a3e583c8c381f248fe13aadfc0f2409bc101f5f03a867ac5e75d9fe87bd086e4",
+        "bytes": 833
+      }
+    },
+    "windows_lifecycle": {
+      "fresh": {
+        "format": "omni-candidate-installation-check-1",
+        "platform": "win32",
+        "wheel_sha256": "4c34457e0733b4da751c46107db0580b08c7299535a0a2ebba3014accfa52717",
+        "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+        "installer_sha256": "7f334019c74be950ac8fd003d6add06dcb03cef3956c24c38ddda9fde98ab573",
+        "verified": true,
+        "state": "verified",
+        "operations": [
+          {
+            "phase": "base",
+            "state": "verified",
+            "pid": 88484,
+            "created": 1796619152.338699,
+            "stdout_bytes": 83,
+            "stdout_sha256": "490fa772810110c9806108aa5765a39bde2fcedba9b783ef06fdef176ce73d4f",
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          },
+          {
+            "phase": "install",
+            "state": "verified",
+            "pid": 56220,
+            "created": 1796619152.55513,
+            "stdout_bytes": 7826,
+            "stdout_sha256": "44b288608955cd0aaf1abdbeb05e3cf7f901acb30e03b338d53ce92b4edc3604",
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          },
+          {
+            "phase": "manager",
+            "state": "verified",
+            "pid": 96872,
+            "created": 1796619289.853427,
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stdout_bytes": 212,
+            "stdout_sha256": "acc684c608cfdf50cec22019bd75c6438e4f39f685375c2cf8c19dca3cd9f345",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          },
+          {
+            "phase": "candidate",
+            "state": "verified",
+            "pid": 51376,
+            "created": 1796619289.9245815,
+            "stdout_bytes": 372,
+            "stdout_sha256": "0f7a788897c717a00e681c529e9f7f80d32044dabe129feecfce7170be0f85f9",
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          },
+          {
+            "phase": "launcher",
+            "state": "verified",
+            "pid": 97784,
+            "created": 1796619289.996302,
+            "stdout_bytes": 875,
+            "stdout_sha256": "076f44ae7997a5d1c550898340db61a06b5be2e6fa42365098fb464c3a63e8b4",
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          },
+          {
+            "phase": "current",
+            "state": "verified",
+            "pid": 97344,
+            "created": 1796619291.399846,
+            "stdout_bytes": 645,
+            "stdout_sha256": "0a9168c00ec43e1c7fa96356180b5802e429a833dc997ca2c2da1aa8cea52d99",
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          },
+          {
+            "phase": "uninstall",
+            "state": "verified",
+            "pid": 96340,
+            "created": 1796619292.6899428,
+            "stdout_bytes": 317,
+            "stdout_sha256": "8b2ae5f513a3a41031bf1c477b8e3bb16c5d41752849e913fd062fb3717b347f",
+            "stderr_bytes": 0,
+            "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "returncode": 0,
+            "process_group_reclaimed": true
+          }
+        ],
+        "services_registered": false,
+        "real_account_model_device_actions": false,
+        "whole_v2_accepted": false,
+        "before_uninstall": {
+          "data_sha256": "f1889f37dc3e96f218f9be9fcc238258d66c2ca46072d28bdd3bc7562dca803a",
+          "backup_manifest_sha256": "0ecbc9ebd9d6d5cc205c29fad81a8947b9a2076d22dedb013be27426cc5e1fbb"
+        },
+        "uninstall_attempts": [
+          {
+            "attempt": 1,
+            "state": "verified"
+          }
+        ],
+        "base_omni_absent": true,
+        "isolated_environments": true,
+        "launcher_argv_and_environment_verified": true,
+        "data_sha256": "f1889f37dc3e96f218f9be9fcc238258d66c2ca46072d28bdd3bc7562dca803a",
+        "backup_manifest_sha256": "0ecbc9ebd9d6d5cc205c29fad81a8947b9a2076d22dedb013be27426cc5e1fbb",
+        "candidate_removed": true,
+        "data_kept": true
+      },
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/installation.json",
+        "sha256": "1b092c63087420273c3c7cbc959bc9dd54fceca2ce34f2e8590fedcea55a960f",
+        "bytes": 4205
+      }
+    },
+    "isolated_upgrade": {
+      "state": "verified",
+      "previous_schema": "v2_0067",
+      "target_schema": "v2_0068",
+      "restored_schema": "v2_0067",
+      "phases": 14,
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/upgrade.json",
+        "sha256": "6afb1190fbaa4ace8cee1eb413da42d9292858bc56146c659b21faa42009b025",
+        "bytes": 1944
+      }
+    },
+    "business_ui": {
+      "summary": "14 passed, 1 warning in 249.35s (0:04:09)",
+      "artifact": {
+        "path": "output/integration-w19w21-2026-12-07/business-ui.xml",
+        "sha256": "392379b1eeed6c7cdc2edaec9fd6d2c6c143d714e881c4bdb1b9b965b26319ae",
+        "bytes": 2092
+      }
+    }
+  },
+  "concurrent_work_preserved": {
+    "scope": "另一会话在同一共享工作树交付的进展／任务看板视图（work-board.js、board.css 等）已并入候选",
+    "verification": "由本候选的同源全量、目录守卫与包内业务测试覆盖；不宣称由本记录重新设计"
+  },
+  "unverified_release_gates": [
+    "real_accounts",
+    "real_devices",
+    "native_desktop",
+    "72h",
+    "other_platforms"
+  ],
+  "next": [
+    "按 RC、WIN、MAC、LINUX、SOAK 处理外部平台、真实账号设备与 72 小时回执",
+    "若需要新的发布候选，从本候选继续；共享工作树后续改动需重新冻结与全量"
+  ],
+  "local_output": "output/integration-w19w21-2026-12-07/"
+}

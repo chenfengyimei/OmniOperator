@@ -1,0 +1,114 @@
+{
+  "card": "W11.2",
+  "date": "2026-12-03",
+  "summary": "文件工作区／受管浏览器的带参数会话入口：file_tools.read/write/search 与 browser.navigate/act 五条 missing_contract 特性（合同只有回合内工具调用，无 HTTP 路由，旧 V2 也无入口）destination 从 pending 转 compose——功能目录详情渲染参数表单（文本框/多行域、可选字段空替位、必填校验聚焦），点「在主会话发起」先把当前草稿存回所属会话，再按模板替换参数预填主会话草稿并聚焦，不自动发送。未新增路由、未改后端语义。",
+  "files": {
+    "WorkWeb/ui/app.js": "2e4450d00a809616bc4474c512feaf00f64482582915a570f29720b028148f3e",
+    "WorkWeb/ui/index.html": "0642b60e8f7c1761c5f4ecb815769f5aa99a657d18da790cdc7e476d6730a41a",
+    "WorkWeb/ui/workspace.css": "50cbd601cabf7a9181d38affa2400b87a8882e6d6ff2b5fb2221eed3550c27b3",
+    "WorkWeb/ui/feature-directory.json": "bf7ddfa1fe5ac01ca6fdba73ceba0363ddd8feb9a4aa7ab1af4c225a7529af40",
+    "WorkWeb/ui/feature-directory.js": "299353d12d615f461b747526b32fd4e8dda8447d85ed092c7a769c1edd3d727c",
+    "WorkWeb/ui/work-pages.js": "a95eb4e6e8e4fa70fac1f297b1e30cfbc571f1f2e7f2d9359b10999242535ff3",
+    "WorkWeb/ui/api.js": "ca8c516b761e1322dbbd0e4ae5ae01943cf1e7ec27f802871e7533f46708b9dc",
+    "WorkWeb/ui/configuration-page.js": "361de4f7a9c6b6f40fb3cd2ee3b4e25124486ea45f2d7cd828d9eb5049c7b7f9",
+    "WorkWeb/ui/review-page.js": "331e1863fb06541d6c3d9d1a5a83be8f540cd5438535b4e7c3dcb925171c95ba",
+    "WorkWeb/ui/ticket-page.js": "fa9a16037257eaadb7ad12db1910e6acba006b0f798678ec817630a2ed8ad573",
+    "agent/tests/v2/ui/test_workweb_directory.py": "d7a345f0efa84fbab4e15037fd3dec8ab37ef450d269319a07df74bdd5753d33",
+    "agent/tests/v2/ui/test_workweb_feature_destinations.py": "32852b8df081911a615fc4a6e6d4af90e7ab489380650286a05100707165918d",
+    "agent/tests/v2/ui/test_workweb_feature_destinations_ui.py": "cab2158d4ad8157b61a94a6ab0d2723c51ff772b1232300a4f64b3338bf2894f",
+    "output/w112_visual.py": "97834c29d85ef88a64e6cef18414faf25eb3f0f3439c9429d63dc4830d3aef30",
+    "docs/v/WORKWEB_W112_2026-12-03.md": "79707a7ec0bd67d3c65d769bba4dc9e11b8e58ac9ae0dff1c6bbbfa7be226add",
+    "docs/v/WORKWEB_COVERAGE.md": "659f48f6c0c762fdcef0e8fe5c3962a5f7ffc6799e0faa3e5b99d7fe54dc65c1",
+    "docs/v/WORKWEB_UI_ROADMAP.md": "161c76abb3f9744ea2619ec1a99c819115c2997ff8d28832c54642aa2a3546e3",
+    "docs/v/WORKWEB_REMAINING_WORK.md": "ec6f006c7d559f85f4cc898cb3873270535d6a7037a65c9c10ab39517d704b8d",
+    "docs/v/WORKWEB_HANDOFF_PROMPT.md": "f1294b34b46fa61a7ff2c63b88c4221b2827540cf2907ee3d734930da173a75a",
+    "docs/v/HANDOFF.md": "6e53605b1edbae3382cce760ac63569cd2cb5ef6917a862ac2c4653200507eac",
+    "docs/v/STATUS.md": "306c9da2a05d1bd6f03e5af95309bd3df637502158909e6ae45806a82e029cb1",
+    "docs/v/tasks.json": "4e53e86f7eae2d63a02bc0b82e9b78f1569650ed9fc2ae4ae7ca007de4ea6c3c"
+  },
+  "contracts": [
+    "feature-directory v26：顶层 destination_kinds 公布 compose（带参数会话入口：目录里填参数预填主会话草稿，确认后才发送）；五条特性 pending → compose（how 执行方式 / fields 参数定义（label/placeholder/multiline/empty 可选替位）/ template 模板 / readback 回读说明）。",
+    "work-pages directoryDestination compose case：安全 DOM（createElement，无 innerHTML）；必填为空提示「请先填写：<字段>」并聚焦，不跳转不发请求。",
+    "app.goToFeaturePanel 第 4 参 compose：先存回当前草稿（drafts 映射，沿既有草稿所有权惯例），模板逐参替换预填 #draft，聚焦不发送。"
+  ],
+  "tests": {
+    "specialist": {
+      "file": "agent/tests/v2/ui/test_workweb_directory.py",
+      "test": "test_compose_entry_prefills_the_draft_without_sending",
+      "result": "通过（单跑 6.86s，守卫组两轮亦含）",
+      "note": "表单渲染（执行方式/回读说明）、空参数校验（URL 不变不发请求）、模板参数替换预填、不自动发送（断言无用户消息气泡）、旧草稿存回、可选字段空替位（全工作区）、详情重建输入框清空。"
+    },
+    "guards": {
+      "files": [
+        "test_workweb_feature_directory.py",
+        "test_workweb_feature_destinations.py",
+        "test_workweb_feature_destinations_ui.py",
+        "test_workweb_directory.py"
+      ],
+      "count": 50,
+      "result": "50/50 通过",
+      "duration_s": 69.81,
+      "note": "DESTINATION_KINDS 常量加 compose；pending UI 守卫样例 browser.navigate→chat.history_paging（剩余 pending：chat.history_paging / vision.subagent / protocol.oauth_callback / runtime_tools）。"
+    },
+    "callers": {
+      "files": [
+        "test_workweb_ui.py",
+        "test_workweb_event_stream.py",
+        "test_workweb_configuration.py",
+        "test_workweb_objects.py"
+      ],
+      "count": 86,
+      "result": "83 过 + 3 项负载型抖动逐项复跑均过（未放宽断言）",
+      "note": "抖动项：dispatch_second_artifact_replaces_delivery（复跑两次均过，31.96s 偏慢）/settings_creates_a_model_and_switches_to_it / run_chain_shows_tier_summary_and_tool_duration（均与 compose 无关路径）。"
+    },
+    "visual": {
+      "viewports": [
+        [
+          1440,
+          900
+        ],
+        [
+          1024,
+          768
+        ],
+        [
+          768,
+          1024
+        ],
+        [
+          390,
+          844
+        ]
+      ],
+      "themes": [
+        "light",
+        "dark",
+        "celadon"
+      ],
+      "count": 13,
+      "files": [
+        "w112-compose-1024x768-celadon.png",
+        "w112-compose-1024x768-dark.png",
+        "w112-compose-1024x768-light.png",
+        "w112-compose-1440x900-celadon.png",
+        "w112-compose-1440x900-dark.png",
+        "w112-compose-1440x900-light.png",
+        "w112-compose-390x844-celadon.png",
+        "w112-compose-390x844-dark.png",
+        "w112-compose-390x844-light.png",
+        "w112-compose-768x1024-celadon.png",
+        "w112-compose-768x1024-dark.png",
+        "w112-compose-768x1024-light.png",
+        "w112-compose-prefilled-1440x900-light.png"
+      ],
+      "location": "output/w112-visual（仅本机）",
+      "script": "output/w112_visual.py",
+      "note": "12 张 compose 表单 + 1 张预填成功路径（草稿为模板替换结果、输入框聚焦、无发送气泡）。"
+    }
+  },
+  "notes": [
+    "reach 保持 missing_contract：入口落地不改变「无 HTTP 合同」的事实；destination.kind=pending 的语义（待合同）已由 compose 承接（有可用入口但合同仍为回合内工具调用）。",
+    "真实工具效果（browser_navigate 真开网页、files_write 真写盘）属回合能力合同与真实提供者验收；离线闸门下只验证预填与发送链路。",
+    "无当前全仓、正式包、真实提供者/真机或集成发布验收；Edge 矩阵另验。剩余：W11.3 视觉输入与 Run 报告、W11.4 媒体上传/来源、W11.5 作业/取消/转写/帧/删除（守卫 legacy 样例挂 media.jobs）。"
+  ]
+}
