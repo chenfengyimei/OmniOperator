@@ -15,7 +15,7 @@ import os
 import shutil
 import subprocess
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import cast
 from uuid import UUID
@@ -339,7 +339,7 @@ class WorkerWorkspaces:
         }
 
     async def materialize_verification(
-        self, run_id: str, repo: str, baseline: str, patches: list[dict[str, JSON]]
+        self, run_id: str, repo: str, baseline: str, patches: Sequence[Mapping[str, JSON]]
     ) -> dict[str, JSON]:
         """Create the verification copy and apply the pending patches without merging them."""
         prepared = await self.prepare_repository(run_id, repo, baseline)

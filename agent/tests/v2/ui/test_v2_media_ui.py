@@ -29,9 +29,6 @@ from omni_test_support.v2.media_ui import (
     expect as expect,
 )
 from omni_test_support.v2.media_ui import (
-    http_app as http_app,
-)
-from omni_test_support.v2.media_ui import (
     media_server as media_server,
 )
 from omni_test_support.v2.media_ui import (

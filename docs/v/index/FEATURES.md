@@ -36,6 +36,7 @@
 | [V1 社区插件](#feature-v1-plugins) | V1 | 旧版插件、V1插件、社区插件 |
 | [独立 omni-qq](#feature-v1-qq) | V1 | omni-qq、V1QQ、独立QQ |
 | [共享开发基础设施](#feature-project-index) | 共享 | 索引、项目地图、目录、文件地图 |
+| [Hooks 生命周期与回执](#feature-hooks) | V2 | hooks、钩子、Hook 订阅、回执 |
 
 <a id="feature-extensions"></a>
 
@@ -385,7 +386,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/src/omni/adapters/persistence/migrations/versions/v0063.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0063.py)
 - [agent/src/omni/adapters/persistence/migrations/versions/v0064.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0064.py)
 - [agent/src/omni/adapters/persistence/omniweave_jobs.py#OmniWeaveJobRepositories.omniweave_job_settle](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py#L308)
-- [agent/src/omni/adapters/persistence/omniweave_delivery.py#OmniWeaveDeliveryRepositories.omniweave_finish_delivery](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py#L660)
+- [agent/src/omni/adapters/persistence/omniweave_delivery.py#OmniWeaveDeliveryRepositories.omniweave_finish_delivery](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py#L669)
 - [agent/src/omni/adapters/persistence/omniweave_mailbox.py#OmniWeaveMailboxRepositories._owa_peer_citations](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py#L163)
 - [agent/src/omni/adapters/persistence/omniweave_goals.py#prior_goal_blocker](../../../agent/src/omni/adapters/persistence/omniweave_goals.py#L68)
 - [agent/src/omni/adapters/persistence/omniweave_artifacts.py#OmniWeaveArtifactRepositories.omniweave_artifact_read](../../../agent/src/omni/adapters/persistence/omniweave_artifacts.py#L261)
@@ -1499,7 +1500,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/operations/test_v2_schema_release
 
 **组装点**
 
-- [agent/src/omni/composition/cli.py#parser](../../../agent/src/omni/composition/cli.py#L148)
+- [agent/src/omni/composition/cli.py#parser](../../../agent/src/omni/composition/cli.py#L155)
 - [agent/src/omni/composition/commands/deployment.py#run_release](../../../agent/src/omni/composition/commands/deployment.py#L192)
 - [agent/src/omni/composition/releases.py](../../../agent/src/omni/composition/releases.py)
 - [agent/src/omni/composition/service_control.py](../../../agent/src/omni/composition/service_control.py)
@@ -1672,4 +1673,61 @@ uv run --no-sync pytest -q -n 0 agent/tests/test_qq.py agent/tests/test_qq_scope
 
 ```powershell
 uv run --no-sync pytest -q -n 0 agent/tests/test_feature_navigation.py agent/tests/test_project_catalog.py
+```
+
+<a id="feature-hooks"></a>
+
+## Hooks 生命周期与回执 (hooks · V2)
+
+查看、编辑、启停、回滚与试运行 Hook 订阅，并读取修订历史与最近回执。
+
+工作台页面 hooks
+
+**从这里读**
+
+- [agent/src/omni/adapters/http_routes/extensions.py#extensions_router.hook_create](../../../agent/src/omni/adapters/http_routes/extensions.py#L71)
+- [agent/src/omni/adapters/http_routes/extensions.py#extensions_router.hook_dry_run](../../../agent/src/omni/adapters/http_routes/extensions.py#L103)
+
+**领域规则**
+
+- [agent/src/omni/domain/hooks.py](../../../agent/src/omni/domain/hooks.py)
+
+**应用服务**
+
+- [agent/src/omni/application/hooks.py](../../../agent/src/omni/application/hooks.py)
+
+**适配器与仓储**
+
+- [agent/src/omni/adapters/persistence/hook_repository.py](../../../agent/src/omni/adapters/persistence/hook_repository.py)
+
+**组装点**
+
+- [agent/src/omni/composition/features/hooks.py#install_hooks](../../../agent/src/omni/composition/features/hooks.py#L22)
+
+**界面**
+
+- [WorkWeb/ui/panels/hooks.js](../../../WorkWeb/ui/panels/hooks.js)
+- [WorkWeb/ui/owner-panels.js](../../../WorkWeb/ui/owner-panels.js)
+
+**合同与手册**
+
+- [docs/v/reference/EXTENDING.md](../../../docs/v/reference/EXTENDING.md)
+
+**专项测试**
+
+- [agent/tests/v2/integrations/test_v2_hooks.py](../../../agent/tests/v2/integrations/test_v2_hooks.py)
+- [agent/tests/v2/core/test_v2_hooks_contract.py](../../../agent/tests/v2/core/test_v2_hooks_contract.py)
+- [agent/tests/v2/ui/test_workweb_hooks.py](../../../agent/tests/v2/ui/test_workweb_hooks.py)
+
+**改动影响**　订阅变更影响后续工具派发、动作结算与运行结束时的观察行为；新订阅默认停用，失败按回执如实显示。
+
+**相关功能**
+
+- 可执行插件 (extensions, V2)　为当前 Agent 登记可信 Python 包，按包指纹和工具授权，在受管宿主调用。
+- Agent 运行内核 (kernel, V2)　接收回合，组装工具、模型调用与动作审批，记录结果。
+
+**专项命令**
+
+```powershell
+uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_hooks.py agent/tests/v2/core/test_v2_hooks_contract.py agent/tests/v2/ui/test_workweb_hooks.py
 ```

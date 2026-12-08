@@ -2,7 +2,7 @@
 
 > **全仓严格类型尚未完成。** 本文件记录已纳入 strict 的模块、当前基线例外与推进规则；默认入口为V2（Windows离线候选），真实平台与整个V2仍待验收。
 
-当前显式清单为 521 个文件，包含能力注册表、提供者、业务功能安装器和 OWA 调度链路。下方历史基线按当时的提交保留。
+当前显式清单为 522 个文件（2026-12-09 归档批加入 `adapters/workweb_assets.py`），包含能力注册表、提供者、业务功能安装器和 OWA 调度链路。下方历史基线按当时的提交保留。
 
 
 ## 1. 门禁
@@ -472,6 +472,7 @@ strict 配置显式将 `agent/src` 加入导入根，隔离源码副本也解析
 | `agent/src/omni/adapters/bilibili.py` | Bilibili 网关：类型化有界读取、授权凭据、单次发布与取消回收 |
 
 | `agent/src/omni/adapters/http.py` | HTTP 适配器：Record 端口、原 Pydantic schema 的 Payload、泛型输入工厂及路由边界 |
+| `agent/src/omni/adapters/workweb_assets.py` | WorkWeb 发行资源清单（发布资源名、包内文件集合与入口判定；不执行 I/O） |
 | `agent/src/omni/adapters/http_routes/__init__.py` | HTTP 严格请求基类 |
 | `agent/src/omni/adapters/http_routes/action_reviews.py` | 动作核查历史和决定 |
 | `agent/src/omni/adapters/http_routes/extensions.py` | 插件 HTTP 接口 |

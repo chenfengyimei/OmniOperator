@@ -329,10 +329,12 @@ class ContextService:
         # The bounded model summary alone may drop the original request or explicit
         # constraints; persist the deterministic anchors next to the recent complete rounds.
         carry = await self._db.read(lambda u: u.project_handoff_carry(agent_id, run_id))
-        carry_constraints = [str(item) for item in (carry.get("constraints") or []) if str(item).strip()]
+        raw_constraints = cast(list[str], carry.get("constraints") or [])
+        carry_constraints = [str(item) for item in raw_constraints if str(item).strip()]
         extracted = constraints_in(compressible)
         constraints = list(dict.fromkeys([*carry_constraints, *extracted]))[:8]
-        open_items = [str(item) for item in (carry.get("open_items") or []) if str(item).strip()]
+        raw_open_items = cast(list[str], carry.get("open_items") or [])
+        open_items = [str(item) for item in raw_open_items if str(item).strip()]
         messages[head_end:cut] = [
             {
                 "role": "user",

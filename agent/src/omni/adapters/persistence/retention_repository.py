@@ -113,7 +113,7 @@ class RetentionRepositories(DeliveryRepositories):
                 .values(state="cancelled")
             )
             self.audit(agent_id, "context.invalidated", session_id, {"floor_seq": session["next_seq"]})
-        self.project_handoff_scrub_sessions(agent_id, sessions)
+        cast(UnitOfWork, self).project_handoff_scrub_sessions(agent_id, sessions)
         return derived
 
     def _memory_sessions(self, agent_id: str, memory_id: str) -> set[str]:

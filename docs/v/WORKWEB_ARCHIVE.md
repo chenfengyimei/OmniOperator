@@ -25,7 +25,8 @@ WorkWeb 是 OmniOperator 的工作台。Windows 下双击 `start.bat`，或运�
 
 2026-12-08 至 12-09，Windows，任务分支 `workweb-only`，起点 `0bd67365`。
 
-- 135 份归档文件与来源提交核对一致。WorkWeb 迁入 13 个业务面板及依赖模块。
+- 135 份归档文件与来源提交核对一致。WorkWeb 迁入 13 个业务面板及依赖模块；2026-12-09 验收复核再从 FIX-07 恢复 `panels/hooks.js` 与目录/页面入口，共 14 个业务面板。
+- 2026-12-09 验收复核发现合并 `50714bb5` 时 WorkWeb 侧丢失三项 v2 功能：FIX-07 Hooks 工作台入口、DEV-01 Run 详情「工程交付」投影、DEV-09 工作区「开发队列」摘要。已按 v2 侧 `f51846ae` 内容恢复到现行 WorkWeb 结构，目录 v38 补回 `automation.hooks`（174 项）；对应浏览器与专项用例通过。
 - WorkWeb、入口、功能目录和 HTTP 专项 85 项通过，204.53 秒。发布、启动和历史兼容专项 280 项通过，272.93 秒。引导、容器配方、指纹和历史客户端补核 27 项通过，24.01 秒。
 - Windows 隔离实例实测 `start.bat` 与本机已安装的 `omni-web` 均提供 WorkWeb。Edge 覆盖四种视口和白色、深色、青瓷三套主题，共 38 张前后截图。令牌页在 1440px 和 390px 复验。截图仅存本机 `output/playwright/workweb-only-0988f046/`。
 - 直接 wheel 和 sdist 转 wheel 的 50 份资源一致，通过隔离启动与旧资源拒绝访问检查。资源清单 SHA-256 为 `15f206f7bfb4a73d921262cd550ad2dfc1db64c5a4318455aa36a8325a043ea0`。

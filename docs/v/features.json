@@ -1505,5 +1505,55 @@
         "agent/tests/test_project_catalog.py"
       ]
     }
+  },
+  {
+    "id": "hooks",
+    "name": "Hooks 生命周期与回执",
+    "aliases": [
+      "hooks",
+      "钩子",
+      "Hook 订阅",
+      "回执"
+    ],
+    "version": "V2",
+    "purpose": "查看、编辑、启停、回滚与试运行 Hook 订阅，并读取修订历史与最近回执。",
+    "impact": "订阅变更影响后续工具派发、动作结算与运行结束时的观察行为；新订阅默认停用，失败按回执如实显示。",
+    "pages": [
+      "hooks"
+    ],
+    "related": [
+      "extensions",
+      "kernel"
+    ],
+    "refs": {
+      "entry": [
+        "agent/src/omni/adapters/http_routes/extensions.py#extensions_router.hook_create",
+        "agent/src/omni/adapters/http_routes/extensions.py#extensions_router.hook_dry_run"
+      ],
+      "domain": [
+        "agent/src/omni/domain/hooks.py"
+      ],
+      "application": [
+        "agent/src/omni/application/hooks.py"
+      ],
+      "adapters": [
+        "agent/src/omni/adapters/persistence/hook_repository.py"
+      ],
+      "composition": [
+        "agent/src/omni/composition/features/hooks.py#install_hooks"
+      ],
+      "ui": [
+        "WorkWeb/ui/panels/hooks.js",
+        "WorkWeb/ui/owner-panels.js"
+      ],
+      "contracts": [
+        "docs/v/reference/EXTENDING.md"
+      ],
+      "tests": [
+        "agent/tests/v2/integrations/test_v2_hooks.py",
+        "agent/tests/v2/core/test_v2_hooks_contract.py",
+        "agent/tests/v2/ui/test_workweb_hooks.py"
+      ]
+    }
   }
 ]

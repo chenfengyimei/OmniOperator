@@ -176,7 +176,7 @@ def _verification_files(workspace: str, paths: list[str]) -> dict[str, str]:
     return versions
 
 
-async def _page_evidence(page: "Page", text: str | None = None) -> dict[str, object]:
+async def _page_evidence(page: "Page", text: str | None = None) -> dict[str, JSON]:
     """Bounded page fingerprint for Run/action evidence; the model sees the text separately."""
     body = text if text is not None else (await page.locator("body").inner_text())[:80_000]
     return {
@@ -487,9 +487,9 @@ class Worker:
             raise ValueError("Provide up to eight bounded workspace verification paths")
         paths = cast(list[str], verify_paths)
         targets = [_file_target(workspace, workspace_path(workspace, path)) for path in paths]
-        receipt = {
+        receipt: dict[str, JSON] = {
             "cwd": _file_target(workspace, cwd),
-            "check_targets": targets,
+            "check_targets": cast(list[JSON], targets),
             "argv_sha256": hashlib.sha256(json.dumps(argv, ensure_ascii=False).encode("utf-8")).hexdigest(),
         }
         before = _verification_files(workspace, paths)
@@ -696,7 +696,7 @@ class Worker:
             "truncated": bool(facts["truncated"]) or bool(status["truncated"]),
         }
         branch = str(facts["branch"] or ("detached" if data["detached"] else "未知"))
-        change_count = int(facts["change_count"])
+        change_count = cast(int, facts["change_count"])
         lines = [
             f"仓库基线 {facts['baseline'] or '（空仓库）'} · 分支 {branch} · 工作树 {data['worktree_kind']} · "
             + ("工作区干净" if change_count == 0 else f"{change_count} 项未提交改动")
@@ -724,15 +724,15 @@ class Worker:
                 Effect.NONE,
                 error_code="invalid_revision",
             )
-        raw_paths = args.get("paths", [])
-        if not isinstance(raw_paths, list) or len(raw_paths) > repository_tools.MAX_PATHS:
+        raw_paths: object = args.get("paths", [])
+        if not isinstance(raw_paths, list) or len(cast(list[object], raw_paths)) > repository_tools.MAX_PATHS:
             return ActionResult(
                 Outcome.ERROR,
                 "paths 最多 8 个仓库相对路径",
                 Effect.NONE,
                 error_code="invalid_pathspec",
             )
-        paths = [repository_tools.valid_pathspec(item) for item in raw_paths]
+        paths = [repository_tools.valid_pathspec(item) for item in cast(list[object], raw_paths)]
         if any(not path for path in paths):
             return ActionResult(
                 Outcome.ERROR,
@@ -755,7 +755,7 @@ class Worker:
             base,
         ]
         if paths:
-            command.extend(["--", *cast(list[str], paths)])
+            command.extend(["--", *paths])
         diff = await self._git(root, command, timeout_s=30.0)
         if diff["code"] != 0:
             return self._repo_failure(diff, "读取仓库差异失败")
@@ -775,7 +775,7 @@ class Worker:
             "（已截断）" if truncated else ""
         )
         text = summary + "\n" + patch if patch else summary + "\n（没有差异）"
-        return ActionResult(Outcome.OK, text, Effect.NONE, data=cast(dict[str, JSON], data))
+        return ActionResult(Outcome.OK, text, Effect.NONE, data=data)
 
     async def _repo_worktree(
         self, root: Path, args: dict[str, Any], context: dict[str, Any], effects: Effects
@@ -942,7 +942,7 @@ class Worker:
             patch_sha256=repository_tools.patch_digest(patch),
         )
         text = (
-            f"已应用补丁 {data['patch_sha256'][:16]} · 基线 {expected} · 变更 {len(patch_paths)} 个文件："
+            f"已应用补丁 {str(data['patch_sha256'])[:16]} · 基线 {expected} · 变更 {len(patch_paths)} 个文件："
             + "、".join(patch_paths[:12])
         )
         return ActionResult(
@@ -950,7 +950,7 @@ class Worker:
             text,
             Effect.APPLIED,
             verification=repository_tools.patch_digest(patch),
-            data=cast(dict[str, JSON], data),
+            data=data,
         )
 
     async def _repo(self, name: str, args: dict[str, Any], context: dict[str, Any], effects: Effects) -> ActionResult:
@@ -1057,7 +1057,7 @@ class Worker:
                 )
             end = offset + limit
             body = text[offset:end]
-            data = cast(dict[str, JSON], await _page_evidence(page, body))
+            data = await _page_evidence(page, body)
             if args or end < len(text):
                 data.update(offset=offset, next_offset=end if end < len(text) else None)
             return ActionResult(Outcome.OK, body, data=data)

@@ -5,10 +5,11 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any, cast
 
-from sqlalchemy import and_, func, insert, literal_column, select, update
+from sqlalchemy import Integer, and_, func, insert, literal_column, select, update
 
 from ...application.ports import MessagePage, Record
 from ...domain.browsers import BROWSER_BODY_SCOPE
@@ -1253,7 +1254,7 @@ class Repositories(
         )
         if row is None:
             return None
-        data = row["data"]
+        data: Mapping[str, object] = row["data"]
         return cast(Record, dict(data)) if isinstance(data, dict) else None
 
     def run_evaluation(self, agent_id: str, run_id: str, source: Record | None = None) -> Record:
@@ -1359,12 +1360,12 @@ class Repositories(
                     s.actions.c.run_id == run_id,
                     s.actions.c.tool.in_(tuple(BROWSER_TOOLS)),
                 )
-                .order_by(literal_column("actions.rowid").desc())
+                .order_by(literal_column("actions.rowid", Integer).desc())
                 .limit(64)
             ).mappings()
         ]
         rows.reverse()
-        return cast(list[Record], browser_evidence(rows))
+        return browser_evidence(rows)
 
     def run_delivery(self, agent_id: str, run_id: str) -> Record | None:
         """Engineering delivery summary (DEV-01) derived from this run's receipts.

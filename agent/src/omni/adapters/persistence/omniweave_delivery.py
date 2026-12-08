@@ -402,8 +402,12 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             detail = binding["detail"] if isinstance(binding["detail"], dict) else {}
             raw_keys = detail.get("keys")
             covered_keys = [str(value) for value in raw_keys] if isinstance(raw_keys, list) else []
-            applied = {str(value) for value in detail.get("applied") or []}
-            conflicts = [row for row in detail.get("conflicts") or [] if isinstance(row, dict)]
+            raw_applied = detail.get("applied")
+            applied: set[str] = {str(value) for value in raw_applied} if isinstance(raw_applied, list) else set()
+            raw_conflicts = detail.get("conflicts")
+            conflicts = (
+                [row for row in raw_conflicts if isinstance(row, dict)] if isinstance(raw_conflicts, list) else []
+            )
             covered = [by_key[name] for name in covered_keys if name in by_key]
             run_id = str(item["run_id"])
             passed = (
@@ -481,7 +485,7 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                     "task_key": key,
                     "state": item["state"],
                     "error_code": item["error_code"],
-                    "dependents": sorted(blocked),
+                    "dependents": cast(list[JSON], sorted(blocked)),
                 }
             )
         owner_decisions: list[Record] = []
@@ -489,9 +493,12 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             owner_decisions.append(
                 {
                     "kind": "resolve_intersecting_patches",
-                    "paths": sorted({str(row["path"]) for row in conflicts}),
+                    "paths": cast(list[JSON], sorted({str(row["path"]) for row in conflicts})),
                     "baseline": str(conflicts[0]["baseline"]),
-                    "candidates": sorted({str(key) for row in conflicts for key in cast(list[str], row["candidates"])}),
+                    "candidates": cast(
+                        list[JSON],
+                        sorted({str(key) for row in conflicts for key in cast(list[str], row["candidates"])}),
+                    ),
                 }
             )
         unverified = sorted(
@@ -500,7 +507,7 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             if not candidate["verified_by"] and "reused_verification" not in candidate
         )
         if unverified:
-            owner_decisions.append({"kind": "verify_pending_patch", "tasks": unverified})
+            owner_decisions.append({"kind": "verify_pending_patch", "tasks": cast(list[JSON], unverified)})
         missing = [
             key
             for key in tasks
@@ -510,9 +517,11 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
             and binding["status"] != "captured"
         ]
         if missing:
-            owner_decisions.append({"kind": "capture_engineering_copy", "tasks": sorted(missing)})
+            owner_decisions.append({"kind": "capture_engineering_copy", "tasks": cast(list[JSON], sorted(missing))})
         if failed_keys:
-            owner_decisions.append({"kind": "retry_or_replace_failed_tasks", "tasks": sorted(failed_keys)})
+            owner_decisions.append(
+                {"kind": "retry_or_replace_failed_tasks", "tasks": cast(list[JSON], sorted(failed_keys))}
+            )
         return {
             "patches": cast(list[JSON], candidates),
             "conflicts": cast(list[JSON], conflicts),

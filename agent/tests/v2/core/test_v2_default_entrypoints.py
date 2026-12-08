@@ -98,3 +98,34 @@ assert not any(n=='omni.bootstrap' or n.startswith(('omni.channels.','omni.memor
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["initialized"]
+
+
+def test_serve_on_a_busy_home_keeps_the_cli_json_error_contract(tmp_path):
+    from omni.adapters.platform.runtime.paths import InstanceLock, InstancePaths
+
+    home = tmp_path / "busy home"
+    initialized = subprocess.run(
+        [sys.executable, "-m", "omni", "--home", str(home), "init"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+    )
+    assert initialized.returncode == 0, initialized.stderr
+    lock = InstanceLock(InstancePaths.resolve(home))
+    lock.acquire()
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "omni", "--home", str(home), "serve", "--host", "127.0.0.1", "--port", "0"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=180,
+            check=False,
+        )
+    finally:
+        lock.close()
+    assert result.returncode == 1, result.stderr
+    assert json.loads(result.stderr)["error"] == "instance_busy"
+    assert "Traceback" not in result.stderr

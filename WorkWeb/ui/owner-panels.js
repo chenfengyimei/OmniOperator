@@ -36,6 +36,7 @@ const definitions = {
   terminals: terminalPanel,
   capabilities: () => import("./panels/capabilities.js?v=20261128merge1").then((module) => module.mountCapabilities),
   tokens: () => import("./panels/tokens.js?v=20261208workweb").then((module) => module.mountTokens),
+  hooks: () => import("./panels/hooks.js?v=20261209fix07r1").then((module) => module.mountHooks),
   logs: () => import("./administration-pages.js?v=2").then((module) => module.mountLogs),
   audit: () => import("./administration-pages.js?v=2").then((module) => module.mountAudit),
 };

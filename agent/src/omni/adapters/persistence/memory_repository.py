@@ -403,7 +403,7 @@ class MemoryRepositories(DocumentRepositories):
         self.connection.execute(delete(s.source_anchors).where(s.source_anchors.c.memory_id == memory_id))
         self._touch_person(cast(str | None, entry["person_id"]))
         # A handoff may have copied this memory body; owner erasure scrubs the copy too.
-        self.project_handoff_scrub_memories(agent_id, {memory_id})
+        cast(UnitOfWork, self).project_handoff_scrub_memories(agent_id, {memory_id})
         self.audit(agent_id, "memory.forgotten", memory_id, {})
 
     def memory_history(self, agent_id: str, memory_id: str, after: int = 0, limit: int = 50) -> list[Record]:

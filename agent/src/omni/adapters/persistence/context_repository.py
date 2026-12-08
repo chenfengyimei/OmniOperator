@@ -142,7 +142,7 @@ class ContextRepositories(RetentionRepositories):
                 "session_id": session["id"],
                 "epoch": session["content_epoch"],
                 "floor_seq": session["context_floor_seq"],
-                "parent": cast(Record, dict(parent)) if parent else None,
+                "parent": dict(parent) if parent else None,
                 "total_count": total,
                 "remaining_count": count,
                 "remaining_chars": chars,

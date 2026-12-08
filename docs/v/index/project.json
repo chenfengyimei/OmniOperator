@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "7dc9f3bb0c799260029484152b3291c07c9d07476de6bdb8b388866d80c5a1a7",
+  "source_sha256": "2b3f61d478cc3b7dcdabe6aa066acc5ddd77a5c0cd6bed87ff5cb75e05191566",
   "modules": [
     {
       "id": "v2-domain",
@@ -201,7 +201,7 @@
         "agent/src/omni/application/visual_subagent.py",
         "agent/src/omni/application/watchdog.py"
       ],
-      "lines": 21493,
+      "lines": 21501,
       "dependencies": [
         "v2-domain"
       ]
@@ -621,7 +621,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88464,
+      "lines": 88474,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -697,7 +697,7 @@
         "agent/src/omni/composition/service_runner.py",
         "agent/src/omni/composition/serving.py"
       ],
-      "lines": 4940,
+      "lines": 4947,
       "dependencies": [
         "v2-adapters",
         "v2-application",
@@ -744,6 +744,7 @@
         "WorkWeb/ui/panels/capabilities.js",
         "WorkWeb/ui/panels/desktop-actions.js",
         "WorkWeb/ui/panels/desktop.js",
+        "WorkWeb/ui/panels/hooks.js",
         "WorkWeb/ui/panels/maintenance.js",
         "WorkWeb/ui/panels/model-presets.js",
         "WorkWeb/ui/panels/operations.js",
@@ -764,7 +765,7 @@
         "WorkWeb/ui/workspace-nav.css",
         "WorkWeb/ui/workspace.css"
       ],
-      "lines": 39958,
+      "lines": 40558,
       "dependencies": []
     },
     {
@@ -26683,7 +26684,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.omniweave_delivery",
-      "lines": 796,
+      "lines": 805,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.omniweave_artifacts",
@@ -26800,7 +26801,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_verifier_evidence",
-          "line": 523,
+          "line": 532,
           "kind": "function",
           "parameters": [
             "self",
@@ -26814,7 +26815,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_reuse_receipts_covered",
-          "line": 537,
+          "line": 546,
           "kind": "function",
           "parameters": [
             "self",
@@ -26830,7 +26831,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_retained_artifacts",
-          "line": 569,
+          "line": 578,
           "kind": "function",
           "parameters": [
             "self",
@@ -26844,7 +26845,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_verified_artifacts",
-          "line": 603,
+          "line": 612,
           "kind": "function",
           "parameters": [
             "self",
@@ -26858,7 +26859,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_delivery_target",
-          "line": 618,
+          "line": 627,
           "kind": "function",
           "parameters": [
             "self",
@@ -26872,7 +26873,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories.omniweave_delivery_manifest",
-          "line": 633,
+          "line": 642,
           "kind": "function",
           "parameters": [
             "self",
@@ -26890,7 +26891,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories.omniweave_defer_delivery",
-          "line": 640,
+          "line": 649,
           "kind": "function",
           "parameters": [
             "self",
@@ -26908,7 +26909,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories.omniweave_finish_delivery",
-          "line": 660,
+          "line": 669,
           "kind": "function",
           "parameters": [
             "self",
@@ -26930,7 +26931,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_delivery_text",
-          "line": 724,
+          "line": 733,
           "kind": "function",
           "parameters": [
             "evidence"
@@ -30898,7 +30899,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.repository",
-      "lines": 1659,
+      "lines": 1660,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.action_review_repository",
@@ -30958,7 +30959,7 @@
       "symbols": [
         {
           "name": "_json_excerpt",
-          "line": 74,
+          "line": 75,
           "kind": "function",
           "parameters": [
             "arguments"
@@ -30969,7 +30970,7 @@
         },
         {
           "name": "_text_excerpt",
-          "line": 80,
+          "line": 81,
           "kind": "function",
           "parameters": [
             "text"
@@ -30980,12 +30981,12 @@
         },
         {
           "name": "Repositories",
-          "line": 89,
+          "line": 90,
           "kind": "class"
         },
         {
           "name": "Repositories.instance_identity",
-          "line": 129,
+          "line": 130,
           "kind": "function",
           "parameters": [
             "self"
@@ -30994,7 +30995,7 @@
         },
         {
           "name": "Repositories.initialize",
-          "line": 135,
+          "line": 136,
           "kind": "function",
           "parameters": [
             "self"
@@ -31003,7 +31004,7 @@
         },
         {
           "name": "Repositories.probe_write",
-          "line": 144,
+          "line": 145,
           "kind": "function",
           "parameters": [
             "self"
@@ -31012,7 +31013,7 @@
         },
         {
           "name": "Repositories.create_agent",
-          "line": 147,
+          "line": 148,
           "kind": "function",
           "parameters": [
             "self",
@@ -31024,7 +31025,7 @@
         },
         {
           "name": "Repositories.get_agent",
-          "line": 174,
+          "line": 175,
           "kind": "function",
           "parameters": [
             "self",
@@ -31036,7 +31037,7 @@
         },
         {
           "name": "Repositories.rename_agent",
-          "line": 180,
+          "line": 181,
           "kind": "function",
           "parameters": [
             "self",
@@ -31052,7 +31053,7 @@
         },
         {
           "name": "Repositories.rename_session",
-          "line": 204,
+          "line": 205,
           "kind": "function",
           "parameters": [
             "self",
@@ -31068,7 +31069,7 @@
         },
         {
           "name": "Repositories.visible_session",
-          "line": 233,
+          "line": 234,
           "kind": "function",
           "parameters": [
             "self",
@@ -31082,7 +31083,7 @@
         },
         {
           "name": "Repositories.session_channel",
-          "line": 252,
+          "line": 253,
           "kind": "function",
           "parameters": [
             "self",
@@ -31096,7 +31097,7 @@
         },
         {
           "name": "Repositories.issue_token",
-          "line": 261,
+          "line": 262,
           "kind": "function",
           "parameters": [
             "self",
@@ -31110,7 +31111,7 @@
         },
         {
           "name": "Repositories.token_valid",
-          "line": 266,
+          "line": 267,
           "kind": "function",
           "parameters": [
             "self",
@@ -31122,7 +31123,7 @@
         },
         {
           "name": "Repositories.token_sessions",
-          "line": 278,
+          "line": 279,
           "kind": "function",
           "parameters": [
             "self",
@@ -31134,7 +31135,7 @@
         },
         {
           "name": "Repositories.revoke_other_tokens",
-          "line": 288,
+          "line": 289,
           "kind": "function",
           "parameters": [
             "self",
@@ -31146,7 +31147,7 @@
         },
         {
           "name": "Repositories._message",
-          "line": 295,
+          "line": 296,
           "kind": "function",
           "parameters": [
             "self",
@@ -31164,7 +31165,7 @@
         },
         {
           "name": "Repositories.accept_turn",
-          "line": 303,
+          "line": 304,
           "kind": "function",
           "parameters": [
             "self",
@@ -31202,7 +31203,7 @@
         },
         {
           "name": "Repositories.owner_command",
-          "line": 466,
+          "line": 467,
           "kind": "function",
           "parameters": [
             "self",
@@ -31216,7 +31217,7 @@
         },
         {
           "name": "Repositories.owner_command_replay",
-          "line": 478,
+          "line": 479,
           "kind": "function",
           "parameters": [
             "self",
@@ -31232,7 +31233,7 @@
         },
         {
           "name": "Repositories.accept_owner_command",
-          "line": 495,
+          "line": 496,
           "kind": "function",
           "parameters": [
             "self",
@@ -31254,7 +31255,7 @@
         },
         {
           "name": "Repositories.assert_run_authorized",
-          "line": 543,
+          "line": 544,
           "kind": "function",
           "parameters": [
             "self",
@@ -31268,7 +31269,7 @@
         },
         {
           "name": "Repositories.desktop_dispatch",
-          "line": 548,
+          "line": 549,
           "kind": "function",
           "parameters": [
             "self",
@@ -31286,7 +31287,7 @@
         },
         {
           "name": "Repositories.browser_dispatch",
-          "line": 562,
+          "line": 563,
           "kind": "function",
           "parameters": [
             "self",
@@ -31304,7 +31305,7 @@
         },
         {
           "name": "Repositories.owner_dispatch",
-          "line": 574,
+          "line": 575,
           "kind": "function",
           "parameters": [
             "self",
@@ -31324,7 +31325,7 @@
         },
         {
           "name": "Repositories.approved_dispatch",
-          "line": 580,
+          "line": 581,
           "kind": "function",
           "parameters": [
             "self",
@@ -31344,7 +31345,7 @@
         },
         {
           "name": "Repositories.get_run",
-          "line": 603,
+          "line": 604,
           "kind": "function",
           "parameters": [
             "self",
@@ -31358,7 +31359,7 @@
         },
         {
           "name": "Repositories.run_input_source",
-          "line": 606,
+          "line": 607,
           "kind": "function",
           "parameters": [
             "self",
@@ -31372,7 +31373,7 @@
         },
         {
           "name": "Repositories.transition",
-          "line": 615,
+          "line": 616,
           "kind": "function",
           "parameters": [
             "self",
@@ -31390,7 +31391,7 @@
         },
         {
           "name": "Repositories.event",
-          "line": 665,
+          "line": 666,
           "kind": "function",
           "parameters": [
             "self",
@@ -31408,7 +31409,7 @@
         },
         {
           "name": "Repositories.messages",
-          "line": 682,
+          "line": 683,
           "kind": "function",
           "parameters": [
             "self",
@@ -31424,7 +31425,7 @@
         },
         {
           "name": "Repositories.message_page",
-          "line": 686,
+          "line": 687,
           "kind": "function",
           "parameters": [
             "self",
@@ -31444,7 +31445,7 @@
         },
         {
           "name": "Repositories._message_rows",
-          "line": 706,
+          "line": 707,
           "kind": "function",
           "parameters": [
             "self",
@@ -31462,7 +31463,7 @@
         },
         {
           "name": "Repositories.run_context",
-          "line": 717,
+          "line": 718,
           "kind": "function",
           "parameters": [
             "self",
@@ -31476,7 +31477,7 @@
         },
         {
           "name": "Repositories.finish",
-          "line": 726,
+          "line": 727,
           "kind": "function",
           "parameters": [
             "self",
@@ -31494,7 +31495,7 @@
         },
         {
           "name": "Repositories.reserve_call",
-          "line": 756,
+          "line": 757,
           "kind": "function",
           "parameters": [
             "self",
@@ -31516,7 +31517,7 @@
         },
         {
           "name": "Repositories._call_route",
-          "line": 802,
+          "line": 803,
           "kind": "function",
           "parameters": [
             "self",
@@ -31530,7 +31531,7 @@
         },
         {
           "name": "Repositories.begin_call",
-          "line": 815,
+          "line": 816,
           "kind": "function",
           "parameters": [
             "self",
@@ -31544,7 +31545,7 @@
         },
         {
           "name": "Repositories.settle_call",
-          "line": 835,
+          "line": 836,
           "kind": "function",
           "parameters": [
             "self",
@@ -31562,7 +31563,7 @@
         },
         {
           "name": "Repositories.prepare_action",
-          "line": 891,
+          "line": 892,
           "kind": "function",
           "parameters": [
             "self",
@@ -31582,7 +31583,7 @@
         },
         {
           "name": "Repositories.pending_approvals",
-          "line": 967,
+          "line": 968,
           "kind": "function",
           "parameters": [
             "self",
@@ -31594,7 +31595,7 @@
         },
         {
           "name": "Repositories.resolve_approval",
-          "line": 982,
+          "line": 983,
           "kind": "function",
           "parameters": [
             "self",
@@ -31612,7 +31613,7 @@
         },
         {
           "name": "Repositories.authorize_action",
-          "line": 1006,
+          "line": 1007,
           "kind": "function",
           "parameters": [
             "self",
@@ -31626,7 +31627,7 @@
         },
         {
           "name": "Repositories.extension_dispatch",
-          "line": 1037,
+          "line": 1038,
           "kind": "function",
           "parameters": [
             "self",
@@ -31644,7 +31645,7 @@
         },
         {
           "name": "Repositories._extension_revoke",
-          "line": 1067,
+          "line": 1068,
           "kind": "function",
           "parameters": [
             "self",
@@ -31656,7 +31657,7 @@
         },
         {
           "name": "Repositories.settle_action",
-          "line": 1107,
+          "line": 1108,
           "kind": "function",
           "parameters": [
             "self",
@@ -31672,7 +31673,7 @@
         },
         {
           "name": "Repositories.action",
-          "line": 1158,
+          "line": 1159,
           "kind": "function",
           "parameters": [
             "self",
@@ -31686,7 +31687,7 @@
         },
         {
           "name": "Repositories.run_applied_writes",
-          "line": 1176,
+          "line": 1177,
           "kind": "function",
           "parameters": [
             "self",
@@ -31700,7 +31701,7 @@
         },
         {
           "name": "Repositories.run_completion",
-          "line": 1202,
+          "line": 1203,
           "kind": "function",
           "parameters": [
             "self",
@@ -31714,7 +31715,7 @@
         },
         {
           "name": "Repositories.run_execution_source",
-          "line": 1234,
+          "line": 1235,
           "kind": "function",
           "parameters": [
             "self",
@@ -31728,7 +31729,7 @@
         },
         {
           "name": "Repositories.run_evaluation",
-          "line": 1259,
+          "line": 1260,
           "kind": "function",
           "parameters": [
             "self",
@@ -31744,7 +31745,7 @@
         },
         {
           "name": "Repositories.evaluation_summary",
-          "line": 1325,
+          "line": 1326,
           "kind": "function",
           "parameters": [
             "self",
@@ -31760,7 +31761,7 @@
         },
         {
           "name": "Repositories.run_browser_evidence",
-          "line": 1339,
+          "line": 1340,
           "kind": "function",
           "parameters": [
             "self",
@@ -31774,7 +31775,7 @@
         },
         {
           "name": "Repositories.run_delivery",
-          "line": 1369,
+          "line": 1370,
           "kind": "function",
           "parameters": [
             "self",
@@ -31788,7 +31789,7 @@
         },
         {
           "name": "Repositories.cancel",
-          "line": 1416,
+          "line": 1417,
           "kind": "function",
           "parameters": [
             "self",
@@ -31802,7 +31803,7 @@
         },
         {
           "name": "Repositories.cancel_approvals",
-          "line": 1445,
+          "line": 1446,
           "kind": "function",
           "parameters": [
             "self"
@@ -31811,7 +31812,7 @@
         },
         {
           "name": "Repositories.close_run_actions",
-          "line": 1462,
+          "line": 1463,
           "kind": "function",
           "parameters": [
             "self",
@@ -31825,7 +31826,7 @@
         },
         {
           "name": "Repositories.recover",
-          "line": 1509,
+          "line": 1510,
           "kind": "function",
           "parameters": [
             "self"
@@ -31834,7 +31835,7 @@
         },
         {
           "name": "Repositories.query",
-          "line": 1617,
+          "line": 1618,
           "kind": "function",
           "parameters": [
             "self",
@@ -48197,7 +48198,7 @@
             "run_id": "str",
             "repo": "str",
             "baseline": "str",
-            "patches": "list[dict[str, JSON]]"
+            "patches": "Sequence[Mapping[str, JSON]]"
           }
         },
         {
@@ -59343,7 +59344,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.context",
-      "lines": 348,
+      "lines": 350,
       "imports": [
         "omni.application.images",
         "omni.application.model_calls",
@@ -62107,7 +62108,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.engine",
-      "lines": 2383,
+      "lines": 2385,
       "imports": [
         "omni.application.background_review",
         "omni.application.capabilities",
@@ -62725,7 +62726,7 @@
         },
         {
           "name": "Application._delegate",
-          "line": 1164,
+          "line": 1162,
           "kind": "function",
           "parameters": [
             "self",
@@ -62741,7 +62742,7 @@
         },
         {
           "name": "Application._delegation_join",
-          "line": 1189,
+          "line": 1187,
           "kind": "function",
           "parameters": [
             "self",
@@ -62759,7 +62760,7 @@
         },
         {
           "name": "Application._cancel_join_children",
-          "line": 1229,
+          "line": 1227,
           "kind": "function",
           "parameters": [
             "self",
@@ -62773,7 +62774,7 @@
         },
         {
           "name": "Application._cancel_join_children.cancel",
-          "line": 1230,
+          "line": 1228,
           "kind": "function",
           "parameters": [
             "u"
@@ -62784,7 +62785,7 @@
         },
         {
           "name": "Application.delegations",
-          "line": 1253,
+          "line": 1251,
           "kind": "function",
           "parameters": [
             "self",
@@ -62798,7 +62799,7 @@
         },
         {
           "name": "Application.delegations.read",
-          "line": 1254,
+          "line": 1252,
           "kind": "function",
           "parameters": [
             "u"
@@ -62809,7 +62810,7 @@
         },
         {
           "name": "Application._todo_notice",
-          "line": 1263,
+          "line": 1261,
           "kind": "function",
           "parameters": [
             "self",
@@ -62825,7 +62826,7 @@
         },
         {
           "name": "Application._plan_notice",
-          "line": 1270,
+          "line": 1268,
           "kind": "function",
           "parameters": [
             "self",
@@ -62841,7 +62842,7 @@
         },
         {
           "name": "Application._park",
-          "line": 1279,
+          "line": 1277,
           "kind": "function",
           "parameters": [
             "self",
@@ -62853,7 +62854,7 @@
         },
         {
           "name": "Application._unpark",
-          "line": 1285,
+          "line": 1283,
           "kind": "function",
           "parameters": [
             "self",
@@ -62865,7 +62866,7 @@
         },
         {
           "name": "Application._check_progress",
-          "line": 1290,
+          "line": 1288,
           "kind": "function",
           "parameters": [
             "self",
@@ -62879,7 +62880,7 @@
         },
         {
           "name": "Application._retry_guard",
-          "line": 1303,
+          "line": 1301,
           "kind": "function",
           "parameters": [
             "self",
@@ -62897,7 +62898,7 @@
         },
         {
           "name": "Application._annotate_failure",
-          "line": 1321,
+          "line": 1319,
           "kind": "function",
           "parameters": [
             "self",
@@ -62917,7 +62918,7 @@
         },
         {
           "name": "Application.session_todos",
-          "line": 1373,
+          "line": 1371,
           "kind": "function",
           "parameters": [
             "self",
@@ -62931,7 +62932,7 @@
         },
         {
           "name": "Application.evaluation",
-          "line": 1376,
+          "line": 1374,
           "kind": "function",
           "parameters": [
             "self",
@@ -62945,7 +62946,7 @@
         },
         {
           "name": "Application.dev_queue",
-          "line": 1380,
+          "line": 1378,
           "kind": "function",
           "parameters": [
             "self",
@@ -62959,7 +62960,7 @@
         },
         {
           "name": "Application.session_task_plan",
-          "line": 1386,
+          "line": 1384,
           "kind": "function",
           "parameters": [
             "self",
@@ -62973,7 +62974,7 @@
         },
         {
           "name": "Application._end_error",
-          "line": 1399,
+          "line": 1397,
           "kind": "function",
           "parameters": [
             "self",
@@ -62991,7 +62992,7 @@
         },
         {
           "name": "Application._end_error.end",
-          "line": 1400,
+          "line": 1398,
           "kind": "function",
           "parameters": [
             "u"
@@ -63002,7 +63003,7 @@
         },
         {
           "name": "Application._revision",
-          "line": 1417,
+          "line": 1415,
           "kind": "function",
           "parameters": [
             "value"
@@ -63013,7 +63014,7 @@
         },
         {
           "name": "Application._checkpoint",
-          "line": 1422,
+          "line": 1420,
           "kind": "function",
           "parameters": [
             "self",
@@ -63027,7 +63028,7 @@
         },
         {
           "name": "Application._clarify_wait",
-          "line": 1428,
+          "line": 1426,
           "kind": "function",
           "parameters": [
             "self",
@@ -63045,7 +63046,7 @@
         },
         {
           "name": "Application._clarify_poll",
-          "line": 1451,
+          "line": 1449,
           "kind": "function",
           "parameters": [
             "self",
@@ -63063,7 +63064,7 @@
         },
         {
           "name": "Application._batch_entry",
-          "line": 1478,
+          "line": 1476,
           "kind": "function",
           "parameters": [
             "self",
@@ -63081,7 +63082,7 @@
         },
         {
           "name": "Application._tool_message_content",
-          "line": 1506,
+          "line": 1504,
           "kind": "function",
           "parameters": [
             "self",
@@ -63103,7 +63104,7 @@
         },
         {
           "name": "Application._dispatch_call",
-          "line": 1571,
+          "line": 1569,
           "kind": "function",
           "parameters": [
             "self",
@@ -63131,7 +63132,7 @@
         },
         {
           "name": "Application._execute_parallel",
-          "line": 1653,
+          "line": 1651,
           "kind": "function",
           "parameters": [
             "self",
@@ -63153,7 +63154,7 @@
         },
         {
           "name": "Application._execute",
-          "line": 1681,
+          "line": 1679,
           "kind": "function",
           "parameters": [
             "self",
@@ -63181,7 +63182,7 @@
         },
         {
           "name": "Application.hook_request_action",
-          "line": 1877,
+          "line": 1875,
           "kind": "function",
           "parameters": [
             "self",
@@ -63201,7 +63202,7 @@
         },
         {
           "name": "Application.query",
-          "line": 1890,
+          "line": 1888,
           "kind": "function",
           "parameters": [
             "self",
@@ -63220,7 +63221,7 @@
         },
         {
           "name": "Application.settings",
-          "line": 1895,
+          "line": 1893,
           "kind": "function",
           "parameters": [
             "self",
@@ -63232,7 +63233,7 @@
         },
         {
           "name": "Application.runtime_tools",
-          "line": 1898,
+          "line": 1896,
           "kind": "function",
           "parameters": [
             "self",
@@ -63258,7 +63259,7 @@
         },
         {
           "name": "Application.runtime_tools.facts",
-          "line": 1921,
+          "line": 1919,
           "kind": "function",
           "parameters": [
             "unit"
@@ -63269,7 +63270,7 @@
         },
         {
           "name": "Application.runtime_tools.offer",
-          "line": 1944,
+          "line": 1942,
           "kind": "function",
           "parameters": [
             "spec",
@@ -63288,7 +63289,7 @@
         },
         {
           "name": "Application.get_agent",
-          "line": 2044,
+          "line": 2042,
           "kind": "function",
           "parameters": [
             "self",
@@ -63300,7 +63301,7 @@
         },
         {
           "name": "Application.create_agent",
-          "line": 2047,
+          "line": 2045,
           "kind": "function",
           "parameters": [
             "self",
@@ -63312,7 +63313,7 @@
         },
         {
           "name": "Application.create_agent.create",
-          "line": 2052,
+          "line": 2050,
           "kind": "function",
           "parameters": [
             "uow"
@@ -63323,7 +63324,7 @@
         },
         {
           "name": "Application.rename_agent",
-          "line": 2063,
+          "line": 2061,
           "kind": "function",
           "parameters": [
             "self",
@@ -63339,7 +63340,7 @@
         },
         {
           "name": "Application.rename_session",
-          "line": 2069,
+          "line": 2067,
           "kind": "function",
           "parameters": [
             "self",
@@ -63355,7 +63356,7 @@
         },
         {
           "name": "Application.history",
-          "line": 2074,
+          "line": 2072,
           "kind": "function",
           "parameters": [
             "self",
@@ -63375,7 +63376,7 @@
         },
         {
           "name": "Application.save_settings",
-          "line": 2081,
+          "line": 2079,
           "kind": "function",
           "parameters": [
             "self",
@@ -63391,7 +63392,7 @@
         },
         {
           "name": "Application.run_configuration",
-          "line": 2087,
+          "line": 2085,
           "kind": "function",
           "parameters": [
             "self",
@@ -63405,7 +63406,7 @@
         },
         {
           "name": "Application._plan_projection",
-          "line": 2090,
+          "line": 2088,
           "kind": "function",
           "parameters": [
             "self",
@@ -63421,7 +63422,7 @@
         },
         {
           "name": "Application.get_run",
-          "line": 2118,
+          "line": 2120,
           "kind": "function",
           "parameters": [
             "self",
@@ -63435,7 +63436,7 @@
         },
         {
           "name": "Application.get_run.report",
-          "line": 2119,
+          "line": 2121,
           "kind": "function",
           "parameters": [
             "u"
@@ -63446,7 +63447,7 @@
         },
         {
           "name": "Application.live_output",
-          "line": 2162,
+          "line": 2164,
           "kind": "function",
           "parameters": [
             "self",
@@ -63460,7 +63461,7 @@
         },
         {
           "name": "Application.pin_run",
-          "line": 2165,
+          "line": 2167,
           "kind": "function",
           "parameters": [
             "self",
@@ -63478,7 +63479,7 @@
         },
         {
           "name": "Application.run_retention",
-          "line": 2168,
+          "line": 2170,
           "kind": "function",
           "parameters": [
             "self",
@@ -63492,7 +63493,7 @@
         },
         {
           "name": "Application.audit_retention_preview",
-          "line": 2171,
+          "line": 2173,
           "kind": "function",
           "parameters": [
             "self",
@@ -63510,7 +63511,7 @@
         },
         {
           "name": "Application.event_retention_preview",
-          "line": 2178,
+          "line": 2180,
           "kind": "function",
           "parameters": [
             "self",
@@ -63528,7 +63529,7 @@
         },
         {
           "name": "Application.messages",
-          "line": 2185,
+          "line": 2187,
           "kind": "function",
           "parameters": [
             "self",
@@ -63542,7 +63543,7 @@
         },
         {
           "name": "Application.message_page",
-          "line": 2189,
+          "line": 2191,
           "kind": "function",
           "parameters": [
             "self",
@@ -63562,7 +63563,7 @@
         },
         {
           "name": "Application._project_messages",
-          "line": 2196,
+          "line": 2198,
           "kind": "function",
           "parameters": [
             "self",
@@ -63576,7 +63577,7 @@
         },
         {
           "name": "Application.approvals",
-          "line": 2201,
+          "line": 2203,
           "kind": "function",
           "parameters": [
             "self",
@@ -63588,7 +63589,7 @@
         },
         {
           "name": "Application.approve",
-          "line": 2204,
+          "line": 2206,
           "kind": "function",
           "parameters": [
             "self",
@@ -63606,7 +63607,7 @@
         },
         {
           "name": "Application.clarifications",
-          "line": 2207,
+          "line": 2209,
           "kind": "function",
           "parameters": [
             "self",
@@ -63618,7 +63619,7 @@
         },
         {
           "name": "Application.respond_clarify",
-          "line": 2212,
+          "line": 2214,
           "kind": "function",
           "parameters": [
             "self",
@@ -63638,7 +63639,7 @@
         },
         {
           "name": "Application.cancel_clarify",
-          "line": 2219,
+          "line": 2221,
           "kind": "function",
           "parameters": [
             "self",
@@ -63656,7 +63657,7 @@
         },
         {
           "name": "Application.cancel",
-          "line": 2224,
+          "line": 2226,
           "kind": "function",
           "parameters": [
             "self",
@@ -63670,7 +63671,7 @@
         },
         {
           "name": "Application.cancel.cancel",
-          "line": 2225,
+          "line": 2227,
           "kind": "function",
           "parameters": [
             "u"
@@ -63681,7 +63682,7 @@
         },
         {
           "name": "Application._signal_cancelled_runs",
-          "line": 2232,
+          "line": 2234,
           "kind": "function",
           "parameters": [
             "self",
@@ -63695,7 +63696,7 @@
         },
         {
           "name": "Application.remember",
-          "line": 2240,
+          "line": 2242,
           "kind": "function",
           "parameters": [
             "self",
@@ -63721,7 +63722,7 @@
         },
         {
           "name": "Application.forget",
-          "line": 2265,
+          "line": 2267,
           "kind": "function",
           "parameters": [
             "self",
@@ -63737,7 +63738,7 @@
         },
         {
           "name": "Application.context",
-          "line": 2268,
+          "line": 2270,
           "kind": "function",
           "parameters": [
             "self",
@@ -63751,7 +63752,7 @@
         },
         {
           "name": "Application.context_report",
-          "line": 2271,
+          "line": 2273,
           "kind": "function",
           "parameters": [
             "self",
@@ -63765,7 +63766,7 @@
         },
         {
           "name": "Application.context_report.read",
-          "line": 2272,
+          "line": 2274,
           "kind": "function",
           "parameters": [
             "u"
@@ -63776,7 +63777,7 @@
         },
         {
           "name": "Application.session_context_overview",
-          "line": 2280,
+          "line": 2282,
           "kind": "function",
           "parameters": [
             "self",
@@ -63790,7 +63791,7 @@
         },
         {
           "name": "Application._require_projects",
-          "line": 2287,
+          "line": 2289,
           "kind": "function",
           "parameters": [
             "self"
@@ -63799,7 +63800,7 @@
         },
         {
           "name": "Application.project_context",
-          "line": 2292,
+          "line": 2294,
           "kind": "function",
           "parameters": [
             "self",
@@ -63815,7 +63816,7 @@
         },
         {
           "name": "Application.refresh_project_context",
-          "line": 2295,
+          "line": 2297,
           "kind": "function",
           "parameters": [
             "self",
@@ -63831,7 +63832,7 @@
         },
         {
           "name": "Application.project_context_history",
-          "line": 2300,
+          "line": 2302,
           "kind": "function",
           "parameters": [
             "self",
@@ -63851,7 +63852,7 @@
         },
         {
           "name": "Application.summary",
-          "line": 2313,
+          "line": 2315,
           "kind": "function",
           "parameters": [
             "self",
@@ -63865,7 +63866,7 @@
         },
         {
           "name": "Application.erase_message",
-          "line": 2316,
+          "line": 2318,
           "kind": "function",
           "parameters": [
             "self",
@@ -63879,7 +63880,7 @@
         },
         {
           "name": "Application.search_memory",
-          "line": 2319,
+          "line": 2321,
           "kind": "function",
           "parameters": [
             "self",
@@ -63893,7 +63894,7 @@
         },
         {
           "name": "Application.memory_decay_state",
-          "line": 2329,
+          "line": 2331,
           "kind": "function",
           "parameters": [
             "self",
@@ -63905,7 +63906,7 @@
         },
         {
           "name": "Application.memory_decay",
-          "line": 2332,
+          "line": 2334,
           "kind": "function",
           "parameters": [
             "self",
@@ -63919,7 +63920,7 @@
         },
         {
           "name": "Application.health",
-          "line": 2335,
+          "line": 2337,
           "kind": "function",
           "parameters": [
             "self"
@@ -63928,7 +63929,7 @@
         },
         {
           "name": "Application.stop_accepting",
-          "line": 2344,
+          "line": 2346,
           "kind": "function",
           "parameters": [
             "self"
@@ -63937,7 +63938,7 @@
         },
         {
           "name": "Application.close",
-          "line": 2348,
+          "line": 2350,
           "kind": "function",
           "parameters": [
             "self",
@@ -69470,7 +69471,7 @@
       "module": "v2-application",
       "version": "V2",
       "python_module": "omni.application.omniweave",
-      "lines": 629,
+      "lines": 633,
       "imports": [
         "omni.application.body_runtime",
         "omni.application.objects",
@@ -69952,8 +69953,24 @@
           }
         },
         {
-          "name": "OmniWeaveService._materialize_verification",
+          "name": "OmniWeaveService._record_workspace_failure",
           "line": 507,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "agent_id",
+            "binding",
+            "error_code"
+          ],
+          "annotations": {
+            "agent_id": "str",
+            "binding": "Record",
+            "error_code": "str"
+          }
+        },
+        {
+          "name": "OmniWeaveService._materialize_verification",
+          "line": 511,
           "kind": "function",
           "parameters": [
             "self",
@@ -69994,16 +70011,25 @@
           }
         },
         {
-          "name": "OmniWeaveService.start_watchdog",
-          "line": 618,
+          "name": "OmniWeaveService._record_capture_error",
+          "line": 614,
           "kind": "function",
           "parameters": [
-            "self"
+            "self",
+            "agent_id",
+            "binding",
+            "run_id",
+            "error_code"
           ],
-          "annotations": {}
+          "annotations": {
+            "agent_id": "str",
+            "binding": "Record",
+            "run_id": "str",
+            "error_code": "str"
+          }
         },
         {
-          "name": "OmniWeaveService.stop_watchdog",
+          "name": "OmniWeaveService.start_watchdog",
           "line": 622,
           "kind": "function",
           "parameters": [
@@ -70012,8 +70038,17 @@
           "annotations": {}
         },
         {
-          "name": "OmniWeaveService.close",
+          "name": "OmniWeaveService.stop_watchdog",
           "line": 626,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "OmniWeaveService.close",
+          "line": 630,
           "kind": "function",
           "parameters": [
             "self",
@@ -73326,7 +73361,7 @@
             "run_id": "str",
             "repo": "str",
             "baseline": "str",
-            "patches": "Sequence[Record]"
+            "patches": "Sequence[Mapping[str, JSON]]"
           }
         },
         {
@@ -92483,7 +92518,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.cli",
-      "lines": 194,
+      "lines": 201,
       "imports": [
         "omni.adapters.platform.runtime.paths",
         "omni.adapters.platform.runtime.workbench",
@@ -92568,7 +92603,7 @@
         },
         {
           "name": "run_auth",
-          "line": 83,
+          "line": 90,
           "kind": "function",
           "parameters": [
             "args",
@@ -92581,7 +92616,7 @@
         },
         {
           "name": "run_request",
-          "line": 106,
+          "line": 113,
           "kind": "function",
           "parameters": [
             "args",
@@ -92594,14 +92629,14 @@
         },
         {
           "name": "parser",
-          "line": 148,
+          "line": 155,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "main",
-          "line": 164,
+          "line": 171,
           "kind": "function",
           "parameters": [
             "argv"
@@ -92612,7 +92647,7 @@
         },
         {
           "name": "web_main",
-          "line": 168,
+          "line": 175,
           "kind": "function",
           "parameters": [
             "argv"
@@ -92623,7 +92658,7 @@
         },
         {
           "name": "_run",
-          "line": 176,
+          "line": 183,
           "kind": "function",
           "parameters": [
             "args"
@@ -137816,7 +137851,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 12643,
+      "lines": 12647,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -137915,7 +137950,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 10638,
+      "lines": 10811,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -137926,7 +137961,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 2807,
+      "lines": 2856,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -137981,7 +138016,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 138,
+      "lines": 139,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -138048,6 +138083,17 @@
       "module": "v2-workbench",
       "python_module": null,
       "lines": 661,
+      "imports": [],
+      "symbols": [],
+      "kind": "asset",
+      "summary": "原生源码、平台脚本或界面资源"
+    },
+    {
+      "path": "WorkWeb/ui/panels/hooks.js",
+      "version": "V2",
+      "module": "v2-workbench",
+      "python_module": null,
+      "lines": 254,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -138234,7 +138280,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 1151,
+      "lines": 1270,
       "imports": [],
       "symbols": [],
       "kind": "asset",

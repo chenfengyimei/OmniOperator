@@ -504,6 +504,10 @@ class OmniWeaveService:
             )
         )
 
+    async def _record_workspace_failure(self, agent_id: str, binding: Record, error_code: str) -> None:
+        binding_id = str(binding["id"])
+        await self.database.write(lambda unit: unit.omniweave_workspace_failed(agent_id, binding_id, error_code))
+
     async def _materialize_verification(self, agent_id: str, binding: Record) -> str:
         """Bind the pending patches to the verification Worker's own read-only copy."""
         if self.checkouts is None:
@@ -518,10 +522,8 @@ class OmniWeaveService:
         for source in sources:
             try:
                 captured = await self._capture_isolated(agent_id, source)
-            except BusinessError:
-                await self.database.write(
-                    lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
-                )
+            except BusinessError as exc:
+                await self._record_workspace_failure(agent_id, binding, exc.code)
                 raise
             detail = cast(Record, captured["detail"]) if isinstance(captured["detail"], dict) else {}
             patches.append(
@@ -537,10 +539,8 @@ class OmniWeaveService:
             materialized = await self.checkouts.materialize_verification(
                 str(binding["task_run_id"]), str(binding["repo"]), str(binding["base"]), patches
             )
-        except BusinessError:
-            await self.database.write(
-                lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
-            )
+        except BusinessError as exc:
+            await self._record_workspace_failure(agent_id, binding, exc.code)
             raise
         payload: list[JSON] = [
             {
@@ -608,12 +608,16 @@ class OmniWeaveService:
             return
         try:
             await self._capture_isolated(agent_id, binding)
-        except BusinessError:
-            await self.database.write(
-                lambda unit: unit.omniweave_workspace_detail(
-                    agent_id, str(binding["id"]), {"capture_error": exc.code, "capture_run": run_id}
-                )
+        except BusinessError as exc:
+            await self._record_capture_error(agent_id, binding, run_id, exc.code)
+
+    async def _record_capture_error(self, agent_id: str, binding: Record, run_id: str, error_code: str) -> None:
+        binding_id = str(binding["id"])
+        await self.database.write(
+            lambda unit: unit.omniweave_workspace_detail(
+                agent_id, binding_id, {"capture_error": error_code, "capture_run": run_id}
             )
+        )
 
     def start_watchdog(self) -> None:
         if self.mode == "dispatch" and self.watchdog is not None:

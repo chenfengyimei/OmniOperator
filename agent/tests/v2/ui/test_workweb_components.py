@@ -24,8 +24,7 @@ def test_buttons_share_one_geometry_and_disabled_language(workweb_preview, ui_br
             assert _css(page, selector, "minHeight") in ("36px", "28px"), selector
         quiet = page.eval_on_selector(
             "#disconnect",
-            "el => { const s = getComputedStyle(el);"
-            "return [s.minHeight, s.borderRadius, s.fontSize, s.fontWeight]; }",
+            "el => { const s = getComputedStyle(el);return [s.minHeight, s.borderRadius, s.fontSize, s.fontWeight]; }",
         )
         assert quiet == ["36px", "6px", "13px", "600"], quiet
         primary = page.eval_on_selector(
@@ -56,8 +55,7 @@ def test_inputs_and_selects_share_one_recipe(workweb_preview, ui_browser):
         ):
             got = page.eval_on_selector(
                 selector,
-                "el => { const s = getComputedStyle(el);"
-                "return [s.minHeight, s.borderRadius, s.borderTopWidth]; }",
+                "el => { const s = getComputedStyle(el);return [s.minHeight, s.borderRadius, s.borderTopWidth]; }",
             )
             assert got == [height, "6px", "1px"], (selector, got)
         search = page.eval_on_selector(
@@ -75,8 +73,7 @@ def test_focus_ring_is_single_source_and_keyboard_visible(workweb_preview, ui_br
         page.goto(f"{workweb_preview}/ui/")
         page.keyboard.press("Tab")
         ring = page.evaluate(
-            "() => { const s = getComputedStyle(document.activeElement);"
-            "return [s.outlineStyle, s.outlineWidth]; }"
+            "() => { const s = getComputedStyle(document.activeElement);return [s.outlineStyle, s.outlineWidth]; }"
         )
         assert ring == ["solid", "2px"], ring
     finally:

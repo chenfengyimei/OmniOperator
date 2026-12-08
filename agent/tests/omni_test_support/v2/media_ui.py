@@ -111,7 +111,6 @@ __all__ = [
     "Secrets",
     "ServerInfo",
     "expect",
-    "http_app",
     "media_server",
     "media_server_missing",
     "pytest",

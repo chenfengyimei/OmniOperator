@@ -794,8 +794,12 @@ function handleRunNotifications(data, reset) {
   const current = selection;
   if (reset) {
     if (current?.loaded) {
-      void loadConversation(current);
-      void refreshActivitySummary(current);
+      void loadConversation(current).catch(() => {
+        // A reset can race a page reload or session switch; the next render owns the screen.
+      });
+      void refreshActivitySummary(current).catch(() => {
+        // Supplemental work history stays optional during reset races.
+      });
     }
     return;
   }
@@ -804,9 +808,9 @@ function handleRunNotifications(data, reset) {
   if (!current || !runIds.length) return;
   for (const runId of runIds) {
     const chain = current.chains.get(runId);
-    if (chain) void chain.refresh();
+    if (chain) void chain.refresh().catch(() => {});
   }
-  void refreshActivitySummary(current);
+  void refreshActivitySummary(current).catch(() => {});
 }
 
 function retryConnection() {

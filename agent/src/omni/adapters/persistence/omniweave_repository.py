@@ -702,7 +702,7 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
                 },
                 agent_id,
             )
-        bases = {task.key: cast(str, task.repo.base) if task.repo is not None else "" for task in tasks}
+        bases = {task.key: task.repo.base if task.repo is not None else "" for task in tasks}
         for task in tasks:
             if task.repo is None:
                 continue

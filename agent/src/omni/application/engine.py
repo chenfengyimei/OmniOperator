@@ -708,7 +708,7 @@ class Application:
             settings["workspace"] = workspace
         if delegated:
             settings["max_steps"] = min(settings["max_steps"], cast(int, delegated["max_calls"]))
-        remote = await self._db.read(lambda u: u.qq_run(agent_id, run_id))
+        remote = await self._db.read(lambda u: u.qq_run(agent_id, run_id)) is not None
         router = (
             not remote
             and not delegated
@@ -1157,9 +1157,7 @@ class Application:
             if row["state"] == "needs_review" and (row["tool"] in FILE_WRITES or row["tool"] == "shell_execute")
         ]
         other = [row for row in writes if row["tool"] not in FILE_WRITES and row["tool"] != "shell_execute"]
-        return build_verify_nudge(
-            [*pending, *other], attempts, followups=unresolved_followup(cast(Record | None, delivery))
-        )
+        return build_verify_nudge([*pending, *other], attempts, followups=unresolved_followup(delivery))
 
     async def _delegate(self, agent_id: str, parent_id: str, arguments: Record) -> ActionResult:
         try:
@@ -1334,13 +1332,13 @@ class Application:
         counts = self._failure_counts.setdefault(key, {})
         counts[signature] = counts.get(signature, 0) + 1
         self._consecutive_failures[key] = self._consecutive_failures.get(key, 0) + 1
-        data = result.data if isinstance(result.data, dict) else {}
+        data = result.data
         digest = failure_digest(
             tool=name,
             state=result.status.value,
             effect=result.effect.value,
             error_code=result.error_code,
-            exit_code=data.get("exit_code") if isinstance(data, dict) else None,
+            exit_code=data.get("exit_code"),
             text=result.text,
         )
         self._last_failure[key] = digest
@@ -1739,7 +1737,7 @@ class Application:
                         agent_id,
                         run_id,
                         "hook.blocked",
-                        {"tool": name, "hook_id": cast(JSON, decision.get("hook_id")), "reason": decision["reason"]},
+                        {"tool": name, "hook_id": decision.get("hook_id"), "reason": decision["reason"]},
                     )
                 )
                 return ActionResult(
@@ -1747,8 +1745,8 @@ class Application:
                     "派发前钩子阻止了该工具：" + str(decision["reason"]),
                     error_code=str(decision["error_code"]),
                     data={
-                        "hook_id": cast(JSON, decision.get("hook_id")),
-                        "summaries": cast(JSON, decision.get("summaries", [])),
+                        "hook_id": decision.get("hook_id"),
+                        "summaries": decision.get("summaries", []),
                     },
                 )
             if decision["unavailable"]:
@@ -1757,7 +1755,7 @@ class Application:
                         agent_id,
                         run_id,
                         "hook.guard_failed",
-                        {"tool": name, "hook_id": cast(JSON, decision.get("hook_id")), "reason": decision["reason"]},
+                        {"tool": name, "hook_id": decision.get("hook_id"), "reason": decision["reason"]},
                     )
                 )
                 # A guard that cannot decide keeps the attempted action undispatched;
@@ -1768,8 +1766,8 @@ class Application:
                     error_code="hook_guard_unavailable",
                     retryable=True,
                     data={
-                        "hook_id": cast(JSON, decision.get("hook_id")),
-                        "summaries": cast(JSON, decision.get("summaries", [])),
+                        "hook_id": decision.get("hook_id"),
+                        "summaries": decision.get("summaries", []),
                     },
                 )
         action = await self._db.write(lambda u: u.prepare_action(agent_id, run_id, cap.spec, arguments, policy))
@@ -2100,19 +2098,23 @@ class Application:
             goal_revision=cast(int, plan["goal_revision"]),
             now=self._clock.now(),
         )
-        missing = [row.get("code") for row in (delivery or {}).get("pending") or [] if isinstance(row, dict)]
+        pending = delivery.get("pending") if delivery is not None else None
+        missing = [row.get("code") for row in pending if isinstance(row, dict)] if isinstance(pending, list) else []
         return {
             "revision": plan["revision"],
             "goal_revision": plan["goal_revision"],
             "goal": plan["goal"],
             "next_action": status["next_action"],
             "counts": status["counts"],
-            "blocked": [
-                {"id": row["id"], "reason": row["reason"]}
-                for row in cast(list[Mapping[str, JSON]], status["items"])
-                if row["reason"] in {"dependency_pending", "marked_blocked"}
-            ][:8],
-            "missing_evidence": cast(JSON, missing[:8]),
+            "blocked": cast(
+                JSON,
+                [
+                    {"id": row["id"], "reason": row["reason"]}
+                    for row in cast(list[Mapping[str, JSON]], status["items"])
+                    if row["reason"] in {"dependency_pending", "marked_blocked"}
+                ][:8],
+            ),
+            "missing_evidence": missing[:8],
         }
 
     async def get_run(self, agent_id: str, run_id: str) -> Record:

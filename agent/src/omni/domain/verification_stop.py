@@ -121,7 +121,7 @@ def build_verify_nudge(
     if attempts >= max_attempts:
         return None
     pending = unverified_writes(writes)
-    checks = [line.strip() for line in followups if isinstance(line, str) and line.strip()][:MAX_NUDGE_CHECKS]
+    checks = [line.strip() for line in followups if line.strip()][:MAX_NUDGE_CHECKS]
     if not pending and not checks:
         return None
     check_section = ""

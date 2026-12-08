@@ -87,9 +87,11 @@ def test_hooks_workbench_creates_enables_dry_runs_and_reads_receipts(ui_browser,
             while _time.monotonic() < deadline:
                 hooks_api = page.request.get(base + "/extensions/hooks?limit=20", headers=headers).json()
                 hook_row = hooks_api["items"][0]
-                invocation_items = page.request.get(
-                    base + f"/extensions/hooks/{hook_row['id']}/invocations?limit=20", headers=headers
-                ).json().get("items", [])
+                invocation_items = (
+                    page.request.get(base + f"/extensions/hooks/{hook_row['id']}/invocations?limit=20", headers=headers)
+                    .json()
+                    .get("items", [])
+                )
                 if invocation_items:
                     break
                 _time.sleep(0.1)

@@ -10,7 +10,7 @@ from contextlib import nullcontext
 from pathlib import Path
 from typing import cast
 
-from ..adapters.platform.runtime.paths import InstancePaths
+from ..adapters.platform.runtime.paths import InstanceLock, InstancePaths
 from ..domain.contracts import BusinessError
 from ..domain.omniweave import OMNIWEAVE_MODES, OmniWeaveMode
 from .commands import CommandPlugin, register_commands
@@ -65,6 +65,13 @@ def run_init(_args: argparse.Namespace, paths: InstancePaths) -> int:
 
 def run_serve(args: argparse.Namespace, paths: InstancePaths) -> int:
     from omni.adapters.platform.runtime.workbench import WorkbenchBrowser
+
+    # The instance lock is normally claimed inside the HTTP lifespan, where a busy
+    # home surfaces as uvicorn's traceback and exit code 3. Probe it first so every
+    # CLI entry keeps the documented one-line JSON error and exit code 1.
+    probe = InstanceLock(paths)
+    probe.acquire()
+    probe.close()
 
     browser = WorkbenchBrowser(paths.home, args.host, args.port) if args.open_browser else nullcontext()
     with browser:
