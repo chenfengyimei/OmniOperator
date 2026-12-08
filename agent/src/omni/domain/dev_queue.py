@@ -232,7 +232,10 @@ def snapshot(
     terminal = [entry for entry in ordered if entry.get("state") in TERMINAL_STATES]
     failed = counts["failed"]
     completed = len(delivered)
-    rate = (completed / len(terminal)) if terminal else None
+    # Owner-visible terminal work only: an owner-requested cancellation is not a
+    # delivery attempt, so it must not lower the rate. The basis is explicit.
+    eligible = completed + failed
+    rate = (completed / eligible) if eligible else None
     owner_actions: list[dict[str, JSON]] = []
     for entry in waiting:
         if entry.get("state") == "waiting_approval":
@@ -274,6 +277,11 @@ def snapshot(
             "cancelled": counts["cancelled"],
             "terminal": len(terminal),
             "delivery_rate": cast(JSON, rate),
+            "rate_basis": "owner_terminal_excluding_cancelled",
+            "eligible": eligible,
+            "cancelled_excluded": counts["cancelled"],
+            "window_runs": len(ordered),
+            "private_excluded": True,
             "planned_approvals": expected_approvals,
             "unexpected_takeovers": len(unexpected),
             "unexpected_reasons": cast(

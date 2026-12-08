@@ -225,6 +225,12 @@ class WorkerWorkspaces:
             "reused": True,
         }
 
+    async def _untracked(self, root: Path) -> list[str]:
+        listed = await self._git(root, ["ls-files", "--others", "--exclude-standard", "-z"])
+        if listed.get("code") != 0 or listed.get("unavailable") or listed.get("timed_out"):
+            return []
+        return [item for item in str(listed.get("stdout") or "").split("\x00") if item]
+
     async def capture_patch(self, workspace: str, baseline: str) -> dict[str, JSON]:
         """Read the settled unified patch of a coding copy against its admitted baseline."""
         root = Path(self._git_root(Path(workspace)))
@@ -237,19 +243,29 @@ class WorkerWorkspaces:
             raise BusinessError(
                 "owa_patch_baseline_changed", "The engineering copy moved off its admitted baseline", status=409
             )
-        diff = await self._git(
-            root,
-            [
-                "diff",
-                "--no-color",
-                "--no-ext-diff",
-                "--no-textconv",
-                "--unified=3",
-                "--src-prefix=a/",
-                "--dst-prefix=b/",
-                expected,
-            ],
-        )
+        untracked = await self._untracked(root)
+        if untracked:
+            # `git diff` never shows new files. Mark them intent-to-add in this private
+            # copy so the settled patch carries their full content, then restore the
+            # index (the copy is only ever used to capture and verify a patch).
+            await self._git(root, ["add", "-N", "--", *untracked])
+        try:
+            diff = await self._git(
+                root,
+                [
+                    "diff",
+                    "--no-color",
+                    "--no-ext-diff",
+                    "--no-textconv",
+                    "--unified=3",
+                    "--src-prefix=a/",
+                    "--dst-prefix=b/",
+                    expected,
+                ],
+            )
+        finally:
+            if untracked:
+                await self._git(root, ["reset", "--quiet", "--", *untracked])
         if diff.get("unavailable") or diff.get("timed_out"):
             raise BusinessError("owa_patch_unavailable", "git is unavailable to capture the pending patch", status=503)
         if diff.get("code") != 0:

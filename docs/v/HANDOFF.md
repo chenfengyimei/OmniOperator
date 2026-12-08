@@ -101,3 +101,5 @@ git ls-remote github refs/heads/v2
 | 新验收证据 | 需跨设备复核的脱敏摘要可建在 `docs/v/evidence/`；任务行关联对应提交和产物 |
 
 旧版 V1、V2、历史计划和证据的本机原件在 `docs/temp/`，该目录由 Git 忽略。`docs/temp/归档索引.json` 记录原路径、归档位置和 SHA-256。其他机器可从整理前的 [固定版本文档树](https://gitee.com/chenfengloveyuri/OmniOperator/tree/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs) 查阅已提交的材料。本机整理前的未提交修订随本机归档保存。
+
+收口批次进展：FIX-01..FIX-04 已交付（OWA 取消清理、Worker 补丁新文件、末次检查采信、队列私有过滤与交付率口径），专项 44 项通过；FIX-05..FIX-08 与冻结源码全量待继续。

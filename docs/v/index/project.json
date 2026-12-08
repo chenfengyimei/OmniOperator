@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "5c20e6c63da96d53cb971d17d95538b4fbed490bca943c2aa01e61b9bed77465",
+  "source_sha256": "0adfeacb77e8c745f8fe00d88699d66ae73477deeb573b48b7305b27b53cef1d",
   "modules": [
     {
       "id": "v2-domain",
@@ -110,7 +110,7 @@
         "agent/src/omni/domain/verification_stop.py",
         "agent/src/omni/domain/visual_subagent.py"
       ],
-      "lines": 20302,
+      "lines": 20313,
       "dependencies": []
     },
     {
@@ -619,7 +619,7 @@
         "agent/src/omni/adapters/workers/windows_uia.cs",
         "agent/src/omni/adapters/workers/windows_uia.ps1"
       ],
-      "lines": 88073,
+      "lines": 88096,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -18418,7 +18418,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.dev_queue_repository",
-      "lines": 163,
+      "lines": 170,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.repository_base",
@@ -47952,7 +47952,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.platform.runtime.workspaces",
-      "lines": 352,
+      "lines": 368,
       "imports": [
         "omni.adapters.platform.runtime.permissions",
         "omni.domain.contracts",
@@ -48110,8 +48110,20 @@
           }
         },
         {
-          "name": "WorkerWorkspaces.capture_patch",
+          "name": "WorkerWorkspaces._untracked",
           "line": 228,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "root"
+          ],
+          "annotations": {
+            "root": "Path"
+          }
+        },
+        {
+          "name": "WorkerWorkspaces.capture_patch",
+          "line": 234,
           "kind": "function",
           "parameters": [
             "self",
@@ -48125,7 +48137,7 @@
         },
         {
           "name": "WorkerWorkspaces.materialize_verification",
-          "line": 269,
+          "line": 285,
           "kind": "function",
           "parameters": [
             "self",
@@ -48143,7 +48155,7 @@
         },
         {
           "name": "WorkerWorkspaces._read_pending",
-          "line": 334,
+          "line": 350,
           "kind": "function",
           "parameters": [
             "workspace"
@@ -48154,7 +48166,7 @@
         },
         {
           "name": "WorkerWorkspaces._write_pending",
-          "line": 345,
+          "line": 361,
           "kind": "function",
           "parameters": [
             "workspace",
@@ -101988,7 +102000,7 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.dev_queue",
-      "lines": 292,
+      "lines": 300,
       "imports": [
         "omni.domain.contracts"
       ],
@@ -102214,7 +102226,7 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.engineering_delivery",
-      "lines": 473,
+      "lines": 476,
       "imports": [
         "omni.domain.contracts"
       ],
@@ -102343,7 +102355,7 @@
         },
         {
           "name": "unresolved_followup",
-          "line": 409,
+          "line": 412,
           "kind": "function",
           "parameters": [
             "delivery",
@@ -102356,7 +102368,7 @@
         },
         {
           "name": "_attempt",
-          "line": 454,
+          "line": 457,
           "kind": "function",
           "parameters": [
             "check"
@@ -102367,7 +102379,7 @@
         },
         {
           "name": "_file",
-          "line": 465,
+          "line": 468,
           "kind": "function",
           "parameters": [
             "row"

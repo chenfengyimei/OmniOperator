@@ -274,12 +274,15 @@ def engineering_delivery(
     failed_unresolved = 0
     for attempts in groups:
         failure_index = next((index for index, item in enumerate(attempts) if not item["passed"]), None)
-        passes_after = [
-            item
-            for index, item in enumerate(attempts)
-            if item["passed"] and (failure_index is None or index > failure_index)
-        ]
-        attempt = passes_after[-1] if passes_after else None
+        final_failure_index = next(
+            (index for index in range(len(attempts) - 1, -1, -1) if not attempts[index]["passed"]), None
+        )
+        last_pass_index = next((index for index in range(len(attempts) - 1, -1, -1) if attempts[index]["passed"]), None)
+        # Only a passing LAST attempt proves the delivered state; a pass followed by a
+        # later failure must not be reported as a green check. The last passing attempt
+        # is still reported for context (it explains the red-to-green part of the story).
+        attempt = attempts[-1] if attempts[-1]["passed"] else None
+        last_pass = attempts[last_pass_index] if last_pass_index is not None else None
         accepted = False
         reason = ""
         scope = ""
@@ -316,15 +319,15 @@ def engineering_delivery(
                             }
                 else:
                     reason = "check_scope_miss"
-        if failure_index is not None and not accepted:
+        if final_failure_index is not None and not accepted:
             failed_unresolved += 1
             pending.append(
                 {
                     "code": reason or "check_failed",
                     "command": attempts[0]["command"],
-                    "action_id": attempts[failure_index]["action_id"],
-                    "exit_code": attempts[failure_index]["exit_code"],
-                    "passing_action_id": attempt["action_id"] if attempt is not None else None,
+                    "action_id": attempts[final_failure_index]["action_id"],
+                    "exit_code": attempts[final_failure_index]["exit_code"],
+                    "passing_action_id": last_pass["action_id"] if last_pass is not None else None,
                     "detail": MISSING_LABELS.get(reason or "check_failed", ""),
                 }
             )
@@ -347,7 +350,7 @@ def engineering_delivery(
                 "cwd": attempts[0]["cwd"],
                 "attempts": cast(JSON, [_attempt(item) for item in attempts[-MAX_ATTEMPTS_PER_CHECK:]]),
                 "first_failure": attempts[failure_index]["action_id"] if failure_index is not None else None,
-                "passing": attempt["action_id"] if attempt is not None else None,
+                "passing": last_pass["action_id"] if last_pass is not None else None,
                 "accepted": accepted,
                 "scope": scope,
                 "reason": reason,

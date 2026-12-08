@@ -322,6 +322,80 @@ def test_queue_reports_paused_acceptance(tmp_path):
     asyncio.run(scenario())
 
 
+def test_queue_excludes_private_worker_runs_and_their_titles(tmp_path):
+    import uuid
+
+    from sqlalchemy import insert, select
+
+    from omni.adapters.persistence import schema as s
+
+    class QuietModel:
+        async def complete(self, messages, tools, settings):
+            return ModelReply("owner work done", cost_micro=0)
+
+    async def scenario():
+        instance = await open_instance(tmp_path / "home", model=QuietModel())
+        try:
+            app = instance.application
+            agent = await configure(app, instance._database)
+            await workspace(instance, agent, tmp_path / "workspace")
+            await kernel_policy(instance, agent)
+            turn = await app.submit_turn(agent, None, "private", "owner visible work", mode="agent")
+            owner = await wait_state(app, agent, turn["run_id"], {"succeeded"}, timeout=20)
+            owner_run_id = str(owner["id"])
+            owner_session_id = str(owner["session_id"])
+            owner_message_id = str(owner["input_message_id"])
+
+            def seed(unit):
+                session_row = dict(
+                    unit.connection.execute(select(s.sessions).where(s.sessions.c.id == owner_session_id))
+                    .mappings()
+                    .one()
+                )
+                message_row = dict(
+                    unit.connection.execute(select(s.messages).where(s.messages.c.id == owner_message_id))
+                    .mappings()
+                    .one()
+                )
+                run_row = dict(
+                    unit.connection.execute(select(s.runs).where(s.runs.c.id == owner_run_id)).mappings().one()
+                )
+                session_row["id"] = str(uuid.uuid4())
+                session_row["title"] = "private worker"
+                unit.connection.execute(insert(s.sessions).values(**session_row))
+                message_row["id"] = str(uuid.uuid4())
+                message_row["session_id"] = session_row["id"]
+                unit.connection.execute(insert(s.messages).values(**message_row))
+                private_run = dict(run_row)
+                private_run.update(
+                    id=str(uuid.uuid4()),
+                    session_id=session_row["id"],
+                    input_message_id=message_row["id"],
+                    parent_id=owner_run_id,
+                    state="succeeded",
+                    ended_at=run_row.get("ended_at"),
+                )
+                unit.connection.execute(insert(s.runs).values(**private_run))
+                return str(private_run["id"])
+
+            private_run_id = await instance._database.write(seed)
+            queue = await app.dev_queue(agent)
+            entries = queue["entries"]
+            assert owner_run_id in [entry["run_id"] for entry in entries]
+            assert private_run_id not in [entry["run_id"] for entry in entries]
+            assert all(entry["title"] != "private worker" for entry in entries)
+            assert queue["metrics"]["private_excluded"] is True
+            # The private copy must not inflate delivered counts either.
+            delivered_owner = [
+                entry for entry in entries if entry["run_id"] == owner_run_id and entry["state"] == "delivered"
+            ]
+            assert delivered_owner and queue["metrics"]["delivered"] >= 1
+        finally:
+            await instance.close()
+
+    asyncio.run(scenario())
+
+
 def test_owner_http_reads_the_queue_and_rejects_unknown_writes(tmp_path):
     from fastapi.testclient import TestClient
 

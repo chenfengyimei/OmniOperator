@@ -2,7 +2,7 @@
 
 > 从 [开发台账](tasks.json) 生成。更新台账后运行 `uv run --no-sync python scripts/task_status.py`。
 
-WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支 dev-receipts（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。最终同源全量：9319 passed / 20 failed / 28 skipped（82 分钟，4-worker），失败项串行复跑 20 项通过，余 13 项为纯净基线 fc576b28 同样复现的宿主环境/既有失败（installer pair-link、Windows UIA/foreground worker、OWA jobs）；真实模型、双机与正式验收仍待外部条件。
+WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。 后续收口批次（FIX-01..FIX-04 已交付/专项通过）修复 OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径；FIX-05..FIX-08（长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集）开发中。 全部修复集成后将在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起。真实模型、双机与正式验收仍待外部条件。
 
 | 任务 | 内容 | 当前状态 | 下一步或验收条件 | 依据 |
 |---|---|---|---|---|
@@ -36,6 +36,14 @@ WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开�
 | PLUGIN-ARCHITECTURE | V2 全部业务模块的插件化迁移 | 验收完成 | 修复后候选 `1a2810ea` 共 8749 项离线测试，8739 通过、0 失败、10 跳过，控制台耗时 37 分 15 秒。严格类型检查 497 个文件零错误、零警告。真实设备、账号、正式交付与长跑按各自验收项推进。 | [PLUGIN_MIGRATION](PLUGIN_MIGRATION.md)、[plugin-architecture-final-2026-11-25](evidence/plugin-architecture-final-2026-11-25.json)、[compatibility-final-feature-plugins-2026-11-25](evidence/compatibility-final-feature-plugins-2026-11-25.json)、[cli-feature-plugins-2026-11-25](evidence/cli-feature-plugins-2026-11-25.json) |
 | KERNEL-EVAL | Hermes 与两版 V2 同模型对跑 | 本版延期 | 保留三方主试验的 189/288 份计量回执。模型评测单独恢复时，补委派 4 题、学习 4 题、其余故障恢复 3 题，并按评测候选采集受影响组。4B 与 32K 的结果归属已登记的模型试验。 | [KERNEL](reference/KERNEL.md)、[kernel-plugins-2026-11-25](evidence/kernel-plugins-2026-11-25.json) |
 | WIN-SYNC | Windows 与 Mac 最新提交同步核对 | 已实现／专项通过 | 2026-11-30 Windows：三个本地工作树已快进至 b0e8accd86031002fc5a2ad119906d571537d359，master/v2 与 Gitee 同点。保留原 stash、全部未提交 WorkWeb 源码及三份计划文档；清除上一轮残留文档冲突和重复段落，旧 v2 检查点另存为历史段。WorkWeb 61 项通过（313.46 秒），架构/导航/状态 28 项通过（14.60 秒），OWA/Body/调度/迁移/委派与调用方 259 项通过、25 项 macOS 平台跳过（1547.07 秒）。合计 348 通过、0 失败、0 错误；未跑当前源码全仓及 Mac 实机。GitHub master/v2 仍落后 Gitee；本次没有提交或推送其他会话的在途改动。 2026-12-01 只读补核：两库 master 已同为 74b12be1，Gitee v2=b0e8accd、GitHub v2=d4ce97ea 仍不同；这是当前快照，未在本次文档收尾中集成或推送，交付前需重新回读并核对差异。 | [windows-sync-2026-11-30](evidence/windows-sync-2026-11-30.json)、[workweb-w053-audit-2026-12-01](evidence/workweb-w053-audit-2026-12-01.json) |
+| FIX-01 | OWA 作业取消清理 | 已实现／专项通过 | 取消已派发作业时执行器不再把 run_not_running 结算为失败回执，而是走 defer：取消窗口内保持 claim/lease，清理完成后 work_item/lease 收敛为 cancelled；jobs 取消清理用例通过。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[omniweave](agent/src/omni/domain/omniweave.py) |
+| FIX-02 | Worker 补丁包含新建文件 | 已实现／专项通过 | 补丁采集用 intent-to-add 包含未跟踪新文件后恢复索引；新建文件进入 changed_files/patch 并可在核验副本应用。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[workspaces](agent/src/omni/adapters/platform/runtime/workspaces.py) |
+| FIX-03 | 末次检查失败不报通过 | 已实现／专项通过 | 交付采信要求最后一次检查通过；fail→pass→fail 保留 passing 供阅读但 accepted=False、check_failed 缺项、文件未核验。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[engineering_delivery](agent/src/omni/domain/engineering_delivery.py) |
+| FIX-04 | 开发队列私有过滤与交付率口径 | 已实现／专项通过 | 队列仅含 owner 可见 Run（排除私有 Worker/委派子 Run），交付率按 owner 终态排除 cancelled，返回 rate_basis/eligible/cancelled_excluded/window_runs/private_excluded。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch1-2026-12-08](evidence/dev-fix-batch1-2026-12-08.json)、[dev_queue_repository](agent/src/omni/adapters/persistence/dev_queue_repository.py)、[dev_queue](agent/src/omni/domain/dev_queue.py) |
+| FIX-05 | 长检查进度与取消 | 开发中 | 把长检查接入既有受管作业，所有者可查看进度、取消并取回终态；正常入口与调用方接通后登记证据。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
+| FIX-06 | 浏览器证据关联 | 开发中 | 把浏览器页面核验产物（截图/快照/回执）关联到 Run/动作证据，并在 Run 详情与工作台可回查。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
+| FIX-07 | Hooks 工作台入口 | 开发中 | 为既有 Hooks 能力提供 WorkWeb 入口（查看/编辑/试运行/回执），走所有者 HTTP API 与受控审批。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
+| FIX-08 | 内核评测采集 | 开发中 | 复用内核评测采集器记录源码/模型版本、结论、费用、耗时、预期审批与意外接管，并接入交付结束路径。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
 
 ## Windows 阶段与后续验收
 

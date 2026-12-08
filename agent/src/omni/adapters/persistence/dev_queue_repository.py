@@ -17,6 +17,7 @@ class DevQueueRepositories(RepositoryBase):
     def dev_queue_bundle(self, agent_id: str, limit: int = 20) -> Record:
         """Recent runs plus their plans, approvals, waits, remote/isolation state and metering."""
         bounded = max(1, min(int(limit), MAX_ENTRIES))
+        private_attempts = select(s.owa_task_attempts.c.run_id).where(s.owa_task_attempts.c.agent_id == agent_id)
         runs = [
             dict(row)
             for row in self.connection.execute(
@@ -29,7 +30,13 @@ class DevQueueRepositories(RepositoryBase):
                     s.runs.c.created_at,
                     s.runs.c.ended_at,
                 )
-                .where(s.runs.c.agent_id == agent_id)
+                .where(
+                    s.runs.c.agent_id == agent_id,
+                    # Owner-visible work only: private Worker attempts and delegated
+                    # child Runs never enter the development queue.
+                    s.runs.c.parent_id.is_(None),
+                    s.runs.c.id.not_in(private_attempts),
+                )
                 .order_by(s.runs.c.created_at.desc())
                 .limit(bounded)
             ).mappings()

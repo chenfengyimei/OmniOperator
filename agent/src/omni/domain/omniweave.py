@@ -455,7 +455,7 @@ JOB_STATES = (*JOB_LIVE_STATES, *JOB_TERMINAL_STATES)
 # (goal revision, authority revocation, another executor). Settling them again
 # would write a losing receipt against a terminal job, so the executor only
 # releases its own claim via the defer path.
-JOB_PREEMPTED_CODES = frozenset({"owa_job_settled", "owa_goal_superseded", "owa_mandate_revoked"})
+JOB_PREEMPTED_CODES = frozenset({"owa_job_settled", "owa_goal_superseded", "owa_mandate_revoked", "run_not_running"})
 # Deterministic supervision cadence (architecture spec §11): a 30-second scan,
 # a stall alert for running tasks without real progress for 5 minutes, and a
 # bounded requeue backoff (at most MAX_AUTO_RESUMES retries) that only applies

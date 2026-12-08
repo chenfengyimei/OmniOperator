@@ -1,5 +1,5 @@
 {
-  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。W23–W25 补上插件与 MCP 公开参数草稿（生成前复核授权、定义与作用域）、可用工具搜索/分页列表一致性、选中插件修订的只读快照状态；目录 v37 共 173 项，待合同为 0。正式验收暂缓。候选 3d47cae2 的既有结果及后续发布条件见 RC、WIN、MAC、LINUX 与 SOAK。 独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支 dev-receipts（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。最终同源全量：9319 passed / 20 failed / 28 skipped（82 分钟，4-worker），失败项串行复跑 20 项通过，余 13 项为纯净基线 fc576b28 同样复现的宿主环境/既有失败（installer pair-link、Windows UIA/foreground worker、OWA jobs）；真实模型、双机与正式验收仍待外部条件。",
+  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。 后续收口批次（FIX-01..FIX-04 已交付/专项通过）修复 OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径；FIX-05..FIX-08（长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集）开发中。 全部修复集成后将在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起。真实模型、双机与正式验收仍待外部条件。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 d6bf8d44 的同一 wheel 通过本机隔离新装、启动器、v2_0067 到 v2_0068 升级、备份恢复和保留数据卸载，包内业务 UI 12 项通过。干净 Windows 系统服务验收仍待取得，全量结论见 RC。"
@@ -475,6 +475,79 @@
         "docs/v/evidence/windows-sync-2026-11-30.json",
         "docs/v/evidence/workweb-w053-audit-2026-12-01.json"
       ]
+    },
+    {
+      "id": "FIX-01",
+      "title": "OWA 作业取消清理",
+      "status": "implemented_scoped_passed",
+      "next": "取消已派发作业时执行器不再把 run_not_running 结算为失败回执，而是走 defer：取消窗口内保持 claim/lease，清理完成后 work_item/lease 收敛为 cancelled；jobs 取消清理用例通过。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
+        "agent/src/omni/domain/omniweave.py"
+      ]
+    },
+    {
+      "id": "FIX-02",
+      "title": "Worker 补丁包含新建文件",
+      "status": "implemented_scoped_passed",
+      "next": "补丁采集用 intent-to-add 包含未跟踪新文件后恢复索引；新建文件进入 changed_files/patch 并可在核验副本应用。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
+        "agent/src/omni/adapters/platform/runtime/workspaces.py"
+      ]
+    },
+    {
+      "id": "FIX-03",
+      "title": "末次检查失败不报通过",
+      "status": "implemented_scoped_passed",
+      "next": "交付采信要求最后一次检查通过；fail→pass→fail 保留 passing 供阅读但 accepted=False、check_failed 缺项、文件未核验。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
+        "agent/src/omni/domain/engineering_delivery.py"
+      ]
+    },
+    {
+      "id": "FIX-04",
+      "title": "开发队列私有过滤与交付率口径",
+      "status": "implemented_scoped_passed",
+      "next": "队列仅含 owner 可见 Run（排除私有 Worker/委派子 Run），交付率按 owner 终态排除 cancelled，返回 rate_basis/eligible/cancelled_excluded/window_runs/private_excluded。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
+        "agent/src/omni/adapters/persistence/dev_queue_repository.py",
+        "agent/src/omni/domain/dev_queue.py"
+      ]
+    },
+    {
+      "id": "FIX-05",
+      "title": "长检查进度与取消",
+      "status": "development_in_progress",
+      "next": "把长检查接入既有受管作业，所有者可查看进度、取消并取回终态；正常入口与调用方接通后登记证据。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md"
+    },
+    {
+      "id": "FIX-06",
+      "title": "浏览器证据关联",
+      "status": "development_in_progress",
+      "next": "把浏览器页面核验产物（截图/快照/回执）关联到 Run/动作证据，并在 Run 详情与工作台可回查。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md"
+    },
+    {
+      "id": "FIX-07",
+      "title": "Hooks 工作台入口",
+      "status": "development_in_progress",
+      "next": "为既有 Hooks 能力提供 WorkWeb 入口（查看/编辑/试运行/回执），走所有者 HTTP API 与受控审批。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md"
+    },
+    {
+      "id": "FIX-08",
+      "title": "内核评测采集",
+      "status": "development_in_progress",
+      "next": "复用内核评测采集器记录源码/模型版本、结论、费用、耗时、预期审批与意外接管，并接入交付结束路径。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md"
     }
   ]
 }

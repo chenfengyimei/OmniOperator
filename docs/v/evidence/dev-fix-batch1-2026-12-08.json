@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "FIX-01",
+    "FIX-02",
+    "FIX-03",
+    "FIX-04"
+  ],
+  "source": "continuation objective: one repository task from admission to reviewable delivery",
+  "status": "implemented_scoped_passed",
+  "fixes": {
+    "FIX-01": {
+      "defect": "取消已派发 OWA 作业时，执行器在 prepare_action 看到 run 已进入 cancelling 并抛出 run_not_running，代码把它当作普通失败结算（job failed run_not_running），没有走 defer 清理，租约/认领与 cancelling 状态一直悬置；取消清理用例 entered 超时。",
+      "fix": "JOB_PREEMPTED_CODES 增加 run_not_running：失去 Run 的执行器只释放自己的 claim/lease 并让作业走取消/回收路径，不写失败回执。",
+      "evidence": "test_v2_omniweave_jobs::test_cancel_keeps_lease_and_claim_until_cleanup_completes 10.2 秒通过；取消窗口内 claim/lease 保持，defer 后 work_item/lease 收敛为 cancelled。"
+    },
+    "FIX-02": {
+      "defect": "编码 Worker 的补丁用 git diff <baseline> 采集，git diff 不包含新建未跟踪文件；新文件既不在 patch_sha256 覆盖范围，核验副本也拿不到。",
+      "fix": "capture_patch 先 ls-files --others --exclude-standard -z 列出未跟踪文件，在私有副本内 git add -N 后 diff，再 git reset 恢复索引；新增文件以 new file mode 进入补丁并可在核验副本 git apply。",
+      "evidence": "test_v2_engineering_fixes::test_worker_patch_capture_includes_new_untracked_files（真实 git 仓库：新增+修改文件进入 changed_files/patch，核验副本应用成功）。"
+    },
+    "FIX-03": {
+      "defect": "同一条检查命令先失败后通过再失败时，交付摘要取“第一次失败后的最后一次通过”作为 accepted，末次失败仍显示绿色；完成度与复核页因此误报通过。",
+      "fix": "只有最后一次尝试通过才可能 accepted；末次失败一律产出 check_failed 缺项并保留 passing 供阅读红→绿→红过程，不再采信中间通过。",
+      "evidence": "test_v2_engineering_fixes::test_a_failing_last_check_can_never_be_reported_as_accepted（3 次尝试 fail/pass/fail → accepted False、文件未核验、状态 partial/needs_review）；红→绿用例仍 verified。"
+    },
+    "FIX-04": {
+      "defect": "开发队列直接取全部 Run：私有 OWA Worker/委派子 Run 与其输入标题进入 owner 视图；交付率按快照内全部终态计算，owner 主动取消拉低比率且没有窗口/口径说明。",
+      "fix": "队列查询只保留 owner 可见 Run（parent_id IS NULL 且不在 owa_task_attempts），标题只从这些 Run 的输入读取；交付率口径改为 owner 终态、排除 cancelled，并返回 rate_basis/eligible/cancelled_excluded/window_runs/private_excluded。",
+      "evidence": "test_v2_dev_queue::test_queue_excludes_private_worker_runs_and_their_titles（私有子 Run 与标题不进入队列、交付计数不受影响）；test_v2_engineering_fixes::test_queue_rate_excludes_owner_cancellations_and_shows_its_basis（delivery_rate=0.5、eligible=2、cancelled_excluded=1）。"
+    }
+  },
+  "verification": {
+    "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_engineering_fixes.py agent/tests/v2/core/test_v2_engineering_delivery.py agent/tests/v2/core/test_v2_dev_queue.py agent/tests/v2/core/test_v2_repository_tools.py agent/tests/v2/http/test_v2_omniweave_engineering_split.py agent/tests/v2/http/test_v2_omniweave_jobs.py::test_cancel_keeps_lease_and_claim_until_cleanup_completes",
+    "passed": 44,
+    "failed": 0,
+    "seconds": 192.54
+  },
+  "ruff": "check/format passed",
+  "remaining": [
+    "FIX-05 长检查进度与取消",
+    "FIX-06 浏览器证据关联",
+    "FIX-07 Hooks 工作台入口",
+    "FIX-08 内核评测采集",
+    "冻结源码默认离线全量"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "base": "c65c0cae260f1cf77a5659ca41055700a46f848b",
+    "pushed": null
+  }
+}

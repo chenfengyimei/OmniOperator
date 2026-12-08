@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`5c20e6c63da96d53cb971d17d95538b4fbed490bca943c2aa01e61b9bed77465`。包含 65 个职责模块、1000 个源码/界面文件。
+源码指纹：`0adfeacb77e8c745f8fe00d88699d66ae73477deeb573b48b7305b27b53cef1d`。包含 65 个职责模块、1000 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -34,9 +34,9 @@
 | [agent/src/omni/domain/desktop_actions.py](../../../agent/src/omni/domain/desktop_actions.py) | V2 | 237 | Exact semantic action contracts; observations never grant write authority. |
 | [agent/src/omni/domain/desktop_control.py](../../../agent/src/omni/domain/desktop_control.py) | V2 | 197 | Independent ephemeral remote-control consent protocol; system device selection never authorizes a business input action. |
 | [agent/src/omni/domain/desktop_portal.py](../../../agent/src/omni/domain/desktop_portal.py) | V2 | 236 | Ephemeral window-share consent and helper protocol; grants never identify a native PID or authorize input. |
-| [agent/src/omni/domain/dev_queue.py](../../../agent/src/omni/domain/dev_queue.py) | V2 | 292 | Long-running engineering queue projection; pure rules over durable run/plan receipts. |
+| [agent/src/omni/domain/dev_queue.py](../../../agent/src/omni/domain/dev_queue.py) | V2 | 300 | Long-running engineering queue projection; pure rules over durable run/plan receipts. |
 | [agent/src/omni/domain/documents.py](../../../agent/src/omni/domain/documents.py) | V2 | 100 | Bounded source text, deterministic chunks and local vector math; contains no I/O. |
-| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 473 | Engineering delivery evidence derived from durable action receipts. |
+| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 476 | Engineering delivery evidence derived from durable action receipts. |
 | [agent/src/omni/domain/event_retention.py](../../../agent/src/omni/domain/event_retention.py) | V2 | 292 | Bounded event-retention previews and explicit plans; performs no I/O, deletion or sequence reconstruction. |
 | [agent/src/omni/domain/execution_isolation.py](../../../agent/src/omni/domain/execution_isolation.py) | V2 | 721 | Explicit execution environments, scoped permits and isolation receipts; performs no I/O. |
 | [agent/src/omni/domain/extensions.py](../../../agent/src/omni/domain/extensions.py) | V2 | 482 | Static trusted-plugin metadata, immutable capture records and owner authorizations; never loads code or files. |
@@ -279,7 +279,7 @@
 | [agent/src/omni/adapters/persistence/delivery_predicates.py](../../../agent/src/omni/adapters/persistence/delivery_predicates.py) | V2 | 32 | Shared outbound pending/review predicates for dispatch, scheduling and maintenance queries. |
 | [agent/src/omni/adapters/persistence/delivery_repository.py](../../../agent/src/omni/adapters/persistence/delivery_repository.py) | V2 | 927 | Transactional outbound authority, FIFO ownership and immutable attempt observations. |
 | [agent/src/omni/adapters/persistence/deployed_instance.py](../../../agent/src/omni/adapters/persistence/deployed_instance.py) | V2 | 30 | Check an initialized service home without migrations or business recovery. |
-| [agent/src/omni/adapters/persistence/dev_queue_repository.py](../../../agent/src/omni/adapters/persistence/dev_queue_repository.py) | V2 | 163 | Aggregate the durable facts a long-running engineering queue needs; never dispatches. |
+| [agent/src/omni/adapters/persistence/dev_queue_repository.py](../../../agent/src/omni/adapters/persistence/dev_queue_repository.py) | V2 | 170 | Aggregate the durable facts a long-running engineering queue needs; never dispatches. |
 | [agent/src/omni/adapters/persistence/document_repository.py](../../../agent/src/omni/adapters/persistence/document_repository.py) | V2 | 796 | Source revision, bounded search and derived index transactions; never reads files. |
 | [agent/src/omni/adapters/persistence/event_pruning.py](../../../agent/src/omni/adapters/persistence/event_pruning.py) | V2 | 57 | Offline event-pruning bindings; shared infrastructure owns locks, verified backups and plan files. |
 | [agent/src/omni/adapters/persistence/event_retention_repository.py](../../../agent/src/omni/adapters/persistence/event_retention_repository.py) | V2 | 332 | Preview and prune retired run events through the shared history cycle; never remove run identities. |
@@ -512,7 +512,7 @@
 | [agent/src/omni/adapters/platform/runtime/secrets.py](../../../agent/src/omni/adapters/platform/runtime/secrets.py) | V2 | 159 | Explicit OS credential store or externally keyed encrypted vault; no plaintext fallback. |
 | [agent/src/omni/adapters/platform/runtime/terminal.py](../../../agent/src/omni/adapters/platform/runtime/terminal.py) | V2 | 588 | Owned terminal IPC. Native PTY libraries run only in the fixed helper process. |
 | [agent/src/omni/adapters/platform/runtime/workbench.py](../../../agent/src/omni/adapters/platform/runtime/workbench.py) | V2 | 120 | Open an explicitly requested local workbench after proving this process's ready boot; never reads owner tokens. |
-| [agent/src/omni/adapters/platform/runtime/workspaces.py](../../../agent/src/omni/adapters/platform/runtime/workspaces.py) | V2 | 352 | Private Worker workspaces and DEV-05.1 engineering-split copies. |
+| [agent/src/omni/adapters/platform/runtime/workspaces.py](../../../agent/src/omni/adapters/platform/runtime/workspaces.py) | V2 | 368 | Private Worker workspaces and DEV-05.1 engineering-split copies. |
 | [agent/src/omni/adapters/platform/services/__init__.py](../../../agent/src/omni/adapters/platform/services/__init__.py) | V2 | 1 | V2 services adapters; importing never probes the platform. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_commands.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_commands.py) | V2 | 276 | Single-threaded Darwin command ownership; pre-exec permit, kqueue no-fork proof and unreaped group anchor. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_files.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_files.py) | V2 | 184 | Darwin local-volume ACL and root file proofs; no application storage or arbitrary library lookup. |
