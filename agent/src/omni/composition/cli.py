@@ -67,11 +67,15 @@ def run_serve(args: argparse.Namespace, paths: InstancePaths) -> int:
     from omni.adapters.platform.runtime.workbench import WorkbenchBrowser
 
     # The instance lock is normally claimed inside the HTTP lifespan, where a busy
-    # home surfaces as uvicorn's traceback and exit code 3. Probe it first so every
-    # CLI entry keeps the documented one-line JSON error and exit code 1.
-    probe = InstanceLock(paths)
-    probe.acquire()
-    probe.close()
+    # home surfaces as uvicorn's traceback and exit code 3. When this home has run
+    # before, probe the existing lock first so every CLI entry keeps the documented
+    # one-line JSON error and exit code 1. A never-started home has no lock file:
+    # probing would create its private directories before argument/binding validation.
+    lock_path = paths.control / "instance.lock"
+    if lock_path.exists():
+        probe = InstanceLock(paths)
+        probe.acquire()
+        probe.close()
 
     browser = WorkbenchBrowser(paths.home, args.host, args.port) if args.open_browser else nullcontext()
     with browser:

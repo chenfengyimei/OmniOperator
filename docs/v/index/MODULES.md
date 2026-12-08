@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`2b3f61d478cc3b7dcdabe6aa066acc5ddd77a5c0cd6bed87ff5cb75e05191566`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`265c079878b597e03e3f2857bbed8bc57d7bc3b140a164201b83d58c47eb723b`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -521,7 +521,7 @@
 | [agent/src/omni/adapters/platform/services/darwin_admin_policy.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_policy.py) | V2 | 181 | Exact local-account Darwin administrator policy, protected root artifacts and shared audit bytes. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_probe.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_probe.py) | V2 | 154 | Bounded public CoreFoundation/ServiceManagement reads for a separately owned root worker; no mutation or GUI. |
 | [agent/src/omni/adapters/platform/services/darwin_service_admin.py](../../../agent/src/omni/adapters/platform/services/darwin_service_admin.py) | V2 | 147 | Darwin registration and single-start root backend; fixed launchctl operations, no GUI, database or force. |
-| [agent/src/omni/adapters/platform/services/deployment_files.py](../../../agent/src/omni/adapters/platform/services/deployment_files.py) | V2 | 645 | Capture installation identity and publish reviewed deployment bundles; never registers services or opens business storage. |
+| [agent/src/omni/adapters/platform/services/deployment_files.py](../../../agent/src/omni/adapters/platform/services/deployment_files.py) | V2 | 668 | Capture installation identity and publish reviewed deployment bundles; never registers services or opens business storage. |
 | [agent/src/omni/adapters/platform/services/exchange_deployments.py](../../../agent/src/omni/adapters/platform/services/exchange_deployments.py) | V2 | 27 | Verify a reviewed source for removal or signed boot draining; never execute or import the source installation. |
 | [agent/src/omni/adapters/platform/services/exchange_files.py](../../../agent/src/omni/adapters/platform/services/exchange_files.py) | V2 | 284 | Private bounded exchange witnesses and maintenance reservations; no database, native calls or rollback. |
 | [agent/src/omni/adapters/platform/services/macos_service.py](../../../agent/src/omni/adapters/platform/services/macos_service.py) | V2 | 109 | Inspect loaded launchd descriptions via the fixed Swift helper; never parses launchctl print as authority. |
@@ -613,7 +613,7 @@
 | [agent/src/omni/composition/__init__.py](../../../agent/src/omni/composition/__init__.py) | V2 | 1 | V2 composition root. Constructors and lifecycle ownership are explicit here. |
 | [agent/src/omni/composition/capabilities.py](../../../agent/src/omni/composition/capabilities.py) | V2 | 343 | Explicit builtin capability registration; capabilities never construct the kernel. |
 | [agent/src/omni/composition/channel_providers.py](../../../agent/src/omni/composition/channel_providers.py) | V2 | 57 | Bind channel drivers and own each transport shared by their services. |
-| [agent/src/omni/composition/cli.py](../../../agent/src/omni/composition/cli.py) | V2 | 201 | V2 command host and instance bootstrap. |
+| [agent/src/omni/composition/cli.py](../../../agent/src/omni/composition/cli.py) | V2 | 205 | V2 command host and instance bootstrap. |
 | [agent/src/omni/composition/commands/__init__.py](../../../agent/src/omni/composition/commands/__init__.py) | V2 | 27 | Typed registration for trusted V2 command-line capabilities. |
 | [agent/src/omni/composition/commands/deployment.py](../../../agent/src/omni/composition/commands/deployment.py) | V2 | 326 | Reviewed service, release and exchange commands. |
 | [agent/src/omni/composition/commands/installation.py](../../../agent/src/omni/composition/commands/installation.py) | V2 | 233 | Wheel lifecycle and read-only installation preflight. |
@@ -635,7 +635,7 @@
 | [agent/src/omni/composition/features/documents.py](../../../agent/src/omni/composition/features/documents.py) | V2 | 14 | Bind source documents to local indexes and persona invalidation. |
 | [agent/src/omni/composition/features/extensions.py](../../../agent/src/omni/composition/features/extensions.py) | V2 | 32 | Bind owner-installed extensions to their package store and supervised hosts. |
 | [agent/src/omni/composition/features/hooks.py](../../../agent/src/omni/composition/features/hooks.py) | V2 | 26 | Bind registered hook handlers plus task-scoped extension references. |
-| [agent/src/omni/composition/features/isolation.py](../../../agent/src/omni/composition/features/isolation.py) | V2 | 56 | Assemble the local isolation backend and expose its capabilities through the trusted registry. |
+| [agent/src/omni/composition/features/isolation.py](../../../agent/src/omni/composition/features/isolation.py) | V2 | 69 | Assemble the local isolation backend and expose its capabilities through the trusted registry. |
 | [agent/src/omni/composition/features/learning.py](../../../agent/src/omni/composition/features/learning.py) | V2 | 27 | Install post-turn learning with the captured read tools and the skills service. |
 | [agent/src/omni/composition/features/maintenance.py](../../../agent/src/omni/composition/features/maintenance.py) | V2 | 30 | Install supervised maintenance after its document, memory and learning dependencies. |
 | [agent/src/omni/composition/features/mcp.py](../../../agent/src/omni/composition/features/mcp.py) | V2 | 55 | Bind MCP authorization, transport recovery and the per-run capability provider. |

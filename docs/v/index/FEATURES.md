@@ -1500,7 +1500,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/operations/test_v2_schema_release
 
 **组装点**
 
-- [agent/src/omni/composition/cli.py#parser](../../../agent/src/omni/composition/cli.py#L155)
+- [agent/src/omni/composition/cli.py#parser](../../../agent/src/omni/composition/cli.py#L159)
 - [agent/src/omni/composition/commands/deployment.py#run_release](../../../agent/src/omni/composition/commands/deployment.py#L192)
 - [agent/src/omni/composition/releases.py](../../../agent/src/omni/composition/releases.py)
 - [agent/src/omni/composition/service_control.py](../../../agent/src/omni/composition/service_control.py)

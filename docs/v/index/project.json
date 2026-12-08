@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "2b3f61d478cc3b7dcdabe6aa066acc5ddd77a5c0cd6bed87ff5cb75e05191566",
+  "source_sha256": "265c079878b597e03e3f2857bbed8bc57d7bc3b140a164201b83d58c47eb723b",
   "modules": [
     {
       "id": "v2-domain",
@@ -621,7 +621,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88474,
+      "lines": 88497,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -697,7 +697,7 @@
         "agent/src/omni/composition/service_runner.py",
         "agent/src/omni/composition/serving.py"
       ],
-      "lines": 4947,
+      "lines": 4964,
       "dependencies": [
         "v2-adapters",
         "v2-application",
@@ -48809,7 +48809,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.platform.services.deployment_files",
-      "lines": 645,
+      "lines": 668,
       "imports": [
         "omni.adapters.build_identity",
         "omni.adapters.object_store",
@@ -48967,22 +48967,36 @@
           }
         },
         {
-          "name": "_principal",
+          "name": "_user_name",
           "line": 180,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
+          "name": "_home_directory",
+          "line": 192,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        },
+        {
+          "name": "_principal",
+          "line": 203,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        },
+        {
           "name": "_python",
-          "line": 227,
+          "line": 250,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "python_files",
-          "line": 236,
+          "line": 259,
           "kind": "function",
           "parameters": [
             "executable",
@@ -48997,14 +49011,14 @@
         },
         {
           "name": "_installation",
-          "line": 278,
+          "line": 301,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "_proof",
-          "line": 309,
+          "line": 332,
           "kind": "function",
           "parameters": [
             "name",
@@ -49017,14 +49031,14 @@
         },
         {
           "name": "_startup_locations",
-          "line": 313,
+          "line": 336,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "_overlap",
-          "line": 343,
+          "line": 366,
           "kind": "function",
           "parameters": [
             "left",
@@ -49037,7 +49051,7 @@
         },
         {
           "name": "_destination",
-          "line": 347,
+          "line": 370,
           "kind": "function",
           "parameters": [
             "path",
@@ -49050,12 +49064,12 @@
         },
         {
           "name": "CurrentDeploymentFiles",
-          "line": 358,
+          "line": 381,
           "kind": "class"
         },
         {
           "name": "CurrentDeploymentFiles.capture",
-          "line": 359,
+          "line": 382,
           "kind": "function",
           "parameters": [
             "self"
@@ -49064,7 +49078,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.read",
-          "line": 431,
+          "line": 454,
           "kind": "function",
           "parameters": [
             "self",
@@ -49076,7 +49090,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.write_capture",
-          "line": 434,
+          "line": 457,
           "kind": "function",
           "parameters": [
             "self",
@@ -49090,7 +49104,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.write_plan",
-          "line": 453,
+          "line": 476,
           "kind": "function",
           "parameters": [
             "self",
@@ -49104,7 +49118,7 @@
         },
         {
           "name": "CurrentDeploymentFiles._publish_json",
-          "line": 462,
+          "line": 485,
           "kind": "function",
           "parameters": [
             "self",
@@ -49118,7 +49132,7 @@
         },
         {
           "name": "CurrentDeploymentFiles._write",
-          "line": 483,
+          "line": 506,
           "kind": "function",
           "parameters": [
             "path",
@@ -49131,7 +49145,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.write_file",
-          "line": 492,
+          "line": 515,
           "kind": "function",
           "parameters": [
             "path",
@@ -49144,7 +49158,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.publish_json",
-          "line": 495,
+          "line": 518,
           "kind": "function",
           "parameters": [
             "self",
@@ -49158,7 +49172,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.materialize",
-          "line": 498,
+          "line": 521,
           "kind": "function",
           "parameters": [
             "self",
@@ -49172,7 +49186,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.verify",
-          "line": 550,
+          "line": 573,
           "kind": "function",
           "parameters": [
             "self",
@@ -49184,7 +49198,7 @@
         },
         {
           "name": "CurrentDeploymentFiles.artifact_plan",
-          "line": 595,
+          "line": 618,
           "kind": "function",
           "parameters": [
             "self",
@@ -49196,7 +49210,7 @@
         },
         {
           "name": "write_file",
-          "line": 637,
+          "line": 660,
           "kind": "function",
           "parameters": [
             "path",
@@ -49209,7 +49223,7 @@
         },
         {
           "name": "publish_json",
-          "line": 644,
+          "line": 667,
           "kind": "function",
           "parameters": [
             "files",
@@ -92518,7 +92532,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.cli",
-      "lines": 201,
+      "lines": 205,
       "imports": [
         "omni.adapters.platform.runtime.paths",
         "omni.adapters.platform.runtime.workbench",
@@ -92603,7 +92617,7 @@
         },
         {
           "name": "run_auth",
-          "line": 90,
+          "line": 94,
           "kind": "function",
           "parameters": [
             "args",
@@ -92616,7 +92630,7 @@
         },
         {
           "name": "run_request",
-          "line": 113,
+          "line": 117,
           "kind": "function",
           "parameters": [
             "args",
@@ -92629,24 +92643,13 @@
         },
         {
           "name": "parser",
-          "line": 155,
+          "line": 159,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "main",
-          "line": 171,
-          "kind": "function",
-          "parameters": [
-            "argv"
-          ],
-          "annotations": {
-            "argv": "list[str] | None"
-          }
-        },
-        {
-          "name": "web_main",
           "line": 175,
           "kind": "function",
           "parameters": [
@@ -92657,8 +92660,19 @@
           }
         },
         {
+          "name": "web_main",
+          "line": 179,
+          "kind": "function",
+          "parameters": [
+            "argv"
+          ],
+          "annotations": {
+            "argv": "list[str] | None"
+          }
+        },
+        {
           "name": "_run",
-          "line": 183,
+          "line": 187,
           "kind": "function",
           "parameters": [
             "args"
@@ -93999,7 +94013,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.features.isolation",
-      "lines": 56,
+      "lines": 69,
       "imports": [
         "omni.adapters.platform.runtime.isolation",
         "omni.application.capabilities",
@@ -94018,7 +94032,7 @@
         },
         {
           "name": "isolation_backend",
-          "line": 21,
+          "line": 34,
           "kind": "function",
           "parameters": [
             "context"
@@ -94029,7 +94043,7 @@
         },
         {
           "name": "install_isolation",
-          "line": 32,
+          "line": 45,
           "kind": "function",
           "parameters": [
             "context"
