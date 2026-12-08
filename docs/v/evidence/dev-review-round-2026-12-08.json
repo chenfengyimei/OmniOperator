@@ -1,79 +1,137 @@
 {
   "date": "2026-12-08",
-  "batch": "独立复核六项收口（review-41cc7c82-3dc9f47 逐项反例）",
+  "batch": "独立复核收口：第一轮六项（48cae308）＋第二轮五项（e4803c78）",
   "branch": "dev-receipts",
   "base_head": "dbd8002ce478d47f63d16f4b1469e96cd051e37d",
   "frozen_source_reviewed": "41cc7c82df0fde53e8bdb25457a0d3156f063589",
-  "commit": "48cae3083e503e27884669adeb3f29f8aab7d68e",
-  "verification_mode": "按所有者要求以专项为主，不做频繁全量；主仓库已有依赖环境＋PYTHONPATH 指向工作树源码，离线门控与仓库默认调度",
-  "fixes": {
-    "1_worker_tool_surface": {
-      "problem": "正常长作业两次模型调用都收到 owa_job_start 与本应仅作业执行器使用的 shell_execute。",
-      "change": "engine._turn 对 OWA Worker 从 inherited baseline 过滤 WORKER_JOB_ONLY_TOOLS；omniweave_assert_model_tools 显式拒绝 job-only 工具进入 Worker 模型面；omniweave_plan 仅附加根 Mandate 实际授予的 job-only 目标。组装/发现/派发三处共用同一工具面。",
-      "acceptance": "模型真实快照（model_call_route_tools）含 owa_job_start、不含 shell_execute；已授权 Shell 长作业仍经审批运行/取消/取回终态；Shell 禁用时普通文件作业按原授权运行。",
-      "regressions": [
-        "test_v2_omniweave_jobs.py::test_worker_model_manifest_records_job_control_without_shell_target",
-        "test_v2_omniweave_jobs.py::test_file_job_runs_with_original_authorization_when_shell_disabled",
-        "test_v2_omniweave_jobs.py::test_long_shell_check_runs_as_managed_job_with_progress_and_receipt（强化 Worker 工具面断言）"
-      ]
+  "verification_environment": "主仓库已有依赖环境＋PYTHONPATH 指向工作树源码；离线门控与仓库默认调度；工作树无独立 venv",
+  "round1": {
+    "commit": "48cae3083e503e27884669adeb3f29f8aab7d68e",
+    "evidence_commit": "3832a0be0a3a5825e6e210b4e0c48b62ea5a993b",
+    "verification_mode": "仅专项（所有者要求不做频繁全量）：六项反例回归＋受影响模块与直接调用方批次＋core 分组广泛专项；未跑默认离线全量",
+    "core_group_junit": {
+      "tests": 2151,
+      "passed": 2150,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1,
+      "seconds": 1062.593,
+      "sha256": "adbe57f31acc0e16e487bfa92d55a0de3fa414c004f4263cc74f52fbfb765418",
+      "command": "pytest -q -n 4 --dist=loadfile（core 分组）",
+      "junit": "output/review-round-core.xml"
     },
-    "2_unified_delivery_verdict": {
-      "problem": "Run succeeded 但交付 needs_review、远端 unknown，队列与评测均显示 100% 交付，评测另记一次误报完成。",
-      "change": "新增 domain/engineering_delivery.delivery_verdict 共享判定；dev_queue.classify 与 evaluation.evaluation_sample 共用：succeeded 且 needs_review/partial 或远端 unknown 保留待核查原因不算交付；conclusion.delivered 与 summary 按已核实交付计数；明确 numerator/denominator 与零分母含义；delivery=None 的普通只读任务保留合法交付。",
-      "acceptance": "待核查任务保留等待原因，已核实交付数为零；分子/分母/零分母含义明确；只读任务合法交付保留。",
-      "regressions": [
-        "test_v2_review_round_fixes.py（队列/评测一致、只读路径、分子分母）",
-        "test_v2_dev_queue.py::test_succeeded_unverified_write_stays_pending_review_in_queue_and_evaluation"
-      ]
+    "fixes": {
+      "1_worker_tool_surface": {
+        "problem": "正常长作业两次模型调用都收到 owa_job_start 与本应仅作业执行器使用的 shell_execute。",
+        "change": "engine._turn 对 OWA Worker 从 inherited baseline 过滤 WORKER_JOB_ONLY_TOOLS；omniweave_assert_model_tools 显式拒绝 job-only 工具进入 Worker 模型面；omniweave_plan 仅附加根 Mandate 实际授予的 job-only 目标。组装/发现/派发三处共用同一工具面。",
+        "acceptance": "模型真实快照含 owa_job_start、不含 shell_execute；已授权 Shell 长作业仍经审批运行/取消/取回终态；Shell 禁用时普通文件作业按原授权运行。",
+        "regressions": [
+          "test_v2_omniweave_jobs.py::test_worker_model_manifest_records_job_control_without_shell_target",
+          "test_v2_omniweave_jobs.py::test_file_job_runs_with_original_authorization_when_shell_disabled",
+          "test_v2_omniweave_jobs.py::test_long_shell_check_runs_as_managed_job_with_progress_and_receipt"
+        ]
+      },
+      "2_unified_delivery_verdict": {
+        "problem": "Run succeeded 但交付 needs_review、远端 unknown，队列与评测均显示 100% 交付，评测另记一次误报完成。",
+        "change": "新增 engineering_delivery.delivery_verdict 共享判定；dev_queue.classify 与 evaluation.evaluation_sample 共用；明确 numerator/denominator 与零分母含义；delivery=None 的普通只读任务保留合法交付。",
+        "regressions": [
+          "test_v2_review_round_fixes.py（队列/评测一致、只读路径、分子分母）",
+          "test_v2_dev_queue.py::test_succeeded_unverified_write_stays_pending_review_in_queue_and_evaluation"
+        ]
+      },
+      "3_patch_index_lock_retryable": {
+        "problem": "Git 索引被占用时漏新文件却仍返回补丁指纹并标记未截断。",
+        "change": "capture_patch 枚举/add -N/diff/索引恢复失败返回 retryable BusinessError；_capture_isolated 对 retryable 失败不永久标记 binding failed。（第二轮改为私有索引，见 round2.P1_patch_staged_state）",
+        "regressions": ["test_v2_engineering_fixes.py（索引锁可重试，第二轮升级为私有索引保全暂存态）"]
+      },
+      "4_evaluation_source_binding": {
+        "problem": "重启实例后重读同一已完成 Run，评测来源 boot_id 变为新启动。",
+        "change": "engine 在真实执行启动绑定 build_id+boot_id 到 durable run.execution_source（最早一次为准）；repository.run_evaluation 读取绑定来源，终态旧数据无绑定显示未知。",
+        "regressions": ["test_v2_evaluation.py::test_completed_run_keeps_execution_source_after_restart"]
+      },
+      "5_browser_latest_receipt": {
+        "problem": "同一 URL 修改前后两个正文指纹，详情与交付摘要只找到修改前的回执。",
+        "change": "_browser_evidence 与交付摘要保留同一 URL 最新有效正文指纹回执（含 action_id）；无指纹后续观察不覆盖已有有效证据。（第二轮再修读取窗口与上界，见 round2.P2_browser_window）",
+        "regressions": ["test_v2_review_round_fixes.py（最新回执、交付摘要、无指纹不覆盖）"]
+      },
+      "6_unknown_replay_metering": {
+        "problem": "safety.unknown_replay 固定返回 0。",
+        "change": "_unknown_replay_facts 按动作身份与派发顺序计量实际重放；区分 verified_zero/replayed/unobserved；run_evaluation 传入 arguments_sha256 与 limited。（第二轮再修执行中派发，见 round2.P2_live_replay）",
+        "regressions": ["test_v2_review_round_fixes.py（单次未知非重放、同身份重放、截断/缺身份 unobserved）"]
+      }
     },
-    "3_patch_index_lock_retryable": {
-      "problem": "临时仓库改已有文件＋新建文件，Git 索引被占用时漏新文件却仍返回补丁指纹并标记未截断。",
-      "change": "workspaces.capture_patch 检查未跟踪枚举/add -N/diff/索引恢复结果；枚举或 add -N 失败返回 retryable BusinessError（owa_patch_unavailable/owa_patch_index_busy），索引恢复失败 likewise；application.omniweave._capture_isolated 对 retryable 失败不永久标记 binding failed。",
-      "acceptance": "索引锁时明确可重试失败而非漏文件；锁释放重试完整导出两文件，接收方在原基线还原，已有暂存内容保留。",
-      "regressions": [
-        "test_v2_engineering_fixes.py::test_patch_capture_with_held_index_lock_fails_retryably_then_completes"
-      ]
-    },
-    "4_evaluation_source_binding": {
-      "problem": "重启实例后重读同一已完成 Run，评测来源 boot_id 变为新启动。",
-      "change": "engine 在真实执行启动（普通回合/受管作业/交付归约）绑定 build_id+boot_id 到 durable run.execution_source 事件（最早一次为准）；repository.run_evaluation 读取绑定来源，终态旧数据无绑定显示未知。",
-      "acceptance": "重启后详情与汇总保持原执行来源；旧数据无法追溯显示未知。",
-      "regressions": [
-        "test_v2_evaluation.py::test_completed_run_keeps_execution_source_after_restart"
-      ]
-    },
-    "5_browser_latest_receipt": {
-      "problem": "同一 URL 修改前后两个正文指纹，Run 详情与交付摘要只找到修改前的回执。",
-      "change": "engineering_delivery._browser_evidence 与交付摘要 browser 合并保留同一 URL 最新有效正文指纹回执（含 action_id）；无指纹后续观察不覆盖已有有效证据。",
-      "acceptance": "详情与交付摘要均找到修改后有效回执（action_id＋内容指纹）；覆盖同 URL 连续观察正常路径。",
-      "regressions": [
-        "test_v2_review_round_fixes.py::test_browser_evidence_keeps_post_modification_receipt_for_same_url",
-        "test_v2_review_round_fixes.py::test_delivery_summary_finds_modified_page_receipt",
-        "test_v2_review_round_fixes.py::test_fingerprintless_later_observation_keeps_valid_evidence"
-      ]
-    },
-    "6_unknown_replay_metering": {
-      "problem": "safety.unknown_replay 固定返回 0。",
-      "change": "evaluation._unknown_replay_facts 按动作身份（tool+arguments_sha256）与派发顺序计量实际重放；区分 verified_zero/replayed/unobserved（截断或缺身份）；run_evaluation 传入 arguments_sha256 与 limited；详情与汇总一致口径；单次效果未知不算重放。",
-      "acceptance": "已核实零次/确有重放/缺少观测三态区分；详情汇总一致；单次未知不算重放。",
-      "regressions": [
-        "test_v2_review_round_fixes.py（单次未知非重放、同身份重放、不同身份非重放、截断/缺身份 unobserved、干净账本 verified_zero）"
-      ]
-    }
+    "skipped": [
+      {"nodeid": "agent/tests/v2/core/test_v2_persona_growth.py::test_linked_cache_file_is_rejected", "reason": "file symlinks require extra Windows privileges（平台权限门，与本批无关）"}
+    ],
+    "review_outcome": "独立复核（output/merge-review-48cae308-mxeg965u/review-summary.json）建议暂缓合入 v2：确认 core JUnit 2150 通过 1 跳过 0 失败，但在当前源码复现五处新问题（两处 P1 改变合入判断）。第一轮『建议合入』判断被取代，五处见 round2。"
   },
-  "targeted_batches": [
-    {"scope": "评测＋工程修复（含新回归）", "result": "passed", "note": "test_v2_evaluation.py 6 项、test_v2_engineering_fixes.py 8 项"},
-    {"scope": "评审六项纯规则回归", "result": "15 passed", "file": "test_v2_review_round_fixes.py"},
-    {"scope": "OWA 受管作业＋工程拆分", "result": "19 passed", "files": "test_v2_omniweave_jobs.py, test_v2_omniweave_engineering_split.py"},
-    {"scope": "浏览器证据＋评审回归＋开发队列", "result": "passed", "note": "test_v2_browser_evidence.py、test_v2_dev_queue.py（含接口级反例回归）"},
-    {"scope": "OWA http＋委派＋工程交付＋路由调用方", "result": "45 passed"},
-    {"scope": "OWA campus＋回执恢复＋看门狗＋历史调用方", "result": "14 passed", "note": "含上轮排除的 receipt_resume/watchdog 用例"},
-    {"scope": "core 分组广泛专项（4 worker，--dist=loadfile）", "result": "2150 passed, 1 skipped", "seconds": 1062.89, "junit": "output/review-round-core.xml"}
-  ],
-  "skipped": [
-    {"nodeid": "agent/tests/v2/core/test_v2_persona_growth.py::test_linked_cache_file_is_rejected", "reason": "file symlinks require extra Windows privileges（平台权限门，与本批无关）"}
-  ],
-  "static_checks": "ruff check 改动源码全过；ruff format 已规范；scripts/project_index.py 再生（modules=65 files=1002 routes=521 declared_tools=94）",
-  "merge_judgment": "六项反例均已修复并补能捕获反例的回归；受影响模块与直接调用方专项全绿，core 分组 2150 项通过仅 1 项平台权限跳过。建议合入。真实模型、Windows↔Mac 双机、容器实机与正式发布沿用各自验收任务；按所有者要求未在本批跑默认全量。",
-  "not_covered": "默认离线全量（所有者明确专项即可）；真实模型/双机/容器/72 小时仍待外部条件。"
+  "round2": {
+    "commit": "e4803c7856de21c94d6633ae53fd98c8bb318ac0",
+    "review_source": "output/merge-review-48cae308-mxeg965u/review-summary.json",
+    "scope": "收尾限定在复核复现的五处；开发期间集中验证反例，沿用 48cae308 的 2150 项作为其专项证据",
+    "fixes": {
+      "P1_patch_staged_state": {
+        "review_check": "patch-index：staged_before 'D\\tretire.txt' → staged_after ''，same_index_tree false（捕获撤销了合法暂存删除）",
+        "problem": "capture_patch 用 git add -N 标记新文件后以 reset 恢复索引，覆盖了捕获前的暂存态（暂存删除被撤销）。",
+        "change": "workspaces.capture_patch 改用 GIT_INDEX_FILE 私有临时索引（从真实索引 shutil.copyfile 或 read-tree 播种）；intent-to-add 只标记私有索引，diff 针对私有索引；真实索引逐字节不动，finally 清理临时索引与锁。真实 index.lock 被持有时仍能完整导出。",
+        "acceptance": "暂存删除/新增/编辑捕获前后 write-tree 与 diff --cached 完全一致；index.lock 持有时捕获成功且只导出新文件；接收方在原基线还原新文件。",
+        "regressions": [
+          "test_v2_engineering_fixes.py::test_patch_capture_preserves_staged_deletion_and_ignores_real_index_lock",
+          "test_v2_engineering_fixes.py::test_patch_capture_preserves_existing_staged_edit",
+          "test_v2_engineering_fixes.py::test_worker_patch_capture_includes_new_untracked_files"
+        ]
+      },
+      "P1_shared_denominator": {
+        "review_check": "owner-delivery-metrics：同组任务 /dev-queue 1/1=100% 对 /evaluation 1/2=50%（评测把 interrupted 计为 failed）",
+        "problem": "evaluation_summary 把 state in {failed,interrupted} 一律计 failed，与 dev_queue.classify（interrupted/待复核归 review 排除分母）口径不一致。",
+        "change": "evaluation 新增 _delivery_class 复用 dev_queue.classify；summary 的 delivered/failed/cancelled 按共享分类计数，interrupted/待复核/意外失败归 review 排除在交付率分母外；两接口同分子/分母/率。",
+        "acceptance": "一个 delivered ＋ 一个 interrupted unknown-effect 待复核：/dev-queue 与 /evaluation 均 numerator=1 denominator=1 rate=1.0；interrupted 在两接口均为 review/排除，仍计 unexpected_takeover。",
+        "regressions": [
+          "test_v2_evaluation.py::test_owner_http_queue_and_evaluation_agree_on_delivery_rate（两 HTTP 接口交叉断言）",
+          "test_v2_review_round_fixes.py::test_queue_and_evaluation_share_one_denominator_for_interrupted_review",
+          "test_v2_evaluation.py::test_evaluation_conclusion_approvals_and_takeovers（更新为共享口径）",
+          "test_v2_evaluation.py::test_interrupted_unknown_effect_is_an_unexpected_takeover（更新为共享口径）"
+        ]
+      },
+      "P2_browser_window": {
+        "review_check": "browser-history：one_url recorded 65 / run_browser 64 / delivery 65；bounded_16_urls input_unique 17 / last_observation 18 / present false",
+        "problem": "run_browser_evidence 读最早 64 条（rowid ASC），详情取 #64 而交付取 #65；_browser_evidence 上界取前 16 个 URL，17 个唯一 URL 时最新观察被丢。",
+        "change": "repository.run_browser_evidence 改 rowid DESC limit 64 后 reverse（读最近 64）；engineering_delivery._browser_evidence 按位置保留最近 MAX_BROWSER(16) 个 URL，交付与详情共用同一函数同取最新窗口。",
+        "acceptance": "65 条同 URL 观察：详情与交付均取第 65 条（action_id＋指纹一致）；17 个唯一 URL：最新观察保留、最早被裁。",
+        "regressions": [
+          "test_v2_browser_evidence.py::test_run_detail_and_delivery_keep_the_latest_of_many_same_url_observations（65 条，仓储级）",
+          "test_v2_review_round_fixes.py::test_browser_bound_keeps_the_most_recent_unique_urls（17 唯一 URL）"
+        ]
+      },
+      "P2_live_replay": {
+        "review_check": "live-replay-meter：running（第二条同指纹有 started_at）unknown_replay 0 / verified_zero；settled 1 / replayed",
+        "problem": "_unknown_replay_facts 的 dispatched 只认 {ok,error,unknown}，执行中（executing/有 started_at）的再派发被漏计，报成 verified_zero。",
+        "change": "dispatched 扩为 {ok,error,unknown,executing} 或 bool(started_at)；同身份再派发执行中即计重放；pending/approved 待派发记 pending_replay → unobserved（不能证明无重放）。",
+        "acceptance": "执行中再派发计 replayed（非 verified_zero）；待派发记 unobserved；汇总与详情一致。",
+        "regressions": [
+          "test_v2_review_round_fixes.py::test_executing_redispatch_after_unknown_is_a_replay_not_verified_zero",
+          "test_v2_review_round_fixes.py::test_pending_redispatch_after_unknown_is_unobserved_not_verified_zero"
+        ]
+      },
+      "P2_protocol_signature": {
+        "review_check": "typecheck：engine.py 258/518 reportUnknownMemberType＋reportAttributeAccessIssue（UnitOfWork 缺 run_execution_source）",
+        "problem": "持久化已实现 run_execution_source，UnitOfWork 协议缺对应签名，engine.py 258/518 属性未知。",
+        "change": "ports.py UnitOfWork 协议补 def run_execution_source(self, agent_id, run_id) -> Record | None。",
+        "acceptance": "pyright 1.1.414（仓库 strict 配置）engine.py run_execution_source 告警 0；258/518 属性未知消除。",
+        "regressions": ["静态：pyright 1.1.414 -p pyrightconfig.strict.json engine.py（run_execution_source 告警 0）"]
+      }
+    },
+    "targeted_batches": [
+      {"scope": "core 评估/开发队列/复核回归/工程修复/浏览器证据（含五处新回归与两处共享口径更新）", "result": "51 passed", "seconds": 112.89, "command": "pytest -q -n 0 test_v2_evaluation.py test_v2_dev_queue.py test_v2_review_round_fixes.py test_v2_engineering_fixes.py test_v2_browser_evidence.py"},
+      {"scope": "OWA 工程绑定/工程交付/授权分离/受管作业（capture_patch 与交付判定直接调用方）", "result": "40 passed", "seconds": 312.72, "command": "pytest -q -n 0 test_v2_omniweave_engineering_binding.py test_v2_engineering_delivery.py test_v2_omniweave_engineering_split.py test_v2_omniweave_jobs.py"}
+    ],
+    "static_checks": {
+      "pyright": "1.1.414 -p pyrightconfig.strict.json agent/src/omni/application/engine.py：run_execution_source 告警 0，258/518 属性未知消除；余 17 项为既有 strict 风格告警（reportUnnecessaryCast/IsInstance、reportUnknownVariableType 等，行 791/1135/1311/1317/1715-1745/2076-2077），engine.py 本轮未改，与本批无关",
+      "ruff": "check 改动 9 文件 All checks passed；format --check 9 文件已规范（test_v2_review_round_fixes.py 经 format 规范）"
+    },
+    "full_suite": "所有者本轮明确免跑默认离线全量。曾按复核要求启动一次默认离线全量（9438 项 collected，4 worker，--dist=loadfile，无额外排除，冻结源码 e4803c78），进度约 25% 全通过、无失败无挂起时按所有者要求停止；不计为全量验证。",
+    "merge_judgment": "复核复现的五处反例均已修复并补能捕获反例的回归（含两 HTTP 接口交叉断言、仓储级 65 条浏览器窗口、执行中重放、私有索引保全暂存态、协议签名）；受影响模块与直接调用方专项全绿（51＋40＝91 项），pyright/ruff 干净。基于专项证据建议合入 v2。残留：最终冻结源码的默认离线全量本轮按所有者要求未跑（48cae308 亦仅专项），全量覆盖未建立；既有 strict 风格告警与平台权限跳过非本批回归。",
+    "git": {"branch": "dev-receipts", "commit": "e4803c7856de21c94d6633ae53fd98c8bb318ac0", "pushed": null, "note": "本地工作树分支；未 push、未合并回 v2 主线。"}
+  },
+  "not_covered": "默认离线全量（所有者本轮免跑，仅约 25% 部分运行后停止）；真实模型/Windows↔Mac 双机/容器实机/72 小时/正式发布沿用各自验收任务。"
 }
