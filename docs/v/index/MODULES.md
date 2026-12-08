@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`f70a9a8c4f91407f1d05ed24237a53a8b3b16843261fe4c7e0eca5a3b8a8735e`。包含 65 个职责模块、1002 个源码/界面文件。
+源码指纹：`35fe1fccdf825d23d1d82b9281b7175b0f939b37367e34f6ea01063cd2bf64d0`。包含 65 个职责模块、1002 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -19,11 +19,11 @@
 | [agent/src/omni/domain/audit_retention.py](../../../agent/src/omni/domain/audit_retention.py) | V2 | 291 | Agent audit-retention subjects, frozen previews and explicit plans; performs no I/O or deletion. |
 | [agent/src/omni/domain/background_review.py](../../../agent/src/omni/domain/background_review.py) | V2 | 229 | Bounded post-turn review proposals and owner decisions; no model calls, memory writes or I/O. |
 | [agent/src/omni/domain/bilibili.py](../../../agent/src/omni/domain/bilibili.py) | V2 | 1045 | Explicit Bilibili form profiles, targets and mention ranges; no browser, network or storage. |
-| [agent/src/omni/domain/browsers.py](../../../agent/src/omni/domain/browsers.py) | V2 | 125 | Owner browser commands on the managed body; schemas stay the single source for both dispatch paths. |
+| [agent/src/omni/domain/browsers.py](../../../agent/src/omni/domain/browsers.py) | V2 | 150 | Owner browser commands on the managed body; schemas stay the single source for both dispatch paths. |
 | [agent/src/omni/domain/capabilities.py](../../../agent/src/omni/domain/capabilities.py) | V2 | 122 | Read-only capability projection over the instance health snapshot; no I/O and no acceptance claims. |
 | [agent/src/omni/domain/clarify.py](../../../agent/src/omni/domain/clarify.py) | V2 | 199 | Pure rules for structured clarification: question normalization, answer cleaning and outcomes. |
 | [agent/src/omni/domain/configuration.py](../../../agent/src/omni/domain/configuration.py) | V2 | 164 | Typed configuration payloads and fingerprints; contains no I/O or credential values. |
-| [agent/src/omni/domain/context.py](../../../agent/src/omni/domain/context.py) | V2 | 121 | Bounded conversation policy; whole turns are the smallest compression unit. |
+| [agent/src/omni/domain/context.py](../../../agent/src/omni/domain/context.py) | V2 | 155 | Bounded conversation policy; whole turns are the smallest compression unit. |
 | [agent/src/omni/domain/contracts.py](../../../agent/src/omni/domain/contracts.py) | V2 | 240 | Typed execution contracts and state transitions; performs no I/O. |
 | [agent/src/omni/domain/credential_ipc.py](../../../agent/src/omni/domain/credential_ipc.py) | V2 | 109 | Bounded native credential messages; no platform selection, imports or diagnostics payloads. |
 | [agent/src/omni/domain/credentials.py](../../../agent/src/omni/domain/credentials.py) | V2 | 79 | Credential reference and payload bounds; contains no secret store or platform dependency. |
@@ -138,7 +138,7 @@
 | [agent/src/omni/application/desktop_services.py](../../../agent/src/omni/application/desktop_services.py) | V2 | 18 | Group the desktop services that share the same owner view. |
 | [agent/src/omni/application/dev_queue.py](../../../agent/src/omni/application/dev_queue.py) | V2 | 59 | Long-running development queue snapshot derived from durable receipts; read-only. |
 | [agent/src/omni/application/documents.py](../../../agent/src/omni/application/documents.py) | V2 | 378 | Source documents, explicitly requested local indexes and registered retrieval dependencies. |
-| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 2381 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
+| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 2383 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
 | [agent/src/omni/application/exchange_recovery.py](../../../agent/src/omni/application/exchange_recovery.py) | V2 | 86 | Explicit offline exchange quarantine and new-directory rescue; no native changes or unknown-outcome erasure. |
 | [agent/src/omni/application/exchange_recovery_steps.py](../../../agent/src/omni/application/exchange_recovery_steps.py) | V2 | 47 | Reuse release snapshots and fences for explicit quarantine/rescue; never clear a child unknown or call a manager. |
 | [agent/src/omni/application/exchange_steps.py](../../../agent/src/omni/application/exchange_steps.py) | V2 | 139 | Compose existing release/registration/control use cases without holding instance locks across target startup. |
@@ -155,7 +155,7 @@
 | [agent/src/omni/application/memory_semantics.py](../../../agent/src/omni/application/memory_semantics.py) | V2 | 222 | Owned local memory indexing, hybrid recall and explicit related-fact reviews; no automatic merge or deletion. |
 | [agent/src/omni/application/memory_services.py](../../../agent/src/omni/application/memory_services.py) | V2 | 14 | Group memory search and organization services. |
 | [agent/src/omni/application/memory_tools.py](../../../agent/src/omni/application/memory_tools.py) | V2 | 113 | Memory capabilities share application transactions and verified source rules. |
-| [agent/src/omni/application/model_calls.py](../../../agent/src/omni/application/model_calls.py) | V2 | 392 | One preflight, authorization and settlement path for model and compression calls. |
+| [agent/src/omni/application/model_calls.py](../../../agent/src/omni/application/model_calls.py) | V2 | 412 | One preflight, authorization and settlement path for model and compression calls. |
 | [agent/src/omni/application/model_output.py](../../../agent/src/omni/application/model_output.py) | V2 | 57 | Bounded previews owned by active model calls; durable messages remain the only completed output. |
 | [agent/src/omni/application/objects.py](../../../agent/src/omni/application/objects.py) | V2 | 175 | Object publication and access use cases; no filesystem paths or ORM objects. |
 | [agent/src/omni/application/omniweave.py](../../../agent/src/omni/application/omniweave.py) | V2 | 629 | Observe Web admissions and expose scoped planning controls to Router runs. |
@@ -584,7 +584,7 @@
 | [agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/Protocol.swift](../../../agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/Protocol.swift) | V2 | 186 | 原生源码、平台脚本或界面资源 |
 | [agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/ServiceQuery.swift](../../../agent/src/omni/adapters/workers/macos/Sources/OmniDesktopHelper/ServiceQuery.swift) | V2 | 139 | 原生源码、平台脚本或界面资源 |
 | [agent/src/omni/adapters/workers/macos/Tests/NativeIdentityTests/RegistrationPaths.swift](../../../agent/src/omni/adapters/workers/macos/Tests/NativeIdentityTests/RegistrationPaths.swift) | V2 | 97 | 原生源码、平台脚本或界面资源 |
-| [agent/src/omni/adapters/workers/main.py](../../../agent/src/omni/adapters/workers/main.py) | V2 | 1158 | Capability subprocess. Requests carry scope; no database or Runtime is imported. |
+| [agent/src/omni/adapters/workers/main.py](../../../agent/src/omni/adapters/workers/main.py) | V2 | 1173 | Capability subprocess. Requests carry scope; no database or Runtime is imported. |
 | [agent/src/omni/adapters/workers/media.py](../../../agent/src/omni/adapters/workers/media.py) | V2 | 651 | Bounded media worker: audio decode + local ASR and frame extraction in an owned subprocess. |
 | [agent/src/omni/adapters/workers/portal.py](../../../agent/src/omni/adapters/workers/portal.py) | V2 | 256 | Owned Wayland window-share helper with explicit one-frame requests; no database, restore token or input capability. |
 | [agent/src/omni/adapters/workers/protocol.py](../../../agent/src/omni/adapters/workers/protocol.py) | V2 | 201 | Strict, bounded IPC records shared by the host and capability worker; no dispatch or I/O. |
@@ -610,7 +610,7 @@
 |---|---|---:|---|
 | [agent/src/omni/__main__.py](../../../agent/src/omni/__main__.py) | V2 | 5 | Run the V2 CLI; explicit V1 commands retain the legacy runtime. |
 | [agent/src/omni/composition/__init__.py](../../../agent/src/omni/composition/__init__.py) | V2 | 1 | V2 composition root. Constructors and lifecycle ownership are explicit here. |
-| [agent/src/omni/composition/capabilities.py](../../../agent/src/omni/composition/capabilities.py) | V2 | 334 | Explicit builtin capability registration; capabilities never construct the kernel. |
+| [agent/src/omni/composition/capabilities.py](../../../agent/src/omni/composition/capabilities.py) | V2 | 343 | Explicit builtin capability registration; capabilities never construct the kernel. |
 | [agent/src/omni/composition/channel_providers.py](../../../agent/src/omni/composition/channel_providers.py) | V2 | 57 | Bind channel drivers and own each transport shared by their services. |
 | [agent/src/omni/composition/cli.py](../../../agent/src/omni/composition/cli.py) | V2 | 194 | V2 command host and instance bootstrap. |
 | [agent/src/omni/composition/commands/__init__.py](../../../agent/src/omni/composition/commands/__init__.py) | V2 | 27 | Typed registration for trusted V2 command-line capabilities. |

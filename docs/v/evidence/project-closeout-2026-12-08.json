@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "project-closeout",
+    "WorkWeb-integration",
+    "branch-consolidation"
+  ],
+  "status": "development_complete_consolidated_to_v2",
+  "consolidation": {
+    "v2_base": "f51846ae3d946a29b8cd0bffd2b37c1c60f1897f",
+    "code_tip": "493466fb",
+    "commits": [
+      "50714bb5 WorkWeb 完整并入 v2（UNIFY/UI-V3＋13 页面模块＋MCP 来源回合＋DEV 工程交付，冲突 40）",
+      "ffe8b282 WorkWeb 集成台账",
+      "221c6495 owa-validation 评测工具链整合",
+      "545dba7d tool-output-budget 预算内预览＋浏览器偏移续读整合",
+      "493466fb tool-output-budget 浏览器证据 data cast 修 strict 类型"
+    ],
+    "net_diff": "70 files changed, 4623 insertions(+), 2312 deletions(-)",
+    "scope": "WorkWeb UNIFY/UI-V3 统一皮肤与组件规范、13 页面模块、MCP 来源（Monika 伴侣）回合；owa-validation 扩展评测工具链；tool-output-budget 大型工具输出预算内预览与浏览器长页偏移续读"
+  },
+  "branch_audit": {
+    "merged_ancestors": [
+      "paired-runner",
+      "project-context",
+      "runner-isolation",
+      "tool-hooks",
+      "worker-delivery",
+      "workweb-directory",
+      "workweb-git-closeout",
+      "owa-completion",
+      "workweb-unify(remote c2b4db0d)",
+      "dev-receipts",
+      "master",
+      "v2-local-stale(b0e8accd)"
+    ],
+    "squash_merged_via_fc576b28": [
+      "workweb-w19-w21-candidate(3d47cae2)",
+      "workweb-w22-runtime-tools(598db408)",
+      "workweb-w23-w25(9bade612)"
+    ],
+    "superseded_content_already_in_v2": [
+      "agent-foundations(ea0a7fb2，探测修复 71770b37／会话重命名 9ee988d0／终端 Body 9c3ff6ad 等已在 v2)",
+      "model-quota-notice(b344bc8a，模型额度／审批超时 UI 修复，其专项在 v2 通过)"
+    ],
+    "integrated_this_closeout": [
+      "owa-validation(17035f11)→221c6495",
+      "tool-output-budget(416022d7)→545dba7d"
+    ],
+    "worktrees": "全部干净；仅 stale v2 工作树（OmniOperator-v2-integration-683a25d0，b0e8accd）有 1 处其他会话暂存 docs 修改（OMNIWEAVE-HANDOFF-PROMPT.md，保留不动）；主仓 pytest-of-cy/ 为测试产物"
+  },
+  "verified": {
+    "workweb_integration": {
+      "dev_regressions": 51,
+      "unify_guards_owa_engineering": 35,
+      "owa_http_backend": 72,
+      "workweb_ui": 92,
+      "subtotal": 250
+    },
+    "owa_validation": {
+      "passed": 15,
+      "seconds": 36.7
+    },
+    "tool_output_budget": {
+      "feature_tests": 46,
+      "seconds": 100.28,
+      "caller_regressions": 102,
+      "caller_seconds": 130.44
+    },
+    "dev_reverify_after_kernel": {
+      "passed": 53,
+      "seconds": 79.96,
+      "files": "engineering_delivery／evaluation／review_round_fixes／omniweave_engineering_binding／browser_evidence／omniweave_engineering_split"
+    },
+    "total_targeted_passed": 466,
+    "static": "ruff check／format 全通过；pyright 官方闸门（persona_presets／archive／protected_json／mcp remote）0 错误；tool-output-budget 合并 cast 修类型后本批不新增 strict 错误（全仓 81 项为 v2 既有未闸门基线）",
+    "full_suite": "按所有者豁免（feedback-targeted-testing）；留发布冻结集成收尾"
+  },
+  "remote_cleanup": {
+    "policy": "远端只保留 v1／v2／master；其余分支删除（内容均已并入 v2），本地分支保留但退役不再使用",
+    "kept": [
+      "v1",
+      "v2",
+      "master"
+    ],
+    "deleted_gitee": [
+      "workweb-directory",
+      "workweb-unify",
+      "workweb-w19-w21-candidate",
+      "workweb-w22-runtime-tools",
+      "workweb-w23-w25"
+    ],
+    "deleted_github": [
+      "owa-completion",
+      "workweb-directory",
+      "workweb-unify",
+      "workweb-w19-w21-candidate",
+      "workweb-w22-runtime-tools",
+      "workweb-w23-w25"
+    ],
+    "safety": "所有删除分支 tip 均为 v2 祖先或已 squash 并入（fc576b28）；owa-validation／tool-output-budget 为本地独有分支，不在远端，删除远端不触及"
+  },
+  "local_cleanup": {
+    "master": "更新至合并 tip（未检出，可快进）",
+    "v2": "远端 v2 为权威合并 tip；本地 v2 工作树（b0e8accd）属其他会话且含暂存修改，保留不动",
+    "branches": "其余本地分支保留但退役（后续不再使用）",
+    "integration_worktree": "workweb-integration 合并推送后移除（本会话临时工作树）"
+  },
+  "remaining_gaps": [
+    "全量验证、真实模型、双机、容器隔离与正式发布验收仍待外部条件（发布冻结集成收尾）",
+    "MCP 来源（Monika 伴侣）特性无专属单测，由 OWA http＋WorkWeb UI mcp 间接覆盖",
+    "全仓 pyright strict 既有 81 项未闸门错误（官方闸门仅 4 文件），非本批引入"
+  ],
+  "git": {
+    "code_tip": "493466fb",
+    "push_target": "v2＋master 两库（Gitee origin 镜像 GitHub）",
+    "task_branches_local_only": [
+      "workweb-unify",
+      "dev-receipts",
+      "owa-validation",
+      "tool-output-budget"
+    ]
+  }
+}
