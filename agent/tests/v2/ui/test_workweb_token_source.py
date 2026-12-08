@@ -26,8 +26,14 @@ PUBLIC_TOKENS = REPOSITORY_ROOT / "web/ui/tokens.css"
 WORKWEB_TOKENS = REPOSITORY_ROOT / "WorkWeb/ui/tokens.css"
 WORKBENCH_HTML = REPOSITORY_ROOT / "WorkWeb/ui/index.html"
 COMPONENT_STYLESHEETS = [
+    REPOSITORY_ROOT / "WorkWeb/ui/components.css",
     REPOSITORY_ROOT / "WorkWeb/ui/workspace.css",
     REPOSITORY_ROOT / "WorkWeb/ui/workspace-nav.css",
+    REPOSITORY_ROOT / "WorkWeb/ui/board.css",
+    REPOSITORY_ROOT / "WorkWeb/ui/configuration.css",
+    REPOSITORY_ROOT / "WorkWeb/ui/ticket.css",
+    REPOSITORY_ROOT / "WorkWeb/ui/review.css",
+    REPOSITORY_ROOT / "WorkWeb/ui/owner-controls.css",
 ]
 
 # 主题色板变量（去掉 --workweb- 前缀）。三套主题的公共块必须各定义一份。
@@ -88,9 +94,7 @@ def public_workweb_block(theme: str | None) -> str:
     if theme is None:
         match = re.search(r"^html\[data-workweb\] \{(.*?)^\}", source, re.S | re.M)
     else:
-        match = re.search(
-            rf"^html\[data-workweb\]\[data-theme=\"{theme}\"\] \{{(.*?)^\}}", source, re.S | re.M
-        )
+        match = re.search(rf"^html\[data-workweb\]\[data-theme=\"{theme}\"\] \{{(.*?)^\}}", source, re.S | re.M)
     assert match, f"公共源没有 WorkWeb 的主题块：data-theme={theme}"
     return match.group(1)
 
@@ -134,9 +138,7 @@ def test_both_entries_serve_the_same_public_tokens(workweb_preview):
     # 真实入口：V2 静态挂载 /assets/ui/ 指向 web/ui/，同一份文件。
     from omni.config import web_root
 
-    assert (web_root() / "ui/tokens.css").resolve() == PUBLIC_TOKENS.resolve(), (
-        "实例入口的令牌路径没有指向公共真源"
-    )
+    assert (web_root() / "ui/tokens.css").resolve() == PUBLIC_TOKENS.resolve(), "实例入口的令牌路径没有指向公共真源"
 
 
 def test_no_component_stylesheet_carries_a_theme_hex():
@@ -147,4 +149,15 @@ def test_no_component_stylesheet_carries_a_theme_hex():
             context = re.search(rf"[^\n]*{re.escape(hex_value)}[^\n]*", source).group(0).strip()
             if not any(allowed in context for allowed in ALLOWED_COMPONENT_HEXES):
                 problems.append((path.name, hex_value, context))
+        for rgb_value in re.findall(r"\brgba?\([^)]*\)", source):
+            problems.append((path.name, rgb_value, "裸 rgb 色值绕过令牌单源"))
     assert not problems, f"组件样式散落十六进制色值：{problems}"
+
+
+def test_component_layer_loads_between_tokens_and_workspace():
+    html = WORKBENCH_HTML.read_text(encoding="utf-8")
+    local_pos = html.find('href="tokens.css')
+    components_pos = html.find('href="components.css')
+    workspace_pos = html.find('href="workspace.css')
+    assert components_pos != -1, "WorkWeb 壳没有引用统一组件层"
+    assert local_pos < components_pos < workspace_pos, "组件层必须位于本地令牌之后、页面样式之前"

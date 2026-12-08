@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="OmniOperator 是常驻本地、具有自主能动性的数字具身智能体。">
   <title>OmniOperator · 数字具身智能工作台</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/ui/brand-mark.svg">
   <script src="theme.js?v=3"></script>
-  <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261201w021">
-  <link rel="stylesheet" href="tokens.css?v=11">
-  <link rel="stylesheet" href="workspace.css?v=53db6ccb">
-  <link rel="stylesheet" href="workspace-nav.css?v=8">
-  <script type="module" src="app.js?v=55798571"></script>
+  <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261207board3">
+  <link rel="stylesheet" href="tokens.css?v=14">
+  <link rel="stylesheet" href="components.css?v=3">
+  <link rel="stylesheet" href="workspace.css?v=20261208unify1">
+  <link rel="stylesheet" href="board.css?v=8">
+  <link rel="stylesheet" href="workspace-nav.css?v=11">
+  <link rel="stylesheet" href="configuration.css?v=2">
+  <link rel="stylesheet" href="ticket.css?v=2">
+  <link rel="stylesheet" href="review.css?v=2">
+  <link rel="stylesheet" href="owner-controls.css?v=4">
+  <script type="module" src="app.js?v=20261207w23r1"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -88,11 +95,11 @@
           <button type="button" data-page="conversation" aria-current="page">
             <svg class="rail-icon" aria-hidden="true"><use href="#i-chat"/></svg><span>主会话</span>
           </button>
-          <button type="button" data-page="activity" aria-label="工作进展">
-            <svg class="rail-icon" aria-hidden="true"><use href="#i-activity"/></svg><span>进展</span>
-          </button>
           <button type="button" data-page="workers" aria-label="Worker 协作">
             <svg class="rail-icon" aria-hidden="true"><use href="#i-workers"/></svg><span>Worker</span>
+          </button>
+          <button type="button" data-page="activity" aria-label="工作进展">
+            <svg class="rail-icon" aria-hidden="true"><use href="#i-activity"/></svg><span>进展</span>
           </button>
           <button type="button" data-page="tasks">
             <svg class="rail-icon" aria-hidden="true"><use href="#i-tasks"/></svg><span>任务</span>
@@ -132,9 +139,13 @@
         <span id="workspace-persona"></span>
         <svg class="pane-icon" aria-hidden="true"><use href="#i-chevron"/></svg>
         <span id="view-location">主会话</span>
-        <button id="open-artifacts" class="text-button" type="button" aria-controls="artifacts-pane" aria-expanded="true">
-          <svg class="pane-icon" aria-hidden="true"><use href="#i-files"/></svg><span>产物</span>
-        </button>
+        <div class="location-actions">
+          <button id="open-ticket-history" class="text-button" type="button" data-page="tickets">Ticket 历史</button>
+          <button id="open-action-reviews" class="text-button" type="button" data-page="reviews">动作核查</button>
+          <button id="open-artifacts" class="text-button" type="button" aria-controls="artifacts-pane" aria-expanded="true">
+            <svg class="pane-icon" aria-hidden="true"><use href="#i-files"/></svg><span>产物</span>
+          </button>
+        </div>
       </div>
       <main id="workspace" class="workspace" tabindex="-1" data-ready="false">
         <section id="connection-view" class="connection-view" aria-labelledby="connection-title">
@@ -145,7 +156,7 @@
             <div class="connection-actions">
               <button id="connection-action" class="primary-button" type="button" hidden></button>
               <button id="connection-retry" class="quiet-button" type="button" hidden>重新检查</button>
-              <a id="connection-admin" class="quiet-button" href="/" target="_blank" rel="noopener" hidden>打开实例管理</a>
+              <a id="connection-admin" class="quiet-button" href="/v2/?page=settings" target="_blank" rel="noopener" hidden>打开实例管理</a>
             </div>
           </div>
         </section>
@@ -153,6 +164,10 @@
         <header id="session-head" class="session-head" hidden>
           <h1 id="session-title">主会话</h1>
           <div class="reading-column">
+            <div id="decision-tools" class="decision-tools" hidden>
+              <button id="decision-recheck" class="inline-button" type="button">核对待决定状态</button>
+              <p id="decision-refresh-status" class="work-detail" role="status"></p>
+            </div>
             <div class="session-kicker">
               <span id="session-ticket"></span>
               <button id="revise-goal" class="inline-button" type="button" hidden>修订目标</button>
@@ -166,12 +181,12 @@
               </div>
             </div>
             <p id="model-banner" class="model-banner" hidden>
-              还没有可用的模型。<a id="model-settings-link" href="/" target="_blank" rel="noopener">打开实例设置</a>启用模型后就能发送。
+              启用模型后即可发送消息。<button id="model-settings-link" class="inline-button" type="button">配置模型</button>
             </p>
             <p id="workflow-banner" class="workflow-banner" hidden>
               <span>协作模式已开启，还没有绑定主会话。</span>
               <button id="bind-main-session" class="inline-button" type="button">把当前会话设为主会话</button>
-              <a href="/" target="_blank" rel="noopener">到实例设置</a>
+              <a href="/v2/?page=settings" target="_blank" rel="noopener">到实例设置</a>
             </p>
             <p id="session-notice" class="session-notice" role="status" hidden></p>
           </div>
@@ -184,6 +199,7 @@
                 <h2 id="session-approval-title">需要你的决定</h2>
                 <p id="session-approval-description"></p>
                 <p id="session-approval-scope" class="session-approval-scope"></p>
+                <p id="session-approval-status" class="work-detail" role="status"></p>
               </div>
               <div class="session-approval-actions">
                 <button type="button" class="text-button" data-open-page="approvals">全部审批</button>
@@ -208,8 +224,12 @@
           </div>
           <div id="messages" class="messages" tabindex="-1">
             <div class="reading-column thread">
+              <div id="thread-history" class="thread-history" hidden>
+                <button id="thread-history-more" class="quiet-button" type="button">加载更早消息</button>
+                <p id="thread-history-status" class="work-detail" role="status"></p>
+              </div>
               <div id="thread-log" role="log" aria-label="会话消息">
-                <p id="messages-empty">让人物在数字具身中真实地生活。</p>
+                <p id="messages-empty">在下方写一条消息，开始会话。</p>
               </div>
             </div>
           </div>
@@ -222,9 +242,11 @@
           </div>
           <form id="composer" class="composer">
             <div class="composer-card">
-              <textarea id="draft" rows="2" aria-label="消息内容" placeholder="给小鱼发消息…（丢链接、说排程需求都行）" aria-describedby="composer-status"></textarea>
+              <textarea id="draft" rows="2" aria-label="消息内容" placeholder="输入消息…" aria-describedby="composer-status"></textarea>
+              <div id="image-drafts" class="image-drafts" role="list" aria-label="待附加的图片" hidden></div>
+              <p id="composer-status" role="status"></p>
               <div class="dock-bar">
-                <button id="dock-more" class="dock-chip dock-add" type="button" aria-expanded="false" aria-controls="dock-extra" title="更多：本轮技能" aria-label="更多">
+                <button id="dock-more" class="dock-chip dock-add" type="button" aria-expanded="false" aria-controls="dock-extra" title="更多：图片附件和本轮技能" aria-label="更多">
                   <svg class="pane-icon" aria-hidden="true"><use href="#i-plus"/></svg>
                 </button>
                 <label class="dock-pick" title="能力档位：自动 / 聊天 / 检索 / 完整 / 跟随设置">
@@ -237,6 +259,10 @@
                     <option value="">跟随设置</option>
                   </select>
                 </label>
+                <button id="dock-tools" class="dock-chip" type="button" title="可用工具：发送前查看当前 Agent、会话和档位下可用的工具" aria-haspopup="dialog" aria-controls="runtime-tools-dialog">
+                  <svg class="pane-icon" aria-hidden="true"><use href="#i-tools"/></svg>
+                  <span class="dock-tools-label">可用工具</span>
+                </button>
                 <div id="dock-extra" class="dock-extra" hidden>
                   <label class="dock-pick" title="本轮使用的技能，最多 4 个">
                     <svg class="pane-icon" aria-hidden="true"><use href="#i-tools"/></svg>
@@ -250,12 +276,10 @@
                     <input id="image-file" class="sr-only" type="file"
                       accept="image/png,image/jpeg,image/webp,image/gif" aria-label="选择要附加的图片">
                   </label>
-                  <div id="image-drafts" class="image-drafts" role="list" aria-label="待附加的图片"></div>
                 </div>
-                <p id="composer-status" role="status"></p>
                 <span class="dock-meta sr-only"><kbd>Enter</kbd>发送 <kbd>Shift</kbd>+<kbd>Enter</kbd>换行</span>
                 <button id="jump-latest" type="button" aria-controls="messages" hidden>回到最新</button>
-                <button id="stop" class="stop-button" type="button" hidden>停止</button>
+                <button id="stop" type="button" hidden>停止</button>
                 <button id="send" type="submit" title="发送（Enter）" aria-label="发送">
                   <svg class="pane-icon" aria-hidden="true"><use href="#i-send"/></svg>
                   <span id="send-label" class="sr-only">发送</span>
@@ -269,9 +293,156 @@
           <h2 id="work-title" tabindex="-1">工作进展</h2>
           <p id="work-description" class="work-detail"></p>
           <p id="work-status" class="work-detail" role="status"></p>
+          <div id="work-board-controls" class="board-controls" hidden>
+            <label class="board-search" for="board-search">
+              <svg class="pane-icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="board-search" type="search" placeholder="搜索任务" autocomplete="off">
+            </label>
+            <div id="board-filters" class="board-filters" role="group" aria-label="按状态筛选"></div>
+          </div>
+          <p id="board-summary" class="board-summary" role="status"></p>
+          <div id="work-board" class="work-board" hidden></div>
           <ul id="work-list" class="activity-list"></ul>
           <p id="work-empty" class="empty-state" hidden></p>
           <div id="work-more" class="work-more"></div>
+          <div id="files-media-entry" class="skill-actions" hidden>
+            <button class="quiet-button" data-page="media" type="button">打开媒体面板</button>
+            <button class="quiet-button" data-page="deliveries" type="button">打开投递面板</button>
+            <button class="quiet-button" data-page="capabilities" type="button">能力报告</button>
+            <button class="quiet-button" data-page="logs" type="button">指标与诊断</button>
+            <button class="quiet-button" data-page="tokens" type="button">所有者会话</button>
+            <button class="quiet-button" data-page="offline" type="button">离线操作</button>
+            <button class="quiet-button" data-page="android" type="button">安卓设备</button>
+            <button class="quiet-button" data-page="terminals" type="button">所有者终端</button>
+            <button class="quiet-button" data-page="desktop" type="button">桌面能力</button>
+            <button class="quiet-button" data-page="qq" type="button">QQ 通道</button>
+            <button class="quiet-button" data-page="bilibili" type="button">B 站</button>
+          </div>
+          <section id="ticket-section" class="ticket-history" aria-label="Ticket 历史与归属" hidden>
+            <p id="ticket-owner" class="work-detail"></p>
+            <p class="work-detail">最多显示 50 个可选 Ticket；每个目标读取当前授权版本。会话回合选项限于实例返回的范围，旧目标版本与 Worker 私有会话不在此处展示。</p>
+            <div class="ticket-controls">
+              <div class="ticket-control"><label for="ticket-source">选择方式</label>
+                <select id="ticket-source"><option value="ticket">按 Ticket 目标</option><option value="run">按会话回合</option></select>
+              </div>
+              <div class="ticket-control"><label id="ticket-select-label" for="ticket-select">选择 Ticket 目标</label>
+                <select id="ticket-select" disabled><option value="">请选择目标</option></select>
+              </div>
+              <button id="ticket-refresh" class="quiet-button" type="button">刷新 Ticket 列表</button>
+            </div>
+            <p id="ticket-status" class="form-message" role="status"></p>
+            <div id="ticket-detail"></div>
+          </section>
+          <section id="review-section" class="review-page" aria-label="动作核查与证据历史" hidden>
+            <p id="review-owner" class="work-detail"></p>
+            <p class="work-detail">列出当前空间结果未知的写动作。核查只登记独立的人工结论：原始执行状态与副作用保持原样，不执行、不重试、不批准原动作。提交绑定所选动作的详情快照，依据正文最多 2000 字。</p>
+            <div class="review-controls">
+              <div class="review-control"><label id="review-select-label" for="review-select">选择待核查动作</label>
+                <select id="review-select" disabled><option value="">选择待核查动作</option></select>
+              </div>
+              <button id="review-refresh" class="quiet-button" type="button">刷新待核查列表</button>
+              <button id="review-more" class="quiet-button" type="button" hidden>读取更多待核查动作</button>
+            </div>
+            <p id="review-list-status" class="work-detail" role="status"></p>
+            <button id="review-refresh-detail" class="quiet-button" type="button" disabled>刷新所选动作详情</button>
+            <p id="review-status" class="form-message" role="status"></p>
+            <div id="review-detail"></div>
+            <form id="review-form" class="review-form">
+              <div class="review-control">
+                <label for="review-decision">核查结论</label>
+                <select id="review-decision" disabled>
+                  <option value="">请选择核查结论</option>
+                  <option value="applied">已核实已产生副作用</option>
+                  <option value="not_applied">已核实未产生副作用</option>
+                  <option value="still_unknown">核查后仍无法确定</option>
+                </select>
+              </div>
+              <label for="review-evidence">核查依据（必填）</label>
+              <textarea id="review-evidence" rows="3" maxlength="2000" disabled
+                placeholder="记录你在目标应用核实到的事实，例如核对过哪个目标、观察到什么结果…"></textarea>
+              <div class="review-actions">
+                <button id="review-clear" class="quiet-button" type="button" disabled>清空草稿</button>
+                <button id="review-recheck" class="quiet-button" type="button" hidden>核对上次登记结果</button>
+                <button id="review-replay" class="quiet-button" type="button" hidden>重放上次相同登记</button>
+                <button id="review-submit" class="primary-button" type="submit" disabled>登记核查结论</button>
+              </div>
+            </form>
+            <h3 class="review-heading">核查历史</h3>
+            <div id="review-history" aria-label="核查记录"></div>
+            <button id="review-more-history" class="quiet-button" type="button" hidden>读取更多核查记录</button>
+          </section>
+          <section id="configuration-section" class="configuration-page" aria-label="配置与运行设置" hidden>
+            <div class="configuration-tabs" role="group" aria-label="配置工作区">
+              <button id="configuration-tab" class="quiet-button" type="button" aria-pressed="true">配置档案</button>
+              <button id="runtime-tab" class="quiet-button" type="button" aria-pressed="false">运行设置</button>
+            </div>
+            <section id="configuration-pane" aria-labelledby="configuration-title">
+              <h3 id="configuration-title" tabindex="-1">配置档案</h3>
+              <p class="work-detail">配置按当前空间隔离。保存渠道不会外发消息，保存 MCP 不会启动或连接服务；凭据只填写引用。</p>
+              <div class="configuration-toolbar">
+                <label for="configuration-kind">配置类型</label>
+                <select id="configuration-kind">
+                  <option value="channel">渠道</option><option value="mcp">MCP</option>
+                  <option value="preset">文本预设</option><option value="model">模型高级配置</option>
+                </select>
+                <button id="configuration-new" class="quiet-button" type="button">新建模板</button>
+                <button id="configuration-refresh" class="inline-button" type="button">刷新列表</button>
+              </div>
+              <label for="configuration-select">已有配置</label>
+              <select id="configuration-select"></select>
+              <button id="configuration-more" class="inline-button" type="button" hidden>加载更多配置</button>
+              <p id="configuration-status" class="form-message" role="status"></p>
+              <form id="configuration-form">
+                <fieldset id="configuration-fields" disabled>
+                  <label for="configuration-name">配置名称</label>
+                  <input id="configuration-name" type="text" required maxlength="100" autocomplete="off">
+                  <label class="configuration-check"><input id="configuration-enabled" type="checkbox">启用配置（不代表已经连接或凭据有效）</label>
+                  <div id="configuration-values" class="configuration-grid"></div>
+                  <div class="configuration-actions">
+                    <button id="configuration-save" class="primary-button" type="submit">保存配置</button>
+                    <button id="configuration-preview" class="quiet-button" type="button">校验草稿</button>
+                  </div>
+                </fieldset>
+              </form>
+              <div class="configuration-actions">
+                <button id="configuration-reload" class="inline-button" type="button">放弃草稿重新载入</button>
+                <button id="configuration-probe" class="quiet-button" type="button" hidden>实际调用探测已保存模型</button>
+                <button id="configuration-diagnose" class="quiet-button" type="button">查看配置诊断</button>
+                <button id="configuration-history-button" class="quiet-button" type="button">修订历史</button>
+                <button id="configuration-export" class="quiet-button" type="button">导出已保存配置</button>
+                <button id="configuration-export-draft" class="quiet-button" type="button">导出当前草稿</button>
+                <button id="configuration-archive" class="quiet-button" data-danger="true" type="button">归档配置</button>
+                <button id="configuration-apply-preset" class="quiet-button" type="button" hidden>将预设填入运行设置草稿</button>
+              </div>
+              <p id="configuration-diagnosis" class="work-detail" role="status"></p>
+              <div id="configuration-history" class="configuration-history"></div>
+              <button id="configuration-history-more" class="inline-button" type="button" hidden>更多修订</button>
+              <details class="configuration-import">
+                <summary>导入配置文件</summary>
+                <p class="work-detail">选择不超过 256 KiB 的 UTF-8 JSON；校验后只生成草稿，尚未保存、应用或连接。文件不应包含密钥。</p>
+                <label for="configuration-file">配置 JSON 文件</label>
+                <input id="configuration-file" type="file" accept=".json,application/json">
+                <button id="configuration-import" class="quiet-button" type="button">预览为新草稿</button>
+              </details>
+            </section>
+            <section id="runtime-pane" aria-labelledby="runtime-title" hidden>
+              <h3 id="runtime-title" tabindex="-1">运行设置</h3>
+              <p class="work-detail">普通设置用于新运行；工作目录和工具开关变更会更新权限修订，立即核验后续执行。金额单位为微美元，1 美元 = 1000000 微美元。</p>
+              <p id="runtime-status" class="form-message" role="status"></p>
+              <form id="runtime-form">
+                <fieldset id="runtime-fields" disabled>
+                  <div id="runtime-values" class="configuration-grid"></div>
+                  <button id="runtime-save" class="primary-button" type="submit">保存运行设置</button>
+                </fieldset>
+              </form>
+              <div class="configuration-actions">
+                <button id="runtime-reload" class="inline-button" type="button">放弃运行设置草稿并重读</button>
+                <button id="runtime-history-button" class="quiet-button" type="button">设置修订历史</button>
+              </div>
+              <div id="runtime-history" class="configuration-history"></div>
+              <button id="runtime-history-more" class="inline-button" type="button" hidden>更多设置修订</button>
+            </section>
+          </section>
           <section id="directory-section" class="work-directory" hidden>
             <div class="directory-head">
               <p id="directory-notice" class="directory-notice" hidden>
@@ -284,6 +455,7 @@
                 <input id="directory-search" type="search" maxlength="200" placeholder="搜索功能名或别名" autocomplete="off">
               </label>
               <p id="directory-status" class="work-detail" role="status"></p>
+              <nav id="directory-jumps" class="directory-jumps" aria-label="功能分组" hidden></nav>
             </div>
             <div class="directory-body">
               <div id="directory-groups" class="directory-groups"></div>
@@ -310,6 +482,51 @@
             <p id="memory-search-status" class="work-detail" role="status"></p>
             <ul id="memory-list" class="activity-list"></ul>
             <p id="memory-empty" class="work-detail" hidden>还没有长期记忆。</p>
+            <div class="semantic-block">
+              <h4>语义关联与索引</h4>
+              <p class="work-detail">选择两条以上事实生成相关候选；候选只标记相关，不合并、删除或抑制召回。</p>
+              <div class="semantic-actions">
+                <button id="semantic-propose" class="quiet-button" type="button">生成相关候选</button>
+                <button id="semantic-index" class="quiet-button" type="button">建立索引</button>
+              </div>
+              <p id="semantic-index-status" class="work-detail" role="status"></p>
+              <div class="semantic-batches-row">
+                <label class="sr-only" for="semantic-batches">选择语义批次</label>
+                <select id="semantic-batches"><option value="">选择语义批次</option></select>
+                <button id="semantic-refresh" class="inline-button" type="button">刷新</button>
+                <button id="semantic-more" class="inline-button" type="button" hidden>更多批次</button>
+                <button id="semantic-detail-refresh" class="inline-button" type="button">重读批次</button>
+              </div>
+              <p id="semantic-status" class="work-detail" role="status"></p>
+              <div id="semantic-detail" class="semantic-detail"></div>
+            </div>
+            <div class="semantic-block" id="organization-block">
+              <h4>整理重复事实</h4>
+              <p class="work-detail">选择两条以上内容完全相同的事实生成整理提案；候选按保留／重复成对决定，应用后可撤销，原文与来源保留。</p>
+              <div class="semantic-actions">
+                <button id="organization-propose" class="quiet-button" type="button">生成整理提案</button>
+              </div>
+              <div class="semantic-batches-row">
+                <label class="sr-only" for="organization-batches">选择整理批次</label>
+                <select id="organization-batches"><option value="">选择整理批次</option></select>
+                <button id="organization-refresh" class="inline-button" type="button">刷新</button>
+                <button id="organization-more" class="inline-button" type="button" hidden>更多批次</button>
+                <button id="organization-detail-refresh" class="inline-button" type="button">重读批次</button>
+                <button id="organization-cancel" class="inline-button" type="button" hidden>取消批次</button>
+              </div>
+              <p id="organization-status" class="work-detail" role="status"></p>
+              <div id="organization-detail" class="semantic-detail"></div>
+            </div>
+            <div class="semantic-block" id="decay-block">
+              <h4>记忆衰减</h4>
+              <p class="work-detail">按重要度与最近使用推进清晰度；被遗忘的事实不再召回，原文与来源保留可回看。每天一次，重复执行需显式强制。</p>
+              <div class="semantic-actions">
+                <button id="decay-run" class="quiet-button" type="button">执行衰减</button>
+                <button id="decay-force" class="quiet-button" type="button" hidden>强制重跑衰减</button>
+              </div>
+              <p id="decay-status" class="work-detail" role="status"></p>
+              <div id="decay-detail" class="semantic-detail"></div>
+            </div>
             <p id="memory-status" class="work-detail" role="status"></p>
           </section>
           <section id="document-section" class="work-memory" aria-labelledby="documents-title" hidden>
@@ -335,8 +552,1118 @@
             <p id="document-search-status" class="work-detail" role="status"></p>
             <ul id="document-results" class="activity-list" hidden></ul>
             <ul id="document-list" class="activity-list"></ul>
+            <button id="document-more" class="quiet-button" type="button" hidden>加载更多资料</button>
             <p id="document-empty" class="work-detail" hidden>还没有来源资料。</p>
             <p id="documents-status" class="work-detail" role="status"></p>
+          </section>
+          <section id="people-section" class="work-memory" aria-labelledby="people-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="people-title">人物与账号</h3>
+                <p>Agent 认识的人与外部账号关联；名称和绑定都按服务端回执回读。</p>
+              </div>
+              <button id="people-add" class="quiet-button" type="button">新建人物</button>
+            </div>
+            <div class="semantic-batches-row">
+              <label class="sr-only" for="people-select">选择人物</label>
+              <select id="people-select"><option value="">选择人物</option></select>
+              <button id="people-refresh" class="inline-button" type="button">刷新</button>
+              <button id="people-owner" class="inline-button" type="button">查看所有者</button>
+              <button id="people-more" class="inline-button" type="button" hidden>更多人物</button>
+            </div>
+            <p id="people-status" class="work-detail" role="status"></p>
+            <div class="semantic-block">
+              <h4>人物名称</h4>
+              <p id="person-role" class="work-detail"></p>
+              <form id="person-rename" class="document-search">
+                <label class="sr-only" for="person-rename-name">人物名称</label>
+                <input id="person-rename-name" maxlength="100" placeholder="人物名称">
+                <button id="person-rename-save" class="quiet-button" type="submit">保存名称</button>
+                <button id="person-rename-discard" class="inline-button" type="button" hidden>放弃草稿</button>
+              </form>
+              <p id="person-detail-status" class="work-detail" role="status"></p>
+            </div>
+            <div class="semantic-block">
+              <h4>账号关联</h4>
+              <p class="work-detail">同一外部身份只能绑定一个人物；解除关联需要确认，并绑定列表快照的修订号。</p>
+              <form id="account-bind" class="document-search">
+                <label class="sr-only" for="account-channel">通道</label>
+                <input id="account-channel" maxlength="32" placeholder="通道，例如 qq">
+                <label class="sr-only" for="account-external">外部标识</label>
+                <input id="account-external" maxlength="200" placeholder="外部标识，例如 OpenId">
+                <button id="account-bind-save" class="quiet-button" type="submit">绑定账号</button>
+              </form>
+              <ul id="accounts-list" class="activity-list"></ul>
+              <button id="accounts-more" class="quiet-button" type="button" hidden>加载更多账号</button>
+              <p id="accounts-status" class="work-detail" role="status"></p>
+            </div>
+            <div class="semantic-block">
+              <h4>常驻文档</h4>
+              <p class="work-detail">档案与常驻两份文本随人物保存（上限 8000 字）；来源与修订按修订号回读，清空正文保存即清除文档。</p>
+              <div class="person-doc">
+                <h5>档案正文</h5>
+                <label class="sr-only" for="doc-profile-content">档案正文</label>
+                <textarea id="doc-profile-content" rows="4" maxlength="8000" placeholder="这个人的背景与约定"></textarea>
+                <div class="semantic-actions">
+                  <button id="doc-profile-save" class="quiet-button" type="button">保存档案</button>
+                  <button id="doc-profile-discard" class="inline-button" type="button" hidden>放弃草稿</button>
+                  <button id="doc-profile-history" class="inline-button" type="button" disabled>来源与修订</button>
+                </div>
+                <p id="doc-profile-status" class="work-detail" role="status"></p>
+              </div>
+              <div class="person-doc">
+                <h5>常驻资料</h5>
+                <label class="sr-only" for="doc-resident-content">常驻资料</label>
+                <textarea id="doc-resident-content" rows="4" maxlength="8000" placeholder="每次会话都要带上的事实"></textarea>
+                <div class="semantic-actions">
+                  <button id="doc-resident-save" class="quiet-button" type="button">保存常驻</button>
+                  <button id="doc-resident-discard" class="inline-button" type="button" hidden>放弃草稿</button>
+                  <button id="doc-resident-history" class="inline-button" type="button" disabled>来源与修订</button>
+                </div>
+                <p id="doc-resident-status" class="work-detail" role="status"></p>
+              </div>
+              <form id="person-doc-import" class="document-search">
+                <label class="sr-only" for="person-doc-kind">文档类型</label>
+                <select id="person-doc-kind">
+                  <option value="profile">导入到档案正文</option>
+                  <option value="resident">导入到常驻资料</option>
+                </select>
+                <label class="sr-only" for="person-doc-object">选择对象</label>
+                <select id="person-doc-object"><option value="">选择已保存的 UTF-8 文件</option></select>
+                <button id="person-doc-import-save" class="quiet-button" type="submit">导入到文档</button>
+              </form>
+              <p id="person-doc-import-status" class="work-detail" role="status"></p>
+            </div>
+            <div class="semantic-block">
+              <h4>擦除人物</h4>
+              <p class="work-detail">擦除会解除该人物的全部账号并遗忘其记忆；所有者人物受保护。</p>
+              <div class="semantic-actions">
+                <label><input id="person-erase-consent" type="checkbox"> 我确认擦除当前人物及其关联记录</label>
+                <button id="person-erase" class="quiet-button" type="button" disabled>擦除人物</button>
+              </div>
+            </div>
+          </section>
+          <section id="growth-section" class="work-memory" aria-labelledby="growth-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="growth-title">人格成长（派生视图）</h3>
+                <p>由已批准的反思条目生成的只读视图；不是事实来源，不进入模型上下文。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="growth-refresh" class="quiet-button" type="button">刷新</button>
+                <button id="growth-rebuild" class="quiet-button" type="button">重建派生视图</button>
+              </div>
+            </div>
+            <p id="growth-status" class="work-detail" role="status"></p>
+            <div id="growth-detail" class="semantic-detail"></div>
+          </section>
+          <section id="reflection-section" class="work-memory" aria-labelledby="reflection-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="reflection-title">反思信笺</h3>
+                <p>模型提交的待审摘录由所有者决定；批准的句子进入人格成长派生视图，撤回后该来源日不再接受批准。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="reflection-refresh" class="quiet-button" type="button">刷新</button>
+              </div>
+            </div>
+            <div class="reflection-pickers">
+              <label>待决定
+                <select id="reflection-pending"></select>
+              </label>
+              <label>已批准
+                <select id="reflection-approved"></select>
+              </label>
+            </div>
+            <div class="reflection-detail-wrap">
+              <div class="semantic-actions">
+                <button id="reflection-approve" class="quiet-button" type="button" disabled>批准候选</button>
+                <button id="reflection-reject" class="quiet-button" type="button" disabled>拒绝候选</button>
+                <button id="reflection-retract" class="quiet-button" type="button" disabled>撤回批准</button>
+                <button id="reflection-edit" class="quiet-button" type="button" disabled>编辑正文</button>
+              </div>
+              <p id="reflection-status" class="work-detail" role="status"></p>
+              <pre id="reflection-detail" class="reflection-detail"></pre>
+            </div>
+          </section>
+          <section id="batch-section" class="work-memory" aria-labelledby="batch-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="batch-title">记忆评审批次</h3>
+                <p>回合结束后 Agent 提出的记忆与技能修改建议在此评审：采纳、拒绝或撤销；取消会作废整批待决候选。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="batch-refresh" class="quiet-button" type="button">刷新</button>
+              </div>
+            </div>
+            <div class="batch-submit">
+              <label for="batch-run-id">回合 ID</label>
+              <input id="batch-run-id" type="text" placeholder="粘贴要评审的已完成回合 ID" autocomplete="off">
+              <button id="batch-submit" class="quiet-button" type="button">提交评审</button>
+            </div>
+            <label class="batch-picker-label">批次
+              <select id="batch-select"></select>
+            </label>
+            <button id="batch-more" class="quiet-button" type="button" hidden>加载更多批次</button>
+            <div class="semantic-actions">
+              <button id="batch-cancel" class="quiet-button" type="button" disabled>取消批次</button>
+            </div>
+            <p id="batch-status" class="work-detail" role="status"></p>
+            <pre id="batch-detail" class="reflection-detail"></pre>
+            <div id="batch-candidates" class="batch-candidates"></div>
+          </section>
+          <section id="skill-section" class="work-memory" aria-labelledby="skill-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="skill-title">文本技能</h3>
+                <p>SKILL.md 正文按修订保存：每次保存都生成停用的新修订，须重新审阅并启用后才进入回合。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="skill-refresh" class="quiet-button" type="button">刷新</button>
+                <button id="skill-new" class="quiet-button" type="button">新建技能</button>
+              </div>
+            </div>
+            <label class="batch-picker-label">技能
+              <select id="skill-list"></select>
+            </label>
+            <button id="skill-more" class="quiet-button" type="button" hidden>加载更多技能</button>
+            <div class="skill-editor">
+              <label class="sr-only" for="skill-content">技能正文</label>
+              <textarea id="skill-content" rows="10" maxlength="32000" spellcheck="false" placeholder="选择技能审阅正文，或选择「新建技能」从模板开始"></textarea>
+              <div class="semantic-actions">
+                <button id="skill-save" class="quiet-button" type="button">保存为新修订</button>
+                <button id="skill-discard" class="inline-button" type="button" hidden>放弃草稿</button>
+              </div>
+            </div>
+            <div class="semantic-actions skill-actions">
+              <button id="skill-enable" class="quiet-button" type="button" disabled>审阅启用</button>
+              <button id="skill-disable" class="quiet-button" type="button" disabled>停用</button>
+              <button id="skill-archive" class="quiet-button" type="button" disabled>归档</button>
+              <button id="skill-restore" class="quiet-button" type="button" disabled>恢复为停用</button>
+              <button id="skill-rollback" class="quiet-button" type="button" disabled>回滚所选修订</button>
+              <button id="skill-export" class="quiet-button" type="button" disabled>导出 ZIP</button>
+            </div>
+            <div class="skill-history-row">
+              <label for="skill-history">修订历史</label>
+              <select id="skill-history"></select>
+              <button id="skill-history-more" class="inline-button" type="button" hidden>加载更多修订</button>
+            </div>
+            <form id="skill-import-form" class="document-search">
+              <label class="sr-only" for="skill-import-file">技能文件</label>
+              <input id="skill-import-file" type="file" accept=".md,.zip">
+              <button id="skill-import" class="quiet-button" type="submit">导入为停用修订</button>
+            </form>
+            <p id="skill-import-status" class="work-detail" role="status"></p>
+            <p id="skill-status" class="work-detail" role="status"></p>
+            <pre id="skill-detail" class="reflection-detail"></pre>
+          </section>
+          <section id="extension-section" class="work-memory" aria-labelledby="extension-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="extension-title">可信插件</h3>
+                <p>从本机来源或本地市场登记受信插件：登记只读取包快照、不执行任何代码；换包指纹后原授权失效，工具须重新逐个授权。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="extension-refresh" class="quiet-button" type="button">刷新</button>
+              </div>
+            </div>
+            <form id="extension-market-form" class="document-search">
+              <label class="sr-only" for="extension-market-source">本地市场目录</label>
+              <input id="extension-market-source" type="text" placeholder="本地市场目录绝对路径（内含各插件的子目录与 extension.json）" autocomplete="off">
+              <button id="extension-market-scan" class="quiet-button" type="submit">扫描本地市场</button>
+            </form>
+            <p id="extension-market-status" class="work-detail" role="status"></p>
+            <div id="extension-candidates" class="extension-candidates"></div>
+            <form id="extension-install-form" class="document-search">
+              <label class="sr-only" for="extension-source">插件来源目录</label>
+              <input id="extension-source" type="text" placeholder="插件来源目录绝对路径（内含 extension.json 与入口模块）" autocomplete="off">
+              <button id="extension-install" class="quiet-button" type="submit">登记插件</button>
+            </form>
+            <p id="extension-install-status" class="work-detail" role="status"></p>
+            <label class="batch-picker-label">已登记插件
+              <select id="extension-select"></select>
+            </label>
+            <button id="extension-more" class="quiet-button" type="button" hidden>加载更多插件</button>
+            <p id="extension-status" class="work-detail" role="status"></p>
+            <div id="extension-tools" class="extension-tools" hidden></div>
+            <div class="skill-actions">
+              <button id="extension-authorize" class="quiet-button" type="button">授权所选工具</button>
+              <button id="extension-disable" class="quiet-button" type="button">停用插件</button>
+            </div>
+            <pre id="extension-detail" class="reflection-detail"></pre>
+            <div class="skill-actions">
+              <button id="extension-actions-refresh" class="quiet-button" type="button">刷新调用记录</button>
+              <button id="extension-actions-more" class="quiet-button" type="button" hidden>加载更多调用记录</button>
+            </div>
+            <div id="extension-actions" class="extension-actions" aria-live="polite"></div>
+          </section>
+          <section id="mcp-section" class="work-memory" aria-labelledby="mcp-work-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="mcp-work-title">MCP 服务器</h3>
+                <p>配置在设置页「配置」区创建与编辑（类型选 MCP）；这里做显式连接与状态回读。连接会握手并拉取工具目录；打开本区块不会自动连接。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="mcp-work-refresh" class="quiet-button" type="button">刷新</button>
+              </div>
+            </div>
+            <label class="batch-picker-label">MCP 服务器
+              <select id="mcp-server-select"></select>
+            </label>
+            <p id="mcp-work-status" class="work-detail" role="status"></p>
+            <div class="skill-actions">
+              <button id="mcp-work-connect" class="quiet-button" type="button">连接</button>
+              <button id="mcp-work-disconnect" class="quiet-button" type="button">断开</button>
+              <button id="mcp-work-reset" class="quiet-button" type="button">重置状态</button>
+            </div>
+            <pre id="mcp-work-detail" class="reflection-detail"></pre>
+            <div id="mcp-calls-area" hidden>
+              <div class="skill-history-row">
+                <span id="mcp-health-line" class="work-detail" role="status"></span>
+                <button id="mcp-calls-refresh" class="quiet-button" type="button">刷新记录</button>
+              </div>
+              <p id="mcp-calls-status" class="work-detail" role="status"></p>
+              <div id="mcp-calls" class="extension-actions" aria-live="polite"></div>
+              <button id="mcp-calls-more" class="quiet-button" type="button" hidden>加载更多调用记录</button>
+            </div>
+            <div id="mcp-catalog-area" hidden>
+              <div class="skill-history-row">
+                <label for="mcp-evidence">审查依据（必填，≤200 字）</label>
+                <input id="mcp-evidence" type="text" maxlength="200" placeholder="例如：已核对 inputSchema 与描述，范围最小" autocomplete="off">
+                <button id="mcp-catalog-refresh" class="quiet-button" type="button">刷新目录</button>
+                <button id="mcp-authorization-batch" class="quiet-button" type="button" disabled>批量保存授权</button>
+              </div>
+              <p id="mcp-catalog-status" class="work-detail" role="status"></p>
+              <div id="mcp-catalog" class="extension-candidates"></div>
+              <button id="mcp-catalog-more" class="quiet-button" type="button" hidden>加载更多工具</button>
+            </div>
+            <div id="mcp-oauth-area" hidden>
+              <div class="skill-actions">
+                <button id="mcp-oauth-start" class="quiet-button" type="button">启动 OAuth 授权</button>
+              </div>
+              <p id="mcp-oauth-status" class="work-detail" role="status"></p>
+              <p id="mcp-oauth-link-row" hidden><a id="mcp-oauth-link" target="_blank" rel="noopener noreferrer"></a></p>
+            </div>
+          </section>
+          <section id="objects-section" class="work-memory" aria-labelledby="objects-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="objects-title">对象</h3>
+                <p>实例上传的通用对象（与会话交付物分开）；未固定且过期的对象由实例回收。选中对象可回读详情、下载或固定。</p>
+              </div>
+              <div class="work-memory-actions">
+                <button id="objects-refresh" class="quiet-button" type="button">刷新</button>
+              </div>
+            </div>
+            <p id="objects-status" class="work-detail" role="status"></p>
+            <div id="objects-list" class="extension-candidates" aria-live="polite"></div>
+            <button id="objects-more" class="quiet-button" type="button" hidden>加载更多对象</button>
+            <div id="objects-detail-area" hidden>
+              <pre id="objects-detail" class="reflection-detail"></pre>
+              <div class="skill-actions">
+                <button id="objects-download" class="quiet-button" type="button">下载</button>
+                <button id="objects-pin" class="quiet-button" type="button">固定</button>
+                <button id="objects-attach" class="quiet-button" type="button" hidden>校验并附加到消息</button>
+              </div>
+            </div>
+          </section>
+          <section id="media-section" class="work-memory" aria-labelledby="media-title" hidden>
+            <div class="work-memory-head">
+              <div>
+                <h3 id="media-title" tabindex="-1">媒体来源</h3>
+              </div>
+              <div class="skill-actions">
+                <button id="media-refresh" class="quiet-button" type="button">刷新媒体</button>
+                <button class="quiet-button" data-page="files" type="button">返回工具与文件</button>
+              </div>
+            </div>
+            <p id="media-status" class="work-detail" role="status"></p>
+            <fieldset id="media-controls" class="media-controls" aria-label="媒体操作" disabled>
+              <div class="media-columns">
+                <form id="media-upload-form" class="media-fields">
+                  <label>素材文件<input id="media-upload-file" type="file" accept="audio/*,video/*" required></label>
+                  <label>来源标题<input id="media-upload-title" maxlength="300" required></label>
+                  <div><button class="quiet-button" type="submit">上传并登记</button></div>
+                </form>
+                <form id="media-register-form" class="media-fields">
+                  <label>B 站配置<select id="media-config" required></select></label>
+                  <label>视频 BV 号<input id="media-target" pattern="BV[0-9A-Za-z]{10}" maxlength="12" required></label>
+                  <div><button class="quiet-button" type="submit">登记 B 站来源</button></div>
+                </form>
+              </div>
+              <div class="media-fields">
+                <label>媒体来源<select id="media-source-list"></select></label>
+                <div class="skill-actions">
+                  <button id="media-source-more" class="quiet-button" type="button" hidden>加载更多来源</button>
+                  <button id="media-delete" class="quiet-button" type="button" disabled>删除所选来源</button>
+                </div>
+                <pre id="media-source-detail" class="reflection-detail" hidden></pre>
+              </div>
+              <div id="media-source-actions" class="media-fields" hidden>
+                <form id="media-job-form" class="media-fields">
+                  <label>处理方式
+                    <select id="media-operation">
+                      <option value="subtitle">读取在线字幕</option>
+                      <option value="transcribe">语音转写</option>
+                      <option value="frames">抽帧</option>
+                    </select>
+                  </label>
+                  <fieldset id="media-asr" class="media-columns media-parameters" aria-label="转写参数" hidden>
+                    <label>模型<input id="media-model" value="small" pattern="[a-z0-9][a-z0-9._\-]{0,40}" maxlength="41" required></label>
+                    <label>设备<select id="media-device"><option value="cpu">CPU</option><option value="auto">自动</option></select></label>
+                    <label>计算类型<select id="media-compute"><option>int8</option><option>float16</option><option>float32</option></select></label>
+                  </fieldset>
+                  <fieldset id="media-frame-options" class="media-columns media-parameters" aria-label="抽帧参数" hidden>
+                    <label>帧数<input id="media-frame-count" type="number" min="1" max="12" value="6" required></label>
+                    <label>宽度（像素）<input id="media-frame-width" type="number" min="320" max="1280" value="640" required></label>
+                    <label>选帧方式<select id="media-frame-mode"><option value="equidistant">等距</option><option value="scenes">分镜</option></select></label>
+                    <label>指定秒数（可选，以逗号分隔）<input id="media-frame-times" maxlength="120"></label>
+                  </fieldset>
+                  <div><button class="quiet-button" type="submit">提交媒体作业</button></div>
+                </form>
+                <label>作业<select id="media-job-list"></select></label>
+                <div class="skill-actions">
+                  <button id="media-jobs-refresh" class="quiet-button" type="button">刷新作业</button>
+                  <button id="media-jobs-more" class="quiet-button" type="button" hidden>加载更多作业</button>
+                  <button id="media-cancel" class="quiet-button" type="button" disabled>取消所选作业</button>
+                </div>
+                <pre id="media-job-detail" class="reflection-detail" hidden></pre>
+                <div class="skill-actions">
+                  <button id="media-transcript" class="quiet-button" type="button">读取最新转写</button>
+                  <button id="media-frames" class="quiet-button" type="button">读取最新帧拼图</button>
+                </div>
+                <label>每段字符数<input id="media-window-length" type="number" min="1" max="12000" value="4000"></label>
+                <div id="media-window" class="media-fields" hidden>
+                  <pre id="media-window-text" class="reflection-detail" aria-live="polite"></pre>
+                  <div class="skill-actions">
+                    <button id="media-window-prev" class="quiet-button" type="button">上一段</button>
+                    <button id="media-window-next" class="quiet-button" type="button">下一段</button>
+                  </div>
+                </div>
+                <figure id="media-frame-preview" class="media-frame-preview" hidden>
+                  <figcaption id="media-frame-description" class="work-detail"></figcaption>
+                  <img id="media-frame-image" alt="媒体抽帧拼图">
+                </figure>
+              </div>
+              <div class="skill-actions">
+                <button id="media-probe" class="quiet-button" type="button">检查本地组件</button>
+                <p id="media-processor-status" class="work-detail" role="status"></p>
+              </div>
+            </fieldset>
+          </section>
+          <section id="capabilities-section" class="work-memory owner-controls" aria-labelledby="capabilities-title" hidden>
+            <div class="work-memory-head"><h3 id="capabilities-title" tabindex="-1">能力域与证据</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="configurations" type="button">配置与运行设置</button><button class="quiet-button" data-page="offline" type="button">离线操作</button></div></div>
+            <p id="capabilities-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <div class="skill-actions">
+                <button class="quiet-button" id="capabilities-refresh" type="button">刷新能力报告</button>
+                  <button class="quiet-button" id="probe-readiness" type="button">检查存活与就绪</button>
+              </div>
+                <p id="probe-readiness-status" class="work-detail" role="status"></p>
+              <p id="capabilities-status" role="status"></p>
+              <pre id="capabilities-meta"></pre>
+              <div id="capabilities-list"></div>
+              <pre id="capabilities-notes"></pre>
+            </div>
+          </section>
+          <section id="tokens-section" class="work-memory owner-controls" aria-labelledby="tokens-title" hidden>
+            <div class="work-memory-head"><h3 id="tokens-title" tabindex="-1">会话与轮换</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="files" type="button">返回工具与文件</button></div></div>
+            <p id="tokens-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <div class="skill-actions">
+                <button class="quiet-button" id="token-refresh" type="button">刷新会话</button>
+                <button class="quiet-button" id="token-rotate" type="button">轮换令牌</button>
+                <button class="quiet-button" id="token-hide" type="button">隐藏新令牌</button>
+              </div>
+              <p id="token-status" role="status"></p>
+              <pre id="token-new"></pre>
+              <div id="token-sessions"></div>
+              <pre id="token-notes"></pre>
+            </div>
+          </section>
+          <section id="logs-section" class="work-memory owner-controls" aria-labelledby="logs-title" hidden>
+            <div class="work-memory-head"><h3 id="logs-title" tabindex="-1">实例日志</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="audit" type="button">审计</button><button class="quiet-button" data-page="offline" type="button">离线操作</button></div></div>
+            <p id="logs-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <div class="log-toolbar">
+                <form id="log-filter" class="media-columns">
+                  <label
+                    >等级<select id="log-level">
+                      <option value="">全部</option>
+                      <option>DEBUG</option>
+                      <option>INFO</option>
+                      <option>WARNING</option>
+                      <option>ERROR</option>
+                      <option>CRITICAL</option>
+                    </select></label
+                  >
+                  <label>组件<input id="log-component" maxlength="200" /></label>
+                  <label>运行编号<input id="log-run" maxlength="100" /></label>
+                  <label>起始时间（本地）<input id="log-since" type="datetime-local" /></label>
+                  <label>结束时间（本地）<input id="log-until" type="datetime-local" /></label>
+                  <label>关键字<input id="log-keyword" maxlength="120" placeholder="时间/级别/来源/消息" /></label>
+                  <button class="quiet-button" id="refresh-logs" type="submit">重新查询</button>
+                  <button class="quiet-button" id="copy-logs" type="button">复制已筛选日志</button>
+                  <button class="quiet-button" id="clear-logs" type="button">清空条件</button>
+                </form>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="more-logs" type="button" disabled>继续读取</button>
+                  <label class="check-line"><input id="live-logs" type="checkbox" />实时查看</label>
+                </div>
+                <p id="log-status" role="status"></p>
+              </div>
+              <p id="log-visible-count" class="work-detail"></p>
+              <details class="work-capabilities" open>
+                <summary>已载入日志（最多 500 条）</summary>
+                <pre id="log-list"></pre>
+              </details>
+              <details class="work-capabilities" open>
+                <summary>运行指标与诊断包</summary>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="refresh-metrics" type="button">刷新运行指标</button
+                  ><button class="quiet-button" id="export-diagnostics" type="button">导出诊断包</button>
+                </div>
+                <p class="muted">
+                  诊断包只包含版本、平台、运行汇总和有界的结构化日志关联信息，不包含聊天、数据库正文、凭据、浏览器状态或自由文本日志。
+                </p>
+                <p id="metrics-status" role="status"></p>
+                <details class="work-capabilities">
+                  <summary>查看指标详情</summary>
+                  <pre id="metrics-details"></pre>
+                </details>
+              </details>
+              <details class="work-capabilities" open>
+                <summary>后台维护任务</summary>
+                <p class="muted">
+                  仅列出当前 Agent 的全文索引重建与已确认擦除续跑任务。入队不代表完成；取消后须刷新核对实际终态。
+                </p>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="refresh-maintenance" type="button">刷新维护任务</button>
+                  <button class="quiet-button" id="more-maintenance" type="button" disabled>更多维护任务</button>
+                </div>
+                <p id="maintenance-status" role="status"></p>
+                <div id="maintenance-list"></div>
+                <form id="maintenance-form" class="media-fields">
+                  <label>维护类型<select id="maintenance-kind">
+                    <option value="document_index_rebuild">重建全文索引</option>
+                    <option value="document_erasure_resume">续跑已确认擦除</option>
+                  </select></label>
+                  <div id="maintenance-index-fields" class="media-columns">
+                    <label>文档编号<input id="maintenance-doc" maxlength="36" required></label>
+                    <label>文档修订<input id="maintenance-revision" type="number" min="1" required></label>
+                  </div>
+                  <div id="maintenance-erasure-fields" hidden>
+                    <label>擦除任务编号<input id="maintenance-erasure" maxlength="36" required disabled></label>
+                  </div>
+                  <div class="skill-actions">
+                    <button id="maintenance-submit" class="primary-button" type="submit">准备维护任务</button>
+                    <button id="maintenance-read-receipt" class="quiet-button" type="button" disabled>读取当前回执</button>
+                  </div>
+                  <pre id="maintenance-receipt" role="status"></pre>
+                </form>
+              </details>
+              <details class="work-capabilities" open>
+                <summary>180天保留候选（仅预览）</summary>
+                <h3>180天审计候选（仅预览）</h3>
+                <p class="muted">
+                  仅检查当前 Agent
+                  的审计保留条件，不删除记录或生成执行计划。每页重新核验当前业务保护，不能作为完整业务快照或删除授权。
+                </p>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="refresh-audit-retention" type="button">刷新审计候选预览</button
+                  ><button class="quiet-button" id="more-audit-retention" type="button" disabled>加载更多审计候选</button>
+                </div>
+                <p id="audit-retention-status" role="status"></p>
+                <pre id="audit-retention-list"></pre>
+                <h3>180天事件明细候选（仅预览）</h3>
+                <p class="muted">
+                  仅检查当前 Agent
+                  的事件明细保留条件，不删除记录或生成执行计划。预览只显示身份与保护原因，不包含事件正文。每页重新核验当前业务保护，不能作为完整业务快照或删除授权。
+                </p>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="refresh-event-retention" type="button">刷新事件候选预览</button
+                  ><button class="quiet-button" id="more-event-retention" type="button" disabled>加载更多事件候选</button>
+                </div>
+                <p id="event-retention-status" role="status"></p>
+                <pre id="event-retention-list"></pre>
+              </details>
+              <details class="work-capabilities" open>
+                <summary>实例审计与限时调试</summary>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="read-instance-audit" type="button">读取实例审计</button
+                  ><button class="quiet-button" id="more-instance-audit" type="button" disabled>加载更多实例审计</button>
+                </div>
+                <p id="instance-audit-status" role="status"></p>
+                <details class="work-capabilities">
+                  <summary>实例维护审计（最多显示最近读取的 200 条）</summary>
+                  <pre id="instance-audit"></pre>
+                </details>
+                <div class="skill-actions">
+                  <label
+                    >调试时长<select id="debug-duration">
+                      <option value="300">5 分钟</option>
+                      <option value="1800">30 分钟</option>
+                      <option value="3600">1 小时</option>
+                    </select></label
+                  >
+                  <button class="quiet-button" id="start-debug" type="button">开启限时调试</button>
+                  <button class="quiet-button" id="stop-debug" type="button" disabled>停止调试</button>
+                </div>
+                <p id="debug-status" role="status"></p>
+                <button class="quiet-button" id="read-debug" type="button" disabled>读取调试记录</button>
+                <details class="work-capabilities">
+                  <summary>调试记录（最多显示最近 500 条）</summary>
+                  <pre id="debug-records"></pre>
+                </details>
+                <p class="muted">
+                  限时调试只记录当前 Agent 的关联、状态与耗时，不采集聊天或异常正文；总量最多 128 MiB，24
+                  小时后清理。重启后保持关闭。
+                </p>
+              </details>
+            </div>
+          </section>
+          <section id="audit-section" class="work-memory owner-controls" aria-labelledby="audit-title" hidden>
+            <div class="work-memory-head"><h3 id="audit-title" tabindex="-1">事件记录</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="logs" type="button">指标与诊断</button></div></div>
+            <p id="audit-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <div class="media-columns">
+                <label>审计范围<select id="audit-scope"><option value="agent">当前空间</option><option value="instance">整个实例</option></select></label>
+                <label>搜索已载入记录<input id="audit-search" maxlength="120"></label>
+                <label>结果<select id="audit-filter-result">
+                  <option value="">全部</option><option value="ok">成功</option>
+                  <option value="error">失败或拒绝</option><option value="unknown">未知</option>
+                </select></label>
+                <label>查看事件<select id="audit-events"></select></label>
+              </div>
+              <div class="skill-actions">
+                <button id="refresh-audit" class="quiet-button" type="button">刷新审计</button>
+                <button id="more-audit" class="quiet-button" type="button" disabled>加载更多记录</button>
+                <button id="audit-export" class="quiet-button" type="button" disabled>导出已筛选记录</button>
+              </div>
+              <p id="audit-status" class="work-detail" role="status"></p>
+              <p id="audit-list" class="work-detail"></p>
+              <pre id="audit-detail"></pre>
+              <details class="work-capabilities">
+                <summary>运行保留</summary>
+                <form id="retention-run-form" class="media-fields">
+                  <label>运行编号<input id="retention-run" maxlength="36" required></label>
+                  <div><button class="quiet-button" type="submit">读取运行保留状态</button></div>
+                </form>
+                <p id="retention-status" class="work-detail" role="status"></p>
+                <button id="pin-run" class="quiet-button" type="button" disabled>固定本次运行</button>
+              </details>
+            </div>
+          </section>
+          <section id="offline-section" class="work-memory owner-controls" aria-labelledby="offline-title" hidden>
+            <div class="work-memory-head"><h3 id="offline-title" tabindex="-1">命令参数与核验</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="logs" type="button">指标与诊断</button></div></div>
+            <p id="offline-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <p>在实例所在机器的终端中运行。页面提供参数和核验依据。</p>
+              <div class="media-columns">
+                <label>命令组<select id="offline-family"></select></label>
+                <label>命令<select id="offline-command"></select></label>
+              </div>
+              <p id="offline-prerequisite" class="work-detail"></p>
+              <pre id="offline-usage"></pre>
+              <div class="skill-actions"><button id="offline-copy" class="quiet-button" type="button">复制帮助命令</button></div>
+              <p id="offline-result" class="work-detail"></p>
+              <p id="offline-copy-status" class="work-detail" role="status"></p>
+            </div>
+          </section>
+          <section id="terminals-section" class="work-memory owner-controls" aria-labelledby="terminals-title" hidden>
+            <div class="work-memory-head">
+              <h3 id="terminals-title" tabindex="-1">会话与输出</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="files" type="button">返回工具与文件</button></div>
+            </div>
+            <p id="terminals-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <p class="muted">
+                Shell
+                使用当前用户权限，不是操作系统沙箱。本期只供所有者手动操作，不向模型开放原始输入。工作目录采用服务端
+                Agent 配置，输入不进入诊断日志。
+              </p>
+              <p id="terminal-options" role="status"></p>
+              <label>Shell<select id="terminal-shell"></select></label>
+              <div class="skill-actions">
+                <button class="quiet-button" id="terminal-create" type="button" disabled>信任并启动终端</button
+                ><button class="quiet-button" id="terminal-query-create" type="button" hidden>仅查询上次启动收据</button>
+              </div>
+              <div class="skill-actions">
+                <button class="quiet-button" id="terminal-refresh" type="button">刷新会话和进程状态</button
+                ><button class="quiet-button" id="terminal-more" type="button" disabled>更多会话</button>
+              </div>
+              <p id="terminal-list-status" role="status"></p>
+              <label>终端会话<select id="terminal-select"></select></label>
+              <pre id="terminal-detail"></pre>
+              <div class="skill-actions">
+                <button class="quiet-button" id="terminal-attach" type="button" disabled>显式连接并回放输出</button
+                ><button class="quiet-button" id="terminal-detach" type="button" disabled>仅断开面板连接</button
+                ><button class="quiet-button" id="terminal-close" type="button" disabled>结束终端及其进程</button>
+              </div>
+              <p id="terminal-status" role="status"></p>
+              <p id="terminal-gap" role="alert" hidden></p>
+              <div id="terminal-screen" class="terminal-screen" aria-label="不可信终端输出"></div>
+              <label
+                >明确发送的输入文本<textarea
+                  id="terminal-input"
+                  rows="3"
+                  maxlength="16384"
+                  autocomplete="off"
+                  spellcheck="false"
+                ></textarea>
+              </label>
+              <fieldset class="media-controls" id="terminal-input-fields" disabled>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="terminal-send" type="button" disabled>发送文本</button
+                  ><button class="quiet-button" id="terminal-send-enter" type="button" disabled>发送文本并回车</button
+                  ><button class="quiet-button" id="terminal-enter" type="button">回车</button
+                  ><button class="quiet-button" id="terminal-tab" type="button">Tab</button
+                  ><button class="quiet-button" id="terminal-interrupt" type="button">Ctrl+C</button>
+                </div>
+              </fieldset>
+              <div class="skill-actions">
+                <button class="quiet-button" id="terminal-resize" type="button" disabled>同步当前视图尺寸</button
+                ><button class="quiet-button" id="terminal-query" type="button" disabled>仅查询最后操作收据</button>
+              </div>
+              <pre id="terminal-receipt"></pre>
+              <p class="muted">
+                回车或多行文本可能立即执行。断线不会自动重发；离开面板会停止读取并断开连接，不代表进程结束。再次进入须显式连接。
+              </p>
+              <details class="work-capabilities">
+                <summary>未知终端操作核查</summary>
+                <p class="muted">仅登记独立观察。原始回执、历史进程状态和命令结果保持原义，核查不会重发输入。</p>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="terminal-review-load" type="button">加载未知终端操作</button
+                  ><button class="quiet-button" id="terminal-review-more" type="button" disabled>更多未知操作</button>
+                </div>
+                <label>待核查操作<select id="terminal-review-select"></select></label>
+                <button class="quiet-button" id="terminal-review-refresh" type="button" disabled>刷新核查来源与历史</button>
+                <pre id="terminal-review-detail"></pre>
+                <fieldset class="media-controls" id="terminal-review-fields" disabled>
+                  <label
+                    >核查观察<select id="terminal-review-decision">
+                      <option value="">请选择</option>
+                      <option value="applied">已观察到影响</option>
+                      <option value="not_applied">未观察到影响</option>
+                      <option value="still_unknown">核查后仍不确定</option>
+                    </select></label
+                  >
+                  <label
+                    >独立核查说明<textarea id="terminal-review-evidence" rows="3" maxlength="2000"></textarea>
+                  </label>
+                  <label
+                    ><input
+                      id="terminal-review-ack"
+                      type="checkbox"
+                    />我确认：此记录不证明命令成功，不重发输入，也不确认历史进程已停止。</label
+                  >
+                </fieldset>
+                <div class="skill-actions">
+                  <button class="quiet-button" id="terminal-review-submit" type="button" disabled>登记终端核查</button
+                  ><button class="quiet-button" id="terminal-review-retry" type="button" hidden>按原身份重试登记</button
+                  ><button class="quiet-button" id="terminal-review-abandon" type="button" hidden>放弃本地待确认请求</button>
+                </div>
+                <p id="terminal-review-status" role="status"></p>
+                <div id="terminal-review-history"></div>
+                <button class="quiet-button" id="terminal-review-history-more" type="button" disabled>更多核查记录</button>
+              </details>
+            </div>
+          </section>
+          <section id="android-section" class="work-memory owner-controls" aria-labelledby="android-title" hidden>
+            <div class="work-memory-head">
+              <h3 id="android-title" tabindex="-1">设备与授权</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="configurations" type="button">配置安卓通道</button></div>
+            </div>
+            <p id="android-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <p>
+                在「配置」建立安卓通道：地址为已启动的本机 ADB 服务（例如
+                http://127.0.0.1:5037），账号为设备序列号，凭据引用留空。本页不会启动服务或配对设备。
+              </p>
+              <p id="android-capability" role="status"></p>
+              <label>通道配置<select id="android-config"></select></label>
+              <label
+                ><input
+                  type="checkbox"
+                  id="android-consent"
+                />确认读取指定设备身份并授权本实例观察；每次输入仍需单独审批</label
+              >
+              <div class="skill-actions">
+                <button class="quiet-button" type="button" id="android-probe" disabled>核验指定设备</button
+                ><button class="quiet-button" type="button" id="android-grant" disabled>授权已核验设备</button>
+              </div>
+              <pre id="android-probe-result"></pre>
+              <h4>设备授权</h4>
+              <div class="skill-actions">
+                <button class="quiet-button" type="button" id="android-refresh">刷新授权</button
+                ><button class="quiet-button" type="button" id="android-more" disabled>更多授权</button>
+              </div>
+              <label>选择设备<select id="android-list"></select></label>
+              <pre id="android-device-reference"></pre>
+              <details class="work-capabilities">
+                <summary>受控 Unicode 输入辅助组件</summary>
+                <p>
+                  手动安装并在安卓设置中启用辅助输入法，在设备上允许本次使用。配对密钥通过「实例凭据」保存，这里只填写引用；不会自动启用输入法或通过剪贴板输入。
+                </p>
+                <form class="media-fields" id="android-unicode-form">
+                  <fieldset class="media-controls" id="android-unicode-fields" disabled>
+                    <label><input id="android-unicode-enabled" type="checkbox" />启用当前设备的辅助组件配置</label>
+                    <label
+                      >配对凭据引用<input id="android-unicode-reference" maxlength="200" autocomplete="off"
+                    /></label>
+                    <label
+                      >已安装 APK SHA-256<input id="android-unicode-apk" maxlength="64" spellcheck="false"
+                    /></label>
+                    <label
+                      >签名证书 SHA-256<input id="android-unicode-certificate" maxlength="64" spellcheck="false"
+                    /></label>
+                    <button class="quiet-button" type="submit">保存辅助组件配置</button>
+                  </fieldset>
+                </form>
+                <button class="quiet-button" id="android-unicode-reload" type="button">放弃辅助组件草稿并重载</button>
+                <p id="android-unicode-status" role="status"></p>
+              </details>
+              <p>
+                模型访问需在对话提供上面的设备引用，由 android_request_access
+                申请本次运行的应用/动作范围并人工审批；实际输入仍逐次审批。
+              </p>
+              <div class="skill-actions">
+                <button class="quiet-button" type="button" id="android-apps" disabled>查询已安装应用</button>
+                <button class="quiet-button" type="button" id="android-observe" disabled>读取当前界面</button
+                ><button class="quiet-button" type="button" id="android-capture" disabled>截图到会话</button
+                ><button class="quiet-button" type="button" id="android-revoke" disabled>撤销设备授权</button>
+              </div>
+              <button class="quiet-button" type="button" id="android-apps-more" disabled>更多应用</button>
+              <pre id="android-apps-result"></pre>
+              <label>归属会话 UUID<input id="android-session" maxlength="36" /></label>
+              <img id="android-image" alt="已授权安卓设备截图" hidden />
+              <details class="work-capabilities">
+                <summary>本次界面观察</summary>
+                <pre id="android-tree"></pre>
+              </details>
+              <form class="media-fields" id="android-action-form">
+                <label>控件<select id="android-nodes"></select></label>
+                <label
+                  >动作<select id="android-kind">
+                    <option value="tap">点击（结果需人工核查）</option>
+                    <option value="toggle">切换勾选状态并核验</option>
+                    <option value="append_ascii">向已聚焦文本框追加 ASCII 并核验</option>
+                    <option value="append_unicode">通过配对辅助组件追加 Unicode 并核验</option>
+                    <option value="long_press">长按控件（结果需核查）</option>
+                    <option value="swipe">在可滚动控件内滑动</option>
+                    <option value="key">向当前聚焦控件发送按键</option>
+                    <option value="launch">启动指定应用并核验前台页面</option>
+                  </select></label
+                >
+                <label>追加文本<input id="android-text" maxlength="256" /></label>
+                <label
+                  >滑动方向<select id="android-direction">
+                    <option value="up">上</option>
+                    <option value="down">下</option>
+                    <option value="left">左</option>
+                    <option value="right">右</option>
+                  </select></label
+                >
+                <label
+                  >长按/滑动时长（毫秒）<input id="android-duration" type="number" min="100" max="1500" value="600"
+                /></label>
+                <label
+                  >按键<select id="android-key">
+                    <option value="BACK">返回</option>
+                    <option value="HOME">主页</option>
+                    <option value="ENTER">回车</option>
+                    <option value="TAB">切换焦点</option>
+                    <option value="DPAD_UP">上方向</option>
+                    <option value="DPAD_DOWN">下方向</option>
+                    <option value="DPAD_LEFT">左方向</option>
+                    <option value="DPAD_RIGHT">右方向</option>
+                  </select></label
+                >
+                <label>启动包名<input id="android-package" maxlength="200" /></label>
+                <button class="quiet-button" type="submit" id="android-action" disabled>准备动作并请求审批</button>
+              </form>
+              <button class="quiet-button" type="button" id="android-run-status">查询本次动作状态</button>
+              <p id="android-status" role="status"></p>
+              <h4>输入法恢复状态</h4>
+              <p>
+                恢复未核验时阻止继续输入。可在设备上手动恢复，再准备核查/恢复动作；恢复不会重发原文本，也不代替未知输入的独立核查。
+              </p>
+              <button class="quiet-button" id="android-environments-refresh" type="button">刷新恢复状态</button>
+              <button class="quiet-button" id="android-environments-more" type="button" disabled>更多恢复记录</button>
+              <div id="android-environments"></div>
+              <h4>模型本次运行权限</h4>
+              <p>
+                权限限定本次运行、应用白名单和动作范围，最长15分钟，运行结束即失效；每条输入仍须审批。撤销不保证撤回已经派发的操作。
+              </p>
+              <button class="quiet-button" type="button" id="android-access-refresh">刷新运行权限</button>
+              <button class="quiet-button" type="button" id="android-access-more" disabled>更多运行权限</button>
+              <div id="android-access-list"></div>
+              <p>
+                界面观察60秒后失效。密码控件不读正文、不输入。离开面板清除当前观察和截图预览；已经保存的截图通过会话引用管理。普通点击不冒充业务成功，结果未知时先核查。
+              </p>
+            </div>
+          </section>
+          <section id="desktop-section" class="work-memory owner-controls" aria-labelledby="desktop-title" hidden>
+            <div class="work-memory-head">
+              <h3 id="desktop-title" tabindex="-1">窗口与控制权限</h3>
+              <div class="work-memory-actions"><button class="quiet-button" data-page="files" type="button">返回工具与文件</button></div>
+            </div>
+            <p id="desktop-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <p class="muted">
+                检查桌面能力，显式列举窗口并核验身份。“读取界面内容”返回有限文字和控件信息；“截图保存至当前会话”会保存所选窗口的图片，可能包含私人内容。
+                窗口观察和预览在离开面板后清除，已保存的截图保留在会话中，需单独移除引用。截图不会自动发送给模型。
+                支持的控件可提交调用、选择或文本设置。前台文字、按键及点击另需逐次授权，审批后手动切到目标控件。一次操作消耗本次观察；无法独立验证的结果进入待核查，不自动重试。
+              </p>
+              <button class="quiet-button" id="desktop-refresh" type="button">重新载入视图</button>
+              <button class="quiet-button" id="desktop-read-status" type="button" disabled>读取记录状态</button>
+              <button class="quiet-button" id="desktop-probe" type="button">检查桌面能力</button>
+              <button class="quiet-button" id="desktop-list" type="button" disabled>列举当前用户窗口</button>
+              <p id="desktop-summary" role="status"></p>
+              <p id="desktop-status" role="status" aria-live="polite"></p>
+              <p id="desktop-staging" role="status"></p>
+              <div id="desktop-capabilities"></div>
+              <div id="desktop-portal" hidden>
+                <h4>Wayland 窗口共享</h4>
+                <p class="muted">
+                  由你在系统选择器中选择一个窗口。授权后手动查询状态，再显式保存单帧；共享最多保持 150
+                  秒。离开本页会撤回共享，不授予键鼠控制。
+                </p>
+                <button class="quiet-button" id="desktop-portal-open" type="button">选择共享窗口</button>
+                <button class="quiet-button" id="desktop-portal-query" type="button" disabled>查询共享状态</button>
+                <button class="quiet-button" id="desktop-portal-capture" type="button" disabled>保存共享窗口单帧</button>
+                <button class="quiet-button" id="desktop-portal-close" type="button" disabled>结束共享</button>
+                <p id="desktop-portal-status" role="status" aria-live="polite"></p>
+              </div>
+              <div id="desktop-control" hidden>
+                <h4>Wayland 控制许可</h4>
+                <p class="muted">
+                  与窗口共享分开申请，由你在系统窗口确认请求的设备，最多保持 150
+                  秒。当前只记录系统许可，尚未启用键鼠输入。 离开本页会结束本次许可。
+                </p>
+                <label
+                  >请求设备<select id="desktop-control-devices">
+                    <option value="1">仅键盘</option>
+                    <option value="2">仅鼠标</option>
+                    <option value="3">键盘和鼠标</option>
+                  </select></label
+                >
+                <label
+                  ><input
+                    id="desktop-control-consent"
+                    type="checkbox"
+                  />我同意为本次视图申请上述设备的系统控制许可</label
+                >
+                <button class="quiet-button" id="desktop-control-open" type="button" disabled>申请独立控制许可</button>
+                <button class="quiet-button" id="desktop-control-query" type="button" disabled>查询控制许可</button>
+                <button class="quiet-button" id="desktop-control-close" type="button" disabled>结束控制许可</button>
+                <p id="desktop-control-status" role="status" aria-live="polite"></p>
+              </div>
+              <h4>本次窗口观察</h4>
+              <div id="desktop-targets"></div>
+              <h4>当前会话截图</h4>
+              <p id="desktop-captures-status" role="status"></p>
+              <button class="quiet-button" id="desktop-captures-refresh" type="button">加载会话截图记录</button>
+              <button class="quiet-button" id="desktop-captures-more" type="button" hidden>更多截图记录</button>
+              <div id="desktop-captures"></div>
+            </div>
+          </section>
+          <section id="qq-section" class="work-memory" aria-labelledby="qq-title" hidden>
+            <div class="work-memory-head">
+              <h3 id="qq-title" tabindex="-1">会话授权</h3>
+              <div class="work-memory-actions">
+                <button id="qq-refresh" class="quiet-button" type="button">刷新授权与状态</button>
+                <button class="quiet-button" data-page="configurations" type="button">配置通道</button>
+              </div>
+            </div>
+            <p id="qq-panel-status" class="work-detail" role="status"></p>
+            <p id="qq-account-hint" class="work-detail"></p>
+            <div class="media-fields">
+              <label>会话授权<select id="qq-list"><option value="">新会话授权</option></select></label>
+              <form id="qq-form">
+                <fieldset id="qq-fields" class="media-controls" aria-label="QQ 会话授权" disabled>
+                  <div class="media-columns">
+                    <label>QQ 通道<input id="qq-config" list="qq-config-options" maxlength="36" required></label>
+                    <datalist id="qq-config-options"></datalist>
+                    <label>会话类型<select id="qq-scene"><option value="private">私聊</option><option value="group">群聊</option></select></label>
+                  </div>
+                  <div class="media-columns">
+                    <label>对方 QQ 号或群号<input id="qq-peer" inputmode="numeric" maxlength="19" pattern="[1-9][0-9]{0,18}" required></label>
+                    <label>入站冷却秒数<input id="qq-cooldown" type="number" min="1" max="3600" required></label>
+                  </div>
+                  <label>独立会话人设<textarea id="qq-persona" maxlength="8000" rows="3" required></textarea></label>
+                  <label><input id="qq-enabled" type="checkbox"> 启用入站授权</label>
+                  <div class="skill-actions">
+                    <button id="qq-save" class="primary-button" type="submit">保存授权</button>
+                    <button id="qq-open-delivery" class="quiet-button" type="button" disabled>用此目标准备投递</button>
+                  </div>
+                </fieldset>
+              </form>
+              <p id="qq-draft-status" class="work-detail" role="status"></p>
+              <pre id="qq-binding-status" class="reflection-detail"></pre>
+              <button id="qq-more" class="quiet-button" type="button" disabled>加载更多授权</button>
+              <details class="work-capabilities">
+                <summary>连接诊断</summary>
+                <pre id="qq-connection-status" class="reflection-detail" role="status"></pre>
+              </details>
+            </div>
+          </section>
+          <section id="bilibili-section" class="work-memory" aria-labelledby="bilibili-title" hidden>
+            <div class="work-memory-head">
+              <h3 id="bilibili-title" tabindex="-1">账号与发布记录</h3>
+              <div class="work-memory-actions">
+                <button id="bili-refresh" class="quiet-button" type="button">刷新发布记录</button>
+                <button class="quiet-button" data-page="configurations" type="button">配置通道</button>
+              </div>
+            </div>
+            <p id="bilibili-panel-status" class="work-detail" role="status"></p>
+            <div class="media-fields">
+              <label>选择 B 站通道<input id="bili-config" list="bili-config-options" maxlength="36" autocomplete="off"></label>
+              <datalist id="bili-config-options"></datalist>
+              <p id="bili-account-hint" class="work-detail"></p>
+              <details class="work-capabilities" open>
+                <summary>核验账号与读取</summary>
+                <form id="bili-read-form" class="media-fields">
+                  <div class="media-columns">
+                    <label>读取内容<select id="bili-read-operation">
+                      <option value="account">当前账号</option>
+                      <option value="video">视频信息</option>
+                      <option value="comments">视频评论</option>
+                      <option value="replies">评论回复</option>
+                      <option value="search">搜索</option>
+                      <option value="whois">账号信息</option>
+                      <option value="relation">关系状态</option>
+                      <option value="dynamic_list">动态列表</option>
+                      <option value="danmaku">弹幕</option>
+                      <option value="popular">热门</option>
+                      <option value="ranking">排行</option>
+                      <option value="following">关注</option>
+                      <option value="favorites">收藏夹</option>
+                      <option value="fav_resources">收藏夹内容</option>
+                      <option value="tags">视频标签</option>
+                      <option value="history">历史记录</option>
+                      <option value="msgfeed">消息通知</option>
+                    </select></label>
+                    <label>最多返回<input id="bili-read-limit" type="number" min="1" max="20" value="10" required></label>
+                  </div>
+                  <label>目标（按类型填写 BV、UID、检索词或线程）<input id="bili-read-target" maxlength="100"></label>
+                  <div><button class="quiet-button" type="submit">核验并读取</button></div>
+                </form>
+                <p id="bili-read-status" class="work-detail" role="status"></p>
+                <pre id="bili-read-result" class="reflection-detail"></pre>
+              </details>
+              <details class="work-capabilities">
+                <summary>页面规则与风险状态</summary>
+                <div class="skill-actions">
+                  <button id="bili-load-profile" class="quiet-button" type="button">加载页面规则</button>
+                  <button id="bili-risk-read" class="quiet-button" type="button">读取风险状态</button>
+                  <button id="bili-risk-resume" class="quiet-button" type="button" disabled>恢复后续操作</button>
+                </div>
+                <p id="bili-risk-status" class="work-detail" role="status"></p>
+                <form id="bili-profile-form">
+                  <fieldset id="bili-profile-fields" class="media-controls" aria-label="B 站页面规则" disabled>
+                    <label>规则 JSON（comment 或 private_message）<textarea id="bili-forms" rows="8" spellcheck="false"></textarea></label>
+                    <label><input id="bili-enabled" type="checkbox"> 启用已核验的页面规则</label>
+                    <label><input id="bili-headless" type="checkbox" checked> 使用无头浏览器</label>
+                    <div class="skill-actions">
+                      <button id="bili-form-template" class="quiet-button" type="button">填入空白字段模板</button>
+                      <button class="primary-button" type="submit">保存规则修订</button>
+                    </div>
+                  </fieldset>
+                </form>
+                <p id="bili-profile-status" class="work-detail" role="status"></p>
+              </details>
+              <details id="bili-compose" class="work-capabilities">
+                <summary>准备发布</summary>
+                <form id="bili-prepare-form" class="media-fields">
+                  <div class="media-columns">
+                    <label>助手回复编号<input id="bili-message" maxlength="36" required></label>
+                    <label>发布类型<select id="bili-kind">
+                      <option value="comment">视频评论或线程回复</option>
+                      <option value="private_message">指定用户私信</option>
+                    </select></label>
+                  </div>
+                  <label>目标 HTTPS 地址<input id="bili-target" type="url" maxlength="500" required></label>
+                  <label>提及清单（JSON，按 Unicode 字符定位）<textarea id="bili-mentions" rows="3" spellcheck="false">[]</textarea></label>
+                  <div><button id="bili-prepare" class="primary-button" type="submit">保存待批准</button></div>
+                </form>
+                <p id="bili-publication-status" class="work-detail" role="status"></p>
+              </details>
+              <label>发布记录<select id="bili-publication-list"></select></label>
+              <div class="skill-actions">
+                <button id="bili-more" class="quiet-button" type="button" disabled>加载更多记录</button>
+                <button id="bili-open-delivery" class="quiet-button" type="button" disabled>打开对应投递</button>
+              </div>
+              <pre id="bili-preview" class="reflection-detail"></pre>
+            </div>
+          </section>
+          <section id="delivery-section" class="work-memory" aria-labelledby="delivery-title" hidden>
+            <div class="work-memory-head">
+              <div><h3 id="delivery-title" tabindex="-1">投递记录与草稿</h3></div>
+              <div class="skill-actions">
+                <button id="delivery-refresh" class="quiet-button" type="button">刷新投递</button>
+                <button class="quiet-button" data-page="files" type="button">返回工具与文件</button>
+              </div>
+            </div>
+            <p id="delivery-status" class="work-detail" role="status"></p>
+            <form id="delivery-form" class="media-fields">
+              <fieldset id="delivery-fields" class="media-controls" aria-label="投递草稿" disabled>
+                <h4>从已完成的助手回复建立草稿</h4>
+                <div class="media-columns">
+                  <label>会话<select id="delivery-session" required></select></label>
+                  <label>助手回复<select id="delivery-message" required></select></label>
+                </div>
+                <p id="delivery-message-preview" class="work-detail" hidden></p>
+                <div class="media-columns">
+                  <label>发送渠道<select id="delivery-channel" required></select></label>
+                  <label>收件目标<input id="delivery-target" type="text" maxlength="512" required></label>
+                </div>
+                <p id="delivery-parent" class="work-detail"></p>
+                <div class="skill-actions">
+                  <button id="delivery-create" class="primary-button" type="submit" disabled>保存待批准</button>
+                  <button id="delivery-new" class="quiet-button" type="button">清空草稿</button>
+                </div>
+              </fieldset>
+            </form>
+            <p id="delivery-capabilities" class="work-detail"></p>
+            <button id="delivery-channels-more" class="quiet-button" type="button" hidden>加载更多渠道</button>
+            <div class="media-fields">
+              <label>投递记录<select id="delivery-list"></select></label>
+              <div class="skill-actions">
+                <label><input id="delivery-archived" type="checkbox"> 显示已归档投递</label>
+                <button id="delivery-more" class="quiet-button" type="button" hidden>加载更多投递</button>
+              </div>
+            </div>
+            <div id="delivery-details" class="media-fields" hidden>
+              <pre id="delivery-detail" class="reflection-detail"></pre>
+              <div class="skill-actions">
+                <button id="delivery-approve" class="quiet-button" type="button">批准外发</button>
+                <button id="delivery-reject" class="quiet-button" type="button">拒绝</button>
+                <button id="delivery-cancel" class="quiet-button" type="button">取消投递</button>
+                <button id="delivery-archive" class="quiet-button" type="button">归档</button>
+                <button id="delivery-copy" class="quiet-button" type="button">复制为新草稿</button>
+              </div>
+              <form id="delivery-review" class="media-fields" hidden>
+                <label>核查结论
+                  <select id="delivery-resolution">
+                    <option value="confirmed_sent">已确认送达</option>
+                    <option value="confirmed_not_sent">已确认未发送</option>
+                    <option value="allow_future">仅允许后续操作</option>
+                  </select>
+                </label>
+                <label>核查依据<textarea id="delivery-evidence" rows="2" maxlength="2000" required></textarea></label>
+                <div><button id="delivery-review-submit" class="quiet-button" type="submit">核查未知结果</button></div>
+              </form>
+              <h4>发送尝试与回执</h4>
+              <ul id="delivery-attempts" class="activity-list"></ul>
+              <p id="delivery-attempts-status" class="work-detail" role="status"></p>
+              <button id="delivery-attempts-more" class="quiet-button" type="button" hidden>加载更多尝试</button>
+            </div>
           </section>
           <section id="integration-section" class="work-memory" aria-labelledby="integration-title" hidden>
             <div class="work-memory-head">
@@ -361,14 +1688,46 @@
             <div class="work-memory-head">
               <div>
                 <h3 id="schedule-title">计划</h3>
-                <p>可以新建未启用的提醒，并在确认后启用/停用；运行由实例调度。</p>
+                <p>保存计划后，再决定是否启用。</p>
               </div>
               <button id="schedule-add" class="quiet-button" type="button">新建计划</button>
             </div>
             <ul id="schedule-list" class="activity-list"></ul>
-            <p id="schedule-empty" class="work-detail" hidden>还没有计划。可以新建一条，或到实例设置添加。</p>
+            <div class="skill-actions">
+              <label><input id="schedule-archived" type="checkbox"> 显示已归档计划</label>
+              <button id="schedule-more" class="quiet-button" type="button" hidden>加载更多计划</button>
+            </div>
+            <p id="schedule-empty" class="work-detail" hidden>还没有计划。可以新建一条。</p>
             <p id="schedule-status" class="work-detail" role="status"></p>
-          </section>          <section id="channel-section" class="work-memory" aria-labelledby="channel-title" hidden>
+            <details id="proactive-rules" class="activity-events">
+              <summary id="proactive-rules-entry">计划与 QQ 主动规则</summary>
+              <div class="activity-events-body">
+                <button id="proactive-rules-refresh" class="quiet-button" type="button">刷新规则</button>
+                <form id="proactive-rules-form" class="media-fields">
+                  <label>现有规则<select id="proactive-rule-select"><option value="">新建规则</option></select></label>
+                  <label>来源<select id="proactive-rule-source"><option value="schedule">计划</option><option value="qq">QQ</option></select></label>
+                  <label>来源标识<input id="proactive-rule-key" maxlength="200" required placeholder="schedule:计划 ID 或 qq:账号"></label>
+                  <label>外部会话键（选填）<input id="proactive-rule-thread" maxlength="200"></label>
+                  <label>接入方式<select id="proactive-rule-mode">
+                    <option value="off">关闭</option><option value="observe">仅观察</option><option value="auto">自动派发（按来源限权）</option>
+                  </select></label>
+                  <button class="quiet-button" type="submit">核对并保存</button>
+                </form>
+                <p id="proactive-rules-status" class="work-detail" role="status"></p>
+              </div>
+            </details>
+            <dialog id="proactive-rule-confirm" aria-labelledby="proactive-rule-confirm-title" aria-describedby="proactive-rule-confirm-copy">
+              <div class="dialog-head"><h2 id="proactive-rule-confirm-title">确认主动规则</h2></div>
+              <div class="dialog-body">
+                <p id="proactive-rule-confirm-copy" class="dialog-note"></p>
+              </div>
+              <div class="dialog-actions">
+                <button id="proactive-rule-cancel" class="quiet-button" type="button">取消</button>
+                <button id="proactive-rule-apply" class="primary-button" type="button">保存规则</button>
+              </div>
+            </dialog>
+          </section>
+          <section id="channel-section" class="work-memory" aria-labelledby="channel-title" hidden>
             <div class="work-memory-head">
               <div>
                 <h3 id="channel-title">渠道</h3>
@@ -421,6 +1780,43 @@
     </div>
   </div>
 
+  <dialog id="bili-risk-confirm" aria-labelledby="bili-risk-confirm-title">
+    <form method="dialog">
+      <header class="dialog-head"><h2 id="bili-risk-confirm-title">恢复这个通道的后续操作？</h2></header>
+      <div class="dialog-body"><p id="bili-risk-confirm-copy"></p></div>
+      <footer class="dialog-actions">
+        <button class="quiet-button" value="cancel" autofocus>返回</button>
+        <button class="primary-button" value="resume">确认恢复</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="delivery-confirm" aria-labelledby="delivery-confirm-title">
+    <form method="dialog">
+      <header class="dialog-head"><h2 id="delivery-confirm-title"></h2></header>
+      <div class="dialog-body"><pre id="delivery-confirm-copy" class="reflection-detail"></pre></div>
+      <footer class="dialog-actions">
+        <button class="quiet-button" value="cancel" autofocus>返回</button>
+        <button id="delivery-confirm-apply" class="quiet-button danger-text" value="apply">确认</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="media-delete-dialog" aria-labelledby="media-delete-title">
+    <form method="dialog">
+      <header class="dialog-head">
+        <h2 id="media-delete-title">删除媒体来源</h2>
+      </header>
+      <div class="dialog-body">
+        <p>将删除来源及关联作业、转写和帧记录。文件由实例按引用回收。</p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="quiet-button" value="cancel" autofocus>取消</button>
+        <button class="danger-button" value="delete">删除</button>
+      </footer>
+    </form>
+  </dialog>
+
   <dialog id="settings-dialog" aria-labelledby="settings-title">
     <form id="connection-form">
       <header class="dialog-head">
@@ -431,7 +1827,10 @@
         <button id="close-settings" class="close-button" type="button" aria-label="关闭设置">关闭</button>
       </header>
       <div class="dialog-body">
-        <p id="preview-note" class="dialog-note" hidden>静态预览用于核对布局与状态；真实数据只在实例同源的 <code>/workweb/</code> 入口出现。</p>
+        <p id="preview-note" class="dialog-note" hidden>当前是静态预览。打开实例首页即可使用工作台。</p>
+        <div class="model-actions">
+          <button id="theme-system" class="quiet-button" type="button" aria-pressed="false">跟随系统主题</button>
+        </div>
         <dl id="preview-facts" class="connection-facts preview-facts" hidden>
           <div><dt>数据</dt><dd>本地演示（<code>demo.js</code>）</dd></div>
           <div><dt>网络</dt><dd>不发起实例请求</dd></div>
@@ -448,6 +1847,8 @@
             <select id="agent-select" name="agent"></select>
           </div>
           <div class="model-actions">
+            <button id="open-configurations" class="quiet-button" data-page="configurations" type="button">管理配置与运行设置</button>
+            <a class="quiet-button" href="/v2/" target="_blank" rel="noopener">旧版工作台</a>
             <button id="rename-space" class="inline-button" type="button" hidden>重命名空间</button>
           </div>
         </section>
@@ -466,6 +1867,71 @@
             <button id="probe-model" class="inline-button" type="button">探测模型</button>
           </div>
           <p id="model-status" class="form-message" role="status"></p>
+        </section>
+        <section id="routing-section" class="routing-section" aria-labelledby="routing-title" hidden>
+          <h3 id="routing-title">路由与预算</h3>
+          <p class="dialog-note">普通修改只作用于之后的新运行；模型停用和权限撤销仍即时核验。</p>
+          <fieldset id="routing-fields" disabled>
+            <div class="routing-grid">
+              <div class="routing-inline">
+                <label for="route-default">默认档位</label>
+                <select id="route-default">
+                  <option value="auto">自动识别</option>
+                  <option value="chat">聊天档</option>
+                  <option value="retrieval">检索档</option>
+                  <option value="agent">完整档</option>
+                </select>
+                <label class="routing-check"><input id="route-escalation" type="checkbox"> 允许中途升档</label>
+              </div>
+              <fieldset class="routing-fieldset">
+                <legend>档位模型与单次预留（微美元）</legend>
+                <div class="routing-tier">
+                  <span class="routing-tier-name">聊天档</span>
+                  <select id="route-chat-model" aria-label="聊天档模型"></select>
+                  <label class="sr-only" for="route-chat-reserve">聊天档预留微美元</label>
+                  <input id="route-chat-reserve" type="number" min="1" max="1000000000000" step="1" placeholder="不预留">
+                  <span id="route-chat-reserve-usd" class="routing-hint">输入单位：微美元（1 美元 = 1000000）</span>
+                </div>
+                <div class="routing-tier">
+                  <span class="routing-tier-name">检索档</span>
+                  <select id="route-retrieval-model" aria-label="检索档模型"></select>
+                  <label class="sr-only" for="route-retrieval-reserve">检索档预留微美元</label>
+                  <input id="route-retrieval-reserve" type="number" min="1" max="1000000000000" step="1" placeholder="不预留">
+                  <span id="route-retrieval-reserve-usd" class="routing-hint">输入单位：微美元（1 美元 = 1000000）</span>
+                </div>
+                <div class="routing-tier">
+                  <span class="routing-tier-name">完整档</span>
+                  <select id="route-agent-model" aria-label="完整档模型"></select>
+                  <label class="sr-only" for="route-agent-reserve">完整档预留微美元</label>
+                  <input id="route-agent-reserve" type="number" min="1" max="1000000000000" step="1" placeholder="不预留">
+                  <span id="route-agent-reserve-usd" class="routing-hint">输入单位：微美元（1 美元 = 1000000）</span>
+                </div>
+              </fieldset>
+              <fieldset class="routing-fieldset">
+                <legend>内核开关</legend>
+                <div class="routing-kernels">
+                  <label class="routing-check"><input id="kernel-tool_discovery" type="checkbox"> 工具动态发现</label>
+                  <label class="routing-check"><input id="kernel-safe_resume" type="checkbox"> 安全续跑</label>
+                  <label class="routing-check"><input id="kernel-empty_recovery" type="checkbox"> 空回复补救</label>
+                  <label class="routing-check"><input id="kernel-verify_completion" type="checkbox"> 完成核验</label>
+                  <label class="routing-check"><input id="kernel-background_learning" type="checkbox"> 后台学习</label>
+                </div>
+              </fieldset>
+              <fieldset class="routing-fieldset">
+                <legend>备用模型（主模型不可用时按顺序回退，最多 3 个）</legend>
+                <div class="routing-fallback">
+                  <select id="kernel-fallback-1" aria-label="备用模型 1"></select>
+                  <select id="kernel-fallback-2" aria-label="备用模型 2"></select>
+                  <select id="kernel-fallback-3" aria-label="备用模型 3"></select>
+                </div>
+              </fieldset>
+            </div>
+            <p id="routing-status" class="form-message" role="status"></p>
+            <div class="routing-actions">
+              <button id="routing-save" class="quiet-button" type="button">保存档位配置</button>
+            </div>
+          </fieldset>
+          <button id="routing-reload" class="inline-button" type="button">放弃草稿重新载入</button>
         </section>
         <section id="persona-section" class="persona-section" aria-labelledby="persona-title" hidden>
           <h3 id="persona-title">人物设定</h3>
@@ -486,6 +1952,7 @@
             <select id="credential-select"></select>
             <button id="credential-refresh" class="quiet-button" type="button">刷新</button>
           </div>
+          <button id="credential-more" class="inline-button" type="button" hidden>加载更多凭据</button>
           <p id="credential-state" class="form-message" role="status"></p>
           <p id="credential-tech" class="dialog-note"></p>
           <div class="model-actions">
@@ -527,6 +1994,11 @@
               <button id="credential-review-submit" class="quiet-button" type="button">提交核查</button>
             </div>
           </details>
+          <p id="credential-history" class="form-message"></p>
+          <div class="model-actions">
+            <button id="credential-operations-more" class="inline-button" type="button" hidden>更多操作记录</button>
+            <button id="credential-reviews-more" class="inline-button" type="button" hidden>更多核查记录</button>
+          </div>
           <p id="credential-status" class="form-message" role="status"></p>
         </section>
         <div id="token-field" class="token-field">
@@ -548,7 +2020,7 @@
       <footer class="dialog-actions">
         <button id="preview-close" class="quiet-button" type="button" hidden>关闭</button>
         <button id="disconnect" class="quiet-button" type="button" hidden>断开连接</button>
-        <button id="connect" type="submit" class="primary-button">连接</button>
+        <button id="connect" type="submit" formnovalidate class="primary-button">连接</button>
       </footer>
     </form>
   </dialog>
@@ -557,20 +2029,43 @@
     <header class="dialog-head">
       <div>
         <h2 id="schedule-history-title" tabindex="-1">修订历史</h2>
-        <p id="schedule-history-copy">只读显示这条例行计划的每次保存。</p>
+        <p id="schedule-history-copy"></p>
       </div>
       <button id="close-schedule-history" class="close-button" type="button" aria-label="关闭计划历史">关闭</button>
     </header>
     <div class="dialog-body">
       <ul id="schedule-history-list" class="activity-list"></ul>
       <p id="schedule-history-status" class="work-detail" role="status"></p>
+      <button id="schedule-history-more" class="quiet-button" type="button" hidden>加载更多修订</button>
       <h3 class="history-subtitle">运行记录</h3>
       <ul id="schedule-occurrence-list" class="activity-list"></ul>
       <p id="schedule-occurrence-status" class="work-detail" role="status"></p>
+      <div class="skill-actions">
+        <button id="schedule-occurrence-refresh" class="quiet-button" type="button">刷新运行记录</button>
+        <button id="schedule-occurrence-more" class="quiet-button" type="button" hidden>加载更多运行记录</button>
+      </div>
+      <p id="schedule-progress" class="work-detail" role="status"></p>
+      <button id="schedule-review" class="quiet-button" type="button" hidden>核查未知结果</button>
+      <p id="schedule-occurrence-action-status" class="work-detail" role="status"></p>
     </div>
     <footer class="dialog-actions">
       <button id="schedule-history-done" class="quiet-button" type="button">关闭</button>
     </footer>
+  </dialog>
+
+  <dialog id="schedule-occurrence-confirm" aria-labelledby="schedule-occurrence-confirm-title">
+    <form method="dialog">
+      <header class="dialog-head">
+        <h2 id="schedule-occurrence-confirm-title"></h2>
+      </header>
+      <div class="dialog-body">
+        <p id="schedule-occurrence-confirm-copy"></p>
+      </div>
+      <footer class="dialog-actions">
+        <button class="quiet-button" value="cancel" autofocus>返回</button>
+        <button id="schedule-occurrence-confirm-apply" class="danger-button" value="apply">确认</button>
+      </footer>
+    </form>
   </dialog>
 
   <dialog id="schedule-delete-dialog" aria-labelledby="schedule-delete-title" aria-describedby="schedule-delete-copy">
@@ -613,7 +2108,7 @@
     <header class="dialog-head">
       <div>
         <h2 id="schedule-dialog-title" tabindex="-1">新建计划</h2>
-        <p id="schedule-dialog-copy">创建一个每天固定时间的提醒；默认未启用，启用后才会运行。</p>
+        <p id="schedule-dialog-copy">选择周期和时区，填写到点要执行的内容。</p>
       </div>
       <button id="close-schedule-dialog" class="close-button" type="button" aria-label="关闭新建计划">关闭</button>
     </header>
@@ -624,20 +2119,88 @@
           <input id="schedule-name" type="text" maxlength="100" autocomplete="off" placeholder="例如：傍晚散步">
         </div>
         <div>
+          <label for="schedule-kind">周期</label>
+          <select id="schedule-kind">
+            <option value="daily">每天固定时间</option>
+            <option value="once">一次性</option>
+            <option value="interval">固定间隔</option>
+            <option value="cron">自定义 Cron</option>
+          </select>
+        </div>
+        <div>
+          <label for="schedule-timezone">时区</label>
+          <input id="schedule-timezone" type="text" maxlength="100" autocomplete="off" placeholder="Asia/Shanghai">
+        </div>
+        <div id="schedule-time-field">
           <label for="schedule-time">每天几点</label>
           <input id="schedule-time" type="time" value="09:00">
         </div>
+        <div id="schedule-expression-field" hidden>
+          <label for="schedule-expression">Cron 表达式</label>
+          <input id="schedule-expression" type="text" maxlength="100" autocomplete="off" placeholder="0 9 * * 1-5">
+        </div>
+        <div id="schedule-interval-field" hidden>
+          <label for="schedule-interval">间隔秒数（至少 60）</label>
+          <input id="schedule-interval" type="number" min="60" max="31536000" step="1" inputmode="numeric">
+        </div>
+        <div id="schedule-start-field" hidden>
+          <label id="schedule-start-label" for="schedule-start">开始时间（含时区偏移）</label>
+          <input id="schedule-start" type="text" maxlength="40" autocomplete="off" placeholder="YYYY-MM-DDTHH:mm:ss+08:00">
+        </div>
         <div>
           <label for="schedule-prompt">提醒内容</label>
-          <textarea id="schedule-prompt" rows="3" maxlength="500" placeholder="到点后希望角色做什么？"></textarea>
+          <textarea id="schedule-prompt" rows="3" maxlength="20000" placeholder="到点后希望角色做什么？"></textarea>
         </div>
       </div>
+      <details id="schedule-execution" class="work-capabilities">
+        <summary>执行选项</summary>
+        <div class="schedule-form">
+          <div>
+            <label for="schedule-session">目标会话</label>
+            <select id="schedule-session" data-schedule-field="session_id"></select>
+          </div>
+          <div>
+            <label for="schedule-skills">执行技能（最多 4 项）</label>
+            <select id="schedule-skills" data-schedule-field="skills" multiple size="4"></select>
+          </div>
+          <div>
+            <label for="schedule-context">引用上游计划的最新结果（最多 4 项）</label>
+            <select id="schedule-context" data-schedule-field="context_from" multiple size="4"></select>
+          </div>
+          <label><input id="schedule-continuity" data-schedule-field="continuity" type="checkbox"> 沿用本计划上一次成功结果</label>
+          <p id="schedule-execution-status" class="work-detail" role="status"></p>
+          <p class="dialog-note">错过多个周期时，只补最近一次。</p>
+        </div>
+      </details>
       <p id="schedule-dialog-note" class="dialog-note">创建后默认未启用；启用后才会运行。</p>
       <p id="schedule-dialog-status" class="form-message" role="status"></p>
     </div>
     <footer class="dialog-actions">
       <button id="schedule-dialog-cancel" class="quiet-button" type="button">取消</button>
       <button id="schedule-create" class="primary-button" type="button">创建</button>
+    </footer>
+  </dialog>
+
+  <dialog id="configuration-confirm-dialog" aria-labelledby="configuration-confirm-title">
+    <header class="dialog-head"><h2 id="configuration-confirm-title"></h2></header>
+    <div class="dialog-body"><p id="configuration-confirm-copy"></p></div>
+    <footer class="dialog-actions">
+      <button id="configuration-confirm-cancel" class="quiet-button" type="button">取消</button>
+      <button id="configuration-confirm-accept" class="quiet-button" data-danger="true" type="button">确认</button>
+    </footer>
+  </dialog>
+
+  <dialog id="credential-delete-dialog" aria-labelledby="credential-delete-title">
+    <header class="dialog-head">
+      <h2 id="credential-delete-title">删除凭据</h2>
+    </header>
+    <div class="dialog-body">
+      <p>将删除引用「<strong id="credential-delete-name"></strong>」的密钥并撤销未来使用，相关投递授权也会撤销。</p>
+      <p class="dialog-note">历史操作仍保留。确认仅适用于当前选中的引用。</p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="credential-delete-cancel" class="quiet-button" type="button">取消</button>
+      <button id="credential-delete-confirm" class="quiet-button" data-danger="true" type="button">确认删除</button>
     </footer>
   </dialog>
 
@@ -668,6 +2231,10 @@
       <button id="close-model-dialog" class="close-button" type="button" aria-label="关闭新建模型">关闭</button>
     </header>
     <div class="dialog-body">
+      <div id="model-provider-fields" class="media-columns" hidden>
+        <label>供应商预置<select id="model-provider"><option value="">手动填写</option></select></label>
+        <label id="model-provider-choice" hidden>模型预置<select id="model-preset"></select></label>
+      </div>
       <div class="model-form">
         <div>
           <label for="model-name">名称</label>
@@ -750,6 +2317,7 @@
       <div id="document-history-wrap" class="document-history" hidden>
         <h3>版本</h3>
         <ul id="document-history" class="document-history-list"></ul>
+        <button id="document-history-more" class="quiet-button" type="button" hidden>加载更早修订</button>
       </div>
       <div id="document-index" class="document-index">
         <div>
@@ -834,8 +2402,219 @@
     </footer>
   </dialog>
 
-  <dialog id="memory-delete-dialog" aria-labelledby="memory-delete-title" aria-describedby="memory-delete-copy">
+  <dialog id="semantic-decide-dialog" aria-labelledby="semantic-decide-title" aria-describedby="semantic-decide-copy">
     <header class="dialog-head">
+      <div>
+        <h2 id="semantic-decide-title" tabindex="-1">语义关联决定</h2>
+        <p id="semantic-decide-copy"></p>
+      </div>
+      <button id="close-semantic-decide" class="close-button" type="button" aria-label="关闭语义关联决定">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="semantic-decide-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="semantic-decide-cancel" class="quiet-button" type="button">取消</button>
+      <button id="semantic-decide-confirm" class="primary-button" type="button">确认</button>
+    </footer>
+  </dialog>
+  <dialog id="organization-decide-dialog" aria-labelledby="organization-decide-title" aria-describedby="organization-decide-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="organization-decide-title" tabindex="-1">整理候选决定</h2>
+        <p id="organization-decide-copy"></p>
+      </div>
+      <button id="close-organization-decide" class="close-button" type="button" aria-label="关闭整理候选决定">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="organization-decide-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="organization-decide-cancel" class="quiet-button" type="button">取消</button>
+      <button id="organization-decide-confirm" class="primary-button" type="button">确认</button>
+    </footer>
+  </dialog>
+  <dialog id="organization-cancel-dialog" aria-labelledby="organization-cancel-title" aria-describedby="organization-cancel-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="organization-cancel-title" tabindex="-1">取消这个整理批次？</h2>
+        <p id="organization-cancel-copy"></p>
+      </div>
+      <button id="close-organization-cancel" class="close-button" type="button" aria-label="关闭整理批次取消确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="organization-cancel-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="organization-cancel-keep" class="quiet-button" type="button">保留批次</button>
+      <button id="organization-cancel-confirm" class="primary-button" type="button">取消批次</button>
+    </footer>
+  </dialog>
+  <dialog id="people-add-dialog" aria-labelledby="people-add-title" aria-describedby="people-add-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="people-add-title" tabindex="-1">新建人物</h2>
+        <p id="people-add-copy">为新认识的人建立档案；之后可以绑定外部账号或记录常驻资料。</p>
+      </div>
+      <button id="close-people-add" class="close-button" type="button" aria-label="关闭新建人物">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <label class="sr-only" for="people-add-name">人物名称</label>
+      <input id="people-add-name" maxlength="100" placeholder="例如：张工">
+      <p class="dialog-note">名称需要 1–100 个可见字符；创建成功后自动选中。</p>
+      <p id="people-add-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="people-add-cancel" class="quiet-button" type="button">取消</button>
+      <button id="people-add-submit" class="primary-button" type="button">创建</button>
+    </footer>
+  </dialog>
+  <dialog id="account-unbind-dialog" aria-labelledby="account-unbind-title" aria-describedby="account-unbind-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="account-unbind-title" tabindex="-1">解除账号关联？</h2>
+        <p id="account-unbind-copy"></p>
+      </div>
+      <button id="close-account-unbind" class="close-button" type="button" aria-label="关闭解除关联确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="account-unbind-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="account-unbind-cancel" class="quiet-button" type="button">保留关联</button>
+      <button id="account-unbind-confirm" class="primary-button" type="button">解除关联</button>
+    </footer>
+  </dialog>
+  <dialog id="batch-cancel-dialog" aria-labelledby="batch-cancel-title" aria-describedby="batch-cancel-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="batch-cancel-title" tabindex="-1">取消这批评审？</h2>
+        <p id="batch-cancel-copy"></p>
+      </div>
+      <button id="close-batch-cancel" class="close-button" type="button" aria-label="关闭取消批次确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="batch-cancel-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="batch-cancel-cancel" class="quiet-button" type="button">保留</button>
+      <button id="batch-cancel-confirm" class="primary-button" type="button">取消批次</button>
+    </footer>
+  </dialog>
+  <dialog id="skill-switch-dialog" aria-labelledby="skill-switch-title" aria-describedby="skill-switch-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="skill-switch-title" tabindex="-1">放弃未保存的技能草稿？</h2>
+        <p id="skill-switch-copy"></p>
+      </div>
+      <button id="close-skill-switch" class="close-button" type="button" aria-label="关闭技能草稿确认">关闭</button>
+    </header>
+    <footer class="dialog-actions">
+      <button id="skill-switch-cancel" class="quiet-button" type="button">保留草稿</button>
+      <button id="skill-switch-confirm" class="primary-button" type="button">放弃草稿并切换</button>
+    </footer>
+  </dialog>
+  <dialog id="skill-action-dialog" aria-labelledby="skill-action-title" aria-describedby="skill-action-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="skill-action-title" tabindex="-1"></h2>
+        <p id="skill-action-copy"></p>
+      </div>
+      <button id="close-skill-action" class="close-button" type="button" aria-label="关闭技能操作确认">关闭</button>
+    </header>
+    <footer class="dialog-actions">
+      <button id="skill-action-cancel" class="quiet-button" type="button">取消</button>
+      <button id="skill-action-confirm" class="primary-button" type="button"></button>
+    </footer>
+  </dialog>
+  <dialog id="mcp-action-dialog" aria-labelledby="mcp-action-title" aria-describedby="mcp-action-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="mcp-action-title" tabindex="-1"></h2>
+        <p id="mcp-action-copy"></p>
+      </div>
+      <button id="close-mcp-action" class="close-button" type="button" aria-label="关闭 MCP 操作确认">关闭</button>
+    </header>
+    <div id="mcp-action-review" class="dialog-body" hidden>
+      <ul id="mcp-action-items" class="activity-list"></ul>
+    </div>
+    <footer class="dialog-actions">
+      <button id="mcp-action-cancel" class="quiet-button" type="button">取消</button>
+      <button id="mcp-action-confirm" class="primary-button" type="button"></button>
+    </footer>
+  </dialog>
+  <dialog id="extension-action-dialog" aria-labelledby="extension-action-title" aria-describedby="extension-action-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="extension-action-title" tabindex="-1"></h2>
+        <p id="extension-action-copy"></p>
+      </div>
+      <button id="close-extension-action" class="close-button" type="button" aria-label="关闭插件登记确认">关闭</button>
+    </header>
+    <footer class="dialog-actions">
+      <button id="extension-action-cancel" class="quiet-button" type="button">取消</button>
+      <button id="extension-action-confirm" class="primary-button" type="button"></button>
+    </footer>
+  </dialog>
+  <dialog id="reflection-retract-dialog" aria-labelledby="reflection-retract-title" aria-describedby="reflection-retract-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="reflection-retract-title" tabindex="-1">撤回这条已批准反思？</h2>
+        <p id="reflection-retract-copy"></p>
+      </div>
+      <button id="close-reflection-retract" class="close-button" type="button" aria-label="关闭撤回确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="reflection-retract-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="reflection-retract-cancel" class="quiet-button" type="button">保留</button>
+      <button id="reflection-retract-confirm" class="primary-button" type="button">撤回</button>
+    </footer>
+  </dialog>
+  <dialog id="reflection-edit-dialog" aria-labelledby="reflection-edit-title" aria-describedby="reflection-edit-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="reflection-edit-title" tabindex="-1">编辑信笺正文</h2>
+        <p id="reflection-edit-copy">保存绑定读取时的修订快照；正文变化会让待审或已批准候选失效，需要模型重新摘录。</p>
+      </div>
+      <button id="close-reflection-edit" class="close-button" type="button" aria-label="关闭信笺编辑">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <div class="reflection-edit-grid">
+        <label>遇见<input id="edit-encounter" type="text" maxlength="12000"></label>
+        <label>事实<textarea id="edit-facts" maxlength="12000"></textarea></label>
+        <label>作者观点<textarea id="edit-author_view" maxlength="12000"></textarea></label>
+        <label>推断<textarea id="edit-inference" maxlength="12000"></textarea></label>
+        <label>先前判断<textarea id="edit-previous_judgment" maxlength="12000"></textarea></label>
+        <label>修正<textarea id="edit-revision" maxlength="12000"></textarea></label>
+        <label>缺失<input id="edit-missing" type="text" maxlength="12000"></label>
+        <label>下次回应<textarea id="edit-next_response" maxlength="12000"></textarea></label>
+      </div>
+      <p id="reflection-edit-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="reflection-edit-cancel" class="quiet-button" type="button" hidden>放弃草稿</button>
+      <button id="reflection-edit-save" class="primary-button" type="button">保存</button>
+    </footer>
+  </dialog>
+  <dialog id="person-erase-dialog" aria-labelledby="person-erase-title" aria-describedby="person-erase-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="person-erase-title" tabindex="-1">擦除这个人物？</h2>
+        <p id="person-erase-copy"></p>
+      </div>
+      <button id="close-person-erase" class="close-button" type="button" aria-label="关闭擦除人物确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="person-erase-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="person-erase-cancel" class="quiet-button" type="button">保留人物</button>
+      <button id="person-erase-confirm" class="primary-button" type="button">擦除</button>
+    </footer>
+  </dialog>
+  <dialog id="memory-delete-dialog" aria-labelledby="memory-delete-title" aria-describedby="memory-delete-copy">    <header class="dialog-head">
       <div>
         <h2 id="memory-delete-title" tabindex="-1">忘记这件事？</h2>
         <p id="memory-delete-copy">删除后角色不再想起它，已有对话与产物不受影响。</p>
@@ -849,6 +2628,28 @@
     <footer class="dialog-actions">
       <button id="memory-delete-cancel" class="quiet-button" type="button">保留</button>
       <button id="memory-delete-confirm" class="primary-button danger" type="button">忘记</button>
+    </footer>
+  </dialog>
+  <dialog id="memory-source-dialog" aria-labelledby="memory-source-title" aria-describedby="memory-source-meta">
+    <header class="dialog-head">
+      <div>
+        <h2 id="memory-source-title" tabindex="-1"></h2>
+        <p id="memory-source-meta"></p>
+      </div>
+      <button id="close-memory-source" class="close-button" type="button" aria-label="关闭来源与修订">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="memory-source-note" class="dialog-note" hidden></p>
+      <div class="document-history">
+        <h3>修订与来源</h3>
+        <ul id="memory-source-history" class="document-history-list memory-source-list"></ul>
+        <button id="memory-source-more" class="quiet-button" type="button" hidden>加载后续修订</button>
+      </div>
+      <p id="memory-source-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="memory-source-refresh" class="quiet-button" type="button">重读</button>
+      <button id="memory-source-close" class="primary-button" type="button">关闭</button>
     </footer>
   </dialog>
 
@@ -869,6 +2670,51 @@
     <footer class="dialog-actions">
       <button id="revise-cancel" class="quiet-button" type="button">取消</button>
       <button id="revise-submit" class="primary-button" type="button">提交修订</button>
+    </footer>
+  </dialog>
+
+  <dialog id="runtime-tools-dialog" aria-labelledby="runtime-tools-title" aria-describedby="runtime-tools-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="runtime-tools-title" tabindex="-1">可用工具</h2>
+        <p id="runtime-tools-copy">发送前按当前 Agent、会话和档位读取；结果只读，预填只写当前主会话草稿。</p>
+      </div>
+      <button id="runtime-tools-close" class="close-button" type="button" aria-label="关闭可用工具">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="runtime-tools-scope" class="dialog-note" role="status"></p>
+      <div class="runtime-tools-search">
+        <label class="sr-only" for="runtime-tools-search">搜索工具</label>
+        <input id="runtime-tools-search" type="search" maxlength="200" placeholder="搜索工具名、来源或说明" autocomplete="off">
+        <button id="runtime-tools-refresh" class="quiet-button" type="button">刷新</button>
+      </div>
+      <p id="runtime-tools-notes" class="dialog-note"></p>
+      <ul id="runtime-tools-list" class="runtime-tools-list"></ul>
+      <p id="runtime-tools-status" class="form-message" role="status"></p>
+      <button id="runtime-tools-more" class="quiet-button" type="button" hidden>读取更多</button>
+    </div>
+    <footer class="dialog-actions">
+      <button id="runtime-tools-done" class="primary-button" type="button">关闭</button>
+    </footer>
+  </dialog>
+
+  <dialog id="runtime-tool-form-dialog" aria-labelledby="runtime-tool-form-title" aria-describedby="runtime-tool-form-copy">
+    <header class="dialog-head">
+      <div>
+        <h2 id="runtime-tool-form-title" tabindex="-1">填写工具参数</h2>
+        <p id="runtime-tool-form-copy">参数只写入当前主会话的可编辑草稿；不会自动发送，也不派发工具。</p>
+      </div>
+      <button id="runtime-tool-form-close" class="close-button" type="button" aria-label="关闭工具参数表单">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="runtime-tool-form-scope" class="dialog-note" role="status"></p>
+      <p id="runtime-tool-form-snapshot" class="dialog-note" role="status"></p>
+      <div id="runtime-tool-form-fields" class="runtime-tool-fields"></div>
+      <p id="runtime-tool-form-status" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="runtime-tool-form-cancel" class="quiet-button" type="button">取消</button>
+      <button id="runtime-tool-form-submit" class="primary-button" type="button">生成草稿</button>
     </footer>
   </dialog>
 
@@ -917,18 +2763,39 @@
       <div>
         <h2 id="approval-dialog-title" tabindex="-1">允许这一次操作？</h2>
         <p id="approval-dialog-summary"></p>
+        <p id="approval-dialog-scope" class="work-detail"></p>
       </div>
       <button id="close-approval" class="close-button" type="button" aria-label="关闭审批确认">关闭</button>
     </header>
     <div class="dialog-body">
       <p id="approval-dialog-tool" class="approval-tool"></p>
       <pre id="approval-dialog-arguments" class="approval-arguments"></pre>
-      <p class="dialog-note">只会执行这一次。提交后以服务端回执为准；失败的请求不会重复执行。</p>
+      <p class="dialog-note">仅决定这一次请求。提交后以服务端回执为准；结果未确认时先核对状态，不自动重发。</p>
       <p id="approval-dialog-error" class="form-message" role="status"></p>
     </div>
     <footer class="dialog-actions">
       <button id="approval-cancel" class="quiet-button" type="button">取消</button>
       <button id="approval-confirm" class="primary-button" type="button">允许一次</button>
+    </footer>
+  </dialog>
+
+  <dialog id="review-confirm-dialog" aria-labelledby="review-confirm-title" aria-describedby="review-confirm-summary">
+    <header class="dialog-head">
+      <div>
+        <h2 id="review-confirm-title" tabindex="-1">登记独立核查结论？</h2>
+        <p id="review-confirm-summary"></p>
+        <p id="review-confirm-scope" class="work-detail"></p>
+      </div>
+      <button id="review-confirm-close" class="close-button" type="button" aria-label="关闭核查确认">关闭</button>
+    </header>
+    <div class="dialog-body">
+      <p id="review-confirm-decision" class="work-detail"></p>
+      <p class="dialog-note">核查不执行、不重试、不批准原动作，不释放费用，不代替投递核查。原始 unknown 观察保持。若启用计划仅因本动作未知而阻塞，确认已生效或未生效后恢复未来到期调度；仍不确定则保持阻塞。</p>
+      <p id="review-confirm-error" class="form-message" role="status"></p>
+    </div>
+    <footer class="dialog-actions">
+      <button id="review-confirm-cancel" class="quiet-button" type="button">取消</button>
+      <button id="review-confirm-ok" class="primary-button" type="button">仅登记核查结论</button>
     </footer>
   </dialog>
 
