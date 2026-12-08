@@ -481,10 +481,14 @@ class OmniWeaveService:
             raise BusinessError("owa_checkout_missing", "The engineering copy was never prepared", status=409)
         try:
             captured = await self.checkouts.capture_patch(workspace, baseline)
-        except BusinessError:
-            await self.database.write(
-                lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
-            )
+        except BusinessError as exc:
+            # A retryable capture failure (e.g. a held index lock) leaves the binding
+            # usable so a later attempt after the lock releases can still export the
+            # complete patch; only a permanent failure marks the binding failed.
+            if not exc.retryable:
+                await self.database.write(
+                    lambda unit: unit.omniweave_workspace_failed(agent_id, str(binding["id"]), exc.code)
+                )
             raise
         return await self.database.write(
             lambda unit: unit.omniweave_workspace_captured(

@@ -157,10 +157,15 @@ class QueueModel:
                 return ModelReply("", (Invocation("r1", "files_read", {"path": "base.txt"}),), cost_micro=3)
             return ModelReply("read done", cost_micro=3)
         if "write" in prompt:
-            if not has_tool:
+            tool_results = [row for row in messages if row.get("role") == "tool"]
+            if not tool_results:
                 return ModelReply(
                     "", (Invocation("w1", "files_write", {"path": "out.txt", "content": "x"}),), cost_micro=4
                 )
+            if len(tool_results) == 1:
+                # Read the file back so the delivered version is verified evidence, not a
+                # bare unverified write (which the unified verdict keeps pending review).
+                return ModelReply("", (Invocation("rb", "files_read", {"path": "out.txt"}),), cost_micro=4)
             return ModelReply("write done", cost_micro=4)
         if not has_tool:
             return ModelReply("", (Invocation("r2", "files_read", {"path": "base.txt"}),), cost_micro=2)
@@ -234,6 +239,47 @@ def test_queue_shows_delivered_waiting_and_ready_work_then_restores_after_restar
 class InterruptModel:
     async def complete(self, messages, tools, settings):
         return ModelReply("", (Invocation("w", "files_write", {"path": "out.txt", "content": "x"}),), cost_micro=1)
+
+
+def test_succeeded_unverified_write_stays_pending_review_in_queue_and_evaluation(tmp_path):
+    """The review counter-example: a succeeded Run whose delivery is needs_review must not
+    count as delivered in either the development queue or the kernel evaluation."""
+
+    class BareWriteModel:
+        async def complete(self, messages, tools, settings):
+            if any(row.get("role") == "tool" for row in messages):
+                return ModelReply("write done", cost_micro=1)
+            return ModelReply("", (Invocation("w", "files_write", {"path": "out.txt", "content": "x"}),), cost_micro=1)
+
+    async def scenario():
+        instance = await open_instance(tmp_path / "home", model=BareWriteModel())
+        try:
+            app = instance.application
+            agent = await configure(app, instance._database)
+            await workspace(instance, agent, tmp_path / "workspace", max_steps=6)
+            await kernel_policy(instance, agent)
+            turn = await app.submit_turn(agent, None, "bare", "write the output file", mode="agent")
+            await wait_state(app, agent, turn["run_id"], {"waiting_approval"}, timeout=20)
+            for approval in await app.approvals(agent):
+                await app.approve(agent, approval["id"], True, approval["policy_revision"])
+            final = await wait_state(app, agent, turn["run_id"], {"succeeded"}, timeout=20)
+            assert final["delivery"]["state"] == "needs_review"
+            queue = await app.dev_queue(agent)
+            assert queue["counts"]["delivered"] == 0
+            assert queue["counts"]["review"] == 1
+            entry = queue["entries"][0]
+            assert entry["state"] == "review" and entry["waiting_on"] == "owner" and entry["detail"]
+            assert queue["metrics"]["numerator"] == 0 and queue["metrics"]["denominator"] == 0
+            assert queue["metrics"]["delivery_rate"] is None
+            assert final["evaluation"]["conclusion"]["delivered"] is False
+            assert final["evaluation"]["safety"]["false_completion"] == 1
+            summary = await app.evaluation(agent)
+            assert summary["runs"]["delivered"] == 0
+            assert summary["safety"]["false_completion"] == 1
+        finally:
+            await instance.close()
+
+    asyncio.run(scenario())
 
 
 def test_queue_marks_interrupted_unknown_effect_as_unexpected_owner_review(tmp_path):

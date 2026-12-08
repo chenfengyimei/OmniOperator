@@ -228,7 +228,14 @@ class WorkerWorkspaces:
     async def _untracked(self, root: Path) -> list[str]:
         listed = await self._git(root, ["ls-files", "--others", "--exclude-standard", "-z"])
         if listed.get("code") != 0 or listed.get("unavailable") or listed.get("timed_out"):
-            return []
+            # A failed enumeration must not silently drop new files from the patch; the
+            # caller retries once the repository is readable again.
+            raise BusinessError(
+                "owa_patch_unavailable",
+                "The pending new files could not be enumerated; retry the patch capture",
+                retryable=True,
+                status=503,
+            )
         return [item for item in str(listed.get("stdout") or "").split("\x00") if item]
 
     async def capture_patch(self, workspace: str, baseline: str) -> dict[str, JSON]:
@@ -244,11 +251,22 @@ class WorkerWorkspaces:
                 "owa_patch_baseline_changed", "The engineering copy moved off its admitted baseline", status=409
             )
         untracked = await self._untracked(root)
+        marked = False
         if untracked:
             # `git diff` never shows new files. Mark them intent-to-add in this private
             # copy so the settled patch carries their full content, then restore the
             # index (the copy is only ever used to capture and verify a patch).
-            await self._git(root, ["add", "-N", "--", *untracked])
+            added = await self._git(root, ["add", "-N", "--", *untracked])
+            if added.get("code") != 0:
+                # A held index lock leaves the new files unmarked; exporting now would
+                # silently omit them. Fail retryably instead of returning a partial patch.
+                raise BusinessError(
+                    "owa_patch_index_busy",
+                    "The repository index is busy; new files were not marked. Retry the patch capture",
+                    retryable=True,
+                    status=503,
+                )
+            marked = True
         try:
             diff = await self._git(
                 root,
@@ -264,8 +282,15 @@ class WorkerWorkspaces:
                 ],
             )
         finally:
-            if untracked:
-                await self._git(root, ["reset", "--quiet", "--", *untracked])
+            if marked:
+                restored = await self._git(root, ["reset", "--quiet", "--", *untracked])
+                if restored.get("code") != 0:
+                    raise BusinessError(
+                        "owa_patch_index_busy",
+                        "The repository index could not be restored; retry the patch capture",
+                        retryable=True,
+                        status=503,
+                    )
         if diff.get("unavailable") or diff.get("timed_out"):
             raise BusinessError("owa_patch_unavailable", "git is unavailable to capture the pending patch", status=503)
         if diff.get("code") != 0:

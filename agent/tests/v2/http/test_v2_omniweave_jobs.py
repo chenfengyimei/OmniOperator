@@ -218,7 +218,11 @@ class LongCheckModel:
             self.receipts.append(current)
             return ModelReply("Check receipt processed", cost_micro=0)
         if current.startswith("OmniWeave Worker."):
-            assert "owa_job_start" in {tool.name for tool in tools}
+            offered = {tool.name for tool in tools}
+            assert "owa_job_start" in offered
+            # The job-only shell target is granted to the managed-job executor through the
+            # Mandate, never offered to the Worker model surface.
+            assert "shell_execute" not in offered, offered
             if last["role"] == "tool":
                 return ModelReply("Long check submitted; ending at a safe boundary", cost_micro=0)
             request = {
@@ -302,6 +306,69 @@ def test_long_shell_check_runs_as_managed_job_with_progress_and_receipt(tmp_path
             time.sleep(0.025)
             deadline -= 1
         assert model.receipts and '"state": "succeeded"' in model.receipts[0]
+
+
+def test_worker_model_manifest_records_job_control_without_shell_target(tmp_path):
+    """The durable model tool snapshots (what the model actually received) exclude shell_execute."""
+    model = LongCheckModel()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+        base = _model_base(client, _authorize(client, tmp_path))
+        session_id = _select_main(client, base)
+        receipt = client.post(
+            base + "/turns", json={"key": "manifest", "session_id": session_id, "message": "Run a managed job"}
+        ).json()
+        _wait_job(tmp_path, "SELECT id FROM owa_jobs WHERE state='running'")
+        [approval] = _wait_approval(client, base)
+        allowed = client.post(
+            base + f"/approvals/{approval['id']}",
+            json={"allowed": True, "policy_revision": approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+        _wait_job(tmp_path, "SELECT id FROM owa_jobs WHERE state='succeeded'")
+        [(worker_run,)] = _rows(tmp_path, "SELECT run_id FROM owa_tasks WHERE task_key='build'")
+        names = {
+            row[0]
+            for row in _rows(
+                tmp_path,
+                "SELECT t.name FROM model_call_route_tools t "
+                "JOIN model_call_routes r ON r.id=t.snapshot_id "
+                "JOIN model_calls c ON c.id=r.call_id WHERE c.run_id=?",
+                (worker_run,),
+            )
+        }
+        assert names, "the Worker run recorded no model tool snapshots"
+        assert "owa_job_start" in names
+        assert "shell_execute" not in names, names
+        # The managed job still executed shell_execute through the executor's Mandate grant.
+        assert _rows(tmp_path, "SELECT tool FROM actions WHERE tool='shell_execute'")
+
+
+def test_file_job_runs_with_original_authorization_when_shell_disabled(tmp_path):
+    model = JobFlowModel()
+    with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
+        base = _model_base(client, _authorize(client, tmp_path))
+        settings = client.get(base + "/settings").json()
+        disabled = client.put(
+            base + "/settings",
+            json={
+                "revision": settings["revision"],
+                "value": {**settings["value"], "disabled_tools": ["shell_execute"]},
+            },
+        )
+        assert disabled.status_code == 200, disabled.text
+        receipt = _submit(client, base, tmp_path)
+        [(job_id, run_id)] = _wait_job(tmp_path, "SELECT id, run_id FROM owa_jobs WHERE state='running'")
+        [(job_action,)] = _wait_job(tmp_path, "SELECT id FROM actions WHERE run_id=?", (run_id,))
+        assert _rows(tmp_path, "SELECT tool FROM actions WHERE id=?", (job_action,)) == [("files_write",)]
+        [approval] = _wait_approval(client, base)
+        allowed = client.post(
+            base + f"/approvals/{approval['id']}",
+            json={"allowed": True, "policy_revision": approval["policy_revision"]},
+        )
+        assert allowed.status_code == 200, allowed.text
+        _wait_job(tmp_path, "SELECT id FROM owa_jobs WHERE id=? AND state='succeeded'", (job_id,))
+        # No shell action was created or offered while the capability is disabled.
+        assert _rows(tmp_path, "SELECT id FROM actions WHERE tool='shell_execute'") == []
 
 
 def test_job_cancel_is_idempotent_and_rejects_stale_fence(tmp_path):

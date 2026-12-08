@@ -240,6 +240,60 @@ def test_interrupted_unknown_effect_is_an_unexpected_takeover(tmp_path):
     asyncio.run(scenario())
 
 
+def test_completed_run_keeps_execution_source_after_restart(tmp_path):
+    async def scenario():
+        home = tmp_path / "home"
+        instance = await open_instance(home, model=EvalModel())
+        try:
+            app = instance.application
+            agent = await configure(app, instance._database)
+            await _workspace(instance, agent, tmp_path / "workspace", max_steps=8)
+            await instance.routing.save(agent, {**POLICY_DEFAULT, "kernel": {"background_learning": False}}, 0)
+            turn = await app.submit_turn(agent, None, "restart", "Deliver the change and verify it", mode="agent")
+            final = await _settle(app, agent, turn["run_id"])
+            assert final["state"] == "succeeded", final
+            run_id = turn["run_id"]
+            first_boot = instance.boot_id
+            first_build = instance.build_id
+            assert final["evaluation"]["source"]["boot_id"] == first_boot
+            assert final["evaluation"]["source"]["build_id"] == first_build
+        finally:
+            assert (await instance.close())["complete"]
+
+        # Reopen the same home: a new boot, the same source build.
+        reopened = await open_instance(home, model=EvalModel())
+        try:
+            assert reopened.boot_id != first_boot
+            app = reopened.application
+            agent = (await app.query("agents", ""))[0]["id"]
+            reread = await app.get_run(agent, run_id)
+            assert reread["state"] == "succeeded"
+            assert reread["evaluation"]["source"]["boot_id"] == first_boot
+            assert reread["evaluation"]["source"]["build_id"] == first_build
+            summary = await app.evaluation(agent)
+            assert summary["runs"]["delivered"] >= 1
+
+            # Old data without an execution binding cannot be traced → unknown source.
+            def erase_binding(unit):
+                unit.connection.execute(
+                    s.run_events.delete().where(
+                        s.run_events.c.agent_id == agent,
+                        s.run_events.c.run_id == run_id,
+                        s.run_events.c.kind == "run.execution_source",
+                    )
+                )
+
+            await reopened._database.write(erase_binding)
+            untraced = await app.get_run(agent, run_id)
+            assert untraced["evaluation"]["source"].get("build_id") in {None, ""}
+            assert untraced["evaluation"]["source"].get("boot_id") in {None, ""}
+            assert untraced["evaluation"]["source"]["engine"] == "omni-v2"
+        finally:
+            assert (await reopened.close())["complete"]
+
+    asyncio.run(scenario())
+
+
 def test_owner_http_evaluation_summary_and_limit(tmp_path):
     from fastapi.testclient import TestClient
 

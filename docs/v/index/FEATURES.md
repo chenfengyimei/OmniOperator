@@ -293,7 +293,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent
 
 **应用服务**
 
-- [agent/src/omni/application/engine.py#Application.submit_turn](../../../agent/src/omni/application/engine.py#L276)
+- [agent/src/omni/application/engine.py#Application.submit_turn](../../../agent/src/omni/application/engine.py#L293)
 - [agent/src/omni/application/capabilities.py#CapabilityRegistry.capture](../../../agent/src/omni/application/capabilities.py#L106)
 
 **适配器与仓储**
@@ -363,13 +363,13 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/src/omni/application/omniweave.py#OmniWeaveService.invoke](../../../agent/src/omni/application/omniweave.py#L262)
 - [agent/src/omni/application/omniweave.py#OmniWeaveService.worker_readonly_catalog](../../../agent/src/omni/application/omniweave.py#L91)
 - [agent/src/omni/application/body_runtime.py#BodyRuntime](../../../agent/src/omni/application/body_runtime.py#L95)
-- [agent/src/omni/application/engine.py#Application.submit_turn](../../../agent/src/omni/application/engine.py#L276)
-- [agent/src/omni/application/engine.py#Application._dispatch](../../../agent/src/omni/application/engine.py#L375)
+- [agent/src/omni/application/engine.py#Application.submit_turn](../../../agent/src/omni/application/engine.py#L293)
+- [agent/src/omni/application/engine.py#Application._dispatch](../../../agent/src/omni/application/engine.py#L392)
 
 **适配器与仓储**
 
-- [agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories.omniweave_observe](../../../agent/src/omni/adapters/persistence/omniweave_repository.py#L227)
-- [agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories._owa_live_continuation](../../../agent/src/omni/adapters/persistence/omniweave_repository.py#L430)
+- [agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories.omniweave_observe](../../../agent/src/omni/adapters/persistence/omniweave_repository.py#L232)
+- [agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories._owa_live_continuation](../../../agent/src/omni/adapters/persistence/omniweave_repository.py#L435)
 - [agent/src/omni/adapters/persistence/omniweave_mailbox.py#OmniWeaveMailboxRepositories.omniweave_trigger_context_deliver](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py#L621)
 - [agent/src/omni/adapters/persistence/omniweave_bodies.py#OmniWeaveBodyRepositories.omniweave_body_action_register](../../../agent/src/omni/adapters/persistence/omniweave_bodies.py#L94)
 - [agent/src/omni/adapters/persistence/omniweave_bodies.py#OmniWeaveBodyRepositories.omniweave_body_actions_settle](../../../agent/src/omni/adapters/persistence/omniweave_bodies.py#L157)
@@ -392,7 +392,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/src/omni/adapters/persistence/omniweave_authority.py#authorize_mandate](../../../agent/src/omni/adapters/persistence/omniweave_authority.py#L62)
 - [agent/src/omni/adapters/persistence/omniweave_attempts.py#task_for_run](../../../agent/src/omni/adapters/persistence/omniweave_attempts.py#L14)
 - [agent/src/omni/adapters/persistence/omniweave_mailbox.py#OmniWeaveMailboxRepositories.omniweave_mailbox_tick](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py#L572)
-- [agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories.omniweave_plan](../../../agent/src/omni/adapters/persistence/omniweave_repository.py#L515)
+- [agent/src/omni/adapters/persistence/omniweave_repository.py#OmniWeaveRepositories.omniweave_plan](../../../agent/src/omni/adapters/persistence/omniweave_repository.py#L520)
 - [agent/src/omni/adapters/persistence/delegation_repository.py#DelegationRepositories.claim_delegated_runs](../../../agent/src/omni/adapters/persistence/delegation_repository.py#L294)
 - [agent/src/omni/adapters/persistence/delegation_repository.py#DelegationRepositories.delegation_recover](../../../agent/src/omni/adapters/persistence/delegation_repository.py#L454)
 - [agent/src/omni/adapters/persistence/lease_repository.py#LeaseRepositories.claim_runs](../../../agent/src/omni/adapters/persistence/lease_repository.py#L307)

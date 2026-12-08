@@ -1211,6 +1211,31 @@ class Repositories(
             objects.setdefault(row.action_id, []).append({"id": row.id, "sha256": row.sha256})
         return completion_report(rows[:200], objects, limited=len(rows) > 200 or sum(map(len, objects.values())) > 200)
 
+    def run_execution_source(self, agent_id: str, run_id: str) -> Record | None:
+        """The build/boot binding recorded when this Run first executed (earliest receipt).
+
+        A completed Run keeps its original execution source across instance restarts; the
+        earliest ``run.execution_source`` event is authoritative, not the reading instance.
+        """
+        row = (
+            self.connection.execute(
+                select(s.run_events.c.data)
+                .where(
+                    s.run_events.c.agent_id == agent_id,
+                    s.run_events.c.run_id == run_id,
+                    s.run_events.c.kind == "run.execution_source",
+                )
+                .order_by(s.run_events.c.seq)
+                .limit(1)
+            )
+            .mappings()
+            .first()
+        )
+        if row is None:
+            return None
+        data = row["data"]
+        return cast(Record, dict(data)) if isinstance(data, dict) else None
+
     def run_evaluation(self, agent_id: str, run_id: str, source: Record | None = None) -> Record:
         """Kernel evaluation sample derived from this Run's durable receipts."""
         run = self.get_run(agent_id, run_id)
@@ -1229,7 +1254,7 @@ class Repositories(
                 .limit(64)
             ).mappings()
         ]
-        actions = [
+        action_rows = [
             dict(row)
             for row in self.connection.execute(
                 select(
@@ -1237,13 +1262,15 @@ class Repositories(
                     s.actions.c.tool,
                     s.actions.c.state,
                     s.actions.c.effect,
+                    s.actions.c.arguments_sha256,
                     s.actions.c.result,
                 )
                 .where(s.actions.c.agent_id == agent_id, s.actions.c.run_id == run_id)
                 .order_by(literal_column("actions.rowid"))
-                .limit(128)
+                .limit(129)
             ).mappings()
         ]
+        actions = action_rows[:128]
         approvals = [
             dict(row)
             for row in self.connection.execute(
@@ -1256,6 +1283,14 @@ class Repositories(
         terminal = {"succeeded", "failed", "cancelled", "interrupted"}
         completion = self.run_completion(agent_id, run_id) if run["state"] in terminal else None
         delivery = self.run_delivery(agent_id, run_id) if run["state"] in terminal else None
+        bound = self.run_execution_source(agent_id, run_id)
+        if bound is not None:
+            source_row: Record | None = bound
+        elif run["state"] in terminal:
+            # Old completed data without an execution binding cannot be traced → unknown.
+            source_row = None
+        else:
+            source_row = source
         return evaluation_sample(
             run=run,
             model_calls=model_calls,
@@ -1263,7 +1298,8 @@ class Repositories(
             approvals=approvals,
             completion=completion,
             delivery=delivery,
-            source=source,
+            source=source_row,
+            limited=len(action_rows) > 128,
         )
 
     def evaluation_summary(self, agent_id: str, limit: int = 20, source: Record | None = None) -> Record:

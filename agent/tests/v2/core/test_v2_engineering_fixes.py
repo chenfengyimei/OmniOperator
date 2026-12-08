@@ -153,6 +153,65 @@ def test_worker_patch_capture_includes_new_untracked_files(tmp_path):
     asyncio.run(scenario())
 
 
+def test_patch_capture_with_held_index_lock_fails_retryably_then_completes(tmp_path):
+    from omni.domain.contracts import BusinessError
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git(repo, "init")
+    _git(repo, "config", "user.email", "worker@example.test")
+    _git(repo, "config", "user.name", "Worker")
+    (repo / "tracked.txt").write_text("base", encoding="utf-8")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-m", "base")
+    baseline = _git(repo, "rev-parse", "HEAD")
+
+    home = tmp_path / "home"
+    home.mkdir()
+    workspaces = WorkerWorkspaces(home)
+
+    async def scenario():
+        prepared = await workspaces.prepare_repository("33333333-3333-4333-8333-333333333333", str(repo), baseline)
+        workspace = Path(prepared["workspace"])
+        (workspace / "tracked.txt").write_text("changed", encoding="utf-8")
+        (workspace / "new.txt").write_text("brand new", encoding="utf-8")
+        # Stage the tracked edit so the capture must preserve existing staged content.
+        _git(workspace, "add", "tracked.txt")
+        git_dir = Path(_git(workspace, "rev-parse", "--absolute-git-dir"))
+        lock = git_dir / "index.lock"
+        lock.write_text("", encoding="utf-8")
+        try:
+            with pytest.raises(BusinessError) as caught:
+                await workspaces.capture_patch(str(workspace), baseline)
+            assert caught.value.retryable is True
+            assert caught.value.code in {"owa_patch_index_busy", "owa_patch_unavailable"}
+        finally:
+            lock.unlink()
+        # After the lock releases, the retry exports both files completely.
+        captured = await workspaces.capture_patch(str(workspace), baseline)
+        assert captured["changed_files"] == ["new.txt", "tracked.txt"], captured["changed_files"]
+        assert captured["truncated"] is False
+        assert "brand new" in captured["patch"] and "new file mode" in captured["patch"]
+        assert captured["patch_sha256"]
+        # The receiver restores both files on the original baseline.
+        verification = await workspaces.materialize_verification(
+            "44444444-4444-4444-8444-444444444444",
+            str(repo),
+            baseline,
+            [{"task_key": "coding", "patch": captured["patch"], "patch_sha256": captured["patch_sha256"]}],
+        )
+        assert verification["applied"] == ["coding"] and verification["conflicts"] == []
+        copy = Path(verification["workspace"])
+        assert (copy / "new.txt").read_text(encoding="utf-8") == "brand new"
+        assert (copy / "tracked.txt").read_text(encoding="utf-8") == "changed"
+        # Existing staged content survives the capture (the tracked edit stays staged).
+        staged = _git(workspace, "diff", "--cached", "--name-only")
+        assert "tracked.txt" in staged
+        assert "new.txt" not in _git(workspace, "diff", "--cached", "--name-only")
+
+    asyncio.run(scenario())
+
+
 def test_queue_rate_excludes_owner_cancellations_and_shows_its_basis():
     delivered = queue_entry({"id": "run-1", "session_id": "s1", "state": "succeeded"})
     failed = queue_entry(

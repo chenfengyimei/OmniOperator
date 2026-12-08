@@ -36,6 +36,7 @@ from ..domain.omniweave import (
     JOB_PREEMPTED_CODES,
     WORKER_CONCURRENCY,
     WORKER_INTERNAL_TOOL_NAMES,
+    WORKER_JOB_ONLY_TOOLS,
     GoalUpdate,
 )
 from ..domain.repetition import is_degenerate_reply
@@ -242,6 +243,22 @@ class Application:
             raise
         except Exception:  # noqa: BLE001 -- evidence capture never rewrites the ended Run
             log.exception("OmniWeave Worker settle failed", extra={"event": "omniweave.worker_settle_failed"})
+
+    async def _bind_execution_source(self, agent_id: str, run_id: str) -> None:
+        """Record the executing build/boot once, so a completed Run keeps its original source.
+
+        The earliest binding wins: a restart or checkpoint resume re-claims the same Run on
+        a new boot, but the evaluation source must still describe where the work executed.
+        """
+        source = self._eval_source
+        if not source:
+            return
+
+        def bind(u: UnitOfWork) -> None:
+            if u.run_execution_source(agent_id, run_id) is None:
+                u.event(agent_id, run_id, "run.execution_source", dict(source))
+
+        await self._db.write(bind)
 
     def attach_plugin(self, plugin: CapabilityPlugin) -> None:
         if self._closing:
@@ -484,6 +501,7 @@ class Application:
                 if owa_delivery:
                     if self._omniweave_delivery is None:
                         raise BusinessError("owa_dispatch_disabled", "OmniWeave delivery is unavailable")
+                    await self._bind_execution_source(agent_id, run_id)
                     await self._omniweave_delivery(agent_id, run_id, token, fence)
                     if measured:
                         measured.result(Outcome.OK)
@@ -497,6 +515,8 @@ class Application:
                 def start(u: UnitOfWork) -> None:
                     u.start_claimed_run(agent_id, run_id, token, fence)
                     u.transition(agent_id, run_id, "running")
+                    if self._eval_source and u.run_execution_source(agent_id, run_id) is None:
+                        u.event(agent_id, run_id, "run.execution_source", dict(self._eval_source))
 
                 await self._db.write(start)
                 run = await self._db.read(lambda u: u.get_run(agent_id, run_id))
@@ -591,6 +611,7 @@ class Application:
             job = await self._db.read(lambda u: u.omniweave_job_manifest(agent_id, run_id, token, fence))
             job_id = str(job["job_id"])
             await self._db.write(lambda u: u.omniweave_job_dispatch(agent_id, run_id, token, fence, job_id))
+            await self._bind_execution_source(agent_id, run_id)
             current = await self._db.read(lambda u: u.settings(agent_id))
             policy = self._revision(current["policy_revision"])
             workspace = None
@@ -676,6 +697,9 @@ class Application:
 
     async def _turn(self, agent_id: str, run_id: str, run: Record, *, workspace: str | None = None) -> None:
         delegated = await self._db.read(lambda u: u.delegation_link(agent_id, run_id))
+        owa_worker = delegated is not None and await self._db.read(
+            lambda u: u.omniweave_private_scope(agent_id, "run_id", run_id)
+        )
         settings = settings_value(await self._db.read(lambda u: u.run_settings(agent_id, run_id)))
         if workspace is not None:
             settings["workspace"] = workspace
@@ -708,6 +732,12 @@ class Application:
         baseline = tuple(c.spec for c in registry.values() if c.spec.name not in settings["disabled_tools"])
         if delegated:
             baseline = inherited(baseline, record_tools(delegated["tools"]))
+            if owa_worker:
+                # Job-only grants (e.g. shell_execute) authorize the detached managed-job
+                # executor through the Mandate; they are never offered to the Worker model,
+                # discovered by it, or dispatched directly by it. Assembly, discovery and
+                # dispatch therefore share one tool surface.
+                baseline = tuple(spec for spec in baseline if spec.name not in WORKER_JOB_ONLY_TOOLS)
         elif (
             self._delegation_enabled
             and not remote
@@ -719,9 +749,6 @@ class Application:
         kernel = cast(Record, route.get("kernel") or {})
         # OWA Workers own durable session state and workspace, so a checkpoint resume
         # replays settled receipts instead of re-executing external actions.
-        owa_worker = delegated is not None and await self._db.read(
-            lambda u: u.omniweave_private_scope(agent_id, "run_id", run_id)
-        )
         safe_resume = bool(kernel.get("safe_resume") and not remote and (not delegated or owa_worker))
         resumed = await self._db.write(lambda u: u.consume_run_checkpoint(agent_id, run_id)) if safe_resume else None
         if resumed and resumed.get("reason"):

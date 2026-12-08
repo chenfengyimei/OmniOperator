@@ -128,37 +128,63 @@ def _patch_files(data: Mapping[str, JSON]) -> list[str]:
 
 
 def _browser_evidence(actions: Sequence[Mapping[str, JSON]]) -> list[dict[str, JSON]]:
-    """Successful browser observations recorded by this run, bounded and de-duplicated by URL."""
-    rows: list[dict[str, JSON]] = []
-    seen: set[str] = set()
+    """Successful browser observations recorded by this run, bounded and de-duplicated by URL.
+
+    Consecutive observations of the same URL keep the latest receipt that carries a content
+    fingerprint: a page read after a modification carries the current fingerprint and its own
+    action id, so the earlier observation must not shadow the verified post-change state. A
+    later observation without a fingerprint never erases an earlier fingerprinted receipt.
+    """
+    rows: dict[str, dict[str, JSON]] = {}
     for action in actions:
         tool = _bounded(action.get("tool"), 100)
         if tool not in BROWSER_TOOLS or action.get("state") != "ok" or action.get("body_pruned_at"):
             continue
         data = _document(_document(action.get("result")).get("data"))
         url = _bounded(data.get("url"), MAX_TARGET)
-        if not url or url in seen:
+        if not url:
             continue
-        seen.add(url)
-        rows.append(
-            {
-                "action_id": _bounded(action.get("id"), 64),
-                "tool": tool,
-                "url": url,
-                "title": _bounded(data.get("title"), 200),
-                "content_sha256": _digest(data.get("content_sha256")),
-                "content_chars": data.get("content_chars") if type(data.get("content_chars")) is int else None,
-                "at": _stamp(action),
-            }
-        )
-        if len(rows) >= MAX_BROWSER:
-            break
-    return rows
+        row = {
+            "action_id": _bounded(action.get("id"), 64),
+            "tool": tool,
+            "url": url,
+            "title": _bounded(data.get("title"), 200),
+            "content_sha256": _digest(data.get("content_sha256")),
+            "content_chars": data.get("content_chars") if type(data.get("content_chars")) is int else None,
+            "at": _stamp(action),
+        }
+        prior = rows.get(url)
+        if prior is None or row["content_sha256"]:
+            rows[url] = row
+    return list(rows.values())[-MAX_BROWSER:]
 
 
 def browser_evidence(actions: Sequence[Mapping[str, JSON]]) -> list[dict[str, JSON]]:
     """Run-detail projection: browser page observations are receipts, not model prose."""
     return _browser_evidence(actions)
+
+
+def delivery_verdict(delivery: Mapping[str, JSON] | None) -> tuple[bool, str]:
+    """Whether a succeeded Run's engineering evidence proves delivery, and the waiting reason.
+
+    The development queue and the kernel evaluation share this one rule. An ordinary run
+    without engineering evidence keeps its legitimate delivery path (``None`` → delivered);
+    an engineering run is delivered only when its evidence is fully ``verified``. A
+    ``partial`` or ``needs_review`` summary stays pending and returns the recorded reason so
+    the owner sees what is still missing instead of a false 100% delivery.
+    """
+    if not delivery:
+        return True, ""
+    state = _bounded(delivery.get("state"), 40)
+    if state == "verified":
+        return True, ""
+    pending = [row for row in cast(list[object], delivery.get("pending") or []) if isinstance(row, dict)]
+    if pending:
+        first = cast(dict[str, JSON], pending[0])
+        reason = _bounded(first.get("detail") or first.get("code"), 400)
+        if reason:
+            return False, reason
+    return False, state or "delivery evidence needs review"
 
 
 def engineering_delivery(
@@ -200,8 +226,13 @@ def engineering_delivery(
         if tool in BROWSER_TOOLS:
             if state == "ok" and not action.get("body_pruned_at"):
                 evidence = _browser_evidence([action])
-                if evidence and evidence[0]["url"] not in {row["url"] for row in browser}:
-                    browser.append(evidence[0])
+                if evidence:
+                    row = evidence[0]
+                    existing = next((index for index, item in enumerate(browser) if item["url"] == row["url"]), None)
+                    if existing is None:
+                        browser.append(row)
+                    elif row["content_sha256"] or not browser[existing]["content_sha256"]:
+                        browser[existing] = row
             elif state == "error":
                 browser_failed += 1
                 pending.append(

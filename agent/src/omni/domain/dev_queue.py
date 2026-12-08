@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 from typing import cast
 
 from .contracts import JSON
+from .engineering_delivery import delivery_verdict
 
 MAX_ENTRIES = 40
 MAX_TITLE = 200
@@ -108,11 +109,20 @@ def classify(
     isolation: Mapping[str, JSON] | None = None,
     recovery: Mapping[str, JSON] | None = None,
     continuation: Mapping[str, JSON] | None = None,
+    delivery: Mapping[str, JSON] | None = None,
 ) -> tuple[str, str, str]:
     """Return (queue_state, waiting_on, detail) for one run."""
     state = str(run.get("state") or "")
     if state == "succeeded":
-        return "delivered", "", ""
+        # A succeeded Run is delivered only when no remote effect is unknown and its
+        # engineering evidence is verified; otherwise it stays pending review with the
+        # recorded waiting reason instead of inflating the delivery rate.
+        if "unknown" in dispatch_states:
+            return "review", "owner", "remote action outcome unknown"
+        delivered, reason = delivery_verdict(delivery)
+        if delivered:
+            return "delivered", "", ""
+        return "review", "owner", reason
     if state == "failed":
         advice = recovery or {}
         reason = str(advice.get("reason_code") or run.get("error_code") or "")
@@ -177,6 +187,7 @@ def queue_entry(
         isolation=isolation,
         recovery=recovery,
         continuation=continuation,
+        delivery=delivery,
     )
     evidence = delivery_counts(delivery)
     progress = plan_progress(plan)
@@ -278,6 +289,9 @@ def snapshot(
             "terminal": len(terminal),
             "delivery_rate": cast(JSON, rate),
             "rate_basis": "owner_terminal_excluding_cancelled",
+            "numerator": completed,
+            "denominator": eligible,
+            "rate_zero_meaning": "no verified terminal delivery attempts in the window" if not eligible else "",
             "eligible": eligible,
             "cancelled_excluded": counts["cancelled"],
             "window_runs": len(ordered),

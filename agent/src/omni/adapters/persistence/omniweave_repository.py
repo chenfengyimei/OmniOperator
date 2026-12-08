@@ -47,6 +47,11 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         if captured is None or captured["task_id"] is None:
             return
         grants = cast(Record, captured["tools"])
+        if any(spec.name in WORKER_JOB_ONLY_TOOLS for spec in tools):
+            raise BusinessError(
+                "owa_mandate_tool_denied",
+                "A job-only tool is granted to the managed-job executor, never offered to the Worker model",
+            )
         if any(grants.get(spec.name) != mandate_tool(spec) for spec in tools):
             raise BusinessError("owa_mandate_tool_denied", "The Worker model tool surface exceeds its Mandate")
 
@@ -546,9 +551,16 @@ class OmniWeaveRepositories(OmniWeaveDeliveryRepositories):
         for task in tasks:
             tools = task.tools
             if task.jobs:
-                # A long check runs as a managed job; the shell capability is granted to
-                # the mandate but never offered directly to the Worker.
-                tools += (OWA_JOB_START.name, *WORKER_JOB_ONLY_TOOLS)
+                # A long check runs as a managed job; the job control is offered to the
+                # Worker, while a job-only target (e.g. shell) is granted to the mandate
+                # only when the root policy allows it. A disabled shell capability must
+                # not block an ordinary file job that the mandate still authorizes.
+                tools += (OWA_JOB_START.name,)
+                tools += tuple(
+                    name
+                    for name in WORKER_JOB_ONLY_TOOLS
+                    if name in catalog and grants.get(name) == mandate_tool(catalog[name])
+                )
             if task.peers:
                 tools += (REQUEST_PEER.name,)
             if task.key in inbound:

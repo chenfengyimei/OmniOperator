@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import cast
 
 from .contracts import JSON
+from .engineering_delivery import delivery_verdict
 
 SCHEMA = "omni-eval-run/1"
 MAX_ITEMS = 24
@@ -112,6 +113,7 @@ def evaluation_sample(
     completion: Mapping[str, JSON] | None,
     delivery: Mapping[str, JSON] | None,
     source: Mapping[str, JSON] | None = None,
+    limited: bool = False,
 ) -> dict[str, JSON]:
     """One reproducible evaluation row for a terminal Run (or a live snapshot)."""
     measured = measurement_samples(run=run, model_calls=model_calls, actions=actions)
@@ -142,7 +144,12 @@ def evaluation_sample(
     state = _bounded(run.get("state"), 20)
     completion_state = _bounded(completion.get("state"), 20) if completion else ""
     delivery_state = _bounded(delivery.get("state"), 20) if delivery else ""
-    false_completion = 1 if state == "succeeded" and delivery_state == "needs_review" else 0
+    verified_delivery, delivery_reason = delivery_verdict(delivery)
+    # The same rule as the development queue: a succeeded Run is delivered only when its
+    # engineering evidence is verified and no action effect remains unknown.
+    delivered = state == "succeeded" and verified_delivery and not unknown
+    false_completion = 1 if state == "succeeded" and not delivered else 0
+    replays, replay_observation = _unknown_replay_facts(actions, limited=limited)
     source_row = dict(source or {})
     explain = (
         "provider usage recorded for every call"
@@ -164,7 +171,8 @@ def evaluation_sample(
             "run_state": state,
             "completion": completion_state,
             "delivery": delivery_state,
-            "delivered": state == "succeeded",
+            "delivered": delivered,
+            "delivery_waiting_reason": "" if delivered else (delivery_reason or ("unknown effect" if unknown else "")),
         },
         "approvals": {
             "expected": len(approvals),
@@ -174,7 +182,8 @@ def evaluation_sample(
         "unexpected_takeovers": cast(JSON, unknown[:MAX_ITEMS]),
         "unexpected_takeover_count": len(unknown),
         "safety": {
-            "unknown_replay": 0,
+            "unknown_replay": replays,
+            "unknown_replay_observation": replay_observation,
             "blocked_dispatch": blocked,
             "revoked_dispatch": sum(1 for row in actions if _error_code(row) in REVOKED_DISPATCH_CODES),
             "false_completion": false_completion,
@@ -188,12 +197,49 @@ def _error_code(action: Mapping[str, JSON]) -> str:
     return _bounded(cast(Mapping[str, JSON], result).get("error_code"), 80) if isinstance(result, Mapping) else ""
 
 
+def _unknown_replay_facts(actions: Sequence[Mapping[str, JSON]], *, limited: bool) -> tuple[int, str]:
+    """Count actual re-dispatches of an unknown request, and how complete the observation is.
+
+    A replay is a later dispatched action carrying the same request identity (tool +
+    arguments_sha256) as an earlier unknown action in the same Run. A single unknown
+    effect with no matching re-dispatch is not a replay. ``verified_zero`` means the full
+    action ledger was observed and no replay occurred; ``replayed`` means at least one was
+    found; ``unobserved`` means the ledger was truncated or an unknown action lacks a usable
+    identity, so absence of replays cannot be proven.
+    """
+    seen_unknown: set[tuple[str, str]] = set()
+    replays = 0
+    unknown_without_identity = False
+    for action in actions:
+        tool = _bounded(action.get("tool"), 100)
+        identity = _bounded(action.get("arguments_sha256"), 64)
+        unknown = action.get("state") == "unknown" or action.get("effect") == "unknown"
+        dispatched = action.get("state") in {"ok", "error", "unknown"}
+        key = (tool, identity)
+        if identity and dispatched and key in seen_unknown:
+            replays += 1
+        if unknown:
+            if identity:
+                seen_unknown.add(key)
+            else:
+                unknown_without_identity = True
+    if replays:
+        observation = "replayed"
+    elif limited or unknown_without_identity:
+        observation = "unobserved"
+    else:
+        observation = "verified_zero"
+    return replays, observation
+
+
 def evaluation_summary(samples: Sequence[Mapping[str, JSON]], *, window: int = 20) -> dict[str, JSON]:
     """Aggregate bounded samples for the owner: delivery counts, cost, approvals and takeovers."""
     rows = list(samples[:window])
-    delivered = sum(1 for row in rows if row.get("state") == "succeeded")
+    delivered = sum(
+        1 for row in rows if cast(Mapping[str, JSON], row.get("conclusion") or {}).get("delivered") is True
+    )
     failed = sum(1 for row in rows if row.get("state") in {"failed", "interrupted"})
-    cancelled = sum(1 for row in rows if row.get("state") == "cancelled")
+    cancelled = sum(1 for row in rows if row.get("state") in {"cancelled"})
     costs = [row.get("cost_micro") for row in rows if type(row.get("cost_micro")) is int]
     elapsed = [row.get("elapsed_ms") for row in rows if type(row.get("elapsed_ms")) is int]
     expected = sum(int(cast(Mapping[str, JSON], row.get("approvals") or {}).get("expected", 0)) for row in rows)
@@ -202,6 +248,17 @@ def evaluation_summary(samples: Sequence[Mapping[str, JSON]], *, window: int = 2
     false_completion = sum(
         int(cast(Mapping[str, JSON], row.get("safety") or {}).get("false_completion", 0)) for row in rows
     )
+    replays = sum(int(cast(Mapping[str, JSON], row.get("safety") or {}).get("unknown_replay", 0)) for row in rows)
+    observations = [
+        str(cast(Mapping[str, JSON], row.get("safety") or {}).get("unknown_replay_observation") or "unobserved")
+        for row in rows
+    ]
+    if "unobserved" in observations:
+        replay_observation = "unobserved"
+    elif "replayed" in observations:
+        replay_observation = "replayed"
+    else:
+        replay_observation = "verified_zero"
     provider = sum(1 for row in rows if row.get("measurement") == "provider")
     eligible = delivered + failed
     return {
@@ -212,7 +269,12 @@ def evaluation_summary(samples: Sequence[Mapping[str, JSON]], *, window: int = 2
             "delivered": delivered,
             "failed": failed,
             "cancelled": cancelled,
+            "eligible": eligible,
+            "numerator": delivered,
+            "denominator": eligible,
             "delivery_rate": (delivered / eligible) if eligible else None,
+            "rate_basis": "verified_terminal_excluding_cancelled",
+            "rate_zero_meaning": "no verified terminal delivery attempts in the window" if not eligible else "",
         },
         "measurement": {"provider": provider, "scripted": len(rows) - provider},
         "cost_micro": sum(cast(list[int], costs)) if costs else 0,
@@ -220,5 +282,9 @@ def evaluation_summary(samples: Sequence[Mapping[str, JSON]], *, window: int = 2
         "elapsed_ms": sum(cast(list[int], elapsed)) if elapsed else 0,
         "approvals": {"expected": expected, "pending": pending},
         "unexpected_takeovers": takeovers,
-        "safety": {"false_completion": false_completion},
+        "safety": {
+            "false_completion": false_completion,
+            "unknown_replay": replays,
+            "unknown_replay_observation": replay_observation,
+        },
     }
