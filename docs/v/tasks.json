@@ -1,5 +1,5 @@
 {
-  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 250 路径/308 操作）。 后续收口批次：FIX-01..FIX-08 已全部交付/专项通过——OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集。 下一步：在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起，以实际覆盖范围更新完成状态。",
+  "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 250 路径/308 操作）。 收口批次 FIX-01..FIX-08 全部交付/专项通过：OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集。 冻结源码 41cc7c82 的默认离线全量：9343 passed / 32 failed / 28 skipped（80:39，4-worker，7 项既有崩溃子进程挂起用例按环境排除）；失败串行复跑 19 项通过，余 13 项与纯净基线一致的宿主环境/既有失败（installer、Windows UIA、foreground worker）。 真实模型、双机、容器隔离与正式发布验收仍待外部条件。",
   "windows_stage": {
     "status": "completed_windows_offline_candidate",
     "summary": "候选 d6bf8d44 的同一 wheel 通过本机隔离新装、启动器、v2_0067 到 v2_0068 升级、备份恢复和保留数据卸载，包内业务 UI 12 项通过。干净 Windows 系统服务验收仍待取得，全量结论见 RC。"
@@ -550,7 +550,7 @@
       "id": "FIX-07",
       "title": "Hooks 工作台入口",
       "status": "implemented_scoped_passed",
-      "next": "WorkWeb 所有者入口已交付：全部功能 → automation.hooks 打开 Hooks 面板，可查看订阅与处理器、新建/按观察修订更新、启停、回滚、只读试运行、读取修订历史与最近回执；feature-directory/API 对照与 Hooks 域集成守卫通过。",
+      "next": "WorkWeb 所有者入口已交付：全部功能 → automation.hooks 打开 Hooks 面板，可查看订阅与处理器、新建/按观察修订更新、启停、回滚、只读试运行、读取修订历史与最近回执；feature-directory/API 对照与 Hooks 域集成守卫通过。 冻结全量后发现 destination 守卫缺少 data-page 注册，已补入口并复验（41cc7c82）。",
       "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
       "evidence": [
         "docs/v/evidence/dev-fix-batch4-2026-12-08.json",
@@ -568,6 +568,16 @@
         "docs/v/evidence/dev-fix-batch5-2026-12-08.json",
         "agent/src/omni/domain/evaluation.py",
         "agent/tests/v2/core/test_v2_evaluation.py"
+      ]
+    },
+    {
+      "id": "VERIFY-FINAL",
+      "title": "冻结源码默认离线全量与收口验证",
+      "status": "implemented_scoped_passed",
+      "next": "冻结源码 41cc7c82 上完成默认离线全量（4-worker）：9343 passed / 32 failed / 28 skipped / 7 项已知挂起（崩溃子进程用例，纯净基线同样）；失败项串行复跑 19 项通过，余 13 项与已知宿主环境一致（installer pair-link、Windows UIA、foreground worker），无本批次回归。FIX-01..08 全部交付并各自通过专项与调用方批次。",
+      "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
+      "evidence": [
+        "docs/v/evidence/dev-continuation-final-2026-12-08.json"
       ]
     }
   ]

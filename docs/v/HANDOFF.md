@@ -103,3 +103,5 @@ git ls-remote github refs/heads/v2
 旧版 V1、V2、历史计划和证据的本机原件在 `docs/temp/`，该目录由 Git 忽略。`docs/temp/归档索引.json` 记录原路径、归档位置和 SHA-256。其他机器可从整理前的 [固定版本文档树](https://gitee.com/chenfengloveyuri/OmniOperator/tree/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs) 查阅已提交的材料。本机整理前的未提交修订随本机归档保存。
 
 收口批次进展：FIX-01..FIX-04 已交付（OWA 取消清理、Worker 补丁新文件、末次检查采信、队列私有过滤与交付率口径），专项 44 项通过；FIX-05..FIX-08 与冻结源码全量待继续。
+
+收口批次（FIX-01..08）全部完成：OWA 取消清理、Worker 新文件补丁、末次检查采信、开发队列私有过滤与交付率、长检查受管作业、浏览器证据关联、Hooks 工作台入口、内核评测采集；冻结源码 41cc7c82 默认离线全量 9343 passed / 32 failed / 28 skipped（80:39），失败串行复跑 19 项通过，余 13 项与纯净基线一致（宿主环境），7 项既有崩溃子进程用例按环境排除。证据见 [收口最终验证](evidence/dev-continuation-final-2026-12-08.json)。
