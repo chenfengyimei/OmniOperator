@@ -28,6 +28,7 @@
 - 移动端精修（视觉验收撞出）：顶栏/抽屉/对话框关闭按钮标签 `white-space: nowrap` 修 390 下两字竖排；≤520 `#open-settings` 隐藏文字 span 改图标按钮（aria-label 保留）；components.css ?v=2。
 - 看板既有缺口修复（看板批 1000px 截图同症，非本批回归）：列网格 `minmax(0,1fr)` 改 `minmax(140px,1fr)`＋`.work-board` 板内横向滚动：1440 五列总宽 748 恰容板宽 780，900–1100 宽产物栏开启时板内滚动不再逐字换行；board.css ?v=6→8。
 - 对比度精修（视觉抽查撞出）：soft 底令牌为 mix 定义，计算样式序列化 `color(srgb 0–1)`，旧探针按 0–255 解析得假值（review 3.32／ok 4.16 系解析缺陷）；修 lum 自适应 0–1/0–255 后复测，同时 WorkWeb 层 `color-mix(tone 60%, ink)` 收敛 chip 与 board-state 文字色保 AA（ink 随主题翻面，双向成立），公共色板零改动；探针改测元素实际用色；components.css ?v=3。
+- 页头瘦身（所有者追加要求）：`#session-head` 仅余 h1；删除 `#session-context` 空态注记及其写入；功能块移入会话内容顶部 `#session-meta`；配置/工单页旧隐藏规则删除；app.js/workspace.css ?v=20261208head1、configuration/ticket ?v=3；四处专项断言改钉「页头不含附加块」；规范§8 登记判例。受影响专项（token_source/components/session_head/decisions/erase_message/ui 全文件）98 passed in 586.10s；暗/浅截图目验页头仅标题。
 - 守卫扩展 `agent/tests/v2/ui/test_workweb_token_source.py`：COMPONENT_STYLESHEETS 扩到 8 个组件 CSS、hex 禁令补 rgb()/rgba()、新增 components.css 加载顺序断言。
 - 新增 `agent/tests/v2/ui/test_workweb_components.py`：真实 Chromium 计算样式钉统一语言（按钮/输入几何、focus 环、disabled、扁平红线、micro/chip 字阶、触靶升档与不溢出）。
 - 规范文档：新增 `docs/v/design/WORKWEB_UI_COMPONENTS.md`（定位与优先级、硬约束、令牌表、组件目录、状态语言、新增组件/页面流程、验收清单、既成判例与例外登记）；`MASTER.md` §9 加链接；`WORKWEB_UI_STANDARD.md` 玻璃措辞改扁平；`workweb/DESIGN_SYSTEM.md` 标注被取代并修单源措辞。

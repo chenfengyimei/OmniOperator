@@ -1,5 +1,4 @@
 /* Owner configuration forms use WorkWeb's shared token mapping. */
-.configuration-view #session-head > .reading-column { display: none; }
 .configuration-page { padding-block: var(--space-4); }
 .configuration-page :is(h3, h4) { color: var(--ink-strong); font-size: var(--text-16); }
 .configuration-page h4 { font-size: var(--text-13); font-weight: 600; }

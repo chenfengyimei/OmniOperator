@@ -104,4 +104,5 @@ celadon 未定义 `warning/warning-soft/ok/ok-soft`，继承 light——**守卫
 
 - 2026-12-07 看板批：选中去 inset 左缘条改浅底+墨字+650；提示条改均匀 1px 混色边；侧栏 pane 边界 `--line-strong`、组间 `--line` 细线。
 - 2026-12-08 统一批：顶栏/面包屑/会话栏/阅读列/产物栏/抽屉去玻璃改实色；品牌底与发送键改 moss-deep 实心；用户气泡改 moss-soft；composer 去光晕与流动虚线；分段 pressed 去投影；输入/按钮/焦点/disabled 单点配方。
+- 2026-12-08 页头瘦身（所有者要求「标题底下不要放任何东西」）：`#session-head` 仅余 h1 标题；空态注记（如「发送第一条消息后由实例创建」）不得进页头；功能性元信息（核对决定、Ticket/修订目标/待审批胶囊、Worker/任务计数、模型/协作横幅、瞬时报备）放会话内容顶部 `#session-meta`，有内容才显示，属正文流而非页头装饰；新页面页头 likewise 只放标题。
 - 例外：mask `linear-gradient(#000 0 0)`（形状模板，守卫白名单）；主题 swatch 渐变端色（主题样品，非 chrome）；body 环境光 radial（扁平底纹）；进度段 2px 与圆点 50%；气泡不对称角；`#draft`/搜索内 input/dock-pick select 无边透明；下划线 tab 与贴边行 focus offset。

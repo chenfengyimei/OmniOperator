@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261207board3">
   <link rel="stylesheet" href="tokens.css?v=14">
   <link rel="stylesheet" href="components.css?v=3">
-  <link rel="stylesheet" href="workspace.css?v=20261208unify1">
+  <link rel="stylesheet" href="workspace.css?v=20261208head1">
   <link rel="stylesheet" href="board.css?v=8">
   <link rel="stylesheet" href="workspace-nav.css?v=11">
-  <link rel="stylesheet" href="configuration.css?v=2">
-  <link rel="stylesheet" href="ticket.css?v=2">
+  <link rel="stylesheet" href="configuration.css?v=3">
+  <link rel="stylesheet" href="ticket.css?v=3">
   <link rel="stylesheet" href="review.css?v=2">
   <link rel="stylesheet" href="owner-controls.css?v=4">
-  <script type="module" src="app.js?v=20261207w23r1"></script>
+  <script type="module" src="app.js?v=20261208head1"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -163,7 +163,10 @@
 
         <header id="session-head" class="session-head" hidden>
           <h1 id="session-title">主会话</h1>
-          <div class="reading-column">
+        </header>
+
+        <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title" hidden>
+          <div id="session-meta" class="reading-column session-meta">
             <div id="decision-tools" class="decision-tools" hidden>
               <button id="decision-recheck" class="inline-button" type="button">核对待决定状态</button>
               <p id="decision-refresh-status" class="work-detail" role="status"></p>
@@ -174,7 +177,6 @@
               <button id="session-approval-link" class="state-pill" type="button" data-open-page="approvals" hidden></button>
             </div>
             <div class="session-byline">
-              <p id="session-context"></p>
               <div id="session-work-meta" class="session-work-meta" hidden>
                 <button id="worker-total" type="button" data-open-page="workers" hidden></button>
                 <button id="task-total" type="button" data-open-page="tasks" hidden></button>
@@ -190,9 +192,6 @@
             </p>
             <p id="session-notice" class="session-notice" role="status" hidden></p>
           </div>
-        </header>
-
-        <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title" hidden>
           <div id="session-decisions" class="reading-column decisions" aria-label="需要你的决定">
             <section id="session-approval" class="session-approval" aria-labelledby="session-approval-title" hidden>
               <div class="session-approval-copy">
