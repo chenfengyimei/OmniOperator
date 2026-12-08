@@ -25,6 +25,7 @@ from ...domain.contracts import (
 from ...domain.desktop_actions import DESKTOP_BODY_SCOPE
 from ...domain.engineering_delivery import BROWSER_TOOLS, browser_evidence, engineering_delivery
 from ...domain.engineering_delivery import MAX_ACTIONS as DELIVERY_MAX_ACTIONS
+from ...domain.evaluation import evaluation_sample, evaluation_summary
 from ...domain.execution_isolation import OS_ISOLATED
 from ...domain.omniweave import GoalUpdate
 from ...domain.run_recovery import arguments_digest
@@ -1209,6 +1210,75 @@ class Repositories(
         ):
             objects.setdefault(row.action_id, []).append({"id": row.id, "sha256": row.sha256})
         return completion_report(rows[:200], objects, limited=len(rows) > 200 or sum(map(len, objects.values())) > 200)
+
+    def run_evaluation(self, agent_id: str, run_id: str, source: Record | None = None) -> Record:
+        """Kernel evaluation sample derived from this Run's durable receipts."""
+        run = self.get_run(agent_id, run_id)
+        model_calls = [
+            dict(row)
+            for row in self.connection.execute(
+                select(
+                    s.model_calls.c.model,
+                    s.model_calls.c.state,
+                    s.model_calls.c.cost_micro,
+                    s.model_calls.c.input_tokens,
+                    s.model_calls.c.output_tokens,
+                )
+                .where(s.model_calls.c.agent_id == agent_id, s.model_calls.c.run_id == run_id)
+                .order_by(literal_column("model_calls.rowid"))
+                .limit(64)
+            ).mappings()
+        ]
+        actions = [
+            dict(row)
+            for row in self.connection.execute(
+                select(
+                    s.actions.c.id,
+                    s.actions.c.tool,
+                    s.actions.c.state,
+                    s.actions.c.effect,
+                    s.actions.c.result,
+                )
+                .where(s.actions.c.agent_id == agent_id, s.actions.c.run_id == run_id)
+                .order_by(literal_column("actions.rowid"))
+                .limit(128)
+            ).mappings()
+        ]
+        approvals = [
+            dict(row)
+            for row in self.connection.execute(
+                select(s.approvals.c.state)
+                .join(s.actions, s.actions.c.id == s.approvals.c.action_id)
+                .where(s.actions.c.agent_id == agent_id, s.actions.c.run_id == run_id)
+                .limit(48)
+            ).mappings()
+        ]
+        terminal = {"succeeded", "failed", "cancelled", "interrupted"}
+        completion = self.run_completion(agent_id, run_id) if run["state"] in terminal else None
+        delivery = self.run_delivery(agent_id, run_id) if run["state"] in terminal else None
+        return evaluation_sample(
+            run=run,
+            model_calls=model_calls,
+            actions=actions,
+            approvals=approvals,
+            completion=completion,
+            delivery=delivery,
+            source=source,
+        )
+
+    def evaluation_summary(self, agent_id: str, limit: int = 20, source: Record | None = None) -> Record:
+        """Bounded owner summary over the most recent Runs, same receipts as the detail."""
+        ids = [
+            str(row[0])
+            for row in self.connection.execute(
+                select(s.runs.c.id)
+                .where(s.runs.c.agent_id == agent_id)
+                .order_by(s.runs.c.created_at.desc())
+                .limit(max(1, min(int(limit), 50)))
+            ).all()
+        ]
+        samples = [self.run_evaluation(agent_id, identity, source) for identity in reversed(ids)]
+        return evaluation_summary(samples, window=max(1, min(int(limit), 50)))
 
     def run_browser_evidence(self, agent_id: str, run_id: str) -> list[Record]:
         """Successful browser page observations for the Run detail (bounded receipts)."""

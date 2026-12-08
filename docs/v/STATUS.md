@@ -2,7 +2,7 @@
 
 > 从 [开发台账](tasks.json) 生成。更新台账后运行 `uv run --no-sync python scripts/task_status.py`。
 
-WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 249 路径/307 操作）。 后续收口批次：FIX-01..FIX-07 已交付/专项通过——OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消、浏览器证据关联、Hooks 工作台入口；FIX-08（内核评测采集）开发中。 全部修复集成后将在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起。
+WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 250 路径/308 操作）。 后续收口批次：FIX-01..FIX-08 已全部交付/专项通过——OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集。 下一步：在同一冻结源码上运行一次默认离线全量，按用例记录失败、跳过与挂起，以实际覆盖范围更新完成状态。
 
 | 任务 | 内容 | 当前状态 | 下一步或验收条件 | 依据 |
 |---|---|---|---|---|
@@ -43,7 +43,7 @@ WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开�
 | FIX-05 | 长检查进度与取消 | 已实现／专项通过 | 长检查通过既有受管作业交付：jobs=true 的 Worker 获得 job-only shell 授予，owa_job_start 接受有界 argv，作业执行上限取作业 deadline（≤3600 秒），进度/取消/终态沿用所有者 /omniweave/jobs/{id} 与 Worker 回信；批准前可见 running/phase，批准后取回 exit_code/stdout/receipt。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch2-2026-12-08](evidence/dev-fix-batch2-2026-12-08.json)、[omniweave](agent/src/omni/domain/omniweave.py)、[test_v2_omniweave_jobs](agent/tests/v2/http/test_v2_omniweave_jobs.py) |
 | FIX-06 | 浏览器证据关联 | 已实现／专项通过 | 浏览器页面核验证据：worker 回执带 URL/标题/正文 SHA-256/字符数，交付摘要新增 browser 与 browser_failed 缺项，Run 详情新增 browser 投影（与 delivery 同一批动作回执）；真实 Chromium navigate/read 与 Run 详情用例通过。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch3-2026-12-08](evidence/dev-fix-batch3-2026-12-08.json)、[main](agent/src/omni/adapters/workers/main.py)、[engineering_delivery](agent/src/omni/domain/engineering_delivery.py)、[test_v2_browser_evidence](agent/tests/v2/core/test_v2_browser_evidence.py) |
 | FIX-07 | Hooks 工作台入口 | 已实现／专项通过 | WorkWeb 所有者入口已交付：全部功能 → automation.hooks 打开 Hooks 面板，可查看订阅与处理器、新建/按观察修订更新、启停、回滚、只读试运行、读取修订历史与最近回执；feature-directory/API 对照与 Hooks 域集成守卫通过。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch4-2026-12-08](evidence/dev-fix-batch4-2026-12-08.json)、[hooks](web/ui/v2/hooks.js)、[test_workweb_hooks](agent/tests/v2/ui/test_workweb_hooks.py) |
-| FIX-08 | 内核评测采集 | 开发中 | 复用内核评测采集器记录源码/模型版本、结论、费用、耗时、预期审批与意外接管，并接入交付结束路径。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md) |
+| FIX-08 | 内核评测采集 | 已实现／专项通过 | 内核评测采集已接入产品路径：Run 终态 evaluation（源码/构建绑定、模型版本与修订、provider/scripted 计量、费用/耗时、完成与交付结论、预期/待决/拒绝审批、意外接管与安全计数）与所有者 GET /evaluation 汇总；只读回执、无迁移，脚本 Run 与中断未知效果用例通过。 | [AGENT_ENGINEERING_PLAN](AGENT_ENGINEERING_PLAN.md)、[dev-fix-batch5-2026-12-08](evidence/dev-fix-batch5-2026-12-08.json)、[evaluation](agent/src/omni/domain/evaluation.py)、[test_v2_evaluation](agent/tests/v2/core/test_v2_evaluation.py) |
 
 ## Windows 阶段与后续验收
 

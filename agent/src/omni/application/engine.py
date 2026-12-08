@@ -127,6 +127,7 @@ class Application:
         todos: TodoService | None = None,
         plan: TaskPlanService | None = None,
         queue: DevQueueService | None = None,
+        evaluation_source: Record | None = None,
         reflections: ReflectionService | None = None,
         delegation_enabled: bool = False,
         worker_workspace: Callable[[str], str] | None = None,
@@ -153,6 +154,7 @@ class Application:
         self._todos = todos
         self._plan = plan
         self._queue = queue
+        self._eval_source = evaluation_source
         self._reflections = reflections
         if REFLECTION.name in self._tools and reflections:
             raise ValueError("Reflection control name is reserved")
@@ -1318,6 +1320,10 @@ class Application:
     async def session_todos(self, agent_id: str, session_id: str) -> Record:
         return await self._db.read(lambda u: u.todo_get(agent_id, session_id))
 
+    async def evaluation(self, agent_id: str, *, limit: int = 20) -> Record:
+        """Owner-facing kernel evaluation summary over recent Runs (bounded)."""
+        return await self._db.read(lambda u: u.evaluation_summary(agent_id, limit=limit, source=self._eval_source))
+
     async def dev_queue(self, agent_id: str, *, limit: int = 20) -> Record:
         """Read-only long-running queue view: running, waiting-for-what, deliverable and delivered."""
         if self._queue is None:
@@ -2080,6 +2086,10 @@ class Application:
             browser = u.run_browser_evidence(agent_id, run_id)
             if browser:
                 run["browser"] = cast(JSON, browser)
+            if run["state"] in TERMINAL_RUNS:
+                # Kernel evaluation: source/build + model + measurement + conclusion,
+                # approvals and unexpected takeovers ride the Run detail directly.
+                run["evaluation"] = u.run_evaluation(agent_id, run_id, self._eval_source)
             if run["state"] in {"failed", "interrupted", "cancelled"}:
                 advice = recovery_advice(str(run.get("error_code") or ""), continuation, delivery)
                 if advice["reason_code"] or advice["missing_evidence"]:

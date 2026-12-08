@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-08",
+  "batch": [
+    "FIX-08"
+  ],
+  "source": "continuation objective: reuse the kernel evaluation contract on product Runs",
+  "status": "implemented_scoped_passed",
+  "delivery": {
+    "defect": "内核评测采集器只存在于离线脚本/文档口径，正式产品 Run 没有可复用的评测样本：源码/构建绑定、模型版本、计量、结论、费用与耗时、预期审批和意外接管无法从 Run 直接回查。",
+    "fix": [
+      "新增 domain/evaluation.py（omni-eval-run/1）：从 Run/动作/模型账本/审批/交付回执派生 measurement（provider/scripted，缺失用量保持 null）、model 版本与修订、model_calls、cost_micro、input/output_tokens、elapsed_ms、conclusion（运行/完成核验/交付）、approvals（expected/pending/denied）、unexpected_takeovers 与 safety（unknown_replay/blocked_dispatch/revoked_dispatch/false_completion）。",
+      "Run 详情终态新增 evaluation；新增 GET /agents/{id}/evaluation?limit=1..50 返回 omni-eval-summary/1（窗口内交付/失败/取消与交付率、计量分布、已知/未知费用运行数、耗时、审批、意外接管、误报完成）。",
+      "组合层把 build_id/boot_id 注入评测样本的 source 绑定，产品 Run 与离线采集器共用同一字段口径；评测只读回执，不新增迁移、不改变执行语义。"
+    ],
+    "evidence": "test_v2_evaluation：脚本 Run 的 evaluation source/build_id 与实例一致、measurement=scripted、model 版本/调用数/费用/耗时/审批可回查；未知效果中断 Run 计入 unexpected_takeover_count 且 false_completion=0；所有者汇总与 HTTP limit/禁止写方法用例通过。"
+  },
+  "verification": {
+    "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_evaluation.py agent/tests/v2/core/test_v2_engineering_delivery.py agent/tests/v2/core/test_v2_engineering_fixes.py agent/tests/v2/core/test_v2_dev_queue.py agent/tests/v2/ui/test_workweb_feature_directory.py agent/tests/v2/ui/test_workweb_api_parity.py agent/tests/v2/http/test_v2_http.py",
+    "passed": 66,
+    "failed": 0,
+    "seconds": 162.63,
+    "scope": [
+      "评测样本规则与 Run 详情",
+      "未知效果意外接管",
+      "所有者汇总与 HTTP 入口",
+      "交付/队列/HTTP 调用方与 WorkWeb 目录/API 对照守卫"
+    ]
+  },
+  "ruff": "check/format passed",
+  "remaining": [
+    "冻结源码默认离线全量一次，按用例记录失败/跳过/挂起并更新完成状态"
+  ],
+  "git": {
+    "branch": "dev-receipts",
+    "pushed": null
+  }
+}

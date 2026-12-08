@@ -597,6 +597,7 @@ async def open_instance(
             todos=TodoService(database) if capabilities is None else None,
             plan=TaskPlanService(database, clock) if capabilities is None else None,
             queue=DevQueueService(database, clock),
+            evaluation_source={"build_id": build_id, "boot_id": boot_id},
             reflections=learning.reflections if capabilities is None else None,
             delegation_enabled=capabilities is None if delegation_enabled is None else delegation_enabled,
             worker_workspace=worker_workspaces.prepare if worker_workspaces is not None else None,

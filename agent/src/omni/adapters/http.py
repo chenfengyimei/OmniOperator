@@ -742,6 +742,12 @@ def create_app(
     async def session_task_plan(agent_id: uuid.UUID, session_id: uuid.UUID, request: Request):
         return await runtime(request).application.session_task_plan(str(agent_id), str(session_id))
 
+    @router.get("/agents/{agent_id}/evaluation")
+    async def evaluation(agent_id: uuid.UUID, request: Request, limit: int = 20):
+        if not 1 <= limit <= 50:
+            raise HTTPException(status_code=422, detail="limit must be between 1 and 50")
+        return await runtime(request).application.evaluation(str(agent_id), limit=limit)
+
     @router.get("/agents/{agent_id}/dev-queue")
     async def dev_queue(agent_id: uuid.UUID, request: Request, limit: int = 20):
         if not 1 <= limit <= 40:
