@@ -15,7 +15,20 @@ from . import FeatureBinding, FeatureContext
 
 
 def host_identity() -> str:
-    return os.environ.get("USERNAME") or os.environ.get("USER") or getpass.getuser() or "unknown"
+    """A stable local user label; stripped service/service-task environments may lack it.
+
+    ``getpass.getuser`` falls back to ``import pwd`` when LOGNAME/USER/LNAME/USERNAME
+    are all unset, which raises ``ModuleNotFoundError`` on Windows. Startup must not
+    depend on an environment variable being present, so every lookup stays guarded.
+    """
+    for name in ("USERNAME", "USER", "LOGNAME"):
+        value = os.environ.get(name)
+        if value:
+            return value
+    try:
+        return getpass.getuser()
+    except (ImportError, KeyError, OSError):
+        return "unknown"
 
 
 def isolation_backend(context: FeatureContext) -> IsolationBackendPort:

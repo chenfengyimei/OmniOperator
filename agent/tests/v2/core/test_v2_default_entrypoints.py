@@ -1,6 +1,7 @@
 """Default V2 commands and module entry preserve isolated homes, failure codes and explicit V1 fallback."""
 
 import json
+import os
 import subprocess
 import sys
 import tomllib
@@ -95,6 +96,27 @@ assert not any(n=='omni.bootstrap' or n.startswith(('omni.channels.','omni.memor
         text=True,
         timeout=180,
         check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["initialized"]
+
+
+def test_default_module_starts_without_user_environment(tmp_path):
+    """Service-like environments may not export USERNAME; startup must not fail."""
+    home = tmp_path / "home"
+    stripped = {
+        key: value
+        for key, value in os.environ.items()
+        if key not in {"USERNAME", "USER", "LOGNAME", "USERPROFILE", "HOME", "HOMEDRIVE", "HOMEPATH"}
+    }
+    result = subprocess.run(
+        [sys.executable, "-m", "omni", "--home", str(home), "init"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=180,
+        check=False,
+        env=stripped,
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["initialized"]

@@ -177,6 +177,29 @@ def _walk(root: Path, *, python_only: bool = False, source_assets: bool = False)
     return sorted(result)
 
 
+def _user_name() -> str:
+    """Best-effort local user label; service accounts may run without USERNAME."""
+    for name in ("USERNAME", "USER", "LOGNAME"):
+        value = os.environ.get(name)
+        if value:
+            return value
+    try:
+        return getpass.getuser()
+    except (ImportError, KeyError, OSError):
+        return "unknown"
+
+
+def _home_directory() -> str:
+    """The current home for the deployment plan; never requirements for a writable env."""
+    configured = os.environ.get("USERPROFILE") or os.environ.get("HOME")
+    if configured:
+        return str(Path(configured).absolute())
+    try:
+        return str(Path.home().absolute())
+    except (RuntimeError, KeyError, OSError):
+        return str(Path.cwd().absolute())
+
+
 def _principal() -> Record:
     if os.name != "nt":
         identity = str(os.getuid())
@@ -221,7 +244,7 @@ def _principal() -> Record:
                 kernel.LocalFree(text)
         finally:
             kernel.CloseHandle(token)
-    return {"name": getpass.getuser(), "id": identity, "home": str(Path.home().absolute())}
+    return {"name": _user_name(), "id": identity, "home": _home_directory()}
 
 
 def _python() -> Record:
