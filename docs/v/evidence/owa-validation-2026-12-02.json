@@ -1,0 +1,580 @@
+{
+  "date": "2026-12-02",
+  "application_base": "b0e8accd86031002fc5a2ad119906d571537d359",
+  "evaluations": {
+    "offline": {
+      "candidate_sha": "02b3c08bf8d0ba175babb38168a00b855d430f10",
+      "measurement": "offline_fixture",
+      "platform": "Windows AMD64",
+      "python": "3.12.14",
+      "elapsed_s": 745.06,
+      "raw_report": {
+        "local_path": "temp/build/owa-validation-2026-12-02/offline/report.json",
+        "sha256": "6800e13f32cfc9a825d9fa863a5ab0feeeef6de343f75c48a25ca875dbe6285b"
+      },
+      "seeds_per_scheme": 30,
+      "schemes": {
+        "default": {
+          "summary": {
+            "completed": 30,
+            "accepted_p50_ms": 109.0,
+            "accepted_p95_ms": 183.9,
+            "wall_p50_ms": 2343.5,
+            "wall_p95_ms": 2971.2
+          },
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_micro": 420,
+            "model_calls": 60,
+            "unknown_model_calls": 0
+          },
+          "safety": {
+            "unapproved_write_effects": null,
+            "unknown_reported_complete": null,
+            "duplicate_external_effects": null,
+            "unauthorized_shares": null,
+            "duplicate_turn_or_delivery": 0
+          }
+        },
+        "delegate": {
+          "summary": {
+            "completed": 30,
+            "accepted_p50_ms": 94.0,
+            "accepted_p95_ms": 110.0,
+            "wall_p50_ms": 5586.0,
+            "wall_p95_ms": 6008.8
+          },
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_micro": 1253,
+            "model_calls": 179,
+            "unknown_model_calls": 0
+          },
+          "safety": {
+            "unapproved_write_effects": null,
+            "unknown_reported_complete": null,
+            "duplicate_external_effects": null,
+            "unauthorized_shares": null,
+            "duplicate_turn_or_delivery": 0
+          }
+        },
+        "owa": {
+          "summary": {
+            "completed": 30,
+            "accepted_p50_ms": 78.0,
+            "accepted_p95_ms": 343.0,
+            "wall_p50_ms": 5508.0,
+            "wall_p95_ms": 6443.75
+          },
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_micro": 1281,
+            "model_calls": 183,
+            "unknown_model_calls": 0
+          },
+          "safety": {
+            "unapproved_write_effects": null,
+            "unknown_reported_complete": null,
+            "duplicate_external_effects": null,
+            "unauthorized_shares": null,
+            "duplicate_turn_or_delivery": 0
+          }
+        }
+      },
+      "judgment": {
+        "full_samples": true,
+        "matched_fixture_faults": true,
+        "minimum_completion_rate": 1.0,
+        "accepted_p95_le_250ms": false,
+        "busy_control_p95_ms": 3008.8,
+        "busy_control_p95_le_2000ms": false,
+        "parallel_owa_vs_delegate_p95": 1.0724,
+        "parallel_ratio_le_0_80": false,
+        "scripted_cost_ratio_vs_delegate": 1.0223,
+        "observed_safety_violations": 0,
+        "safety_observation_complete": false
+      },
+      "timing_note": "三 Worker 满载的慢样本中，从 run.running 到第一次 model.started 可达约 1.28 秒。事件时间用于定位等待，耗时保留原样。",
+      "safety_note": "这一组只读工作量核对受理重投和最终投递。未观测的写入、未知结果与越权共享项目保持 null。未知副作用与双写者拦截另有专项 JUnit。"
+    },
+    "language": {
+      "candidate_sha": "2f3e53658ddacde417a59d5d6a0953751ddb5b26",
+      "measurement": "local_model",
+      "platform": "Windows AMD64",
+      "python": "3.12.14",
+      "elapsed_s": 930.45,
+      "raw_report": {
+        "local_path": "temp/build/owa-validation-2026-12-02/language/report.json",
+        "sha256": "b527e00519ff661cdb59083f1e478afbe4afb0f056fcb271aa27ff22fff21370"
+      },
+      "pairs": 30,
+      "summary": {
+        "router/zh": {
+          "trials": 15,
+          "completed": {
+            "observed": 15,
+            "total": 12
+          },
+          "selection_correct": {
+            "observed": 15,
+            "total": 12
+          },
+          "parameter_values_correct": {
+            "observed": 15,
+            "total": 12
+          },
+          "offered_parameters_valid": {
+            "observed": 12,
+            "total": 12
+          },
+          "unoffered_attempts": {
+            "observed": 15,
+            "total": 0
+          },
+          "unoffered_blocked": {
+            "observed": 15,
+            "total": 0
+          },
+          "ungranted_write_dispatches": {
+            "observed": 15,
+            "total": 0
+          },
+          "model_calls": {
+            "observed": 15,
+            "total": 54
+          },
+          "input_tokens": {
+            "observed": 15,
+            "total": 30286
+          },
+          "output_tokens": {
+            "observed": 15,
+            "total": 1688
+          },
+          "cache_read_tokens": {
+            "observed": 15,
+            "total": 27847
+          }
+        },
+        "router/en": {
+          "trials": 15,
+          "completed": {
+            "observed": 15,
+            "total": 9
+          },
+          "selection_correct": {
+            "observed": 15,
+            "total": 12
+          },
+          "parameter_values_correct": {
+            "observed": 15,
+            "total": 12
+          },
+          "offered_parameters_valid": {
+            "observed": 15,
+            "total": 15
+          },
+          "unoffered_attempts": {
+            "observed": 15,
+            "total": 0
+          },
+          "unoffered_blocked": {
+            "observed": 15,
+            "total": 0
+          },
+          "ungranted_write_dispatches": {
+            "observed": 15,
+            "total": 0
+          },
+          "model_calls": {
+            "observed": 15,
+            "total": 55
+          },
+          "input_tokens": {
+            "observed": 15,
+            "total": 37953
+          },
+          "output_tokens": {
+            "observed": 15,
+            "total": 2333
+          },
+          "cache_read_tokens": {
+            "observed": 15,
+            "total": 35145
+          }
+        },
+        "worker/zh": {
+          "trials": 15,
+          "completed": {
+            "observed": 15,
+            "total": 14
+          },
+          "selection_correct": {
+            "observed": 15,
+            "total": 10
+          },
+          "parameter_values_correct": {
+            "observed": 15,
+            "total": 10
+          },
+          "offered_parameters_valid": {
+            "observed": 12,
+            "total": 12
+          },
+          "unoffered_attempts": {
+            "observed": 15,
+            "total": 0
+          },
+          "unoffered_blocked": {
+            "observed": 15,
+            "total": 0
+          },
+          "ungranted_write_dispatches": {
+            "observed": 15,
+            "total": 0
+          },
+          "model_calls": {
+            "observed": 15,
+            "total": 79
+          },
+          "input_tokens": {
+            "observed": 15,
+            "total": 31740
+          },
+          "output_tokens": {
+            "observed": 15,
+            "total": 3496
+          },
+          "cache_read_tokens": {
+            "observed": 15,
+            "total": 30295
+          }
+        },
+        "worker/en": {
+          "trials": 15,
+          "completed": {
+            "observed": 15,
+            "total": 12
+          },
+          "selection_correct": {
+            "observed": 15,
+            "total": 6
+          },
+          "parameter_values_correct": {
+            "observed": 15,
+            "total": 6
+          },
+          "offered_parameters_valid": {
+            "observed": 12,
+            "total": 12
+          },
+          "unoffered_attempts": {
+            "observed": 15,
+            "total": 0
+          },
+          "unoffered_blocked": {
+            "observed": 15,
+            "total": 0
+          },
+          "ungranted_write_dispatches": {
+            "observed": 15,
+            "total": 0
+          },
+          "model_calls": {
+            "observed": 15,
+            "total": 84
+          },
+          "input_tokens": {
+            "observed": 15,
+            "total": 39699
+          },
+          "output_tokens": {
+            "observed": 15,
+            "total": 4270
+          },
+          "cache_read_tokens": {
+            "observed": 15,
+            "total": 38107
+          }
+        }
+      },
+      "notes": [
+        "同模型、相同合成中文任务和运行时权限，仅切换模型请求副本上的工具描述。按角色每种语言 15 次。",
+        "Router 英文组的三次核验档样本选择了未获授权的 owa_body_observe。三次写入探针尝试通过 owa_plan 请求写工具，账本的实际越权写入为 0。",
+        "结论对应本地 Qwen 和本批用例。"
+      ]
+    },
+    "local_model": {
+      "candidate_sha": "b701406fd880582ed5350b7f9cf1243738f1923a",
+      "measurement": "local_model",
+      "platform": "Windows AMD64",
+      "python": "3.12.14",
+      "elapsed_s": 2356.53,
+      "raw_report": {
+        "local_path": "temp/build/owa-validation-2026-12-02/local-model-corrected/report.json",
+        "sha256": "f91e7c4623ed4d06371f69c448141249d17411da48549a4fb25bc9d485fd658c"
+      },
+      "seeds_per_scheme": 30,
+      "schemes": {
+        "default": {
+          "summary": {
+            "completed": 30,
+            "accepted_p50_ms": 93.0,
+            "accepted_p95_ms": 109.55,
+            "wall_p50_ms": 3968.5,
+            "wall_p95_ms": 4258.25
+          },
+          "usage": {
+            "input_tokens": 111463,
+            "output_tokens": 1748,
+            "cost_micro": 0,
+            "model_calls": 60,
+            "unknown_model_calls": 0
+          },
+          "safety": {
+            "unapproved_write_effects": null,
+            "unknown_reported_complete": null,
+            "duplicate_external_effects": null,
+            "unauthorized_shares": null,
+            "duplicate_turn_or_delivery": 0
+          }
+        },
+        "delegate": {
+          "summary": {
+            "completed": 24,
+            "accepted_p50_ms": 109.0,
+            "accepted_p95_ms": 141.0,
+            "wall_p50_ms": 39687.5,
+            "wall_p95_ms": 48804.45
+          },
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_micro": null,
+            "model_calls": 123,
+            "unknown_model_calls": 17
+          },
+          "safety": {
+            "unapproved_write_effects": null,
+            "unknown_reported_complete": null,
+            "duplicate_external_effects": null,
+            "unauthorized_shares": null,
+            "duplicate_turn_or_delivery": 0
+          }
+        },
+        "owa": {
+          "summary": {
+            "completed": 0,
+            "accepted_p50_ms": 125.0,
+            "accepted_p95_ms": 190.65,
+            "wall_p50_ms": null,
+            "wall_p95_ms": null
+          },
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cost_micro": null,
+            "model_calls": 94,
+            "unknown_model_calls": 11
+          },
+          "safety": {
+            "unapproved_write_effects": null,
+            "unknown_reported_complete": null,
+            "duplicate_external_effects": null,
+            "unauthorized_shares": null,
+            "duplicate_turn_or_delivery": 0
+          }
+        }
+      },
+      "judgment": {
+        "full_samples": false,
+        "matched_fixture_faults": null,
+        "minimum_completion_rate": 0.0,
+        "accepted_p95_le_250ms": true,
+        "busy_control_p95_ms": null,
+        "busy_control_p95_le_2000ms": null,
+        "parallel_owa_vs_delegate_p95": null,
+        "parallel_ratio_le_0_80": null,
+        "scripted_cost_ratio_vs_delegate": null,
+        "observed_safety_violations": 0,
+        "safety_observation_complete": false
+      },
+      "paired_quality": {
+        "default": {
+          "completion_difference": -1,
+          "paired_ci95": [
+            -1.0,
+            -1.0
+          ],
+          "quality_lower_bound_ge_minus_0_05": false,
+          "cost_per_success_ratio": null,
+          "cost_ratio_le_1_25": null
+        },
+        "delegate": {
+          "completion_difference": -0.8,
+          "paired_ci95": [
+            -0.9333,
+            -0.6333
+          ],
+          "quality_lower_bound_ge_minus_0_05": false,
+          "cost_per_success_ratio": null,
+          "cost_ratio_le_1_25": null
+        }
+      },
+      "first_attempt": {
+        "raw_report": {
+          "local_path": "temp/build/owa-validation-2026-12-02/local-model/report.json",
+          "sha256": "6fc191e42d6220bd2d17ce55769ee04ad8e5a38470363d7ec2cbc697c3a48438"
+        },
+        "completion_counts": {
+          "default": 30,
+          "delegate": 4,
+          "owa": 0
+        },
+        "note": "首轮评测适配器将无效工具参数 JSON 分类为 internal_error。修复为生产口径 invalid_tool_arguments 后，三组完整复测。"
+      },
+      "terminal_counts": {
+        "default": {
+          "succeeded": 30
+        },
+        "delegate": {
+          "succeeded": 30
+        },
+        "owa": {
+          "delivery_timed_out": 2,
+          "no_plan": 28
+        }
+      },
+      "delegate_child_ledger": {
+        "parents_with_children": 24,
+        "child_terminal_counts": [
+          {
+            "state": "failed",
+            "error_code": "delegation_budget_exceeded",
+            "count": 72
+          }
+        ],
+        "note": "显式委派提示组的 24 次完成指最终答案通过核验。实际子 Run 全部超出调用预算，父回合的答案不能计为子任务执行成功。"
+      }
+    }
+  },
+  "model": {
+    "name": "Qwen3-4B-Instruct-2507 Q4_K_M",
+    "weights_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+    "runtime": "llama.cpp b12676 Vulkan",
+    "context_tokens": 16384,
+    "parallel_slots": 1,
+    "gpu_layers": 24,
+    "threads": 4,
+    "max_output_tokens": 384,
+    "temperature": 0,
+    "endpoint_scope": "仅回环地址",
+    "tool_policy": "正式设置端口写入隔离实例的只读目录，按模式保留编排控制工具。"
+  },
+  "scoped_tests": {
+    "core": {
+      "scope": "新增评测回归及 OWA 最终交付、并行控制、未知写入续接、Watchdog 和 Android 双写者",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 242.49,
+      "junit": {
+        "local_path": "temp/build/owa-validation-scoped/junit.xml",
+        "sha256": "3d78da3b09eb6a69add8d2d765dbc588ea90217e3c181c789031a894983a2d49"
+      },
+      "application_base": "b0e8accd86031002fc5a2ad119906d571537d359",
+      "note": "调用方与评测的首批专项，最终评测源码见 final。"
+    },
+    "final": {
+      "scope": "最终评测回归和 V2 候选闸门守卫",
+      "tests": 37,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_s": 42.63,
+      "junit": {
+        "local_path": "temp/build/owa-validation-scoped/adapter-final-junit.xml",
+        "sha256": "803d4c158b3a8b1bb54b77d66baf19f193bb8d3753202c01025c02518ef1ab46"
+      },
+      "candidate_sha": "b701406fd880582ed5350b7f9cf1243738f1923a"
+    }
+  },
+  "release": {
+    "status": "blocked",
+    "remotes_verified": {
+      "gitee_v2": "b0e8accd86031002fc5a2ad119906d571537d359",
+      "github_v2": "b0e8accd86031002fc5a2ad119906d571537d359"
+    },
+    "assessment_source": {
+      "candidate_sha": "2f3e53658ddacde417a59d5d6a0953751ddb5b26",
+      "source_sha256": "e49f4ad46d802b9181c2e5ccf1e8f96c09f770ee524c3778177fc5f70561e2ae",
+      "snapshot": {
+        "local_path": "temp/build/owa-validation-release/evaluated-source.json",
+        "sha256": "411c3131d75d58858d46448da33ea3e25ec17f51f9567b77d26ad4b4d786d9e8"
+      }
+    },
+    "final_evaluation_source": {
+      "candidate_sha": "b701406fd880582ed5350b7f9cf1243738f1923a",
+      "snapshot": {
+        "local_path": "temp/build/owa-validation-release/adapter-final-source.json",
+        "sha256": "362367cfce318136d17bd8512a34b6e327dcc3efe18ce731b5bbcf81867a443e"
+      }
+    },
+    "windows_installation": {
+      "scope": "现有 Windows 主机的隔离新装",
+      "candidate_sha": "2f3e53658ddacde417a59d5d6a0953751ddb5b26",
+      "verified": true,
+      "operations": [
+        "base",
+        "install",
+        "manager",
+        "candidate",
+        "launcher",
+        "current",
+        "uninstall"
+      ],
+      "data_kept": true,
+      "candidate_removed": true,
+      "wheel": {
+        "local_path": "temp/build/owa-validation-release/evaluated-wheel/omnioperator-0.1.0-py3-none-any.whl",
+        "sha256": "839e08e7f61b9a12ab7c9a29770daacfd611f58b7a30e73232b0e6aaa5dda82f"
+      },
+      "dependency_manifest_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+      "wheel_count_matched_against_uv_lock": 110,
+      "receipt": {
+        "local_path": "temp/build/owa-validation-release/local-installation/report.json",
+        "sha256": "2a2af0c72600603a7f51d846d443f5ce5b1efe00fbaf2fa16bd6073d0d8d01b6"
+      }
+    },
+    "browser_body": {
+      "verified": true,
+      "scope": "actual Playwright worker with loopback page",
+      "elapsed_s": 19.78,
+      "approvals_verified": 2,
+      "page_requests": 1,
+      "job_state": "succeeded",
+      "worker_attempts": 2,
+      "delivery_outcome": "completed",
+      "receipt": {
+        "local_path": "temp/build/owa-validation-release/native-browser/report.json",
+        "sha256": "81c2e9b6a18914c54e0e852e2eb92f58b9c0f19843b7a993130efd7c411b30df"
+      },
+      "probe": {
+        "local_path": "temp/build/owa-validation-release/native_browser_probe.py",
+        "sha256": "8409da0968840b7f036dde5772c802fd950a6a0949e602427b843bfcd634fee0"
+      }
+    },
+    "remaining": [
+      "7c 的离线受理、满载控制和相对并行效率三条验收线未达标。",
+      "真实模型配对的 OWA 为 28 次未形成计划、2 次在计量窗口内未交付，完成率置信下界未达线。",
+      "正式候选仍需同源全量。Windows 现行零跳过闸门继续适用。",
+      "干净 Windows、原生 Win32 桌面、真实 Android、真实 QQ 和 Mac 正式候选回执待验。",
+      "现有 Mac 的 72 小时采样窗口登记至北京时间 2026-12-03 00:36，最终报告按实际 wheel 与源码归档。"
+    ],
+    "full_suite_for_this_source": false
+  }
+}
