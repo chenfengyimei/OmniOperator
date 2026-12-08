@@ -21,8 +21,9 @@ def source_files(root: Path) -> list[Path]:
     source = source_root(root)
     if source.is_symlink() or source.is_junction() or not source.resolve().is_relative_to(root.resolve()):
         raise ValueError("源码根不能为链接")
-    assets = web_root(root)
-    roots = [source] + ([assets] if assets.exists() and not assets.is_relative_to(source) else [])
+    workweb = root / "WorkWeb/ui"
+    assets = (workweb, root / "web/ui", root / "web/vendor") if workweb.is_dir() else (web_root(root),)
+    roots = [source, *(path for path in assets if path.exists() and not path.is_relative_to(source))]
     files = []
     for base in roots:
         if base.is_symlink() or base.is_junction() or not base.resolve().is_relative_to(root.resolve()):
@@ -30,7 +31,10 @@ def source_files(root: Path) -> list[Path]:
         for path in base.rglob("*"):
             if (
                 not path.is_file()
-                or path.suffix not in {".py", ".ps1", ".cs", ".swift", ".c", ".h", ".html", ".js", ".css"}
+                or (
+                    path.suffix not in {".py", ".ps1", ".cs", ".swift", ".c", ".h", ".html", ".js", ".css"}
+                    and path != workweb / "feature-directory.json"
+                )
                 or any(part in {"__pycache__", "node_modules", ".build", ".swiftpm"} for part in path.parts)
             ):
                 continue
@@ -290,11 +294,7 @@ def build_index(root: Path = PROJECT_ROOT) -> dict:
     digest = hashlib.sha256()
     for path in source_files(root):
         relative = path.relative_to(root).as_posix()
-        local = (
-            path.relative_to(source).as_posix()
-            if path.is_relative_to(source)
-            else "web/" + path.relative_to(web_root(root)).as_posix()
-        )
+        local = path.relative_to(source).as_posix() if path.is_relative_to(source) else relative
         if local.startswith("channels/web_static/"):
             local = "web/" + local.removeprefix("channels/web_static/")
         owner = classify(local)

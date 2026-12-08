@@ -1,18 +1,18 @@
 {
-  "version": 37,
-  "updated_at": "2026-12-05",
+  "version": 38,
+  "updated_at": "2026-12-08",
   "baseline": {
-    "head": "9ee988d0c049b9fcafc309694fb0f1a73bd0e042",
-    "branch": "master",
+    "head": "0bd67365036e196148569ab8bfc61f13ac75f334",
+    "branch": "v2",
     "v2_pages": 26,
     "v2_domains": 28,
-    "openapi_paths": 223,
-    "openapi_operations": 274
+    "openapi_paths": 250,
+    "openapi_operations": 308
   },
   "notes": [
     "本清单只含公开功能定义。实例对象、权限和实际数据由真实请求提供，清单里不出现任何实例标识或凭据。",
     "登记粒度是一个用户意图或一个协议消费者。同一端点承载多个意图时拆成多条，每条各有自己的字段、合同和回读。",
-    "reach 取值：native 真实已接、readonly 只读、legacy 借用旧 V2 入口、missing_control 缺控件、missing_contract 缺合同、offline 离线维护。",
+    "reach 取值：native 真实已接、readonly 只读、missing_control 缺控件、missing_contract 缺合同、offline 离线维护。",
     "target 写用户将来点得到的位置。尚未呈现时写目标页名，不写未实现的定位。",
     "细分字段随各开发卡逐行补齐；未知保持待验，不填猜测值。"
   ],
@@ -26,11 +26,6 @@
       "id": "readonly",
       "name": "只读",
       "meaning": "WorkWeb 能显示数据，但没有写入控件。"
-    },
-    {
-      "id": "legacy",
-      "name": "借用旧 V2 入口",
-      "meaning": "WorkWeb 内没有控件，正式旧工作台（/）有可用控件。"
     },
     {
       "id": "missing_control",
@@ -10488,11 +10483,6 @@
       "meaning": "WorkWeb 能显示同一对象，但没有写入控件。"
     },
     {
-      "id": "legacy",
-      "name": "旧页过渡",
-      "meaning": "旧 V2 工作台有完整原生页，给出准确页面。"
-    },
-    {
       "id": "offline",
       "name": "离线维护",
       "meaning": "本机命令或人工步骤，给出操作条件与结果核对。"
@@ -10516,107 +10506,133 @@
   "legacy_pages": [
     {
       "id": "action-reviews",
-      "name": "动作核查"
+      "name": "动作核查",
+      "feature": "chat.action_review"
     },
     {
       "id": "android",
-      "name": "安卓设备"
+      "name": "安卓设备",
+      "feature": "android.access"
     },
     {
       "id": "audit",
-      "name": "审计记录"
+      "name": "审计记录",
+      "feature": "audit.list"
     },
     {
       "id": "bilibili",
-      "name": "B站"
+      "name": "B站",
+      "feature": "bilibili.profiles"
     },
     {
       "id": "capabilities",
-      "name": "能力"
+      "name": "能力",
+      "feature": "capabilities.summary"
     },
     {
       "id": "chat",
-      "name": "对话"
+      "name": "对话",
+      "feature": null
     },
     {
       "id": "context",
-      "name": "上下文系统"
+      "name": "上下文系统",
+      "feature": "chat.context"
     },
     {
       "id": "deliveries",
-      "name": "持久投递"
+      "name": "持久投递",
+      "feature": "deliveries.channels"
     },
     {
       "id": "desktop",
-      "name": "桌面能力"
+      "name": "桌面能力",
+      "feature": "desktop.observe"
     },
     {
       "id": "documents",
-      "name": "来源文档"
+      "name": "来源文档",
+      "feature": "documents.list"
     },
     {
       "id": "extensions",
-      "name": "可信插件"
+      "name": "可信插件",
+      "feature": "extensions.list"
     },
     {
       "id": "logs",
-      "name": "诊断日志"
+      "name": "诊断日志",
+      "feature": "logs.run_events"
     },
     {
       "id": "mcp",
-      "name": "MCP"
+      "name": "MCP",
+      "feature": "mcp.servers"
     },
     {
       "id": "media",
-      "name": "媒体"
+      "name": "媒体",
+      "feature": "media.sources"
     },
     {
       "id": "memory",
-      "name": "记忆系统"
+      "name": "记忆系统",
+      "feature": "memory.list"
     },
     {
       "id": "models",
-      "name": "模型接入"
+      "name": "模型接入",
+      "feature": "models.template"
     },
     {
       "id": "objects",
-      "name": "文件"
+      "name": "文件",
+      "feature": "objects.list"
     },
     {
       "id": "people",
-      "name": "人物与档案"
+      "name": "人物与档案",
+      "feature": "people.list"
     },
     {
       "id": "persona-growth",
-      "name": "人格成长"
+      "name": "人格成长",
+      "feature": "persona_growth.view"
     },
     {
       "id": "qq",
-      "name": "QQ 通道"
+      "name": "QQ 通道",
+      "feature": "qq.bindings"
     },
     {
       "id": "reflections",
-      "name": "反思信笺"
+      "name": "反思信笺",
+      "feature": "reflections.list"
     },
     {
       "id": "schedules",
-      "name": "持久调度"
+      "name": "持久调度",
+      "feature": "schedules.list"
     },
     {
       "id": "settings",
-      "name": "设置"
+      "name": "设置",
+      "feature": "settings.runtime"
     },
     {
       "id": "skills",
-      "name": "技能系统"
+      "name": "技能系统",
+      "feature": "skills.list"
     },
     {
       "id": "terminals",
-      "name": "所有者终端"
+      "name": "所有者终端",
+      "feature": "terminals.sessions"
     },
     {
       "id": "tokens",
-      "name": "令牌"
+      "name": "令牌",
+      "feature": "tokens.sessions"
     }
   ]
 }

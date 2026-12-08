@@ -11,9 +11,7 @@
     "version": "V2",
     "purpose": "为当前 Agent 登记可信 Python 包，按包指纹和工具授权，在受管宿主调用。",
     "impact": "授权变化会影响新回合的目录、历史回合的绑定、逐次批准和宿主回收。",
-    "pages": [
-      "extensions"
-    ],
+    "pages": [],
     "related": [
       "v1-plugins",
       "skills",
@@ -39,7 +37,8 @@
         "agent/src/omni/composition/features/extensions.py#install_extensions"
       ],
       "ui": [
-        "web/ui/v2/extensions.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "contracts": [
         "docs/v/reference/EXTENDING.md"
@@ -48,7 +47,7 @@
         "agent/tests/v2/integrations/test_v2_extension_example.py",
         "agent/tests/v2/http/test_v2_extensions_http.py",
         "agent/tests/v2/integrations/test_v2_extensions.py",
-        "agent/tests/v2/ui/test_v2_extension_market_ui.py"
+        "agent/tests/v2/ui/test_workweb_extensions.py"
       ],
       "examples": [
         "agent/examples/extensions/text-summary/extension.json",
@@ -68,9 +67,7 @@
     "version": "V2",
     "purpose": "编辑、导入、启用与回滚工作方法，按回合固定使用的修订。",
     "impact": "编辑和回滚会改变当前修订、显式启用所需的指纹以及后续回合的技能目录。",
-    "pages": [
-      "skills"
-    ],
+    "pages": [],
     "related": [
       "learning",
       "extensions"
@@ -93,7 +90,8 @@
         "agent/src/omni/composition/features/skills.py#install_skills"
       ],
       "ui": [
-        "web/ui/v2/skills.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "contracts": [
         "docs/v/reference/EXTENDING.md"
@@ -101,7 +99,7 @@
       "tests": [
         "agent/tests/v2/http/test_v2_skills_http.py",
         "agent/tests/v2/integrations/test_v2_skills.py",
-        "agent/tests/v2/ui/test_v2_skills_ui.py"
+        "agent/tests/v2/ui/test_workweb_skills.py"
       ]
     }
   },
@@ -144,8 +142,8 @@
         "agent/src/omni/composition/features/catalog.py"
       ],
       "ui": [
-        "web/ui/v2/android.js",
-        "web/ui/v2/android-unicode.js"
+        "WorkWeb/ui/panels/android.js",
+        "WorkWeb/ui/panels/android-unicode.js"
       ],
       "contracts": [
         "docs/v/reference/ANDROID.md"
@@ -153,7 +151,7 @@
       "tests": [
         "agent/tests/v2/http/test_v2_android_http.py",
         "agent/tests/v2/integrations/test_v2_android.py",
-        "agent/tests/v2/ui/test_v2_android_ui.py"
+        "agent/tests/v2/ui/test_workweb_devices.py"
       ]
     }
   },
@@ -169,9 +167,7 @@
     "version": "V2",
     "purpose": "连接独立服务并发现目录，按工具审阅、授权和调用。",
     "impact": "目录或传输变更影响工具快照、OAuth、调用记录和断开回收。",
-    "pages": [
-      "mcp"
-    ],
+    "pages": [],
     "related": [
       "extensions"
     ],
@@ -195,7 +191,8 @@
         "agent/src/omni/composition/features/mcp.py#install_mcp"
       ],
       "ui": [
-        "web/ui/v2/mcp.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "contracts": [
         "docs/v/reference/EXTENDING.md",
@@ -204,7 +201,7 @@
       "tests": [
         "agent/tests/v2/integrations/test_v2_mcp.py",
         "agent/tests/v2/integrations/test_v2_mcp_flow.py",
-        "agent/tests/v2/ui/test_v2_mcp_ui.py"
+        "agent/tests/v2/ui/test_workweb_mcp.py"
       ]
     }
   },
@@ -227,7 +224,10 @@
     "purpose": "接收回合，组装工具、模型调用与动作审批，记录结果。",
     "impact": "影响所有回合提交方，以及运行状态、预算与取消处理。",
     "pages": [
-      "chat"
+      "conversation",
+      "activity",
+      "approvals",
+      "tasks"
     ],
     "related": [],
     "refs": {
@@ -251,8 +251,8 @@
         "agent/src/omni/composition/capabilities.py#builtin_plugins"
       ],
       "ui": [
-        "web/ui/v2/main.js",
-        "web/ui/v2/model-output.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/api.js"
       ],
       "contracts": [
         "docs/v/reference/KERNEL.md",
@@ -265,7 +265,8 @@
         "agent/tests/v2/http/test_v2_http.py",
         "agent/tests/v2/core/test_v2_kernel_evolution.py",
         "agent/tests/v2/core/test_v2_kernel_restart.py",
-        "agent/tests/test_kernel_eval.py"
+        "agent/tests/test_kernel_eval.py",
+        "agent/tests/v2/ui/test_workweb_ui.py#test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back"
       ],
       "examples": [
         "agent/scripts/eval_kernel.py#score",
@@ -286,7 +287,10 @@
     "version": "V2",
     "purpose": "将所有者 Web 回合关联到 Ticket，在启用模式中从固定的私有主会话规划和查询 Worker。",
     "impact": "变更影响 Web 请求幂等、授权来源、主会话隔离、Worker 依赖、写入批准与取消。",
-    "pages": [],
+    "pages": [
+      "workers",
+      "tickets"
+    ],
     "related": [
       "kernel",
       "schedules",
@@ -354,7 +358,11 @@
         "agent/tests/v2/http/test_v2_omniweave_jobs.py",
         "agent/tests/v2/core/test_v2_omniweave_migration.py",
         "agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py",
-        "agent/tests/v2/ui/test_v2_agents_ui.py"
+        "agent/tests/v2/ui/test_workweb_tickets.py"
+      ],
+      "ui": [
+        "WorkWeb/ui/ticket-page.js",
+        "WorkWeb/ui/work-pages.js"
       ]
     }
   },
@@ -393,12 +401,13 @@
         "agent/src/omni/composition/instance.py#open_instance"
       ],
       "ui": [
-        "web/ui/v2/main.js"
+        "WorkWeb/ui/work-pages.js"
       ],
       "tests": [
         "agent/tests/v2/core/test_v2_context.py",
         "agent/tests/v2/core/test_v2_context_faults.py",
-        "agent/tests/v2/core/test_v2_run_compaction.py"
+        "agent/tests/v2/core/test_v2_run_compaction.py",
+        "agent/tests/v2/ui/test_workweb_context_page.py"
       ],
       "contracts": [
         "docs/v/reference/KERNEL.md"
@@ -423,8 +432,7 @@
     "purpose": "配置模型档案、连接与路由，向运行内核提供模型调用。",
     "impact": "变更需同时验证配置修订、连接探测和模型选择。",
     "pages": [
-      "models",
-      "settings"
+      "configurations"
     ],
     "related": [],
     "refs": {
@@ -449,14 +457,14 @@
         "agent/src/omni/composition/features/configurations.py#install_configurations"
       ],
       "ui": [
-        "web/ui/v2/models.js",
-        "web/ui/v2/configuration.js",
-        "web/ui/v2/routing.js"
+        "WorkWeb/ui/panels/model-presets.js",
+        "WorkWeb/ui/configuration-page.js",
+        "WorkWeb/ui/app.js"
       ],
       "tests": [
         "agent/tests/v2/http/test_v2_configuration_http.py",
         "agent/tests/v2/core/test_v2_provider_plugins.py",
-        "agent/tests/v2/ui/test_v2_models_ui.py"
+        "agent/tests/v2/ui/test_workweb_model_setup.py"
       ],
       "contracts": [
         "docs/v/reference/KERNEL.md"
@@ -466,18 +474,37 @@
   {
     "id": "credentials",
     "name": "凭据与授权核查",
-    "aliases": ["凭据", "credential", "授权代次", "凭据撤权"],
+    "aliases": [
+      "凭据",
+      "credential",
+      "授权代次",
+      "凭据撤权"
+    ],
     "version": "V2",
     "purpose": "登记和更新实例凭据，按授权代次核查活动。",
     "impact": "凭据修改影响模型、渠道和投递。撤权时须核对在途动作及未知结果。",
     "pages": [],
-    "related": ["models"],
+    "related": [
+      "models"
+    ],
     "refs": {
-      "entry": ["agent/src/omni/adapters/http_routes/credentials.py#credentials_router"],
-      "application": ["agent/src/omni/application/credentials.py"],
-      "adapters": ["agent/src/omni/adapters/credentials.py", "agent/src/omni/adapters/native_credentials.py"],
-      "composition": ["agent/src/omni/composition/features/credentials.py#install_credentials"],
-      "tests": ["agent/tests/v2/core/test_v2_credential_authority.py", "agent/tests/v2/core/test_v2_credentials.py"]
+      "entry": [
+        "agent/src/omni/adapters/http_routes/credentials.py#credentials_router"
+      ],
+      "application": [
+        "agent/src/omni/application/credentials.py"
+      ],
+      "adapters": [
+        "agent/src/omni/adapters/credentials.py",
+        "agent/src/omni/adapters/native_credentials.py"
+      ],
+      "composition": [
+        "agent/src/omni/composition/features/credentials.py#install_credentials"
+      ],
+      "tests": [
+        "agent/tests/v2/core/test_v2_credential_authority.py",
+        "agent/tests/v2/core/test_v2_credentials.py"
+      ]
     }
   },
   {
@@ -491,9 +518,7 @@
     "version": "V2",
     "purpose": "审阅记忆、整理候选、语义关联和擦除。",
     "impact": "影响回合记忆读取、检索与所有者的批准决定。",
-    "pages": [
-      "memory"
-    ],
+    "pages": [],
     "related": [],
     "refs": {
       "entry": [
@@ -514,12 +539,13 @@
         "agent/src/omni/composition/features/memory.py#install_memory"
       ],
       "ui": [
-        "web/ui/v2/memory-organization.js",
-        "web/ui/v2/memory-semantics.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "tests": [
         "agent/tests/v2/http/test_v2_memory_organization_http.py",
-        "agent/tests/v2/core/test_v2_memory_organization.py"
+        "agent/tests/v2/core/test_v2_memory_organization.py",
+        "agent/tests/v2/ui/test_workweb_memory_sources.py"
       ]
     }
   },
@@ -535,9 +561,7 @@
     "version": "V2",
     "purpose": "基于已发生的回合提出待审建议，保留审阅与证据。",
     "impact": "建议进入所有者决定链；同步核对技能修订、来源擦除与反思页面。",
-    "pages": [
-      "reflections"
-    ],
+    "pages": [],
     "related": [
       "skills",
       "memory"
@@ -560,7 +584,8 @@
         "agent/src/omni/composition/features/maintenance.py#install_maintenance"
       ],
       "ui": [
-        "web/ui/v2/reflections.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "contracts": [
         "docs/v/reference/KERNEL.md",
@@ -568,7 +593,8 @@
       ],
       "tests": [
         "agent/tests/v2/core/test_v2_background_review.py",
-        "agent/tests/v2/core/test_v2_reflection_review.py"
+        "agent/tests/v2/core/test_v2_reflection_review.py",
+        "agent/tests/v2/ui/test_workweb_reflections.py"
       ]
     }
   },
@@ -583,9 +609,7 @@
     "version": "V2",
     "purpose": "导入来源、维护索引并执行有归属的检索。",
     "impact": "变更需覆盖索引重建、版本与来源擦除。",
-    "pages": [
-      "documents"
-    ],
+    "pages": [],
     "related": [],
     "refs": {
       "entry": [
@@ -604,11 +628,13 @@
         "agent/src/omni/composition/features/documents.py#install_documents"
       ],
       "ui": [
-        "web/ui/v2/documents.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "tests": [
         "agent/tests/v2/http/test_v2_documents_http.py",
-        "agent/tests/v2/core/test_v2_documents.py"
+        "agent/tests/v2/core/test_v2_documents.py",
+        "agent/tests/v2/ui/test_workweb_documents.py"
       ]
     }
   },
@@ -624,10 +650,7 @@
     "version": "V2",
     "purpose": "管理人物关联及人格成长的派生视图。",
     "impact": "来源编辑和擦除会影响派生视图的重建与预览。",
-    "pages": [
-      "people",
-      "persona-growth"
-    ],
+    "pages": [],
     "related": [],
     "refs": {
       "entry": [
@@ -649,12 +672,13 @@
         "agent/src/omni/composition/features/people.py#install_people"
       ],
       "ui": [
-        "web/ui/v2/people.js",
-        "web/ui/v2/persona.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "tests": [
         "agent/tests/v2/core/test_v2_people.py",
-        "agent/tests/v2/http/test_v2_persona_growth_http.py"
+        "agent/tests/v2/http/test_v2_persona_growth_http.py",
+        "agent/tests/v2/ui/test_workweb_people.py"
       ]
     }
   },
@@ -745,7 +769,7 @@
     "purpose": "登记实例对象，按 Agent 归属访问元数据和内容。",
     "impact": "影响媒体和插件产物的归属、下载和保留。",
     "pages": [
-      "objects"
+      "files"
     ],
     "related": [
       "file-tools"
@@ -767,11 +791,13 @@
         "agent/src/omni/composition/instance.py#open_instance.objects"
       ],
       "ui": [
-        "web/ui/v2/main.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/index.html"
       ],
       "tests": [
         "agent/tests/v2/http/test_v2_http.py",
-        "agent/tests/v2/http/test_v2_images_http.py"
+        "agent/tests/v2/http/test_v2_images_http.py",
+        "agent/tests/v2/ui/test_workweb_objects.py"
       ]
     }
   },
@@ -812,7 +838,7 @@
         "agent/src/omni/composition/features/catalog.py"
       ],
       "ui": [
-        "web/ui/v2/media.js"
+        "WorkWeb/ui/media-page.js"
       ],
       "contracts": [
         "docs/v/reference/VIDEO_UNDERSTANDING.md"
@@ -859,11 +885,13 @@
         "agent/src/omni/composition/features/vision.py#install_vision"
       ],
       "ui": [
-        "web/ui/v2/chat-images.js"
+        "WorkWeb/ui/app.js",
+        "WorkWeb/ui/api.js"
       ],
       "tests": [
         "agent/tests/v2/core/test_v2_visual_production.py",
-        "agent/tests/v2/core/test_v2_visual_subagent.py"
+        "agent/tests/v2/core/test_v2_visual_subagent.py",
+        "agent/tests/v2/ui/test_workweb_images.py"
       ]
     }
   },
@@ -906,15 +934,16 @@
         "agent/src/omni/composition/features/catalog.py"
       ],
       "ui": [
-        "web/ui/v2/desktop.js",
-        "web/ui/v2/desktop-actions.js"
+        "WorkWeb/ui/panels/desktop.js",
+        "WorkWeb/ui/panels/desktop-actions.js"
       ],
       "contracts": [
         "docs/v/reference/DESKTOP.md"
       ],
       "tests": [
         "agent/tests/v2/http/test_v2_desktop_http.py",
-        "agent/tests/v2/core/test_v2_provider_plugins.py"
+        "agent/tests/v2/core/test_v2_provider_plugins.py",
+        "agent/tests/v2/ui/test_workweb_devices.py"
       ],
       "adapters": [
         "agent/src/omni/adapters/platform/desktop/backend.py#DesktopBackend",
@@ -961,13 +990,14 @@
         "agent/src/omni/composition/features/catalog.py"
       ],
       "ui": [
-        "web/ui/v2/qq.js"
+        "WorkWeb/ui/panels/qq.js"
       ],
       "contracts": [
         "docs/v/reference/QQ_SCENARIOS.md"
       ],
       "tests": [
-        "agent/tests/v2/http/test_v2_qq_http.py"
+        "agent/tests/v2/http/test_v2_qq_http.py",
+        "agent/tests/v2/ui/test_workweb_channels.py"
       ]
     }
   },
@@ -1007,13 +1037,15 @@
         "agent/src/omni/composition/features/catalog.py"
       ],
       "ui": [
-        "web/ui/v2/bilibili.js"
+        "WorkWeb/ui/panels/bilibili.js",
+        "WorkWeb/ui/bilibili-risk.js"
       ],
       "contracts": [
         "docs/v/reference/BILIBILI_WRITING.md"
       ],
       "tests": [
-        "agent/tests/v2/http/test_v2_bilibili_http.py"
+        "agent/tests/v2/http/test_v2_bilibili_http.py",
+        "agent/tests/v2/ui/test_workweb_channels.py"
       ]
     }
   },
@@ -1029,9 +1061,7 @@
     "version": "V2",
     "purpose": "维护调度修订并把到期事件送入队列。",
     "impact": "变更影响时区计算、租约、重试及恢复。",
-    "pages": [
-      "schedules"
-    ],
+    "pages": [],
     "related": [],
     "refs": {
       "entry": [
@@ -1051,12 +1081,14 @@
         "agent/src/omni/composition/features/catalog.py"
       ],
       "ui": [
-        "web/ui/v2/schedules.js"
+        "WorkWeb/ui/schedule-history.js",
+        "WorkWeb/ui/app.js"
       ],
       "tests": [
         "agent/tests/v2/core/test_v2_scheduling.py",
         "agent/tests/v2/core/test_v2_scheduling_faults.py",
-        "agent/tests/v2/core/test_v2_feature_plugins.py#test_scheduling_starts_after_kernel_recovery_and_is_reclaimed_on_failure"
+        "agent/tests/v2/core/test_v2_feature_plugins.py#test_scheduling_starts_after_kernel_recovery_and_is_reclaimed_on_failure",
+        "agent/tests/v2/ui/test_workweb_schedules.py"
       ]
     }
   },
@@ -1092,12 +1124,13 @@
         "agent/src/omni/composition/features/deliveries.py#install_deliveries"
       ],
       "ui": [
-        "web/ui/v2/deliveries.js"
+        "WorkWeb/ui/delivery-page.js"
       ],
       "tests": [
         "agent/tests/v2/http/test_v2_delivery_http.py",
         "agent/tests/v2/core/test_v2_delivery.py",
-        "agent/tests/v2/core/test_v2_provider_plugins.py"
+        "agent/tests/v2/core/test_v2_provider_plugins.py",
+        "agent/tests/v2/ui/test_workweb_delivery.py"
       ]
     }
   },
@@ -1113,7 +1146,7 @@
     "purpose": "处理待核查动作并保存证据与决定。",
     "impact": "决定绑定动作与修订，影响恢复和后续执行。",
     "pages": [
-      "action-reviews"
+      "reviews"
     ],
     "related": [],
     "refs": {
@@ -1130,10 +1163,11 @@
         "agent/src/omni/composition/features/action_reviews.py#install_action_reviews"
       ],
       "ui": [
-        "web/ui/v2/action-reviews.js"
+        "WorkWeb/ui/review-page.js"
       ],
       "tests": [
-        "agent/tests/v2/http/test_v2_action_review_http.py"
+        "agent/tests/v2/http/test_v2_action_review_http.py",
+        "agent/tests/v2/ui/test_workweb_reviews.py"
       ]
     }
   },
@@ -1168,14 +1202,15 @@
         "agent/src/omni/composition/features/terminals.py#install_terminals"
       ],
       "ui": [
-        "web/ui/v2/terminals.js",
-        "web/ui/v2/terminal-reviews.js"
+        "WorkWeb/ui/panels/terminals.js",
+        "WorkWeb/ui/panels/terminal-reviews.js"
       ],
       "contracts": [
         "docs/v/reference/TERMINAL.md"
       ],
       "tests": [
-        "agent/tests/v2/http/test_v2_terminals_http.py"
+        "agent/tests/v2/http/test_v2_terminals_http.py",
+        "agent/tests/v2/ui/test_workweb_terminals.py"
       ]
     }
   },
@@ -1226,10 +1261,10 @@
         "agent/src/omni/composition/http.py#http_app"
       ],
       "ui": [
-        "web/ui/v2/operations.js",
-        "web/ui/v2/maintenance.js",
-        "web/ui/v2/tokens.js",
-        "web/ui/v2/capabilities.js"
+        "WorkWeb/ui/administration-pages.js",
+        "WorkWeb/ui/panels/maintenance.js",
+        "WorkWeb/ui/panels/tokens.js",
+        "WorkWeb/ui/panels/capabilities.js"
       ],
       "contracts": [
         "docs/v/reference/OPERATIONS.md"
@@ -1237,7 +1272,8 @@
       "tests": [
         "agent/tests/v2/http/test_v2_operations_http.py",
         "agent/tests/v2/core/test_v2_owner_token.py",
-        "agent/tests/v2/http/test_v2_audit_retention_http.py"
+        "agent/tests/v2/http/test_v2_audit_retention_http.py",
+        "agent/tests/v2/ui/test_workweb_administration.py"
       ]
     }
   },
@@ -1294,7 +1330,9 @@
     "version": "V2",
     "purpose": "构建安装产物，管理服务启动、迁移、升级与回滚。",
     "impact": "改动影响官方构建、平台服务、干净机生命周期与长跑候选。",
-    "pages": [],
+    "pages": [
+      "offline"
+    ],
     "related": [],
     "refs": {
       "entry": [
@@ -1327,6 +1365,9 @@
         "agent/tests/v2/operations/test_v2_installation.py",
         "agent/tests/v2/operations/test_v2_service_control.py",
         "agent/tests/v2/operations/test_v2_packaging_contract.py"
+      ],
+      "ui": [
+        "WorkWeb/ui/offline-guide.js"
       ]
     }
   },

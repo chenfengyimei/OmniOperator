@@ -96,6 +96,7 @@ from .http_routes.people import PersonEdit as PersonEdit
 from .http_routes.people import PersonInput as PersonInput
 from .http_routes.qq import QQBindingInput as QQBindingInput
 from .log_query import LogQuery
+from .workweb_assets import WORKWEB_PUBLIC_FILES
 
 log = logging.getLogger("omni.v2.http")
 
@@ -934,15 +935,13 @@ def create_app(
     app.include_router(router)
 
     @app.get("/", include_in_schema=False)
-    async def index(request: Request):
-        legacy = "page" in request.query_params or runtime(request).workweb_assets is None
-        target = "/v2/" if legacy else "/workweb/"
-        query = request.url.query
-        return RedirectResponse(f"{target}?{query}" if query else target)
-
+    @app.get("/v1", include_in_schema=False)
+    @app.get("/v1/", include_in_schema=False)
+    @app.get("/v2", include_in_schema=False)
     @app.get("/v2/", include_in_schema=False)
-    async def legacy_index(request: Request):
-        return FileResponse(runtime(request).assets / "ui/v2/index.html")
+    async def index(request: Request) -> RedirectResponse:
+        query = request.url.query
+        return RedirectResponse(f"/workweb/?{query}" if query else "/workweb/")
 
     def asset_file(directory: Path | None, path: str) -> FileResponse:
         if directory is None:
@@ -968,9 +967,10 @@ def create_app(
     async def workweb_resource(path: str, request: Request):
         return asset_file(runtime(request).workweb_assets, path)
 
-    # Both asset directories are fixed at composition.
     @app.get("/assets/{path:path}", include_in_schema=False)
     async def resource(path: str, request: Request):
+        if path not in WORKWEB_PUBLIC_FILES:
+            raise BusinessError("not_found", "Asset does not exist", status=404)
         return asset_file(runtime(request).assets, path)
 
     return app

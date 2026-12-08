@@ -27,9 +27,10 @@ def source_root(root: Path = PROJECT_ROOT) -> Path:
 
 
 def web_root(root: Path = PROJECT_ROOT) -> Path:
-    """源码态、sdist 与已安装 wheel 使用同一资源定位协议，不依赖当前目录。"""
+    """定位旧工作台的归档资源，供旧应用工厂和历史测试使用。"""
     root = Path(root)
     candidates = (
+        root / "web/archive",
         root / "web",
         root / "_web",
         Path(__file__).parent / "web_assets",

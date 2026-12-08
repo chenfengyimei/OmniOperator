@@ -7,7 +7,9 @@
 | 位置 | 内容与修改规则 |
 |---|---|
 | `agent/` | 本地 Agent 完整产品：源码、测试、配置模板、开发脚本、项目依赖 |
-| `web/` | 单一原生ES模块界面源码、固定版本排版配置；开发依赖不随界面打包 |
+| `WorkWeb/ui/` | 正式工作台的网页、样式、面板、接口客户端和功能目录 |
+| `web/` | 公共设计令牌、少量共享资源和固定版本排版配置 |
+| `web/archive/` | V1/V2 工作台和旧 Windows 启动器的历史归档 |
 | `website/` | 独立官网，本地素材与预览不混入 Agent 源码 |
 | `market/` | 独立市场仓库：源码、内容与部署模板；主程序不依赖本地目录 |
 | `docs/README.md` | 项目介绍 |
@@ -43,7 +45,7 @@ agent/
   tests/v2/                  core、http、integrations、platforms、operations、ui
   scripts/                   产品构建、验收、索引等开发工具
   examples/extensions/       仓库开发样例，目前有 text-summary
-web/ui/v2/                   工作台页面的 JS、HTML 与样式
+WorkWeb/ui/                  工作台页面、业务面板与公开接口客户端
 docs/v/
   HANDOFF.md                 新会话入口
   tasks.json、STATUS.md      开发台账及其生成页
@@ -79,6 +81,6 @@ V2 测试归 `agent/tests/v2/`，按 core、http、ui、platforms、operations�
 3. 测试按版本和业务归组，静态模板进入 agent/config，开发工具进入 agent/scripts。
 4. 开发中运行受影响专项；整个 V2 开发冻结后统一全量。新增/删除文件后更新索引，提交时更新交接与证据。
 
-界面资源按源码`web/`、sdist`_web/`、wheel`omni/web_assets/`定位；直接wheel、sdist→wheel和
-隔离导入由`scripts/check_package.py`逐文件校验，升级恢复测试同时覆盖界面资源。
+构建将 `WorkWeb/ui/` 收录为 sdist 与 wheel 资源树的 `ui/workweb/`。共享资源清单由 HTTP、打包和部署校验共用。
+`scripts/check_package.py` 校验直接 wheel、sdist 转 wheel 和隔离启动。
 真实配置、活跃数据库和凭据保留原位置；历史归档用显式plan/apply/restore，不按文件夹名批量删除。

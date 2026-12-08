@@ -24,6 +24,7 @@ from omni.adapters.platform.releases.wheel_stage import stage_wheel
 from omni.adapters.platform.releases.wheel_uninstall import uninstall_candidate
 from omni.adapters.platform.runtime.paths import InstanceLock
 from omni.adapters.platform.runtime.permissions import private_path
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.composition.cli import main
 from omni.domain.contracts import BusinessError
 from omni_test_support.v2.wheel_environment import staged
@@ -39,7 +40,7 @@ def wheel(folder, name, module, body, *, requires=None, console=False):
         f"{dist}/WHEEL": "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
     }
     if name == "omnioperator":
-        files.update({"omni/web_assets/index.html": "x", "omni/web_assets/ui/v2/index.html": "x"})
+        files.update({f"omni/web_assets/{name}": "x" for name in WORKWEB_PACKAGE_FILES})
     if console:
         files.update(
             {

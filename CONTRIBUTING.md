@@ -52,7 +52,7 @@ uv run --no-sync pytest -q          # 多模块集成收尾或所有者明确要
 
 - Python 3.12+ 全量类型标注 + `from __future__ import annotations`；
 - 模块 docstring 写「职责 + 明确不做」；注释写"为什么"不写"是什么"；
-- 前端无构建原生 ES 模块，纪律以 [docs/v/reference/UI_DESIGN_SYSTEM.md](docs/v/reference/UI_DESIGN_SYSTEM.md) 为唯一权威
+- WorkWeb 前端使用无构建的原生 ES 模块，遵循 [WorkWeb 组件规范](docs/v/design/WORKWEB_UI_COMPONENTS.md)
   （改动 css/js 必须递增 `?v=` 版本串）；
 - 提交信息：中文，`领域：要点——细节`，一条 commit 一个完整交付；
 - 提交前自查：`git status` 逐文件核对改动归属（本仓库存在并行 AI 开发会话，

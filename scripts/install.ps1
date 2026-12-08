@@ -83,10 +83,9 @@ if ($result -eq 'ok') {
     Write-Host '===================================================='
     Write-Host ' 安装完成。下一步：'
     Write-Host '   1) 双击 start.bat（或 scripts\start.ps1）启动工作台'
-    Write-Host '   2) 浏览器会自动打开配对链接，进入工作台'
-    Write-Host '   3) 到「设置中心」填模型密钥、QQ 白名单、B站 Cookie 等配置'
-    Write-Host '   4) 需要 QQ/安卓时，在服务面板与设备页完成扫码/连接'
-    Write-Host ' 详见 docs/INSTALLER.md。'
+    Write-Host '   2) 浏览器会自动打开 WorkWeb'
+    Write-Host '   3) 在「设置」配置模型，在「全部功能」中进入 QQ、B 站或安卓设备面板'
+    Write-Host ' 详见 docs/v/reference/V2_PACKAGING.md。'
     Write-Host '===================================================='
     exit 0
 }

@@ -4,14 +4,14 @@ import json
 import zipfile
 from argparse import _SubParsersAction
 
-from omni.composition.cli import parser
 from omni_test_support.paths import REPOSITORY_ROOT
 from playwright.sync_api import expect
-
 from test_workweb_channels import configured_agent, enter, open_channel
 from test_workweb_ui import wait_workweb_json
 from test_workweb_ui import workweb_preview as workweb_preview
 from test_workweb_ui import workweb_server as workweb_server
+
+from omni.composition.cli import parser
 
 
 def test_logs_diagnostics_maintenance_and_audit_use_live_readbacks(ui_browser, workweb_server):
@@ -75,6 +75,7 @@ def test_owner_token_rotation_keeps_workweb_connected_and_clears_the_handoff(ui_
         enter(page, workweb_server)
         open_channel(page, "tokens")
         expect(page.locator("#token-sessions")).to_contain_text("当前会话")
+        expect(page.locator("#token-hide")).to_be_hidden()
         page.locator("#token-rotate").click()
         confirmation = page.locator("#ui-dialog")
         expect(confirmation.get_by_role("button", name="取消")).to_be_focused()
@@ -82,6 +83,7 @@ def test_owner_token_rotation_keeps_workweb_connected_and_clears_the_handoff(ui_
             confirmation.get_by_role("button", name="轮换令牌").click()
         assert updated.value.ok
         expect(page.locator("#token-status")).to_contain_text("旧令牌已失效")
+        expect(page.locator("#token-hide")).to_be_visible()
         assert page.locator("#token-new").evaluate("node => node.textContent.length >= 32")
         token = updated.value.json()["token"]
         accounts_path = workweb_server[0] + "/api/v1/owner-token/sessions"
@@ -90,6 +92,7 @@ def test_owner_token_rotation_keeps_workweb_connected_and_clears_the_handoff(ui_
         assert not page.evaluate("token => JSON.stringify(localStorage).includes(token)", token)
         page.locator("#open-tools").click()
         expect(page.locator("#token-new")).to_be_empty()
+        expect(page.locator("#token-hide")).to_have_attribute("hidden", "")
         open_channel(page, "capabilities")
         expect(page.locator("#capabilities-status")).to_contain_text("个能力域")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")

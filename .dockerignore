@@ -9,7 +9,10 @@
 !agent/src/
 !agent/src/**
 !web/
-!web/**
+!web/ui/
+!web/ui/**
+!web/vendor/
+!web/vendor/**
 !WorkWeb/
 !WorkWeb/ui/
 !WorkWeb/ui/**

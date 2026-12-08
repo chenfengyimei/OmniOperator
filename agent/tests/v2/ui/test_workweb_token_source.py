@@ -6,7 +6,7 @@ WorkWeb 的主题色板（白色／黑色／青瓷）真源是仓库公共文件
 
 两个入口必须读到同一份公共文件：
 
-- 实例入口 ``/assets/ui/tokens.css`` 由 V2 静态挂载（``web_root()/ui/``）提供；
+- 实例入口 ``/assets/ui/tokens.css`` 由 V2 静态挂载（``web_assets()/ui/``）提供；
 - 静态预览入口（fixture 与 ``WorkWeb/preview.py``）只映射这一个公共文件。
 
 组件样式表不得散落主题色板色值；mask 渐变里的 ``#000`` 是形状模板而非颜色，
@@ -19,8 +19,7 @@ import re
 import urllib.request
 
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
-
-from test_workweb_ui import workweb_preview  # noqa: F401 - pytest fixtures
+from test_workweb_ui import workweb_preview as workweb_preview
 
 PUBLIC_TOKENS = REPOSITORY_ROOT / "web/ui/tokens.css"
 WORKWEB_TOKENS = REPOSITORY_ROOT / "WorkWeb/ui/tokens.css"
@@ -136,9 +135,9 @@ def test_both_entries_serve_the_same_public_tokens(workweb_preview):
         served = response.read().decode("utf-8")
     assert served.replace("\r\n", "\n") == expected, "静态预览的公共令牌与真源不一致"
     # 真实入口：V2 静态挂载 /assets/ui/ 指向 web/ui/，同一份文件。
-    from omni.config import web_root
+    from omni.composition.http import web_assets
 
-    assert (web_root() / "ui/tokens.css").resolve() == PUBLIC_TOKENS.resolve(), "实例入口的令牌路径没有指向公共真源"
+    assert (web_assets() / "ui/tokens.css").resolve() == PUBLIC_TOKENS.resolve(), "实例入口的令牌路径没有指向公共真源"
 
 
 def test_no_component_stylesheet_carries_a_theme_hex():

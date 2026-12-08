@@ -10,6 +10,7 @@ from omni.adapters.persistence.maintenance import read_schema
 from omni.adapters.persistence.migration_config import head as migration_head
 from omni.adapters.platform.releases.wheel_prepare import FORMAT as PREPARED_FORMAT
 from omni.adapters.platform.runtime.paths import InstanceLock, InstancePaths
+from omni.adapters.workweb_assets import has_workweb_package
 from omni.application.ports import Record
 from omni.domain.contracts import BusinessError
 from omni.domain.installation import validate_installation
@@ -29,7 +30,7 @@ def switch_plan(paths: InstancePaths, sha256: str) -> dict[str, object]:
     stage = paths.home / "updates" / sha256[:16]
     prepared_path = stage / "prepared.json"
     tree = stage / "tree"
-    if not prepared_path.is_file() or not (tree / "omni/web_assets/ui/v2/index.html").is_file():
+    if not prepared_path.is_file() or not has_workweb_package(tree / "omni/web_assets"):
         raise invalid("switch_plan_not_prepared")
     try:
         prepared = json.loads(prepared_path.read_text(encoding="utf-8"))

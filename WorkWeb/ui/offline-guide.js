@@ -1,4 +1,4 @@
-import { offlineFamilies } from "./offline-command-help.js?v=1";
+import { offlineFamilies } from "./offline-command-help.js?v=2";
 
 export function mountOfflineGuide() {
   const el = (id) => document.getElementById(id);

@@ -34,10 +34,9 @@ V2 需求从[功能开发地图](../index/FEATURES.md)进入。仓库根执行 `
 
 从仓库根运行 `uv run --no-sync python scripts/project_index.py` 更新四份索引。用 `--check` 发现页面遗漏、失效路径与符号、重复 ID、无效测试及过期生成页。用 `--feature` 查询只读结果；多个候选时按返回的 ID 再查。
 
-统一功能导航和手机区域切换由 `web/ui/` 提供；终端、任务、MCP、安卓
-各专题可从顶栏进入。操作说明与异步目标隔离回归见 [UI_QA.md](UI_QA.md)。
+正式工作台在 `WorkWeb/ui/`，终端、任务、MCP 和安卓可从 WorkWeb 的「全部功能」进入。 [交互标准](../design/WORKWEB_UI_STANDARD.md)
 
-- **可视化**：`uv run --no-sync omni-web-v1`，配对后点顶栏“项目与能力”，或打开 `/project/`。
+- **浏览器功能目录**用 `uv run --no-sync python -m omni serve --open-browser` 启动，在「全部功能」按名称查找操作入口。
   可搜索模块、路径、符号、接口、工具；查看请求字段、审批等级、注册状态、扩展契约和源码位置；API 支持按所属模块筛选，并可从接口详情跳到模块与依赖。
   文档可在页面直接阅读。该页不执行工具、不连接 MCP 或社区、不激活插件。
 - **文件导航**：[index/MODULES.md](../index/MODULES.md) 按模块列出源码、职责、测试和说明文档；

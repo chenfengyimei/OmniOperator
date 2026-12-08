@@ -11,8 +11,7 @@
 用户明确要求 > 真实业务约束 > Agent 交互标准（agent-product-ui-ux）> 本页与 STANDARD > 通用视觉建议。
 WorkWeb 的既定视觉方向是**扁平**：细边线与留白分层，不依赖重阴影、玻璃模糊、内高光或按压位移
 （2026-12-07 所有者确认「扁平化、不需要 3D 效果」；看板批与统一批为既成判例）。
-主应用 V1/V2 的暗玻璃语言**不适用于 WorkWeb**；不要引入 `web/ui/components.css`/`base.css`
-（其玻璃令牌在 workweb 块未定义，引入即悬空）。
+WorkWeb 组件皮肤统一从 `WorkWeb/ui/components.css` 加载。旧工作台的样式见 [界面归档](../../../web/archive/ui/)。
 
 ## 2. 硬约束摘要
 

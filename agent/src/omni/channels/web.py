@@ -1,4 +1,4 @@
-"""Web 工作台入口：uv run omni-web（默认 http://127.0.0.1:8000）。
+"""旧 Web 应用工厂与已安装启动器的 WorkWeb 转发入口。
 
 职责：应用生命周期、统一身份、领域路由装配与静态文件挂载。
 领域适配与请求模型位于 web_api/；本入口只消费注入 Runtime，不构造核心对象。
@@ -17,16 +17,13 @@ import os
 import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
 
-import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from ..bootstrap import Runtime, build_runtime
-from ..config import load_env, web_root
-from ..safety.gates import WebApprover
+from ..bootstrap import Runtime
+from ..config import web_root
 from ..system.config_io import (
     apply_updates,  # noqa: F401  （有意再导出，兼容旧 import）
     read_config_text,  # noqa: F401  （有意再导出，兼容旧 import）
@@ -208,48 +205,12 @@ def _validate_bind_host(host: str) -> str:
     )
 
 
-def main() -> None:
-    load_env()
-    host = (os.environ.get("OMNI_WEB_HOST") or "127.0.0.1").strip()
-    port = int(os.environ.get("OMNI_WEB_PORT", "8000"))
-    if host not in LOOPBACK_HOSTS:
-        _validate_bind_host(host)  # 未显式开启会 SystemExit
-        print(f"[工作台] 警告：正在非回环地址 {host} 监听（已由 OMNI_WEB_ALLOW_REMOTE=1 显式开启）")
-    runtime = build_runtime(owner_kind="web")
-    # Web 上下文的确认流：confirm 工具 → 工作台横幅（agent 线程阻塞等待用户点击）。
-    # approval.mode=smart 时先经辅助模型预筛（明显安全放行/明显危险拒），拿不准仍走横幅。
-    approver: Any = WebApprover(runtime.approvals)
-    if runtime.config.approval.mode == "smart":
-        from ..safety.smart import SmartApprover
+def main() -> int:
+    # 已安装的旧 console script 仍可能调用此符号。
+    from ..composition.cli import web_main
 
-        review_model = runtime.config.models.review.strip() or runtime.agent.model
-
-        def _ask(system: str, user: str) -> str:
-            reply = runtime.gateway.complete(
-                [
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user},
-                ],
-                model=review_model,
-                tools=None,
-            )
-            return reply.text
-
-        approver = SmartApprover(base=approver, ask_model=_ask)
-    runtime.agent.approver = approver
-    app = create_app(runtime)
-    auth = app.state.web_auth
-    print(f"OmniOperator 工作台已启动：http://{host}:{port}  （Ctrl+C 退出）")
-    auth.announce_pairing()
-    server = uvicorn.Server(uvicorn.Config(app, host=host, port=port, log_level="warning"))
-    runtime.updates.shutdown = lambda: setattr(server, "should_exit", True)
-    runtime.updates.is_serving = lambda: server.started
-    server.run()
-    # 探测启动不运行模型 worker 或插件；事务提交后再按普通启动恢复完整运行态。
-    if os.environ.get("OMNI_UPDATE_PROBE") and not runtime.updates.gate.active():
-        os.environ.pop("OMNI_UPDATE_PROBE", None)
-        main()
+    return web_main()
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

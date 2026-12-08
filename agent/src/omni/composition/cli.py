@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def web_main(argv: list[str] | None = None) -> int:
-    command = argparse.ArgumentParser(prog="omni-web-v2", description="OmniOperator V2 workbench")
+    command = argparse.ArgumentParser(prog="omni-web", description="OmniOperator WorkWeb")
     command.add_argument("--home", type=Path, help="Independent V2 instance directory")
     serve_arguments(command)
     command.set_defaults(command="serve")

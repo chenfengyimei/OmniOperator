@@ -79,23 +79,13 @@ uv sync --frozen
 uv run python -m playwright install chromium   # optional: browser capability
 ```
 
-Configure (secrets stay local):
+Start WorkWeb:
 
 ```powershell
-Copy-Item .env.example .env
-Copy-Item config\config.example.yaml config\config.yaml
-notepad .env
+uv run --no-sync python -m omni serve --open-browser
 ```
 
-Run:
-uv run python -m playwright install chromium
-Copy-Item .env.example .env                                  # model keys (see .env.example)
-Copy-Item config\config.example.yaml config\config.yaml     # runtime config (local, untracked)
-uv run omni-web        # web workbench (pairing link printed in console)
-uv run omni            # CLI REPL
-uv run omni-qq         # QQ channel (requires NapCat, see docs/v/reference/QQ_SETUP.md)
-uv run omni-heartbeat  # scheduler (unattended writes fail closed)
-```
+On Windows, `start.bat` opens the same WorkWeb interface. Add a model and its credentials in Settings. Operations use the instance's versioned HTTP API at `/api/v1`, documented at `/openapi.json`. [Workbench archive](docs/v/WORKWEB_ARCHIVE.md)
 
 ## License & usage notice
 

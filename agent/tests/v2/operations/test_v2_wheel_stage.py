@@ -8,12 +8,12 @@ import zipfile
 import pytest
 
 from omni.adapters.platform.releases.wheel_stage import stage_wheel
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.composition.cli import main
 from omni.domain.contracts import BusinessError
 
 REQUIRED = (
-    "omni/web_assets/index.html",
-    "omni/web_assets/ui/v2/index.html",
+    *(f"omni/web_assets/{name}" for name in WORKWEB_PACKAGE_FILES),
     "omnioperator-0.1.0.dist-info/METADATA",
 )
 

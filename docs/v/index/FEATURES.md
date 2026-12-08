@@ -43,8 +43,6 @@
 
 为当前 Agent 登记可信 Python 包，按包指纹和工具授权，在受管宿主调用。
 
-工作台页面 extensions
-
 **从这里读**
 
 - [agent/src/omni/adapters/http_routes/extensions.py#extensions_router.extension_authorization](../../../agent/src/omni/adapters/http_routes/extensions.py#L203)
@@ -70,7 +68,8 @@
 
 **界面**
 
-- [web/ui/v2/extensions.js](../../../web/ui/v2/extensions.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **合同与手册**
 
@@ -86,7 +85,7 @@
 - [agent/tests/v2/integrations/test_v2_extension_example.py](../../../agent/tests/v2/integrations/test_v2_extension_example.py)
 - [agent/tests/v2/http/test_v2_extensions_http.py](../../../agent/tests/v2/http/test_v2_extensions_http.py)
 - [agent/tests/v2/integrations/test_v2_extensions.py](../../../agent/tests/v2/integrations/test_v2_extensions.py)
-- [agent/tests/v2/ui/test_v2_extension_market_ui.py](../../../agent/tests/v2/ui/test_v2_extension_market_ui.py)
+- [agent/tests/v2/ui/test_workweb_extensions.py](../../../agent/tests/v2/ui/test_workweb_extensions.py)
 
 **改动影响**　授权变化会影响新回合的目录、历史回合的绑定、逐次批准和宿主回收。
 
@@ -99,7 +98,7 @@
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_extension_example.py agent/tests/v2/http/test_v2_extensions_http.py agent/tests/v2/integrations/test_v2_extensions.py agent/tests/v2/ui/test_v2_extension_market_ui.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_extension_example.py agent/tests/v2/http/test_v2_extensions_http.py agent/tests/v2/integrations/test_v2_extensions.py agent/tests/v2/ui/test_workweb_extensions.py
 ```
 
 <a id="feature-skills"></a>
@@ -107,8 +106,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_extension_ex
 ## 文本技能 (skills · V2)
 
 编辑、导入、启用与回滚工作方法，按回合固定使用的修订。
-
-工作台页面 skills
 
 **从这里读**
 
@@ -133,7 +130,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_extension_ex
 
 **界面**
 
-- [web/ui/v2/skills.js](../../../web/ui/v2/skills.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **合同与手册**
 
@@ -143,7 +141,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_extension_ex
 
 - [agent/tests/v2/http/test_v2_skills_http.py](../../../agent/tests/v2/http/test_v2_skills_http.py)
 - [agent/tests/v2/integrations/test_v2_skills.py](../../../agent/tests/v2/integrations/test_v2_skills.py)
-- [agent/tests/v2/ui/test_v2_skills_ui.py](../../../agent/tests/v2/ui/test_v2_skills_ui.py)
+- [agent/tests/v2/ui/test_workweb_skills.py](../../../agent/tests/v2/ui/test_workweb_skills.py)
 
 **改动影响**　编辑和回滚会改变当前修订、显式启用所需的指纹以及后续回合的技能目录。
 
@@ -155,7 +153,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_extension_ex
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_skills_http.py agent/tests/v2/integrations/test_v2_skills.py agent/tests/v2/ui/test_v2_skills_ui.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_skills_http.py agent/tests/v2/integrations/test_v2_skills.py agent/tests/v2/ui/test_workweb_skills.py
 ```
 
 <a id="feature-android"></a>
@@ -190,8 +188,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_skills_http.py agent
 
 **界面**
 
-- [web/ui/v2/android.js](../../../web/ui/v2/android.js)
-- [web/ui/v2/android-unicode.js](../../../web/ui/v2/android-unicode.js)
+- [WorkWeb/ui/panels/android.js](../../../WorkWeb/ui/panels/android.js)
+- [WorkWeb/ui/panels/android-unicode.js](../../../WorkWeb/ui/panels/android-unicode.js)
 
 **合同与手册**
 
@@ -201,7 +199,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_skills_http.py agent
 
 - [agent/tests/v2/http/test_v2_android_http.py](../../../agent/tests/v2/http/test_v2_android_http.py)
 - [agent/tests/v2/integrations/test_v2_android.py](../../../agent/tests/v2/integrations/test_v2_android.py)
-- [agent/tests/v2/ui/test_v2_android_ui.py](../../../agent/tests/v2/ui/test_v2_android_ui.py)
+- [agent/tests/v2/ui/test_workweb_devices.py](../../../agent/tests/v2/ui/test_workweb_devices.py)
 
 **改动影响**　截图涉及设备授权、观测、对象归属、图像回执与工作台预览。
 
@@ -213,7 +211,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_skills_http.py agent
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_android_http.py agent/tests/v2/integrations/test_v2_android.py agent/tests/v2/ui/test_v2_android_ui.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_android_http.py agent/tests/v2/integrations/test_v2_android.py agent/tests/v2/ui/test_workweb_devices.py
 ```
 
 <a id="feature-mcp"></a>
@@ -221,8 +219,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_android_http.py agen
 ## MCP 外部工具服务 (mcp · V2)
 
 连接独立服务并发现目录，按工具审阅、授权和调用。
-
-工作台页面 mcp
 
 **从这里读**
 
@@ -249,7 +245,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_android_http.py agen
 
 **界面**
 
-- [web/ui/v2/mcp.js](../../../web/ui/v2/mcp.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **合同与手册**
 
@@ -260,7 +257,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_android_http.py agen
 
 - [agent/tests/v2/integrations/test_v2_mcp.py](../../../agent/tests/v2/integrations/test_v2_mcp.py)
 - [agent/tests/v2/integrations/test_v2_mcp_flow.py](../../../agent/tests/v2/integrations/test_v2_mcp_flow.py)
-- [agent/tests/v2/ui/test_v2_mcp_ui.py](../../../agent/tests/v2/ui/test_v2_mcp_ui.py)
+- [agent/tests/v2/ui/test_workweb_mcp.py](../../../agent/tests/v2/ui/test_workweb_mcp.py)
 
 **改动影响**　目录或传输变更影响工具快照、OAuth、调用记录和断开回收。
 
@@ -271,7 +268,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_android_http.py agen
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent/tests/v2/integrations/test_v2_mcp_flow.py agent/tests/v2/ui/test_v2_mcp_ui.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent/tests/v2/integrations/test_v2_mcp_flow.py agent/tests/v2/ui/test_workweb_mcp.py
 ```
 
 <a id="feature-kernel"></a>
@@ -280,11 +277,11 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent
 
 接收回合，组装工具、模型调用与动作审批，记录结果。
 
-工作台页面 chat
+工作台页面 conversation、activity、approvals、tasks
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L618)
+- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L619)
 
 **领域规则**
 
@@ -308,8 +305,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent
 
 **界面**
 
-- [web/ui/v2/main.js](../../../web/ui/v2/main.js)
-- [web/ui/v2/model-output.js](../../../web/ui/v2/model-output.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/api.js](../../../WorkWeb/ui/api.js)
 
 **合同与手册**
 
@@ -331,13 +328,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent
 - [agent/tests/v2/core/test_v2_kernel_evolution.py](../../../agent/tests/v2/core/test_v2_kernel_evolution.py)
 - [agent/tests/v2/core/test_v2_kernel_restart.py](../../../agent/tests/v2/core/test_v2_kernel_restart.py)
 - [agent/tests/test_kernel_eval.py](../../../agent/tests/test_kernel_eval.py)
+- [agent/tests/v2/ui/test_workweb_ui.py#test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back](../../../agent/tests/v2/ui/test_workweb_ui.py#L1119)
 
 **改动影响**　影响所有回合提交方，以及运行状态、预算与取消处理。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/tests/v2/core/test_v2_capability_plugins.py agent/tests/v2/http/test_v2_http.py agent/tests/v2/core/test_v2_kernel_evolution.py agent/tests/v2/core/test_v2_kernel_restart.py agent/tests/test_kernel_eval.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/tests/v2/core/test_v2_capability_plugins.py agent/tests/v2/http/test_v2_http.py agent/tests/v2/core/test_v2_kernel_evolution.py agent/tests/v2/core/test_v2_kernel_restart.py agent/tests/test_kernel_eval.py agent/tests/v2/ui/test_workweb_ui.py::test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back
 ```
 
 <a id="feature-omniweave"></a>
@@ -346,10 +344,12 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 
 将所有者 Web 回合关联到 Ticket，在启用模式中从固定的私有主会话规划和查询 Worker。
 
+工作台页面 workers、tickets
+
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L618)
-- [agent/src/omni/adapters/http.py#create_app.event_stream](../../../agent/src/omni/adapters/http.py#L784)
+- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L619)
+- [agent/src/omni/adapters/http.py#create_app.event_stream](../../../agent/src/omni/adapters/http.py#L785)
 - [agent/src/omni/adapters/http_routes/omniweave.py#omniweave_router.ticket](../../../agent/src/omni/adapters/http_routes/omniweave.py#L53)
 - [agent/src/omni/adapters/http_routes/omniweave.py#omniweave_router.select_main_session](../../../agent/src/omni/adapters/http_routes/omniweave.py#L31)
 
@@ -402,6 +402,11 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 
 - [agent/src/omni/composition/features/omniweave.py#install_omniweave](../../../agent/src/omni/composition/features/omniweave.py#L12)
 
+**界面**
+
+- [WorkWeb/ui/ticket-page.js](../../../WorkWeb/ui/ticket-page.js)
+- [WorkWeb/ui/work-pages.js](../../../WorkWeb/ui/work-pages.js)
+
 **合同与手册**
 
 - [docs/v/reference/OMNIWEAVE.md](../../../docs/v/reference/OMNIWEAVE.md)
@@ -414,7 +419,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/tests/v2/http/test_v2_omniweave_jobs.py](../../../agent/tests/v2/http/test_v2_omniweave_jobs.py)
 - [agent/tests/v2/core/test_v2_omniweave_migration.py](../../../agent/tests/v2/core/test_v2_omniweave_migration.py)
 - [agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py](../../../agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py)
-- [agent/tests/v2/ui/test_v2_agents_ui.py](../../../agent/tests/v2/ui/test_v2_agents_ui.py)
+- [agent/tests/v2/ui/test_workweb_tickets.py](../../../agent/tests/v2/ui/test_workweb_tickets.py)
 
 **改动影响**　变更影响 Web 请求幂等、授权来源、主会话隔离、Worker 依赖、写入批准与取消。
 
@@ -427,7 +432,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py agent/tests/v2/http/test_v2_omniweave_campus.py agent/tests/v2/http/test_v2_omniweave_receipt_resume.py agent/tests/v2/http/test_v2_omniweave_jobs.py agent/tests/v2/core/test_v2_omniweave_migration.py agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py agent/tests/v2/ui/test_v2_agents_ui.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py agent/tests/v2/http/test_v2_omniweave_campus.py agent/tests/v2/http/test_v2_omniweave_receipt_resume.py agent/tests/v2/http/test_v2_omniweave_jobs.py agent/tests/v2/core/test_v2_omniweave_migration.py agent/tests/v2/platforms/common/test_v2_omniweave_bodies.py agent/tests/v2/ui/test_workweb_tickets.py
 ```
 
 <a id="feature-context"></a>
@@ -440,7 +445,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py ag
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.session_context_overview](../../../agent/src/omni/adapters/http.py#L837)
+- [agent/src/omni/adapters/http.py#create_app.session_context_overview](../../../agent/src/omni/adapters/http.py#L838)
 
 **领域规则**
 
@@ -461,7 +466,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py ag
 
 **界面**
 
-- [web/ui/v2/main.js](../../../web/ui/v2/main.js)
+- [WorkWeb/ui/work-pages.js](../../../WorkWeb/ui/work-pages.js)
 
 **合同与手册**
 
@@ -472,13 +477,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py ag
 - [agent/tests/v2/core/test_v2_context.py](../../../agent/tests/v2/core/test_v2_context.py)
 - [agent/tests/v2/core/test_v2_context_faults.py](../../../agent/tests/v2/core/test_v2_context_faults.py)
 - [agent/tests/v2/core/test_v2_run_compaction.py](../../../agent/tests/v2/core/test_v2_run_compaction.py)
+- [agent/tests/v2/ui/test_workweb_context_page.py](../../../agent/tests/v2/ui/test_workweb_context_page.py)
 
 **改动影响**　影响向模型提交的消息、回合快照与上下文页面。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_context.py agent/tests/v2/core/test_v2_context_faults.py agent/tests/v2/core/test_v2_run_compaction.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_context.py agent/tests/v2/core/test_v2_context_faults.py agent/tests/v2/core/test_v2_run_compaction.py agent/tests/v2/ui/test_workweb_context_page.py
 ```
 
 <a id="feature-models"></a>
@@ -487,7 +493,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_context.py agent/tes
 
 配置模型档案、连接与路由，向运行内核提供模型调用。
 
-工作台页面 models、settings
+工作台页面 configurations
 
 **从这里读**
 
@@ -516,9 +522,9 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_context.py agent/tes
 
 **界面**
 
-- [web/ui/v2/models.js](../../../web/ui/v2/models.js)
-- [web/ui/v2/configuration.js](../../../web/ui/v2/configuration.js)
-- [web/ui/v2/routing.js](../../../web/ui/v2/routing.js)
+- [WorkWeb/ui/panels/model-presets.js](../../../WorkWeb/ui/panels/model-presets.js)
+- [WorkWeb/ui/configuration-page.js](../../../WorkWeb/ui/configuration-page.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
 
 **合同与手册**
 
@@ -528,14 +534,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_context.py agent/tes
 
 - [agent/tests/v2/http/test_v2_configuration_http.py](../../../agent/tests/v2/http/test_v2_configuration_http.py)
 - [agent/tests/v2/core/test_v2_provider_plugins.py](../../../agent/tests/v2/core/test_v2_provider_plugins.py)
-- [agent/tests/v2/ui/test_v2_models_ui.py](../../../agent/tests/v2/ui/test_v2_models_ui.py)
+- [agent/tests/v2/ui/test_workweb_model_setup.py](../../../agent/tests/v2/ui/test_workweb_model_setup.py)
 
 **改动影响**　变更需同时验证配置修订、连接探测和模型选择。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_configuration_http.py agent/tests/v2/core/test_v2_provider_plugins.py agent/tests/v2/ui/test_v2_models_ui.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_configuration_http.py agent/tests/v2/core/test_v2_provider_plugins.py agent/tests/v2/ui/test_workweb_model_setup.py
 ```
 
 <a id="feature-credentials"></a>
@@ -584,8 +590,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_credential_authority
 
 审阅记忆、整理候选、语义关联和擦除。
 
-工作台页面 memory
-
 **从这里读**
 
 - [agent/src/omni/adapters/http_routes/memory.py#memory_router.memories](../../../agent/src/omni/adapters/http_routes/memory.py#L28)
@@ -610,20 +614,21 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_credential_authority
 
 **界面**
 
-- [web/ui/v2/memory-organization.js](../../../web/ui/v2/memory-organization.js)
-- [web/ui/v2/memory-semantics.js](../../../web/ui/v2/memory-semantics.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_memory_organization_http.py](../../../agent/tests/v2/http/test_v2_memory_organization_http.py)
 - [agent/tests/v2/core/test_v2_memory_organization.py](../../../agent/tests/v2/core/test_v2_memory_organization.py)
+- [agent/tests/v2/ui/test_workweb_memory_sources.py](../../../agent/tests/v2/ui/test_workweb_memory_sources.py)
 
 **改动影响**　影响回合记忆读取、检索与所有者的批准决定。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_memory_organization_http.py agent/tests/v2/core/test_v2_memory_organization.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_memory_organization_http.py agent/tests/v2/core/test_v2_memory_organization.py agent/tests/v2/ui/test_workweb_memory_sources.py
 ```
 
 <a id="feature-learning"></a>
@@ -631,8 +636,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_memory_organization_
 ## 回合后学习与反思 (learning · V2)
 
 基于已发生的回合提出待审建议，保留审阅与证据。
-
-工作台页面 reflections
 
 **从这里读**
 
@@ -656,7 +659,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_memory_organization_
 
 **界面**
 
-- [web/ui/v2/reflections.js](../../../web/ui/v2/reflections.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **合同与手册**
 
@@ -667,6 +671,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_memory_organization_
 
 - [agent/tests/v2/core/test_v2_background_review.py](../../../agent/tests/v2/core/test_v2_background_review.py)
 - [agent/tests/v2/core/test_v2_reflection_review.py](../../../agent/tests/v2/core/test_v2_reflection_review.py)
+- [agent/tests/v2/ui/test_workweb_reflections.py](../../../agent/tests/v2/ui/test_workweb_reflections.py)
 
 **改动影响**　建议进入所有者决定链；同步核对技能修订、来源擦除与反思页面。
 
@@ -678,7 +683,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_memory_organization_
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_background_review.py agent/tests/v2/core/test_v2_reflection_review.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_background_review.py agent/tests/v2/core/test_v2_reflection_review.py agent/tests/v2/ui/test_workweb_reflections.py
 ```
 
 <a id="feature-documents"></a>
@@ -686,8 +691,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_background_review.py
 ## 来源文档 (documents · V2)
 
 导入来源、维护索引并执行有归属的检索。
-
-工作台页面 documents
 
 **从这里读**
 
@@ -711,19 +714,21 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_background_review.py
 
 **界面**
 
-- [web/ui/v2/documents.js](../../../web/ui/v2/documents.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_documents_http.py](../../../agent/tests/v2/http/test_v2_documents_http.py)
 - [agent/tests/v2/core/test_v2_documents.py](../../../agent/tests/v2/core/test_v2_documents.py)
+- [agent/tests/v2/ui/test_workweb_documents.py](../../../agent/tests/v2/ui/test_workweb_documents.py)
 
 **改动影响**　变更需覆盖索引重建、版本与来源擦除。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_documents_http.py agent/tests/v2/core/test_v2_documents.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_documents_http.py agent/tests/v2/core/test_v2_documents.py agent/tests/v2/ui/test_workweb_documents.py
 ```
 
 <a id="feature-people"></a>
@@ -731,8 +736,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_documents_http.py ag
 ## 人物与人格 (people · V2)
 
 管理人物关联及人格成长的派生视图。
-
-工作台页面 people、persona-growth
 
 **从这里读**
 
@@ -759,20 +762,21 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_documents_http.py ag
 
 **界面**
 
-- [web/ui/v2/people.js](../../../web/ui/v2/people.js)
-- [web/ui/v2/persona.js](../../../web/ui/v2/persona.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **专项测试**
 
 - [agent/tests/v2/core/test_v2_people.py](../../../agent/tests/v2/core/test_v2_people.py)
 - [agent/tests/v2/http/test_v2_persona_growth_http.py](../../../agent/tests/v2/http/test_v2_persona_growth_http.py)
+- [agent/tests/v2/ui/test_workweb_people.py](../../../agent/tests/v2/ui/test_workweb_people.py)
 
 **改动影响**　来源编辑和擦除会影响派生视图的重建与预览。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_people.py agent/tests/v2/http/test_v2_persona_growth_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_people.py agent/tests/v2/http/test_v2_persona_growth_http.py agent/tests/v2/ui/test_workweb_people.py
 ```
 
 <a id="feature-file-tools"></a>
@@ -858,11 +862,11 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_browser_dialog.py ag
 
 登记实例对象，按 Agent 归属访问元数据和内容。
 
-工作台页面 objects
+工作台页面 files
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.upload_object](../../../agent/src/omni/adapters/http.py#L572)
+- [agent/src/omni/adapters/http.py#create_app.upload_object](../../../agent/src/omni/adapters/http.py#L573)
 
 **领域规则**
 
@@ -882,12 +886,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_browser_dialog.py ag
 
 **界面**
 
-- [web/ui/v2/main.js](../../../web/ui/v2/main.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html)
 
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_http.py](../../../agent/tests/v2/http/test_v2_http.py)
 - [agent/tests/v2/http/test_v2_images_http.py](../../../agent/tests/v2/http/test_v2_images_http.py)
+- [agent/tests/v2/ui/test_workweb_objects.py](../../../agent/tests/v2/ui/test_workweb_objects.py)
 
 **改动影响**　影响媒体和插件产物的归属、下载和保留。
 
@@ -898,7 +904,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_browser_dialog.py ag
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_http.py agent/tests/v2/http/test_v2_images_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_http.py agent/tests/v2/http/test_v2_images_http.py agent/tests/v2/ui/test_workweb_objects.py
 ```
 
 <a id="feature-media"></a>
@@ -933,7 +939,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_http.py agent/tests/
 
 **界面**
 
-- [web/ui/v2/media.js](../../../web/ui/v2/media.js)
+- [WorkWeb/ui/media-page.js](../../../WorkWeb/ui/media-page.js)
 
 **合同与手册**
 
@@ -982,12 +988,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_media.py age
 
 **界面**
 
-- [web/ui/v2/chat-images.js](../../../web/ui/v2/chat-images.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
+- [WorkWeb/ui/api.js](../../../WorkWeb/ui/api.js)
 
 **专项测试**
 
 - [agent/tests/v2/core/test_v2_visual_production.py](../../../agent/tests/v2/core/test_v2_visual_production.py)
 - [agent/tests/v2/core/test_v2_visual_subagent.py](../../../agent/tests/v2/core/test_v2_visual_subagent.py)
+- [agent/tests/v2/ui/test_workweb_images.py](../../../agent/tests/v2/ui/test_workweb_images.py)
 
 **改动影响**　影响帧归属、图像协议和真实模型验证。
 
@@ -999,7 +1007,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_media.py age
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_visual_production.py agent/tests/v2/core/test_v2_visual_subagent.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_visual_production.py agent/tests/v2/core/test_v2_visual_subagent.py agent/tests/v2/ui/test_workweb_images.py
 ```
 
 <a id="feature-desktop"></a>
@@ -1041,8 +1049,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_visual_production.py
 
 **界面**
 
-- [web/ui/v2/desktop.js](../../../web/ui/v2/desktop.js)
-- [web/ui/v2/desktop-actions.js](../../../web/ui/v2/desktop-actions.js)
+- [WorkWeb/ui/panels/desktop.js](../../../WorkWeb/ui/panels/desktop.js)
+- [WorkWeb/ui/panels/desktop-actions.js](../../../WorkWeb/ui/panels/desktop-actions.js)
 
 **合同与手册**
 
@@ -1052,13 +1060,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_visual_production.py
 
 - [agent/tests/v2/http/test_v2_desktop_http.py](../../../agent/tests/v2/http/test_v2_desktop_http.py)
 - [agent/tests/v2/core/test_v2_provider_plugins.py](../../../agent/tests/v2/core/test_v2_provider_plugins.py)
+- [agent/tests/v2/ui/test_workweb_devices.py](../../../agent/tests/v2/ui/test_workweb_devices.py)
 
 **改动影响**　平台实现共用观测与许可合同；改动需覆盖 HTTP、对应平台与真会话。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_desktop_http.py agent/tests/v2/core/test_v2_provider_plugins.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_desktop_http.py agent/tests/v2/core/test_v2_provider_plugins.py agent/tests/v2/ui/test_workweb_devices.py
 ```
 
 <a id="feature-qq"></a>
@@ -1093,7 +1102,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_desktop_http.py agen
 
 **界面**
 
-- [web/ui/v2/qq.js](../../../web/ui/v2/qq.js)
+- [WorkWeb/ui/panels/qq.js](../../../WorkWeb/ui/panels/qq.js)
 
 **合同与手册**
 
@@ -1102,6 +1111,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_desktop_http.py agen
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_qq_http.py](../../../agent/tests/v2/http/test_v2_qq_http.py)
+- [agent/tests/v2/ui/test_workweb_channels.py](../../../agent/tests/v2/ui/test_workweb_channels.py)
 
 **改动影响**　监听、投递与风控依赖绑定修订及通道配置。
 
@@ -1113,7 +1123,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_desktop_http.py agen
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_qq_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_qq_http.py agent/tests/v2/ui/test_workweb_channels.py
 ```
 
 <a id="feature-bilibili"></a>
@@ -1148,7 +1158,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_qq_http.py
 
 **界面**
 
-- [web/ui/v2/bilibili.js](../../../web/ui/v2/bilibili.js)
+- [WorkWeb/ui/panels/bilibili.js](../../../WorkWeb/ui/panels/bilibili.js)
+- [WorkWeb/ui/bilibili-risk.js](../../../WorkWeb/ui/bilibili-risk.js)
 
 **合同与手册**
 
@@ -1157,6 +1168,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_qq_http.py
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_bilibili_http.py](../../../agent/tests/v2/http/test_v2_bilibili_http.py)
+- [agent/tests/v2/ui/test_workweb_channels.py](../../../agent/tests/v2/ui/test_workweb_channels.py)
 
 **改动影响**　账号切换、缓存命中与发表批准需分别验证。
 
@@ -1167,7 +1179,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_qq_http.py
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_bilibili_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_bilibili_http.py agent/tests/v2/ui/test_workweb_channels.py
 ```
 
 <a id="feature-schedules"></a>
@@ -1175,8 +1187,6 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_bilibili_http.py
 ## 持久调度 (schedules · V2)
 
 维护调度修订并把到期事件送入队列。
-
-工作台页面 schedules
 
 **从这里读**
 
@@ -1201,20 +1211,22 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_bilibili_http.py
 
 **界面**
 
-- [web/ui/v2/schedules.js](../../../web/ui/v2/schedules.js)
+- [WorkWeb/ui/schedule-history.js](../../../WorkWeb/ui/schedule-history.js)
+- [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js)
 
 **专项测试**
 
 - [agent/tests/v2/core/test_v2_scheduling.py](../../../agent/tests/v2/core/test_v2_scheduling.py)
 - [agent/tests/v2/core/test_v2_scheduling_faults.py](../../../agent/tests/v2/core/test_v2_scheduling_faults.py)
 - [agent/tests/v2/core/test_v2_feature_plugins.py#test_scheduling_starts_after_kernel_recovery_and_is_reclaimed_on_failure](../../../agent/tests/v2/core/test_v2_feature_plugins.py#L303)
+- [agent/tests/v2/ui/test_workweb_schedules.py](../../../agent/tests/v2/ui/test_workweb_schedules.py)
 
 **改动影响**　变更影响时区计算、租约、重试及恢复。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_scheduling.py agent/tests/v2/core/test_v2_scheduling_faults.py agent/tests/v2/core/test_v2_feature_plugins.py::test_scheduling_starts_after_kernel_recovery_and_is_reclaimed_on_failure
+uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_scheduling.py agent/tests/v2/core/test_v2_scheduling_faults.py agent/tests/v2/core/test_v2_feature_plugins.py::test_scheduling_starts_after_kernel_recovery_and_is_reclaimed_on_failure agent/tests/v2/ui/test_workweb_schedules.py
 ```
 
 <a id="feature-deliveries"></a>
@@ -1244,20 +1256,21 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_scheduling.py agent/
 
 **界面**
 
-- [web/ui/v2/deliveries.js](../../../web/ui/v2/deliveries.js)
+- [WorkWeb/ui/delivery-page.js](../../../WorkWeb/ui/delivery-page.js)
 
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_delivery_http.py](../../../agent/tests/v2/http/test_v2_delivery_http.py)
 - [agent/tests/v2/core/test_v2_delivery.py](../../../agent/tests/v2/core/test_v2_delivery.py)
 - [agent/tests/v2/core/test_v2_provider_plugins.py](../../../agent/tests/v2/core/test_v2_provider_plugins.py)
+- [agent/tests/v2/ui/test_workweb_delivery.py](../../../agent/tests/v2/ui/test_workweb_delivery.py)
 
 **改动影响**　通道返回的不确定结果会影响重试与所有者复核。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_delivery_http.py agent/tests/v2/core/test_v2_delivery.py agent/tests/v2/core/test_v2_provider_plugins.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_delivery_http.py agent/tests/v2/core/test_v2_delivery.py agent/tests/v2/core/test_v2_provider_plugins.py agent/tests/v2/ui/test_workweb_delivery.py
 ```
 
 <a id="feature-action-reviews"></a>
@@ -1266,7 +1279,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_delivery_http.py age
 
 处理待核查动作并保存证据与决定。
 
-工作台页面 action-reviews
+工作台页面 reviews
 
 **从这里读**
 
@@ -1286,18 +1299,19 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_delivery_http.py age
 
 **界面**
 
-- [web/ui/v2/action-reviews.js](../../../web/ui/v2/action-reviews.js)
+- [WorkWeb/ui/review-page.js](../../../WorkWeb/ui/review-page.js)
 
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_action_review_http.py](../../../agent/tests/v2/http/test_v2_action_review_http.py)
+- [agent/tests/v2/ui/test_workweb_reviews.py](../../../agent/tests/v2/ui/test_workweb_reviews.py)
 
 **改动影响**　决定绑定动作与修订，影响恢复和后续执行。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_action_review_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_action_review_http.py agent/tests/v2/ui/test_workweb_reviews.py
 ```
 
 <a id="feature-terminals"></a>
@@ -1328,8 +1342,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_action_review_http.p
 
 **界面**
 
-- [web/ui/v2/terminals.js](../../../web/ui/v2/terminals.js)
-- [web/ui/v2/terminal-reviews.js](../../../web/ui/v2/terminal-reviews.js)
+- [WorkWeb/ui/panels/terminals.js](../../../WorkWeb/ui/panels/terminals.js)
+- [WorkWeb/ui/panels/terminal-reviews.js](../../../WorkWeb/ui/panels/terminal-reviews.js)
 
 **合同与手册**
 
@@ -1338,13 +1352,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_action_review_http.p
 **专项测试**
 
 - [agent/tests/v2/http/test_v2_terminals_http.py](../../../agent/tests/v2/http/test_v2_terminals_http.py)
+- [agent/tests/v2/ui/test_workweb_terminals.py](../../../agent/tests/v2/ui/test_workweb_terminals.py)
 
 **改动影响**　影响会话归属、断开恢复与核查。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_terminals_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_terminals_http.py agent/tests/v2/ui/test_workweb_terminals.py
 ```
 
 <a id="feature-operations"></a>
@@ -1358,8 +1373,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_terminals_http.py
 **从这里读**
 
 - [agent/src/omni/adapters/http_routes/operations.py#operations_router.logs](../../../agent/src/omni/adapters/http_routes/operations.py#L117)
-- [agent/src/omni/adapters/http.py#create_app.owner_token_rotate](../../../agent/src/omni/adapters/http.py#L534)
-- [agent/src/omni/adapters/http.py#create_app.capabilities](../../../agent/src/omni/adapters/http.py#L495)
+- [agent/src/omni/adapters/http.py#create_app.owner_token_rotate](../../../agent/src/omni/adapters/http.py#L535)
+- [agent/src/omni/adapters/http.py#create_app.capabilities](../../../agent/src/omni/adapters/http.py#L496)
 - [agent/src/omni/adapters/http_routes/operations.py#operations_router.audit](../../../agent/src/omni/adapters/http_routes/operations.py#L68)
 
 **领域规则**
@@ -1382,14 +1397,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_terminals_http.py
 - [agent/src/omni/composition/features/operations.py#install_operations](../../../agent/src/omni/composition/features/operations.py#L14)
 - [agent/src/omni/composition/commands/operations.py#run_diagnostics](../../../agent/src/omni/composition/commands/operations.py#L124)
 - [agent/src/omni/composition/commands/retention.py#run_retention_preview](../../../agent/src/omni/composition/commands/retention.py#L78)
-- [agent/src/omni/composition/http.py#http_app](../../../agent/src/omni/composition/http.py#L61)
+- [agent/src/omni/composition/http.py#http_app](../../../agent/src/omni/composition/http.py#L62)
 
 **界面**
 
-- [web/ui/v2/operations.js](../../../web/ui/v2/operations.js)
-- [web/ui/v2/maintenance.js](../../../web/ui/v2/maintenance.js)
-- [web/ui/v2/tokens.js](../../../web/ui/v2/tokens.js)
-- [web/ui/v2/capabilities.js](../../../web/ui/v2/capabilities.js)
+- [WorkWeb/ui/administration-pages.js](../../../WorkWeb/ui/administration-pages.js)
+- [WorkWeb/ui/panels/maintenance.js](../../../WorkWeb/ui/panels/maintenance.js)
+- [WorkWeb/ui/panels/tokens.js](../../../WorkWeb/ui/panels/tokens.js)
+- [WorkWeb/ui/panels/capabilities.js](../../../WorkWeb/ui/panels/capabilities.js)
 
 **合同与手册**
 
@@ -1400,13 +1415,14 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_terminals_http.py
 - [agent/tests/v2/http/test_v2_operations_http.py](../../../agent/tests/v2/http/test_v2_operations_http.py)
 - [agent/tests/v2/core/test_v2_owner_token.py](../../../agent/tests/v2/core/test_v2_owner_token.py)
 - [agent/tests/v2/http/test_v2_audit_retention_http.py](../../../agent/tests/v2/http/test_v2_audit_retention_http.py)
+- [agent/tests/v2/ui/test_workweb_administration.py](../../../agent/tests/v2/ui/test_workweb_administration.py)
 
 **改动影响**　认证、维护和诊断涉及实例级资源与数据保留。
 
 **专项命令**
 
 ```powershell
-uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_operations_http.py agent/tests/v2/core/test_v2_owner_token.py agent/tests/v2/http/test_v2_audit_retention_http.py
+uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_operations_http.py agent/tests/v2/core/test_v2_owner_token.py agent/tests/v2/http/test_v2_audit_retention_http.py agent/tests/v2/ui/test_workweb_administration.py
 ```
 
 <a id="feature-storage"></a>
@@ -1458,6 +1474,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/operations/test_v2_schema_release
 
 构建安装产物，管理服务启动、迁移、升级与回滚。
 
+工作台页面 offline
+
 **从这里读**
 
 - [agent/src/omni/composition/commands/installation.py#run_installation](../../../agent/src/omni/composition/commands/installation.py#L127)
@@ -1486,6 +1504,10 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/operations/test_v2_schema_release
 - [agent/src/omni/composition/releases.py](../../../agent/src/omni/composition/releases.py)
 - [agent/src/omni/composition/service_control.py](../../../agent/src/omni/composition/service_control.py)
 
+**界面**
+
+- [WorkWeb/ui/offline-guide.js](../../../WorkWeb/ui/offline-guide.js)
+
 **合同与手册**
 
 - [docs/v/reference/V2_PACKAGING.md](../../../docs/v/reference/V2_PACKAGING.md)
@@ -1513,7 +1535,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/operations/test_v2_installation.p
 **从这里读**
 
 - [agent/src/omni/channels/cli.py#main](../../../agent/src/omni/channels/cli.py#L34)
-- [agent/src/omni/channels/web.py#main](../../../agent/src/omni/channels/web.py#L211)
+- [agent/src/omni/channels/web.py#main](../../../agent/src/omni/channels/web.py#L208)
 
 **应用服务**
 
@@ -1628,8 +1650,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/test_qq.py agent/tests/test_qq_scope
 **从这里读**
 
 - [agent/scripts/project_index.py#main](../../../agent/scripts/project_index.py#L16)
-- [agent/src/omni/system/catalog/features.py#load_features](../../../agent/src/omni/system/catalog/features.py#L87)
-- [agent/src/omni/system/catalog/scan.py#build_index](../../../agent/src/omni/system/catalog/scan.py#L280)
+- [agent/src/omni/system/catalog/features.py#load_features](../../../agent/src/omni/system/catalog/features.py#L96)
+- [agent/src/omni/system/catalog/scan.py#build_index](../../../agent/src/omni/system/catalog/scan.py#L284)
 
 **适配器与仓储**
 

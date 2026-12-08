@@ -10,12 +10,12 @@ import pytest
 from omni.adapters.platform.releases import wheel_prepare
 from omni.adapters.platform.releases.wheel_prepare import prepare_wheel
 from omni.adapters.platform.releases.wheel_stage import stage_wheel
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.composition.cli import main
 from omni.domain.contracts import BusinessError
 
 REQUIRED = (
-    "omni/web_assets/index.html",
-    "omni/web_assets/ui/v2/index.html",
+    *(f"omni/web_assets/{name}" for name in WORKWEB_PACKAGE_FILES),
     "omnioperator-0.1.0.dist-info/METADATA",
 )
 
@@ -41,8 +41,8 @@ def test_prepare_unpacks_once_and_is_idempotent(tmp_path):
     first = prepare_wheel(home, sha256)
     assert first["written"] is True and first["manifest"]["files"] == len(REQUIRED)
     tree = home / "updates" / sha256[:16] / "tree"
-    assert (tree / "omni/web_assets/ui/v2/index.html").read_text(encoding="utf-8") == (
-        "content:omni/web_assets/ui/v2/index.html"
+    assert (tree / "omni/web_assets/ui/workweb/index.html").read_text(encoding="utf-8") == (
+        "content:omni/web_assets/ui/workweb/index.html"
     )
     receipt = json.loads((tree.parent / "prepared.json").read_text(encoding="utf-8"))
     assert receipt["wheel_sha256"] == sha256 and receipt["tree"] == "tree"

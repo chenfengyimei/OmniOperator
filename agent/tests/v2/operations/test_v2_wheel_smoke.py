@@ -7,6 +7,7 @@ import pytest
 
 from omni.adapters.platform.releases.wheel_smoke import smoke_candidate
 from omni.adapters.platform.runtime.paths import InstancePaths
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.composition.cli import main
 from omni.domain.contracts import BusinessError
 
@@ -14,9 +15,12 @@ from omni.domain.contracts import BusinessError
 def prepared_tree(tmp_path, sha256="a" * 64):
     home = tmp_path / "home"
     tree = home / "updates" / sha256[:16] / "tree"
-    (tree / "omni" / "web_assets" / "ui" / "v2").mkdir(parents=True)
+    (tree / "omni").mkdir(parents=True)
     (tree / "omni" / "__init__.py").write_text("", encoding="utf-8")
-    (tree / "omni" / "web_assets" / "ui" / "v2" / "index.html").write_text("x", encoding="utf-8")
+    for name in WORKWEB_PACKAGE_FILES:
+        asset = tree / "omni/web_assets" / name
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        asset.write_text("x", encoding="utf-8")
     (tree.parent / "prepared.json").write_text(
         json.dumps(
             {"format": "omni-prepared-update-1", "wheel_sha256": sha256, "files": 1, "bytes": 0, "tree": "tree"}

@@ -32,7 +32,7 @@ agent/
 从仓库根执行 `uv run pytest`、`uv run omni-web` 等原命令仍然有效；也可
 `cd agent` 后执行。锁文件与虚拟环境由根 uv 工作区统一管理，无须建立第二套环境。
 
-默认`omni`/`omni-web`/`python -m omni`进入V2独立实例；显式V1回退使用`omni-v1`、`omni-web-v1`。V1用户配置、`.env`、记忆/资料/日志和运行技能仍由仓库根及已配置的 RuntimePaths 管理；
+使用 `omni-web --open-browser` 或 `python -m omni serve --open-browser` 打开 WorkWeb。V1 用户配置、`.env`、资料和运行技能由历史实例的 RuntimePaths 管理。
 `agent/config/` 只有模板。代码目录重排不会迁移真实数据。安装/启动脚本在根 `scripts/`，
 其中旧开发命令只有转发器；开发新能力修改这里的正式实现。
 

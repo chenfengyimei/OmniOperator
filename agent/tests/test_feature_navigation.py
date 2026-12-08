@@ -67,8 +67,8 @@ def test_forwarding_cli_prints_utf8_and_finds_the_actual_wiring_line():
 def test_generated_page_links_to_actual_symbols_and_covers_all_workbench_pages(features):
     page = render_features(features)
     assert "extensions.py#L" in page and page == render_features(load_features(REPOSITORY_ROOT))
-    inventory = (REPOSITORY_ROOT / "docs/v/reference/V2_BUSINESS_INVENTORY.md").read_text(encoding="utf-8")
-    assert {p for f in features for p in f.pages} == set(re.findall(r"^\| `([a-z-]+)` \|", inventory, re.M))
+    workbench = (REPOSITORY_ROOT / "WorkWeb/ui/index.html").read_text(encoding="utf-8")
+    assert {p for f in features for p in f.pages} == set(re.findall(r'data-page="([a-z-]+)"', workbench))
 
 
 @pytest.fixture
@@ -78,7 +78,7 @@ def manifest(tmp_path):
     root = tmp_path / "agent/tests"
     root.mkdir(parents=True)
     (root / "test_static.py").write_text("raise RuntimeError('must not import')\ndef test_marker(): pass\n")
-    ui = tmp_path / "web/ui/v2"
+    ui = tmp_path / "WorkWeb/ui"
     ui.mkdir(parents=True)
     (ui / "index.html").write_text('<a data-page="fixture">')
     row = dict(
@@ -107,7 +107,7 @@ def test_manifest_validation_never_imports_targets(manifest, tmp_path, defect):
         group, ref = {
             "missing": ("entry", "agent/tests/absent.py"),
             "symbol": ("entry", "agent/tests/test_static.py#missing"),
-            "test": ("tests", "web/ui/v2/index.html"),
+            "test": ("tests", "WorkWeb/ui/index.html"),
             "archive": ("entry", "docs/v/reference/../../temp/secret.md"),
         }[defect]
         row["refs"][group] = [ref]

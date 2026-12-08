@@ -1,32 +1,13 @@
-"""W01.3 的浏览器验收：目录里的每条都要真能抵达。
-
-W01.3 把目录从「登记并呈现」推到「能实际抵达」。这里用真实实例验三件事：
-
-- 原生条目点「进入面板」后真的切到对应面板，并把焦点落在承诺的控件上；
-- 旧页条目的链接指向旧壳能消费的页 ID，旧壳连上实例后真的停在该页；
-- 离线与待合同条目在详情里写明条件、核对方式、原因与可用下一步。
-
-静态 ``/ui/`` 只演示界面，抵达必须用隔离实例与旧壳一起验。
-"""
+"""Verify that WorkWeb features and archived bookmarks land on live controls."""
 
 from __future__ import annotations
 
-import json
 import re
 
 import pytest
-from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
 from playwright.sync_api import expect
 from test_workweb_ui import configure_fixture_model  # noqa: F401 - fixtures
 from test_workweb_ui import workweb_server as workweb_server
-
-LEGACY_HTML = REPOSITORY_ROOT / "web/ui/v2/index.html"
-DIRECTORY = REPOSITORY_ROOT / "WorkWeb/ui/feature-directory.json"
-
-
-def legacy_navigation() -> set[str]:
-    html = LEGACY_HTML.read_text(encoding="utf-8")
-    return set(re.findall(r'<button[^>]*data-page="([a-z-]+)"', html))
 
 
 def connect_workbench(page, origin: str, token: str) -> None:
@@ -107,70 +88,53 @@ def test_a_provider_preset_reaches_workweb_and_keeps_the_model_fields_editable(u
         context.close()
 
 
-def test_the_old_shell_opens_the_page_the_directory_points_at(ui_browser, workweb_server):
-    origin, token = workweb_server
+def test_old_bookmarks_open_the_native_skills_panel(ui_browser, workweb_server):
+    origin, _ = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
     try:
         page = context.new_page()
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.goto(f"{origin}/#page=skills")
-        expect(page).to_have_url(f"{origin}/v2/#page=skills")
-        page.locator("#token").fill(token)
-        page.locator("#connect button[type=submit]").click()
-        expect(page.locator("#skills")).to_be_visible()
-        expect(page.locator("#page-title")).to_have_text("技能")
-        assert page.evaluate("document.body.dataset.page") == "skills"
+        for bookmark in ("/#page=skills", "/v2/?page=skills", "/v1/?page=skills"):
+            page.goto(origin + bookmark)
+            expect(page).to_have_url(f"{origin}/workweb/#feature=skills.list")
+            expect(page.locator("#connection-status")).to_have_text("已连接实例")
+            expect(page.locator("#directory-detail-title")).to_be_visible()
+            page.get_by_role("button", name="进入面板").click()
+            expect(page.locator("#skill-section")).to_be_visible()
+            expect(page.locator("#skill-section")).to_be_focused()
         assert not errors
     finally:
         context.close()
 
 
-def test_the_old_shell_stays_on_chat_for_an_unknown_page(ui_browser, workweb_server):
-    origin, token = workweb_server
+def test_unknown_bookmark_leaves_workweb_on_the_conversation(ui_browser, workweb_server):
+    origin, _ = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
     try:
         page = context.new_page()
-        errors = []
-        page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(f"{origin}/?page=not-a-real-page")
-        page.locator("#token").fill(token)
-        page.locator("#connect button[type=submit]").click()
-        expect(page.locator("#chat")).to_be_visible()
-        expect(page.locator("#skills")).to_be_hidden()
-        assert page.evaluate("document.body.dataset.page") == "chat"
-        assert not errors
+        expect(page).to_have_url(f"{origin}/workweb/")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        expect(page.locator("#conversation-view")).to_be_visible()
+        expect(page.locator("#skill-section")).to_be_hidden()
     finally:
         context.close()
 
 
-def test_every_legacy_destination_names_a_page_the_old_shell_can_open(ui_browser, workweb_server):
-    origin, token = workweb_server
-    context = ui_browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
+def test_token_bookmark_and_owner_module_stay_in_workweb(ui_browser, workweb_server):
+    origin, _ = workweb_server
+    context = ui_browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
     try:
         page = context.new_page()
-        connect_workbench(page, origin, token)
-        page.locator("#open-directory").click()
-        navigation = legacy_navigation()
-        catalog = json.loads(DIRECTORY.read_text(encoding="utf-8"))
-        promised = {
-            row["id"]: row["destination"]["page"]
-            for row in catalog["features"]
-            if row["destination"]["kind"] == "legacy"
-        }
-        seen = {}
-        for row in page.locator("[data-feature]").all():
-            feature_id = row.get_attribute("data-feature")
-            row.click()
-            link = page.locator(".directory-destination a")
-            if not link.count():
-                continue
-            href = link.get_attribute("href") or ""
-            match = re.fullmatch(r"/v2/\?page=([a-z-]+)", href)
-            assert match, f"{feature_id} 的旧页链接不是可定位的页：{href}"
-            assert match.group(1) in navigation, f"{feature_id} 指向旧壳没有的页：{href}"
-            seen[feature_id] = match.group(1)
-        assert seen == promised
+        page.goto(f"{origin}/v2/#page=tokens")
+        expect(page).to_have_url(f"{origin}/workweb/#feature=tokens.sessions")
+        expect(page.locator("#connection-status")).to_have_text("已连接实例")
+        with page.expect_response(lambda response: "/workweb/panels/tokens.js" in response.url) as module:
+            page.get_by_role("button", name="进入面板").click()
+        assert module.value.ok
+        expect(page.locator("#tokens-title")).to_be_visible()
+        expect(page.locator('a[href^="/v2/"], a[href^="/v1/"]')).to_have_count(0)
     finally:
         context.close()
 

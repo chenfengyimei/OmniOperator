@@ -35,7 +35,6 @@ CONFIGS = (
     ".gitignore",
     ".dockerignore",
     "start.bat",
-    "start-v1.bat",
     "CONTRIBUTING.md",
     "docs/v/reference/ARCHITECTURE.md",
     "docs/v/reference/TYPE_CHECKING.md",

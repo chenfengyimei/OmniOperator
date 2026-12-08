@@ -1,18 +1,16 @@
 # V2 打包、安装、更新与恢复（D7）
 
-> 文档范围：本页维护该能力合同与所属批次记录。当前默认入口为 V2；[当前交接](../HANDOFF.md)区分已实现、专项通过和原生验收，历史测试数字不覆盖当前源码。
-
-> **默认入口为 V2（Windows离线候选）。** 真实平台与其他系统仍待验收。 本文件只记录 V2 已实际验证的构建/安装/更新/恢复链与仍未验收的部分，不把“能构建 wheel”写成“三平台已交付”。
+> 当前工作台为 WorkWeb。本页记录 V2 内核与 WorkWeb 发行包的构建、安装、更新和恢复证据。各批次的源码、验证范围和发布状态见 [当前交接](../HANDOFF.md)。
 
 > **当前接续（2026-11-15）**：源码 `92fbf78a` 的 direct wheel、sdist→wheel、隔离导入、新实例建库及正常关闭已离线复验，123 份资源一致；报告见[静态质量证据](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-static-quality.json)。下面 2026-11-11 的资源数量和 `installation` 命令限制属于对应历史记录。
 
 当前另有已接源码的不可变部署链：`service capture/materialize` 捕获并物化固定安装，`release prepare` 在新目录恢复一致快照；单独批准的 `release prepare-online` 可正常排空已证明身份的旧 boot，`exchange apply/resume` 串联源注册移除、目录选择、目标注册及本次启动就绪核验。隔离救援保留未知回执和最新数据，跨 schema 与分阶段管理员交接也有独立合同。因此，“没有停服/启动或数据恢复源码”已不代表当前项目。命令与边界以[版本准备](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_RELEASES.md)、[服务交换](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICE_EXCHANGE.md)、[恢复](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_EXCHANGE_RECOVERY.md)、[结构升级](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SCHEMA_UPGRADE.md)及[管理员交接](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_ADMIN_HANDOVER.md)为准；旧 `installation` 命令仍保持下文所列范围。
 
-这些源码与离线注入结果尚不证明干净机器 install→update→rollback→uninstall、真实系统服务、macOS/Linux 构建、容器、签名或长跑完成。本轮没有安装、切换或启停用户服务，V1保留显式回退，Windows候选默认入口为V2。
+干净机器生命周期、真实系统服务、macOS/Linux 构建、容器、签名与长跑以各发布候选的验收记录为准。
 
-## V2 默认界面（2026-12-05）
+## WorkWeb 界面资源
 
-V2 正式浏览器入口 `/` 转到 `/workweb/`。构建从 `WorkWeb/ui/` 收录 WorkWeb 静态资源及功能目录 JSON，在 sdist 与 wheel 中都放入资源树的 `ui/workweb/`。旧页从 `/v2/` 或目录里的具体页链接进入。构建检查同时核对 direct wheel、sdist 到 wheel 和隔离启动入口。见[本批交付](../WORKWEB_CLOSEOUT_2026-12-05.md)。
+浏览器入口 `/` 转到 `/workweb/`。构建把 `WorkWeb/ui/` 收录为 sdist 和 wheel 的 `ui/workweb/`，同时装入显式登记的共享资源。构建检查覆盖直接 wheel、sdist 转 wheel、隔离启动和历史书签跳转。 [入口与归档记录](../WORKWEB_ARCHIVE.md)
 
 Docker 构建上下文也收录 `WorkWeb/ui/`。容器检查在新建与重开时均访问 `/`，核对实际进入 `/workweb/` 且返回 WorkWeb 页面。
 
@@ -100,7 +98,7 @@ python -m omni.composition.cli --home <home> installation seal
 - **Windows候选独立安装**：已有固定依赖、独立维护解释器、新装/同schema更新/回滚/快照恢复/保留数据卸载与故障续跑的离线证据；真实系统服务与干净机器仍待验收。跨schema/服务链继续遵循release/exchange合同。`scripts/install.ps1`、`update.ps1`、`installer_lib.ps1` 仍是显式V1组件，不能代替V2证据。
 - **代码签名/公证**：未做 Windows 签名、macOS notarization。
 - **真实机器验收**：未在干净 Windows/macOS/Linux 机器执行“安装→升级→回滚→恢复→卸载”。
-- **默认入口**：Windows离线候选的`omni`、`omni-web`和`python -m omni`指向V2；`omni-v1`、`omni-web-v1`与`start-v1.bat`保留显式旧入口。
+- **工作台入口**由 `omni-web --open-browser` 或 `python -m omni serve --open-browser` 启动。旧的浏览器命令与页面归档路径见 [归档记录](../WORKWEB_ARCHIVE.md)。
 
 ## 4. 复现与门禁
 
@@ -119,7 +117,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/operations/test_v2_releases.py ag
 
 ## 历史批次状态（非当前结论）
 
-以下原记录中的默认入口与完成度仅属于当时源码；当前默认入口为 V2，实际进度以当前交接和任务为准。
+以下记录对应各自的历史候选。WorkWeb 的当前入口与归档见 [归档记录](../WORKWEB_ARCHIVE.md)。
 
 > - `verify` 只读：报告 home 是否存在、`installation.json` 是否存在/有效/与当前 schema 一致、`data/omni.db` 与 `-wal` 是否存在、数据库当前 schema、代码期望 schema、是否需要升级；不写文件、不改数据库。
 > - `seal` 显式写入一次安装收据（`installation.json`：format/created_at/schema_version/code_head），要求数据库 schema 等于代码 head，已存在且同 head 时幂等返回 `written=false`，不同 head 时 fail-closed；使用 `durable_json` 原子写并收紧权限。

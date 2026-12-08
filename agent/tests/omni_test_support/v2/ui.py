@@ -11,11 +11,29 @@ from pathlib import Path
 import pytest
 import uvicorn
 from playwright.sync_api import expect
+from starlette.responses import FileResponse
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
 
 from omni.composition.http import http_app
 from omni.composition.instance import open_instance
 from omni.domain.contracts import Invocation, ModelReply
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
+
+
+def archived_v2_http_app(*args, **kwargs):
+    """Exercise historical clients against today's APIs inside an isolated test server."""
+    app = http_app(*args, **kwargs)
+    archive = REPOSITORY_ROOT / "web/archive"
+
+    async def index(_request):
+        return FileResponse(archive / "ui/v2/index.html")
+
+    app.router.routes[:0] = [
+        Route("/v2/", index),
+        Mount("/assets", app=StaticFiles(directory=archive)),
+    ]
+    return app
 
 
 class UiModel:
@@ -139,7 +157,7 @@ def v2_server(tmp_path, request):
         model = EngineeringUiModel()
     else:
         model = OwaUiModel() if omniweave else UiModel()
-    app = http_app(
+    app = archived_v2_http_app(
         tmp_path,
         model=model,
         omniweave_mode="enabled" if omniweave else "off",

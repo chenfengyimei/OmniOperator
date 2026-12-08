@@ -11,9 +11,9 @@ def document_path(name: str) -> str:
 
 
 def file_version(local: str) -> str:
-    """Runtime ownership, including the UI resources also loaded by the V2 shell."""
+    """Runtime ownership, including the WorkWeb UI and shared assets."""
     if local == "__main__.py" or local.startswith(
-        ("domain/", "application/", "adapters/", "composition/", "web/ui/v2/")
+        ("domain/", "application/", "adapters/", "composition/", "WorkWeb/ui/")
     ):
         return "V2"
     if local in {
@@ -24,6 +24,7 @@ def file_version(local: str) -> str:
         "web/ui/icons.css",
         "web/ui/tokens.css",
         "web/ui/dialog.js",
+        "web/ui/image-data.js",
         "web/ui/markdown.js",
     } or local.startswith(("system/catalog/", "web/vendor/")):
         return "共享"
@@ -85,12 +86,12 @@ MODULES = (
     ),
     Module(
         "v2-workbench",
-        "V2 开发工作台",
+        "WorkWeb 工作台",
         "Web 接口",
-        ("web/ui/v2/",),
-        "V2 工作台的功能页面、交互与样式。",
-        ("V2_REFACTOR.md",),
-        ("v2/http/test_v2_http.py",),
+        ("WorkWeb/ui/",),
+        "WorkWeb 的功能目录、页面、交互和接口客户端。",
+        ("ARCHITECTURE.md",),
+        ("v2/http/test_v2_http.py", "v2/ui/test_workweb_feature_directory.py"),
     ),
     Module(
         "updates",

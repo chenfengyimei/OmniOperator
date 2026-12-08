@@ -15,6 +15,7 @@ from omni.adapters.platform.releases.wheel_artifact import MAX_BYTES, MAX_FILES
 from omni.adapters.platform.releases.wheel_stage import FORMAT as STAGED_FORMAT
 from omni.adapters.platform.runtime.permissions import private_path
 from omni.adapters.platform.runtime.publication import publish_directory
+from omni.adapters.workweb_assets import has_workweb_package
 from omni.application.ports import Record
 from omni.domain.contracts import BusinessError
 
@@ -71,7 +72,7 @@ def prepare_wheel(home: Path, sha256: str) -> dict[str, object]:
             not isinstance(prepared, dict)
             or cast(Record, prepared).get("format") != FORMAT
             or cast(Record, prepared).get("wheel_sha256") != sha256
-            or not (tree / "omni/web_assets/ui/v2/index.html").is_file()
+            or not has_workweb_package(tree / "omni/web_assets")
         ):
             raise invalid("prepare_receipt_invalid")
         return {"format": FORMAT, "written": False, "tree": str(tree), "manifest": prepared}
@@ -106,7 +107,7 @@ def prepare_wheel(home: Path, sha256: str) -> dict[str, object]:
                     sink.flush()
                     os.fsync(sink.fileno())
                 files += 1
-        if not (temporary / "omni/web_assets/ui/v2/index.html").is_file():
+        if not has_workweb_package(temporary / "omni/web_assets"):
             raise invalid("prepare_assets_missing")
         publish_directory(temporary, tree)
     except (zipfile.BadZipFile, OSError, RuntimeError) as exc:

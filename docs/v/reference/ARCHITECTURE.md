@@ -27,7 +27,7 @@ V2 不导入 V1 运行时；数据库访问只在 `adapters/persistence`。组�
 | `composition/model_providers.py`、`composition/channel_providers.py`、`composition/platform_providers.py` | 模型、渠道和平台的类型端口绑定与资源登记 | 合同兼容、注入优先级、部分启动失败回收 |
 | `composition/features/catalog.py`、`composition/features/<feature>.py` | 登记功能安装器、工具和 HTTP。调度与 QQ 在内核准备后启动后台任务 | 服务只有一份实例，资源有明确关闭方。核对启动顺序、鉴权和调用方 |
 | `composition/commands/<feature>.py`、`composition/cli.py` | 将离线 CLI 参数与执行回调登记到同一命令目录 | 核对原有帮助、审批参数、退出码和平台业务回执 |
-| `web/ui/v2/`、`agent/tests/v2/` | 按功能维护页面，在现有测试分组验证 | 同一批更新功能导航、对应接口和测试 |
+| `WorkWeb/ui/`、`agent/tests/v2/` | 按功能维护 WorkWeb 页面，在现有测试分组验证 | 同一批更新功能导航、对应接口和测试 |
 
 把稳定的入口登记在 [features.json](../features.json)。共享大文件用 `路径#类.方法`、`路径#函数.内部函数` 或唯一的组装绑定，由 AST 生成行号。模块或文件改名时同时更新导入、严格类型清单、测试和导航，再生成索引。业务登记规则见 [业务功能登记与启动顺序](CAPABILITY_PLUGINS.md#业务功能登记与启动顺序)，迁移范围见 [业务插件化迁移](../PLUGIN_MIGRATION.md)。V1、V2 与共享文件的明细见 [源码地图](../index/MODULES.md)。新增技能或工具的授权流程见 [扩展手册](EXTENDING.md)。
 
@@ -39,13 +39,13 @@ V2 不导入 V1 运行时；数据库访问只在 `adapters/persistence`。组�
 - 取消等待不丢弃实际任务、辅助进程、描述符、锁或释放义务；实际清理完成前不释放归属。
 - 原生代码留固定 worker 资源位置，辅助程序不打开业务库。构建和部署身份覆盖全部规定的源码；更换路径后需重新生成候选，旧证据仅属于原版本。
 - 平台 Python 实现分 desktop、services、releases、runtime，Linux 桌面实现位于 desktop/linux；包导入不探测平台、申请权限或启动进程。
-- 公共令牌及兼容界面源码在根 `web/`，WorkWeb 的唯一源码在 `WorkWeb/ui/`。构建钩子把后者收录到 sdist/wheel 资源树的 `ui/workweb/`。V2 默认页面使用 WorkWeb，旧工作台仍从独立入口访问。
+- WorkWeb 是唯一工作台，页面和业务面板归 `WorkWeb/ui/`，公共设计令牌归 `web/ui/tokens.css`。发行包收录 WorkWeb 与显式登记的共享资源。V1/V2 界面源码归 `web/archive/`，历史书签转入 WorkWeb。 [归档记录](../WORKWEB_ARCHIVE.md)
 
 领域细节按 [V2 合同与平台导航](../HANDOFF.md)读取，历史实现过程见 [整理前架构快照](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/history/pre-layout-2026-11-18/ARCHITECTURE.md)。
 
 ## 3. V1 兼容规则
 
-`core/channels/tools/memory/llm/safety/plugins/system`、`bootstrap.py`及既有 V1 入口保留。V1 分层、共享状态、浏览器所有权与组装约束继续按 [V1 详细架构](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v1/ARCHITECTURE.md)执行，组装根为 bootstrap。目录整理不将 V2 引向 V1，也不迁移现有 V1 数据。
+`core/channels/tools/memory/llm/safety/plugins/system` 与 `bootstrap.py` 继续支持历史数据和非 Web 兼容命令。旧浏览器启动器的 Python 入口转发至 WorkWeb。V1 的分层和组装约束见 [V1 详细架构](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v1/ARCHITECTURE.md)。
 
 ## 4. 守卫与新增能力
 

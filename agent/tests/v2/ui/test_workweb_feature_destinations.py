@@ -4,7 +4,7 @@
 
 - 原生条目的面板必须是 WorkWeb 真的有的 ``data-page``，焦点元素必须是
   ``WorkWeb/ui/index.html`` 里真的有的控件 id；
-- 旧页条目的页 ID 必须在旧壳 ``web/ui/v2/index.html`` 的导航按钮里；
+- 历史书签必须完整覆盖归档导航，并指向 WorkWeb 的功能；
 - 旧壳消费页 ID 的白名单必须只认导航里的页，裸 ``/`` 与未知片段不算抵达；
 - 离线条目必须写明操作条件与结果核对；待合同与缺控件必须写明原因与可用下一步；
 - 旧页条目声明的页必须真的含有该功能要的控件，否则绑定是假的。
@@ -21,11 +21,11 @@ from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
 
 DIRECTORY = REPOSITORY_ROOT / "WorkWeb/ui/feature-directory.json"
 WORKBENCH_HTML = REPOSITORY_ROOT / "WorkWeb/ui/index.html"
-LEGACY_HTML = REPOSITORY_ROOT / "web/ui/v2/index.html"
-LEGACY_MAIN = REPOSITORY_ROOT / "web/ui/v2/main.js"
+LEGACY_HTML = REPOSITORY_ROOT / "web/archive/ui/v2/index.html"
+LEGACY_MAIN = REPOSITORY_ROOT / "web/archive/ui/v2/main.js"
 
 # compose：W11.2 带参数会话入口（回合内工具调用合同，目录里填参数预填主会话草稿）。
-DESTINATION_KINDS = {"native", "readonly", "legacy", "offline", "pending", "gap", "compose"}
+DESTINATION_KINDS = {"native", "readonly", "offline", "pending", "gap", "compose"}
 
 
 def feature_directory() -> dict:
@@ -110,18 +110,14 @@ def test_native_destinations_point_at_real_panels_and_controls():
     assert not problems, f"原生去向指向不存在的东西：{problems}"
 
 
-def test_legacy_destinations_name_a_page_the_old_shell_can_open():
-    navigation = legacy_navigation()
-    problems = []
-    for feature in feature_directory()["features"]:
-        destination = feature["destination"]
-        if destination["kind"] != "legacy":
-            continue
-        if destination["page"] not in navigation:
-            problems.append((feature["id"], destination["page"]))
-        if not destination.get("page_label"):
-            problems.append((feature["id"], "没有页面名称"))
-    assert not problems, f"旧页去向不是旧壳能打开的页：{problems}"
+def test_archived_bookmarks_resolve_to_workweb_features():
+    catalog = feature_directory()
+    bookmarks = {page["id"]: page["feature"] for page in catalog["legacy_pages"]}
+    assert len(bookmarks) == len(catalog["legacy_pages"])
+    assert set(bookmarks) == legacy_navigation()
+    assert {page for page, feature in bookmarks.items() if feature is None} == {"chat"}
+    native_features = {row["id"] for row in catalog["features"] if row["destination"]["kind"] in {"native", "readonly"}}
+    assert set(bookmarks.values()) - {None} <= native_features
 
 
 def test_legacy_pages_keep_the_controls_used_by_existing_bookmarks():

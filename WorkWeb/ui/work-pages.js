@@ -1,5 +1,5 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=39";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=40";
 import { hideBoard, isBoardPage, showBoard } from "./work-board.js?v=4";
 
 /**
@@ -800,15 +800,6 @@ function directoryDestination(feature, goToPanel) {
       control.dataset.goFocus = destination.focus;
       control.addEventListener("click", () => goToPanel(destination.panel, destination.focus, feature.id));
       box.append(control, node("p", destination.hint, "directory-hint"));
-      return box;
-    }
-    case "legacy": {
-      const link = node("a", `在现有 V2 工作台打开「${destination.page_label}」`, "primary-button");
-      link.href = `/v2/?page=${encodeURIComponent(destination.page)}`;
-      link.target = "_blank";
-      link.rel = "noopener";
-      link.dataset.legacyPage = destination.page;
-      box.append(link, node("p", destination.hint, "directory-hint"));
       return box;
     }
     case "offline": {

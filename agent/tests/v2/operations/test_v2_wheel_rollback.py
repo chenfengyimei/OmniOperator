@@ -13,13 +13,13 @@ from omni.adapters.platform.releases.wheel_prepare import prepare_wheel
 from omni.adapters.platform.releases.wheel_rollback import rollback_check
 from omni.adapters.platform.releases.wheel_stage import stage_wheel
 from omni.adapters.platform.runtime.paths import InstancePaths
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.composition.cli import main, seal_installation
 from omni.composition.instance import open_instance
 from omni.domain.contracts import BusinessError
 
 REQUIRED = (
-    "omni/web_assets/index.html",
-    "omni/web_assets/ui/v2/index.html",
+    *(f"omni/web_assets/{name}" for name in WORKWEB_PACKAGE_FILES),
     "omnioperator-0.1.0.dist-info/METADATA",
 )
 

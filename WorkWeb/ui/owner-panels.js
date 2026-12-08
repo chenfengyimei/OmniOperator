@@ -21,7 +21,7 @@ function terminalAsset(file) {
 }
 
 async function terminalPanel() {
-  const module = await import("/assets/ui/v2/terminals.js?v=20261205w17r4");
+  const module = await import("./panels/terminals.js?v=20261205w17r4");
   if (!document.querySelector('link[href*="/vendor/xterm.min.css"]')) await terminalAsset("xterm.min.css");
   if (!window.Terminal) await terminalAsset("xterm.js");
   if (!window.FitAddon) await terminalAsset("xterm-addon-fit.js");
@@ -29,15 +29,15 @@ async function terminalPanel() {
 }
 
 const definitions = {
-  qq: () => import("/assets/ui/v2/qq.js?v=20261205w13b").then((module) => module.mountQQ),
-  bilibili: () => import("/assets/ui/v2/bilibili.js?v=20261205w13b").then((module) => module.mountBilibili),
-  android: () => import("/assets/ui/v2/android.js?v=20261205w14a").then((module) => module.mountAndroid),
-  desktop: () => import("/assets/ui/v2/desktop.js?v=20261205w17r3").then((module) => module.mountDesktop),
+  qq: () => import("./panels/qq.js?v=20261205w13b").then((module) => module.mountQQ),
+  bilibili: () => import("./panels/bilibili.js?v=20261205w13b").then((module) => module.mountBilibili),
+  android: () => import("./panels/android.js?v=20261205w14a").then((module) => module.mountAndroid),
+  desktop: () => import("./panels/desktop.js?v=20261205w17r3").then((module) => module.mountDesktop),
   terminals: terminalPanel,
-  capabilities: () => import("/assets/ui/v2/capabilities.js?v=20261128merge1").then((module) => module.mountCapabilities),
-  tokens: () => import("/assets/ui/v2/tokens.js?v=20261205w16").then((module) => module.mountTokens),
-  logs: () => import("./administration-pages.js?v=1").then((module) => module.mountLogs),
-  audit: () => import("./administration-pages.js?v=1").then((module) => module.mountAudit),
+  capabilities: () => import("./panels/capabilities.js?v=20261128merge1").then((module) => module.mountCapabilities),
+  tokens: () => import("./panels/tokens.js?v=20261208workweb").then((module) => module.mountTokens),
+  logs: () => import("./administration-pages.js?v=2").then((module) => module.mountLogs),
+  audit: () => import("./administration-pages.js?v=2").then((module) => module.mountAudit),
 };
 
 export function mountOwnerPanels({ getContext, onUnauthorized, openQqDelivery, openPublicationDelivery, onRotated }) {

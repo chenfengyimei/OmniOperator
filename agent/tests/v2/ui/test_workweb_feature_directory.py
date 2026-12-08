@@ -26,7 +26,7 @@ ROOT = REPOSITORY_ROOT
 DIRECTORY_PATH = ROOT / "WorkWeb/ui/feature-directory.json"
 MODULE_PATH = ROOT / "WorkWeb/ui/feature-directory.js"
 WORKBENCH_ENTRY = ROOT / "WorkWeb/ui/app.js"
-V2_INDEX = ROOT / "web/ui/v2/index.html"
+V2_INDEX = ROOT / "web/archive/ui/v2/index.html"
 OLD_INVENTORY = ROOT / "docs/v/reference/V2_BUSINESS_INVENTORY.md"
 FEATURES = ROOT / "docs/v/features.json"
 API_MAP = ROOT / "docs/v/WORKWEB_API_MAP.md"
@@ -34,7 +34,6 @@ API_MAP = ROOT / "docs/v/WORKWEB_API_MAP.md"
 REACH_VALUES = {
     "native",
     "readonly",
-    "legacy",
     "missing_control",
     "missing_contract",
     "offline",

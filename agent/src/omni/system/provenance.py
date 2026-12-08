@@ -5,29 +5,15 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from ..config import PROJECT_ROOT, application_root, source_root, web_root
+from ..config import PROJECT_ROOT, application_root
+from .catalog.scan import source_files
 
 
 def source_fingerprint(root: Path = PROJECT_ROOT) -> str:
     root = Path(root)
 
     def inventory():
-        code = sorted(
-            p
-            for p in source_root(root).rglob("*")
-            if p.is_file()
-            and p.suffix in {".py", ".ps1", ".cs", ".swift", ".c", ".h", ".html", ".js", ".css"}
-            and not {"__pycache__", ".build", ".swiftpm"}.intersection(p.parts)
-        )
-        assets = web_root(root)
-        if assets.is_relative_to(root) and not assets.is_relative_to(source_root(root)):
-            code.extend(
-                sorted(
-                    p
-                    for p in assets.rglob("*")
-                    if p.is_file() and p.suffix in {".html", ".js", ".css"} and "node_modules" not in p.parts
-                )
-            )
+        code = source_files(root)
         metadata = [root / name for name in ("pyproject.toml", "uv.lock")]
         app_project = application_root(root) / "pyproject.toml"
         if app_project not in metadata:

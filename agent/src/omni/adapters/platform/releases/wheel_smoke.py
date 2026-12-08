@@ -15,6 +15,7 @@ from omni.adapters.platform.releases.wheel_prepare import FORMAT as PREPARED_FOR
 from omni.adapters.platform.runtime.paths import InstancePaths
 from omni.adapters.platform.runtime.permissions import private_path
 from omni.adapters.platform.runtime.runtime_identity import read_private
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.application.ports import Record
 from omni.domain.contracts import BusinessError
 
@@ -26,7 +27,7 @@ CODE = (
     "import omni\n"
     "path = Path(omni.__file__).resolve()\n"
     "assert root in path.parents or path == root / 'omni' / '__init__.py', (root, path)\n"
-    "assert (root / 'omni/web_assets/ui/v2/index.html').is_file()\n"
+    f"assert all((root / 'omni/web_assets' / name).is_file() for name in {WORKWEB_PACKAGE_FILES!r})\n"
 )
 ENVIRONMENT_CODE = (
     "import sys\n"
@@ -35,7 +36,7 @@ ENVIRONMENT_CODE = (
     "import omni\n"
     "path = Path(omni.__file__).resolve()\n"
     "assert path.is_relative_to(root) and Path(sys.prefix).resolve() == root\n"
-    "assert (path.parent / 'web_assets/ui/v2/index.html').is_file()\n"
+    f"assert all((path.parent / 'web_assets' / name).is_file() for name in {WORKWEB_PACKAGE_FILES!r})\n"
 )
 
 

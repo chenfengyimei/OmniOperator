@@ -17,14 +17,14 @@ from omni.adapters.platform.releases.wheel_smoke import smoke_candidate
 from omni.adapters.platform.releases.wheel_stage import stage_wheel
 from omni.adapters.platform.releases.wheel_uninstall import uninstall_candidate
 from omni.adapters.platform.runtime.paths import InstanceLock, InstancePaths
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.composition.cli import main, seal_installation
 from omni.composition.instance import open_instance
 from omni.domain.contracts import BusinessError
 
 REQUIRED = (
     "omni/__init__.py",
-    "omni/web_assets/index.html",
-    "omni/web_assets/ui/v2/index.html",
+    *(f"omni/web_assets/{name}" for name in WORKWEB_PACKAGE_FILES),
     "omnioperator-0.1.0.dist-info/METADATA",
 )
 

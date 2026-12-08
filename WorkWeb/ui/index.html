@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="ticket.css?v=3">
   <link rel="stylesheet" href="review.css?v=2">
   <link rel="stylesheet" href="owner-controls.css?v=4">
-  <script type="module" src="app.js?v=20261208head1"></script>
+  <script type="module" src="app.js?v=20261208workweb"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -156,7 +156,6 @@
             <div class="connection-actions">
               <button id="connection-action" class="primary-button" type="button" hidden></button>
               <button id="connection-retry" class="quiet-button" type="button" hidden>重新检查</button>
-              <a id="connection-admin" class="quiet-button" href="/v2/?page=settings" target="_blank" rel="noopener" hidden>打开实例管理</a>
             </div>
           </div>
         </section>
@@ -188,7 +187,7 @@
             <p id="workflow-banner" class="workflow-banner" hidden>
               <span>协作模式已开启，还没有绑定主会话。</span>
               <button id="bind-main-session" class="inline-button" type="button">把当前会话设为主会话</button>
-              <a href="/v2/?page=settings" target="_blank" rel="noopener">到实例设置</a>
+              <button class="inline-button" type="button" data-open-page="configurations">到实例设置</button>
             </p>
             <p id="session-notice" class="session-notice" role="status" hidden></p>
           </div>
@@ -974,7 +973,7 @@
               <div class="skill-actions">
                 <button class="quiet-button" id="token-refresh" type="button">刷新会话</button>
                 <button class="quiet-button" id="token-rotate" type="button">轮换令牌</button>
-                <button class="quiet-button" id="token-hide" type="button">隐藏新令牌</button>
+                <button class="quiet-button" id="token-hide" type="button" hidden>隐藏新令牌</button>
               </div>
               <p id="token-status" role="status"></p>
               <pre id="token-new"></pre>
@@ -1847,7 +1846,6 @@
           </div>
           <div class="model-actions">
             <button id="open-configurations" class="quiet-button" data-page="configurations" type="button">管理配置与运行设置</button>
-            <a class="quiet-button" href="/v2/" target="_blank" rel="noopener">旧版工作台</a>
             <button id="rename-space" class="inline-button" type="button" hidden>重命名空间</button>
           </div>
         </section>

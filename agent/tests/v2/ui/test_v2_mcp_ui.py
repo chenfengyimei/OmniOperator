@@ -8,12 +8,11 @@ import time
 import pytest
 import uvicorn
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
+from omni_test_support.v2.ui import archived_v2_http_app as http_app
 from omni_test_support.v2.v2_mcp_helpers import CallModel, SeededSecrets, stdio_server
 from playwright.sync_api import expect
 
-from omni.composition.http import http_app
-
-INDEX = REPOSITORY_ROOT / "web/ui/v2/index.html"
+INDEX = REPOSITORY_ROOT / "web/archive/ui/v2/index.html"
 
 
 def asset_version() -> str:

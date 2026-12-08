@@ -14,10 +14,13 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_missing_spinner_glyph_not_used_in_web_ui():
     offenders = []
-    for path in (ROOT / "web" / "ui").rglob("*"):
-        if path.is_file() and path.suffix in {".js", ".html", ".css"}:
-            if "progress_activity" in path.read_text(encoding="utf-8"):
-                offenders.append(str(path.relative_to(ROOT)))
+    for path in (ROOT / "web/archive/ui").rglob("*"):
+        if (
+            path.is_file()
+            and path.suffix in {".js", ".html", ".css"}
+            and "progress_activity" in path.read_text(encoding="utf-8")
+        ):
+            offenders.append(str(path.relative_to(ROOT)))
     assert not offenders, f"bundled 字体缺 progress_activity 字形，禁止使用: {offenders}"
 
 

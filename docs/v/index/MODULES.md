@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`35fe1fccdf825d23d1d82b9281b7175b0f939b37367e34f6ea01063cd2bf64d0`。包含 65 个职责模块、1002 个源码/界面文件。
+源码指纹：`7dc9f3bb0c799260029484152b3291c07c9d07476de6bdb8b388866d80c5a1a7`。包含 65 个职责模块、921 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -491,16 +491,16 @@
 | [agent/src/omni/adapters/platform/releases/candidate_installer.py](../../../agent/src/omni/adapters/platform/releases/candidate_installer.py) | V2 | 131 | Bootstrap a fresh offline V2 candidate with a separate maintenance interpreter; never registers services. |
 | [agent/src/omni/adapters/platform/releases/dependency_bundle.py](../../../agent/src/omni/adapters/platform/releases/dependency_bundle.py) | V2 | 252 | Capture a hash-pinned local wheel bundle for an isolated environment; never downloads or executes wheels. |
 | [agent/src/omni/adapters/platform/releases/release_files.py](../../../agent/src/omni/adapters/platform/releases/release_files.py) | V2 | 411 | Private release journals, installation bytes and startup fences; no database or native registration. |
-| [agent/src/omni/adapters/platform/releases/wheel_artifact.py](../../../agent/src/omni/adapters/platform/releases/wheel_artifact.py) | V2 | 61 | Read-only wheel artifact verification: hash, archive safety and V2 asset presence; never installs. |
+| [agent/src/omni/adapters/platform/releases/wheel_artifact.py](../../../agent/src/omni/adapters/platform/releases/wheel_artifact.py) | V2 | 63 | Read-only wheel verification of the checksum, archive, and WorkWeb resources. |
 | [agent/src/omni/adapters/platform/releases/wheel_backup.py](../../../agent/src/omni/adapters/platform/releases/wheel_backup.py) | V2 | 68 | Execute only the backup step of a reviewed switch plan; no stop, switch, migration or rollback. |
 | [agent/src/omni/adapters/platform/releases/wheel_environment.py](../../../agent/src/omni/adapters/platform/releases/wheel_environment.py) | V2 | 249 | Create an offline candidate environment: a venv that installs the staged wheel without a network. |
-| [agent/src/omni/adapters/platform/releases/wheel_install.py](../../../agent/src/omni/adapters/platform/releases/wheel_install.py) | V2 | 411 | Execute the switch step: point the runtime at a prepared candidate; no stop, migrate or start. |
-| [agent/src/omni/adapters/platform/releases/wheel_prepare.py](../../../agent/src/omni/adapters/platform/releases/wheel_prepare.py) | V2 | 121 | Safely unpack one staged wheel into a candidate tree; never creates a venv, switches or migrates. |
+| [agent/src/omni/adapters/platform/releases/wheel_install.py](../../../agent/src/omni/adapters/platform/releases/wheel_install.py) | V2 | 412 | Execute the switch step: point the runtime at a prepared candidate; no stop, migrate or start. |
+| [agent/src/omni/adapters/platform/releases/wheel_prepare.py](../../../agent/src/omni/adapters/platform/releases/wheel_prepare.py) | V2 | 122 | Safely unpack one staged wheel into a candidate tree; never creates a venv, switches or migrates. |
 | [agent/src/omni/adapters/platform/releases/wheel_rollback.py](../../../agent/src/omni/adapters/platform/releases/wheel_rollback.py) | V2 | 71 | Rollback drill: restore the update backup into a new sibling directory and verify it; never touches live home. |
-| [agent/src/omni/adapters/platform/releases/wheel_smoke.py](../../../agent/src/omni/adapters/platform/releases/wheel_smoke.py) | V2 | 115 | Smoke-test a prepared candidate tree in a child interpreter; no install, switch or migration. |
+| [agent/src/omni/adapters/platform/releases/wheel_smoke.py](../../../agent/src/omni/adapters/platform/releases/wheel_smoke.py) | V2 | 116 | Smoke-test a prepared candidate tree in a child interpreter; no install, switch or migration. |
 | [agent/src/omni/adapters/platform/releases/wheel_stage.py](../../../agent/src/omni/adapters/platform/releases/wheel_stage.py) | V2 | 76 | Atomic local staging of a verified wheel; never extracts, switches directories or runs migrations. |
 | [agent/src/omni/adapters/platform/releases/wheel_status.py](../../../agent/src/omni/adapters/platform/releases/wheel_status.py) | V2 | 119 | Read-only installation/update status projection; never mutates, plans, switches or migrates. |
-| [agent/src/omni/adapters/platform/releases/wheel_switch.py](../../../agent/src/omni/adapters/platform/releases/wheel_switch.py) | V2 | 85 | Read-only switch plan for a prepared candidate; never stops, switches, migrates or rolls back. |
+| [agent/src/omni/adapters/platform/releases/wheel_switch.py](../../../agent/src/omni/adapters/platform/releases/wheel_switch.py) | V2 | 86 | Read-only switch plan for a prepared candidate; never stops, switches, migrates or rolls back. |
 | [agent/src/omni/adapters/platform/releases/wheel_uninstall.py](../../../agent/src/omni/adapters/platform/releases/wheel_uninstall.py) | V2 | 218 | Remove one staged candidate or deactivate the runtime pointer; data and installation receipts stay. |
 | [agent/src/omni/adapters/platform/runtime/__init__.py](../../../agent/src/omni/adapters/platform/runtime/__init__.py) | V2 | 1 | V2 runtime adapters; importing never probes the platform. |
 | [agent/src/omni/adapters/platform/runtime/event_loop.py](../../../agent/src/omni/adapters/platform/runtime/event_loop.py) | V2 | 105 | Own the Windows TCP reset workaround without patching global asyncio classes. |
@@ -521,7 +521,7 @@
 | [agent/src/omni/adapters/platform/services/darwin_admin_policy.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_policy.py) | V2 | 181 | Exact local-account Darwin administrator policy, protected root artifacts and shared audit bytes. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_probe.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_probe.py) | V2 | 154 | Bounded public CoreFoundation/ServiceManagement reads for a separately owned root worker; no mutation or GUI. |
 | [agent/src/omni/adapters/platform/services/darwin_service_admin.py](../../../agent/src/omni/adapters/platform/services/darwin_service_admin.py) | V2 | 147 | Darwin registration and single-start root backend; fixed launchctl operations, no GUI, database or force. |
-| [agent/src/omni/adapters/platform/services/deployment_files.py](../../../agent/src/omni/adapters/platform/services/deployment_files.py) | V2 | 631 | Capture installation identity and publish reviewed deployment bundles; never registers services or opens business storage. |
+| [agent/src/omni/adapters/platform/services/deployment_files.py](../../../agent/src/omni/adapters/platform/services/deployment_files.py) | V2 | 645 | Capture installation identity and publish reviewed deployment bundles; never registers services or opens business storage. |
 | [agent/src/omni/adapters/platform/services/exchange_deployments.py](../../../agent/src/omni/adapters/platform/services/exchange_deployments.py) | V2 | 27 | Verify a reviewed source for removal or signed boot draining; never execute or import the source installation. |
 | [agent/src/omni/adapters/platform/services/exchange_files.py](../../../agent/src/omni/adapters/platform/services/exchange_files.py) | V2 | 284 | Private bounded exchange witnesses and maintenance reservations; no database, native calls or rollback. |
 | [agent/src/omni/adapters/platform/services/macos_service.py](../../../agent/src/omni/adapters/platform/services/macos_service.py) | V2 | 109 | Inspect loaded launchd descriptions via the fixed Swift helper; never parses launchctl print as authority. |
@@ -595,6 +595,7 @@
 | [agent/src/omni/adapters/workers/windows_services.ps1](../../../agent/src/omni/adapters/workers/windows_services.ps1) | V2 | 209 | 原生源码、平台脚本或界面资源 |
 | [agent/src/omni/adapters/workers/windows_uia.cs](../../../agent/src/omni/adapters/workers/windows_uia.cs) | V2 | 356 | 原生源码、平台脚本或界面资源 |
 | [agent/src/omni/adapters/workers/windows_uia.ps1](../../../agent/src/omni/adapters/workers/windows_uia.ps1) | V2 | 102 | 原生源码、平台脚本或界面资源 |
+| [agent/src/omni/adapters/workweb_assets.py](../../../agent/src/omni/adapters/workweb_assets.py) | V2 | 20 | Resource names shared by WorkWeb serving, packaging, and deployment. |
 
 文档：[docs/v/reference/V2_REFACTOR.md](../../../docs/v/reference/V2_REFACTOR.md)
 
@@ -649,7 +650,7 @@
 | [agent/src/omni/composition/features/skills.py](../../../agent/src/omni/composition/features/skills.py) | V2 | 20 | Bind the skills API, package storage and revision tools to one service. |
 | [agent/src/omni/composition/features/terminals.py](../../../agent/src/omni/composition/features/terminals.py) | V2 | 21 | Bind terminal sessions and their review service to the same platform port. |
 | [agent/src/omni/composition/features/vision.py](../../../agent/src/omni/composition/features/vision.py) | V2 | 28 | Install visual analysis over the registered model, media and image services. |
-| [agent/src/omni/composition/http.py](../../../agent/src/omni/composition/http.py) | V2 | 250 | HTTP composition and owner bootstrap; tokens never appear in diagnostic output. |
+| [agent/src/omni/composition/http.py](../../../agent/src/omni/composition/http.py) | V2 | 251 | HTTP composition and owner bootstrap; tokens never appear in diagnostic output. |
 | [agent/src/omni/composition/instance.py](../../../agent/src/omni/composition/instance.py) | V2 | 750 | Build one isolated instance; never imports or opens the V1 runtime. |
 | [agent/src/omni/composition/lifecycle.py](../../../agent/src/omni/composition/lifecycle.py) | V2 | 164 | Own startup rollback and one shared shutdown budget; never dispatches business work. |
 | [agent/src/omni/composition/model_providers.py](../../../agent/src/omni/composition/model_providers.py) | V2 | 37 | Bind model transport ports and their instance lifetime. |
@@ -668,62 +669,59 @@
 
 直接静态依赖：`v2-adapters`、`v2-application`、`v2-domain`
 
-## V2 开发工作台 · v2-workbench
+## WorkWeb 工作台 · v2-workbench
 
-分类：Web 接口。V2 工作台的功能页面、交互与样式。
+分类：Web 接口。WorkWeb 的功能目录、页面、交互和接口客户端。
 
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
-| [web/ui/v2/action-reviews.js](../../../web/ui/v2/action-reviews.js) | V2 | 424 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/android-unicode.js](../../../web/ui/v2/android-unicode.js) | V2 | 158 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/android.js](../../../web/ui/v2/android.js) | V2 | 416 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/approvals.js](../../../web/ui/v2/approvals.js) | V2 | 346 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/bilibili.js](../../../web/ui/v2/bilibili.js) | V2 | 333 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/capabilities.js](../../../web/ui/v2/capabilities.js) | V2 | 146 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/chat-images.js](../../../web/ui/v2/chat-images.js) | V2 | 174 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/configuration.js](../../../web/ui/v2/configuration.js) | V2 | 566 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/credentials.js](../../../web/ui/v2/credentials.js) | V2 | 187 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/deliveries.js](../../../web/ui/v2/deliveries.js) | V2 | 451 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/desktop-actions.js](../../../web/ui/v2/desktop-actions.js) | V2 | 148 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/desktop.js](../../../web/ui/v2/desktop.js) | V2 | 661 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/documents.js](../../../web/ui/v2/documents.js) | V2 | 487 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/event-stream.js](../../../web/ui/v2/event-stream.js) | V2 | 168 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/extensions.js](../../../web/ui/v2/extensions.js) | V2 | 659 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/hooks.js](../../../web/ui/v2/hooks.js) | V2 | 254 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/index.html](../../../web/ui/v2/index.html) | V2 | 2328 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/inspector.js](../../../web/ui/v2/inspector.js) | V2 | 266 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/lifecycle.js](../../../web/ui/v2/lifecycle.js) | V2 | 117 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/main.js](../../../web/ui/v2/main.js) | V2 | 3066 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/maintenance.js](../../../web/ui/v2/maintenance.js) | V2 | 125 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/mcp.js](../../../web/ui/v2/mcp.js) | V2 | 378 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/media.js](../../../web/ui/v2/media.js) | V2 | 426 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/memory-organization.js](../../../web/ui/v2/memory-organization.js) | V2 | 465 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/memory-semantics.js](../../../web/ui/v2/memory-semantics.js) | V2 | 252 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/model-output.js](../../../web/ui/v2/model-output.js) | V2 | 26 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/models.js](../../../web/ui/v2/models.js) | V2 | 672 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/omniweave.js](../../../web/ui/v2/omniweave.js) | V2 | 522 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/operations.js](../../../web/ui/v2/operations.js) | V2 | 356 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/people.js](../../../web/ui/v2/people.js) | V2 | 319 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/persona.js](../../../web/ui/v2/persona.js) | V2 | 87 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/qq.js](../../../web/ui/v2/qq.js) | V2 | 195 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/queue.js](../../../web/ui/v2/queue.js) | V2 | 240 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/reflections.js](../../../web/ui/v2/reflections.js) | V2 | 232 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/routing.js](../../../web/ui/v2/routing.js) | V2 | 221 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/schedules.js](../../../web/ui/v2/schedules.js) | V2 | 523 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/settings-rail.js](../../../web/ui/v2/settings-rail.js) | V2 | 106 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/skills.js](../../../web/ui/v2/skills.js) | V2 | 458 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/terminal-reviews.js](../../../web/ui/v2/terminal-reviews.js) | V2 | 253 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/terminals.js](../../../web/ui/v2/terminals.js) | V2 | 584 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/timeline.js](../../../web/ui/v2/timeline.js) | V2 | 428 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/tokens.js](../../../web/ui/v2/tokens.js) | V2 | 91 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/v1/components.css](../../../web/ui/v2/v1/components.css) | V2 | 655 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/v1/frame.css](../../../web/ui/v2/v1/frame.css) | V2 | 935 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/v1/workbench.css](../../../web/ui/v2/v1/workbench.css) | V2 | 4447 | 原生源码、平台脚本或界面资源 |
-| [web/ui/v2/workbench.css](../../../web/ui/v2/workbench.css) | V2 | 5951 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/administration-pages.js](../../../WorkWeb/ui/administration-pages.js) | V2 | 246 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/api.js](../../../WorkWeb/ui/api.js) | V2 | 2521 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js) | V2 | 12643 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/bilibili-risk.js](../../../WorkWeb/ui/bilibili-risk.js) | V2 | 96 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/board.css](../../../WorkWeb/ui/board.css) | V2 | 88 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/components.css](../../../WorkWeb/ui/components.css) | V2 | 373 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/configuration-page.js](../../../WorkWeb/ui/configuration-page.js) | V2 | 622 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/configuration.css](../../../WorkWeb/ui/configuration.css) | V2 | 37 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/delivery-page.js](../../../WorkWeb/ui/delivery-page.js) | V2 | 452 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/demo.js](../../../WorkWeb/ui/demo.js) | V2 | 175 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/feature-directory.js](../../../WorkWeb/ui/feature-directory.js) | V2 | 111 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/feature-directory.json](../../../WorkWeb/ui/feature-directory.json) | V2 | 10638 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/index.html](../../../WorkWeb/ui/index.html) | V2 | 2807 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/media-page.js](../../../WorkWeb/ui/media-page.js) | V2 | 436 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/offline-command-help.js](../../../WorkWeb/ui/offline-command-help.js) | V2 | 463 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/offline-guide.js](../../../WorkWeb/ui/offline-guide.js) | V2 | 41 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/owner-controls.css](../../../WorkWeb/ui/owner-controls.css) | V2 | 57 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/owner-panels.js](../../../WorkWeb/ui/owner-panels.js) | V2 | 138 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/android-unicode.js](../../../WorkWeb/ui/panels/android-unicode.js) | V2 | 158 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/android.js](../../../WorkWeb/ui/panels/android.js) | V2 | 416 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/bilibili.js](../../../WorkWeb/ui/panels/bilibili.js) | V2 | 333 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/capabilities.js](../../../WorkWeb/ui/panels/capabilities.js) | V2 | 146 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/desktop-actions.js](../../../WorkWeb/ui/panels/desktop-actions.js) | V2 | 148 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/desktop.js](../../../WorkWeb/ui/panels/desktop.js) | V2 | 661 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/maintenance.js](../../../WorkWeb/ui/panels/maintenance.js) | V2 | 125 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/model-presets.js](../../../WorkWeb/ui/panels/model-presets.js) | V2 | 135 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/operations.js](../../../WorkWeb/ui/panels/operations.js) | V2 | 356 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/qq.js](../../../WorkWeb/ui/panels/qq.js) | V2 | 195 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/terminal-reviews.js](../../../WorkWeb/ui/panels/terminal-reviews.js) | V2 | 253 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/terminals.js](../../../WorkWeb/ui/panels/terminals.js) | V2 | 584 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/panels/tokens.js](../../../WorkWeb/ui/panels/tokens.js) | V2 | 97 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/proactive-rules.js](../../../WorkWeb/ui/proactive-rules.js) | V2 | 134 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/review-page.js](../../../WorkWeb/ui/review-page.js) | V2 | 592 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/review.css](../../../WorkWeb/ui/review.css) | V2 | 21 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/schedule-history.js](../../../WorkWeb/ui/schedule-history.js) | V2 | 238 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/theme.js](../../../WorkWeb/ui/theme.js) | V2 | 108 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/ticket-page.js](../../../WorkWeb/ui/ticket-page.js) | V2 | 395 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/ticket.css](../../../WorkWeb/ui/ticket.css) | V2 | 14 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/tokens.css](../../../WorkWeb/ui/tokens.css) | V2 | 102 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/work-board.js](../../../WorkWeb/ui/work-board.js) | V2 | 212 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/work-pages.js](../../../WorkWeb/ui/work-pages.js) | V2 | 1151 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/workspace-nav.css](../../../WorkWeb/ui/workspace-nav.css) | V2 | 172 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/workspace.css](../../../WorkWeb/ui/workspace.css) | V2 | 1268 | 原生源码、平台脚本或界面资源 |
 
-文档：[docs/v/reference/V2_REFACTOR.md](../../../docs/v/reference/V2_REFACTOR.md)
+文档：[docs/v/reference/ARCHITECTURE.md](../../../docs/v/reference/ARCHITECTURE.md)
 
-测试：[agent/tests/v2/http/test_v2_http.py](../../../agent/tests/v2/http/test_v2_http.py)
+测试：[agent/tests/v2/http/test_v2_http.py](../../../agent/tests/v2/http/test_v2_http.py)、[agent/tests/v2/ui/test_workweb_feature_directory.py](../../../agent/tests/v2/ui/test_workweb_feature_directory.py)
 
 直接静态依赖：无内部模块依赖
 
@@ -757,7 +755,6 @@
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
 | [agent/src/omni/channels/web_api/updates.py](../../../agent/src/omni/channels/web_api/updates.py) | V1 | 55 | 版本与更新 HTTP 适配；只消费 Runtime，统一鉴权由工作台负责。 |
-| [web/ui/app/hub-about.js](../../../web/ui/app/hub-about.js) | V1 | 187 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/UPDATES.md](../../../docs/v/reference/UPDATES.md)
 
@@ -790,9 +787,6 @@
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
 | [agent/src/omni/channels/web_api/storage.py](../../../agent/src/omni/channels/web_api/storage.py) | V1 | 250 | Agent 目录设置和当前公开文件区；只消费组装根注入的目录与路径策略。 |
-| [web/storage/index.html](../../../web/storage/index.html) | V1 | 195 | 原生源码、平台脚本或界面资源 |
-| [web/storage/storage.css](../../../web/storage/storage.css) | V1 | 490 | 原生源码、平台脚本或界面资源 |
-| [web/storage/storage.js](../../../web/storage/storage.js) | V1 | 493 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/STORAGE.md](../../../docs/v/reference/STORAGE.md)、[docs/v/reference/AGENT_STORAGE.md](../../../docs/v/reference/AGENT_STORAGE.md)
 
@@ -807,7 +801,6 @@
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
 | [agent/src/omni/channels/web_api/context.py](../../../agent/src/omni/channels/web_api/context.py) | V1 | 106 | 上下文设置与只读统计；不调用模型、不构造服务、不修改运行中的配置。 |
-| [web/ui/app/hub-context.js](../../../web/ui/app/hub-context.js) | V1 | 267 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/CONTEXT_SETTINGS.md](../../../docs/v/reference/CONTEXT_SETTINGS.md)、[docs/v/reference/PROMPT_CONTEXT.md](../../../docs/v/reference/PROMPT_CONTEXT.md)
 
@@ -835,7 +828,7 @@
 
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
-| [agent/src/omni/config.py](../../../agent/src/omni/config.py) | 共享 | 887 | 配置加载：.env 密钥 + config.yaml 主配置 + 运行期路径表。 |
+| [agent/src/omni/config.py](../../../agent/src/omni/config.py) | 共享 | 888 | 配置加载：.env 密钥 + config.yaml 主配置 + 运行期路径表。 |
 
 文档：[docs/v/reference/ARCHITECTURE.md](../../../docs/v/reference/ARCHITECTURE.md)
 
@@ -989,9 +982,6 @@
 | [agent/src/omni/channels/terminal/routes.py](../../../agent/src/omni/channels/terminal/routes.py) | V1 | 79 | 内置终端 WebSocket 适配；复用工作台身份及注入的会话池。 |
 | [agent/src/omni/channels/terminal/session.py](../../../agent/src/omni/channels/terminal/session.py) | V1 | 55 | 单终端会话的读、写、窗口尺寸和退出确认。 |
 | [agent/src/omni/channels/terminal/sessions.py](../../../agent/src/omni/channels/terminal/sessions.py) | V1 | 160 | 人工终端 v2：身份归属、结构化消息及只回放输出。旧 WS 独立兼容。 |
-| [web/terminal/index.html](../../../web/terminal/index.html) | V1 | 87 | 原生源码、平台脚本或界面资源 |
-| [web/terminal/terminal.css](../../../web/terminal/terminal.css) | V1 | 477 | 原生源码、平台脚本或界面资源 |
-| [web/terminal/terminal.js](../../../web/terminal/terminal.js) | V1 | 346 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/ARCHITECTURE.md](../../../docs/v/reference/ARCHITECTURE.md)、[docs/v/reference/TERMINAL.md](../../../docs/v/reference/TERMINAL.md)
 
@@ -1007,10 +997,6 @@
 |---|---|---:|---|
 | [agent/src/omni/channels/workbench/__init__.py](../../../agent/src/omni/channels/workbench/__init__.py) | V1 | 5 | 专题工作台路由；只消费注入的 Runtime，不在通道构造核心对象。 |
 | [agent/src/omni/channels/workbench/routes.py](../../../agent/src/omni/channels/workbench/routes.py) | V1 | 113 | 只读项目目录、接口与实时能力；由 web.py 的统一鉴权中间件保护。 |
-| [web/project/index.html](../../../web/project/index.html) | V1 | 26 | 原生源码、平台脚本或界面资源 |
-| [web/project/panel.html](../../../web/project/panel.html) | V1 | 49 | 原生源码、平台脚本或界面资源 |
-| [web/project/project.css](../../../web/project/project.css) | V1 | 486 | 原生源码、平台脚本或界面资源 |
-| [web/project/project.js](../../../web/project/project.js) | V1 | 450 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/PROJECT_INDEX.md](../../../docs/v/reference/PROJECT_INDEX.md)
 
@@ -1024,55 +1010,9 @@
 
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
-| [web/ui/app/api.js](../../../web/ui/app/api.js) | V1 | 14 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/approvals.js](../../../web/ui/app/approvals.js) | V1 | 65 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/artifacts.js](../../../web/ui/app/artifacts.js) | V1 | 58 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/chat.js](../../../web/ui/app/chat.js) | V1 | 198 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/desktop.js](../../../web/ui/app/desktop.js) | V1 | 41 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/dom.js](../../../web/ui/app/dom.js) | V1 | 45 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/header.js](../../../web/ui/app/header.js) | V1 | 181 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-capabilities.js](../../../web/ui/app/hub-capabilities.js) | V1 | 10 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-cron.js](../../../web/ui/app/hub-cron.js) | V1 | 244 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-embodiment.js](../../../web/ui/app/hub-embodiment.js) | V1 | 102 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-jobs.js](../../../web/ui/app/hub-jobs.js) | V1 | 9 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-market.js](../../../web/ui/app/hub-market.js) | V1 | 361 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-mcp-services.js](../../../web/ui/app/hub-mcp-services.js) | V1 | 10 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-mcp.js](../../../web/ui/app/hub-mcp.js) | V1 | 3 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-memory.js](../../../web/ui/app/hub-memory.js) | V1 | 5 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-models.js](../../../web/ui/app/hub-models.js) | V1 | 675 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-persona.js](../../../web/ui/app/hub-persona.js) | V1 | 268 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-project.js](../../../web/ui/app/hub-project.js) | V1 | 9 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-services.js](../../../web/ui/app/hub-services.js) | V1 | 196 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-skills.js](../../../web/ui/app/hub-skills.js) | V1 | 656 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub-usage.js](../../../web/ui/app/hub-usage.js) | V1 | 63 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/hub.js](../../../web/ui/app/hub.js) | V1 | 624 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/main.js](../../../web/ui/app/main.js) | V1 | 136 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/memory.js](../../../web/ui/app/memory.js) | V1 | 54 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/modals.js](../../../web/ui/app/modals.js) | V1 | 30 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/publications.js](../../../web/ui/app/publications.js) | V1 | 87 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/rail.js](../../../web/ui/app/rail.js) | V1 | 39 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/runs.js](../../../web/ui/app/runs.js) | V1 | 288 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/services.js](../../../web/ui/app/services.js) | V1 | 133 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/sessions.js](../../../web/ui/app/sessions.js) | V1 | 74 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/skills.js](../../../web/ui/app/skills.js) | V1 | 250 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/state.js](../../../web/ui/app/state.js) | V1 | 15 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/tabs.js](../../../web/ui/app/tabs.js) | V1 | 58 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/tips.js](../../../web/ui/app/tips.js) | V1 | 26 | 原生源码、平台脚本或界面资源 |
-| [web/ui/app/tools.js](../../../web/ui/app/tools.js) | V1 | 34 | 原生源码、平台脚本或界面资源 |
-| [web/ui/base.css](../../../web/ui/base.css) | 共享 | 373 | 原生源码、平台脚本或界面资源 |
-| [web/ui/components.css](../../../web/ui/components.css) | V1 | 654 | 原生源码、平台脚本或界面资源 |
 | [web/ui/dialog.js](../../../web/ui/dialog.js) | 共享 | 65 | 原生源码、平台脚本或界面资源 |
-| [web/ui/embed-height.js](../../../web/ui/embed-height.js) | V1 | 27 | 原生源码、平台脚本或界面资源 |
-| [web/ui/frame.css](../../../web/ui/frame.css) | V1 | 956 | 原生源码、平台脚本或界面资源 |
-| [web/ui/icons.css](../../../web/ui/icons.css) | 共享 | 33 | 原生源码、平台脚本或界面资源 |
-| [web/ui/image-data.js](../../../web/ui/image-data.js) | V1 | 14 | 原生源码、平台脚本或界面资源 |
-| [web/ui/markdown.js](../../../web/ui/markdown.js) | 共享 | 152 | 原生源码、平台脚本或界面资源 |
-| [web/ui/sections.js](../../../web/ui/sections.js) | V1 | 144 | 原生源码、平台脚本或界面资源 |
-| [web/ui/shared.js](../../../web/ui/shared.js) | V1 | 341 | 原生源码、平台脚本或界面资源 |
-| [web/ui/terminal-theme.js](../../../web/ui/terminal-theme.js) | V1 | 68 | 原生源码、平台脚本或界面资源 |
-| [web/ui/theme.js](../../../web/ui/theme.js) | 共享 | 96 | 原生源码、平台脚本或界面资源 |
+| [web/ui/image-data.js](../../../web/ui/image-data.js) | 共享 | 14 | 原生源码、平台脚本或界面资源 |
 | [web/ui/tokens.css](../../../web/ui/tokens.css) | 共享 | 407 | 原生源码、平台脚本或界面资源 |
-| [web/ui/workbench.css](../../../web/ui/workbench.css) | V1 | 4443 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/UI_QA.md](../../../docs/v/reference/UI_QA.md)
 
@@ -1086,14 +1026,8 @@
 
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
-| [agent/src/omni/channels/web.py](../../../agent/src/omni/channels/web.py) | V1 | 255 | Web 工作台入口：uv run omni-web（默认 http://127.0.0.1:8000）。 |
+| [agent/src/omni/channels/web.py](../../../agent/src/omni/channels/web.py) | V1 | 216 | 旧 Web 应用工厂与已安装启动器的 WorkWeb 转发入口。 |
 | [agent/src/omni/channels/web_auth.py](../../../agent/src/omni/channels/web_auth.py) | V1 | 340 | 工作台本地身份：配对码 → HttpOnly 会话 cookie，外加 Host/Origin/CSRF 校验。 |
-| [web/index.html](../../../web/index.html) | V1 | 1280 | 原生源码、平台脚本或界面资源 |
-| [web/memory/index.html](../../../web/memory/index.html) | V1 | 27 | 原生源码、平台脚本或界面资源 |
-| [web/memory/memory.css](../../../web/memory/memory.css) | V1 | 489 | 原生源码、平台脚本或界面资源 |
-| [web/memory/memory.js](../../../web/memory/memory.js) | V1 | 1060 | 原生源码、平台脚本或界面资源 |
-| [web/memory/page.js](../../../web/memory/page.js) | V1 | 2 | 原生源码、平台脚本或界面资源 |
-| [web/memory/panel.html](../../../web/memory/panel.html) | V1 | 330 | 原生源码、平台脚本或界面资源 |
 | [web/vendor/xterm-addon-fit.js](../../../web/vendor/xterm-addon-fit.js) | 共享 | 2 | 原生源码、平台脚本或界面资源 |
 | [web/vendor/xterm.js](../../../web/vendor/xterm.js) | 共享 | 6 | 原生源码、平台脚本或界面资源 |
 | [web/vendor/xterm.min.css](../../../web/vendor/xterm.min.css) | 共享 | 8 | 原生源码、平台脚本或界面资源 |
@@ -1102,7 +1036,7 @@
 
 测试：[agent/tests/test_web.py](../../../agent/tests/test_web.py)、[agent/tests/test_web_auth.py](../../../agent/tests/test_web_auth.py)、[agent/tests/test_ui_flows.py](../../../agent/tests/test_ui_flows.py)
 
-直接静态依赖：`assembly`、`config`、`http-capabilities`、`http-contracts`、`http-routing`、`platform`、`safety`、`terminal`、`updates`、`workbench`
+直接静态依赖：`assembly`、`config`、`http-capabilities`、`http-contracts`、`http-routing`、`platform`、`terminal`、`updates`、`v2-composition`、`workbench`
 
 ## 会话与待办 API · http-sessions
 
@@ -1157,10 +1091,6 @@
 | [agent/src/omni/tools/shell/job_logs.py](../../../agent/src/omni/tools/shell/job_logs.py) | V1 | 59 | 命令输出的有界 JSONL 环：序号续读、跨流串行、最近日志与缺口标记。 |
 | [agent/src/omni/tools/shell/job_tools.py](../../../agent/src/omni/tools/shell/job_tools.py) | V1 | 116 | 后台任务的 Registry 适配；不复用人工 PTY，不接受外部会话身份。 |
 | [agent/src/omni/tools/shell/jobs.py](../../../agent/src/omni/tools/shell/jobs.py) | V1 | 373 | 独立后台命令执行器：审批后入队、有界进程/日志、会话归属与诚实回收。 |
-| [web/jobs/index.html](../../../web/jobs/index.html) | V1 | 28 | 原生源码、平台脚本或界面资源 |
-| [web/jobs/jobs.css](../../../web/jobs/jobs.css) | V1 | 225 | 原生源码、平台脚本或界面资源 |
-| [web/jobs/jobs.js](../../../web/jobs/jobs.js) | V1 | 254 | 原生源码、平台脚本或界面资源 |
-| [web/jobs/panel.html](../../../web/jobs/panel.html) | V1 | 50 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/TERMINAL.md](../../../docs/v/reference/TERMINAL.md)
 
@@ -1245,10 +1175,6 @@
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
 | [agent/src/omni/channels/web_api/mcp.py](../../../agent/src/omni/channels/web_api/mcp.py) | V1 | 164 | MCP 管理 HTTP 适配；使用注入 Runtime，保留既有权限、路径与响应契约。 |
-| [web/mcp/index.html](../../../web/mcp/index.html) | V1 | 25 | 原生源码、平台脚本或界面资源 |
-| [web/mcp/mcp.css](../../../web/mcp/mcp.css) | V1 | 227 | 原生源码、平台脚本或界面资源 |
-| [web/mcp/mcp.js](../../../web/mcp/mcp.js) | V1 | 364 | 原生源码、平台脚本或界面资源 |
-| [web/mcp/panel.html](../../../web/mcp/panel.html) | V1 | 37 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/MCP.md](../../../docs/v/reference/MCP.md)
 
@@ -1305,10 +1231,6 @@
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
 | [agent/src/omni/channels/web_api/capabilities.py](../../../agent/src/omni/channels/web_api/capabilities.py) | V1 | 44 | 能力与诊断只读聚合：不连接 MCP、不访问手机、不启动终端/服务。 |
-| [web/capabilities/capabilities.css](../../../web/capabilities/capabilities.css) | V1 | 266 | 原生源码、平台脚本或界面资源 |
-| [web/capabilities/capabilities.js](../../../web/capabilities/capabilities.js) | V1 | 185 | 原生源码、平台脚本或界面资源 |
-| [web/capabilities/index.html](../../../web/capabilities/index.html) | V1 | 25 | 原生源码、平台脚本或界面资源 |
-| [web/capabilities/panel.html](../../../web/capabilities/panel.html) | V1 | 48 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/OPERATIONS.md](../../../docs/v/reference/OPERATIONS.md)
 
@@ -1324,9 +1246,6 @@
 |---|---|---:|---|
 | [agent/src/omni/channels/web_api/android.py](../../../agent/src/omni/channels/web_api/android.py) | V1 | 104 | 按设备寻址的人工安卓适配；归属取已验配对身份，动作仍需单次观察。 |
 | [agent/src/omni/channels/web_api/android_stream.py](../../../agent/src/omni/channels/web_api/android_stream.py) | V1 | 40 | MJPEG 适配：订阅共享帧，异步取消及时归还连接，不给预览帧授权令牌。 |
-| [web/android/android.css](../../../web/android/android.css) | V1 | 342 | 原生源码、平台脚本或界面资源 |
-| [web/android/android.js](../../../web/android/android.js) | V1 | 368 | 原生源码、平台脚本或界面资源 |
-| [web/android/index.html](../../../web/android/index.html) | V1 | 114 | 原生源码、平台脚本或界面资源 |
 
 文档：[docs/v/reference/ANDROID.md](../../../docs/v/reference/ANDROID.md)
 
@@ -1791,10 +1710,10 @@
 | 文件 | 归属 | 行数 | 职责 |
 |---|---|---:|---|
 | [agent/src/omni/system/catalog/__init__.py](../../../agent/src/omni/system/catalog/__init__.py) | 共享 | 5 | 项目索引：只解析源码与显式分类，不导入被索引模块、不接触运行数据。 |
-| [agent/src/omni/system/catalog/features.py](../../../agent/src/omni/system/catalog/features.py) | 共享 | 217 | Developer navigation from an explicit manifest. Resolve Python locations from AST only. |
+| [agent/src/omni/system/catalog/features.py](../../../agent/src/omni/system/catalog/features.py) | 共享 | 226 | Developer navigation from an explicit manifest. Resolve Python locations from AST only. |
 | [agent/src/omni/system/catalog/render.py](../../../agent/src/omni/system/catalog/render.py) | 共享 | 60 | 索引输出：从同一结构生成模块表、API 表和可机器查询的 JSON。 |
 | [agent/src/omni/system/catalog/scan.py](../../../agent/src/omni/system/catalog/scan.py) | 共享 | 408 | 静态源码索引；扫描范围为本地 Agent 的源码包（兼容旧布局），不读取 config/data/.env。 |
-| [agent/src/omni/system/catalog/schema.py](../../../agent/src/omni/system/catalog/schema.py) | 共享 | 722 | 模块分类与关键调用链；分层规则见 docs/v/reference/ARCHITECTURE.md。 |
+| [agent/src/omni/system/catalog/schema.py](../../../agent/src/omni/system/catalog/schema.py) | 共享 | 723 | 模块分类与关键调用链；分层规则见 docs/v/reference/ARCHITECTURE.md。 |
 
 文档：[docs/v/reference/PROJECT_INDEX.md](../../../docs/v/reference/PROJECT_INDEX.md)
 
@@ -1821,7 +1740,7 @@
 | [agent/src/omni/system/persona_rules.py](../../../agent/src/omni/system/persona_rules.py) | V1 | 163 | 人格保存契约的判定规则（判定逻辑，不抄 surfcore 的形态）。 |
 | [agent/src/omni/system/process_identity.py](../../../agent/src/omni/system/process_identity.py) | V1 | 295 | 进程身份与 Windows 句柄终止；不以裸 PID 或端口身份授权终止。 |
 | [agent/src/omni/system/protected_json.py](../../../agent/src/omni/system/protected_json.py) | V1 | 60 | Windows当前用户DPAPI保护的JSON文件；不回显凭据，不跨用户解密。 |
-| [agent/src/omni/system/provenance.py](../../../agent/src/omni/system/provenance.py) | V1 | 48 | 服务启动源码指纹，不依赖 Git 可用性，不包含配置/凭据/运行数据。 |
+| [agent/src/omni/system/provenance.py](../../../agent/src/omni/system/provenance.py) | V1 | 34 | 服务启动源码指纹，不依赖 Git 可用性，不包含配置/凭据/运行数据。 |
 | [agent/src/omni/system/release_gate.py](../../../agent/src/omni/system/release_gate.py) | V1 | 98 | 校验真实证据与常驻结果；永不执行发布或代替用户批准。 |
 | [agent/src/omni/system/service_overview.py](../../../agent/src/omni/system/service_overview.py) | V1 | 134 | 把服务状态、守护记账与运行态快照拼成前端要的一份汇总。 |
 | [agent/src/omni/system/service_state.py](../../../agent/src/omni/system/service_state.py) | V1 | 124 | 服务运行态快照：子进程写，工作台读。 |
@@ -1835,7 +1754,7 @@
 
 测试：[agent/tests/test_backup.py](../../../agent/tests/test_backup.py)、[agent/tests/test_process_identity.py](../../../agent/tests/test_process_identity.py)
 
-直接静态依赖：`agent-directories`、`config`、`updates`
+直接静态依赖：`agent-directories`、`catalog`、`config`、`updates`
 
 ## Python 包入口 · package
 

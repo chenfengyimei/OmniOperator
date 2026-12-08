@@ -6,6 +6,18 @@
   },
   "requirements": [
     {
+      "id": "WORKWEB-ARCHIVE",
+      "title": "WorkWeb 唯一入口与 V1/V2 界面归档",
+      "status": "implemented_scoped_passed",
+      "next": "Windows 的 workweb-only 工作树已将 135 份历史资源收至 web/archive，13 个业务面板及依赖模块收至 WorkWeb。旧书签在新工作台内打开对应功能，默认入口与旧可编辑启动器实测通过。WorkWeb/HTTP 专项 85 项、发布与兼容专项 280 项、引导与历史客户端补核 27 项通过。直接 wheel 与 sdist 转 wheel 的 50 份资源一致，OpenAPI 250 路径/308 操作与基线一致。当前源码未执行离线全量。",
+      "contract": "docs/v/WORKWEB_ARCHIVE.md",
+      "evidence": [
+        "../../WorkWeb/ui/feature-directory.json",
+        "../../agent/tests/v2/ui/test_workweb_feature_destinations_ui.py",
+        "../../agent/scripts/check_package.py"
+      ]
+    },
+    {
       "id": "DEV-01",
       "title": "工程交付证据与修复后判定",
       "status": "implemented_scoped_passed",
@@ -556,7 +568,7 @@
       "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
       "evidence": [
         "docs/v/evidence/dev-fix-batch4-2026-12-08.json",
-        "web/ui/v2/hooks.js",
+        "../../web/archive/ui/v2/hooks.js",
         "agent/tests/v2/ui/test_workweb_hooks.py"
       ]
     },

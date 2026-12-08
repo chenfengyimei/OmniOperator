@@ -1,11 +1,11 @@
-// The public V2 feature catalog that the workbench navigation can reuse.
+// The public WorkWeb feature catalog.
 //
 // Static data only. It carries no instance identifiers, no credentials and no
 // user objects: every instance object and permission comes from a real request
 // at call time. The Python guard in agent/tests/v2/ui/test_workweb_feature_directory.py
 // reads the same JSON file, so the catalog cannot drift away from its checks.
 
-import directory from "./feature-directory.json?v=39" with { type: "json" };
+import directory from "./feature-directory.json?v=40" with { type: "json" };
 
 /** The whole catalog as published. */
 export const featureDirectory = directory;
@@ -16,13 +16,18 @@ export const featureGroups = directory.groups;
 /** Every registered feature, one entry per user intent or protocol consumer. */
 export const features = directory.features;
 
-/** The six reach states a feature can be in. */
+/** The published reach states. */
 export const reachValues = directory.reach_values;
 
 /** The off-page user domains that have no dedicated V2 page. */
 export const offPageDomains = directory.off_page_domains;
 
 const byId = new Map(features.map((feature) => [feature.id, feature]));
+const bookmarks = new Map(directory.legacy_pages.map(({ id, feature }) => [id, feature]));
+
+export function featureForBookmark(page) {
+  return bookmarks.get(page);
+}
 
 /**
  * Look up one feature by its stable id.

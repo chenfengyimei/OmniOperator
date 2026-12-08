@@ -7,10 +7,9 @@ import time
 import pytest
 import uvicorn
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
+from omni_test_support.v2.ui import archived_v2_http_app as http_app
 from omni_test_support.v2.v2_extension_helpers import authorization, installation, plugin_source
 from playwright.sync_api import expect
-
-from omni.composition.http import http_app
 
 
 class ServerInfo(tuple):

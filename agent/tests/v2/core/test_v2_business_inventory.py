@@ -5,7 +5,7 @@ import re
 from omni_test_support.paths import REPOSITORY_ROOT as REPOSITORY_ROOT
 
 ROOT = REPOSITORY_ROOT
-INDEX = ROOT / "web/ui/v2/index.html"
+INDEX = ROOT / "web/archive/ui/v2/index.html"
 DOC = ROOT / "docs/v/reference/V2_BUSINESS_INVENTORY.md"
 STATUSES = {"可用（离线）", "需配置"}
 GROUPS = ("核心系统", "对话", "知识", "工具与扩展", "设备与平台", "资料与媒体", "自动化", "系统与运维")
@@ -37,7 +37,7 @@ def inventory_rows():
 def test_every_page_is_documented_and_every_documented_page_exists():
     nav, sections = page_sets()
     rows = inventory_rows()
-    assert "默认入口为 V2" in DOC.read_text(encoding="utf-8")
+    assert "历史覆盖基线" in DOC.read_text(encoding="utf-8")
     assert nav == sections, f"navigation/section drift: {nav ^ sections}"
     assert set(rows) == nav, f"inventory/navigation drift: {set(rows) ^ nav}"
     assert len(rows) == len(nav)

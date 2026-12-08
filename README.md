@@ -14,9 +14,7 @@
 
 </div>
 
-<p align="center">
-  <img src="docs/v/assets/workbench.png" alt="OmniOperator Web 工作台：对话、展开的工具调用链与右侧面板（演示数据截图）" width="100%">
-</p>
+Windows 下双击 `start.bat` 打开 WorkWeb。会话、工具审批、运行记录、设备与交付结果都可以在工作台查看。 [项目介绍](docs/README.md)
 
 ---
 
@@ -41,8 +39,7 @@
 
 > 一句话：**它是"住在你机器里的数字生命"，不是"网页上的聊天窗口"。**
 
-它同时活在四个入口里——QQ、Web 工作台、CLI、心跳进程——**共用同一个内核、同一份记忆、同一套权限**。
-你在 QQ 里随口说的一句话，会在工作台里留下可回放的运行轨迹；你半夜睡觉时，它按自己的节律整理记忆、执行任务。
+WorkWeb、命令行和已配置的通道通过同一实例使用内核、记忆与权限。通过 QQ 发起的任务会留下运行记录，定时任务的状态也可以在 WorkWeb 回读。
 
 ---
 
@@ -116,10 +113,7 @@ embedding 可走本地 Ollama 或云端 API，异步索引、删除联动、模�
 
 ### 3. 跨进程账本：至多一次，不算错账
 
-心跳、工作台、QQ 通道、CLI 是**四个独立进程**，同时操作同一份状态。JSON 文件在这里必然崩坏
-（后写覆盖先写、损坏被当成"首次启动"、两个进程领同一个任务）。
-
-所以核心状态全部落到 **SQLite + 短事务 + 条件更新**：
+工作台、通道和定时任务共享实例账本。核心状态由 SQLite 短事务和条件更新维护。
 
 - **至多一次领取**：`UPDATE ... WHERE status='pending'` 的 `rowcount == 1` 才是"我拿到了这个任务"——
   四个进程抢四个任务，只会领到两个（有测试验证）
@@ -127,8 +121,7 @@ embedding 可走本地 Ollama 或云端 API，异步索引、删除联动、模�
 - **未知不是 0**：`cost_micro = NULL` 表示"算不出来"，`0` 表示"确定免费"——**两者绝不混用**
 - **预留-结算**：每次模型调用先按"输入估算 + 输出上界"预留额度，事后按真实 usage 结算，每日/单次预算硬拦截
 
-这套账本的 DDL 是**单一来源声明**（`memory/state_schema.py`），14 个版本迁移逐字节不动，
-文档与真实表结构由测试守卫防漂移（`agent/tests/test_data_model.py`）。
+持久化适配器管理账本和结构迁移。 [架构说明](docs/v/reference/ARCHITECTURE.md)
 
 ### 4. 自主节律：你不叫它，它也在做事
 
@@ -148,24 +141,18 @@ embedding 可走本地 Ollama 或云端 API，异步索引、删除联动、模�
 - **MCP 扩展**：外部 stdio 工具渐进发现，**schema 漂移自动撤权**（服务升级换了参数形态 → 只读授权立即失效，等人工复查确认）
 - **插件社区**：内置社区客户端与参考分发服务器（`plugins/community/`），发布用内容哈希去重，指纹不符拒绝分发
 
-### 6. 单内核四入口：一份能力，四种触达
+### 6. WorkWeb 与实例内核
 
 ```
-            QQ 通道 ─┐
-          Web 工作台 ─┼──→  bootstrap（唯一组装根）
-               CLI ─┤         ↓
-          心跳进程 ─┘      core 内核（回合/工具循环/取消/委派/档位路由）
-                              ↓
-        ┌──────────┬──────────┬──────────┐
-      tools      llm       memory      safety
-        ↓          ↓          ↓           ↓
-   桌面/安卓/    LiteLLM    memory.db   system.atomic
-   浏览器/文件    网关      state.db    filelock
+  WorkWeb ─→ /api/v1 ─┐
+     CLI ─────────────┼─→ composition 实例组装
+    通道 ─────────────┘            ↓
+                          回合、审批、任务和恢复
+                                   ↓
+                     工具、模型、持久化和平台适配器
 ```
 
-**分层由 AST 静态检查强制**（`agent/tests/test_arch.py`）：`llm` 不许 import `memory`，
-`config` 是叶子层，`Gateway/MemoryStore/Agent` 只能在 `bootstrap.py` 构造。
-不是写在文档里的"建议"，是提交就会红的硬约束。
+领域、应用、适配器和组装层的依赖方向由架构测试校验。浏览器可以从同源的 `/openapi.json` 查询接口规范。 [内核与接口架构](docs/v/reference/ARCHITECTURE.md)
 
 还内置**能力档位路由**：按回合判定 chat/retrieval/agent 三档，少注入工具规格就省 token——
 同一个内核，在不同任务上用不同的"注意力预算"。
@@ -265,13 +252,9 @@ uv sync --frozen
 `uv sync --frozen` 会按锁文件创建 `.venv`、拉取依赖，并使用锁定版本的 Python 3.12——
 不需要预先装 Python，也不需要手动建虚拟环境。
 
-**③ 写配置（密钥只留在你本机）**
+**③ 启动 WorkWeb 并配置模型**
 
-```powershell
-Copy-Item .env.example .env
-Copy-Item config\config.example.yaml config\config.yaml
-notepad .env                                              # 填模型密钥（至少一家；本地 Ollama 可留空）
-```
+双击 `start.bat`，在 WorkWeb 的「设置」中创建模型并配置本机凭据。
 
 **④ 可选：安装浏览器内核**
 
@@ -282,13 +265,10 @@ uv run python -m playwright install chromium
 ### 启动
 
 ```powershell
-uv run --no-sync omni-web --open-browser  # V2 工作台，默认回环端口8766
-uv run --no-sync python -m omni --home D:\omni-v2 init
-uv run --no-sync omni-v1                   # 显式V1 CLI回退
-uv run --no-sync omni-web-v1               # 显式V1工作台回退
+uv run --no-sync python -m omni serve --open-browser
 ```
 
-也可以双击`start.bat`启动V2工作台（`scripts/start-v2.ps1`）；`start-v1.bat`保留旧配对入口。V2使用独立实例，不导入现有V1数据。已有常驻环境不在本任务中重建，开发启动可直接用`./scripts/start-v2.ps1`；新安装包使用新的默认命令。V1专用`omni-qq`、`omni-heartbeat`兼容命令继续保留。Windows离线安装与维护见[候选交付](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/platforms/windows/V2_WINDOWS_CANDIDATE.md)。
+Windows 的 `start.bat` 与 `./scripts/start.ps1` 使用仓库已有的 Python 环境启动 WorkWeb。默认地址为 [本机 WorkWeb](http://127.0.0.1:8766/workweb/)。安装包提供同一个 `omni-web --open-browser` 入口。 [安装与维护](docs/v/reference/V2_PACKAGING.md) · [历史界面归档](docs/v/WORKWEB_ARCHIVE.md)
 
 ### 装完先自检
 
@@ -302,19 +282,19 @@ uv run --no-sync pytest -q  # 开发完成后统一离线验收；开发中使�
 | 现象 | 原因与处理 |
 |---|---|
 | `uv sync` 报文件锁 / `os error 32` | 工作台或心跳正在运行，`.venv` 入口被占用。先停服务再装；日常运行一律加 `--no-sync` |
-| 配对链接打不开 | 链接有时效（`data/run/pair_url.json` 的 `expires_at`）。过期就去工作台窗口取最新打印的链接 |
-| 模型不响应 / 一直报预算 | 到工作台「设置中心 → 模型」点测试，确认密钥、端点、预算档位 |
+| 浏览器没有打开 | 在本机浏览器访问 `http://127.0.0.1:8766/workweb/`，在连接状态中核对实例是否就绪 |
+| 模型不响应 / 一直报预算 | 在 WorkWeb 的「设置」探测模型并确认凭据、端点和路由预算 |
 | QQ 收不到消息 | 空白名单 = 谁都不许；先在工作台扫码登录 NapCat 再配白名单 |
 | 安卓连不上 | `adb devices` 能列出设备、手机已开 USB 调试、已装 ADBKeyboard（中文输入） |
 
 ### 配置要点
 
-- **模型密钥**：`.env`（国产/海外供应商前缀与 LiteLLM 对应）；本地 Ollama 免密钥。
+- **模型凭据**可从 WorkWeb 的「配置与运行设置」登记，本地端点按供应商配置。
 - **QQ**：部署 [NapCat](docs/v/reference/QQ_SETUP.md) → 工作台扫码 → 设置白名单（空白名单 = 谁都不许）。
-- **B站**：Cookie 在工作台设置中心粘贴（默认关闭写入，[写操作手册](docs/v/reference/BILIBILI_WRITING.md)）。
+- **B 站**可从「全部功能」进入通道面板，核对账号授权和动作回执。 [写操作手册](docs/v/reference/BILIBILI_WRITING.md)
 - **安卓**：USB 调试 + ADB + 中文输入法适配（[安卓手册](docs/v/reference/ANDROID.md)）。
 - **MCP**：显式配置的本地 stdio 服务（[MCP 手册](docs/v/reference/MCP.md)）。
-- **数据**：`data/memory.db` 存会话与记忆，`data/state.db` 存任务/额度/运行账本；路径均可注入。
+- **实例数据**存于实例目录下的 `data/omni.db`，可通过 `--home` 指定实例目录。
 
 ```powershell
 uv run --no-sync pytest -q                          # 全量离线测试（禁止真实付费/社交/设备动作）
@@ -393,7 +373,7 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 版本检查、源码升级与故障恢复的使用说明见 [版本与更新](docs/v/reference/UPDATES.md)。
 
 以职责模块为单位（与 `agent/src/omni/system/catalog/schema.py` 分类一致，由 `agent/tests/test_community_docs.py` 守卫防漂移）。
-完整可搜索索引见工作台 `/project/` 页与 [docs/v/index/MODULES.md](docs/v/index/MODULES.md)。
+功能、源码和接口的可搜索索引见 [开发地图](docs/v/index/FEATURES.md) 与 [模块索引](docs/v/index/MODULES.md)。
 
 ### 平台与数据
 
@@ -411,7 +391,7 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 
 | 模块 | 职责 | 文档 |
 |---|---|---|
-| `v2-workbench` | **V2 Windows候选工作台** — 23个业务入口，真实环境验收另行记录 | [V2_REFACTOR](docs/v/reference/V2_REFACTOR.md) |
+| `v2-workbench` | **WorkWeb 工作台** · 对话、文件、审批、运行与设备面板 | [WorkWeb 组件规范](docs/v/design/WORKWEB_UI_COMPONENTS.md) |
 | `http-storage` | **项目目录与文件管理** — 全局与 Agent 目录设置、运行与待重启路径、用途索引及当前空间公开文件区的有界浏览和人工上传 | [STORAGE, AGENT_STORAGE](docs/v/reference/STORAGE.md) |
 | `http-updates` | **关于与更新 API** — 版本、通道、人工安装确认和持久进度 | [UPDATES](docs/v/reference/UPDATES.md) |
 | `http-context` | **上下文设置与统计** — 设置中心的只读窗口统计、供应商缓存样本和带版本检查的配置保存 | [CONTEXT_SETTINGS, PROMPT_CONTEXT](docs/v/reference/CONTEXT_SETTINGS.md) |

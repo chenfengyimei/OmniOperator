@@ -1,4 +1,4 @@
-"""Read-only wheel artifact verification: hash, archive safety and V2 asset presence; never installs."""
+"""Read-only wheel verification of the checksum, archive, and WorkWeb resources."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import re
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from omni.adapters.workweb_assets import WORKWEB_PACKAGE_FILES
 from omni.domain.contracts import BusinessError
 
 FORMAT = "omni-wheel-artifact-1"
@@ -47,7 +48,7 @@ def inspect_wheel(path: Path, sha256: str) -> dict[str, object]:
         parts = PurePosixPath(name).parts
         if name.startswith("/") or "\\" in name or ".." in parts or not parts:
             raise invalid("artifact_unsafe_path")
-    required = {"omni/web_assets/index.html", "omni/web_assets/ui/v2/index.html"}
+    required = {f"omni/web_assets/{name}" for name in WORKWEB_PACKAGE_FILES}
     if not required.issubset(names) or not any(name.endswith(".dist-info/METADATA") for name in names):
         raise invalid()
     return {
@@ -57,5 +58,6 @@ def inspect_wheel(path: Path, sha256: str) -> dict[str, object]:
         "files": len(names),
         "uncompressed_bytes": total,
         "has_v2_assets": True,
+        "has_workweb_assets": True,
         "verified": True,
     }

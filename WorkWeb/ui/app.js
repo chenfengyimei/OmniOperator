@@ -8,16 +8,16 @@ import {
   imagePreview,
   readReadiness,
 } from "./api.js?v=20261207w23r1";
-import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=60";
+import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=61";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById } from "./feature-directory.js?v=39";
+import { featureById, featureForBookmark } from "./feature-directory.js?v=40";
 import { mountMediaPage } from "./media-page.js?v=8";
 import { mountScheduleHistory } from "./schedule-history.js?v=6";
 import { mountDeliveryPage } from "./delivery-page.js?v=6";
 import { mountBilibiliRisk } from "./bilibili-risk.js?v=2";
-import { mountOwnerPanels } from "./owner-panels.js?v=9";
+import { mountOwnerPanels } from "./owner-panels.js?v=10";
 import { mountProactiveRules } from "./proactive-rules.js?v=1";
-import { mountOfflineGuide } from "./offline-guide.js?v=1";
+import { mountOfflineGuide } from "./offline-guide.js?v=2";
 import { mountConfigurationPage } from "./configuration-page.js?v=10";
 import { mountTicketPage } from "./ticket-page.js?v=12";
 import { mountReviewPage } from "./review-page.js?v=9";
@@ -514,13 +514,9 @@ function connectionPanel() {
         detail: "",
         action: "新建空间",
         retry: "重新检查",
-        admin: true,
       };
     case "failed":
-      return {
-        ...(failures[connection.problem] || failures.startup),
-        admin: false,
-      };
+      return failures[connection.problem] || failures.startup;
     default:
       return null;
   }
@@ -590,7 +586,6 @@ function renderConnectionPanel() {
   const retry = element("connection-retry");
   retry.hidden = !copy.retry;
   retry.textContent = copy.retry || "重新检查";
-  element("connection-admin").hidden = !copy.admin;
   panel.hidden = false;
 }
 
@@ -1907,7 +1902,7 @@ async function openModelDialog({ focusProvider = false } = {}) {
   updateModelDialogControls();
   element("model-dialog").showModal();
   element("model-name").focus();
-  const presets = import("/assets/ui/v2/models.js?v=20261205w17").then(({ PROVIDERS }) => {
+  const presets = import("./panels/model-presets.js?v=1").then(({ PROVIDERS }) => {
     if (api !== client || !element("model-dialog").open) return;
     modelProviders = PROVIDERS;
     element("model-provider").replaceChildren(
@@ -10544,6 +10539,7 @@ function goToFeaturePanel(panel, focus, featureId = "", compose = null) {
   if (target?.closest("#settings-dialog")) openConnectionDialog();
   if (!target || target.hidden) return;
   if (target.closest("[hidden]")) return;
+  if (target.tabIndex < 0 && !target.hasAttribute("tabindex")) target.tabIndex = -1;
   target.focus({ preventScroll: true });
   if (panel === "configurations" || panel === "tickets") element("work-view").scrollTop = 0;
   else target.scrollIntoView({ block: "nearest" });
@@ -11177,17 +11173,18 @@ function syncFeatureFragment() {
 }
 
 function applyFeatureFragment() {
-  const fragment = location.hash || "";
-  if (runtime === "instance" && fragment.startsWith("#page=")) {
-    location.replace("/v2/" + fragment);
-    return;
+  const url = new URL(location.href);
+  const hash = new URLSearchParams(url.hash.slice(1));
+  const bookmark = url.searchParams.get("page") ?? hash.get("page");
+  if (bookmark !== null) {
+    url.searchParams.delete("page");
+    const feature = featureForBookmark(bookmark);
+    if (hash.has("page") || !url.hash) {
+      url.hash = feature ? "feature=" + encodeURIComponent(feature) : "";
+    }
+    history.replaceState(null, "", url);
   }
-  if (fragment === "#directory") {
-    openDirectory("", { push: false });
-    return;
-  }
-  const id = featureIdFromFragment();
-  if (id && featureById(id)) openDirectory(id, { push: false });
+  syncFeatureFragment();
 }
 
 // W20.2：本轮工具 → 对应功能已公开的会话预填表单（沿用 W11.2 的目录详情与草稿流程）。
@@ -11265,8 +11262,8 @@ element("directory-groups").addEventListener("click", (event) => {
   if (!control) return;
   openDirectory(control.dataset.feature);
 });
-window.addEventListener("popstate", syncFeatureFragment);
-window.addEventListener("hashchange", syncFeatureFragment);
+window.addEventListener("popstate", applyFeatureFragment);
+window.addEventListener("hashchange", applyFeatureFragment);
 element("open-tools").addEventListener("click", () => openWorkPage("files"));
 element("open-configurations").addEventListener("click", () => {
   if (!isReady()) return;
@@ -12641,5 +12638,6 @@ renderConnection();
 if (mode === "preview") {
   adoptWorkspace(undefined, demoWorkspace);
 } else {
+  applyFeatureFragment();
   void bootInstance();
 }

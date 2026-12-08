@@ -1,17 +1,17 @@
 """独立产品目录、旧命令兼容与运行数据位置的回归契约。"""
 
-from pathlib import Path
 import os
 import subprocess
 import sys
 import tomllib
+from pathlib import Path
 
 from omni.config import (
     APP_ROOT,
-    PROJECT_ROOT,
     CONFIG_PATH,
     DATA_DIR,
     ENV_PATH,
+    PROJECT_ROOT,
     SKILLS_DIR,
     application_root,
     source_root,
@@ -46,13 +46,13 @@ def test_workspace_resolves_product_and_keeps_default_and_explicit_entrypoints()
         "omni-qq": "omni.channels.qq:main",
         "omni-heartbeat": "omni.channels.heartbeat:main",
         "omni-v1": "omni.channels.cli:main",
-        "omni-web-v1": "omni.channels.web:main",
         "omni-v2": "omni.composition.cli:main",
-        "omni-web-v2": "omni.composition.cli:web_main",
     }
     index = build_index(PROJECT_ROOT)
     assert not index["warnings"] and index["entrypoints"] == product["project"]["scripts"]
-    assert all(row["path"].startswith(("agent/src/omni/", "web/")) for row in index["files"])
+    assert all(
+        row["path"].startswith(("agent/src/omni/", "web/ui/", "web/vendor/", "WorkWeb/ui/")) for row in index["files"]
+    )
     assert all(path.startswith("agent/tests/") for row in index["modules"] for path in row["tests"])
 
 
@@ -95,6 +95,7 @@ def test_old_script_entrypoint_forwards_and_uses_product_source():
             capture_output=True,
             text=True,
             encoding="utf-8",
+            check=False,
         )
         assert result.returncode == 0, result.stderr
         assert "--check" in result.stdout

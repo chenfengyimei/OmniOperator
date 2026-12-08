@@ -24,7 +24,7 @@ def test_build_gate_keeps_its_v2_checks():
 def test_packaging_document_lists_verified_chain_and_unfinished_platforms():
     text = DOC.read_text(encoding="utf-8")
     assert "uv run --no-sync python scripts/check_package.py" in text
-    assert "默认入口为 V2" in text
+    assert "当前工作台为 WorkWeb" in text
     for case in (
         "test_v2_releases.py",
         "test_v2_release_drain.py",

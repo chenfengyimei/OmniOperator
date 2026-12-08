@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mountEventStream, readEvents } from '../ui/v2/event-stream.js';
+import { mountEventStream, readEvents } from '../archive/ui/v2/event-stream.js';
 
 const identity = '3e91a575-7ddc-4692-87e6-00b9e94d1f12';
 const wire = (id, extra = {}) =>

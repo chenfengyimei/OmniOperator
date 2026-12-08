@@ -58,10 +58,21 @@ def test_auth_chat_and_revision_contract(tmp_path):
         assert client.get("/workweb/feature-directory.json").json()["features"]
         assert client.get("/workweb/app.js").status_code == 200
         assert client.get("/workweb/missing.js").status_code == 404
-        legacy = client.get("/?page=skills")
-        assert legacy.status_code == 200 and legacy.url.path == "/v2/"
-        assert legacy.url.params["page"] == "skills" and "data-workweb" not in legacy.text
-        assert client.get("/assets/ui/v2/main.js").status_code == 200
+        for path in ("/?page=skills", "/v1/", "/v2/?page=skills"):
+            bookmark = client.get(path)
+            assert bookmark.status_code == 200 and bookmark.url.path == "/workweb/"
+            assert "data-workweb" in bookmark.text
+            if "?page=" in path:
+                assert bookmark.url.params["page"] == "skills"
+        assert client.get("/workweb/panels/terminals.js").status_code == 200
+        assert client.get("/assets/ui/tokens.css").status_code == 200
+        for path in (
+            "/assets/index.html",
+            "/assets/ui/app/main.js",
+            "/assets/ui/v2/main.js",
+            "/assets/archive/index.html",
+        ):
+            assert client.get(path).status_code == 404
         cfg = client.get(base + "/settings").json()
         identity = cfg["value"]["model_profile_id"]
         profile = client.get(base + "/configurations/" + identity).json()

@@ -23,6 +23,12 @@ from omni.adapters.object_store import publish_file, sync_directory
 from omni.adapters.persistence.migration_config import head as migration_head
 from omni.adapters.platform.runtime.permissions import assert_private, private_path
 from omni.adapters.platform.runtime.publication import publish_directory
+from omni.adapters.workweb_assets import (
+    WORKWEB_DIRECTORY,
+    WORKWEB_ENTRY_FILES,
+    WORKWEB_PUBLIC_FILES,
+    has_workweb_package,
+)
 from omni.domain.contracts import BusinessError
 
 Record = dict[str, Any]
@@ -161,7 +167,7 @@ def _walk(root: Path, *, python_only: bool = False, source_assets: bool = False)
                     pending.append(location)
                 elif stat.S_ISREG(info.st_mode):
                     if (not python_only or location.suffix in CODE_SUFFIXES) and (
-                        not source_assets or location.suffix.lower() in ASSET_SUFFIXES
+                        not source_assets or location.suffix.lower() in ASSET_SUFFIXES or name in WORKWEB_ENTRY_FILES
                     ):
                         result.append((name, location))
                 else:
@@ -288,12 +294,15 @@ def _installation() -> tuple[Path, Path, bool]:
         )
     except importlib.metadata.PackageNotFoundError:
         pass
-    if not (assets / "ui/v2/index.html").is_file():
+    if not has_workweb_package(assets):
         # The source checkout fallback is always preview-only and never grants execution eligibility.
-        assets = package.parents[2] / "web"
+        checkout = package.parents[2]
+        assets = checkout / "web"
         editable = True
-    if not (assets / "ui/v2/index.html").is_file():
-        raise _error("deployment_assets_missing")
+        if not all((checkout / "WorkWeb/ui" / name).is_file() for name in WORKWEB_ENTRY_FILES) or not all(
+            (assets / name).is_file() for name in WORKWEB_PUBLIC_FILES
+        ):
+            raise _error("deployment_assets_missing")
     return package, assets, editable
 
 
@@ -356,9 +365,14 @@ class CurrentDeploymentFiles:
         candidates += [
             (layer + "/" + name, path) for layer in LAYERS for name, path in _walk(package / layer, python_only=True)
         ]
-        candidates += [
-            ("web_assets/" + name, path) for name, path in _walk(assets, source_assets=assets != package / "web_assets")
-        ]
+        if assets == package / "web_assets":
+            candidates += [("web_assets/" + name, path) for name, path in _walk(assets)]
+        else:
+            workweb = assets.parent / "WorkWeb/ui"
+            candidates += [("web_assets/" + name, assets / name) for name in WORKWEB_PUBLIC_FILES]
+            candidates += [
+                (f"web_assets/{WORKWEB_DIRECTORY}/{name}", path) for name, path in _walk(workweb, source_assets=True)
+            ]
         if len(candidates) > MAX_FILES or len({name.casefold() for name, _ in candidates}) != len(candidates):
             raise _error("deployment_capture_limit")
         for name, path in sorted(candidates):

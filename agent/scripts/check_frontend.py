@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main() -> None:
-    scripts = [p for p in (ROOT / "web").rglob("*.js") if "node_modules" not in p.parts and "vendor" not in p.parts]
+    roots = (ROOT / "WorkWeb/ui", ROOT / "web/ui")
+    scripts = sorted(path for root in roots for path in root.rglob("*.js"))
     for path in scripts:
         subprocess.run(["node", "--check", str(path)], check=True)
     print(f"ES modules: {len(scripts)} syntax checks passed")

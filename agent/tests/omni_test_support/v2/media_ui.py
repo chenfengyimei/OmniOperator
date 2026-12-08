@@ -10,8 +10,8 @@ import pytest
 import uvicorn
 from playwright.sync_api import expect
 
-from omni.composition.http import http_app
 from omni_test_support.v2.media import BV, CHANNEL, FakeGateway, FakeProcessor, NoModel, Secrets
+from omni_test_support.v2.ui import archived_v2_http_app
 
 
 class ServerInfo(tuple):
@@ -30,7 +30,7 @@ class MissingProcessor(FakeProcessor):
 
 @contextmanager
 def serve_media(tmp_path, processor):
-    app = http_app(
+    app = archived_v2_http_app(
         tmp_path,
         model=NoModel(),
         bilibili_backend=FakeGateway(),

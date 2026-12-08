@@ -15,7 +15,7 @@
 
 ## Phase 1 观察受理
 
-`serve` 和 `omni-web-v2` 默认使用 `off`。用以下命令在隔离实例启用 `observe`，也可在组装入口设置 `omniweave_mode="observe"`。
+`serve` 和 `omni-web` 默认使用 `off`。用以下命令在隔离实例启用 `observe`，也可在组装入口设置 `omniweave_mode="observe"`。
 
 ```powershell
 uv run --no-sync omni-v2 --home .\temp\build\owa-observe serve --omniweave-mode observe

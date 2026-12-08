@@ -34,12 +34,27 @@ def test_registered_command_owns_argument_parsing_and_dispatch(tmp_path, monkeyp
     assert cli.main(["--home", str(tmp_path), "fixture", "--required", "reviewed"]) == 7
 
 
-def test_default_metadata_selects_v2_while_explicit_v1_is_preserved():
+def test_distribution_registers_one_web_launcher():
     scripts = tomllib.loads((ROOT / "agent/pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
     assert scripts["omni"] == scripts["omni-v2"] == "omni.composition.cli:main"
-    assert scripts["omni-web"] == scripts["omni-web-v2"] == "omni.composition.cli:web_main"
+    assert {name: target for name, target in scripts.items() if name.startswith("omni-web")} == {
+        "omni-web": "omni.composition.cli:web_main",
+    }
     assert scripts["omni-v1"] == "omni.channels.cli:main"
-    assert scripts["omni-web-v1"] == "omni.channels.web:main"
+
+
+def test_installed_legacy_web_launcher_dispatches_to_workweb(tmp_path):
+    result = subprocess.run(
+        [sys.executable, "-m", "omni.channels.web", "--help"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "OmniOperator WorkWeb" in result.stdout
+    assert "--open-browser" in result.stdout
 
 
 @pytest.mark.parametrize("legacy", [False, True])

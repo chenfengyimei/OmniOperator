@@ -15,6 +15,7 @@ from omni.adapters.platform.runtime.permissions import private_path
 
 from ..adapters.http import HttpRuntime, create_app
 from ..adapters.workers.client import WorkerClient
+from ..adapters.workweb_assets import WORKWEB_DIRECTORY, WORKWEB_ENTRY_FILES, WORKWEB_PUBLIC_FILES
 from ..application.android import AndroidPort
 from ..application.bilibili import BilibiliPort
 from ..application.hooks import HookHandler
@@ -46,14 +47,14 @@ from .lifecycle import close_until_quiescent
 def web_assets() -> Path:
     package = Path(__file__).resolve().parents[1]
     for path in (package / "web_assets", Path(__file__).resolve().parents[4] / "web"):
-        if (path / "ui/v2/index.html").is_file():
+        if all((path / name).is_file() for name in WORKWEB_PUBLIC_FILES):
             return path
-    raise RuntimeError("V2 web assets are missing from this distribution")
+    raise RuntimeError("WorkWeb shared assets are missing from this distribution")
 
 
 def workweb_assets(assets: Path) -> Path:
-    for path in (assets / "ui/workweb", assets.parent / "WorkWeb/ui"):
-        if (path / "index.html").is_file() and (path / "feature-directory.json").is_file():
+    for path in (assets / WORKWEB_DIRECTORY, assets.parent / "WorkWeb/ui"):
+        if all((path / name).is_file() for name in WORKWEB_ENTRY_FILES):
             return path
     raise RuntimeError("WorkWeb assets are missing from this distribution")
 

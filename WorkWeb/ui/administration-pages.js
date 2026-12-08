@@ -1,5 +1,5 @@
 import { ask } from "/assets/ui/dialog.js?v=20261103v7";
-import { mountAuditHistory, mountOperations } from "/assets/ui/v2/operations.js?v=20261205w16";
+import { mountAuditHistory, mountOperations } from "./panels/operations.js?v=20261205w16";
 
 const el = (id) => document.getElementById(id);
 

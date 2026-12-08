@@ -20,7 +20,16 @@ GROUPS = {
     "tests": "专项测试",
 }
 # Only these repository trees contain development navigation targets.
-ROOTS = ("agent/src/", "agent/tests/", "agent/scripts/", "agent/examples/", "scripts/", "web/", "docs/v/reference/")
+ROOTS = (
+    "agent/src/",
+    "agent/tests/",
+    "agent/scripts/",
+    "agent/examples/",
+    "scripts/",
+    "WorkWeb/ui/",
+    "web/ui/",
+    "docs/v/reference/",
+)
 
 
 @dataclass(frozen=True)
@@ -148,7 +157,7 @@ def load_features(root: Path) -> list[Feature]:
     for feature in features:
         if set(feature.related) - ids:
             raise ValueError(f"{feature.id} 引用了未知的相关功能")
-    nav = (root / "web/ui/v2/index.html").read_text(encoding="utf-8")
+    nav = (root / "WorkWeb/ui/index.html").read_text(encoding="utf-8")
     missing = pages ^ set(re.findall(r'data-page="([a-z-]+)"', nav))
     if missing:
         raise ValueError("功能清单与工作台页面不一致：" + ", ".join(sorted(missing)))

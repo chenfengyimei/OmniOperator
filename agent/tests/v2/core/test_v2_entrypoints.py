@@ -109,13 +109,12 @@ def test_explicit_cli_arguments_keep_init_doctor_and_legacy_home_rejection(tmp_p
     assert not (legacy / "data").exists()
 
 
-def test_explicit_command_metadata_keeps_both_generations_available():
+def test_cli_aliases_and_web_entry_have_expected_targets():
     scripts = tomllib.loads((ROOT / "agent/pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
-    assert {name: scripts[name] for name in ("omni-v1", "omni-web-v1", "omni-v2", "omni-web-v2")} == {
+    assert {name: scripts[name] for name in ("omni-v1", "omni-v2", "omni-web")} == {
         "omni-v1": "omni.channels.cli:main",
-        "omni-web-v1": "omni.channels.web:main",
         "omni-v2": "omni.composition.cli:main",
-        "omni-web-v2": "omni.composition.cli:web_main",
+        "omni-web": "omni.composition.cli:web_main",
     }
 
 

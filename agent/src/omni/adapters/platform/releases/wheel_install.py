@@ -24,6 +24,7 @@ from omni.adapters.platform.runtime.paths import InstanceLock, InstancePaths
 from omni.adapters.platform.runtime.permissions import private_path
 from omni.adapters.platform.runtime.runtime_identity import read_private
 from omni.adapters.primitives import SystemClock
+from omni.adapters.workweb_assets import has_workweb_package
 from omni.application.ports import Record
 from omni.domain.contracts import BusinessError
 from omni.domain.installation import make_installation, validate_installation
@@ -202,7 +203,7 @@ def _switch_candidate(paths: InstancePaths, sha256: str) -> Record:
     rollback = _receipt(stage, "rollback.json", ROLLBACK_FORMAT, sha256)
     if smoke.get("verified") is not True or rollback.get("verified") is not True:
         raise invalid("switch_unverified")
-    if not (tree / "omni" / "__init__.py").is_file() or not (tree / "omni/web_assets/ui/v2/index.html").is_file():
+    if not (tree / "omni" / "__init__.py").is_file() or not has_workweb_package(tree / "omni/web_assets"):
         raise invalid("switch_tree_invalid")
     if not Path(str(backup.get("destination", ""))).is_dir():
         raise invalid("switch_backup_invalid")

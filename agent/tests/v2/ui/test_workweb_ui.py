@@ -1350,6 +1350,9 @@ def test_collaboration_binding_missing_explains_the_next_step(ui_browser, workwe
         expect(page.locator("#messages")).to_contain_text("旧记录")
         expect(page.locator("#send")).to_be_disabled()
         expect(page.locator("#session-head .reading-column")).to_have_count(0)
+        page.get_by_role("button", name="到实例设置").click()
+        expect(page.locator("#work-title")).to_have_text("配置与运行设置")
+        expect(page).to_have_url(f"{origin}/workweb/")
     finally:
         context.close()
 
@@ -1399,7 +1402,7 @@ def test_model_missing_state_offers_the_settings_action(ui_browser, workweb_serv
         context.close()
 
 
-def test_no_agent_state_offers_instance_admin_and_retry(ui_browser, workweb_server):
+def test_no_agent_state_offers_native_creation_and_retry(ui_browser, workweb_server):
     origin, _ = workweb_server
     context = ui_browser.new_context(viewport={"width": 1440, "height": 900})
     try:
@@ -1428,8 +1431,8 @@ def test_no_agent_state_offers_instance_admin_and_retry(ui_browser, workweb_serv
         page.goto(f"{origin}/workweb/")
         expect(page.locator("#connection-title")).to_have_text("实例里还没有 Agent 空间")
         expect(page.locator("#connection-status")).to_have_text("等待创建 Agent")
-        expect(page.locator("#connection-admin")).to_be_visible()
-        expect(page.locator("#connection-admin")).to_have_attribute("href", "/v2/?page=settings")
+        expect(page.get_by_role("button", name="新建空间", exact=True)).to_be_visible()
+        expect(page.locator('a[href^="/v2/"]')).to_have_count(0)
         expect(page.locator("#connection-retry")).to_be_visible()
         expect(page.locator("#session-head")).to_be_hidden()
 
