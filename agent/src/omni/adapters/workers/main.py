@@ -1057,7 +1057,7 @@ class Worker:
                 )
             end = offset + limit
             body = text[offset:end]
-            data = await _page_evidence(page, body)
+            data = cast(dict[str, JSON], await _page_evidence(page, body))
             if args or end < len(text):
                 data.update(offset=offset, next_offset=end if end < len(text) else None)
             return ActionResult(Outcome.OK, body, data=data)
