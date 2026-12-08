@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-08",
+  "batch": ["UNIFY"],
+  "record": "docs/v/WORKWEB_UNIFY_2026-12-08.md",
+  "spec": "docs/v/design/WORKWEB_UI_COMPONENTS.md",
+  "status": "development_delivered_scoped_verified",
+  "delivered": {
+    "component_layer": "WorkWeb/ui/components.css 统一皮肤层（按钮族/输入族/搜索容器/chip/badge/callout/dialog 族/触靶升档），加载于本地 tokens 之后、页面 CSS 之前；类名契约不变，无类按钮作用域接管",
+    "tokens": "WorkWeb/ui/tokens.css 结构层补 --text-10/11、--space-0、--radius-xs、--control-h/compact/lg/touch、--disabled-opacity；删死令牌与 --glass-*、--topbar-*（保留 height 与 swatch）；公共 web/ui/tokens.css 零改动",
+    "flat_redlines": "顶栏/会话栏/阅读列/产物栏/抽屉实色；品牌底与 #send moss-deep 实心；用户气泡 moss-soft；composer 去光晕与流动虚线；分段 pressed 去投影；投影仅浮层；状态动画保留",
+    "polish": "按钮标签 nowrap 修 390 两字竖排；≤520 设置按钮图标化；看板列 minmax(140px,1fr)＋板内横向滚动修 1000px 逐字换行（看板批既成缺口）；review/ok 状态文字 color-mix(tone 60%, ink) 保 AA；视觉探针 lum 自适应 color(srgb 0–1) 序列化",
+    "spec_doc": "WORKWEB_UI_COMPONENTS.md 八节（定位优先级/硬约束/令牌表/组件目录/状态语言/新增流程/验收清单/判例例外）；MASTER §9 链接；STANDARD 扁平措辞；workweb/DESIGN_SYSTEM 取代横幅"
+  },
+  "changed_files": {
+    "WorkWeb/ui/tokens.css": "75219a433f3be7b4d55ac74c60c752dcf93d2f371c6a8f39891ce16a1610e3f5",
+    "WorkWeb/ui/components.css": "89a00b06de71122c35510ec83f83a16babdd6dc5dff12fe6312d858bcd37d80d",
+    "WorkWeb/ui/index.html": "e5a7b15feb84f62239b732c49cc4bb141f348e1c8f0f4a7ed2c7c567c4f373d9",
+    "WorkWeb/ui/workspace.css": "42149fe350abae245b05d590bb6518855f0a4bd4dba3aeaee8b1c74e7aab3c1b",
+    "WorkWeb/ui/workspace-nav.css": "6270826a1f5c44bc54fdf881bae18ebfba80b5ae321fb326f700f4752cdff895",
+    "WorkWeb/ui/board.css": "4219b77a18b54ef1321169701272b959c31feeec0d82211e92bbe0fc85cc5fc5",
+    "WorkWeb/ui/configuration.css": "5e74c46fb190f434c4a2162ed3f7a57445c7ad62d2b64501198d7a957fa3d207",
+    "WorkWeb/ui/ticket.css": "26c81448f2477872f506706a325b6a89fe5e32bb280f5019bbcfb70c03be6484",
+    "WorkWeb/ui/review.css": "5bd2075770d5aa0d2dbf362108bba849108deaa15b526528074ca7e920d3d47e",
+    "WorkWeb/ui/owner-controls.css": "769898453ba83e804acbe953303e32ada175d3a5be6af90a14a361505fe63bbc",
+    "agent/tests/v2/ui/test_workweb_token_source.py": "e27f600660ad3388bfe350eee4d5ac10e31838cd063a382fe3eea0525e0689bb",
+    "agent/tests/v2/ui/test_workweb_components.py": "657eb7b2857d33f4f7fa09dab21ec09a5168fc17052b9b747a25d0598220afcd",
+    "docs/v/design/WORKWEB_UI_COMPONENTS.md": "52015a3821ef15dcfb593d18125ff408de4f4923c80a2a8511102cb20c99a0a5",
+    "docs/v/design/MASTER.md": "964052183bab9c40672ceeb3b0b885c05152446973b4f98c5edf455d0c6e3c34",
+    "docs/v/design/WORKWEB_UI_STANDARD.md": "2d70534486e2287ac5bc3c6cac12f3f0ccaca49fbbcc5568bd7a4822090b10f8",
+    "docs/v/design/workweb/DESIGN_SYSTEM.md": "8edaf1115fb58cdbe5292929dbaf9003dbde6548620ab3b1e8b1ef49c9612a25"
+  },
+  "changed_files_note": "哈希为本批终版源码；index.html/workspace.css 含其他会话未提交区块（共享工作树快照）",
+  "verified": {
+    "guards_and_components": {
+      "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_token_source.py agent/tests/v2/ui/test_workweb_components.py",
+      "passed": 13,
+      "failed": 0,
+      "seconds": 12.49,
+      "note": "精修后 guard4；精修后 guard3 同 13 过 8.63s；ui 几何子集 -k topbar_theme/modifier_key/composer_dock/short_window 6 过 46.03s"
+    },
+    "batch_A": {
+      "files": "ui/session_head/return_focus/run_focus/context_page",
+      "passed": 79,
+      "failed": 0,
+      "seconds": 576.6
+    },
+    "batch_B": {
+      "files": "decisions/queue/directory/feature_destinations_ui/configuration/tickets/reviews/feature_destinations/feature_directory",
+      "passed": 105,
+      "failed": 0,
+      "seconds": 1015.88
+    },
+    "batch_C": {
+      "files": "jobs/mcp/credentials/runtime_tool_drafts/model_setup/erase_message/media/images/space_setup",
+      "passed": 47,
+      "failed": 0,
+      "seconds": 528.55
+    },
+    "visual_matrix": {
+      "command": "uv run --no-sync python output/unify_visual_check.py",
+      "runs": 10,
+      "no_overflow": "15/15 True（4 视口×3 主题＋live×3）",
+      "contrast": "三主题令牌对全 ≥4.5（light min 4.69、dark min 6.87、celadon min 4.53）；chip/board-state 实际用色 6.21–8.42",
+      "screenshots_reviewed": "主会话/任务/进展/设置/ask/会话菜单/composer 聚焦/审批/工具文件/上下文/目录与详情卡 ×三主题×四视口；含加载/空/错误态；live 三主题真 API"
+    },
+    "board_flat_regression": {
+      "board": "4 视口 no_overflow True",
+      "flat": "1440/390 no_overflow True"
+    }
+  },
+  "remaining_gaps": [
+    "全量验证留发布冻结集成收尾（HANDOFF 纪律）；本批源码尚未被全量覆盖",
+    "批 B/C 跑于精修前后混合源码：精修仅 CSS 视觉层（nowrap/图标化/列宽/mix），不改变其断言面；几何面由守卫＋ui 子集＋视觉矩阵复钉",
+    "配置/核查/工单对话框本体由业务专项与组件守卫覆盖；视觉矩阵截到目录详情卡与设置对话框",
+    "用户授权后已提交推送分支 workweb-unify（工作 94b833cf／台账 28176068），主线未合并"
+  ],
+  "local_artifacts_sha256": {
+    "unify-visual-final.log": {"sha256": "f7c2ebd8899059450aef975719010415a8cd207b9f3b45d4f0875e79981f160b", "bytes": 733},
+    "unify-visual/unify-report.json": {"sha256": "1b86345255c1aaede24f44b32fc46258140387ea9deecf4b1dad4955e87e78fd", "bytes": 1942},
+    "unify-guard3.log": {"sha256": "0b456cc2effba82e9ffd7c8870aae958cb6e99a4a5051159872c3c9950e7b3c8", "bytes": 2428},
+    "unify-guard4.log": {"sha256": "4bad224d8904ff4d811fe62f0af6adf2be0c0bed1ce9a472e84ed6aade7dc7a6", "bytes": 1218},
+    "unify-batchA.log": {"sha256": "b9e0999caf6b7703a13b2777a2d0ce33fe65f9fba4a84d7a3484716116bc2267", "bytes": 1506},
+    "unify-batchB.log": {"sha256": "ea99bbf6be1f5bc924ac9bf1ceecf8707954519eef5af8d187ba7818349f9e49", "bytes": 1508},
+    "unify-batchC.log": {"sha256": "ac5a135b89aed1876c4de1c52cd3c6ef51390ac65966760284de474c68b96fc6", "bytes": 1253},
+    "unify-board-rerun.log": {"sha256": "cefc4b1a934815b7b741ffeef6d5434a4f38777f796ba89c191e004d6fce0689", "bytes": 118},
+    "unify-flat-rerun.log": {"sha256": "ddb07f854cde670957d914eef3525993c914e08abcd14274f4e78541a526ae4a", "bytes": 61},
+    "unify-visual/unify_conversation_1440_light.png": {"sha256": "b767609f5265a70c86bd3fd6ffb148954db2a5711516bf9193166341b9000636", "bytes": 48210},
+    "unify-visual/unify_tasks_1440_light.png": {"sha256": "a97c4677b1844eaa87722db13959600ab21da8c185dac97c717a2e444c1097c1", "bytes": 73272},
+    "unify-visual/unify_activity_1000_dark.png": {"sha256": "cddfec7ea45e72fc1125a85e9391edd745f60d95fe1334a216965ed84db7892f", "bytes": 59378},
+    "unify-visual/unify_connected_celadon.png": {"sha256": "ac236a946f6e69e2ccb8c186215c984e67112a7dea228b5b5fcc140003b510e7", "bytes": 55096},
+    "unify-visual/unify_settings_390_light.png": {"sha256": "8b6d14e29faa3aff5ed34340e4d171d90a215ae52ce11436781e67220cb8e35e", "bytes": 48532}
+  },
+  "git": {
+    "branch": "workweb-unify",
+    "work_commit": "94b833cf23e442b92bc152ec3d251fdbf1dc9537",
+    "commit": "28176068d07e27ac8a2405736c2fe6d17945030d",
+    "pushed": {
+      "gitee": "https://gitee.com/chenfengloveyuri/OmniOperator/tree/workweb-unify",
+      "github": "https://github.com/chenfengyimei/OmniOperator/tree/workweb-unify"
+    },
+    "scope": "shared worktree snapshot; index.html/workspace.css 含其他会话未提交区块；board.css 等五页面 CSS 与公共 review/ok 令牌为看板批遗留未提交文件（index 链接与映射依赖，随本批入库）；其余 234 项其他会话修改保留未提交；主线未合并"
+  }
+}

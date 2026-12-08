@@ -284,7 +284,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L612)
+- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L618)
 
 **领域规则**
 
@@ -299,7 +299,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/integrations/test_v2_mcp.py agent
 **适配器与仓储**
 
 - [agent/src/omni/adapters/persistence/database.py](../../../agent/src/omni/adapters/persistence/database.py)
-- [agent/src/omni/adapters/persistence/run_checkpoint_repository.py#RunCheckpointRepositories.requeue_checkpoint](../../../agent/src/omni/adapters/persistence/run_checkpoint_repository.py#L133)
+- [agent/src/omni/adapters/persistence/run_checkpoint_repository.py#RunCheckpointRepositories.requeue_checkpoint](../../../agent/src/omni/adapters/persistence/run_checkpoint_repository.py#L134)
 
 **组装点**
 
@@ -348,8 +348,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L612)
-- [agent/src/omni/adapters/http.py#create_app.event_stream](../../../agent/src/omni/adapters/http.py#L774)
+- [agent/src/omni/adapters/http.py#create_app.turn](../../../agent/src/omni/adapters/http.py#L618)
+- [agent/src/omni/adapters/http.py#create_app.event_stream](../../../agent/src/omni/adapters/http.py#L784)
 - [agent/src/omni/adapters/http_routes/omniweave.py#omniweave_router.ticket](../../../agent/src/omni/adapters/http_routes/omniweave.py#L53)
 - [agent/src/omni/adapters/http_routes/omniweave.py#omniweave_router.select_main_session](../../../agent/src/omni/adapters/http_routes/omniweave.py#L31)
 
@@ -364,7 +364,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/src/omni/application/omniweave.py#OmniWeaveService.worker_readonly_catalog](../../../agent/src/omni/application/omniweave.py#L91)
 - [agent/src/omni/application/body_runtime.py#BodyRuntime](../../../agent/src/omni/application/body_runtime.py#L95)
 - [agent/src/omni/application/engine.py#Application.submit_turn](../../../agent/src/omni/application/engine.py#L293)
-- [agent/src/omni/application/engine.py#Application._dispatch](../../../agent/src/omni/application/engine.py#L392)
+- [agent/src/omni/application/engine.py#Application._dispatch](../../../agent/src/omni/application/engine.py#L394)
 
 **适配器与仓储**
 
@@ -440,7 +440,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py ag
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.session_context_overview](../../../agent/src/omni/adapters/http.py#L827)
+- [agent/src/omni/adapters/http.py#create_app.session_context_overview](../../../agent/src/omni/adapters/http.py#L837)
 
 **领域规则**
 
@@ -862,7 +862,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_browser_dialog.py ag
 
 **从这里读**
 
-- [agent/src/omni/adapters/http.py#create_app.upload_object](../../../agent/src/omni/adapters/http.py#L566)
+- [agent/src/omni/adapters/http.py#create_app.upload_object](../../../agent/src/omni/adapters/http.py#L572)
 
 **领域规则**
 
@@ -1358,8 +1358,8 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_terminals_http.py
 **从这里读**
 
 - [agent/src/omni/adapters/http_routes/operations.py#operations_router.logs](../../../agent/src/omni/adapters/http_routes/operations.py#L117)
-- [agent/src/omni/adapters/http.py#create_app.owner_token_rotate](../../../agent/src/omni/adapters/http.py#L528)
-- [agent/src/omni/adapters/http.py#create_app.capabilities](../../../agent/src/omni/adapters/http.py#L489)
+- [agent/src/omni/adapters/http.py#create_app.owner_token_rotate](../../../agent/src/omni/adapters/http.py#L534)
+- [agent/src/omni/adapters/http.py#create_app.capabilities](../../../agent/src/omni/adapters/http.py#L495)
 - [agent/src/omni/adapters/http_routes/operations.py#operations_router.audit](../../../agent/src/omni/adapters/http_routes/operations.py#L68)
 
 **领域规则**

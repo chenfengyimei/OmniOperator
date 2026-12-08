@@ -71,3 +71,10 @@
 - V2 先加载 `ui/v2/v1/{components,frame,workbench}.css`（V1 冻结副本）再叠 `ui/v2/workbench.css`；**V1 壳层改动不会自动进入 V2**。
 - 权限与真实状态由后端决定，前端禁用按钮只是减少误操作；不要用界面状态替代服务端真相。
 - 详细债务清单与改进顺序见 `docs/v/design/UI_REVIEW.md` §5。
+
+## 9. WorkWeb 工作台（UI V3）
+
+- 组件工程规范（令牌取用/组件目录/新增流程/验收）：[WORKWEB_UI_COMPONENTS.md](WORKWEB_UI_COMPONENTS.md)。
+- 产品与交互标准：[WORKWEB_UI_STANDARD.md](WORKWEB_UI_STANDARD.md)。
+- 色板单源仍是 `web/ui/tokens.css` 的 `html[data-workweb]` 三主题块＋`WorkWeb/ui/tokens.css` 映射；
+  WorkWeb 走**扁平**语言（细边线＋实色表面），不套用本文 §3 的玻璃三档，也不加载主应用 components.css。

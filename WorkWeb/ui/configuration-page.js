@@ -1,4 +1,4 @@
-import { ProtocolError, RequestError } from "./api.js?v=20261208dev09";
+import { ProtocolError, RequestError } from "./api.js?v=20261207w23r1";
 
 const $ = (id) => document.getElementById(id);
 const copy = (value) => structuredClone(value);

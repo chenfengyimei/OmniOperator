@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-02",
+  "platform": "Windows x64，当前交互式桌面会话",
+  "omnioperator_base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "plugin_release": {
+    "version": "0.1.0",
+    "wheel_sha256": "f0fe3e9751c5af92590136d68d372cdb783ff3c316727d73ac72d850f61dfa38",
+    "requirements_sha256": "adf5c693511da485c95d96312a6b7806344fa3775a93066cb3c0b54f9d4db384"
+  },
+  "scoped_tests": [
+    {
+      "scope": "mn 独立 pytest 全套",
+      "passed": 17,
+      "duration_seconds": 0.8,
+      "checks": "缓存、资源校验、句段、暂停和计时、重复回执、V2 客户端、真实窗口透明穿透与焦点"
+    },
+    {
+      "scope": "V2 MCP 调用和 HTTP 历史",
+      "passed": 8,
+      "duration_seconds": 41.8
+    },
+    {
+      "scope": "V2 HTTP 事件流和任务台账",
+      "passed": 18,
+      "duration_seconds": 7.63
+    }
+  ],
+  "native_review": "在 Windows 实际分层 HWND 中分别用浅色和深色背景验证 100%、150%、200% 模拟缩放绘制。检查人物边缘、对话文本、焦点与工作区范围。六张截图保存在本机。",
+  "integration": [
+    "在隔离 V2 和 Edge 工作台发起消息，批准 MCP 写工具后在原生桌面换图。模型读到工具回执，工作台和人物对话框收到同一回答。",
+    "原生编辑框提交中文，通过现有 V2 路由受理，在同一工作台会话回读。",
+    "拒绝后不派发写工具。两次断开均回收窗口，重新连接可再启动，插件停用期间聊天成功。",
+    "离线构建和安装两个本机构建，回滚到此前构建后检查素材，再切回当前构建并以已安装 wheel 复跑桌面和 V2 联动。"
+  ],
+  "not_covered": "生产 Agent 与真实模型、物理输入法、其他 Windows 机器及主仓全量。"
+}

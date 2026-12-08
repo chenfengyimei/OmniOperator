@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-02",
+  "platform": "Windows 11 x64 26300，Python 3.12.14",
+  "omnioperator_base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "plugin_release": {
+    "version": "0.1.1",
+    "active_slot": "0.1.1-7268584805d8",
+    "archive_sha256": "196cd0fa41c78912923434af8209a20288a76c5e7c0236bdaf2402cbaae9be4b",
+    "wheel_sha256": "8acd5d60f8e0a1fbbfe35c5a35d3462e415091e49c9f20331c9ed7c32cae2b5c",
+    "requirements_sha256": "60532c52b8080ba118db98e942b67f3e6c534529574c1758c6b429d7a2418bad",
+    "dependency_wheels": 10
+  },
+  "scoped_tests": [
+    {"scope": "mn 独立 pytest 全套", "passed": 22, "duration_seconds": 1.94},
+    {"scope": "V2 MCP、历史、HTTP 事件流与任务台账", "passed": 26, "duration_seconds": 46.69}
+  ],
+  "acceptance": {
+    "P0": "锁定依赖、素材与配置回归通过。V2 由独立 Python 环境启动，没有安装 mn 包或注册 MCP 档案时可以正常回答。",
+    "P1": "原生程序独立预览可启动与退出。原生窗口复验透明穿透、焦点、换图锚点和 100%／150%／200% 尺寸与工作区边界。此前浅色和深色实机截图属于 0.1.0。",
+    "P2": "真实素材装载三种表情和桌面窗口纹理。固定文本覆盖单句、多句、长句分页、手动自动切换、收起后续读和末句自动收起。",
+    "P3": "已安装 wheel 在独立 Windows 测试桌面与隔离 V2、Edge 工作台联动。批准换图、MCP 读取当前状态、原生隐藏和显示均通过。拒绝后无写工具调用。两次断开回收，停用期间普通聊天成功。",
+    "P4": "微软拼音通过模拟按键在交互桌面实际组词，Esc 取消组词，nihao 提交为你好，组词结束后 Ctrl+Enter 交付草稿。插话保留当前句，随后顺序播放。回执丢失用同键核对只产生一次发送，断线恢复且跨会话数据隔离。",
+    "P5": "独立安装目录从 0.1.0 升到解压后的 0.1.1，使用空 uv 依赖缓存离线完成。验证回滚、重新安装、失配依赖拒绝且保留活动版本，以及发布包不含本机图片和实际配置。"
+  },
+  "not_covered": "所有者实际 Agent 绑定及真实模型、其他物理 Windows 机器、主仓全量。"
+}

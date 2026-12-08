@@ -60,6 +60,18 @@ class MCPRepositories(ContextRepositories):
             raise BusinessError("mcp_not_connected", "This MCP server has no runtime state yet", status=404)
         return server
 
+    def _mcp_input_source(self, agent_id: str, config_id: str) -> Record:
+        config = self.mcp_configuration(agent_id, config_id)
+        server = self._mcp_server(agent_id, config_id)
+        if (
+            server is None
+            or server["state"] != "ready"
+            or server["config_revision_id"] != config["revision_id"]
+            or cast(Record, config["value"])["transport"] != "stdio"
+        ):
+            raise BusinessError("mcp_turn_source_unavailable", "The local MCP source is not connected", status=409)
+        return {"kind": "mcp", "config_id": config_id, "server_id": server["id"], "name": config["name"]}
+
     def _mcp_counts(self, agent_id: str, server_id: str) -> Record:
         total = self.connection.execute(
             select(func.count())
@@ -847,6 +859,19 @@ class MCPRepositories(ContextRepositories):
                 if exc.code != "mcp_not_authorized":
                     raise
         return result
+
+    def mcp_run_tool_names(self, agent_id: str, run_id: str, server_id: str) -> tuple[str, ...]:
+        return tuple(
+            self.connection.execute(
+                select(s.mcp_run_tools.c.name)
+                .where(
+                    s.mcp_run_tools.c.agent_id == agent_id,
+                    s.mcp_run_tools.c.run_id == run_id,
+                    s.mcp_run_tools.c.server_id == server_id,
+                )
+                .order_by(s.mcp_run_tools.c.name)
+            ).scalars()
+        )
 
     def mcp_bind_action(self, agent_id: str, run_id: str, action_id: str, spec: ToolSpec) -> None:
         if not spec.name.startswith("mcp__"):

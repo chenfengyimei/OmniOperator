@@ -86,6 +86,7 @@ class StdioSession:
             )
         env["PYTHONUTF8"] = "1"
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        env["OMNI_MCP_CONFIG_ID"] = self.target.server_id
         return env
 
     async def _drain(self, stream: asyncio.StreamReader) -> None:

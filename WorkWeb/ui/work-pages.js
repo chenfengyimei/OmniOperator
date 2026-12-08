@@ -1,5 +1,5 @@
 import { demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=40";
+import { featureById, groupedFeatures, reachLabel, searchFeatures } from "./feature-directory.js?v=39";
 import { hideBoard, isBoardPage, showBoard } from "./work-board.js?v=4";
 
 /**
@@ -41,7 +41,6 @@ export const workTitles = {
   configurations: "配置与运行设置",
   tickets: "Ticket 历史",
   reviews: "动作核查",
-  hooks: "Hooks 生命周期与回执",
 };
 
 export const runLabels = {
@@ -75,7 +74,6 @@ const descriptions = {
   files: "当前会话的产物和实例提供的能力。",
   context: "当前会话的窗口估算、保留历史、回合快照、供应商缓存与持久摘要（只读，数字来自已落库事实）。",
   directory: "按任务分组浏览 V2 的全部功能。搜索只是快捷方式。",
-  hooks: "查看、编辑、启停、回滚与试运行 Hook 订阅，并读取修订历史与最近回执。",
 };
 
 const emptyLabels = {
@@ -227,9 +225,8 @@ function runSnapshot(runId, current, api, active) {
     request = controller;
     body.replaceChildren(node("p", "正在读取本次运行的快照…", "work-detail"));
     const signal = AbortSignal.any([controller.signal, current.controller.signal, AbortSignal.timeout(10000)]);
-    const [configuration, skills, routing, runDetail] = await Promise.allSettled([
+    const [configuration, skills, routing] = await Promise.allSettled([
       api.runConfiguration(runId, signal), api.runSkills(runId, signal), api.routingReport(runId, signal),
-      api.runRecord(runId, signal),
     ]);
     if (!active() || !details.open || request !== controller || controller.signal.aborted) return;
 
@@ -323,83 +320,6 @@ function runSnapshot(runId, current, api, active) {
         }
       }
     }
-    // DEV-01：工程交付摘要（服务端动作回执派生）。普通对话运行没有 engineering 回执时整块省略。
-    const run = runDetail.status === "fulfilled" ? runDetail.value : null;
-    const delivery = run && typeof run === "object" ? run.delivery : null;
-    if (delivery && typeof delivery === "object") {
-      const stateLabels = { verified: "已验证", partial: "部分验证", needs_review: "待核查" };
-      const reasons = {
-        check_failed: "复跑仍未通过", check_unbound: "命令未绑定文件版本",
-        check_scope_miss: "复跑未覆盖改动文件", check_not_accepted: "复跑与交付版本不对应",
-        file_changed_after_check: "检查后文件又被改写",
-      };
-      const kinds = {
-        file_readback: "文件读回", command_exit_and_file_version: "检查命令与文件版本", command_exit: "仅命令退出码",
-      };
-      const counts = delivery.counts && typeof delivery.counts === "object" ? delivery.counts : {};
-      body.append(node("strong", "工程交付"));
-      body.append(node("p",
-        (stateLabels[delivery.state] || "状态待确认") +
-        " · 文件 " + (counts.verified_files ?? 0) + "/" + (counts.files ?? 0) + " 已验证" +
-        " · 检查 " + (counts.accepted_checks ?? 0) + "/" + (counts.checks ?? 0) + " 已采信", "work-detail"));
-      if (delivery.target && delivery.target.text) {
-        body.append(node("p", "目标：" + delivery.target.text, "work-detail"));
-      }
-      if (delivery.baseline) {
-        body.append(node("p", "仓库基线：" + String(delivery.baseline).slice(0, 12), "work-detail"));
-      }
-      const patches = Array.isArray(delivery.patches) ? delivery.patches : [];
-      if (patches.length) {
-        body.append(node("strong", "补丁"));
-        const list = node("ul", "", "activity-list");
-        for (const patch of patches) {
-          const names = (Array.isArray(patch.files) ? patch.files : []).map((name) => String(name));
-          list.append(node("li",
-            (patch.kind === "apply" ? "已应用" : "差异") + " · " +
-            (names.length ? names.slice(0, 6).join("、") : "没有登记文件") + " · " +
-            (patch.baseline ? "基线 " + String(patch.baseline).slice(0, 12) : "基线未知")));
-        }
-        body.append(list);
-      }
-      const files = Array.isArray(delivery.files) ? delivery.files : [];
-      if (files.length) {
-        body.append(node("strong", "变更文件"));
-        const list = node("ul", "", "activity-list");
-        for (const file of files) {
-          const verified = file && file.verified_by && typeof file.verified_by === "object" ? file.verified_by : null;
-          list.append(node("li",
-            String(file.path || "未知路径") + " · 版本 " + String(file.version || "未知").slice(0, 12) + " · " +
-            (verified ? "已核验：" + (kinds[verified.kind] || "结构化回执") : "未核验")));
-        }
-        body.append(list);
-      }
-      const checks = Array.isArray(delivery.checks) ? delivery.checks : [];
-      if (checks.length) {
-        body.append(node("strong", "检查"));
-        const list = node("ul", "", "activity-list");
-        for (const check of checks) {
-          const attempts = (Array.isArray(check.attempts) ? check.attempts : []).map((attempt) =>
-            attempt && attempt.passed
-              ? "通过（退出码 " + attempt.exit_code + "）"
-              : "失败（退出码 " + (attempt && attempt.exit_code != null ? attempt.exit_code : "未知") + "）").join(" → ");
-          const verdict = check.accepted
-            ? check.scope === "command_exit" ? "命令成功（未绑定文件版本）" : "已采信"
-            : "未采信" + (reasons[check.reason] ? "：" + reasons[check.reason] : "");
-          list.append(node("li", String(check.command || "（命令未登记）") + " · " + (attempts || "无尝试") + " · " + verdict));
-        }
-        body.append(list);
-      }
-      const pending = Array.isArray(delivery.pending) ? delivery.pending : [];
-      if (pending.length) {
-        body.append(node("strong", "仍缺证据"));
-        const list = node("ul", "", "activity-list");
-        for (const item of pending) {
-          const where = item && item.path ? " · " + item.path : item && item.command ? " · " + item.command : "";
-          list.append(node("li", String((item && (item.detail || item.code)) || "未登记原因") + where));
-        }
-        body.append(list);
-      }
-    }
   });
   return details;
 }
@@ -410,44 +330,6 @@ const profileLabels = {
   verification: "核验",
   documentation: "文档",
 };
-
-async function renderDevQueue(page, more, api, current, active) {
-  if (page !== "activity" || !api || !current?.id) return;
-  try {
-    const queue = await api.devQueue(current.controller.signal);
-    if (!active()) return;
-    const metrics = queue.metrics || {};
-    const rate = typeof metrics.delivery_rate === "number"
-      ? " · 交付率 " + Math.round(metrics.delivery_rate * 100) + "%" : "";
-    more.append(node("p",
-      "开发队列：交付 " + (metrics.delivered || 0) + " · 等待 " + (queue.waiting_count || 0) +
-      " · 运行 " + (queue.active_count || 0) + (queue.accepting ? "" : " · 已暂停接收") +
-      " · 计划内审批 " + (metrics.planned_approvals || 0) + rate, "work-detail"));
-    if (queue.next_ready?.title) {
-      more.append(node("p", "下一项可开始：" + queue.next_ready.title, "work-detail"));
-    }
-    const actions = Array.isArray(queue.owner_actions) ? queue.owner_actions : [];
-    if (actions.length) {
-      more.append(node("strong", "需要你决定或等待"));
-      const list = node("ul", "", "activity-list");
-      const labels = { approve: "待审批", review: "待核查", wait_remote: "等待远端" };
-      for (const item of actions.slice(0, 6)) {
-        const label = labels[item.action] || item.action || "待处理";
-        list.append(node("li", label + " · 运行 " + String(item.run_id || "").slice(0, 8) +
-          (item.detail ? " · " + item.detail : "")));
-      }
-      more.append(list);
-    }
-    if (metrics.unexpected_takeovers) {
-      const reasons = (metrics.unexpected_reasons || [])
-        .map((row) => row.reason_code || row.error_code).filter(Boolean).join("、");
-      more.append(node("p",
-        "意外接管 " + metrics.unexpected_takeovers + " 项" + (reasons ? "：" + reasons : ""), "work-detail"));
-    }
-  } catch {
-    if (active()) more.append(node("p", "开发队列暂时读取失败。", "work-detail"));
-  }
-}
 
 function workerLabel(worker) {
   const raw = typeof worker.profile === "string" && worker.profile ? worker.profile : worker.label;
@@ -1254,7 +1136,6 @@ export async function showWorkPage(page, current, api, active, openReport, onApp
         input: item.boardInput || "",
         expand: item.boardExpand || null,
       })));
-      void renderDevQueue(page, more, api, current, active);
       return;
     }
     empty.textContent = emptyLabels[page];

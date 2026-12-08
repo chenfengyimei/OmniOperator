@@ -280,6 +280,11 @@ class GoalUpdateInput(StrictInput):
     expected_goal_version: int = Field(ge=1, le=MAX_GOAL_VERSION, strict=True)
 
 
+class MCPSourceInput(StrictInput):
+    kind: Literal["mcp"]
+    config_id: uuid.UUID
+
+
 class TurnInput(StrictInput):
     session_id: uuid.UUID | None = None
     key: str = Field(min_length=1, max_length=200)
@@ -289,6 +294,7 @@ class TurnInput(StrictInput):
     skill_ids: list[uuid.UUID] = Field(default_factory=cast(Callable[[], list[uuid.UUID]], list), max_length=4)
     task_key: str = Field(default="", max_length=100)
     goal_update: GoalUpdateInput | None = None
+    source: MCPSourceInput | None = None
 
 
 class ApprovalInput(StrictInput):
@@ -612,8 +618,11 @@ def create_app(
     async def turn(agent_id: uuid.UUID, data: TurnInput, request: Request):
         current = runtime(request)
         omniweave = current.feature_services.get("omniweave")
+        mcp_source = str(data.source.config_id) if data.source else None
         update = data.goal_update
         goal = GoalUpdate(str(update.ticket_id), update.expected_goal_version) if update else None
+        if mcp_source and (data.session_id is None or goal is not None):
+            raise BusinessError("invalid_turn_source", "An MCP turn requires an existing session", status=422)
         if goal is not None:
             if not isinstance(omniweave, OmniWeaveService):
                 raise BusinessError("owa_dispatch_disabled", "Goal updates require OmniWeave dispatch", status=409)
@@ -623,7 +632,7 @@ def create_app(
                 )
         observer = (
             omniweave.web_admission(str(agent_id), data.key, request.headers.get("authorization", "")[7:], goal)
-            if isinstance(omniweave, OmniWeaveService)
+            if isinstance(omniweave, OmniWeaveService) and not mcp_source
             else None
         )
         return await current.application.submit_turn(
@@ -637,6 +646,7 @@ def create_app(
             task_key=data.task_key,
             admission_observer=observer,
             goal_update=goal,
+            mcp_source=mcp_source,
         )
 
     @router.get("/agents/{agent_id}/runtime-tools")

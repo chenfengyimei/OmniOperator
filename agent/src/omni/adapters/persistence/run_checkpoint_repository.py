@@ -66,6 +66,7 @@ class RunCheckpointRepositories(LeaseRepositories):
         self._checkpoint_store(
             work,
             {
+                **({"input_source": previous["input_source"]} if "input_source" in previous else {}),
                 "schema": 1,
                 "session_epoch": session["content_epoch"],
                 "policy_epoch": run["policy_epoch"],

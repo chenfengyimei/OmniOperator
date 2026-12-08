@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`68ef8ebaccbea556c283ff9198adad9fa441728646d766dfa0e5c04d3566c142`。包含 65 个职责模块、1002 个源码/界面文件。
+源码指纹：`f70a9a8c4f91407f1d05ed24237a53a8b3b16843261fe4c7e0eca5a3b8a8735e`。包含 65 个职责模块、1002 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -36,8 +36,8 @@
 | [agent/src/omni/domain/desktop_portal.py](../../../agent/src/omni/domain/desktop_portal.py) | V2 | 236 | Ephemeral window-share consent and helper protocol; grants never identify a native PID or authorize input. |
 | [agent/src/omni/domain/dev_queue.py](../../../agent/src/omni/domain/dev_queue.py) | V2 | 314 | Long-running engineering queue projection; pure rules over durable run/plan receipts. |
 | [agent/src/omni/domain/documents.py](../../../agent/src/omni/domain/documents.py) | V2 | 100 | Bounded source text, deterministic chunks and local vector math; contains no I/O. |
-| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 565 | Engineering delivery evidence derived from durable action receipts. |
-| [agent/src/omni/domain/evaluation.py](../../../agent/src/omni/domain/evaluation.py) | V2 | 290 | Kernel evaluation samples derived from durable V2 receipts. |
+| [agent/src/omni/domain/engineering_delivery.py](../../../agent/src/omni/domain/engineering_delivery.py) | V2 | 562 | Engineering delivery evidence derived from durable action receipts. |
+| [agent/src/omni/domain/evaluation.py](../../../agent/src/omni/domain/evaluation.py) | V2 | 316 | Kernel evaluation samples derived from durable V2 receipts. |
 | [agent/src/omni/domain/event_retention.py](../../../agent/src/omni/domain/event_retention.py) | V2 | 292 | Bounded event-retention previews and explicit plans; performs no I/O, deletion or sequence reconstruction. |
 | [agent/src/omni/domain/execution_isolation.py](../../../agent/src/omni/domain/execution_isolation.py) | V2 | 721 | Explicit execution environments, scoped permits and isolation receipts; performs no I/O. |
 | [agent/src/omni/domain/extensions.py](../../../agent/src/omni/domain/extensions.py) | V2 | 482 | Static trusted-plugin metadata, immutable capture records and owner authorizations; never loads code or files. |
@@ -138,7 +138,7 @@
 | [agent/src/omni/application/desktop_services.py](../../../agent/src/omni/application/desktop_services.py) | V2 | 18 | Group the desktop services that share the same owner view. |
 | [agent/src/omni/application/dev_queue.py](../../../agent/src/omni/application/dev_queue.py) | V2 | 59 | Long-running development queue snapshot derived from durable receipts; read-only. |
 | [agent/src/omni/application/documents.py](../../../agent/src/omni/application/documents.py) | V2 | 378 | Source documents, explicitly requested local indexes and registered retrieval dependencies. |
-| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 2352 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
+| [agent/src/omni/application/engine.py](../../../agent/src/omni/application/engine.py) | V2 | 2381 | One supervised runtime: admission, session FIFO, model/tool execution and shutdown. |
 | [agent/src/omni/application/exchange_recovery.py](../../../agent/src/omni/application/exchange_recovery.py) | V2 | 86 | Explicit offline exchange quarantine and new-directory rescue; no native changes or unknown-outcome erasure. |
 | [agent/src/omni/application/exchange_recovery_steps.py](../../../agent/src/omni/application/exchange_recovery_steps.py) | V2 | 47 | Reuse release snapshots and fences for explicit quarantine/rescue; never clear a child unknown or call a manager. |
 | [agent/src/omni/application/exchange_steps.py](../../../agent/src/omni/application/exchange_steps.py) | V2 | 139 | Compose existing release/registration/control use cases without holding instance locks across target startup. |
@@ -164,7 +164,7 @@
 | [agent/src/omni/application/people.py](../../../agent/src/omni/application/people.py) | V2 | 78 | Owner-facing people and personal-document use cases; no ORM or filesystem access. |
 | [agent/src/omni/application/persona.py](../../../agent/src/omni/application/persona.py) | V2 | 80 | Owner-only persona growth projection over the approved reflection ledger. |
 | [agent/src/omni/application/planning.py](../../../agent/src/omni/application/planning.py) | V2 | 85 | Engineering plan control and model-facing hints; no execution or authorization changes. |
-| [agent/src/omni/application/ports.py](../../../agent/src/omni/application/ports.py) | V2 | 1551 | Application boundaries. Implementations belong to adapters. |
+| [agent/src/omni/application/ports.py](../../../agent/src/omni/application/ports.py) | V2 | 1555 | Application boundaries. Implementations belong to adapters. |
 | [agent/src/omni/application/project_context.py](../../../agent/src/omni/application/project_context.py) | V2 | 79 | Project handoff use cases: refresh, read, revision history and model-facing injection. |
 | [agent/src/omni/application/qq.py](../../../agent/src/omni/application/qq.py) | V2 | 296 | Own bounded QQ listeners and owner conversation grants; turns use the shared V2 kernel. |
 | [agent/src/omni/application/reflections.py](../../../agent/src/omni/application/reflections.py) | V2 | 148 | Local reflection control and owner review use cases sharing one transactional ledger. |
@@ -212,7 +212,7 @@
 | [agent/src/omni/adapters/extensions/hosts.py](../../../agent/src/omni/adapters/extensions/hosts.py) | V2 | 208 | Bounded trusted Python worker ownership; no database, model, credential or arbitrary command access. |
 | [agent/src/omni/adapters/extensions/packages.py](../../../agent/src/omni/adapters/extensions/packages.py) | V2 | 595 | Bounded zero-execution package capture and immutable verified snapshots; never opens a database. |
 | [agent/src/omni/adapters/extensions/worker.py](../../../agent/src/omni/adapters/extensions/worker.py) | V2 | 326 | Static extension handshake and trusted Python invocation in an owned child; never opens the main database. |
-| [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py) | V2 | 966 | Versioned HTTP contract for the V2 kernel; business access goes through use cases. |
+| [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py) | V2 | 976 | Versioned HTTP contract for the V2 kernel; business access goes through use cases. |
 | [agent/src/omni/adapters/http_events.py](../../../agent/src/omni/adapters/http_events.py) | V2 | 177 | Bounded authenticated history notifications over SSE; no event bodies, replay queue or database ownership. |
 | [agent/src/omni/adapters/http_routes/__init__.py](../../../agent/src/omni/adapters/http_routes/__init__.py) | V2 | 137 | Feature routers and bounded input for the authenticated V2 API. |
 | [agent/src/omni/adapters/http_routes/action_reviews.py](../../../agent/src/omni/adapters/http_routes/action_reviews.py) | V2 | 44 | Owner review for actions that require durable effect verification. |
@@ -246,7 +246,7 @@
 | [agent/src/omni/adapters/mcp/hosts.py](../../../agent/src/omni/adapters/mcp/hosts.py) | V2 | 219 | Bounded MCP session ownership keyed by server generation; no database or model access. |
 | [agent/src/omni/adapters/mcp/http.py](../../../agent/src/omni/adapters/mcp/http.py) | V2 | 325 | Bounded Streamable HTTP JSON-RPC transport with explicit bearer/OAuth tokens. |
 | [agent/src/omni/adapters/mcp/oauth.py](../../../agent/src/omni/adapters/mcp/oauth.py) | V2 | 484 | Explicit MCP OAuth 2.0 authorization-code flow with PKCE, state and a vault token store. |
-| [agent/src/omni/adapters/mcp/stdio.py](../../../agent/src/omni/adapters/mcp/stdio.py) | V2 | 322 | Bounded JSON-RPC over one owned stdio process per MCP server generation. |
+| [agent/src/omni/adapters/mcp/stdio.py](../../../agent/src/omni/adapters/mcp/stdio.py) | V2 | 323 | Bounded JSON-RPC over one owned stdio process per MCP server generation. |
 | [agent/src/omni/adapters/media.py](../../../agent/src/omni/adapters/media.py) | V2 | 343 | One bounded, supervised media processing subprocess; heavy libraries never load in the host. |
 | [agent/src/omni/adapters/metrics.py](../../../agent/src/omni/adapters/metrics.py) | V2 | 92 | Fixed-cardinality in-process measurements; never stores request identities or text. |
 | [agent/src/omni/adapters/model_stream.py](../../../agent/src/omni/adapters/model_stream.py) | V2 | 245 | One-shot LiteLLM chat stream with verified async upstream close; no persistence or global runtime. |
@@ -297,7 +297,7 @@
 | [agent/src/omni/adapters/persistence/lease_repository.py](../../../agent/src/omni/adapters/persistence/lease_repository.py) | V2 | 345 | Persistent FIFO claims and fenced resource leases, within the caller's transaction. |
 | [agent/src/omni/adapters/persistence/maintenance.py](../../../agent/src/omni/adapters/persistence/maintenance.py) | V2 | 1115 | Exclusive offline snapshots and restore. Live SQLite files are never copied directly. |
 | [agent/src/omni/adapters/persistence/maintenance_repository.py](../../../agent/src/omni/adapters/persistence/maintenance_repository.py) | V2 | 543 | Bounded document-maintenance admission, fenced attempts and business-result settlement; no execution or I/O. |
-| [agent/src/omni/adapters/persistence/mcp_repository.py](../../../agent/src/omni/adapters/persistence/mcp_repository.py) | V2 | 1067 | MCP runtime generations, catalog snapshots, per-tool grants, run captures and call records. |
+| [agent/src/omni/adapters/persistence/mcp_repository.py](../../../agent/src/omni/adapters/persistence/mcp_repository.py) | V2 | 1092 | MCP runtime generations, catalog snapshots, per-tool grants, run captures and call records. |
 | [agent/src/omni/adapters/persistence/media_repository.py](../../../agent/src/omni/adapters/persistence/media_repository.py) | V2 | 377 | Scoped media sources, bounded jobs and immutable artifact rows; never reads files. |
 | [agent/src/omni/adapters/persistence/memory_organization_predicates.py](../../../agent/src/omni/adapters/persistence/memory_organization_predicates.py) | V2 | 114 | One live approved-duplicate predicate for recall and new context capture; never edits memory truth. |
 | [agent/src/omni/adapters/persistence/memory_organization_repository.py](../../../agent/src/omni/adapters/persistence/memory_organization_repository.py) | V2 | 622 | Bounded exact-duplicate proposals and owner review; never changes, forgets or copies memory truth. |
@@ -407,11 +407,11 @@
 | [agent/src/omni/adapters/persistence/reflection_media.py](../../../agent/src/omni/adapters/persistence/reflection_media.py) | V2 | 97 | Resolve media evidence from settled tool receipts and the tool-image dispatch ledger. |
 | [agent/src/omni/adapters/persistence/reflection_repository.py](../../../agent/src/omni/adapters/persistence/reflection_repository.py) | V2 | 496 | Scoped reflection review, exact excerpts and atomic owner decisions. |
 | [agent/src/omni/adapters/persistence/releases.py](../../../agent/src/omni/adapters/persistence/releases.py) | V2 | 215 | Consistent release snapshots and quarantined new-directory restores under caller-owned instance locks. |
-| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1634 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
+| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1659 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
 | [agent/src/omni/adapters/persistence/repository_base.py](../../../agent/src/omni/adapters/persistence/repository_base.py) | V2 | 52 | Common transaction-scoped identity, ownership and audit primitives. |
 | [agent/src/omni/adapters/persistence/retention_repository.py](../../../agent/src/omni/adapters/persistence/retention_repository.py) | V2 | 155 | Context barriers invalidate derived views without deleting original conversations. |
 | [agent/src/omni/adapters/persistence/routing_repository.py](../../../agent/src/omni/adapters/persistence/routing_repository.py) | V2 | 379 | Scoped immutable tier policies, run choices, promotions and actual tool manifests; no model calls or I/O. |
-| [agent/src/omni/adapters/persistence/run_checkpoint_repository.py](../../../agent/src/omni/adapters/persistence/run_checkpoint_repository.py) | V2 | 244 | Use the turn queue's existing payload, instance lock and lease for safe restart. |
+| [agent/src/omni/adapters/persistence/run_checkpoint_repository.py](../../../agent/src/omni/adapters/persistence/run_checkpoint_repository.py) | V2 | 245 | Use the turn queue's existing payload, instance lock and lease for safe restart. |
 | [agent/src/omni/adapters/persistence/schedule_repository.py](../../../agent/src/omni/adapters/persistence/schedule_repository.py) | V2 | 648 | Immutable schedule definitions, durable due cursors and atomic occurrence admission. |
 | [agent/src/omni/adapters/persistence/schema.py](../../../agent/src/omni/adapters/persistence/schema.py) | V2 | 4376 | V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots. |
 | [agent/src/omni/adapters/persistence/schema_upgrade.py](../../../agent/src/omni/adapters/persistence/schema_upgrade.py) | V2 | 161 | Reviewed migration catalog and transactional upgrades only in a locked, fenced release target. |
@@ -513,7 +513,7 @@
 | [agent/src/omni/adapters/platform/runtime/secrets.py](../../../agent/src/omni/adapters/platform/runtime/secrets.py) | V2 | 159 | Explicit OS credential store or externally keyed encrypted vault; no plaintext fallback. |
 | [agent/src/omni/adapters/platform/runtime/terminal.py](../../../agent/src/omni/adapters/platform/runtime/terminal.py) | V2 | 588 | Owned terminal IPC. Native PTY libraries run only in the fixed helper process. |
 | [agent/src/omni/adapters/platform/runtime/workbench.py](../../../agent/src/omni/adapters/platform/runtime/workbench.py) | V2 | 120 | Open an explicitly requested local workbench after proving this process's ready boot; never reads owner tokens. |
-| [agent/src/omni/adapters/platform/runtime/workspaces.py](../../../agent/src/omni/adapters/platform/runtime/workspaces.py) | V2 | 393 | Private Worker workspaces and DEV-05.1 engineering-split copies. |
+| [agent/src/omni/adapters/platform/runtime/workspaces.py](../../../agent/src/omni/adapters/platform/runtime/workspaces.py) | V2 | 424 | Private Worker workspaces and DEV-05.1 engineering-split copies. |
 | [agent/src/omni/adapters/platform/services/__init__.py](../../../agent/src/omni/adapters/platform/services/__init__.py) | V2 | 1 | V2 services adapters; importing never probes the platform. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_commands.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_commands.py) | V2 | 276 | Single-threaded Darwin command ownership; pre-exec permit, kqueue no-fork proof and unreaped group anchor. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_files.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_files.py) | V2 | 184 | Darwin local-volume ACL and root file proofs; no application storage or arbitrary library lookup. |

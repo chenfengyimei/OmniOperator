@@ -1,13 +1,13 @@
 {
-  "version": 38,
-  "updated_at": "2026-12-08",
+  "version": 37,
+  "updated_at": "2026-12-05",
   "baseline": {
     "head": "9ee988d0c049b9fcafc309694fb0f1a73bd0e042",
     "branch": "master",
     "v2_pages": 26,
     "v2_domains": 28,
-    "openapi_paths": 250,
-    "openapi_operations": 308
+    "openapi_paths": 223,
+    "openapi_operations": 274
   },
   "notes": [
     "本清单只含公开功能定义。实例对象、权限和实际数据由真实请求提供，清单里不出现任何实例标识或凭据。",
@@ -10473,175 +10473,6 @@
         "focus": "configuration-kind",
         "hint": "配置与运行设置 → MCP（保存不会启动或连接服务）",
         "readback": "保存后读取同空间同对象的完整值与修订；未知结果先核对，不自动重发。"
-      }
-    },
-    {
-      "id": "automation.hooks",
-      "name": "Hooks 生命周期与回执",
-      "group": "tools",
-      "aliases": [
-        "hooks",
-        "钩子",
-        "Hook 订阅",
-        "回执"
-      ],
-      "sources": [
-        {
-          "kind": "v2_page",
-          "ref": "hooks"
-        }
-      ],
-      "availability": "需要已注册的 Hook 处理器；订阅默认停用，启用后记录有界回执。",
-      "reach": "native",
-      "target": "工具与文件 → Hooks 生命周期与回执",
-      "card": "W26",
-      "anchor": "#feature=automation.hooks",
-      "actions": [
-        {
-          "name": "列出 Hook 订阅与处理器",
-          "fields": [],
-          "contract": {
-            "type": "http",
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks"
-          }
-        },
-        {
-          "name": "新建 Hook 订阅",
-          "fields": [
-            "name",
-            "event",
-            "handler_id",
-            "task_key",
-            "scope"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "POST",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks"
-          }
-        },
-        {
-          "name": "按观察修订更新订阅",
-          "fields": [
-            "revision",
-            "name",
-            "event",
-            "handler_id",
-            "task_key",
-            "scope"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "PUT",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}"
-          }
-        },
-        {
-          "name": "启用或停用订阅",
-          "fields": [
-            "revision",
-            "enabled"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "POST",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/state"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}"
-          }
-        },
-        {
-          "name": "回滚到较早修订",
-          "fields": [
-            "revision",
-            "target_revision"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "POST",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/rollback"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/history"
-          }
-        },
-        {
-          "name": "只读试运行",
-          "fields": [
-            "tool",
-            "writes",
-            "arguments",
-            "task_key"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "POST",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/dry-run"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}"
-          }
-        },
-        {
-          "name": "读取修订历史",
-          "fields": [
-            "after",
-            "limit"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/history"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/history"
-          }
-        },
-        {
-          "name": "读取最近回执",
-          "fields": [
-            "after",
-            "limit"
-          ],
-          "contract": {
-            "type": "http",
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/invocations"
-          },
-          "readback": {
-            "method": "GET",
-            "path": "/api/v1/agents/{agent_id}/extensions/hooks/{hook_id}/invocations"
-          }
-        }
-      ],
-      "evidence": [
-        "WorkWeb/ui/index.html#hooks-section",
-        "web/ui/v2/hooks.js#mountHooks"
-      ],
-      "destination": {
-        "kind": "native",
-        "panel": "hooks",
-        "focus": "hooks-title",
-        "hint": "在 Hooks 面板查看订阅，使用观察到的修订启用、回滚、试运行并读取回执。",
-        "readback": "保存或启停后刷新同一面板，核对修订、指纹与回执。"
       }
     }
   ],

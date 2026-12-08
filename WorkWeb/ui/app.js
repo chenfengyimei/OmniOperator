@@ -7,15 +7,15 @@ import {
   bootstrapLocalToken,
   imagePreview,
   readReadiness,
-} from "./api.js?v=20261208dev09";
-import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=64";
+} from "./api.js?v=20261207w23r1";
+import { TOOL_PREFILL, approvalLabel, clearWorkerDetail, readApprovals, runLabels, selectDirectoryFeature, showDirectoryPage, showWorkPage, workTitles } from "./work-pages.js?v=60";
 import { demoContents, demoThreads, demoWork, demoWorkspace } from "./demo.js?v=5";
-import { featureById } from "./feature-directory.js?v=40";
+import { featureById } from "./feature-directory.js?v=39";
 import { mountMediaPage } from "./media-page.js?v=8";
 import { mountScheduleHistory } from "./schedule-history.js?v=6";
 import { mountDeliveryPage } from "./delivery-page.js?v=6";
 import { mountBilibiliRisk } from "./bilibili-risk.js?v=2";
-import { mountOwnerPanels } from "./owner-panels.js?v=10";
+import { mountOwnerPanels } from "./owner-panels.js?v=9";
 import { mountProactiveRules } from "./proactive-rules.js?v=1";
 import { mountOfflineGuide } from "./offline-guide.js?v=1";
 import { mountConfigurationPage } from "./configuration-page.js?v=10";
@@ -621,7 +621,6 @@ function clearSessionSurface() {
   element("session-clarification").hidden = true;
   sessionHeadText = "主会话";
   renderSessionHead();
-  element("session-context").textContent = "";
   element("session-ticket").textContent = "";
   element("session-work-meta").hidden = true;
   element("worker-total").hidden = true;
@@ -10420,11 +10419,6 @@ function openSession(session) {
   };
   sessionHeadText = session?.title || "和 " + (workspace.name || "Agent") + " 聊聊";
   renderSessionHead();
-  const unbound = Boolean(client) && workspace.workflow?.enabled === true && !workspace.mainId;
-  const context = !requested.id ?
-    (client ? (unbound ? "先绑定主会话，才能在这里发令" : "发送第一条消息后由实例创建") : "演示会话 · " + workspace.name) :
-    "";
-  element("session-context").textContent = client ? context : "演示会话 · " + workspace.name;
   renderApprovalSummary(requested);
   renderCoordination(null);
   draft.value = drafts.get(requested.id) || "";

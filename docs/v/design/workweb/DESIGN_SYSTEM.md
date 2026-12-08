@@ -1,5 +1,9 @@
 # WorkWeb 设计系统 V1
 
+> **已被取代（2026-12-08）**：组件级现行规范见 [../WORKWEB_UI_COMPONENTS.md](../WORKWEB_UI_COMPONENTS.md)。
+> 本文保留为历史选型记录；其中「玻璃壳/内高光/20px 模糊」与「颜色以 WorkWeb/ui/tokens.css 为准」
+> 均已过时——色板单源是 `web/ui/tokens.css` 的 `html[data-workweb]` 块，壳层自统一批起为扁平实色。
+
 从 [产品规格](PRODUCT_SPEC.md) 和确认的 [A 方向](DESIGN_DIRECTION.md) 派生，当前覆盖会话、产物、工作进展与连接设置。
 
 - 颜色以 WorkWeb/ui/tokens.css 为准。沿用初版 A 深浅主题的暖纸、墨色与青绿。顶栏与上下文栏参照 V1、V2 的强玻璃，侧栏与输入区使用半透明表面，独立滚动区保留可读底色。状态通过文字和颜色共同表达。

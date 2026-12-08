@@ -316,9 +316,12 @@ class Repositories(
         skill_platform: str = "",
         goal_update: GoalUpdate | None = None,
         task_binding: tuple[str, str] | None = None,
+        mcp_source: str | None = None,
     ) -> Record:
         if origin not in {"chat", "qq", "schedule"}:
             raise BusinessError("invalid_turn_origin", "Unknown turn origin")
+        if mcp_source and (origin != "chat" or not model_required or session_id is None or goal_update is not None):
+            raise BusinessError("invalid_turn_source", "An MCP turn requires an existing owner session", status=422)
         from ...domain.routing import requested
 
         route_mode = requested(mode)
@@ -354,6 +357,7 @@ class Repositories(
                     **({"mode": route_mode} if route_mode != "default" else {}),
                     **({"skill_ids": selected_skills} if selected_skills else {}),
                     **({"task_binding": [task_binding[0], task_binding[1]]} if task_binding else {}),
+                    **({"mcp_source": mcp_source} if mcp_source else {}),
                     **(
                         {"goal_update": [goal_update.ticket_id, goal_update.expected_goal_version]}
                         if goal_update
@@ -379,6 +383,7 @@ class Repositories(
             return {"run_id": run["id"], "session_id": run["session_id"], "duplicate": True}
         if not key or len(key) > 200 or (not text and not images) or len(text) > 200_000:
             raise BusinessError("invalid_turn", "A bounded message and idempotency key are required", status=422)
+        input_source = self._mcp_input_source(agent_id, mcp_source) if mcp_source else None
         settings = self.settings(agent_id)
         # RoutingRepositories 尚未纳入 strict；用局部 Any 桥接其未类型化解析结果。
         routing: Any = self
@@ -439,10 +444,16 @@ class Repositories(
         self.connection.execute(update(s.messages).where(s.messages.c.id == message["id"]).values(run_id=run["id"]))
         self._record(
             s.work_items,
-            {"run_id": run["id"], "kind": "turn", "state": "pending", "payload": {}, "attempt": 0},
+            {
+                "run_id": run["id"],
+                "kind": "turn",
+                "state": "pending",
+                "payload": {"input_source": input_source} if input_source else {},
+                "attempt": 0,
+            },
             agent_id,
         )
-        self.event(agent_id, cast(str, run["id"]), "run.queued", {})
+        self.event(agent_id, cast(str, run["id"]), "run.queued", {"source": input_source} if input_source else {})
         if route:
             self.event(
                 agent_id,
@@ -591,6 +602,15 @@ class Repositories(
 
     def get_run(self, agent_id: str, run_id: str) -> Record:
         return self._one(s.runs, agent_id, run_id)
+
+    def run_input_source(self, agent_id: str, run_id: str) -> Record | None:
+        payload = self.connection.execute(
+            select(s.work_items.c.payload).where(
+                s.work_items.c.agent_id == agent_id, s.work_items.c.run_id == run_id, s.work_items.c.kind == "turn"
+            )
+        ).scalar_one_or_none()
+        source = cast(Record, payload).get("input_source") if isinstance(payload, dict) else None
+        return cast(Record, source) if isinstance(source, dict) else None
 
     def transition(self, agent_id: str, run_id: str, state: str, error_code: str = "") -> None:
         run = self.get_run(agent_id, run_id)

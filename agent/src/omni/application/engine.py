@@ -303,6 +303,7 @@ class Application:
         task_key: str = "",
         admission_observer: TurnAdmissionObserver | None = None,
         goal_update: GoalUpdate | None = None,
+        mcp_source: str | None = None,
     ) -> Record:
         if self._closing or not self._ready:
             raise BusinessError("not_ready", "Application is not accepting work", status=503)
@@ -338,6 +339,7 @@ class Application:
                 task_binding=(checked_task, str(task_facts["binding_sha256"]))
                 if checked_task and task_facts is not None
                 else None,
+                mcp_source=mcp_source,
             )
             return receipt, admission_observer(u, receipt) if admission_observer is not None else None
 
@@ -745,7 +747,14 @@ class Application:
             and DELEGATE_TASK.name not in settings["disabled_tools"]
         ):
             baseline = (*baseline, DELEGATE_TASK)
-        route = await self._db.read(lambda u: u.run_route(agent_id, run_id))
+        route, input_source = await self._db.read(
+            lambda u: (u.run_route(agent_id, run_id), u.run_input_source(agent_id, run_id))
+        )
+        source_tools: tuple[str, ...] = ()
+        if input_source is not None:
+            server_id = str(input_source["server_id"])
+            names = await self._db.read(lambda u: u.mcp_run_tool_names(agent_id, run_id, server_id))
+            source_tools = tuple(spec.name for spec in baseline if spec.name in names)[:4]
         kernel = cast(Record, route.get("kernel") or {})
         # OWA Workers own durable session state and workspace, so a checkpoint resume
         # replays settled receipts instead of re-executing external actions.
@@ -758,7 +767,7 @@ class Application:
         verify_completion = bool((self._verify_on_stop or kernel.get("verify_completion")) and not remote)
         recover_empty = bool((self._model_recovery or kernel.get("empty_recovery")) and not remote)
         exposed: tuple[str, ...] | None = (
-            ()
+            source_tools
             if kernel.get("tool_discovery")
             and not remote
             and not delegated
@@ -788,6 +797,22 @@ class Application:
             if router
             else ""
         )
+        if input_source is not None:
+            name = json.dumps(input_source["name"], ensure_ascii=False)
+            role_notice += (
+                f"\nThe latest user input came from the local MCP companion {name}. "
+                f"Speak as {name}, in first person, with short natural sentences in the user's language. "
+                "For questions about your current display, use a matching state tool when offered. "
+                "For requests to change your own display, use only this companion's matching tools with "
+                "a supported value. Confirm a change only after its tool reports success. "
+                "If a matching tool, supported value, or approval is unavailable, explain what is needed. "
+                "Follow the current tool authorization and approvals. "
+                + (
+                    "This companion's authorized tools include: " + ", ".join(source_tools) + "."
+                    if source_tools
+                    else "This companion has no tools available for this run."
+                )
+            )
         handoff_notice = await self._handoff_notice(agent_id, run_id, remote=remote)
         initial_notice = (
             route_notice(str(route["mode"]), any(spec.name == "request_mode" for spec in tools))
@@ -2093,6 +2118,9 @@ class Application:
             run = u.get_run(agent_id, run_id)
             delivery: Record | None = None
             continuation: Record | None = None
+            source = u.run_input_source(agent_id, run_id)
+            if source is not None:
+                run["source"] = source
             if run["state"] in TERMINAL_RUNS:
                 run["completion"] = u.run_completion(agent_id, run_id)
                 # DEV-01: optional engineering delivery summary; absent for runs without

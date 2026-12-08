@@ -8,15 +8,16 @@
   <link rel="icon" type="image/svg+xml" href="/assets/ui/brand-mark.svg">
   <script src="theme.js?v=3"></script>
   <link rel="stylesheet" href="/assets/ui/tokens.css?v=20261207board3">
-  <link rel="stylesheet" href="tokens.css?v=13">
-  <link rel="stylesheet" href="workspace.css?v=20261207w23r1-approval-layout1">
-  <link rel="stylesheet" href="board.css?v=4">
-  <link rel="stylesheet" href="workspace-nav.css?v=10">
-  <link rel="stylesheet" href="configuration.css?v=1">
-  <link rel="stylesheet" href="ticket.css?v=1">
-  <link rel="stylesheet" href="review.css?v=1">
-  <link rel="stylesheet" href="owner-controls.css?v=3">
-  <script type="module" src="app.js?v=20261208hooks1"></script>
+  <link rel="stylesheet" href="tokens.css?v=14">
+  <link rel="stylesheet" href="components.css?v=3">
+  <link rel="stylesheet" href="workspace.css?v=20261208head1">
+  <link rel="stylesheet" href="board.css?v=8">
+  <link rel="stylesheet" href="workspace-nav.css?v=11">
+  <link rel="stylesheet" href="configuration.css?v=3">
+  <link rel="stylesheet" href="ticket.css?v=3">
+  <link rel="stylesheet" href="review.css?v=2">
+  <link rel="stylesheet" href="owner-controls.css?v=4">
+  <script type="module" src="app.js?v=20261208head1"></script>
 </head>
 <body data-runtime="pending" data-connection="boot">
   <svg xmlns="http://www.w3.org/2000/svg" hidden aria-hidden="true">
@@ -162,7 +163,10 @@
 
         <header id="session-head" class="session-head" hidden>
           <h1 id="session-title">主会话</h1>
-          <div class="reading-column">
+        </header>
+
+        <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title" hidden>
+          <div id="session-meta" class="reading-column session-meta">
             <div id="decision-tools" class="decision-tools" hidden>
               <button id="decision-recheck" class="inline-button" type="button">核对待决定状态</button>
               <p id="decision-refresh-status" class="work-detail" role="status"></p>
@@ -173,7 +177,6 @@
               <button id="session-approval-link" class="state-pill" type="button" data-open-page="approvals" hidden></button>
             </div>
             <div class="session-byline">
-              <p id="session-context"></p>
               <div id="session-work-meta" class="session-work-meta" hidden>
                 <button id="worker-total" type="button" data-open-page="workers" hidden></button>
                 <button id="task-total" type="button" data-open-page="tasks" hidden></button>
@@ -189,9 +192,6 @@
             </p>
             <p id="session-notice" class="session-notice" role="status" hidden></p>
           </div>
-        </header>
-
-        <section id="conversation-view" class="view conversation-view" aria-labelledby="session-title" hidden>
           <div id="session-decisions" class="reading-column decisions" aria-label="需要你的决定">
             <section id="session-approval" class="session-approval" aria-labelledby="session-approval-title" hidden>
               <div class="session-approval-copy">
@@ -278,7 +278,7 @@
                 </div>
                 <span class="dock-meta sr-only"><kbd>Enter</kbd>发送 <kbd>Shift</kbd>+<kbd>Enter</kbd>换行</span>
                 <button id="jump-latest" type="button" aria-controls="messages" hidden>回到最新</button>
-                <button id="stop" class="stop-button" type="button" hidden>停止</button>
+                <button id="stop" type="button" hidden>停止</button>
                 <button id="send" type="submit" title="发送（Enter）" aria-label="发送">
                   <svg class="pane-icon" aria-hidden="true"><use href="#i-send"/></svg>
                   <span id="send-label" class="sr-only">发送</span>
@@ -316,7 +316,6 @@
             <button class="quiet-button" data-page="desktop" type="button">桌面能力</button>
             <button class="quiet-button" data-page="qq" type="button">QQ 通道</button>
             <button class="quiet-button" data-page="bilibili" type="button">B 站</button>
-            <button class="quiet-button" data-page="hooks" type="button">Hooks 生命周期与回执</button>
           </div>
           <section id="ticket-section" class="ticket-history" aria-label="Ticket 历史与归属" hidden>
             <p id="ticket-owner" class="work-detail"></p>
@@ -965,54 +964,6 @@
               <pre id="capabilities-meta"></pre>
               <div id="capabilities-list"></div>
               <pre id="capabilities-notes"></pre>
-            </div>
-          </section>
-          <section id="hooks-section" class="work-memory owner-controls" aria-labelledby="hooks-title" hidden>
-            <div class="work-memory-head"><h3 id="hooks-title" tabindex="-1">Hooks 生命周期与回执</h3>
-              <div class="work-memory-actions"><button class="quiet-button" data-page="files" type="button">返回工具与文件</button></div></div>
-            <p id="hooks-panel-status" class="work-detail" role="status"></p>
-            <div class="media-fields">
-              <div class="skill-actions">
-                <button class="quiet-button" id="hooks-refresh" type="button">刷新订阅与处理器</button>
-              </div>
-              <p id="hooks-status" role="status"></p>
-              <div id="hooks-list" class="directory-list" role="list"></div>
-              <form id="hooks-form" class="media-fields">
-                <label for="hooks-name">订阅名称</label>
-                <input id="hooks-name" name="name" maxlength="64" autocomplete="off" required>
-                <label for="hooks-event">事件</label>
-                <select id="hooks-event" name="event">
-                  <option value="tool.before_dispatch">tool.before_dispatch</option>
-                  <option value="action.settled">action.settled</option>
-                  <option value="run.end">run.end</option>
-                </select>
-                <label for="hooks-handler">处理器</label>
-                <select id="hooks-handler" name="handler_id"></select>
-                <label for="hooks-task">任务键（可空，仅绑定该任务）</label>
-                <input id="hooks-task" name="task_key" maxlength="100" autocomplete="off">
-                <div class="skill-actions">
-                  <button class="quiet-button" id="hooks-save" type="submit">保存订阅</button>
-                  <button class="quiet-button" id="hooks-clear" type="button">清空草稿</button>
-                </div>
-              </form>
-              <pre id="hooks-detail" class="work-detail" aria-live="polite"></pre>
-              <div class="skill-actions">
-                <button class="quiet-button" id="hooks-toggle" type="button">启用/停用</button>
-                <button class="quiet-button" id="hooks-rollback" type="button">回滚上一修订</button>
-                <button class="quiet-button" id="hooks-history" type="button">读取修订历史</button>
-                <button class="quiet-button" id="hooks-invocations" type="button">读取最近回执</button>
-              </div>
-              <form id="hooks-dry-form" class="media-fields">
-                <label for="hooks-dry-tool">试运行工具（可空）</label>
-                <input id="hooks-dry-tool" maxlength="100" autocomplete="off">
-                <label class="check-row"><input id="hooks-dry-writes" type="checkbox"> 视为写工具</label>
-                <label for="hooks-dry-arguments">试运行参数（JSON 对象，可空）</label>
-                <textarea id="hooks-dry-arguments" rows="3" spellcheck="false" placeholder="{}"></textarea>
-                <div class="skill-actions">
-                  <button class="quiet-button" id="hooks-dry-run" type="submit">试运行（不产生回执）</button>
-                </div>
-              </form>
-              <pre id="hooks-receipts" aria-live="polite"></pre>
             </div>
           </section>
           <section id="tokens-section" class="work-memory owner-controls" aria-labelledby="tokens-title" hidden>

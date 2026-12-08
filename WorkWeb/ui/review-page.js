@@ -1,4 +1,4 @@
-import { ProtocolError, RequestError } from "./api.js?v=20261208dev09";
+import { ProtocolError, RequestError } from "./api.js?v=20261207w23r1";
 
 // W06.3 动作核查与证据历史。核查只登记所有者对一次未知写动作的独立人工
 // 观察：原始执行状态与副作用保持原样，不执行、重试或批准原工具。提交绑定

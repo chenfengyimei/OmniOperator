@@ -473,7 +473,7 @@ def test_deliverable_preview_and_conversation_navigation(ui_browser, workweb_pre
         expect(page.locator(".brand-name")).to_have_text("OmniOperator")
         expect(page.locator(".brand-description")).to_have_count(0)
         expect(page.locator("#connection-status")).to_have_text("本地演示")
-        expect(page.locator("#session-context")).to_contain_text("演示会话")
+        expect(page.locator("#session-head .reading-column")).to_have_count(0)
         expect(page.locator("body")).not_to_contain_text("校园助手")
         expect(page.locator("#view-location")).to_have_text("主会话")
         expect(page.locator("#thread-log .message-user .message-copy").first).to_have_count(1)
@@ -1136,7 +1136,7 @@ def test_instance_entry_completes_a_real_turn_and_refresh_reads_it_back(ui_brows
         expect(page.locator("body")).not_to_contain_text("整理明天的待办")
         expect(page.locator("#thread-log .message")).to_have_count(0)
         expect(page.locator("#messages-empty")).to_be_visible()
-        expect(page.locator("#session-context")).to_contain_text("由实例创建")
+        expect(page.locator("#session-head .reading-column")).to_have_count(0)
 
         draft = page.locator("#draft")
         draft.fill("把今天的三件事理出来")
@@ -1207,7 +1207,7 @@ def test_instance_entry_falls_back_to_a_manual_owner_token(ui_browser, workweb_s
         page.locator("#connect").click()
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         expect(page.locator("#session-head")).to_be_visible()
-        expect(page.locator("#session-context")).to_contain_text("由实例创建")
+        expect(page.locator("#session-head .reading-column")).to_have_count(0)
         expect(dialog).to_be_hidden()
     finally:
         context.close()
@@ -1349,7 +1349,7 @@ def test_collaboration_binding_missing_explains_the_next_step(ui_browser, workwe
         page.get_by_role("button", name="过去的协作", exact=True).click()
         expect(page.locator("#messages")).to_contain_text("旧记录")
         expect(page.locator("#send")).to_be_disabled()
-        expect(page.locator("#session-context")).to_be_empty()
+        expect(page.locator("#session-head .reading-column")).to_have_count(0)
     finally:
         context.close()
 

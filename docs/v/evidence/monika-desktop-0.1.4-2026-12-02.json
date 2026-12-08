@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-02",
+  "platform": "Windows x64，Python 3.12.14",
+  "omnioperator_base": "74b12be1a046e27e4e34154d1f1f73a3057f408e",
+  "plugin_release": {
+    "version": "0.1.4",
+    "active_slot": "0.1.4-3f4dac041e54",
+    "archive_sha256": "d6367a5b29bbfae51e5ab62396ad0906d9fdf99ae441502f728270dcfd166785",
+    "wheel_sha256": "295de95bf6d99e185b661264735c4088287ba57d9f8864372c8b6e9dc50dafa1",
+    "requirements_sha256": "9d9adca276299c195b23ceb3e10402b869df083695e943f01c0c0f1f8fcc4628"
+  },
+  "scoped_tests": [
+    {"scope": "mn 独立 pytest", "passed": 31, "duration_seconds": 2.76}
+  ],
+  "acceptance": {
+    "typography": "本机 MAS 相对路径加载思源黑体 SC、M+ 2p 与思源黑体 K。原版 Aller 与 Riffic 在配置的素材目录中缺失。本机英文回退到 M+ 2p，姓名回退到 Segoe UI Bold。测试覆盖中英日韩混排、长链接分页和最长可见行。",
+    "visual": "100%、150%、200% 验证 Win32 分层窗口提交成功。用同一提交缓冲区分别在合成浅色与深色桌面查看颜色、描边、姓名牌、透明边缘和三行内容。图像保存在本机忽略目录。",
+    "interaction": "左键翻页。右键菜单实测可打开并取消；专项用例验证阅读模式、收起与屏幕负坐标。隔离 V2 已安装版本通过回复分页、断线续读和共享会话联调。",
+    "release": "通过空缓存离线安装、回滚、重新安装和篡改文件拒绝测试。实际会话重连成功，并通过本机快捷键打开一条既有回复。"
+  },
+  "not_covered": "主仓全量与其他物理机器的系统缩放。"
+}
