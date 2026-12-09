@@ -1,6 +1,6 @@
 {
   "format": "omni-release-acceptance-2026-12-09-1",
-  "captured_at": "2026-12-09T16:40:21.073539+08:00",
+  "captured_at": "2026-12-09T22:38:12.489681+08:00",
   "candidate": {
     "branch": "workweb-only",
     "head": "a43a58d0",
@@ -195,38 +195,59 @@
     "merge_contract": "not implemented: no macOS native receipts; gate zero-skip requirement reported honestly as blocker"
   },
   "soak": {
-    "status": "running",
-    "candidate_build_id": "f6f7115692a487345cd3621be6c3aec0e8325f664e7849e495f2c9b5ad2c6f28",
-    "boot_id": "dc96caec-5a02-411c-9e6f-0948cd20e912",
-    "service_pid": 102724,
-    "collector_pid": 79124,
-    "load_pid": 52064,
-    "interval_s": 60,
-    "limits": "soak/limits-a43a58d0.json",
-    "limits_basis": "14-sample warmup on the same candidate (RSS 152.6MB, threads 17, descriptors 418), conservative upper bounds",
-    "samples": 678,
-    "observed_seconds": 40754.78099999996,
-    "last_sample": {
-      "sequence": 678,
-      "ok": true,
-      "resources": {
-        "children": 0,
-        "cleanup_pending": 0,
-        "descendant_rss_sum_bytes": 0,
-        "descriptors": 408,
-        "main_rss_bytes": 173645824,
-        "threads": 12
-      },
-      "counters": {
-        "failed_runs": 0,
-        "unknown_model_calls": 0
-      }
-    },
-    "load_cycles": 340,
+    "status": "closed_early_by_owner",
+    "candidate": "a43a58d0",
+    "owner_instruction": "2026-12-09T22:34+08:00 所有者指示：现有数据差不多，72h 太长；按当前证据提前收口，72h 如实登记为未满足门槛。",
+    "samples": 1034,
+    "failed_samples": 0,
+    "observed_seconds": 62164.375,
+    "observed_hours": 17.268,
+    "required_seconds": 259200,
+    "load_cycles": 518,
     "load_failed_cycles": 0,
-    "handoff": "soak/soak-handoff.json",
-    "resume": "python scripts/v2_soak.py run --home temp/build/soak-a43a58d0/home --url http://127.0.0.1:8799 --output output/acceptance-2026-12-09/soak/run-a43a58d0 --limits output/acceptance-2026-12-09/soak/limits-a43a58d0.json --hours 72 --interval 60 --resume",
-    "report": "python scripts/v2_soak.py report --output output/acceptance-2026-12-09/soak/run-a43a58d0"
+    "last_sequence": 1034,
+    "last_counters": {
+      "failed_runs": 0,
+      "unknown_model_calls": 0
+    },
+    "resource_maxima": {
+      "main_rss_bytes": 184266752,
+      "threads": 14,
+      "descriptors": 426,
+      "children": 0,
+      "cleanup_pending": 0
+    },
+    "limits": {
+      "main_rss_bytes": 536870912,
+      "descendant_rss_sum_bytes": 1073741824,
+      "threads": 128,
+      "descriptors": 2048,
+      "children": 16,
+      "cleanup_pending": 0,
+      "new_failed_runs": 0,
+      "new_unknown_model_calls": 0
+    },
+    "report": {
+      "path": "soak/report-interim-a43a58d0.json",
+      "sha256": "cbdbf0680b1b578d424070a6a85b8f3370e4dc87b696e4a98836d9a77253b9bb",
+      "blockers": [
+        "duration_below_72h"
+      ],
+      "observational_soak_passed": false
+    },
+    "processes": {
+      "service_pid": 102724,
+      "collector_pid": 79124,
+      "load_pid": 52064,
+      "stopped_at": "2026-12-09T22:38:05.153907+08:00"
+    },
+    "closeout": "soak/closeout-a43a58d0.json",
+    "resume": {
+      "service_home": "temp/build/soak-a43a58d0/home",
+      "url": "http://127.0.0.1:8799",
+      "command": "启动 temp/build/soak-a43a58d0/home 的 launch.py serve --port 8799 后，python scripts/v2_soak.py run --home temp/build/soak-a43a58d0/home --url http://127.0.0.1:8799 --output output/acceptance-2026-12-09/soak/run-a43a58d0 --limits output/acceptance-2026-12-09/soak/limits-a43a58d0.json --hours 72 --interval 60 --resume（同候选、同采集器）"
+    },
+    "conclusion": "17.27h 连续观测、0 失败样本、0 失败/未知计数、资源远低于限额；72h 未满，长期稳定性门槛按实未通过，需后续同候选续跑满 72h 再判定。"
   },
   "independent_projects": {
     "captured_at": "2026-12-09T03:27:52.8485496+08:00",
@@ -275,7 +296,7 @@
   "conclusion": {
     "same_source_offline_candidate": "not ready: full pytest red (host UI/UIA timing flakes; serial reruns green) and 28 platform skips block the zero-failure/zero-skip gate; strict type, ruff, format, frontend, package, isolated installation and packaged business UI all pass",
     "real_platforms_and_business": "not verified: no macOS/Linux native machines, real model/account/device authorization unavailable; Windows native segment passed 12/12 in the dedicated serial run",
-    "long_term_stability": "in progress: 72h observational soak running on the same installed candidate with model-free owner workload, counters at zero",
+    "long_term_stability": "not passed: owner-directed early closeout at 17.268h / 1034 samples (0 failed samples, 0 failed/unknown counters, resources far below limits); the contractual 72h window is unmet (blocker duration_below_72h) and must be resumed on the same candidate before any stability claim",
     "release_review": "owner decision; this evidence does not declare release readiness"
   }
 }

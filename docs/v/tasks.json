@@ -149,7 +149,7 @@
    "id": "SOAK",
    "title": "连续 72 小时",
    "status": "waiting_for_external_acceptance",
-   "next": "同候选 D a43a58d0 的安装包独立实例 72h 观测已启动：安装 home temp/build/soak-a43a58d0/home，pid 102724，boot dc96caec…，build f6f71156…，url http://127.0.0.1:8799，interval 60s，限额由同候选 14 样本预热校准（soak/limits-a43a58d0.json），模型无关联所有者 CRUD 负载每 120s 一轮且每轮清理。当前采样连续、ok、failed_runs/unknown_model_calls 恒 0、清理 pending 0、RSS/线程低于限额。续跑 python scripts/v2_soak.py run … --resume；完成后 report 判定；72h 未满前不通过。",
+   "next": "同候选 D a43a58d0 的安装包独立实例 72h 观测按所有者指示于 2026-12-09 22:34 提前收口：17.268h / 1034 样本、0 失败样本、failed_runs/unknown_model_calls=0、cleanup_pending=0，资源峰值 RSS 184MB/线程 14/描述符 426 均远低于限额，模型无关所有者负载 518 轮全部 2xx 且清理；v2_soak.py report 退出码 2、唯一 blocker duration_below_72h，observational_soak_passed=false。72 小时长期稳定性门槛未通过，需同候选续跑（--resume，同采集器）满窗后重新判定；收口证据 soak/closeout-a43a58d0.json、报告 soak/report-interim-a43a58d0.json。",
    "evidence": [
     "../../output/acceptance-2026-12-09/ROUND-3-STATUS.md",
     "../evidence/release-acceptance-2026-12-09.json"
@@ -592,7 +592,7 @@
    "id": "ACCEPTANCE-2026-12-09",
    "title": "正式版前全项目验收（2026-12-09 轮）",
    "status": "code_audit_in_progress",
-   "next": "候选 D a43a58d0 的六项门与产品域非 UI 全量通过，10 项缺陷已修复并先红后绿留证；全量原始 JUnit 保留，24 项失败经串行复验通过并判定为宿主时序抖动；候选闸门因零失败/零跳过未满足而 blocker（28 项平台跳过缺 macOS/Linux 原生回执，未实现合并汇总）。继续：72h soak 跟进、外部平台/账号/设备/Docker/旧候选升级，之后重跑同源全量与候选闸门并交所有者评审。",
+   "next": "候选 D a43a58d0 的六项质量门、包内业务 UI、Windows 原生分段与产品域非 UI 全量通过；10 项缺陷已修复并先红后绿留证；同源全量原始 JUnit 保留（-n 0 9424/24/28，-n 2 9431/17/28），24 项失败经串行复验全部通过。72h soak 经所有者指示于 17.268h 提前收口（0 失败样本、计数 0、资源低于限额；report blocker duration_below_72h），长期稳定性门槛未通过。候选闸门因零失败/零跳过未满足而 blocker（28 项平台跳过缺 macOS/Linux 原生机回执）。本轮到材料交付为止；发布由所有者确认，剩余外部门槛与续跑命令见 evidence 与 FINAL-REVIEW。",
    "contract": "docs/v/PROJECT_RELEASE_ACCEPTANCE_PLAN.md",
    "evidence": [
     "../evidence/release-acceptance-2026-12-09.json"
