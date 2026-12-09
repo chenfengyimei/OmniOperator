@@ -1,0 +1,281 @@
+{
+  "format": "omni-release-acceptance-2026-12-09-1",
+  "captured_at": "2026-12-09T16:40:21.073539+08:00",
+  "candidate": {
+    "branch": "workweb-only",
+    "head": "a43a58d0",
+    "source_sha256": "a6e6e62318862d649d0677d4d1d0549102ed237e2531915308e3f817d5d5404d",
+    "source_files": 1992,
+    "collected_tests": 9476,
+    "wheel_sha256": "3e70f15b04e27b43e0cdf8a7c3e9e75f0a67e1df6fd4ba07b4c1cf758143d54b",
+    "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+    "package_assets": 51,
+    "package_assets_sha256": "30c747b22b96f118392a71cc8fb17fd99f32341200d2d6a90f6bb45a169ef1a1",
+    "kernel_sha256": "81bfd2602f593a7262cdaaa8c9bf7680c7ad51585d259b7dada42e6a01c2878c",
+    "predecessors": [
+      "9c65b371 (C)",
+      "c916dd7d (B)",
+      "d40df3b3 (A takeover checkpoint)"
+    ]
+  },
+  "fixes": [
+    {
+      "id": "ISSUE-001",
+      "priority": "P2",
+      "summary": "strict pyright gate 80 errors -> 0 (522 files), no ignores"
+    },
+    {
+      "id": "ISSUE-002",
+      "priority": "P1",
+      "summary": "OmniWeave failure paths referenced unbound exc -> NameError; 5 regression tests"
+    },
+    {
+      "id": "ISSUE-003",
+      "priority": "P3",
+      "summary": "serve busy instance keeps CLI JSON instance_busy + exit 1 contract"
+    },
+    {
+      "id": "ISSUE-004",
+      "priority": "P2",
+      "summary": "strict scope document/config drift corrected (522 files)"
+    },
+    {
+      "id": "ISSUE-005",
+      "priority": "P2",
+      "summary": "python formatting gate red (3 files) -> green (1698 files)"
+    },
+    {
+      "id": "ISSUE-006",
+      "priority": "P0",
+      "summary": "merge 50714bb5 lost FIX-07 Hooks workbench, DEV-01 delivery projection, DEV-09 dev queue; restored (directory 173->174)"
+    },
+    {
+      "id": "ISSUE-007",
+      "priority": "P2",
+      "summary": "media UI test import broken by archive batch; export/import fixed"
+    },
+    {
+      "id": "ISSUE-008",
+      "priority": "P2",
+      "summary": "unhandled AbortError pageerror in notification refresh paths"
+    },
+    {
+      "id": "ISSUE-009",
+      "priority": "P0",
+      "summary": "Windows startup crashed without USERNAME/LOGNAME (getpass -> import pwd); guarded fallbacks, deployment principal too"
+    },
+    {
+      "id": "ISSUE-010",
+      "priority": "P1",
+      "summary": "self-introduced serve lock probe polluted fresh homes; probe only on already-started homes"
+    }
+  ],
+  "checks": {
+    "strict_types": {
+      "files": 522,
+      "errors": 0,
+      "warnings": 0,
+      "artifact": "logs/pyright-candidate.json",
+      "sha256": "fbb04c1ecc5dbb51feab0b60c4c91d796a12630e6450f360c0ba9b67808f48fc"
+    },
+    "ruff": {
+      "exit": 0,
+      "artifact": "logs/ruff-check-candidate.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "python_format": {
+      "exit": 0,
+      "artifact": "logs/ruff-format-candidate.log",
+      "sha256": "cb51c8cf7e241ac0243b9cdd18901ab2fb4d60abbf4cdaf8ed389c872124c530"
+    },
+    "frontend": {
+      "exit": 0,
+      "modules": 35,
+      "artifact": "logs/check-frontend-candidate.log",
+      "sha256": "86c2863f65f71be43e3578d2f81251f73d4bc9de5c3d262671ec7433f869172b"
+    },
+    "package": {
+      "exit": 0,
+      "chains": [
+        "direct wheel",
+        "sdist to wheel",
+        "isolated import"
+      ],
+      "artifact": "build/package-a43a58d0/evidence.json",
+      "sha256": "304297a56eb7727a5255d0c49d91a758e7c88e30a2f828a213218214195e5d90"
+    },
+    "isolated_installation": {
+      "verified": true,
+      "phases": [
+        "base",
+        "install",
+        "manager",
+        "candidate",
+        "launcher",
+        "current",
+        "uninstall"
+      ],
+      "artifact": "install/installation-a43a58d0.json",
+      "sha256": "93d80b3cb18f58d3c7f2fba1e2c1de56fd77b4390f1d8ae11bdc42b4edd09185"
+    },
+    "business_ui": {
+      "passed": 16,
+      "failed": 0,
+      "artifact": "junit/business-ui.xml",
+      "sha256": "c3bf907533c932466d66a72e9efda1aa09783211870a2f133bdf3a22187ce844"
+    },
+    "windows_native": {
+      "passed": 12,
+      "failed": 0,
+      "artifact": "raw/windows-native-a43a58d0/pytest-windows-native.xml",
+      "sha256": "f4054ac0d915a36ec2fbf47acd06635d9b36229204fe4664731692015de76f12"
+    },
+    "full_serial": {
+      "passed": 9424,
+      "failed": 24,
+      "skipped": 28,
+      "seconds": 21252.89,
+      "artifact": "junit/full-n0-a43a58d0.xml",
+      "sha256": "f509ab80acabcbefa9e93e303efef1cfbb9867e4c6189ad7a8e279997ec293f2",
+      "log": "logs/full-n0-a43a58d0.log"
+    },
+    "full_two_workers": {
+      "passed": 9431,
+      "failed": 17,
+      "skipped": 28,
+      "seconds": 10325.4,
+      "artifact": "junit/full-n2-a43a58d0.xml",
+      "sha256": "20e8853b2c96dc116411ff49278b3a3fc3cd2c955bc81ec18b2c159c2677bae0"
+    },
+    "serial_failure_reruns": {
+      "passed": 50,
+      "failed": 0,
+      "artifact": "logs/full-serial-a43a58d0-failures-serial.log",
+      "sha256": "ae7c73a451e4c86464ce166d7977140d072f00cb62718159839fa9ea8e716004"
+    },
+    "non_ui_clean": {
+      "passed": 8865,
+      "failed": 0,
+      "skipped": 28,
+      "seconds": 3510.56,
+      "artifact": "junit/full-nonui-clean-a43a58d0.xml",
+      "sha256": "c03a2d1827d9fa13474d69b291045ba3316c4bb2e3dc1c79a55dc38dc41f5098",
+      "log": "logs/full-nonui-clean-a43a58d0.log",
+      "note": "product-scope full suite (UI dir and desktop-observation native excluded; native segment recorded separately)"
+    }
+  },
+  "candidate_gate": {
+    "manifest": "manifest.json",
+    "assessment": "gate/assessment.json",
+    "assessment_sha256": "5de20d12f32ed1c214dc4fd7cf44204dd0f453dfca976d93afe38ca9b4266740",
+    "ready_for_windows_offline_review": false,
+    "blockers": [
+      "full_pytest:ValueError:failed_or_stale_report"
+    ],
+    "diagnostic_blockers": [
+      "full_pytest:ValueError:full_suite_has_failures_or_skips"
+    ],
+    "unverified_release_gates": [
+      "real_accounts",
+      "real_devices",
+      "native_desktop",
+      "72h",
+      "other_platforms"
+    ]
+  },
+  "platform_skips": {
+    "count": 28,
+    "plan": "logs/platform-skips-plan.json",
+    "breakdown": {
+      "macOS launcher/preflight/transport": 25,
+      "Linux dbus_next": 1,
+      "POSIX symlink": 1,
+      "POSIX dir fd": 1
+    },
+    "merge_contract": "not implemented: no macOS native receipts; gate zero-skip requirement reported honestly as blocker"
+  },
+  "soak": {
+    "status": "running",
+    "candidate_build_id": "f6f7115692a487345cd3621be6c3aec0e8325f664e7849e495f2c9b5ad2c6f28",
+    "boot_id": "dc96caec-5a02-411c-9e6f-0948cd20e912",
+    "service_pid": 102724,
+    "collector_pid": 79124,
+    "load_pid": 52064,
+    "interval_s": 60,
+    "limits": "soak/limits-a43a58d0.json",
+    "limits_basis": "14-sample warmup on the same candidate (RSS 152.6MB, threads 17, descriptors 418), conservative upper bounds",
+    "samples": 678,
+    "observed_seconds": 40754.78099999996,
+    "last_sample": {
+      "sequence": 678,
+      "ok": true,
+      "resources": {
+        "children": 0,
+        "cleanup_pending": 0,
+        "descendant_rss_sum_bytes": 0,
+        "descriptors": 408,
+        "main_rss_bytes": 173645824,
+        "threads": 12
+      },
+      "counters": {
+        "failed_runs": 0,
+        "unknown_model_calls": 0
+      }
+    },
+    "load_cycles": 340,
+    "load_failed_cycles": 0,
+    "handoff": "soak/soak-handoff.json",
+    "resume": "python scripts/v2_soak.py run --home temp/build/soak-a43a58d0/home --url http://127.0.0.1:8799 --output output/acceptance-2026-12-09/soak/run-a43a58d0 --limits output/acceptance-2026-12-09/soak/limits-a43a58d0.json --hours 72 --interval 60 --resume",
+    "report": "python scripts/v2_soak.py report --output output/acceptance-2026-12-09/soak/run-a43a58d0"
+  },
+  "independent_projects": {
+    "captured_at": "2026-12-09T03:27:52.8485496+08:00",
+    "website": {
+      "verify_output": "website: 31 links, 17 anchors, JS syntax passed",
+      "verify_command": "python website/verify.py",
+      "dirty": 0,
+      "exit": 0,
+      "head": "a3e7ab59a5e1eeb054a8000ebe144b34500b094d"
+    },
+    "market": {
+      "selftest_summary": "3 publishable packages ok",
+      "build_check_exit": 0,
+      "selftest_exit": 0,
+      "dirty": 0,
+      "head": "a39a7f20537fde0107c4ca6af1f768e723e362a4"
+    }
+  },
+  "external_gaps": [
+    {
+      "gate": "zero-skip full suite",
+      "condition": "macOS arm64 + native Linux/WSL receipts for the 28 platform-skipped nodeids on the same source_sha256",
+      "command": "same nodeids on the applicable platform, JUnit returned"
+    },
+    {
+      "gate": "real model/account/device",
+      "condition": "owner-authorized model profiles, test accounts and devices",
+      "command": "agent/scripts/eval_kernel.py prepare/collect/score; channel/device acceptance per reference/ACCEPTANCE.md"
+    },
+    {
+      "gate": "Docker",
+      "condition": "Docker engine running",
+      "command": "docker build -f deploy/v2/Dockerfile; scripts/check_v2_container.py --image <tag> --output <new dir>"
+    },
+    {
+      "gate": "historical upgrade",
+      "condition": "previous candidate wheel/checkout",
+      "command": "scripts/rehearse_upgrade.py + installation upgrade path"
+    },
+    {
+      "gate": "72h",
+      "condition": "soak must reach 72h continuous",
+      "command": "report command above; resume with --resume after any interruption"
+    }
+  ],
+  "conclusion": {
+    "same_source_offline_candidate": "not ready: full pytest red (host UI/UIA timing flakes; serial reruns green) and 28 platform skips block the zero-failure/zero-skip gate; strict type, ruff, format, frontend, package, isolated installation and packaged business UI all pass",
+    "real_platforms_and_business": "not verified: no macOS/Linux native machines, real model/account/device authorization unavailable; Windows native segment passed 12/12 in the dedicated serial run",
+    "long_term_stability": "in progress: 72h observational soak running on the same installed candidate with model-free owner workload, counters at zero",
+    "release_review": "owner decision; this evidence does not declare release readiness"
+  }
+}

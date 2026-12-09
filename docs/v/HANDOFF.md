@@ -2,6 +2,17 @@
 
 先看 [当前状态与未完成项](STATUS.md)，再核对本机分支、提交和实际源码。任务编号、下一步、完成条件和已有证据统一维护在 [tasks.json](tasks.json)。同一事项沿用同一行，完成时附被测提交、平台与证据，再生成状态页。
 
+## 2026-12-09 正式版前验收轮（接续入口）
+
+本机 `workweb-only` 工作树已完成一轮正式版前全项目验收，最终验证候选 **D = `a43a58d0`**（源码指纹 `a6e6e62318862d649d0677d4d1d0549102ed237e2531915308e3f817d5d5404d`，9476 项收集）。过程证据在 `output/acceptance-2026-12-09/`（本机私有），脱敏摘要见 [验收证据](evidence/release-acceptance-2026-12-09.json)，逐项覆盖/缺陷/候选表在同目录 `coverage.csv`、`issues.md`、`candidate/candidate.json`。
+
+- 已通过：严格类型 522 文件 0 error/0 warning、ruff、格式 1698 文件、前端 35 模块、直接 wheel＋sdist→wheel＋隔离导入 51 资源一致、隔离安装 `verified: true`、包内业务 UI 16 项、Windows 原生 UIA/前台 Worker 12 项、产品域非 UI 全量 8865 passed/0 failed/28 skipped。
+- 同源全量原始 JUnit 保留：`-n 0` 9424 passed/24 failed/28 skipped（5:54:12），`-n 2` 9431/17/28（2:52:05）；全部失败经串行复验通过（50 个参数用例），判定为宿主长进程 UI/UIA 时序抖动，非产品回归。
+- 候选闸门 blocker：零失败/零跳过未满足——28 项 Windows 平台跳过（25 macOS、1 Linux dbus_next、2 POSIX 语义）缺 macOS/Linux 原生机回执；未实现合并汇总（缺回执不可信）。平台回执清单与命令见 `output/acceptance-2026-12-09/logs/platform-skips-plan.json`。
+- 同候选 72h 观测 soak 已启动（安装包独立实例、模型无关联所有者负载）：home `temp/build/soak-a43a58d0/home`，pid 102724，boot `dc96caec…`，build `f6f71156…`，`http://127.0.0.1:8799`，60s 采样；限额由同候选 14 样本预热校准。续跑/报告命令与进程身份见 `output/acceptance-2026-12-09/soak/soak-handoff.json`。
+- 本轮修复 10 项缺陷（严格类型、OmniWeave 失败路径 NameError、合并丢失 Hooks/交付/开发队列、serve 诊断、类型文档/格式门、媒体 UI 导入、AbortError、受限环境启动、入口探针回归），先红后绿记录在 `output/acceptance-2026-12-09/issues.md`。
+- 仍待外部条件：干净 Windows 服务注册、Mac/Linux 原生、真实模型/账号/设备、Docker 引擎、历史候选升级。所有者确认前不宣称发布就绪。
+
 ## Windows 集成候选与 Mac 复验
 
 冻结源码 **7022d6fba124059e62d28fb2dd0eb868fd8889e8**。Windows 离线全量 8915 通过、0 失败、0 错误、28 跳过，3259.42 秒。Windows 候选闸门暂未通过，阻塞见候选回执。Windows 官方包生命周期和证据哈希已归档。[候选回执](evidence/v2-windows-integration-2026-11-29.json)
