@@ -84,7 +84,7 @@
 
 服务子进程继承原控制根、配置源、注册表和启动时 Agent ID。切换业务根不会改变服务 PID 与入口日志的控制位置。入口读取 `.env` 时跟随 `OMNI_CONFIG_PATH` 所选配置树，既有非空环境变量仍优先。
 
-`omni-doctor`、备份、升级副本演练和 72 小时采样使用同一纯解析函数 `system.agent_spaces.inspection.load_runtime_paths`，不为诊断构造 Runtime、不启动模型或服务、不创建数据库。它们支持 `--agent` / `--directory-catalog`；原 `--data-dir` / `--config` / `--skills` / `--memory-db` 保留。恢复操作不要求当前注册表有效。
+`omni-doctor`、备份、升级副本演练和 24 小时采样使用同一纯解析函数 `system.agent_spaces.inspection.load_runtime_paths`，不为诊断构造 Runtime、不启动模型或服务、不创建数据库。它们支持 `--agent` / `--directory-catalog`；原 `--data-dir` / `--config` / `--skills` / `--memory-db` 保留。恢复操作不要求当前注册表有效。
 
 ```powershell
 uv run --no-sync omni-doctor --agent writer
@@ -101,4 +101,4 @@ uv run --no-sync python -m omni.system.backup --restore D:\OmniBackups\writer-20
 
 `system/agent_spaces/layout.py` 负责纯路径解析与边界；`catalog.py` 负责配置模式、校验、原子 CAS；`inspection.py` 负责运维入口选择；`inventory.py` 负责用途声明。对象构造仍唯一位于 bootstrap；HTTP 和页面只消费注入的服务及冻结路径。
 
-验证覆盖新旧布局、重启前后路径、跨 Agent 边界、显式测试注入、CLI 哨兵库、ASR 缓存注入/异常清理和 Chromium 全局表单/目录索引。实际测试数量与截图见本轮交接及证据；真实数据未迁移，真实模型和 72 小时验收仍独立待办。
+验证覆盖新旧布局、重启前后路径、跨 Agent 边界、显式测试注入、CLI 哨兵库、ASR 缓存注入/异常清理和 Chromium 全局表单/目录索引。实际测试数量与截图见本轮交接及证据；真实数据未迁移，真实模型和 24 小时验收仍独立待办。

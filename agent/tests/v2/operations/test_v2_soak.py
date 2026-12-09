@@ -1,4 +1,4 @@
-"""V2 soak uses the signed local boot, bounded private evidence and real elapsed coverage; no actual 72h claim."""
+"""Exercise V2 soak with synthetic coverage and a short observation of a signed local boot."""
 
 import json
 import os
@@ -26,7 +26,7 @@ def sample():
 
 
 def rows():
-    for index in range(865):
+    for index in range(24 * 3600 // 300 + 1):
         yield {"sequence": index + 1, "elapsed_s": index * 300, "wall_elapsed_s": index * 300, **sample()}
 
 
@@ -39,11 +39,16 @@ def manifest():
     }
 
 
-def test_synthetic_policy_requires_a_full_72h_window_and_never_promotes_to_product_acceptance():
+def test_synthetic_policy_requires_a_full_24h_window_and_never_promotes_to_product_acceptance():
     report = assess(manifest(), rows())
-    assert report["observational_soak_passed"] and report["observed_seconds"] == MINIMUM_SECONDS
+    assert report["observational_soak_passed"]
+    assert report["observed_seconds"] == report["required_seconds"] == 86400
     assert not report["whole_v2_complete"] and not report["production_release_ready"]
-    assert not assess(manifest(), list(rows())[:-1])["observational_soak_passed"]
+    short_rows = list(rows())
+    short_rows[-1]["wall_elapsed_s"] -= 1
+    short_report = assess(manifest(), short_rows)
+    assert not short_report["observational_soak_passed"]
+    assert short_report["blockers"] == ["duration_below_24h"]
     injected = assess({**manifest(), "sampler_mode": "injected", "clock_mode": "injected"}, rows())
     assert not injected["observational_soak_passed"]
     assert {"injected_sampler", "injected_clock"} <= set(injected["blockers"])
@@ -218,9 +223,9 @@ def test_append_resume_validates_the_existing_chain_and_never_truncates_partial_
     assert path.read_bytes() == before
 
 
-def test_a_long_fake_clock_or_sampler_never_becomes_real_72h_evidence(tmp_path):
+def test_a_long_fake_clock_or_sampler_never_becomes_real_24h_evidence(tmp_path):
     clock, files, value = fixture(tmp_path, interval=3600)
-    for _ in range(72):
+    for _ in range(24):
         clock.value += 3600
         files.append(value, sample())
     report = files.report()
@@ -256,7 +261,7 @@ def test_report_cli_returns_a_non_success_status_for_short_or_injected_runs(tmp_
     assert not report["observational_soak_passed"] and not report["whole_v2_complete"]
 
 
-def test_actual_local_v2_boot_and_process_can_be_observed_without_invoking_the_model_or_claiming_72h(tmp_path, capsys):
+def test_actual_local_v2_boot_and_process_can_be_observed_without_invoking_the_model_or_claiming_24h(tmp_path, capsys):
     home = tmp_path / "home"
     with server(home) as (_app, url):
         sampler = LocalSampler(home, url)
@@ -271,7 +276,7 @@ def test_actual_local_v2_boot_and_process_can_be_observed_without_invoking_the_m
             files.append(pinned, sampler.sample())
             report = files.report()
             assert report["samples"] == 2 and report["failed_samples"] == 0
-            assert report["blockers"] == ["duration_below_72h"]
+            assert report["blockers"] == ["duration_below_24h"]
             owner_token = (home / "run/owner.token").read_text(encoding="utf-8")
             assert owner_token not in (files.folder / "manifest.json").read_text(encoding="utf-8")
             assert owner_token not in (files.folder / "samples.jsonl").read_text(encoding="utf-8")

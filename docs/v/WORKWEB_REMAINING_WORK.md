@@ -112,7 +112,7 @@ UI 卡完成不等于项目发布完成。依据任务台账与 [OWA 收口手�
 - **平台包与生命周期**：Windows 干净机验证服务注册/启动停止/卸载/端口与数据保留；Mac 候选 helper 固定安装、TCC 重授权与撤销恢复、同源 wheel/依赖包和用户域服务；Linux 真实 Wayland portal/X11 及承诺的平台包。具体清单见 [HANDOFF](HANDOFF.md)、[Mac 收尾](MACOS-CLOSEOUT-2026-11-29.md)、[打包手册](reference/V2_PACKAGING.md)。
 - **真实外部环境**：Android 真机及兼容视觉模型、QQ/NapCat 测试账号与对端、B 站等实际启用渠道、OWA T05/T07 的真实条件与最终 delivery。离线替身通过与真机/真实提供者回执分别登记。
 - **OWA 发布证据**：核对现有四类 Body、调度及 Trigger 链路与发布矩阵、7c 配对基准、候选归属。Android Body 已有提交和离线专项记录，不能因为旧摘要仍写待办而重复实现；先看 [功能闭环进度](OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md) 后续章节与当前源码。
-- **72 小时**：最终候选须有同源正式产物、明确阈值、连续样本和最终报告。已有 Mac `0d88c4ea` 候选记录预计于 **2026-12-03 00:36（UTC+8）**到期；当前没有读取其设备的实时结果，不能宣称运行正常或已通过，也不能把旧 wheel 采样转记给新候选。[候选记录](evidence/owa-closeout-macos-candidate-2026-11-30.json)
+- **稳定性已签收**。本轮引用候选 D 的 17.268 小时实测及所有者签收。后续独立发布轮次按连续 24 小时取证。Mac `0d88c4ea` 的既有采样归其原 wheel。[本轮签收](evidence/soak-owner-acceptance-2026-12-09.json) · [现行验收标准](reference/ACCEPTANCE.md)
 - **双库与交付**：重新核对 master/v2 差异、有效祖先和每批被测源码；只按既定流程集成、普通推送并回读。发布仍由所有者按具体版本证据批准。
 
 Android SoM/自动探索、Wayland 前台键鼠、默认包视频分镜、macOS 公开公证以及 KERNEL-EVAL 的剩余模型对跑，在台账中属于延期范围；除非所有者重新纳入，不作为当前 UI 批次必须实现的工作。

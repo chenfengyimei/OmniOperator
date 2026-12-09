@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "265c079878b597e03e3f2857bbed8bc57d7bc3b140a164201b83d58c47eb723b",
+  "source_sha256": "edc261be90c57e64b5f1abf869a76ed098f20a671127169c8432983192ce34f1",
   "modules": [
     {
       "id": "v2-domain",
@@ -111,7 +111,7 @@
         "agent/src/omni/domain/verification_stop.py",
         "agent/src/omni/domain/visual_subagent.py"
       ],
-      "lines": 20798,
+      "lines": 20799,
       "dependencies": []
     },
     {
@@ -2477,7 +2477,7 @@
         "agent/src/omni/system/supervisor.py",
         "agent/src/omni/system/text_guard.py"
       ],
-      "lines": 4683,
+      "lines": 4690,
       "dependencies": [
         "agent-directories",
         "catalog",
@@ -111423,21 +111423,21 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.soak",
-      "lines": 119,
+      "lines": 120,
       "imports": [
         "omni.domain.contracts"
       ],
       "symbols": [
         {
           "name": "invalid",
-          "line": 25,
+          "line": 26,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "number",
-          "line": 31,
+          "line": 32,
           "kind": "function",
           "parameters": [
             "value",
@@ -111450,7 +111450,7 @@
         },
         {
           "name": "limits",
-          "line": 40,
+          "line": 41,
           "kind": "function",
           "parameters": [
             "value"
@@ -111461,7 +111461,7 @@
         },
         {
           "name": "assess",
-          "line": 46,
+          "line": 47,
           "kind": "function",
           "parameters": [
             "manifest",
@@ -126454,7 +126454,7 @@
       "module": "platform",
       "version": "V1",
       "python_module": "omni.system.soak",
-      "lines": 371,
+      "lines": 378,
       "imports": [
         "omni.config",
         "omni.system.atomic",
@@ -126466,7 +126466,7 @@
       "symbols": [
         {
           "name": "data_identity",
-          "line": 23,
+          "line": 25,
           "kind": "function",
           "parameters": [
             "path"
@@ -126477,7 +126477,7 @@
         },
         {
           "name": "valid_time",
-          "line": 27,
+          "line": 29,
           "kind": "function",
           "parameters": [
             "sample"
@@ -126488,7 +126488,7 @@
         },
         {
           "name": "digest",
-          "line": 31,
+          "line": 33,
           "kind": "function",
           "parameters": [
             "value"
@@ -126497,7 +126497,7 @@
         },
         {
           "name": "validate_limits",
-          "line": 37,
+          "line": 39,
           "kind": "function",
           "parameters": [
             "value"
@@ -126508,7 +126508,7 @@
         },
         {
           "name": "collect",
-          "line": 44,
+          "line": 46,
           "kind": "function",
           "parameters": [
             "paths",
@@ -126528,7 +126528,7 @@
         },
         {
           "name": "start",
-          "line": 166,
+          "line": 168,
           "kind": "function",
           "parameters": [
             "output",
@@ -126547,7 +126547,7 @@
         },
         {
           "name": "read",
-          "line": 188,
+          "line": 190,
           "kind": "function",
           "parameters": [
             "output"
@@ -126558,7 +126558,7 @@
         },
         {
           "name": "read.parse",
-          "line": 189,
+          "line": 191,
           "kind": "function",
           "parameters": [
             "value"
@@ -126567,7 +126567,7 @@
         },
         {
           "name": "append",
-          "line": 218,
+          "line": 220,
           "kind": "function",
           "parameters": [
             "output",
@@ -126580,7 +126580,7 @@
         },
         {
           "name": "summarize",
-          "line": 233,
+          "line": 235,
           "kind": "function",
           "parameters": [
             "manifest",
@@ -126593,7 +126593,7 @@
         },
         {
           "name": "calibrate",
-          "line": 312,
+          "line": 319,
           "kind": "function",
           "parameters": [
             "output",
@@ -126606,7 +126606,7 @@
         },
         {
           "name": "calibration_samples_valid",
-          "line": 340,
+          "line": 347,
           "kind": "function",
           "parameters": [
             "manifest",
@@ -126619,7 +126619,7 @@
         },
         {
           "name": "valid_calibration",
-          "line": 357,
+          "line": 364,
           "kind": "function",
           "parameters": [
             "limits",

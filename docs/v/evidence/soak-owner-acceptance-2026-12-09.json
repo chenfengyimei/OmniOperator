@@ -1,0 +1,32 @@
+{
+  "format": "omni-release-soak-owner-acceptance-1",
+  "acceptance_round": "ACCEPTANCE-2026-12-09",
+  "decision": {
+    "authority": "owner",
+    "accepted": true,
+    "scope": "本轮正式版前验收的稳定性项目",
+    "statement": "所有者接受候选 D 的 17.268 小时实测作为本轮稳定性验收依据，本轮结束长跑验证。"
+  },
+  "tested_candidate": {
+    "commit": "a43a58d088992af4766c8f020f14a42ab5ef0be4",
+    "source_sha256": "a6e6e62318862d649d0677d4d1d0549102ed237e2531915308e3f817d5d5404d",
+    "wheel_sha256": "3e70f15b04e27b43e0cdf8a7c3e9e75f0a67e1df6fd4ba07b4c1cf758143d54b"
+  },
+  "observations": {
+    "observed_seconds": 62164.359000000055,
+    "observed_hours": 17.268,
+    "samples": 1034,
+    "failed_samples": 0,
+    "successful_model_independent_workload_iterations": 518
+  },
+  "original_report": {
+    "local_path": "output/acceptance-2026-12-09/soak/report-interim-a43a58d0.json",
+    "sha256": "cbdbf0680b1b578d424070a6a85b8f3370e4dc87b696e4a98836d9a77253b9bb",
+    "required_seconds": 259200,
+    "observational_soak_passed": false,
+    "blockers": ["duration_below_72h"],
+    "exit_code": 2
+  },
+  "evidence_summary": "release-acceptance-2026-12-09.json",
+  "future_release_required_seconds": 86400
+}

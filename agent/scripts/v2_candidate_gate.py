@@ -223,7 +223,7 @@ def assess(root: Path, manifest_path: Path) -> dict[str, object]:
         "blockers": blockers,
         "whole_v2_complete": False,
         "production_release_ready": False,
-        "unverified_release_gates": ["real_accounts", "real_devices", "native_desktop", "72h", "other_platforms"],
+        "unverified_release_gates": ["real_accounts", "real_devices", "native_desktop", "24h", "other_platforms"],
     }
 
 

@@ -1,8 +1,21 @@
-# 本地 Agent 验收与发布准备（D27）
+# 本地 Agent 验收与发布准备
 
-当前属于**受控内测**。本轮交付副本恢复演练、只读常驻采样、证据校验与操作手册；
-没有完成 72 小时常驻，也没有发布稳定版本。全部命令从仓库根目录执行。
-对外发布必须在具体版本和证据齐备后由所有者明确批准；提交开发代码不等于发布。
+后续正式发布轮次的长期稳定性门槛为连续 **24 小时**。按冻结源码和实际安装产物取证，依据适用的平台、包生命周期和真实业务回执提交评审。实际发布由所有者确认。
+
+2026-12-09 验收轮的稳定性已由所有者签收，依据为候选 D 的 17.268 小时、1034 样本、0 失败记录。本轮补验以该签收及原始回执收口稳定性项目。[本轮签收回执](../evidence/soak-owner-acceptance-2026-12-09.json)
+
+## 后续 V2 发布轮次的连续 24 小时采样
+
+在仓库根目录执行。已具备同候选、同产物及同运行配置的有效回执时直接引用。需要新证据时，从冻结候选的正式 wheel 启动专用实例并预检回环地址、健康、运行身份和资源。根据短时预热和受控负载确定上限。观察器只读，业务负载使用隔离实例和已登记输入，另存动作增量及回读回执。[限额字段](v2-soak-limits.example.json)
+
+```powershell
+uv run --no-sync python scripts/v2_soak.py run --home $qaHome --url $qaLoopback --limits $qaLimits --output $qaSoakDir --hours 24 --interval 60
+uv run --no-sync python scripts/v2_soak.py report --output $qaSoakDir
+```
+
+报告要求 `required_seconds=86400`、实际连续窗口覆盖至少 86400 秒、`observational_soak_passed=true`、退出码 0。保留候选、wheel、collector、实例和 boot、时钟、原始样本、资源峰值、负载、失败/未知计数与清理回执。`--resume` 用于同一 boot、同一 collector、时钟及采样链仍连续的现场。停机、换构件、断档或失败的活动归档后开新窗口。历史报告按采集时实际规则与采集器解释。发布、真实外部能力与平台支持分别保留验证证据。[现行执行方案](../PROJECT_RELEASE_FOLLOWUP_PLAN.md)
+
+下文保留 D27 的历史证据及旧服务的兼容采样方法。
 
 ## 1 本轮已经取得的证据
 
@@ -47,7 +60,7 @@ uv run --no-sync python scripts/rehearse_upgrade.py --run --output D:\omni-priva
    登录状态没有打包，须重新扫码或配置。新 QQ/心跳服务启动后登记创建时间、exe、nonce、
    源码指纹，并由子进程确认源码；只有这些记录才能计入本轮常驻验收。
 
-## 3 30 分钟预热与 72 小时采样
+## 3 兼容入口的预热与 24 小时采样
 
 采样器是独立的只读观察程序。它不会启动/停止服务、改变模型预算、调用模型或发消息。
 先配置并核查真实运行实例的预算、白名单和授权，采样器的费用上限**只是验收判据，不是扣费拦截器**。
@@ -59,7 +72,7 @@ Copy-Item docs/v/reference/soak-limits.example.json D:\omni-private-evidence\war
 uv run --no-sync python scripts/soak_monitor.py run --output D:\omni-private-evidence\warmup --limits D:\omni-private-evidence\warmup-limits.json --hours 0.51 --interval 60
 uv run --no-sync python scripts/soak_monitor.py calibrate --output D:\omni-private-evidence\warmup --limits D:\omni-private-evidence\limits.json
 # 检查生成阈值；保留整份 warmup 证据目录，正式采样每次会核验它。
-uv run --no-sync python scripts/soak_monitor.py run --output D:\omni-private-evidence\soak --limits D:\omni-private-evidence\limits.json --hours 72 --interval 60
+uv run --no-sync python scripts/soak_monitor.py run --output D:\omni-private-evidence\soak --limits D:\omni-private-evidence\limits.json --hours 24 --interval 60
 uv run --no-sync python scripts/soak_monitor.py report --output D:\omni-private-evidence\soak
 ```
 
@@ -83,7 +96,7 @@ Ctrl+C 只停止采样；`--resume` 可续写证据，但超长空档不会被�
 边界：采样不是操作系统审计或防篡改签名；有本机写权限的人可重造证据，因此仍须具名人工验收。
 60 秒采样不能证明间隔内从未出现短命进程；Web、NapCat 外部进程、独立终端、整机资源
 不在两个服务树的保证范围。其关闭和残留需在故障场景单独验证。
-目前闸门采用严格连续标准：若故障演练造成服务漏采，保留失败 campaign，修复后另跑完整 72 小时。
+新建 campaign 采用连续 24 小时标准。故障演练造成服务漏采时保留该活动，修复后另开完整窗口。已存在的 campaign 随原清单的时长判定。
 常驻时安排已经授权的小范围真实任务，不能为了增加计数而自动群发或制造付费请求。
 
 ## 4 必须逐项完成的真实场景

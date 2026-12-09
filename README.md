@@ -334,7 +334,7 @@ uv run --no-sync python -m omni.system.backup --to data/backups/<日期>   # 升
 
 - ✅ **历史验证**：V1 的 1515 项离线测试、架构守卫、桌面记事本首个真实闭环、备份恢复、只读体检；仅对应当时版本。V2 当前验证范围见 [开发状态](docs/v/STATUS.md)。
 - ⏳ **待真实验收**：QQ 实站完整闭环、安卓真机（多设备/旋转/断连）、真实模型混合检索收益对比、
-  72 小时常驻、夜间整理→早报链路
+  24 小时常驻、夜间整理→早报链路
 - ⚠️ **不属于已验证交付**：macOS/Linux 全功能、通用桌面接管（不承诺 SendInput 对所有软件后台不抢焦点）、
   视频上传、D19 远程 HTTP/OAuth MCP
 
@@ -366,7 +366,7 @@ Python产品工程位于 [agent/](agent/README.md)，单一界面源码位于 `w
 
 ---
 
-Windows离线候选默认入口为V2，23个业务入口与独立安装链已接线；真实账号、设备、桌面、72小时和其他系统仍待验收，整个V2未整体验收。进度见[Windows候选任务](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/tasks/v2-windows-candidate.json)，历史记录见[V2重构记录](docs/v/reference/V2_REFACTOR.md)。
+Windows离线候选默认入口为V2，23个业务入口与独立安装链已接线；真实账号、设备、桌面、24 小时和其他系统仍待验收，整个V2未整体验收。进度见[Windows候选任务](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/tasks/v2-windows-candidate.json)，历史记录见[V2重构记录](docs/v/reference/V2_REFACTOR.md)。
 
 ## 模块地图
 

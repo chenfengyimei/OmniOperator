@@ -1,26 +1,24 @@
-import copy
 import hashlib
 import json
 import os
-from pathlib import Path
 import sqlite3
+from pathlib import Path
 
 import pytest
 
-from omni.config import DATA_DIR, RuntimePaths, STATE_SCHEMA_VERSION
-from omni.memory.state import StateStore, _MIGRATIONS
+from omni.config import DATA_DIR, STATE_SCHEMA_VERSION, RuntimePaths
+from omni.memory.state import _MIGRATIONS, StateStore
 from omni.memory.store import MemoryStore
 from omni.system import soak
 from omni.system.process_identity import (
     ProcessIdentity,
-    inspect_process,
-    sample_process,
-    process_parents,
     ProcessIdentityError,
+    inspect_process,
+    process_parents,
+    sample_process,
 )
 from omni.system.provenance import source_fingerprint
-from omni.system.release_gate import assess, REQUIRED_CASES
-
+from omni.system.release_gate import REQUIRED_CASES, assess
 
 SOURCE = "a" * 64
 DATA_ID = soak.data_identity(DATA_DIR)
@@ -78,18 +76,32 @@ def campaign(tmp_path):
     return folder, manifest
 
 
-def rows_for_hours(hours=72):
+def rows_for_hours(hours=24):
     return [{"sample": sample(index), "sha256": str(index)} for index in range(hours * 60 + 1)]
 
 
-def test_72h_requires_actual_elapsed_valid_baseline_and_activity(campaign):
-    folder, manifest = campaign
-    assert not soak.summarize(manifest, rows_for_hours(71))["soak_passed"]
-    assert soak.summarize(manifest, rows_for_hours())["soak_passed"]  # 仅模拟时钟的单测，非实际验收证据。
+def test_24h_requires_actual_elapsed_valid_baseline_and_activity(campaign):
+    _, manifest = campaign
+    assert manifest["required_seconds"] == 86400
+    short = soak.summarize(manifest, rows_for_hours(23))
+    assert not short["soak_passed"] and "不足 24 小时" in short["blockers"]
+    exact = soak.summarize(manifest, rows_for_hours())
+    assert exact["soak_passed"] and exact["required_hours"] == 24
     idle = rows_for_hours()
     for row in idle:
         row["sample"]["counts"]["runs"] = 0
     assert not soak.summarize(manifest, idle)["soak_passed"]
+
+
+def test_historical_campaign_keeps_its_original_72h_threshold(campaign):
+    folder, manifest = campaign
+    manifest["required_seconds"] = 72 * 3600
+    (folder / "campaign.json").write_text(json.dumps(manifest), encoding="utf-8")
+    assert soak.read(folder)[0] == manifest
+    short = soak.summarize(manifest, rows_for_hours())
+    assert short["required_hours"] == 72 and not short["soak_passed"]
+    assert "不足 72 小时" in short["blockers"]
+    assert soak.summarize(manifest, rows_for_hours(72))["soak_passed"]
 
 
 @pytest.mark.parametrize(

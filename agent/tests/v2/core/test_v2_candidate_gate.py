@@ -82,7 +82,7 @@ def test_complete_offline_evidence_does_not_claim_real_world_release(candidate):
     result = GATE["assess"](root, manifest)
     assert result["ready_for_windows_offline_review"] and result["blockers"] == []
     assert result["production_release_ready"] is False and result["whole_v2_complete"] is False
-    assert "72h" in result["unverified_release_gates"]
+    assert "24h" in result["unverified_release_gates"]
     assert {str(p): p.read_bytes() for p in root.rglob("*") if p.is_file()} == before
 
 

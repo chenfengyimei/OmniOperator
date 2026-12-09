@@ -66,7 +66,7 @@
 
 ## 3. 实例级接口（非页面）
 
-Agent空间侧栏现提供“新建空间”“重命名空间”：创建独立默认配置、按修订号重命名并保留冲突草稿，不复制当前空间私人数据；相关所有者API见[空间合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/contracts/V2_AGENTS.md)。实例只读长跑工具独立使用[V2监测器](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SOAK.md)，短跑和注入材料不能替代实际72小时。
+Agent 空间侧栏提供新建与重命名。新建空间使用独立默认配置，重命名按修订号保存并保留冲突草稿。候选稳定性使用 V2 只读观察器和真实连续 24 小时回执。[空间合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/contracts/V2_AGENTS.md) · [现行采样标准](ACCEPTANCE.md)
 
 | 接口/命令 | 用途 | 状态 |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Agent空间侧栏现提供“新建空间”“重命名空间”：创建独立
 - 真实模型供应商、真实 QQ/B站账号、真实 MCP 服务与 OAuth 供应商、真实第三方插件、真实安卓设备、三平台原生桌面/终端。
 - Windows候选独立安装、同schema更新/回滚及快照恢复已有离线证据；其他平台、容器与真实系统服务仍待验收。
 - 全仓严格类型（pyright 尚未全仓 strict）。
-- 负载与各平台 72 小时稳定性。
+- 正式候选的连续 24 小时稳定性和适用平台的业务负载证据。
 
 ## 5. 维护规则
 

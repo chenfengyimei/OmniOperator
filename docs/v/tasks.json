@@ -1,8 +1,8 @@
 {
- "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。WorkWeb UNIFY/UI-V3 统一皮肤与组件规范、13 页面模块与 MCP 来源回合（Monika 伴侣）已完整併入 v2 主线（merge 50714bb5），专项 250 项全绿，全量按所有者豁免。全项目收尾：owa-validation 评测工具链与 tool-output-budget 预算内预览／浏览器偏移续读已整合入 v2（tip 493466fb），全部本地分支核实收拢，远端只保留 v1／v2／master，其他任务分支退役保留本地；专项累计 466 项全绿。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 250 路径/308 操作）。 收口批次 FIX-01..FIX-08 全部交付/专项通过：OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集。 冻结源码 41cc7c82 的默认离线全量：9343 passed / 32 failed / 28 skipped（80:39，4-worker，7 项既有崩溃子进程挂起用例按环境排除）；失败串行复跑 19 项通过，余 13 项与纯净基线一致的宿主环境/既有失败（installer、Windows UIA、foreground worker）。 真实模型、双机、容器隔离与正式发布验收仍待外部条件。 2026-12-09 正式版前全项目验收轮：接管 workweb-only 脏工作树，逐字节核验 135 份归档文件并固定检查点 d40df3b3；随后按矩阵完成架构/内核/数据/安全/接口/WorkWeb/发布域核查，修复 10 项缺陷——严格类型门 80→0（522 文件）、OmniWeave 三处失败路径 NameError（5 项失败路径回归）、合并 50714bb5 丢失的 FIX-07 Hooks 工作台/DEV-01 交付投影/DEV-09 开发队列（目录 173→174）、serve 实例占用诊断、类型文档与格式门、媒体 UI 导入、未处理 AbortError、受限环境 Windows 启动失败（getpass→import pwd）以及自身引入的入口探针回归。最终验证候选 D a43a58d0（源码指纹 a6e6e623…，9476 项收集）通过严格类型 522/0/0、ruff、格式 1698 文件、前端 35 模块、直接 wheel＋sdist→wheel＋隔离导入 51 资源、隔离安装 verified、包内业务 UI 16 项、Windows 原生分段 12 项；产品域非 UI 全量 8865 passed/0 failed/28 skipped（58:30）。同源全量（-n 0）9424 passed/24 failed/28 skipped，24 项（50 参数）经串行复验全部通过，确认是宿主 UI/UIA 长进程时序抖动而非产品回归。候选闸门按实报告 blocker：全量零失败/零跳过未满足（28 项 macOS/Linux 平台跳过缺原生机回执），严格类型/ruff/格式/前端/构建/安装/业务 UI 六项门已具备。同候选 72h 观测 soak（安装包独立实例，模型无关联所有者负载，每小时 60 样本）持续运行中；Docker、Mac/Linux 原生、真实模型/账号/设备与历史候选升级仍待外部条件。详见 docs/v/evidence/release-acceptance-2026-12-09.json。",
+ "summary": "WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开发队列清空。WorkWeb UNIFY/UI-V3 统一皮肤与组件规范、13 页面模块与 MCP 来源回合（Monika 伴侣）已完整併入 v2 主线（merge 50714bb5），专项 250 项全绿，全量按所有者豁免。全项目收尾：owa-validation 评测工具链与 tool-output-budget 预算内预览／浏览器偏移续读已整合入 v2（tip 493466fb），全部本地分支核实收拢，远端只保留 v1／v2／master，其他任务分支退役保留本地；专项累计 466 项全绿。独立的 V2 长程工程任务 DEV-01 至 DEV-09 共 27 个子任务已全部开发交付并合入集成分支（迁移链至 v2_0074、182 声明表；WorkWeb 目录 250 路径/308 操作）。 收口批次 FIX-01..FIX-08 全部交付/专项通过：OWA 作业取消清理、Worker 补丁遗漏新建文件、末次检查失败误报通过、开发队列私有过滤与交付率口径、长检查进度与取消、浏览器证据关联、Hooks 工作台入口、内核评测采集。 冻结源码 41cc7c82 的默认离线全量：9343 passed / 32 failed / 28 skipped（80:39，4-worker，7 项既有崩溃子进程挂起用例按环境排除）；失败串行复跑 19 项通过，余 13 项与纯净基线一致的宿主环境/既有失败（installer、Windows UIA、foreground worker）。 真实模型、双机、容器隔离与正式发布验收仍待外部条件。 2026-12-09 正式版前全项目验收轮：接管 workweb-only 脏工作树，逐字节核验 135 份归档文件并固定检查点 d40df3b3；随后按矩阵开展架构/内核/数据/安全/接口/WorkWeb/发布域核查，修复 10 项缺陷——严格类型门 80→0（522 文件）、OmniWeave 三处失败路径 NameError（5 项失败路径回归）、合并 50714bb5 丢失的 FIX-07 Hooks 工作台/DEV-01 交付投影/DEV-09 开发队列（目录 173→174）、serve 实例占用诊断、类型文档与格式门、媒体 UI 导入、未处理 AbortError、受限环境 Windows 启动失败（getpass→import pwd）以及自身引入的入口探针回归。最终验证候选 D a43a58d0（源码指纹 a6e6e623…，9476 项收集）通过严格类型 522/0/0、ruff、格式 1698 文件、前端 35 模块、直接 wheel＋sdist→wheel＋隔离导入 51 资源、隔离安装 verified、包内业务 UI 16 项、Windows 原生分段 12 项；产品域非 UI 全量 8865 passed/0 failed/28 skipped（58:30）。同源全量原始 JUnit 保留（-n 0 9424/24/28，-n 2 9431/17/28）。串行复验通过，UI/UIA 与 OmniWeave HTTP 的原始失败仍需定位复验。候选 D 的八项闸门七项通过，全量仍受失败和跳过阻断。192 项矩阵有 87 项无对应登记，另 7 个 E2E 合并登记为部分通过。D 的原观察在 17.268 小时收口，1034 样本零失败，原进程已停止。本轮稳定性由所有者签收。后续独立发布轮次执行连续 24 小时标准。旧候选 3d47cae2 的源码对象和本机 wheel 已核对，隔离升级、回滚和复装仍待执行。干净 Windows 服务注册、Mac/Linux 原生、真实模型/账号/设备和 Docker 实跑仍待签收。",
  "windows_stage": {
   "status": "completed_windows_offline_candidate",
-  "summary": "候选 D a43a58d0 的 Windows 离线候选证据：9476 项收集；严格类型 522 文件 0 错、ruff、格式 1698 文件、前端 35 模块、直接 wheel＋sdist→wheel＋隔离导入 51 资源一致、隔离安装 verified、包内业务 UI 16 项、Windows 原生 UIA/前台 Worker 12 项；产品域非 UI 全量 8865 passed/0 failed/28 skipped；同源全量原始 JUnit 保留（-n 0: 9424/24/28，-n 2: 9431/17/28），全部失败经串行复验通过（宿主时序抖动）。候选闸门 blocker 为零失败/零跳过未满足（28 项平台跳过缺原生机回执）；干净 Windows 服务注册、Mac/Linux 原生、真实模型/账号/设备与 72 小时仍待外部条件。"
+  "summary": "候选 D a43a58d0 已保留 9476 项收集，严格类型、Ruff、格式、前端、构建、隔离安装、包内业务 UI 的同源证据，以及 Windows 原生分段 12 项。原始全量 -n 0、-n 2 分别有 24、17 项失败和 28 项跳过，候选闸门仍拒绝。下一轮补干净 Windows 服务注册、原生平台、Docker、旧包升级、真实账号设备。本轮稳定性已签收。"
  },
  "requirements": [
   {
@@ -15,7 +15,7 @@
     "../../WorkWeb/ui/feature-directory.json",
     "../../agent/tests/v2/ui/test_workweb_feature_destinations_ui.py",
     "../../agent/scripts/check_package.py",
-    "../evidence/release-acceptance-2026-12-09.json"
+    "evidence/release-acceptance-2026-12-09.json"
    ]
   },
   {
@@ -26,9 +26,9 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev01-engineering-delivery-2026-12-07.json",
-    "agent/src/omni/domain/engineering_delivery.py",
-    "agent/tests/v2/core/test_v2_engineering_delivery.py",
-    "agent/tests/v2/ui/test_v2_engineering_delivery_ui.py"
+    "../../agent/src/omni/domain/engineering_delivery.py",
+    "../../agent/tests/v2/core/test_v2_engineering_delivery.py",
+    "../../agent/tests/v2/ui/test_v2_engineering_delivery_ui.py"
    ]
   },
   {
@@ -39,8 +39,8 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev02-repository-tools-2026-12-07.json",
-    "agent/src/omni/domain/repository_tools.py",
-    "agent/tests/v2/core/test_v2_repository_tools.py"
+    "../../agent/src/omni/domain/repository_tools.py",
+    "../../agent/tests/v2/core/test_v2_repository_tools.py"
    ]
   },
   {
@@ -51,10 +51,10 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev03-task-plan-recovery-2026-12-07.json",
-    "agent/src/omni/domain/task_plan.py",
-    "agent/src/omni/application/planning.py",
-    "agent/tests/v2/core/test_v2_task_plan.py",
-    "agent/tests/v2/core/test_v2_recovery.py"
+    "../../agent/src/omni/domain/task_plan.py",
+    "../../agent/src/omni/application/planning.py",
+    "../../agent/tests/v2/core/test_v2_task_plan.py",
+    "../../agent/tests/v2/core/test_v2_recovery.py"
    ]
   },
   {
@@ -65,9 +65,9 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev04-project-context-2026-12-07.json",
-    "agent/src/omni/domain/project_context.py",
-    "agent/src/omni/application/project_context.py",
-    "agent/tests/v2/core/test_v2_project_context.py"
+    "../../agent/src/omni/domain/project_context.py",
+    "../../agent/src/omni/application/project_context.py",
+    "../../agent/tests/v2/core/test_v2_project_context.py"
    ]
   },
   {
@@ -78,9 +78,9 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev05-worker-delivery-2026-12-08.json",
-    "agent/src/omni/domain/omniweave.py",
-    "agent/src/omni/application/omniweave.py",
-    "agent/tests/v2/http/test_v2_omniweave_engineering_split.py"
+    "../../agent/src/omni/domain/omniweave.py",
+    "../../agent/src/omni/application/omniweave.py",
+    "../../agent/tests/v2/http/test_v2_omniweave_engineering_split.py"
    ]
   },
   {
@@ -91,9 +91,9 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev06-hooks-2026-12-07.json",
-    "agent/src/omni/domain/hooks.py",
-    "agent/src/omni/application/hooks.py",
-    "agent/tests/v2/integrations/test_v2_hooks.py"
+    "../../agent/src/omni/domain/hooks.py",
+    "../../agent/src/omni/application/hooks.py",
+    "../../agent/tests/v2/integrations/test_v2_hooks.py"
    ]
   },
   {
@@ -104,9 +104,9 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev07-execution-isolation-2026-12-07.json",
-    "agent/src/omni/domain/execution_isolation.py",
-    "agent/src/omni/application/isolation.py",
-    "agent/tests/v2/core/test_v2_isolation_execution.py"
+    "../../agent/src/omni/domain/execution_isolation.py",
+    "../../agent/src/omni/application/isolation.py",
+    "../../agent/tests/v2/core/test_v2_isolation_execution.py"
    ]
   },
   {
@@ -117,43 +117,47 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev08-paired-runner-2026-12-08.json",
-    "agent/src/omni/domain/paired_runner.py",
-    "agent/src/omni/adapters/paired_runner/transport.py",
-    "agent/tests/v2/core/test_v2_paired_runner_dispatch.py"
+    "../../agent/src/omni/domain/paired_runner.py",
+    "../../agent/src/omni/adapters/paired_runner/transport.py",
+    "../../agent/tests/v2/core/test_v2_paired_runner_dispatch.py"
    ]
   },
   {
    "id": "DEV-09",
    "title": "长期开发队列与真实任务交付",
    "status": "implemented_scoped_passed",
-   "next": "09.1–09.3 本机首版已交付：只读 GET /agents/{id}/dev-queue 从既有 Run/计划/审批/澄清/委派/远端派发/隔离占用/模型账本派生长程开发队列（运行、等待谁或什么、可开始、已交付、失败/取消），含交付证据计数、模型调用与已知费用、交付率、计划内审批数、意外接管原因与 owner 下一步动作；接受/暂停沿用既有主会话与维护入口，队列如实显示 accepting；等待审批/澄清/依赖的运行按 DEV-03 让出容量、独立任务先交付；重启后从持久回执恢复现场，未知动作保持待核查；WorkWeb 工作进展页新增开发队列摘要（交付/等待/运行/计划内审批/意外接管）。批末串行核心与调用方 98 项（373.96 秒）＋UI/守卫 29 项（76.17 秒）通过；全量未跑。缺口：等待离线机器项按远端派发状态分类（真实双机条件见 DEV-08）；72 小时跨日采样与长退避归 SOAK；队列计量复用既有 model_calls 账本、未接内核评测导出；正式长跑由原发布台账跟进。下一项：合入 DEV-05 并做 27 子任务集成收尾与一次同源全量。",
+   "next": "09.1–09.3 本机首版已交付：只读 GET /agents/{id}/dev-queue 从既有 Run/计划/审批/澄清/委派/远端派发/隔离占用/模型账本派生长程开发队列（运行、等待谁或什么、可开始、已交付、失败/取消），含交付证据计数、模型调用与已知费用、交付率、计划内审批数、意外接管原因与 owner 下一步动作；接受/暂停沿用既有主会话与维护入口，队列如实显示 accepting；等待审批/澄清/依赖的运行按 DEV-03 让出容量、独立任务先交付；重启后从持久回执恢复现场，未知动作保持待核查；WorkWeb 工作进展页新增开发队列摘要（交付/等待/运行/计划内审批/意外接管）。批末串行核心与调用方 98 项（373.96 秒）＋UI/守卫 29 项（76.17 秒）通过；全量未跑。缺口：等待离线机器项按远端派发状态分类（真实双机条件见 DEV-08）；24 小时跨日采样与长退避归 SOAK；队列计量复用既有 model_calls 账本、未接内核评测导出；正式长跑由原发布台账跟进。下一项：合入 DEV-05 并做 27 子任务集成收尾与一次同源全量。",
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev09-dev-queue-2026-12-08.json",
-    "agent/src/omni/domain/dev_queue.py",
-    "agent/src/omni/application/dev_queue.py",
-    "agent/tests/v2/core/test_v2_dev_queue.py"
+    "../../agent/src/omni/domain/dev_queue.py",
+    "../../agent/src/omni/application/dev_queue.py",
+    "../../agent/tests/v2/core/test_v2_dev_queue.py"
    ]
   },
   {
    "id": "RC",
    "title": "候选与离线回归",
    "status": "code_audit_in_progress",
-   "next": "2026-12-09 验收轮完成全项目架构/内核/数据/安全/接口/WorkWeb/发布域核查与 10 项缺陷修复（见 evidence 摘要）。候选 D a43a58d0 六项门通过（严格类型 522/0/0、ruff、格式、前端、构建链、隔离安装、包内业务 UI），Windows 原生分段 12/12；同源全量原始 JUnit 保留（-n 0 9424/24/28；-n 2 9431/17/28），24 项失败串行复验 50 参数全通过，判定为宿主 UI/UIA 时序抖动。候选闸门 blocker：零失败/零跳过未满足（28 项 macOS/Linux 平台跳过缺原生机回执；未实现合并汇总）。下一步：外部平台回执、真实模型/账号/设备、Docker、旧候选升级与 72h 完成后重跑候选闸门。",
+   "next": "候选 D a43a58d0 八项闸门七项通过，原始全量仍有失败与跳过。先补矩阵、重跑并修复 OmniWeave HTTP、WorkWeb、UIA 全量红项，逐项补原生平台回执。历史 wheel 已核对，执行升级/回滚。冻结新候选后重取同源全量、构件和真实场景证据。本轮稳定性引用所有者签收。",
    "evidence": [
-    "../evidence/release-acceptance-2026-12-09.json",
-    "../evidence/dev-continuation-final-2026-12-08.json"
-   ]
+    "evidence/soak-owner-acceptance-2026-12-09.json",
+    "evidence/release-acceptance-2026-12-09.json",
+    "evidence/dev-continuation-final-2026-12-08.json"
+   ],
+   "contract": "docs/v/PROJECT_RELEASE_FOLLOWUP_PLAN.md"
   },
   {
    "id": "SOAK",
-   "title": "连续 72 小时",
-   "status": "waiting_for_external_acceptance",
-   "next": "同候选 D a43a58d0 的安装包独立实例 72h 观测按所有者指示于 2026-12-09 22:34 提前收口：17.268h / 1034 样本、0 失败样本、failed_runs/unknown_model_calls=0、cleanup_pending=0，资源峰值 RSS 184MB/线程 14/描述符 426 均远低于限额，模型无关所有者负载 518 轮全部 2xx 且清理；v2_soak.py report 退出码 2、唯一 blocker duration_below_72h，observational_soak_passed=false。72 小时长期稳定性门槛未通过，需同候选续跑（--resume，同采集器）满窗后重新判定；收口证据 soak/closeout-a43a58d0.json、报告 soak/report-interim-a43a58d0.json。",
+   "title": "本轮稳定性验收",
+   "status": "accepted",
+   "next": "所有者已签收本轮稳定性。候选 D 实测 17.268 小时、1034 样本、0 失败，完成 518 轮模型无关业务负载。本轮引用签收及原始回执收口。后续独立发布轮次执行连续 24 小时标准。",
    "evidence": [
+    "evidence/soak-owner-acceptance-2026-12-09.json",
     "../../output/acceptance-2026-12-09/ROUND-3-STATUS.md",
-    "../evidence/release-acceptance-2026-12-09.json"
-   ]
+    "evidence/release-acceptance-2026-12-09.json"
+   ],
+   "contract": "docs/v/reference/ACCEPTANCE.md"
   },
   {
    "id": "WIN",
@@ -162,7 +166,7 @@
    "next": "候选 D a43a58d0 已完成 Windows 离线候选证据：包内业务 UI 16 项、Windows 原生 UIA/前台 Worker 12 项串行通过、隔离安装 verified、产品域非 UI 全量 8865 passed/0 failed。仍缺：干净 Windows 账户/VM 的启动器与服务注册、真实系统服务生命周期、保留数据卸载复装实测。",
    "evidence": [
     "../../docs/v/evidence/release-acceptance-2026-12-09.json",
-    "../evidence/dev-continuation-final-2026-12-08.json"
+    "evidence/dev-continuation-final-2026-12-08.json"
    ]
   },
   {
@@ -185,7 +189,7 @@
    "id": "SOCIAL",
    "title": "QQ／NapCat 与 B 站",
    "status": "waiting_for_external_acceptance",
-   "next": "候选 D 的 QQ/B 站离线契约通过；真实账号、QQ 白名单群、B 站发布与 24 小时可用性仍需所有者授权的测试账号与网络环境。",
+   "next": "候选 D 的 QQ/B 站离线契约通过；本轮核验真实账号、QQ 白名单群与 B 站发布的实际回执，使用已授权的测试账号与网络环境。",
    "evidence": []
   },
   {
@@ -311,7 +315,7 @@
    "id": "UI-V3",
    "title": "OmniOperator 新 Agent 工作台",
    "status": "implemented_scoped_passed",
-   "next": "UNIFY 批已交付并完整提交（2026-12-08，8c35eac6 完整快照），已併入 v2 主线（merge 50714bb5）：WorkWeb 全界面组件语言统一——新增 components.css 统一皮肤层（按钮 36/28/40 档、输入/select/textarea 单点配方、搜索容器、chip/badge、callout、dialog 族、触靶升档），令牌结构层补 --text-10/11、--radius-xs、--control-h 族、--disabled-opacity 并删玻璃死令牌；七页面 CSS 只留布局与状态语义；扁平红线固化（实色壳、投影仅浮层、禁 blur/sheen/glow/translateY）；唯一焦点环保留 pointer 抑制二态；选中＝浅底＋墨字＋650。规范文档 WORKWEB_UI_COMPONENTS.md（令牌表/组件目录/新增流程/验收/判例例外）＋MASTER/STANDARD/DESIGN_SYSTEM 同步。精修：按钮标签 nowrap、≤520 设置图标化、看板列 minmax(140px,1fr)＋板内横向滚动（修看板批 1000px 既成缺口）、review/ok 状态文字 color-mix(tone 60%, ink) 保 AA、视觉探针 lum 自适应 color(srgb 0–1)。验证：守卫＋组件 13 过 12.49s、ui 几何子集 6 过 46.03s、批 A 79 过 576.60s、批 B 105 过 1015.88s、批 C 47 过 528.55s；视觉 4 视口×3 主题＋live×3 共 15 组 no_overflow 全 True、对比度三主题全 ≥4.5；board/flat 回归全 True。全量留发布冻结。见 [UNIFY 记录](WORKWEB_UNIFY_2026-12-08.md) 与 [证据](evidence/workweb-unify-2026-12-08.json) · [集成证据](evidence/workweb-integration-2026-12-08.json)。W23–W25 已交付，开发队列清空：插件与 MCP 工具从「可用工具 → 填写参数」按公开字段生成可编辑草稿，生成前复核 Agent／会话／档位／授权／定义／插件快照；搜索换词立即撤旧请求，分页按 list_version 发现授权或工具集合变化后撤页并从起点重读；选中插件工具在参数表单打开与确认时只读核对所选修订缓存（verified／drift_confirmed／cache_missing／not_authorized），漂移阻止写草稿，缓存缺失沿用执行中重建路径。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告。正式验收、全量、候选冻结、打包与真机按约定暂缓。见 [W23–W25 记录](WORKWEB_W23_W25_2026-12-07.md) 与 [证据](evidence/workweb-w23-w25-2026-12-07.json)；节点分支 `workweb-w23-w25`，提交 `bf879972d3011e454d2f1ec8f5900354a3213fe0`，已推送 Gitee 与 GitHub（共享工作树快照，已 squash 併入 v2 主线 fc576b28）。W22 已交付：发送前按 Agent／会话／档位／有效授权只读查询工具与公开参数（GET /runtime-tools，不创建会话或 Run；新会话可查，跨 Agent、私有 Worker／Ticket 会话 404，QQ 会话只读不可用）；主会话工具条「可用工具」与「全部功能 → 动态工具与回合专属工具」打开同一面板；公开参数展示、搜索、分页，files_read／files_write／files_search／browser_*／visual_subagent 复用既有预填表单只写可编辑草稿，由用户显式发送并走原 Run。开发专项 59 项通过（HTTP 授权范围与 OpenAPI 对照、API 对照、目录守卫、目录浏览器、默认入口路径），另关键复跑 3 项；Pyright 521 文件 0 错误 0 警告，Ruff／格式通过。目录 v37 共 173 项，按去向 161 原生／6 会话预填／3 只读／3 离线／0 待合同；OpenAPI 274 操作／223 路径。正式验收、全量、候选冻结、打包与真机按要求暂缓。W19–W21 已交付：MCP 授权链接只随当前服务器显示，切换即撤下文案、href 与状态，回环后可重连复查；主会话 Run 快照显示本轮实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验无新阻断。目录 v36 共 173 项，按去向 160 原生／6 会话预填／3 只读／3 离线／1 待合同（运行前动态枚举）。W19–W21 已冻结候选 3d47cae2 并从独立检出完成同源全量（9213 收集、9185 通过、0 失败、28 项 Windows 平台跳过、4344.19 秒）、候选闸门（7/8；唯一 blocker 为零跳过要求与 Windows 平台跳过冲突）、包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内业务 14 项。外部平台、真实账号设备与 72 小时条件见 RC、WIN、MAC、LINUX、SOAK 与候选记录。W18 候选 d6bf8d44 的历史结果见 RC。进展／任务看板已交付并在合并树复验（见 WORKWEB_BOARD_2026-12-07）：五列状态卡片、搜索与状态筛选、展开复用执行记录与配置快照，配色 teal／amber／review／ok／danger 走令牌单源；任务页仍为会话 todos 只读投影，无新建入口。 WorkWeb 主会话已接入模型额度、限流、计费与鉴权失败提醒，提醒随回合保留。模型流、内核回退与压缩、HTTP、WorkWeb 会话及队列共 90 项专项通过，其中额度回执与会话提醒在 Windows 开发工作树复验；Edge 四视口三主题验收。本批源码的全量验证待后续集成。 审批过期时主会话保留「审批已超时」，调用过程标明待审批的工具未执行。超时、允许及拒绝 3 项浏览器专项通过，Edge 四视口三主题复验。 短窗口优先显示审批和澄清卡片，输入区可随会话滚动到达。布局、允许、过期与澄清 4 项浏览器专项通过，Edge 完成四个标准视口和两个短视口的三主题复验。",
+   "next": "UNIFY 批已交付并完整提交（2026-12-08，8c35eac6 完整快照），已併入 v2 主线（merge 50714bb5）：WorkWeb 全界面组件语言统一——新增 components.css 统一皮肤层（按钮 36/28/40 档、输入/select/textarea 单点配方、搜索容器、chip/badge、callout、dialog 族、触靶升档），令牌结构层补 --text-10/11、--radius-xs、--control-h 族、--disabled-opacity 并删玻璃死令牌；七页面 CSS 只留布局与状态语义；扁平红线固化（实色壳、投影仅浮层、禁 blur/sheen/glow/translateY）；唯一焦点环保留 pointer 抑制二态；选中＝浅底＋墨字＋650。规范文档 WORKWEB_UI_COMPONENTS.md（令牌表/组件目录/新增流程/验收/判例例外）＋MASTER/STANDARD/DESIGN_SYSTEM 同步。精修：按钮标签 nowrap、≤520 设置图标化、看板列 minmax(140px,1fr)＋板内横向滚动（修看板批 1000px 既成缺口）、review/ok 状态文字 color-mix(tone 60%, ink) 保 AA、视觉探针 lum 自适应 color(srgb 0–1)。验证：守卫＋组件 13 过 12.49s、ui 几何子集 6 过 46.03s、批 A 79 过 576.60s、批 B 105 过 1015.88s、批 C 47 过 528.55s；视觉 4 视口×3 主题＋live×3 共 15 组 no_overflow 全 True、对比度三主题全 ≥4.5；board/flat 回归全 True。全量留发布冻结。见 [UNIFY 记录](WORKWEB_UNIFY_2026-12-08.md) 与 [证据](evidence/workweb-unify-2026-12-08.json) · [集成证据](evidence/workweb-integration-2026-12-08.json)。W23–W25 已交付，开发队列清空：插件与 MCP 工具从「可用工具 → 填写参数」按公开字段生成可编辑草稿，生成前复核 Agent／会话／档位／授权／定义／插件快照；搜索换词立即撤旧请求，分页按 list_version 发现授权或工具集合变化后撤页并从起点重读；选中插件工具在参数表单打开与确认时只读核对所选修订缓存（verified／drift_confirmed／cache_missing／not_authorized），漂移阻止写草稿，缓存缺失沿用执行中重建路径。合并最小专项 44 项通过（68.55 秒），Pyright 521 文件 0 错误 0 警告。正式验收、全量、候选冻结、打包与真机按约定暂缓。见 [W23–W25 记录](WORKWEB_W23_W25_2026-12-07.md) 与 [证据](evidence/workweb-w23-w25-2026-12-07.json)；节点分支 `workweb-w23-w25`，提交 `bf879972d3011e454d2f1ec8f5900354a3213fe0`，已推送 Gitee 与 GitHub（共享工作树快照，已 squash 併入 v2 主线 fc576b28）。W22 已交付：发送前按 Agent／会话／档位／有效授权只读查询工具与公开参数（GET /runtime-tools，不创建会话或 Run；新会话可查，跨 Agent、私有 Worker／Ticket 会话 404，QQ 会话只读不可用）；主会话工具条「可用工具」与「全部功能 → 动态工具与回合专属工具」打开同一面板；公开参数展示、搜索、分页，files_read／files_write／files_search／browser_*／visual_subagent 复用既有预填表单只写可编辑草稿，由用户显式发送并走原 Run。开发专项 59 项通过（HTTP 授权范围与 OpenAPI 对照、API 对照、目录守卫、目录浏览器、默认入口路径），另关键复跑 3 项；Pyright 521 文件 0 错误 0 警告，Ruff／格式通过。目录 v37 共 173 项，按去向 161 原生／6 会话预填／3 只读／3 离线／0 待合同；OpenAPI 274 操作／223 路径。正式验收、全量、候选冻结、打包与真机按要求暂缓。W19–W21 已交付：MCP 授权链接只随当前服务器显示，切换即撤下文案、href 与状态，回环后可重连复查；主会话 Run 快照显示本轮实际工具，files_read／files_write／files_search／browser_*／visual_subagent 可从工具名打开既有会话预填表单；默认入口日常路径复验无新阻断。目录 v36 共 173 项，按去向 160 原生／6 会话预填／3 只读／3 离线／1 待合同（运行前动态枚举）。W19–W21 已冻结候选 3d47cae2 并从独立检出完成同源全量（9213 收集、9185 通过、0 失败、28 项 Windows 平台跳过、4344.19 秒）、候选闸门（7/8；唯一 blocker 为零跳过要求与 Windows 平台跳过冲突）、包、Docker 上下文 wheel、Windows 全新安装与保留数据卸载、前候选 v2_0067→v2_0068 隔离升级和包内业务 14 项。外部平台、真实账号设备与 24 小时条件见 RC、WIN、MAC、LINUX、SOAK 与候选记录。W18 候选 d6bf8d44 的历史结果见 RC。进展／任务看板已交付并在合并树复验（见 WORKWEB_BOARD_2026-12-07）：五列状态卡片、搜索与状态筛选、展开复用执行记录与配置快照，配色 teal／amber／review／ok／danger 走令牌单源；任务页仍为会话 todos 只读投影，无新建入口。 WorkWeb 主会话已接入模型额度、限流、计费与鉴权失败提醒，提醒随回合保留。模型流、内核回退与压缩、HTTP、WorkWeb 会话及队列共 90 项专项通过，其中额度回执与会话提醒在 Windows 开发工作树复验；Edge 四视口三主题验收。本批源码的全量验证待后续集成。 审批过期时主会话保留「审批已超时」，调用过程标明待审批的工具未执行。超时、允许及拒绝 3 项浏览器专项通过，Edge 四视口三主题复验。 短窗口优先显示审批和澄清卡片，输入区可随会话滚动到达。布局、允许、过期与澄清 4 项浏览器专项通过，Edge 完成四个标准视口和两个短视口的三主题复验。",
    "contract": "docs/v/reference/WORKWEB_INTEGRATION.md",
    "evidence": [
     "docs/v/WORKWEB_MASTER_PLAN.md",
@@ -373,7 +377,7 @@
     "../../agent/tests/v2/ui/test_workweb_review_batches.py",
     "docs/v/WORKWEB_CLOSEOUT_2026-12-05.md",
     "docs/v/evidence/workweb-closeout-2026-12-05.json",
-    "agent/tests/v2/ui/test_workweb_media.py",
+    "../../agent/tests/v2/ui/test_workweb_media.py",
     "docs/v/WORKWEB_W12_2026-12-05.md",
     "docs/v/evidence/workweb-w12-2026-12-05.json",
     "docs/v/WORKWEB_W13_2026-12-05.md",
@@ -491,7 +495,7 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
-    "agent/src/omni/domain/omniweave.py"
+    "../../agent/src/omni/domain/omniweave.py"
    ]
   },
   {
@@ -502,7 +506,7 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
-    "agent/src/omni/adapters/platform/runtime/workspaces.py"
+    "../../agent/src/omni/adapters/platform/runtime/workspaces.py"
    ]
   },
   {
@@ -513,7 +517,7 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
-    "agent/src/omni/domain/engineering_delivery.py"
+    "../../agent/src/omni/domain/engineering_delivery.py"
    ]
   },
   {
@@ -524,8 +528,8 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch1-2026-12-08.json",
-    "agent/src/omni/adapters/persistence/dev_queue_repository.py",
-    "agent/src/omni/domain/dev_queue.py"
+    "../../agent/src/omni/adapters/persistence/dev_queue_repository.py",
+    "../../agent/src/omni/domain/dev_queue.py"
    ]
   },
   {
@@ -536,8 +540,8 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch2-2026-12-08.json",
-    "agent/src/omni/domain/omniweave.py",
-    "agent/tests/v2/http/test_v2_omniweave_jobs.py"
+    "../../agent/src/omni/domain/omniweave.py",
+    "../../agent/tests/v2/http/test_v2_omniweave_jobs.py"
    ]
   },
   {
@@ -548,9 +552,9 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch3-2026-12-08.json",
-    "agent/src/omni/adapters/workers/main.py",
-    "agent/src/omni/domain/engineering_delivery.py",
-    "agent/tests/v2/core/test_v2_browser_evidence.py"
+    "../../agent/src/omni/adapters/workers/main.py",
+    "../../agent/src/omni/domain/engineering_delivery.py",
+    "../../agent/tests/v2/core/test_v2_browser_evidence.py"
    ]
   },
   {
@@ -562,7 +566,7 @@
    "evidence": [
     "docs/v/evidence/dev-fix-batch4-2026-12-08.json",
     "../../web/archive/ui/v2/hooks.js",
-    "agent/tests/v2/ui/test_workweb_hooks.py"
+    "../../agent/tests/v2/ui/test_workweb_hooks.py"
    ]
   },
   {
@@ -573,8 +577,8 @@
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
     "docs/v/evidence/dev-fix-batch5-2026-12-08.json",
-    "agent/src/omni/domain/evaluation.py",
-    "agent/tests/v2/core/test_v2_evaluation.py"
+    "../../agent/src/omni/domain/evaluation.py",
+    "../../agent/tests/v2/core/test_v2_evaluation.py"
    ]
   },
   {
@@ -584,18 +588,19 @@
    "next": "候选 D a43a58d0：收集 9476 项；严格类型 522/0/0；ruff/格式/前端全绿；直接 wheel＋sdist→wheel＋隔离导入 51 资源一致；隔离安装 verified；包内业务 UI 16/16；Windows 原生 12/12；产品域非 UI 全量 8865 passed/0 failed/28 skipped（58:30）。同源全量 -n 0 9424 passed/24 failed/28 skipped，-n 2 9431/17/28，全部失败经串行复验通过（50 参数），证据判定为宿主长进程 UI/UIA 时序抖动；原始 JUnit 与日志全部保留。零跳过与平台适用性冲突继续作为候选闸门 blocker；平台合并合同未实现（缺 macOS 原生回执）。",
    "contract": "docs/v/AGENT_ENGINEERING_PLAN.md",
    "evidence": [
-    "../evidence/dev-continuation-final-2026-12-08.json",
-    "../evidence/release-acceptance-2026-12-09.json"
+    "evidence/dev-continuation-final-2026-12-08.json",
+    "evidence/release-acceptance-2026-12-09.json"
    ]
   },
   {
    "id": "ACCEPTANCE-2026-12-09",
    "title": "正式版前全项目验收（2026-12-09 轮）",
    "status": "code_audit_in_progress",
-   "next": "候选 D a43a58d0 的六项质量门、包内业务 UI、Windows 原生分段与产品域非 UI 全量通过；10 项缺陷已修复并先红后绿留证；同源全量原始 JUnit 保留（-n 0 9424/24/28，-n 2 9431/17/28），24 项失败经串行复验全部通过。72h soak 经所有者指示于 17.268h 提前收口（0 失败样本、计数 0、资源低于限额；report blocker duration_below_72h），长期稳定性门槛未通过。候选闸门因零失败/零跳过未满足而 blocker（28 项平台跳过缺 macOS/Linux 原生机回执）。本轮到材料交付为止；发布由所有者确认，剩余外部门槛与续跑命令见 evidence 与 FINAL-REVIEW。",
-   "contract": "docs/v/PROJECT_RELEASE_ACCEPTANCE_PLAN.md",
+   "next": "D 的原始全量为 9424/24/28 与 9431/17/28，候选闸门八项中七项通过。所有者已按候选 D 实测 17.268 小时签收本轮稳定性。补验轮从 87 个无登记项、9 个部分 E2E 项、原始红项、28 项平台跳过及根清单和诊断证据一致性接续。用已核验旧 wheel 做隔离升级，完成可执行的检查与修复，随后按最终候选取原生和真实回执。",
+   "contract": "docs/v/PROJECT_RELEASE_FOLLOWUP_PLAN.md",
    "evidence": [
-    "../evidence/release-acceptance-2026-12-09.json"
+    "evidence/soak-owner-acceptance-2026-12-09.json",
+    "evidence/release-acceptance-2026-12-09.json"
    ]
   }
  ]

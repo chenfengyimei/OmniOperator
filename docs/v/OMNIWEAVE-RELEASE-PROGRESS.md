@@ -12,7 +12,7 @@
 | 7b 离线全量 | `d85288b2`，4 个 worker，3556.37 秒。**8719 通过、151 失败、28 跳过**。当前 `1132ba54` 尚缺同源码的通过结果。[全量证据](evidence/owa-phase7-full-suite-2026-11-29.json) |
 | 7c 配对基准 | 待完成。技术规格 §19 的三个方案是 V2 默认、V2 显式 `delegate_task`、OWA。离线路由每方案至少 30 次，固定种子、延迟和故障序列，真实模型结果单独登记。[技术规格 §19](architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md#19-测试评估与性能基准) |
 | 7d Windows 包生命周期 | `1132ba54` wheel 和 99 个锁定依赖已离线构建。本机独立新装、`v2_0067 → v2_0068` 升级、备份恢复演练和保留数据卸载已验证。干净 Windows 待验。[生命周期证据](evidence/owa-phase7-windows-lifecycle-2026-11-29.json) |
-| 7e 平台与常驻 | Mac mini 已登记两轮官方升级 `v2_0064 → v2_0066 → v2_0068`，终轮 wheel `dec4e828…`，回执和预检均已登记。最终候选的独立机器、原生平台范围与 72 小时采样待补。[Mac mini 证据](evidence/owa-macos-8h-2026-11-29.json) |
+| 7e 平台与常驻 | Mac mini 已登记两轮官方升级 `v2_0064 → v2_0066 → v2_0068`，终轮 wheel `dec4e828…`，回执和预检均已登记。最终候选的独立机器、原生平台范围与 24 小时采样待补。[Mac mini 证据](evidence/owa-macos-8h-2026-11-29.json) |
 
 ## 7b 失败复核
 

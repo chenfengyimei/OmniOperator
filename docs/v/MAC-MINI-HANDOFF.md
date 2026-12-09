@@ -1,5 +1,7 @@
 # Mac mini 长程开发交接
 
+接续 2026-12-09 正式版前补验时，先从 `workweb-only` 同源交接开始。 [本轮 Mac mini 补验交接](MAC-MINI-RELEASE-HANDOFF.md)
+
 OWA Phase 5 真机首轮完成后，从 [Mac mini OmniWeave 八小时开发交接](MAC-MINI-8H-OWA-HANDOFF.md) 继续开发。以下保留首次接手与候选验收流程。
 
 你负责 OmniOperator 的 macOS 原生能力和交付验收。先在 Mac mini 上编译并复核当前 `v2` 的 helper、TCC、桌面、终端、Keychain 和用户域服务。修复本机能复现的缺口，产出同一 arm64 候选的源码、产物和回执。随后衔接 OmniWeave（OWA）Phase 5 的 macOS 数字身体。每批从现有生产入口做到可复验的结果，并在 `MAC` 任务行记录下一步。
@@ -10,7 +12,7 @@ OWA Phase 5 真机首轮完成后，从 [Mac mini OmniWeave 八小时开发交�
 
 | 位置 | 已有进展 | 当前验收边界 |
 | --- | --- | --- |
-| Gitee `v2` | 基线 `1330ec70` 已收录 Phase 4 公开作业查询、取消、Watchdog 与验收台账。V2 插件化迁移、OWA Phase 3、V2 工作台改造和 WorkWeb 联调版已合入。迁移头仍为 `v2_0064`、167 张声明表。 | Phase 4 源码 `43a28074` 的 Windows 作业与合同 12 项、OWA HTTP 39 项、Watchdog 7 项专项通过。派发前撤权/预算与短时故障/关闭超时专项已在 `5fbf6749` 补齐（owa-phase4-predispatch-close-2026-11-29.json）。最终候选的全量、原生平台和 72 小时需另行取证。 |
+| Gitee `v2` | 基线 `1330ec70` 已收录 Phase 4 公开作业查询、取消、Watchdog 与验收台账。V2 插件化迁移、OWA Phase 3、V2 工作台改造和 WorkWeb 联调版已合入。迁移头仍为 `v2_0064`、167 张声明表。 | Phase 4 源码 `43a28074` 的 Windows 作业与合同 12 项、OWA HTTP 39 项、Watchdog 7 项专项通过。派发前撤权/预算与短时故障/关闭超时专项已在 `5fbf6749` 补齐（owa-phase4-predispatch-close-2026-11-29.json）。最终候选的全量、原生平台和 24 小时需另行取证。 |
 | macOS 历史候选 | `b29409d0` 对应的旧 arm64 候选有隔离 wheel、用户域服务、Keychain 和升级回滚回执。旧授权 helper `9360128b` 验过 AX、ScreenCaptureKit、语义与前台样例。 | 当时替换为候选 helper 后权限探针返回 denied，因而实际桌面动作使用了旧 helper。本轮要在**同一新候选 wheel 与同一新签名 helper**上重新取证。 |
 
 [现行状态](STATUS.md) · [OWA 实现](reference/OMNIWEAVE.md) · [Phase 4 验收证据](evidence/owa-phase4-jobs-watchdog-2026-11-28.json) · [2026-11-23 macOS 候选证据](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/v2-macos-release-candidate-2026-11-23.json)
@@ -121,7 +123,7 @@ uv run --no-sync python agent/scripts/accept_macos_desktop.py \
 
 ## 候选冻结和交付
 
-开发小步使用 `uv run --no-sync pytest -q -n 0` 验证受影响项及调用方。复现失败优先指定 nodeid。默认套件用临时目录、离线替身和仓库的网络闸门。真实 GUI 动作、凭据写入和服务生命周期在各自的独立验收中取证。共同候选冻结后按仓库纪律协调一次离线全量，并用同一产物重做安装、升级、回滚、卸载和必要平台核查。Mac 上可先跑 `scripts/v2_soak.py` 的短冒烟，正式候选以明确采样阈值和完整 72 小时报告验收。
+开发小步使用 `uv run --no-sync pytest -q -n 0` 验证受影响项及调用方。复现失败优先指定 nodeid。默认套件用临时目录、离线替身和仓库的网络闸门。真实 GUI 动作、凭据写入和服务生命周期在各自的独立验收中取证。共同候选冻结后按仓库纪律协调一次离线全量，并用同一产物重做安装、升级、回滚、卸载和必要平台核查。Mac 上可先跑 `scripts/v2_soak.py` 的短冒烟，正式候选以明确采样阈值和完整 24 小时报告验收。
 
 每批提交前核对 `v2` 的基线与变更归属。提交与推送采用当前双设备协作方式，远端推进时整合后复跑受影响专项。请把进度写入 `docs/v/tasks.json` 的 `MAC` 行，必要时在 `docs/v/evidence/` 登记脱敏证据。每份交付记录被测 SHA、macOS 版本与架构、会话类型、wheel/签名/helper/计划指纹、执行命令、通过和阻塞项、耗时及下一步。生成状态页，增删仓库文件后重生索引。
 

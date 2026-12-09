@@ -10,6 +10,7 @@ from pathlib import Path
 
 from omni.adapters.soak import LocalSampler, SoakFiles, collector_identity
 from omni.domain.contracts import BusinessError
+from omni.domain.soak import MINIMUM_HOURS
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,7 +20,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--home", type=Path)
     parser.add_argument("--url", help="Explicit loopback HTTP IP and port; no URL token")
     parser.add_argument("--limits", type=Path)
-    parser.add_argument("--hours", type=float, default=72)
+    parser.add_argument(
+        "--hours", type=float, default=MINIMUM_HOURS, help=f"Sampling duration in hours (default: {MINIMUM_HOURS})"
+    )
     parser.add_argument("--interval", type=int, default=60)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)
@@ -32,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.home is None or args.url is None:
             parser.error("run requires --home and --url")
         if not math.isfinite(args.hours) or not 0 < args.hours <= 168:
-            parser.error("hours must be positive and no more than 168; shorter runs never pass 72h")
+            parser.error(f"hours must be positive and no more than 168; the gate requires {MINIMUM_HOURS} hours")
         sampler = LocalSampler(args.home, args.url)
         try:
             if args.resume:

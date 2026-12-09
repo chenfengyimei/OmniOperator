@@ -83,7 +83,7 @@ def assess(manifest_path: Path, soak_path: Path, *, expected_source: str | None 
             blockers.append("常驻验收未覆盖 QQ 和心跳两个必要服务")
         blockers.extend(soak["blockers"])
         if not soak["soak_passed"]:
-            blockers.append("72 小时验收未通过")
+            blockers.append(f"{soak['required_hours']} 小时验收未通过")
     except (OSError, ValueError, KeyError, TypeError):
         blockers.append("常驻证据缺失或损坏")
     return {

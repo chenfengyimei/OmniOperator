@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`265c079878b597e03e3f2857bbed8bc57d7bc3b140a164201b83d58c47eb723b`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`edc261be90c57e64b5f1abf869a76ed098f20a671127169c8432983192ce34f1`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -93,7 +93,7 @@
 | [agent/src/omni/domain/session_search.py](../../../agent/src/omni/domain/session_search.py) | V2 | 271 | Pure rules for model-side history recall: mode inference, bounded shaping and lineage-free dedup. |
 | [agent/src/omni/domain/settings.py](../../../agent/src/omni/domain/settings.py) | V2 | 112 | Editable Agent settings and immutable resolved run configuration; no I/O. |
 | [agent/src/omni/domain/skills.py](../../../agent/src/omni/domain/skills.py) | V2 | 251 | Versioned textual skills, bounded disclosure and edit rules; skills confer no authority. |
-| [agent/src/omni/domain/soak.py](../../../agent/src/omni/domain/soak.py) | V2 | 119 | V2 observational soak coverage and owner limits; no sampling, clocks, files or acceptance execution. |
+| [agent/src/omni/domain/soak.py](../../../agent/src/omni/domain/soak.py) | V2 | 120 | V2 observational soak coverage and owner limits; no sampling, clocks, files or acceptance execution. |
 | [agent/src/omni/domain/som.py](../../../agent/src/omni/domain/som.py) | V2 | 132 | Pure Android SoM node admission and stable numbering: bounded, password-excluding; no image I/O. |
 | [agent/src/omni/domain/task_plan.py](../../../agent/src/omni/domain/task_plan.py) | V2 | 590 | Persistent engineering plans and bounded recovery rules; no I/O or authorization. |
 | [agent/src/omni/domain/terminal_review.py](../../../agent/src/omni/domain/terminal_review.py) | V2 | 87 | Owner observations of unknown terminal effects; never a receipt correction or replay authority. |
@@ -1746,7 +1746,7 @@
 | [agent/src/omni/system/service_overview.py](../../../agent/src/omni/system/service_overview.py) | V1 | 134 | 把服务状态、守护记账与运行态快照拼成前端要的一份汇总。 |
 | [agent/src/omni/system/service_state.py](../../../agent/src/omni/system/service_state.py) | V1 | 124 | 服务运行态快照：子进程写，工作台读。 |
 | [agent/src/omni/system/services.py](../../../agent/src/omni/system/services.py) | V1 | 845 | 本地服务管理：NapCat 与 OmniOperator 常驻服务的 启动/停止/状态。 |
-| [agent/src/omni/system/soak.py](../../../agent/src/omni/system/soak.py) | V1 | 371 | 只读常驻采样与连续性核验；不会启动服务、调用模型或投递消息。 |
+| [agent/src/omni/system/soak.py](../../../agent/src/omni/system/soak.py) | V1 | 378 | 只读常驻采样与连续性核验；不会启动服务、调用模型或投递消息。 |
 | [agent/src/omni/system/stderr_log.py](../../../agent/src/omni/system/stderr_log.py) | V1 | 71 | 子进程 stderr 的有限管道泵：持续排空、跨块脱敏与文件轮转。 |
 | [agent/src/omni/system/supervisor.py](../../../agent/src/omni/system/supervisor.py) | V1 | 384 | 服务守护：让常驻服务在 agent 运行期间保持在线。 |
 | [agent/src/omni/system/text_guard.py](../../../agent/src/omni/system/text_guard.py) | V1 | 268 | 确定性文本守卫：凭据形态与高危标识的扫描（**单一真源**）。 |

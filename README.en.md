@@ -22,7 +22,7 @@ build-free native ES-module frontend.
 </p>
 
 **Status (honest scope)**: controlled internal beta (alpha). The full offline test suite
-passes; real-account / real-device / real-model loops and the 72-hour soak have **not** all
+passes; real-account / real-device / real-model loops and the 24-hour soak have **not** all
 been validated. Full macOS/Linux support, generic desktop takeover, and video upload are
 **not** verified deliverables. Open-sourcing is not a stable release — publishing still
 requires the owner's explicit approval per the acceptance gates

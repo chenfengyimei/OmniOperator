@@ -1,10 +1,10 @@
 # V2 开发部署
 
-当前 Windows 离线候选默认入口为 V2，显式 V1 回退保留；整个 V2 仍在开发。最新部署状态以 [交接记录](../../docs/v/HANDOFF.md) 为准，下文旧批次素材保留历史范围，不能据其“尚未接入”推断当前代码缺失。
+当前浏览器工作台为 WorkWeb。正式发布验收执行连续 24 小时稳定性标准。下文旧批次记录保留各自的时间、构件和功能范围。[WorkWeb 入口](../../docs/v/WORKWEB_ARCHIVE.md) · [开发交接](../../docs/v/HANDOFF.md) · [现行验收标准](../../docs/v/reference/ACCEPTANCE.md)
 
 工作台“桌面能力”首批支持显式能力检查、短时窗口元数据与身份复核；原生库只在受管辅助进程执行，默认启动不扫描桌面。Windows仅当前用户交互会话，Mac/Linux适配未接入时明确不可用；只有显式读取所选窗口时才返回有限UIA内容，密码控件不读取；不截图、不发送输入。权限、视图释放及后续原生适配边界见[桌面合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/contracts/V2_DESKTOP.md)。
 
-常驻服务提供 `service capture / plan / materialize / verify / status` 生成独立部署包与 Windows 登录任务、LaunchAgent/LaunchDaemon、systemd 模板；这些命令仅准备和只读核验，源码安装只能预览。另有显式批准的注册、启停及 prepared release 用户交换命令，见[部署合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICES.md)、[服务控制](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICE_CONTROL.md)和[交换合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICE_EXCHANGE.md)。真实安装、原生管理器及升级恢复须另行验收，默认入口仍为 V1。
+常驻服务提供 `service capture / plan / materialize / verify / status` 生成和核验独立部署包、Windows 登录任务、LaunchAgent/LaunchDaemon 与 systemd 模板。注册、启停及 prepared release 用户交换使用现有批准入口。真实安装、原生管理器和升级恢复分别按同源构件取证。[部署合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICES.md) · [服务控制](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICE_CONTROL.md) · [交换合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/operations/V2_SERVICE_EXCHANGE.md)
 
 所有者终端首批使用Windows原生ConPTY或POSIX PTY，不依赖桌面会话；V2不需要pywinpty，现有`terminal`可选包仍供V1使用。当前Windows已有隔离的中文输入、尺寸、退出与Job回收样例证据；macOS/Linux实际运行、其他Shell和长期常驻验收仍待进行，不能据源码或类型检查宣称已支持。详细权限、回执及恢复边界见[终端合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/contracts/V2_TERMINALS.md)。
 

@@ -13,7 +13,7 @@
 
 3. 完成双库同步并复核分发。GitHub 凭据恢复后推送 owa-completion 并回读两端 SHA；具备集成条件后按 Gitee PR 流程交付 v2，合并后由合并人补推 GitHub。其余功能缺口按进度页 §5 的接续点排序，逐条推进。
 
-每小批用 uv run --no-sync pytest -q -n 0 跑受影响的测试文件或 nodeid，跨模块改动覆盖直接调用方。已有用例优先复用，按需要用临时库和外部适配器替身做一次本地联调。确认实际返回值、落库记录、产物或终态。候选全量、打包、跨平台真机和 72 小时采样到正式发布准备时集中安排。
+每小批用 uv run --no-sync pytest -q -n 0 跑受影响的测试文件或 nodeid，跨模块改动覆盖直接调用方。已有用例优先复用，按需要用临时库和外部适配器替身做一次本地联调。确认实际返回值、落库记录、产物或终态。候选全量、打包、跨平台真机和 24 小时采样到正式发布准备时集中安排。
 
 每批简要记录跑通的入口、结果、专项范围和提交 SHA 到进度页。阶段有进展时更新 docs/v/tasks.json 的 OMNIWEAVE 并生成状态页。普通推送 owa-completion 到 Gitee 和 GitHub，回读两库 SHA。遇到外部资源或权限缺口时记录具体接续点，继续可独立完成的功能。
 ```
@@ -31,7 +31,7 @@
 2. 修复桌面动作完成判定。当前 Worker 可在桌面命令才受理时进入 succeeded。沿现有动作/作业回执与归约机制，把底层终态接回 Worker 和 Ticket。需等待时保持可续接的等待状态。用现成隔离后端跑通审批、执行、落账、交付，覆盖本次修复直接涉及的拒绝、取消或结果未知。
 3. 上述两点通过后，按小批补多 Trigger 订阅续接，以及 Worker 到受管终端、浏览器和 Android 的调用。每次先完成一条真实项目入口到结果的纵向链路。复用现有 Thread、邮箱、BodyRuntime、适配器、审批和租约。多 Trigger 核对同一 Ticket、去重和订阅权限。Body 核对目标、回执、资源归属和失败状态。
 
-每小批用 uv run --no-sync pytest -q -n 0 跑受影响的测试文件或 nodeid，跨模块改动覆盖直接调用方。已有用例优先复用，按需要用临时库和外部适配器替身做一次本地联调。确认实际返回值、落库记录、产物或终态。候选全量、完整基准、打包、跨平台真机和 72 小时采样到正式发布准备时集中安排。
+每小批用 uv run --no-sync pytest -q -n 0 跑受影响的测试文件或 nodeid，跨模块改动覆盖直接调用方。已有用例优先复用，按需要用临时库和外部适配器替身做一次本地联调。确认实际返回值、落库记录、产物或终态。候选全量、完整基准、打包、跨平台真机和 24 小时采样到正式发布准备时集中安排。
 
 每批简要记录跑通的入口、结果、专项范围和提交 SHA。阶段有进展时更新 docs/v/tasks.json 的 OMNIWEAVE 并生成状态页。普通推送 owa-completion 到 Gitee 和 GitHub，回读两库 SHA。具备集成条件后按 Gitee PR 流程交付 v2。遇到外部资源或权限缺口时记录具体接续点，继续可独立完成的功能。
 ```
@@ -49,7 +49,7 @@
 
 7d 已从 1132ba54 构建 Windows wheel 并按 uv.lock 离线选择 99 个依赖 wheel，本机独立新装、v2_0067→v2_0068 升级、备份恢复演练和保留数据卸载均已验证。两次卸载均在第二次尝试完成。部分候选清单 assess 返回 ready_for_windows_offline_review=false。继续在干净 Windows 用新 home 与维护器复验，并保留服务和端口清理回执。候选定版后跑一次完整离线 pytest，保留同源的收集清单和 JUnit，补齐其他验证回执后运行 scripts/v2_candidate_gate.py assess。闸门要求全量零失败、零错误、零跳过。
 
-补 T01 私有报告与搜索隔离、T02 同 Worker FIFO/旧 Run 公平性/限额的逐条验收。7c 按 §19 运行 V2 默认、V2 delegate_task 和 OWA，每方案至少 30 个配对种子。7e 以最终候选核对干净 Windows、真实平台和 72 小时采样。Mac mini 本轮升级证据已随 1132ba54 回流。
+补 T01 私有报告与搜索隔离、T02 同 Worker FIFO/旧 Run 公平性/限额的逐条验收。7c 按 §19 运行 V2 默认、V2 delegate_task 和 OWA，每方案至少 30 个配对种子。7e 以最终候选核对干净 Windows、真实平台和 24 小时采样。Mac mini 本轮升级证据已随 1132ba54 回流。
 
 每批将实际 SHA、覆盖范围、命令、结果、产物哈希和余项登记到 docs/v/tasks.json 与证据文件，再运行 uv run --no-sync python scripts/task_status.py。新增或移除文件后运行项目索引生成。使用隔离数据和服务，按仓库纪律调度全量。
 ```
@@ -71,7 +71,7 @@ Phase 1 先定最小 Trigger、Thread、Ticket 与授权来源。沿现有 Web /
 
 实现走 V2 四层、同一 omni.db 和同一 Application/dispatcher。以现有 FeaturePlugin 登记，同一实例拥有 HTTP、工具和生命周期。需要内核回调时参照 KernelFeatureContext 和调度启动顺序。沿用原有 Run、工作队列、租约、预算、审批、动作、投递和核查账本。旧 delegate_task 继续按原合同提供。Worker 写入须按现有逐次审批。已派发且结果不明的操作进入原 unknown 核查流程，资源在执行器清理后释放。内部 Session、Worker 私有文本与跨范围引用由服务端执行访问控制。
 
-随后分阶段推进。Phase 2 完成 Router / Worker 和任务依赖，验收三个 Worker 并行时 Router 仍能处理主会话新输入。Phase 3 验收同组双向邮箱、版本化产物、追加需求和重启续接，由 Router 在原会话交付。Phase 4 补长作业与 Watchdog。Phase 5 接数字身体。Phase 6 观测并逐步接外部事件。Phase 7 冻结发布候选，核对全量、升级回滚、真实平台与 72 小时常驻。
+随后分阶段推进。Phase 2 完成 Router / Worker 和任务依赖，验收三个 Worker 并行时 Router 仍能处理主会话新输入。Phase 3 验收同组双向邮箱、版本化产物、追加需求和重启续接，由 Router 在原会话交付。Phase 4 补长作业与 Watchdog。Phase 5 接数字身体。Phase 6 观测并逐步接外部事件。Phase 7 冻结发布候选，核对全量、升级回滚、真实平台与 24 小时常驻。
 
 遵循仓库离线测试纪律。每批按受影响模块和调用方跑专项，保留现有网络和模型闸门，以临时目录与替身作测试。集成收尾安排一次全量并记录实际覆盖的 SHA。使用 docs/v/tasks.json 中的 OMNIWEAVE 条目，必要时新增该条目，按仓库命令再生状态页和索引。首批交付时给我候选分支、基线和测试 SHA、迁移前后头、专项结果、尚存阻塞及 Phase 2 的切入点。
 ```

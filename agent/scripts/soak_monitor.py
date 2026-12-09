@@ -2,11 +2,11 @@
 
 import argparse
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 from omni.system.agent_spaces.inspection import load_runtime_paths
-from omni.system.soak import start, collect, append, read, summarize, calibrate, data_identity
+from omni.system.soak import REQUIRED_HOURS, append, calibrate, collect, data_identity, read, start, summarize
 
 
 def main(argv=None):
@@ -18,7 +18,7 @@ def main(argv=None):
     parser.add_argument("--agent", help="指定 Agent，省略使用环境或注册表默认选择")
     parser.add_argument("--directory-catalog", type=Path)
     parser.add_argument("--limits", type=Path, help="run: 资源和费用上限；calibrate: 新基线文件输出路径")
-    parser.add_argument("--hours", type=float, default=72, help="本次采样时长；短跑不会通过 72 小时门槛")
+    parser.add_argument("--hours", type=float, default=REQUIRED_HOURS, help=f"本次采样时长，默认 {REQUIRED_HOURS} 小时")
     parser.add_argument("--interval", type=int, default=60)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args(argv)

@@ -95,13 +95,15 @@ uv run --no-sync pytest -q -n 0 'agent/tests/v2/core/test_v2_schedule_review_blo
 | T10 | OWA 模式兼容、旧客户端与委派、QQ、调度、SSE、空库与旧库。 |
 | T11 | 目标修订、撤权、来源擦除、备份恢复及旧版证据边界。 |
 | T12 | Watchdog 卡点、退避/上限、等待、关闭与回收，重跑原间歇用例及其确定性回归。 |
-| T13 | 最终源码、正式产物、离线候选、原生/干净机、升级回滚和 72 小时回执对齐。 |
+| T13 | 最终源码、正式产物、离线候选、原生/干净机、升级回滚和 24 小时回执对齐。 |
 
 **7c 配对基准。** 用真实受理与执行入口比较 V2 默认、V2 显式 `delegate_task`、OWA。每方案至少 30 次配对种子，固定同一候选、硬件、模型档位、预算、并发、输入、延迟、故障序列和检查器。用离线替身跑路由与恢复，选择可客观判定的样例核对质量。保存逐种子数据、评判、受理/控制响应/端到端 p50/p95、质量差值区间、Token/成本和安全反例。按 §19 的控制响应、并行效率、质量/成本和零违规阈值判定。有缺失的计量或不满足的指标据实记录。调优后以冻结候选的实际测量为准。真实模型与设备结果单独按实际平台和授权取证。[内核评估合同](reference/KERNEL.md) · [离线多 Worker 样例](../../agent/tests/v2/http/test_v2_omniweave_campus.py)
 
 **冻结。** 取回最新 `origin/v2`，核对待集成提交、源码差异、迁移与依赖。每批已跑专项的结果随提交保留。相关源码、测试和构建输入固定后，按仓库纪律统筹一次离线全量，保存完整收集清单、JUnit、耗时、退出码和 SHA。核对严格类型、Ruff、格式、前端、打包、业务 UI 和生命周期回执。Windows 候选按现行 `scripts/v2_candidate_gate.py snapshot/assess` 流程，需要全量零失败、零错误、零跳过。平台条件导致跳过时记录具体用例和实际平台回执，按现有闸门结果登记候选状态。GitHub 的 `V2 full validation` 可按现有流程手动补云端全量和 CI 安装证据，独立机器的 GUI/服务与真机回执取自对应平台。[测试纪律](reference/TESTING.md) · [候选校验脚本](../../scripts/v2_candidate_gate.py)
 
-## 7. 正式发布的同源包、原生平台与 72 小时
+## 7. 正式发布的同源包、原生平台与 24 小时
+
+2026-12-09 验收轮的稳定性已签收。下文连续采样用于后续独立发布轮次，本轮补验继续原生平台与正式构件的实测。[本轮签收](evidence/soak-owner-acceptance-2026-12-09.json)
 
 在 Mac mini 用最终候选的独立检出、独立实例和获准的 GUI 测试身份。先构建同源 arm64 helper，复核两组 Swift 门禁、严格签名、cdhash 和实际执行身份。用固定候选的安装合同完成 TCC 授权、撤权与恢复、锁屏/睡眠、原生观察与实写、桌面和终端中断后安全回收。按已有手册保全正在运行的 helper 与用户服务，真实授权由所有者按系统流程完成。[Mac 原生手册](MAC-MINI-HANDOFF.md) · [Mac 历史回执与复验要求](MACOS-CLOSEOUT-2026-11-29.md)
 
@@ -135,14 +137,14 @@ uv run --no-sync python agent/scripts/preflight_macos_candidate.py \
 | 干净 Windows 与桌面 | 独立 Windows 和真实 Win32 路径，复核服务注册、启动停止、卸载、端口与数据清理，以及 OWA Body 的实际启用范围。 |
 | Linux 原生与平台包 | 有真实图形会话的 Linux 验证承诺的 Wayland portal、X11 及平台包。 |
 | 真机与真实账号 | Android 真机、真实 Playwright worker、QQ/NapCat 和其他账号以实际启用能力和台账环境为准。使用已授权的设备与测试账号取证。 |
-| 连续 72 小时 | 按验收合同在同源正式产物和明确配置阈值下实际连续采样，保留预热、启动/截止时间、健康阈值、样本与最终报告。旧 wheel 和冒烟各自保留原归属。 |
+| 连续 24 小时 | 按验收合同在同源正式产物和明确配置阈值下实际连续采样，保留预热、启动/截止时间、健康阈值、样本与最终报告。旧 wheel 和冒烟各自保留原归属。 |
 
 确认候选包与运行实例对齐并完成预热后，用最终候选独立 home、环回地址和已登记的 V2 阈值启动采样。以下变量取实际候选路径和参数。已有旧候选继续按原配置运行。时间窗尚未届满时，在台账登记开始时间、预计截止时间、输出位置和候选身份，继续推进其余验证。到期读取最终报告并核对候选和连续样本。真实条件未就绪时保留具体资源、已完成范围和待取得的证据。[正式验收合同](reference/ACCEPTANCE.md) · [常驻采样入口](../../scripts/v2_soak.py)
 
 ```sh
 uv run --no-sync python scripts/v2_soak.py run \
   --home "$owa_candidate_home" --url "$owa_candidate_url" --limits "$owa_limits_file" \
-  --output "$owa_run_dir/soak" --hours 72 --interval 60
+  --output "$owa_run_dir/soak" --hours 24 --interval 60
 uv run --no-sync python scripts/v2_soak.py report --output "$owa_run_dir/soak"
 ```
 
@@ -150,7 +152,7 @@ uv run --no-sync python scripts/v2_soak.py report --output "$owa_run_dir/soak"
 
 - 每批实际跑通正常入口、模块协作和结果后交付。用最小相关专项验证，失败优先原 nodeid，保留离线网络/模型闸门、断言和超时。记录提交 SHA、调用入口、验证结果及剩余项。阶段有进展时更新 `tasks.json` 并生成状态页。增删文件时运行索引生成及检查。[项目交接](HANDOFF.md)
 - 提交并普通推送同名任务分支到 Gitee 和 GitHub，两端回读同一 SHA。按 Gitee PR 流程集成到 `v2`，网页合并后补推 GitHub。若远端推进，先核对并合入有效差异，再做受影响复验。若最后只更新台账和回执，登记被测 SHA、集成 SHA，以及源码、测试、依赖、打包输入的核对结果。`master` 按仓库最终晋级流程处理。[双仓同步](HANDOFF.md#gitee-与-github-同步)
-- 正式发布回执按第 6、7 节汇总完整 SHA、迁移头、T01–T13 证据、7c 数据、候选闸门、同源包、平台和 72 小时回执。需要平台机、测试账号、授权操作或时间窗时，登记具体接续点。原始日志、数据库和产物留本机，仓库 `docs/v/evidence/` 登记脱敏摘要。
+- 正式发布回执按第 6、7 节汇总完整 SHA、迁移头、T01–T13 证据、7c 数据、候选闸门、同源包、平台和 24 小时回执。需要平台机、测试账号、授权操作或时间窗时，登记具体接续点。原始日志、数据库和产物留本机，仓库 `docs/v/evidence/` 登记脱敏摘要。
 
 ```sh
 uv run --no-sync python scripts/task_status.py

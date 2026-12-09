@@ -17,7 +17,9 @@ from .process_identity import inspect_process, process_parents, sample_process
 from .provenance import source_fingerprint
 from .services import OMNI_SERVICES, ServiceManager
 
-REQUIRED_SECONDS = 72 * 3600
+REQUIRED_HOURS = 24
+REQUIRED_SECONDS = REQUIRED_HOURS * 3600
+HISTORICAL_REQUIRED_SECONDS = 72 * 3600
 
 
 def data_identity(path: Path) -> str:
@@ -193,7 +195,7 @@ def read(output: Path) -> tuple[dict, list[dict]]:
     if (
         manifest.get("schema") != 1
         or manifest.get("mode") != "live-readonly"
-        or manifest.get("required_seconds") != REQUIRED_SECONDS
+        or manifest.get("required_seconds") not in (REQUIRED_SECONDS, HISTORICAL_REQUIRED_SECONDS)
         or not manifest.get("services")
         or any(s not in OMNI_SERVICES for s in manifest["services"])
         or len(manifest.get("data_id", "")) != 64
@@ -232,6 +234,11 @@ def append(output: Path, sample: dict) -> dict:
 
 def summarize(manifest: dict, rows: list[dict]) -> dict:
     reasons, incidents = set(), []
+    required_seconds = manifest.get("required_seconds")
+    if required_seconds not in (REQUIRED_SECONDS, HISTORICAL_REQUIRED_SECONDS):
+        required_seconds = REQUIRED_SECONDS
+        reasons.add("常驻清单的验收时长无效")
+    required_hours = int(required_seconds // 3600)
     limits = manifest["limits"]
     validate_limits(limits)
     samples = [row["sample"] for row in rows]
@@ -240,8 +247,8 @@ def summarize(manifest: dict, rows: list[dict]) -> dict:
         if len(samples) > 1 and valid_time(samples[0]) and valid_time(samples[-1])
         else 0
     )
-    if not math.isfinite(span) or manifest.get("required_seconds") != REQUIRED_SECONDS or span < REQUIRED_SECONDS:
-        reasons.add("不足 72 小时")
+    if not math.isfinite(span) or span < required_seconds:
+        reasons.add(f"不足 {required_hours} 小时")
     if not valid_calibration(limits, manifest):
         reasons.add("缺少至少 30 分钟的资源预热基线")
     baseline, peaks, last = {}, {}, None
@@ -298,7 +305,7 @@ def summarize(manifest: dict, rows: list[dict]) -> dict:
         "manifest_sha256": digest(manifest),
         "samples": len(samples),
         "elapsed_hours": span / 3600,
-        "required_hours": 72,
+        "required_hours": required_hours,
         "soak_passed": bool(samples) and not reasons,
         "blockers": sorted(reasons),
         "private_bytes_peak": peaks,

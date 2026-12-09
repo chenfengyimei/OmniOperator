@@ -2,7 +2,9 @@
 
 正式版前全项目执行以 [全项目方案](PROJECT_RELEASE_ACCEPTANCE_PLAN.md)、[逐项验收矩阵](PROJECT_RELEASE_ACCEPTANCE_MATRIX.md) 和 [接手提示词](PROJECT_RELEASE_ACCEPTANCE_PROMPT.md) 为入口。下文保留上一轮 WorkWeb 归档批的验收接手参考。
 
-执行目标是把当前 WorkWeb 项目从可运行的工作树推进到可复现、可恢复、可评审的候选版本。覆盖正式界面、内核、数据、公开接口、渠道和设备、三平台、构建发布、性能和 72 小时稳定性。每个发现都经过定位、修复、生产入口复验和证据登记。
+执行目标是把当前 WorkWeb 项目从可运行的工作树推进到可复现、可恢复、可评审的候选版本。覆盖正式界面、内核、数据、公开接口、渠道和设备、三平台、构建发布、性能和 24 小时稳定性。每个发现都经过定位、修复、生产入口复验和证据登记。
+
+2026-12-09 验收轮已签收稳定性。本轮按补验计划推进其他项目，长跑章节供后续独立发布轮次使用。[本轮补验计划](PROJECT_RELEASE_FOLLOWUP_PLAN.md) · [本轮签收](evidence/soak-owner-acceptance-2026-12-09.json)
 
 执行 Agent 从 [接手提示词](WORKWEB_PROJECT_ACCEPTANCE_PROMPT.md) 开始。各阶段的外部资源缺口单独留在验收清单，执行者继续处理同阶段可运行的场景及后续阶段。
 
@@ -14,7 +16,7 @@
 | 待验对象 | WorkWeb 归档批存在已跟踪差异和未跟踪新文件。验收工作树必须包含这批变化，尤其是 `WorkWeb/ui/panels/`、`web/archive/`、新增后端资源清单、旧文件移除和生成索引。 |
 | 初始源码指纹 | 按现行候选工具扫描范围测得 `9188f451577d188d752677f8207826d5688821ab0db26c2490a511a84e73a46e`。执行时重新采样并绑定实际工作树。 |
 | 功能和接口基线 | WorkWeb 功能目录 v38 的 174 项为原生 162（含恢复的 automation.hooks）、缺合同 6、只读 3、离线 3。当前 OpenAPI 3.1.0 为 250 路径、308 操作。 |
-| 已有证据 | 归档批已有入口及 WorkWeb 专项、发布与兼容专项、浏览器矩阵和隔离包测试。当前工作树全量、干净机与 72 小时以新候选独立取证。 |
+| 已有证据 | 归档批已有入口及 WorkWeb 专项、发布与兼容专项、浏览器矩阵和隔离包测试。当前工作树全量、干净机与 24 小时以新候选独立取证。 |
 
 交接人先读仓库规则和当前源码，核对 `git status`、`git diff --name-status HEAD`、暂存区及新增文件。按确认归属的文件清单在隔离工作树制作本地检查点，带齐修改、新增、删除和重命名。原工作树留在原处，跨机器只交接脱敏的已审源码、完整提交 SHA、源码指纹及产物哈希。Windows 和 Mac mini 使用交接约定的短名分支，核对 Gitee 与 GitHub 的来源归属。 [开发交接](HANDOFF.md) · [架构](reference/ARCHITECTURE.md) · [归档证据](WORKWEB_ARCHIVE.md)
 
@@ -46,7 +48,7 @@
 | A6 平台、构建与生命周期 | Windows 干净环境跑安装、启动器、服务生命周期、升级、回滚、备份恢复、保留数据卸载和进程/端口归属。Mac mini 原生 arm64 候选验 helper、Swift、签名/cdhash、TCC 授权/撤销/恢复、用户域服务、锁屏、睡眠。Linux 分别验 X11、Wayland/portal、用户服务和原生容器的非 root、卷持久化及优雅停机。各平台构建同源 wheel 与依赖包。 | 环境、完整 SHA、wheel/依赖包/helper 哈希、安装与退出收据、迁移和再打开证据。明确宿主机、VM、WSL、容器和原生图形会话实际覆盖。 [Mac 收尾清单](MACOS-CLOSEOUT-2026-11-29.md) |
 | A7 性能与可维护性 | 用冻结的交互、并发、媒体、大对象、分页、长对话及启停负载复测启动到 ready、首屏、P50/P95 请求和回合延迟、CPU/RSS、句柄、线程、子进程、SQLite/日志/对象增长和测试耗时。用一致环境、版本和工作量做多轮前后比较。依据剖析结果提交小批优化，复跑关键业务与故障场景。 | 同机同输入的版本、命令、样本数、测量值及可复现的改善，错误率、取消、审批、证据和资源归属的复验。格式检查覆盖正式共享资源，已知 Prettier 问题作为可修项。 |
 | A8 集成全量与候选闸门 | 合入修复后在隔离干净检出固定完整候选。执行源码快照、完整测试收集、一次离线仓库全量、严格类型、Ruff、Python 格式、前端语法与格式、包构建、隔离安装及包内业务 UI。保留原始命令、退出码和文件哈希。 | 本版 JUnit、原始测试清单、软件/平台覆盖表、候选闸门报告、构建件、最终分支和复验记录。旧全量、不同源、单文件和复跑都保留自己的证据归属。 |
-| A9 72 小时与验收交付 | 固定候选的真实启动身份、实例、collector、版本和限额，先做短预检。启动同源连续采样，同时完成独立准备、文档和已授权外测。拿到采样最终报告后核对时长、样本/异常、资源、清理、失败与未知回执增量。最后按各平台和路径核对签收材料。 | 采样链、出具报告的命令和退出码、测试工作量、有界阈值、异常调查、独立证据哈希与明确候选结论。 [验收材料](reference/ACCEPTANCE.md) |
+| A9 24 小时与验收交付 | 固定候选的真实启动身份、实例、collector、版本和限额，先做短预检。启动同源连续采样，同时完成独立准备、文档和已授权外测。拿到采样最终报告后核对时长、样本/异常、资源、清理、失败与未知回执增量。最后按各平台和路径核对签收材料。 | 采样链、出具报告的命令和退出码、测试工作量、有界阈值、异常调查、独立证据哈希与明确候选结论。 [验收材料](reference/ACCEPTANCE.md) |
 
 ### 原生覆盖与平台跳过
 
@@ -87,12 +89,12 @@ uv run --no-sync python scripts/check_package.py --build-dir (Join-Path $qaRoot 
 - 用 `scripts/project_index.py --feature` 按实际领域选择测试。没有专项命令时定位生产入口与已有夹具。修复后按失败 nodeid 和直接调用方复验，`--lf --last-failed-no-failures=none` 用于已有失败缓存。
 - 用 `scripts/build_v2_dependencies.py` 物化平台依赖清单，再用 `scripts/check_v2_installation.py` 的 `--wheel`、`--sha256`、`--dependency-bundle`、`--dependency-sha256` 和 `--output` 验证同源包。平台命令、Docker 配方和手动 CI 入口以现行手册与 `.github/workflows/v2.yml` 为准。缺少 Docker 引擎时保存配方和构建输入检查，继续候选链的其余项。
 - 依现有候选工具输入生成八项回执及 `manifest.json`。再执行 `uv run --no-sync python scripts/v2_candidate_gate.py assess --root $repoRoot --manifest $gateManifest --output $gateReceipt`，其中两个路径指向本批新文件。候选验证按工具的实际返回收口。
-- 在 A9 用已核对的候选启动专用实例。取样限制以 `docs/v/reference/v2-soak-limits.example.json` 为字段参考，在开始前依本机基线和授权工作量登记。用 `uv run --no-sync python scripts/v2_soak.py run --home $isolatedHome --url $loopbackUrl --output $soakEvidence --limits $reviewedLimits --hours 72 --interval 60`，再用 `uv run --no-sync python scripts/v2_soak.py report --output $soakEvidence`。同一 boot/collector 的续跑按脚本 `--resume` 合同核对整条链。中断、换代、超限或采样断档保留原报告，按实际原因修复并重新计时。故障注入在独立实例进行。
+- 在 A9 用已核对的候选启动专用实例。取样限制以 `docs/v/reference/v2-soak-limits.example.json` 为字段参考，在开始前依本机基线和授权工作量登记。用 `uv run --no-sync python scripts/v2_soak.py run --home $isolatedHome --url $loopbackUrl --output $soakEvidence --limits $reviewedLimits --hours 24 --interval 60`，再用 `uv run --no-sync python scripts/v2_soak.py report --output $soakEvidence`。同一 boot/collector 的续跑按脚本 `--resume` 合同核对整条链。中断、换代、超限或采样断档保留原报告，按实际原因修复并重新计时。故障注入在独立实例进行。
 
 ## 5. 证据、结论和长期维护
 
 - **覆盖表**每行记录领域、功能 ID、入口/用例、平台与场景、同源 SHA 或指纹、结果、证据路径、所需回执和下一动作。结果使用“通过”“失败”“平台不适用”“待原生或授权实证”等明确状态。场景矩阵同时收录真实环境和隔离输入的证据等级。
 - **缺陷表**每行记录优先级、首个坏边界、复现输入、归属、补丁或提交、先红后绿的 nodeid 与直接调用方结果、仍缺的外部条件。把环境故障和程序缺陷的证据都留住。再做一次独立差异复核，核对敏感信息、数据保全、权限与回滚。
-- **发布候选证据**保留完整原始日志和 JUnit、收集清单、构建件和依赖包哈希、平台收据、72 小时总结与可复现命令。截图、数据库副本、令牌和测试账号凭据留在受控本机目录。仓库证据仅写脱敏摘要。
-- **最终交付**报告本批各阶段结果，列出已修复问题、未解决问题、剩余真实验收的条件、谁可执行及精确复跑命令。分别给出“同源离线候选结果”“原生与真实场景结果”“72 小时结果”“发布评审状态”。验收通过以目标场景、现有门槛和同源证据都成立为准。对外发布由所有者确认对应候选。
+- **发布候选证据**保留完整原始日志和 JUnit、收集清单、构建件和依赖包哈希、平台收据、24 小时总结与可复现命令。截图、数据库副本、令牌和测试账号凭据留在受控本机目录。仓库证据仅写脱敏摘要。
+- **最终交付**报告本批各阶段结果，列出已修复问题、未解决问题、剩余真实验收的条件、谁可执行及精确复跑命令。分别给出“同源离线候选结果”“原生与真实场景结果”“24 小时结果”“发布评审状态”。验收通过以目标场景、现有门槛和同源证据都成立为准。对外发布由所有者确认对应候选。
 - **下一候选接续**按差异触发相应领域与调用方的专项。多域集成时重新冻结并执行全量。依赖、迁移或原生 helper 变动时更新对应证明。持续把结论写回 `docs/v/tasks.json` 已有的 WORKWEB-ARCHIVE、UI-V3、RC、WIN、MAC、LINUX、KERNEL-EVAL 和 SOAK 等任务行，并运行 `uv run --no-sync python scripts/task_status.py`。增删文件后再生项目索引。

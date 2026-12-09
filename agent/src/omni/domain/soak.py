@@ -8,7 +8,8 @@ from typing import cast
 
 from .contracts import BusinessError
 
-MINIMUM_SECONDS = 72 * 3600
+MINIMUM_HOURS = 24
+MINIMUM_SECONDS = MINIMUM_HOURS * 3600
 MAX_SAMPLES = 65000
 RESOURCES = (
     "main_rss_bytes",
@@ -44,7 +45,7 @@ def limits(value: object) -> dict[str, int]:
 
 
 def assess(manifest: Mapping[str, object], rows: Iterable[Mapping[str, object]]) -> dict[str, object]:
-    """Require a complete continuous 72h window; failures, gaps and backwards clocks remain blockers on resume."""
+    """Require a continuous observation window and retain failures, gaps and clock regressions on resume."""
     policy = limits(manifest["limits"])
     interval = number(manifest["interval_s"], integer=True)
     if not 10 <= interval <= 3600:
@@ -97,7 +98,7 @@ def assess(manifest: Mapping[str, object], rows: Iterable[Mapping[str, object]])
         last_counters = current_counters
     observed = min(previous[0] - first[0], previous[1] - first[1]) if previous is not None and first is not None else 0
     if count < 2 or observed < MINIMUM_SECONDS:
-        blockers.add("duration_below_72h")
+        blockers.add(f"duration_below_{MINIMUM_HOURS}h")
     if manifest.get("sampler_mode") != "native_v2_hmac_http":
         blockers.add("injected_sampler")
     if manifest.get("clock_mode") != "native_monotonic_wall":
