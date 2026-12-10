@@ -722,5 +722,54 @@
    "24h",
    "other_platforms"
   ]
+ },
+ "source_serve": {
+  "verified": true,
+  "receipt_sha256": "8bd62a94a664118cc65ee07c34ab6a372afc01c56324788287044c1c8132eb53",
+  "command": "python -m omni.composition.cli --home <home> serve（源码入口，cwd=冻结工作树，PYTHONPATH=agent/src）",
+  "root_redirect": {
+   "status": 307,
+   "location": "/workweb/",
+   "bytes": 0
+  },
+  "bookmark_redirect": {
+   "status": 307,
+   "location": "/workweb/?page=skills",
+   "bytes": 0
+  },
+  "workweb_index": {
+   "status": 200,
+   "location": null,
+   "bytes": 182612
+  },
+  "workweb_app": {
+   "status": 200,
+   "location": null,
+   "bytes": 524914
+  },
+  "schema": "v2_0074",
+  "database_sha256_before_restart": "bf328d651ed08faffe2a23ea63a16688817e8df3b4e63e5f0ad4bc00ae50255d",
+  "restart": {
+   "ready": {
+    "ready_seconds": 2.602,
+    "status": 401
+   },
+   "workweb_index": {
+    "status": 200,
+    "location": null,
+    "bytes": 182612
+   },
+   "agents": {
+    "status": 200,
+    "location": null,
+    "bytes": 1177
+   },
+   "database_sha256": "bf328d651ed08faffe2a23ea63a16688817e8df3b4e63e5f0ad4bc00ae50255d"
+  },
+  "restart_database_unchanged": true,
+  "stop": {
+   "returncode": 1,
+   "stop_seconds": 1.941
+  }
  }
 }
