@@ -297,8 +297,8 @@
    "evidence": "D:/xm/omni-win-integration/output/release-followup-dfa4cd10/freeze/package/direct/omnioperator-0.1.0-py3-none-any.whl"
   }
  ],
- "revision": 7,
- "updated_at": "2026-12-11T01:05:00+08:00",
+ "revision": 8,
+ "updated_at": "2026-12-11T01:20:00+08:00",
  "final_candidate": {
   "status": "frozen",
   "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
@@ -860,9 +860,9 @@
   }
  ],
  "gateway": {
-  "gitee": "586a27795486e95021d859819a4b8f40b320b6c2",
-  "github": "586a27795486e95021d859819a4b8f40b320b6c2",
-  "note": "交付内容提交；Gitee 与 GitHub 同名分支同 SHA（586a2779）。合入与发布仍由所有者评审；回执 SHA 记录更新见后续提交。"
+  "gitee": "5555f86b2e8d1eb934b569861b8ae2b97586c1a4",
+  "github": "5555f86b2e8d1eb934b569861b8ae2b97586c1a4",
+  "note": "最终收尾轮交付内容提交；Gitee 与 GitHub 同名分支同 SHA。合入与发布仍由所有者评审；回执 SHA 记录更新见后续提交。"
  },
  "final_followup": {
   "evidence": "docs/v/evidence/windows-final-followup-2026-12-11.json",
@@ -883,7 +883,8 @@
    "production_release_review": "not ready: whole_v2_complete=false, production_release_ready=false; external items below must be satisfied before formal release review; actual release stays with the owner"
   },
   "gateway": {
-   "status": "recorded after push"
+   "delivery_sha": "5555f86b2e8d1eb934b569861b8ae2b97586c1a4",
+   "status": "recorded"
   }
  }
 }

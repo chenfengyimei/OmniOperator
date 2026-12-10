@@ -112,7 +112,7 @@
     },
     "prior_receipt": {
       "path": "docs/v/evidence/windows-release-followup-2026-12-10.json",
-      "sha256": "e7ce880072a06f65e47e01307302261680a36d1bcebd662fc67c535e67e153f2"
+      "sha256": "7a0c0efba8e470a88f5ccbc742315c42be8f13c7fa411faa23764847459bfc64"
     }
   },
   "host03_windows_user_service": {
@@ -802,8 +802,8 @@
     "validator": "<private>/receipts"
   },
   "gateway": {
-    "gitee": "<pending push>",
-    "github": "<pending push>",
-    "note": "final-followup branch delivery SHA recorded after push"
+    "gitee": "5555f86b2e8d1eb934b569861b8ae2b97586c1a4",
+    "github": "5555f86b2e8d1eb934b569861b8ae2b97586c1a4",
+    "note": "最终收尾轮交付内容提交；Gitee 与 GitHub 同名分支同 SHA。合入与发布由所有者评审。"
   }
 }
