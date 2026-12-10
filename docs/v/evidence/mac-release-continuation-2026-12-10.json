@@ -6,7 +6,7 @@
  "head": "22d40964bac5b574d7366e816f72577c88ffdeba",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
- "stage": "第七批完成：安装包 API 输入边界实测、覆盖台账逐行映射（pass 109/192）；余 60 partial 与 15 env-blocked 均登记条件与下一条命令",
+ "stage": "第八批完成：性能分场景与资源趋势、WorkWeb 4 视口/主题、import/构造副作用探针、快速开始与交接演练；覆盖 pass 121/192",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -57,6 +57,11 @@
    "path": "docs/v/evidence/mac-release-round7-2026-12-10.json",
    "sha256": "abcdff380d2e1cf24a9bd1c3fee114a5e70eac8f44da01c9bb363babce1f0323",
    "scope": "API 输入边界与覆盖映射"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round8-2026-12-10.json",
+   "sha256": "dfce8b1564bd40a1cfa2700008ef17b3c1e413ef1033855048a11b1629407d15",
+   "scope": "性能/视口/初始化副作用/快速开始"
   }
  ],
  "latest_commands": [

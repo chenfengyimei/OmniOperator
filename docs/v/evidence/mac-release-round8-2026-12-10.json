@@ -1,0 +1,160 @@
+{
+ "format": "omni-mac-round8-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第八批：性能分场景回执（启动/首字节/混合负载/失败率/资源趋势/清理）、WorkWeb 4 视口与主题、import/构造副作用探针、快速开始与交接演练",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "da1351e9e0739f78bc0c2b8f07ceffd0a264de60",
+  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
+  "source_change_this_round": false,
+  "wheel": {
+   "sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56"
+  }
+ },
+ "performance": {
+  "requests": 200,
+  "failures_5xx": 0,
+  "status_codes": {
+   "200": 200
+  },
+  "p50_ms": 2.25,
+  "p95_ms": 22.89,
+  "max_ms": 56.56,
+  "mean_ms": 6.7,
+  "sample": "200 mixed requests (health/workweb/app.js/agents/owner-token-sessions)",
+  "resource_trend_3_cycles": [
+   {
+    "rss": 148815872,
+    "threads": 9,
+    "fds": 8
+   },
+   {
+    "rss": 149766144,
+    "threads": 9,
+    "fds": 8
+   },
+   {
+    "rss": 149979136,
+    "threads": 9,
+    "fds": 8
+   }
+  ],
+  "receipt_note": "固定主机/解释器/实例/端口；失败率按 5xx 计；资源为 ready 后 1s 采样；主实例先停止后做 3 轮启停趋势",
+  "artifact_sha256": "0c5e9f02f0e46e7435a6af704731f72279b5820bdcddb36b4ecbb68ef2a8d2e7",
+  "baseline_artifact_sha256": "3e01395a77a533aaa8f810db0c9413a36f0b526eb02e8e6bd748ab6c3db862d4"
+ },
+ "web_responsive": {
+  "viewports": [
+   {
+    "viewport": "1440x900",
+    "status": 200,
+    "workweb_root": 1,
+    "horizontal_overflow": false,
+    "scroll_width": 1440,
+    "inner_width": 1440
+   },
+   {
+    "viewport": "1024x768",
+    "status": 200,
+    "workweb_root": 1,
+    "horizontal_overflow": false,
+    "scroll_width": 1024,
+    "inner_width": 1024
+   },
+   {
+    "viewport": "760x900",
+    "status": 200,
+    "workweb_root": 1,
+    "horizontal_overflow": false,
+    "scroll_width": 760,
+    "inner_width": 760
+   },
+   {
+    "viewport": "390x844",
+    "status": 200,
+    "workweb_root": 1,
+    "horizontal_overflow": false,
+    "scroll_width": 390,
+    "inner_width": 390
+   }
+  ],
+  "pageerrors": [],
+  "theme_switch": {
+   "dark": "dark",
+   "light": "light"
+  },
+  "artifact_sha256": "c1386bb818317247d8bbed0c722f5399f15033a6a320e7cc6fb104daa214b3c2"
+ },
+ "arch_initialization": {
+  "baseline": {
+   "fds": 3,
+   "threads": 1,
+   "children": 0,
+   "connections": 0
+  },
+  "steps": [
+   {
+    "step": "import omni.composition.cli",
+    "after": {
+     "fds": 3,
+     "threads": 1,
+     "children": 0,
+     "connections": 0
+    }
+   },
+   {
+    "step": "import omni.composition.http",
+    "after": {
+     "fds": 3,
+     "threads": 1,
+     "children": 0,
+     "connections": 0
+    }
+   },
+   {
+    "step": "http_app(tmp) construction",
+    "after": {
+     "fds": 3,
+     "threads": 1,
+     "children": 0,
+     "connections": 0
+    },
+    "files_in_tmp": 0
+   },
+   {
+    "step": "TestClient boot + /health/ready",
+    "after": {
+     "fds": 10,
+     "threads": 10,
+     "children": 0,
+     "connections": 0
+    },
+    "status": 200,
+    "files_in_tmp": 6
+   }
+  ],
+  "unexpected_network_listeners": 0,
+  "artifact_sha256": "7059ea1e0661529ea2eb1a6ce9bd08f97867ec2d0289f75ba7a3f13d77591e30"
+ },
+ "docs_quickstart": {
+  "artifact_sha256": "24bdd81f115761cc1a86028160df5955d58a761b67f4e6dc172a5a165efd620c",
+  "note": "README quickstart、示例配置解析、CLI --help、包内入口与安装合同复核通过"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "57aa26619ba41fe10f7d1a0752500ace5dd06dafcfb2ff116d46311b4a73fad8",
+  "rows": 192,
+  "status_counts": {
+   "pass": 121,
+   "partial": 48,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实模型/账号/设备、跨平台、键盘/软键盘、逐页浏览器、24h 采样等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}
