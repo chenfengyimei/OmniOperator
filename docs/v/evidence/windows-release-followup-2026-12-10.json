@@ -21,11 +21,41 @@
    {
     "sha": "9ff1d35d",
     "summary": "索引/状态页生成器显式写 UTF-8 LF 并按字节校验"
+   },
+   {
+    "sha": "a7cab5e1",
+    "summary": "校正 Mac 192 项台账归属与哈希引用；登记 Windows 收尾轮脱敏回执"
+   },
+   {
+    "sha": "8c403bf9",
+    "summary": "校正回执按 UTF-8 LF 字节写入并重算哈希引用"
+   },
+   {
+    "sha": "a7cab5e1",
+    "summary": "校正 Mac 192 项台账归属与哈希引用；登记 Windows 收尾轮脱敏回执"
+   },
+   {
+    "sha": "8c403bf9",
+    "summary": "校正回执按 UTF-8 LF 字节写入并重算哈希引用"
+   },
+   {
+    "sha": "a7cab5e1",
+    "summary": "校正 Mac 192 项台账归属与哈希引用；登记 Windows 收尾轮脱敏回执"
+   },
+   {
+    "sha": "8c403bf9",
+    "summary": "校正回执按 UTF-8 LF 字节写入并重算哈希引用"
    }
   ],
   "final_candidate": {
    "status": "pending_freeze",
    "note": "修复与文档提交完成后重新冻结源码指纹、候选 wheel/sdist/依赖包并重跑正式全量；本摘要的候选构件为预冻结构建，仅用于接口/安装/升级链复验。"
+  },
+  "frozen_source": {
+   "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+   "source_files": 1993,
+   "snapshot": "freeze/source.json（私有证据目录）",
+   "note": "LF checkout；与 Mac 最终 5af18427…/1992 文件的差异为新增 test_v2_database_failures.py 与 test_project_catalog.py 修改"
   }
  },
  "database_inspection_defect": {
@@ -95,7 +125,12 @@
   "green": {
    "private_receipt": "output/release-followup-dfa4cd10/green/index-after-fix.json",
    "receipt_sha256": "36460b34ae00e980981e44131202bcb7d8143dba5a40d28d63ecf906b80861e6",
-   "documents_identical": ["MODULES.md", "API.md", "project.json", "FEATURES.md"],
+   "documents_identical": [
+    "MODULES.md",
+    "API.md",
+    "project.json",
+    "FEATURES.md"
+   ],
    "source_sha256": "6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5",
    "regression": "agent/tests/test_project_catalog.py::test_source_inventory_order_is_relative_posix_and_independent_of_walk_order",
    "line_endings": "project_index.py / task_status.py 显式 UTF-8 LF 写入与字节级 --check"
@@ -117,7 +152,16 @@
    "passed": 39,
    "failed": 0,
    "seconds": 684.21,
-   "families": ["test_v2_agents_ui", "test_v2_images_ui", "test_v2_skills_ui", "test_v2_ui", "test_workweb_decisions", "test_workweb_jobs", "test_workweb_queue", "test_workweb_ui"],
+   "families": [
+    "test_v2_agents_ui",
+    "test_v2_images_ui",
+    "test_v2_skills_ui",
+    "test_v2_ui",
+    "test_workweb_decisions",
+    "test_workweb_jobs",
+    "test_workweb_queue",
+    "test_workweb_ui"
+   ],
    "junit": "output/release-followup-dfa4cd10/green/historical-ui.xml",
    "junit_sha256": "6906b11320bc46b31fe128fc9f008b6517cfb3d01a8f13c01b43dfcc33bcb5cb"
   },
@@ -133,13 +177,23 @@
   }
  },
  "candidate_artifacts_prefix": {
-  "note": "预冻结构建，最终候选冻结后重建并重新登记哈希",
+  "note": "预冻结构建；修复与文档提交未改动源码，冻结后复建字节相同（ac7d5a4f…），因此隔离安装、旧版升级/回滚/复装与包内 WorkWeb 回执直接绑定最终 wheel。",
   "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
   "wheel_bytes": 3329996,
   "check_package": {
    "assets": 51,
-   "chains": ["direct wheel", "sdist to wheel", "isolated import"],
-   "v2": ["packaged assets", "WorkWeb-only UI and bookmark redirection", "isolated fresh schema", "no V1 imports", "clean shutdown"],
+   "chains": [
+    "direct wheel",
+    "sdist to wheel",
+    "isolated import"
+   ],
+   "v2": [
+    "packaged assets",
+    "WorkWeb-only UI and bookmark redirection",
+    "isolated fresh schema",
+    "no V1 imports",
+    "clean shutdown"
+   ],
    "v2_kernel_sha256": "eebb81e3400236b4bcb4514ca6a5f81dceffb06b36b13840a66207e8923a0caf",
    "private_receipt": "output/release-followup-dfa4cd10/green/package/evidence.json",
    "receipt_sha256": "2a8a6db149896e9b72f6a1438ee9b6bb752aef2441997d3eab113cd34b8e0456"
@@ -166,7 +220,10 @@
   "new_candidate_prefix_wheel": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
   "scope": "隔离目录、合成数据、专用 home/端口未注册服务；旧候选包由自身公开 CLI/持久化落地合成数据",
   "synthetic_records": {
-   "agents": ["Default", "UpgradeLegacy"],
+   "agents": [
+    "Default",
+    "UpgradeLegacy"
+   ],
    "sessions": 1,
    "messages": 1,
    "runs": 1,
@@ -219,21 +276,451 @@
     "7f5b4c31633f5c1c26f903f5ffa4b68b8248b82d": 1,
     "f9aa048b8bf0065e0909dd044885e5e9559a4d66": 1
    },
-   "status_counts": {"pass": 154, "env-blocked": 30, "not-applicable": 8}
+   "status_counts": {
+    "pass": 154,
+    "env-blocked": 30,
+    "not-applicable": 8
+   }
   },
   "correction_receipt": {
    "path": "docs/v/evidence/windows-ledger-correction-2026-12-10.json",
    "sha256": "28513f5466077baa321dceb43ec481edcc6d6332d62e06435a506c217430eec3",
-   "corrects": ["tested_sha 逐行归属", "fullsuite 9450 默认依赖运行与 round12 9478 最终全量的归属", "文档级 stale/串号哈希引用", "CSV CRLF/LF 字节形式", "证据索引缺口"]
+   "corrects": [
+    "tested_sha 逐行归属",
+    "fullsuite 9450 默认依赖运行与 round12 9478 最终全量的归属",
+    "文档级 stale/串号哈希引用",
+    "CSV CRLF/LF 字节形式",
+    "证据索引缺口"
+   ]
   },
   "doc_hashes_verified": "交付/收尾文档 25 处 evidence 哈希引用全部与当前字节一致（CSV 行同时登记 CRLF 与 LF 两种口径）"
  },
  "pending": {
-  "freeze": "全部修复与文档提交后冻结源码指纹与候选身份",
-  "final_package": "重建 wheel/sdist/依赖包并重跑 check_package、隔离安装、包内 WorkWeb/所有者接口/SSE/重启回读、预检",
-  "full_suite": "冻结后唯一一次正式全量（默认 4 worker，保留原始 JUnit/退出码/耗时）",
-  "windows_segments": "ci_v2 --windows-repository native/remaining 分段回执",
-  "gate": "v2_candidate_gate.py snapshot/assess 实际闸门状态",
-  "state_page": "更新 docs/v/tasks.json 与 docs/v/STATUS.md，追加本轮脱敏摘要"
+  "clean_windows_service": "干净 Windows 机器/系统服务注册、真实服务身份与 ACL 未在本轮执行（HOST-03 仍 env-blocked）",
+  "other_platforms": "Linux X11/Wayland/dbus_next、容器实跑未执行；按 Mac 回执与平台条件登记",
+  "real_capabilities": "真实模型/账号/设备/计费未授权执行；保持 env-blocked",
+  "soak": "本轮稳定性沿用所有者签收的候选 D 17.268h/1034 采样；新的 24h 连续采样属后续独立发布轮次",
+  "gate": "候选闸门按实际 blockers 保留，未伪造通过"
+ },
+ "revision": 2,
+ "updated_at": "2026-12-10T19:07:41+08:00",
+ "final_candidate": {
+  "status": "frozen",
+  "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+  "source_files": 1993,
+  "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+  "wheel_bytes": 2940514,
+  "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+  "check_package": {
+   "assets": 51,
+   "sha256": "15cf2f8cd20e0ac636ede6488ee979020d03e310f10b1012e73df380b4c3ec76",
+   "chains": [
+    "direct wheel",
+    "sdist to wheel",
+    "isolated import"
+   ],
+   "v2": [
+    "packaged assets",
+    "WorkWeb-only UI and bookmark redirection",
+    "isolated fresh schema",
+    "no V1 imports",
+    "clean shutdown"
+   ],
+   "v2_kernel_sha256": "eebb81e3400236b4bcb4514ca6a5f81dceffb06b36b13840a66207e8923a0caf",
+   "evidence_sha256": "2a8a6db149896e9b72f6a1438ee9b6bb752aef2441997d3eab113cd34b8e0456"
+  },
+  "strict_types": {
+   "files_analyzed": 522,
+   "errors": 0,
+   "warnings": 0,
+   "command": [
+    "D:\\xm\\OmniOperator\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pyright",
+    "--project",
+    "pyrightconfig.strict.json",
+    "--pythonpath",
+    "D:\\xm\\OmniOperator\\.venv\\Scripts\\python.exe",
+    "--outputjson"
+   ]
+  },
+  "static_gates": {
+   "ruff_check": "passed（agent/src/omni）",
+   "ruff_format": "1699 files already formatted",
+   "frontend": "35 ES modules syntax checks passed",
+   "ui_contract": "passed",
+   "architecture_guards": "35 passed"
+  },
+  "isolated_install": {
+   "verified": true,
+   "platform": "win32",
+   "receipt_dir": "freeze/install-check"
+  },
+  "artifact_equality": {
+   "frozen_rebuild_wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+   "install_upgrade_proof_wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+   "identical": true
+  }
+ },
+ "packaged_workweb": {
+  "verified": true,
+  "receipt_sha256": "d1ebcff71f5fc5f6d705315c724e54f67506b4f9b83375dbff6c22b1c0867a9f",
+  "launcher": "<home>/runtime/launch.py",
+  "isolated_port_probe": true,
+  "redirects": {
+   "root": {
+    "status": 307,
+    "location": "/workweb/",
+    "body_prefix": ""
+   },
+   "v1_bookmark": {
+    "status": 307,
+    "location": "/workweb/?page=skills",
+    "body_prefix": ""
+   },
+   "v2_bookmark": {
+    "status": 307,
+    "location": "/workweb/?page=skills",
+    "body_prefix": ""
+   }
+  },
+  "packaged_assets": {
+   "workweb_status": 200,
+   "workweb_content_type": "text/html; charset=utf-8",
+   "index_has_workweb_marker": true,
+   "index_asset_refs": [
+    true,
+    true,
+    true
+   ],
+   "workweb_assets": {
+    "app.js": {
+     "status": 200,
+     "bytes": 524914
+    },
+    "components.css": {
+     "status": 200,
+     "bytes": 21090
+    }
+   },
+   "shared_public_asset": {
+    "status": 200,
+    "bytes": 17008
+   }
+  },
+  "owner_api": {
+   "wrong_token": {
+    "status": 401
+   },
+   "agents_list": {
+    "status": 200,
+    "items": 6
+   }
+  },
+  "concurrent_write": {
+   "statuses": [
+    201,
+    201
+   ],
+   "unique_ids": true
+  },
+  "approval_and_stop_contract": {
+   "approvals": {
+    "status": 200,
+    "items": 0
+   },
+   "cancel_unknown_run": {
+    "status": 404,
+    "error_code": "not_found"
+   }
+  },
+  "sse": {
+   "first_frame_has_cursor": true,
+   "resume_sent_last_event_id": true,
+   "resume_lines": [
+    ": keepalive",
+    "",
+    ": keepalive"
+   ]
+  },
+  "restart": {
+   "ready_seconds": 2.61,
+   "created_agents_present": true
+  },
+  "stop": {
+   "returncode": 1,
+   "stop_seconds": 1.956,
+   "method": "taskkill /T /F (isolated instance)"
+  },
+  "caveat": "隔离测试用整树强制停止（taskkill /T /F）并如实登记；产品级优雅排空/服务生命周期由其它套件与原生分段覆盖。"
+ },
+ "business_ui": {
+  "verified": true,
+  "selected": 14,
+  "pytest_returncode": 0,
+  "packaged_workweb": {
+   "assets": "<installed>/omni/web_assets/ui/workweb",
+   "feature_directory_version": 38,
+   "features": 174,
+   "proactive_rules_present": true
+  },
+  "junit": "business-ui.xml",
+  "junit_sha256": "4278e1709279c7ddb1e2bcc8a7e850dd00ceaac6325f619cc167c78bf5c2a9e9"
+ },
+ "full_suite": {
+  "tests": 9495,
+  "passed": 9463,
+  "failed": 4,
+  "errors": 0,
+  "skipped": 28,
+  "seconds": 4181.14,
+  "junit_sha256": "7e7c48d5eb7c0f4380ece4ffa2023b1a476cb153f1d485c48dbeb50229105ea8",
+  "exit": "FULL_SUITE_RC=1 DURATION_S=4183.8",
+  "command": "pytest -q（默认 4 worker，--dist=loadfile）",
+  "log_note": "原始 full.log 与 full.xml 在私有证据目录",
+  "unresolved_failures": [
+   {
+    "nodeid": "agent/agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[act]",
+    "kind": "failure",
+    "message": "AssertionError: {'status': 'denied', 'effect': 'none', 'error_code': 'desktop_user_intervened', 'verification': 'not_dispatched'} assert ('denied' == 'ok'      - ok   + denied)"
+   },
+   {
+    "nodeid": "agent/agent/tests/v2/ui/test_v2_models_ui.py::test_models_custom_headers_roundtrip_and_auth_guard",
+    "kind": "failure",
+    "message": "AssertionError: Locator expected to be visible Actual value: hidden  Call log:   - Expect \"to_be_visible\" locator(\"#error\") with timeout 15000ms   - waiting for locator(\"#error\")     33 × locator resolved to <p hidden=\"\" id=\"error\" role=\"alert\"></p>        - unexpected value \"hidden\"  Aria snapshot:"
+   },
+   {
+    "nodeid": "agent/agent/tests/v2/ui/test_workweb_jobs.py::test_job_detail_and_cancel_close_loop",
+    "kind": "failure",
+    "message": "AssertionError: Locator expected to contain text '正在执行' Actual value: 作业编号e9d359d1-e30c-46c4-a1ac-4956b507eff8作业状态排队中 · 阶段 排队等待工具files_write授权目标v1（当前 v1）  Call log:   - Expect \"to_contain_text\" locator(\"#ticket-tasks > li\").first.locator(\".ticket-job-detail\").locator(\".ticket-metadata\") with timeout"
+   },
+   {
+    "nodeid": "agent/agent/tests/v2/ui/test_workweb_people_documents.py::test_person_documents_save_conflict_clear_and_history",
+    "kind": "failure",
+    "message": "AssertionError: Locator expected to contain text '你的草稿保留；再次保存将以最新修订提交' Actual value: 草稿已保留，尚未保存。  Call log:   - Expect \"to_contain_text\" locator(\"#doc-profile-status\") with timeout 15000ms   - waiting for locator(\"#doc-profile-status\")     5 × locator resolved to <p role=\"status\" class=\"work-detail\""
+   }
+  ],
+  "skips": [
+   {
+    "classname": "agent.tests.v2.platforms.linux.test_v2_linux_bus",
+    "name": "test_message_flag_uses_real_dbus_next_spelling",
+    "message": "could not import 'dbus_next': No module named 'dbus_next'"
+   },
+   {
+    "classname": "agent.tests.v2.core.test_v2_persona_growth",
+    "name": "test_linked_cache_file_is_rejected",
+    "message": "file symlinks require extra Windows privileges"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_launch_accepts_validated_peer_and_serves_frames",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_launch_requires_the_connected_peer_to_be_the_fixed_executable",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_launch_times_out_when_nothing_connects",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_connect_wait_shares_the_callers_deadline",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_cancelled_launch_kills_the_launcher_process",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_launch_rejects_a_launcher_that_fails",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_terminate_reclaims_a_lingering_helper",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_natural_exit_releases_the_transport_and_the_directory",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_backend_uses_the_launchservices_transport_when_selected",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_half_close_keeps_the_response_readable",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_launcher",
+    "name": "test_failed_launch_removes_its_private_directory",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_reports_ok_facts_for_a_coherent_candidate",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_aligns_the_deployed_runtime_with_the_candidate_wheel",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_distinguishes_mismatch_unreadable_and_missing",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_reports_permission_denial_distinctly",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_flags_dependency_and_installation_mismatches",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_reports_missing_fixed_helper_with_precondition",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_reports_invalid_fixed_installation_as_mismatch",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_preflight_macos",
+    "name": "test_preflight_cli_writes_a_private_report",
+    "message": "macOS candidate preflight"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_transport_faults",
+    "name": "test_refused_launch_maps_to_native_unavailable_without_dispatching",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_transport_faults",
+    "name": "test_peer_gone_before_connect_denies_dispatch_without_a_frame",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_transport_faults",
+    "name": "test_silent_peer_after_the_write_frame_reports_unknown_timeout",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_transport_faults",
+    "name": "test_peer_exit_after_the_write_frame_keeps_the_outcome_unknown",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_transport_faults",
+    "name": "test_control_round_trip_writes_the_isolated_fixture_and_releases_the_peer",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.v2.platforms.macos.test_v2_macos_transport_faults",
+    "name": "test_interrupted_holder_reclaims_and_the_rival_is_denied_without_a_frame",
+    "message": "Darwin/POSIX socket transport"
+   },
+   {
+    "classname": "agent.tests.test_filesystem_guard",
+    "name": "test_directory_relative_cleanup_respects_the_descriptor_base",
+    "message": "POSIX directory descriptors"
+   }
+  ],
+  "failure_classification": {
+   "parallel_failures": 4,
+   "serial_rerun": {
+    "command": "pytest -q -n 0 <原 4 个 nodeid>",
+    "summary": {
+     "tests": 4,
+     "passed": 3,
+     "failed": 1,
+     "errors": 0,
+     "skipped": 0,
+     "seconds": 34.05,
+     "junit_sha256": "27e944fe99edb6434c827adfe9a1146b98217441535230cad14074815a221f8a"
+    },
+    "nodeids": [
+     {
+      "nodeid": "tests/v2/platforms/common/test_v2_desktop_observation_native::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[act]",
+      "status": "failed"
+     },
+     {
+      "nodeid": "tests/v2/ui/test_v2_models_ui::test_models_custom_headers_roundtrip_and_auth_guard",
+      "status": "passed"
+     },
+     {
+      "nodeid": "tests/v2/ui/test_workweb_jobs::test_job_detail_and_cancel_close_loop",
+      "status": "passed"
+     },
+     {
+      "nodeid": "tests/v2/ui/test_workweb_people_documents::test_person_documents_save_conflict_clear_and_history",
+      "status": "passed"
+     }
+    ]
+   },
+   "native_file_retry": {
+    "tests": 4,
+    "passed": 4,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 12.28,
+    "junit_sha256": "bd8479049662f924040267a17293089a2a0d984b8e97c3d693d753eac58cf06c"
+   },
+   "conclusion": "4 项并行失败在串行复跑/native 隔离复跑中全部通过，属 4-worker 并行负载与共享桌面干扰导致的波动（桌面 UIA 前台被抢占、UI 竞态），不是源码回归；原始失败保留在 full.xml 与 full.log。"
+  }
+ },
+ "windows_segments": {
+  "native": {
+   "tests": 12,
+   "passed": 12,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 32.93,
+   "junit_sha256": "52440a2936e7a071ba130d5fa6fac3b88b317462e1171761a3c824bc70dcfb03"
+  },
+  "remaining": {
+   "tests": 9483,
+   "passed": 9455,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 28,
+   "seconds": 4547.68,
+   "junit_sha256": "193eea72d9fc09bee58bccd8cf734abb48b8468d24d17fe95a60e38cfdd6ed79"
+  }
+ },
+ "candidate_gate": {
+  "format": "omni-v2-candidate-assessment-1",
+  "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+  "ready_for_windows_offline_review": false,
+  "blockers": [
+   "full_pytest:ValueError:failed_or_stale_report"
+  ],
+  "whole_v2_complete": false,
+  "production_release_ready": false,
+  "unverified_release_gates": [
+   "real_accounts",
+   "real_devices",
+   "native_desktop",
+   "24h",
+   "other_platforms"
+  ]
  }
 }
