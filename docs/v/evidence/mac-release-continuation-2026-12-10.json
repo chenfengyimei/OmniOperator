@@ -6,7 +6,7 @@
  "head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
- "stage": "第十八批完成：WEB-07/ARCH-11/OWA-12 转 pass，剩余跨平台项登记 env-blocked；覆盖 pass 152/192（partial 仅 API-08/SOAK-07）",
+ "stage": "收口完成：192 项台账无 partial（pass 154/env-blocked 30/not-applicable 8），终审材料与最终交付文档已入库",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -117,6 +117,16 @@
    "path": "docs/v/evidence/mac-release-round18-2026-12-10.json",
    "sha256": "b35922c0e271a29954d779c4e7e9a2a4dfc631a97e38f191ff53ba144d4bdb07",
    "scope": "WEB-07/ARCH-11/OWA-12/env-blocked 收口"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round19-2026-12-10.json",
+   "sha256": "fa50f94502dacb1163443db763210e1bcc1ca5926f39c9ae5ee84e4d37e7db20",
+   "scope": "收口最终回执/终审材料"
+  },
+  {
+   "path": "docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md",
+   "sha256": "413f3b7c9f053e24ceceed4cafe5398ae47f2dff8a25286e02c14ecca7e57a74",
+   "scope": "收口最终回执/终审材料"
   }
  ],
  "latest_commands": [

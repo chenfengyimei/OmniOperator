@@ -1,0 +1,153 @@
+{
+ "format": "omni-mac-round19-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十九批（收口）：API-08 旧客户端/旧配置兼容实测、SOAK-07 终审材料汇总",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570"
+  }
+ },
+ "api08": {
+  "old_client": {
+   "agents": {
+    "items": [
+     {
+      "id": "8cc46a6a-d7e0-49eb-a3ba-7638e0f414af",
+      "created_at": "2026-12-10T03:22:19.863988+00:00",
+      "name": "Default",
+      "enabled": true,
+      "revision": 1
+     }
+    ]
+   },
+   "sessions": {
+    "items": [
+     {
+      "created_at": "2026-12-10T04:23:19.040450+00:00",
+      "expires_at": "2027-01-09T04:23:19.036814+00:00",
+      "revoked_at": null,
+      "current": true
+     },
+     {
+      "created_at": "2026-12-10T03:23:00.619335+00:00",
+      "expires_at": "2027-01-09T03:23:00.576834+00:00",
+      "revoked_at": "2026-12-10T04:23:19.046415+00:00",
+      "current": false
+     }
+    ]
+   },
+   "note": "v2_0068 旧候选 CLI 以当前 owner token 读取 v2_0074 候选的 /api/v1/agents 与 /api/v1/owner-token/sessions"
+  },
+  "old_config": {
+   "source": "agent/config/config.example.yaml from 3d47cae2",
+   "result": {
+    "current": {
+     "ok": true,
+     "keys": [
+      "android",
+      "approval",
+      "artifacts",
+      "asr",
+      "bilibili_write",
+      "browser",
+      "command_jobs",
+      "compression",
+      "cron",
+      "desktop",
+      "embedding",
+      "files",
+      "journal",
+      "limits",
+      "llm",
+      "mcp",
+      "memory",
+      "mode_routing",
+      "models",
+      "people",
+      "persona",
+      "qq",
+      "reasoning",
+      "review",
+      "skills",
+      "system",
+      "terminal",
+      "transcript",
+      "updates",
+      "vision"
+     ],
+     "key_count": 31
+    },
+    "old_v2_0068": {
+     "ok": true,
+     "keys": [
+      "android",
+      "approval",
+      "artifacts",
+      "asr",
+      "bilibili_write",
+      "browser",
+      "command_jobs",
+      "compression",
+      "cron",
+      "desktop",
+      "embedding",
+      "files",
+      "journal",
+      "limits",
+      "llm",
+      "mcp",
+      "memory",
+      "mode_routing",
+      "models",
+      "people",
+      "persona",
+      "qq",
+      "reasoning",
+      "review",
+      "skills",
+      "system",
+      "terminal",
+      "transcript",
+      "updates",
+      "vision"
+     ],
+     "key_count": 31
+    },
+    "config_diff": {
+     "old_keys": 123,
+     "current_keys": 123,
+     "removed_in_current": [],
+     "added_in_current": []
+    }
+   }
+  },
+  "revision_conflict": "当前候选 409 冲突/修订语义由 full-final 测试覆盖（skills/configuration/documents 等 conflict 用例全绿）",
+  "removed_or_replaced_entries": "/v1/、/v2/?page= 等旧书签 307→/workweb/；归档资源 404；docs/v/WORKWEB_ARCHIVE.md 记载接续",
+  "artifacts": {
+   "old-client-agents.json": "c23cacf1f196f57b29c6981d6a3041579ada05dd3c36af9fff70a3af7afc32ce",
+   "old-client-sessions.json": "edbd2562e93aa0bd419aba26543f254329a072d0231855b5655640f2bcbe36c4",
+   "config-compat.json": "5ffb3ec5db7e2df6d66f4e6eb016e601cf190db934715258dedd129f4ccd613b"
+  },
+  "receipt_sha256": "09bd4fe79135f5098f97ccb45e08888fc7e134f51dfbfacca2394932d55fab45"
+ },
+ "final_delivery": {
+  "path": "docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md",
+  "sha256": "413f3b7c9f053e24ceceed4cafe5398ae47f2dff8a25286e02c14ecca7e57a74"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "40e8c3a592c41cead598e3ac5b5d41955f3c183053582a7cc7d5dc0c188a5650",
+  "rows": 192,
+  "status_counts": {
+   "pass": 154,
+   "env-blocked": 30,
+   "not-applicable": 8
+  }
+ },
+ "conclusion": "192 项台账无 partial：pass 154、env-blocked 30、not-applicable 8；本机可执行项、已验证修复、同源证据与外部接续信息均已交付。",
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/"
+}
