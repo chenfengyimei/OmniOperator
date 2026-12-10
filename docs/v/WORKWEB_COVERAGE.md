@@ -128,7 +128,7 @@ W06.2复用已有五条澄清／审批路由，目录仍为165项／209动作。
 | `logs` | Run 执行事件可读。实例诊断页待接 | 运维 → 诊断与维护。级别、组件、Run、时间和关键词筛选、临时调试时长、指标、诊断包、维护作业与留存预览。区分下载、执行与取消回执 | W16 |
 | `audit` | 待接 | 运维 → 审计。按 Agent／实例选择授权范围，筛选结果、翻页、查看事件并导出，保留来源与时间 | W16 |
 
-现有 V2 工作台的导航、表单和业务专项是发现字段和历史行为的起点。旧清单的覆盖守卫只对照现有 V2 工作台导航与清单；W01 为 WorkWeb 建了独立守卫，两边的分母互不改写。[V2 业务清单](reference/V2_BUSINESS_INVENTORY.md) · [旧工作台控件](../../web/ui/v2/index.html) · [已有双向检查](../../agent/tests/v2/core/test_v2_business_inventory.py)
+现有 V2 工作台的导航、表单和业务专项是发现字段和历史行为的起点。旧清单的覆盖守卫只对照现有 V2 工作台导航与清单；W01 为 WorkWeb 建了独立守卫，两边的分母互不改写。[V2 业务清单](reference/V2_BUSINESS_INVENTORY.md) · [旧工作台控件](../../web/archive/ui/v2/index.html) · [已有双向检查](../../agent/tests/v2/core/test_v2_business_inventory.py)
 
 ## W01.1 的功能目录数据
 

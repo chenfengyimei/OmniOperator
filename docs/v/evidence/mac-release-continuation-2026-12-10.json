@@ -6,7 +6,7 @@
  "head": "22d40964bac5b574d7366e816f72577c88ffdeba",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
- "stage": "第五批完成：固定包 API/AUTH/WEB 边界、SSE 连接/重连、CLI 退出码、占用 fail-closed、保留数据卸载复装与性能复测；待覆盖台账逐行与外部平台补证",
+ "stage": "第六批完成：修复分支同源全量复验（9476 项 9426/34/0/16，失败串行 7 过、余 27 项平台族）、文档链接审计与 Mac 收尾交接文档；待外部平台/真实能力补证",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -42,6 +42,16 @@
    "path": "docs/v/evidence/mac-release-round5-2026-12-10.json",
    "sha256": "91dd23da54d3420f27112cc4a1b49fcc4ed9a750521f28706532c3b8f7e5d76b",
    "scope": "API/AUTH/WEB 边界与固定包生命周期"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round6-2026-12-10.json",
+   "sha256": "7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232",
+   "scope": "修复分支全量复验与失败分类"
+  },
+  {
+   "path": "docs/v/MAC-MINI-CLOSEOUT-2026-12-10.md",
+   "sha256": "4988c2d9a37b998d0935a21f8d85831750ed67341276da029ec75f039de22033",
+   "scope": "Mac 收尾交接摘要"
   }
  ],
  "latest_commands": [
@@ -68,7 +78,16 @@
   ],
   "mac_ui_residual": [
    "5 项 UI 负载波动（基线独立复跑通过；确定性技能切换失败已修复）"
-  ]
+  ],
+  "full_suite_revalidation": {
+   "tests": 9476,
+   "passed": 9426,
+   "failed": 34,
+   "errors": 0,
+   "skipped": 16,
+   "serial_ui_flakes_passed": 7,
+   "platform_families_remaining": 27
+  }
  },
  "pending_external": [
   {

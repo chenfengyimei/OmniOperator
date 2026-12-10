@@ -1,0 +1,78 @@
+# Mac mini 正式版前收尾（2026-12-10）
+
+一句话状态：在冻结提交 `5c2047392b7451b7d6359d4641ac86738c8ddcbf` 上完成 Mac 可执行的 native/包/升级/回滚/边界/性能/全量复验，修复 4 项跨平台缺陷，192 项覆盖台账与接续记录入库；其余为 Windows/Linux/真实能力等外部条件项。
+
+## 候选与分支
+
+| 项 | 值 |
+| --- | --- |
+| 冻结接管 SHA | `5c2047392b7451b7d6359d4641ac86738c8ddcbf`（origin/workweb-only tip） |
+| 任务分支 | `mac-release-followup`（Gitee origin 已同步；GitHub 镜像待凭据） |
+| 被测源码头 | `d824102f73773e8a73fc47286b091c2fe619763f`（本轮之后仅文档/回执提交；分支 tip 见 `origin/mac-release-followup`） |
+| 源码指纹 | `63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896`（1992 文件） |
+| 环境 | Mac mini arm64 / macOS 27.2.1 (26B131) / Swift 6.4.2 / SDK 27.2 / Python 3.12.16 / Aqua uid 501 |
+
+## 修复提交
+
+| 提交 | 内容 |
+| --- | --- |
+| `cc7450a3` | `check_package` 资产路径比较兼容 macOS `/var` 符号链接（假红） |
+| `f9aa048b` | AUTH-05 隔离能力报告种子用例改按 `sys.platform` 校验（Windows 写死假红） |
+| `7f5b4c31` | macOS 宿主严格 Pyright 清零：5 个 Darwin/POSIX 条件分支文件类型补全 |
+| `22d40964` | WorkWeb 技能切换确认框 `close` 事件竞态修复（取消后迟到 close 覆盖新切换） |
+
+## 结果摘要
+
+| 项 | 结果 |
+| --- | --- |
+| macOS 平台套件 | 233 passed / 0 failed / 0 skipped（含 Windows 跳过 25 项：launcher 11、preflight 8、transport faults 6） |
+| helper / Swift / 签名 | arm64 exec `4b977340…`，manifest `e7338e1b…`，cdhash `498cc09f…`，Swift 门禁 9+8，strict 签名通过 |
+| TCC | 授权 4/4 granted → 受控样例通过 → `tccutil reset` 后 denied → 恢复后 granted，只读验收再次通过 |
+| LaunchAgent | absent→registered→loaded→ready→排空→停止→重启→解绑→absent；无残留，数据保留 |
+| 正式包 | wheel `c681b424…`（2,925,342 B，含 UI 修复）；依赖包 `9f743bb4…`（96 wheels）；全新解释器安装 verified；预检六项 ok |
+| 安装/升级/回滚 | 旧候选 `3d47cae2`→`5c204739`：v2_0068→v2_0074 迁移、业务读回、跨 schema 回滚拒绝、旧包+旧备份读回、保留数据卸载与复装 |
+| WorkWeb | 源码 serve 与包内 omni-web 均进入 WorkWeb；静态资源/旧书签/所有者接口/SSE 连接/重启回读通过；浏览器 smoke 无 pageerror |
+| 严格质量门 | Pyright 522/0/0；ruff（agent/src/omni）通过；格式 1698 文件；前端 35 模块；UI 契约；架构守卫 35 |
+| 全量复验（修复分支 + all-extras） | 9476 项：9426 passed / 34 failed / 0 errors / 16 skipped（39:45）；失败串行复跑 7 passed，余 27 项为 Windows/宿主平台族 |
+| 性能（固定包） | 冷启动 p50 725.6 ms、热启动 740.4 ms、WorkWeb 首字节 p50 1.26 ms、agents p50 9.09 ms/p95 24.65 ms、RSS 150 MB、优雅停止 295 ms |
+| 覆盖台账 | 192 行：pass 74 / partial 108 / not-applicable 8 / env-blocked 2 |
+
+## 证据索引（脱敏，可跨设备复核）
+
+| 文件 | 内容 | sha256 |
+| --- | --- | --- |
+| [mac-release-acceptance-2026-12-10.json](evidence/mac-release-acceptance-2026-12-10.json) | 25 项跳过用例、helper/TCC、LaunchAgent、WorkWeb 包、升级回滚 | `b473274d0fe054b1d6326b7c5553d6de7ac0528ede3fe268ecf0bd7aede9e995` |
+| [mac-release-fullsuite-2026-12-10.json](evidence/mac-release-fullsuite-2026-12-10.json) | 默认依赖全量 9450 项与质量门分类 | `9f8c85e5548da6390fa8b258ff89a2df2b49e6f1db3f7c3f25fcae77a2b35094` |
+| [mac-release-round2-2026-12-10.json](evidence/mac-release-round2-2026-12-10.json) | 分域种子、OWA 红项、AUTH-05 修复、性能基线 | `876d708df25765d263e8b89cfc44e8d5bdbd63318f7c50e5ddcd6ac987758498` |
+| [mac-release-round3-2026-12-10.json](evidence/mac-release-round3-2026-12-10.json) | 严格类型门清零与源码 serve 入口 | `c8917be94987512ba499dd9a0509bfa964632ca04d2c0be60fa0f009d4f88a56` |
+| [mac-release-round4-2026-12-10.json](evidence/mac-release-round4-2026-12-10.json) | WorkWeb 技能切换竞态修复与包重建 | `51b5b0d782615463bc7d1fc670e28a67f52811bafd8951b63cb9778e6fb96d96` |
+| [mac-release-round5-2026-12-10.json](evidence/mac-release-round5-2026-12-10.json) | 固定包 API/AUTH/WEB 边界与保留数据复装 | `91dd23da54d3420f27112cc4a1b49fcc4ed9a750521f28706532c3b8f7e5d76b` |
+| [mac-release-round6-2026-12-10.json](evidence/mac-release-round6-2026-12-10.json) | 修复分支全量复验与失败分类、文档审计 | `7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232` |
+| [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | 192 项覆盖台账 | `90530574588e9c97219ded5f1f69eb22d2203a8bda55e881dd13e3c513ddb17a` |
+| [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | 本机接续记录 | `728474487d0709b380a1c4f02b2768220181dc49e829cd794ec3ab1a71132162` |
+
+原始 JUnit、日志、pyright JSON、截图与构件留本机私有目录 `temp/build/mac-release-2026-12-10/`，不入库。
+
+## 仍欠外部条件
+
+| 项 | 责任方 | 下一条命令/入口 |
+| --- | --- | --- |
+| Windows 干净机、UIA、前台 Worker、真实服务 | Windows 集成方 | `uv run --no-sync python scripts/ci_v2.py --windows-repository native/remaining` |
+| Linux X11/Wayland、dbus_next、用户服务 | 原生 Linux | `uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/linux`（装 desktop-linux extra） |
+| 容器构建/运行 | 有 Docker 引擎主机 | `docker build -f deploy/v2/Dockerfile -t omnioperator:v2 .` + `scripts/check_v2_container.py` |
+| 真实模型/账号/设备/计费 | 所有者授权环境 | 按 `docs/v/reference/ACCEPTANCE.md` 场景执行 |
+| 锁屏/睡眠恢复 | 所有者 GUI 窗口 | 解除 IOKit 断言后按 MAC-MINI-HANDOFF 探针流程 |
+| 干净机 Gatekeeper/公证 | 所有者（延期范围） | Developer ID 签名+公证+干净机 `spctl` 取证 |
+| GitHub 镜像 | 所有者凭据 | `git push github mac-release-followup`（同 SHA） |
+
+## 复跑起点
+
+```sh
+cd /Users/chenfeng/xm/omni-release-mac.j5ITrv   # 本机 worktree（保留）
+uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/macos
+uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_skills.py
+uv run --no-sync python -m pyright --project pyrightconfig.strict.json
+uv run --no-sync python scripts/check_package.py
+```
+
+接续记录见 [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json)；逐项台账见 [coverage.csv](evidence/mac-release-coverage-2026-12-10.csv)。

@@ -84,7 +84,7 @@ Profile 与 Mandate 批 `5e7baa36` 通过 64 项生产入口与内核专项、59
 
 ### 主会话追加与目标修订
 
-- 所有者可在主会话的输入栏选择一个已规划的 Ticket，查看它的标题和当前目标版本，再发送补充要求。发生版本冲突时，工作台刷新候选并保留输入草稿，用户核对版本后可再次发送。[工作台入口](../../../web/ui/v2/main.js)
+- 所有者可在主会话的输入栏选择一个已规划的 Ticket，查看它的标题和当前目标版本，再发送补充要求。发生版本冲突时，工作台刷新候选并保留输入草稿，用户核对版本后可再次发送。[工作台入口](../../../web/archive/ui/v2/main.js)
 - `POST /api/v1/agents/{agent_id}/turns` 接受可选的 `goal_update: {ticket_id, expected_goal_version}`。它要求启用 dispatch、显式指定已选的主会话并提供文字。原有 HTTP 202 回执继续使用 `run_id`、`session_id` 和 `duplicate`。同键重试按完整请求指纹返回原回执。不同键引用同一旧版本时，后到的事务返回 `409 revision_conflict`。已取消的目标从新请求启动。[HTTP](../../../agent/src/omni/adapters/http.py) · [准入事务](../../../agent/src/omni/adapters/persistence/omniweave_repository.py)
 - `v2_0061` 为同一个公开 Ticket 保存最多 64 个连续的目标版本。新增版本、源消息、路由、授权、旧工作取消和审批撤回在同一事务。Task 投影和 Router 查询只取当前版本，历史对象和账本保留原归属。当前修订按整组受影响处理，重新规划 Worker，分别使用新 Mandate、私有 Session 和工作区。所有版本共享根 Ticket 调用账本。[迁移](../../../agent/src/omni/adapters/persistence/migrations/versions/v0061.py) · [跨版本账本](../../../agent/src/omni/adapters/persistence/omniweave_goals.py)
 - 新 Router 可以在主会话确认追加。新 Worker 等先前执行和租约退出，未知动作、费用与投递回执留在原账本。投影返回 `prior_work: draining | needs_review | null`。已完成的动作核查可解锁调度，旧动作不会自动重发。[调度闸门](../../../agent/src/omni/adapters/persistence/omniweave_repository.py)
@@ -95,7 +95,7 @@ Profile 与 Mandate 批 `5e7baa36` 通过 64 项生产入口与内核专项、59
 
 - `v2_0062` 为每个目标版本保留一个最终交付回执。现有调度器领取确定性的 Router 收尾回合，沿用原主会话和输入消息。收尾回合使用现有 Run、队列与会话租约。计划确认和最终交付分别记录。关闭 dispatch 后，已排队的交付等待恢复，普通对话可继续。[迁移](../../../agent/src/omni/adapters/persistence/migrations/versions/v0062.py) · [归约](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py)
 - 系统等必需 Worker 和可消费邮箱结束，检查动作、计费和投递账本。验证 Worker 获准读取的现行产物需要匹配的读取回执。交付前沿现有对象存储复验内容摘要，提交前在同一事务重验当前目标、证据范围和租约。已核验与缺失项由账本归约为完成、部分完成或未完成。未知结果保留原核查流程。交付消息、Run 终态和回执原子写入。[服务](../../../agent/src/omni/application/omniweave.py)
-- 工作台通过现有会话消息流显示交付与文本产物下载。下载在读取前后复核所有者令牌、主会话、版本和来源。修订前的版次继续保留在审计账本，来源擦除使旧授权退出可下载范围。收尾回合输出结构化工作结论与已登记产物。[HTTP](../../../agent/src/omni/adapters/http_routes/omniweave.py) · [工作台](../../../web/ui/v2/main.js)
+- 工作台通过现有会话消息流显示交付与文本产物下载。下载在读取前后复核所有者令牌、主会话、版本和来源。修订前的版次继续保留在审计账本，来源擦除使旧授权退出可下载范围。收尾回合输出结构化工作结论与已登记产物。[HTTP](../../../agent/src/omni/adapters/http_routes/omniweave.py) · [工作台](../../../web/archive/ui/v2/main.js)
 
 接续目标是消息中的授权证据引用、显式保留未受修订影响的证据，以及外部动作已有明确回执后的检查点续接。Phase 3 用校园助手离线场景验收完整链路。Phase 4–7 依次覆盖长作业与 Watchdog、数字身体、外部事件和发布。发布候选按实际 SHA 执行全量、配对基准、包生命周期、独立机器、真实平台和 24 小时常驻验收。
 

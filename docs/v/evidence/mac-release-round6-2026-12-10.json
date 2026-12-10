@@ -1,0 +1,99 @@
+{
+ "format": "omni-mac-round6-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第六批：修复分支（含四项修复）同源全量复验、失败串行分类、文档链接审计与 Mac 收尾交接文档",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "d824102f73773e8a73fc47286b091c2fe619763f",
+  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
+  "source_change_this_round": false,
+  "environment": "worktree venv 已安装 uv.lock all-extras（av/numpy/onnxruntime）；4 worker"
+ },
+ "full_suite_revalidation": {
+  "command": "PYTEST_XDIST_AUTO_NUM_WORKERS=4 uv run --no-sync pytest -q",
+  "tests": 9476,
+  "passed": 9426,
+  "failed": 34,
+  "errors": 0,
+  "skipped": 16,
+  "seconds": 2385.1,
+  "junit_sha256": "a32b0114ee204fdea384ad6870f094fcbb91d1e317d5bc595bf8b439f84d8909",
+  "log_sha256": "383cd6dc1d8d3d3c6985f6132b639b21a330483428054e7e23a0be21fd47a8fa",
+  "comparison_previous": {
+   "note": "上一轮默认依赖全量 9450 项：9290 passed/102 failed/42 errors；本轮 all-extras 后 9476 项、0 errors",
+   "delta": "新增 26 项（extras 启用媒体/ASR 用例），失败从 102+42 降至 34"
+  },
+  "fixed_items_verified": [
+   "test_v2_isolation_execution（AUTH-05 平台断言）已全绿",
+   "test_workweb_skills（技能切换竞态）已全绿"
+  ]
+ },
+ "serial_failure_classification": {
+  "command": "uv run --no-sync pytest -q -n 0 --lf --last-failed-no-failures=none",
+  "tests": 34,
+  "passed": 7,
+  "failed": 27,
+  "seconds": 71.61,
+  "junit_sha256": "67652a93cae3996f141395a660dc445b409904cc8d9881f7ea8bb38e8037979d",
+  "ui_flakes_passed_serially": [
+   "test_workweb_ui(2)",
+   "test_workweb_directory(1)",
+   "test_v2_skills_ui(1)",
+   "test_workweb_jobs(1)",
+   "test_workweb_people_documents(1)",
+   "test_workweb_review_batches(1)"
+  ],
+  "remaining_platform_families": {
+   "test_updates": 7,
+   "test_installer_scripts": 4,
+   "test_agent_storage": 3,
+   "test_service_registration": 3,
+   "test_shell_tools": 3,
+   "test_files": 2,
+   "test_acceptance": 1,
+   "test_application_storage": 1,
+   "test_archive_project": 1,
+   "test_process_identity": 1,
+   "test_unification": 1,
+   "classification": "Windows 宿主/平台专属族（powershell、C:/Windows 路径、Windows 凭据保护、服务身份、CRLF/更新脚本、POSIX 超时文案）；与候选 D 的 Windows 全量已知失败族一致，Mac 无本分支引入失败"
+  }
+ },
+ "docs_audit": {
+  "project_index_check": {
+   "exit": 0,
+   "output": "modules=65 files=922 routes=524 declared_tools=94"
+  },
+  "task_status_check": {
+   "exit": 0
+  },
+  "relative_links": {
+   "checked": 4081,
+   "missing": 1,
+   "missing_item": "docs/v/STATUS.md → ../../output/acceptance-2026-12-09/ROUND-3-STATUS.md（Windows 原机私有回执，故意不入库）",
+   "fixed": [
+    "WORKWEB_COVERAGE 旧工作台控件 → web/archive/ui/v2/index.html",
+    "OMNIWEAVE 工作台入口/工作台 → web/archive/ui/v2/main.js"
+   ]
+  }
+ },
+ "closeout_doc": {
+  "path": "docs/v/MAC-MINI-CLOSEOUT-2026-12-10.md",
+  "note": "Mac 侧最终交接摘要：候选身份、修复、回执、覆盖、外部欠项与复跑命令"
+ },
+ "coverage": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "note": "本轮把 CORE/DATA/OWA/FAULT/TOOL/BIZ/DOC 可直接映射行升为 pass；剩余 partial 为真实模型/账号/设备、跨平台或需专门注入的场景"
+ },
+ "remaining": [
+  "Windows 干净机/UIA/前台 Worker/真实服务（Windows 集成方）",
+  "Linux X11/Wayland/dbus_next/用户服务（原生 Linux）",
+  "容器构建与运行（本机无 docker 引擎）",
+  "真实模型/账号/设备与真实计费回执",
+  "锁屏/睡眠恢复（睡眠被 IOKit 断言阻止）",
+  "干净机 Gatekeeper/公证（延期范围）",
+  "7 项 UI 负载波动（串行复跑全过）",
+  "GitHub 镜像推送（本机缺凭据）"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit/日志/截图；不入库）"
+}
