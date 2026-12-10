@@ -6,7 +6,7 @@
  "head": "22d40964bac5b574d7366e816f72577c88ffdeba",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
- "stage": "第四批完成：WorkWeb 技能切换确认框竞态修复（Mac 确定性红项）、包重建与预检/安装/浏览器复核；待覆盖台账逐行与外部平台补证",
+ "stage": "第五批完成：固定包 API/AUTH/WEB 边界、SSE 连接/重连、CLI 退出码、占用 fail-closed、保留数据卸载复装与性能复测；待覆盖台账逐行与外部平台补证",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -37,6 +37,11 @@
    "path": "docs/v/evidence/mac-release-round4-2026-12-10.json",
    "sha256": "51b5b0d782615463bc7d1fc670e28a67f52811bafd8951b63cb9778e6fb96d96",
    "scope": "技能切换竞态修复与包重建复核"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round5-2026-12-10.json",
+   "sha256": "91dd23da54d3420f27112cc4a1b49fcc4ed9a750521f28706532c3b8f7e5d76b",
+   "scope": "API/AUTH/WEB 边界与固定包生命周期"
   }
  ],
  "latest_commands": [
@@ -107,6 +112,7 @@
   "在 Mac：uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_isolation_execution.py（修复回归）",
   "在 Windows：uv run --no-sync pytest -q agent/tests/v2/http/test_v2_omniweave_http.py（同源红项复核）",
   "在任意环境：按 coverage.csv 的 next_step 继续未完成行",
-  "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_skills.py（技能切换回归）"
+  "uv run --no-sync pytest -q -n 0 agent/tests/v2/ui/test_workweb_skills.py（技能切换回归）",
+  "bash <private>/round5/api-boundaries.sh（固定包边界回执：鉴权/书签/SSE/占用/退出码）"
  ]
 }

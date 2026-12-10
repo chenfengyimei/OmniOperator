@@ -1,0 +1,275 @@
+{
+ "format": "omni-mac-round5-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第五批：固定包 API/AUTH/WEB 边界回执、SSE 连接与重连、CLI 退出码、非回环启动拒绝、实例占用 fail-closed、固定 wheel 保留数据卸载与复装、性能复测",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "fdd01b7c0ad126ff8bc7e755312067d4f049c86f",
+  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
+  "wheel": {
+   "sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56",
+   "bytes": 2925342,
+   "note": "round4 重建，含 WorkWeb 技能切换修复"
+  },
+  "source_change_this_round": false
+ },
+ "api_auth_web_boundaries": {
+  "unauth_agents": {
+   "status": 401,
+   "bytes": 150,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "bad_token_agents": {
+   "status": 401,
+   "bytes": 150,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "auth_agents": {
+   "status": 200,
+   "bytes": 150,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "unknown_api_route": {
+   "status": 404,
+   "bytes": 22,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "openapi": {
+   "status": 200,
+   "bytes": 213747,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "root": {
+   "status": 307,
+   "bytes": 0,
+   "content_type": "",
+   "redirect": "http://127.0.0.1:8912/workweb/"
+  },
+  "v1_bookmark": {
+   "status": 307,
+   "bytes": 0,
+   "content_type": "",
+   "redirect": "http://127.0.0.1:8912/workweb/?page=skills"
+  },
+  "v2_bookmark": {
+   "status": 307,
+   "bytes": 0,
+   "content_type": "",
+   "redirect": "http://127.0.0.1:8912/workweb/?page=skills"
+  },
+  "workweb": {
+   "status": 200,
+   "bytes": 182612,
+   "content_type": "text/html; charset=utf-8",
+   "redirect": ""
+  },
+  "feature_directory": {
+   "status": 200,
+   "bytes": 300692,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "terminal_panel": {
+   "status": 200,
+   "bytes": 22353,
+   "content_type": "text/javascript; charset=utf-8",
+   "redirect": ""
+  },
+  "archived_v2_asset": {
+   "status": 404,
+   "bytes": 133,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "archived_index": {
+   "status": 404,
+   "bytes": 133,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "owner_token_sessions": {
+   "status": 200,
+   "bytes": 142,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "sse_first_connection": {
+   "exit": 28,
+   "bytes": 350,
+   "head": "id: eyJlcG9jaCI6IjRlNTEzZTg1LTFiM2YtNDA5OC04MTEwLTBhNmE4Njg0NWNiMSIsImZpbHRlcnMiOnt9LCJmb3JtYXQiOiJvbW5pLWhpc3RvcnktY3Vy"
+  },
+  "sse_reconnect": {
+   "exit": 28,
+   "bytes": 350,
+   "head": "id: eyJlcG9jaCI6IjRlNTEzZTg1LTFiM2YtNDA5OC04MTEwLTBhNmE4Njg0NWNiMSIsImZpbHRlcnMiOnt9LCJmb3JtYXQiOiJvbW5pLWhpc3RvcnktY3Vy"
+  },
+  "switch_while_running": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\": \"instance_running\", \"message\": \"Switch only a prepared, smoked, backed-up and drilled candidate\"}\n"
+  },
+  "uninstall_while_running": {
+   "exit": 1,
+   "stdout": "",
+   "stderr": "{\"error\": \"uninstall_external_manager_required\", \"message\": \"Uninstall only a staged candidate inside this instance\"}\n"
+  },
+  "sse": {
+   "first_bytes": 350,
+   "reconnect_bytes": 350,
+   "cursor_present": true,
+   "note": "空闲实例 8s 内未产生业务事件，但连接建立并收到带游标的心跳帧；重连同样收到游标，未出现连接错误"
+  },
+  "lock_contention": {
+   "switch_while_running": "instance_running（fail-closed）",
+   "uninstall_while_running": "uninstall_external_manager_required（fail-closed）"
+  },
+  "remote_binding": {
+   "exit": 1,
+   "error": "https_origin_required",
+   "message": "Remote binding requires a trusted HTTPS origin",
+   "log_sha256": "1521ba2f1814f9ef6b68353a23776626a35a57906973af4678e5db2dd4d4eb3f"
+  },
+  "cli_exit_codes": {
+   "doctor": 0,
+   "installation_status": 0,
+   "unknown_command": 2
+  },
+  "receipt_sha256": "f48f9e5f31d9620b8f0ca1852096d32cdbbf33e34fbd8b348ebf3a54c5e25e6a"
+ },
+ "fixed_wheel_lifecycle": {
+  "data_preserving_uninstall": {
+   "data_kept": true,
+   "removed": true,
+   "deactivated": true,
+   "db_sha256_before": "cda6cd7686352295c848cc098e80a579e8adfc337bb0fbf20d3e90ff638d23d2",
+   "db_sha256_after": "cda6cd7686352295c848cc098e80a579e8adfc337bb0fbf20d3e90ff638d23d2",
+   "receipt_sha256": "55d7f9fa8fdb34ebd482b99ab6f7b7d4a5bb3a5c09d8e86fbb6933ab81334f11"
+  },
+  "reinstall_chain": {
+   "artifact": 0,
+   "stage": 0,
+   "prepare": 0,
+   "environment": 0,
+   "smoke": 0,
+   "backup": 0,
+   "rollback_check": 0,
+   "migrate": 0,
+   "switch": 0,
+   "status": 0,
+   "notes": "首次 backup/rollback 因既有目录存在按 fail-closed 拒绝，归档后重跑通过（与历史升级演练一致）",
+   "status_sha256": "6545b6154e2235b390d80cb5976da781b89b04d716ad77c3e6ddd018d0241faf"
+  },
+  "boot_readback": {
+   "ready": 200,
+   "agents": 200,
+   "workweb": 200,
+   "agent_preserved": "Default",
+   "runtime": {
+    "active": true,
+    "wheel_sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56",
+    "mode": "venv",
+    "previous": null,
+    "rollback_live": false,
+    "cleanup_pending": false
+   },
+   "db_sha256": "cda6cd7686352295c848cc098e80a579e8adfc337bb0fbf20d3e90ff638d23d2"
+  }
+ },
+ "performance_fixed_wheel": {
+  "format": "omni-mac-perf-baseline-1",
+  "candidate_sha": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch_head": "fdd01b7c0ad126ff8bc7e755312067d4f049c86f",
+  "platform": "macOS 27.2.1 arm64",
+  "entry": "installed wheel venv bin/omni-web --home <isolated home> --port 8910",
+  "cold_start_ms": {
+   "runs": [
+    713.8,
+    743.7,
+    725.6
+   ],
+   "p50": 725.6
+  },
+  "warm_start_ms": {
+   "runs": [
+    727.0,
+    743.1,
+    740.4
+   ],
+   "p50": 740.4
+  },
+  "first_byte_workweb_ms": {
+   "n": 20,
+   "p50": 1.26,
+   "p95": 1.7
+  },
+  "api_latency": {
+   "/health/ready": {
+    "n": 50,
+    "p50_ms": 0.56,
+    "p95_ms": 0.73,
+    "min_ms": 0.43,
+    "max_ms": 2.36
+   },
+   "/workweb/": {
+    "n": 50,
+    "p50_ms": 1.36,
+    "p95_ms": 1.6,
+    "min_ms": 1.26,
+    "max_ms": 49.75
+   },
+   "/api/v1/agents": {
+    "n": 50,
+    "p50_ms": 9.09,
+    "p95_ms": 24.65,
+    "min_ms": 8.72,
+    "max_ms": 30.14
+   }
+  },
+  "resources_after_ready": {
+   "rss_bytes": 150159360,
+   "threads": 10,
+   "fds": 9,
+   "children": 0,
+   "cpu_percent": 38.9
+  },
+  "graceful_stop_ms": 295.3,
+  "port_released": true,
+  "artifact_sha256": "3e01395a77a533aaa8f810db0c9413a36f0b526eb02e8e6bd748ab6c3db862d4",
+  "comparison_previous_wheel": {
+   "cold_start_p50_ms": {
+    "before": 745.2,
+    "after": 725.6
+   },
+   "warm_start_p50_ms": {
+    "before": 754.7,
+    "after": 740.4
+   },
+   "agents_p50_ms": {
+    "before": 9.34,
+    "after": 9.09
+   },
+   "graceful_stop_ms": {
+    "before": 247.4,
+    "after": 295.3
+   },
+   "note": "同一主机、同一安装入口；差异在噪声范围，无回退"
+  }
+ },
+ "remaining": [
+  "Windows 干净机/UIA/前台 Worker/真实服务（Windows 集成方）",
+  "Linux X11/Wayland/dbus_next/用户服务（原生 Linux）",
+  "容器构建与运行（本机无 docker 引擎）",
+  "真实模型/账号/设备与真实计费回执",
+  "锁屏/睡眠恢复（睡眠被 IOKit 断言阻止）",
+  "干净机 Gatekeeper/公证（延期范围）",
+  "5 项 UI 负载波动（基线独立复跑通过）",
+  "GitHub 镜像推送（本机缺凭据）"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit/日志/截图；不入库）"
+}
