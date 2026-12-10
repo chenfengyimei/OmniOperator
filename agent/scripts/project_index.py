@@ -42,11 +42,14 @@ def main() -> int:
     documents["FEATURES.md"] = render_features(features)
     for name, value in documents.items():
         path = target / name
-        if not path.is_file() or path.read_text(encoding="utf-8") != value:
+        encoded = value.encode("utf-8")
+        # Compare and write exact bytes: the repository declares LF for Markdown/JSON,
+        # so a Windows text-mode write must not silently reintroduce CRLF.
+        if not path.is_file() or path.read_bytes() != encoded:
             changed.append(name)
             if not args.check:
                 target.mkdir(parents=True, exist_ok=True)
-                path.write_text(value, encoding="utf-8")
+                path.write_bytes(encoded)
     print(
         f"modules={len(index['modules'])} files={len(index['files'])} routes={len(index['endpoints'])} declared_tools={len(index['declared_tools'])}"
     )

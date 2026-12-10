@@ -64,11 +64,13 @@ def main() -> int:
     args = parser.parse_args()
     directory = ROOT / "docs/v"
     ledger = json.loads((directory / "tasks.json").read_text(encoding="utf-8"))
-    output = render_current(ledger, ledger["windows_stage"])
+    output = render_current(ledger, ledger["windows_stage"]).encode("utf-8")
     target = directory / "STATUS.md"
+    # The repository declares LF for Markdown; a Windows text-mode write must not
+    # silently reintroduce CRLF into the generated status page.
     if args.check:
-        return 0 if target.is_file() and target.read_text(encoding="utf-8") == output else 1
-    target.write_text(output, encoding="utf-8")
+        return 0 if target.is_file() and target.read_bytes() == output else 1
+    target.write_bytes(output)
     return 0
 
 
