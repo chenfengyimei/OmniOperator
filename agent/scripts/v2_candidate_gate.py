@@ -9,8 +9,10 @@ The gate accepts two full-suite evidence modes for the ``full_pytest`` check:
   exactly the collected nodes of that scope and the remaining report must contain
   exactly the complement. Both reports must come from a successful execution with
   recorded commands, exit codes, environments and artifact hashes. Platform skips
-  stay visible but only close when a same-source native pass receipt for the exact
-  node exists. A historical full-suite run may be attached as non-authoritative
+  stay visible but only close when the exact node is registered in the explicit
+  platform-skip contract (scope, original reason, allowed platforms, dependency)
+  and a same-source native pass receipt proves it; unknown environment skips fail.
+  A historical full-suite run may be attached as non-authoritative
   evidence for parallel flakiness and is never used to claim a green candidate.
 """
 
@@ -58,12 +60,99 @@ CONFIGS = (
 IGNORED = frozenset({"__pycache__", "node_modules", ".pytest_cache", ".ruff_cache", ".build", ".swiftpm"})
 SHA = re.compile(r"[a-f0-9]{64}")
 MAX_REPORT_BYTES = 32 * 1024 * 1024
-GATE_VERSION = "omni-v2-candidate-gate-code-2"
+GATE_VERSION = "omni-v2-candidate-gate-code-3"
 SINGLE = "single"
 SEGMENTED = "windows_segmented"
 MODES = (SINGLE, SEGMENTED)
 PROVENANCES = ("recorded", "derived_recorded", "official_reconstruction")
 PLATFORM_RECEIPT_FORMAT = "omni-v2-platform-run-1"
+
+# Explicit platform-skip contracts. A skip only closes when the exact node is registered
+# here, the original pytest skip reason still equals the contract reason, the native pass
+# receipt comes from one of the allowed platforms, and any dependency evidence is present.
+# Ordinary tests that skip for unrelated environment reasons are unregistered and fail.
+_MAC_LAUNCHER_TESTS = (
+    "test_backend_uses_the_launchservices_transport_when_selected",
+    "test_cancelled_launch_kills_the_launcher_process",
+    "test_connect_wait_shares_the_callers_deadline",
+    "test_failed_launch_removes_its_private_directory",
+    "test_half_close_keeps_the_response_readable",
+    "test_launch_accepts_validated_peer_and_serves_frames",
+    "test_launch_rejects_a_launcher_that_fails",
+    "test_launch_requires_the_connected_peer_to_be_the_fixed_executable",
+    "test_launch_times_out_when_nothing_connects",
+    "test_natural_exit_releases_the_transport_and_the_directory",
+    "test_terminate_reclaims_a_lingering_helper",
+)
+_MAC_PREFLIGHT_TESTS = (
+    "test_preflight_aligns_the_deployed_runtime_with_the_candidate_wheel",
+    "test_preflight_cli_writes_a_private_report",
+    "test_preflight_distinguishes_mismatch_unreadable_and_missing",
+    "test_preflight_flags_dependency_and_installation_mismatches",
+    "test_preflight_reports_invalid_fixed_installation_as_mismatch",
+    "test_preflight_reports_missing_fixed_helper_with_precondition",
+    "test_preflight_reports_ok_facts_for_a_coherent_candidate",
+    "test_preflight_reports_permission_denial_distinctly",
+)
+_MAC_TRANSPORT_TESTS = (
+    "test_control_round_trip_writes_the_isolated_fixture_and_releases_the_peer",
+    "test_interrupted_holder_reclaims_and_the_rival_is_denied_without_a_frame",
+    "test_peer_exit_after_the_write_frame_keeps_the_outcome_unknown",
+    "test_peer_gone_before_connect_denies_dispatch_without_a_frame",
+    "test_refused_launch_maps_to_native_unavailable_without_dispatching",
+    "test_silent_peer_after_the_write_frame_reports_unknown_timeout",
+)
+PLATFORM_SKIP_ROWS = (
+    *(
+        (
+            f"agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::{name}",
+            "Darwin/POSIX socket transport",
+            ("macos",),
+            None,
+        )
+        for name in _MAC_LAUNCHER_TESTS
+    ),
+    *(
+        (
+            f"agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::{name}",
+            "macOS candidate preflight",
+            ("macos",),
+            None,
+        )
+        for name in _MAC_PREFLIGHT_TESTS
+    ),
+    *(
+        (
+            f"agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::{name}",
+            "Darwin/POSIX socket transport",
+            ("macos",),
+            None,
+        )
+        for name in _MAC_TRANSPORT_TESTS
+    ),
+    (
+        "agent/tests/v2/platforms/linux/test_v2_linux_bus.py::test_message_flag_uses_real_dbus_next_spelling",
+        "could not import 'dbus_next': No module named 'dbus_next'",
+        ("linux",),
+        "dbus_next",
+    ),
+    (
+        "agent/tests/test_filesystem_guard.py::test_directory_relative_cleanup_respects_the_descriptor_base",
+        "POSIX directory descriptors",
+        ("linux", "macos"),
+        None,
+    ),
+    (
+        "agent/tests/v2/core/test_v2_persona_growth.py::test_linked_cache_file_is_rejected",
+        "file symlinks require extra Windows privileges",
+        ("linux", "macos"),
+        None,
+    ),
+)
+PLATFORM_SKIP_CONTRACTS: dict[str, dict[str, object]] = {
+    nodeid: {"reason": reason, "platforms": frozenset(platforms), "dependency": dependency}
+    for nodeid, reason, platforms, dependency in PLATFORM_SKIP_ROWS
+}
 
 
 def _no_links(path: Path) -> None:
@@ -418,13 +507,9 @@ def _segment(folder: Path, report: dict, kind: str, expected: set[str], root: Pa
     }
 
 
-def _allowed_platforms(nodeid: str) -> set[str]:
-    path = nodeid.split("::", 1)[0]
-    if "/platforms/macos/" in path:
-        return {"macos"}
-    if "/platforms/linux/" in path:
-        return {"linux"}
-    return {"macos", "linux"}
+def _platform_contract(nodeid: str) -> dict[str, object] | None:
+    """Return the explicit platform-skip contract for one exact nodeid, or None when unregistered."""
+    return PLATFORM_SKIP_CONTRACTS.get(nodeid)
 
 
 def _receipt_command(command: object, nodes: list[str]) -> None:
@@ -465,11 +550,12 @@ def _receipt_command(command: object, nodes: list[str]) -> None:
 def _platform_skips(
     folder: Path, report: dict, skips: dict[str, dict], source_sha256: str, candidate: dict | None
 ) -> tuple[list[dict], list[str]]:
-    """Close each skipped node only with a same-source native pass receipt; list the rest honestly."""
+    """Close a skipped node only when an explicit contract registers it and its receipt proves it."""
     entries = report.get("platform_skip_evidence", [])
     if not isinstance(entries, list):
         raise ValueError("invalid_platform_skip_evidence")
     proven: dict[str, dict] = {}
+    handled: set[str] = set()
     blockers: list[str] = []
     for descriptor in entries:
         try:
@@ -539,22 +625,40 @@ def _platform_skips(
             if node in proven:
                 blockers.append(f"platform_skip_duplicate_proof:{node}")
                 continue
-            allowed = _allowed_platforms(node)
-            if platform not in allowed:
-                blockers.append(f"platform_skip_wrong_platform:{node}:{platform}")
+            contract = _platform_contract(node)
+            if contract is None:
+                blockers.append(f"platform_skip_unregistered:{node}")
+                handled.add(node)
                 continue
             message = skips[node]["message"]
-            dependency = re.match(r"could not import '([^']+)':", message)
-            if dependency:
+            if message != contract["reason"]:
+                blockers.append(f"platform_skip_reason_mismatch:{node}")
+                handled.add(node)
+                continue
+            if platform not in contract["platforms"]:
+                blockers.append(f"platform_skip_wrong_platform:{node}:{platform}")
+                handled.add(node)
+                continue
+            dependency = contract["dependency"]
+            imported = re.match(r"could not import '([^']+)':", message)
+            if dependency is None and imported:
+                blockers.append(f"platform_skip_dependency_contract_mismatch:{node}")
+                handled.add(node)
+                continue
+            if dependency is not None:
+                if imported is None or imported.group(1) != dependency:
+                    blockers.append(f"platform_skip_dependency_contract_mismatch:{node}")
+                    handled.add(node)
+                    continue
                 packages = environment.get("packages", {})
-                module = dependency.group(1)
                 listed = (
-                    (packages.get(module) or packages.get(module.replace("_", "-")))
+                    (packages.get(dependency) or packages.get(dependency.replace("_", "-")))
                     if isinstance(packages, dict)
                     else None
                 )
                 if not listed:
-                    blockers.append(f"platform_skip_dependency_unproven:{node}:{module}")
+                    blockers.append(f"platform_skip_dependency_unproven:{node}:{dependency}")
+                    handled.add(node)
                     continue
             proven[node] = {
                 "nodeid": node,
@@ -565,7 +669,7 @@ def _platform_skips(
                 "junit_sha256": receipt["junit"]["sha256"],
             }
     for node in sorted(set(skips) - set(proven)):
-        if not any(blocker.endswith(node) or f":{node}:" in blocker for blocker in blockers):
+        if node not in handled:
             blockers.append(f"platform_skip_unproven:{node}")
     return [proven[node] for node in sorted(proven)], blockers
 
@@ -657,6 +761,7 @@ def _windows_segmented(
         "environment": environment,
         "platform_skips": {
             "total": len(skips),
+            "registered": len(PLATFORM_SKIP_CONTRACTS),
             "proven": len(proven),
             "unresolved": sorted(set(skips) - {entry["nodeid"] for entry in proven}),
             "proofs": proven,
