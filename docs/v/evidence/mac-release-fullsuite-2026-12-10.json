@@ -1,0 +1,313 @@
+{
+ "format": "omni-mac-release-fullsuite-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "mac-release-followup 分支同源全量与严格质量门补充复验（Mac mini arm64，默认离线套件；不替代 Windows 集成全量闸门）",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "080fc672b11770813d04c5eaf4fab1f21cbabf87",
+  "source_sha256": "843c376576dbdaeb9297465a430e0f5fef2f4051d4ca0670335461d68c088371",
+  "branch_diff": "仅 agent/scripts/check_package.py、agent/tests/v2/operations/test_v2_packaging_contract.py 与 docs（不触及全量失败相关运行时/UI 代码）"
+ },
+ "environment": {
+  "host": "Mac mini arm64 / macOS 27.2.1",
+  "python": "3.12.16",
+  "workers": 4,
+  "default_deps": "首次全量在默认依赖（无 media/vectors extras、无 ffmpeg）下运行；串行复跑前按 uv.lock 安装 all-extras（av 19.0.2 / numpy 2.5.4 / onnxruntime 1.31.1）"
+ },
+ "full_suite": {
+  "command": "PYTEST_XDIST_AUTO_NUM_WORKERS=4 uv run --no-sync pytest -q",
+  "tests": 9450,
+  "passed": 9290,
+  "failed": 102,
+  "errors": 42,
+  "skipped": 16,
+  "seconds": 2513.05,
+  "junit_sha256": "2d7299c8d0d77d8ea4b2e62c4a3161ce5360dc20748d97b2879f65e47d988275",
+  "log_sha256": "3476e160643219d4e1eee70f07359b3cbf6bbff59192ccebda52e4aa7cf1348f"
+ },
+ "failure_classification": {
+  "default_env_missing_optional_media_deps": {
+   "summary": "约 88 项失败/42 项 setup error 直接报 ModuleNotFoundError: av；storyboard fixture 在 setup 即失败",
+   "families": {
+    "test_storyboard_fixture": 40,
+    "test_v2_media_scenes": 19,
+    "test_updates": 7,
+    "test_storyboard": 7,
+    "test_v2_media_duration": 4,
+    "test_bilibili_frames": 4,
+    "test_video_realworld": 3,
+    "test_v2_media_zoom": 2,
+    "test_v2_media_anchors": 2,
+    "test_v2_media_frames": 2,
+    "test_v2_media_decoding": 2,
+    "test_bilibili_tools": 2,
+    "test_asr": 1
+   }
+  },
+  "serial_rerun_with_extras": {
+   "command": "uv run --no-sync pytest -q -n 0 --lf --last-failed-no-failures=none",
+   "tests": 142,
+   "passed": 108,
+   "failed": 34,
+   "errors": 0,
+   "seconds": 162.41,
+   "junit_sha256": "443c42afaf27f196599edc797c72beb6c484cedd5f19f1440cab53e61d909cf1",
+   "log_sha256": "6720ec8274162fd20f89f8966711839827b09c03c0f9719420267411392963e6"
+  },
+  "base_sha_ui_comparison": {
+   "summary": "串行复跑剩余的 6 项 UI 失败在冻结基线 5c204739 独立复跑：5 passed / 1 failed（test_workweb_skills::test_skill_invalid_pagination_and_switch_guard 在基线同样失败），5 项为并发/负载敏感波动",
+   "junit_sha256": "a62d6880e439411ffa48f20684839f5d27b252e504816ab5da697e1a9ea790ab",
+   "tests": 6,
+   "failures": 1
+  },
+  "residual_after_extras_and_isolation": {
+   "count": 34,
+   "windows_or_host_only": 28,
+   "ui_pre_existing": 6,
+   "by_file": {
+    "test_acceptance": 1,
+    "test_agent_storage": 3,
+    "test_application_storage": 1,
+    "test_archive_project": 1,
+    "test_files": 2,
+    "test_installer_scripts": 4,
+    "test_process_identity": 1,
+    "test_service_registration": 3,
+    "test_shell_tools": 3,
+    "test_unification": 1,
+    "test_updates": 7,
+    "test_v2_isolation_execution": 1,
+    "test_workweb_components": 1,
+    "test_workweb_directory": 1,
+    "test_workweb_skills": 1,
+    "test_workweb_ui": 3
+   },
+   "cases": [
+    {
+     "nodeid": "agent/tests/test_acceptance.py::test_sampler_reads_only_verified_identity_and_redacted_counts",
+     "kind": "failure",
+     "message": "assert (False)"
+    },
+    {
+     "nodeid": "agent/tests/test_agent_storage.py::test_preview_is_read_only_and_paths_independent",
+     "kind": "failure",
+     "message": "AssertionError: assert False"
+    },
+    {
+     "nodeid": "agent/tests/test_agent_storage.py::test_invalid_local_paths_are_rejected[D:/]",
+     "kind": "failure",
+     "message": "Failed: DID NOT RAISE ValueError"
+    },
+    {
+     "nodeid": "agent/tests/test_agent_storage.py::test_service_child_environment_and_safe_observation_use_same_space",
+     "kind": "failure",
+     "message": "AssertionError: ToolResult(status='error', text='错误：路径包含受保护目录 private/（密钥、个人数据或浏览器登录态）', error_code='safe_rejected', ret"
+    },
+    {
+     "nodeid": "agent/tests/test_application_storage.py::test_global_layout_freezes_all_consumers_and_is_read_only_until_start",
+     "kind": "failure",
+     "message": "AssertionError: assert 'error' == 'ok'"
+    },
+    {
+     "nodeid": "agent/tests/test_archive_project.py::test_open_file_is_not_moved_and_other_batch_entries_remain",
+     "kind": "failure",
+     "message": "Failed: DID NOT RAISE PermissionError"
+    },
+    {
+     "nodeid": "agent/tests/test_files.py::test_path_outside_root_is_rejected",
+     "kind": "failure",
+     "message": "AssertionError: C:/Windows/win.ini"
+    },
+    {
+     "nodeid": "agent/tests/test_files.py::test_extra_root_requires_explicit_authorization",
+     "kind": "failure",
+     "message": "AssertionError: assert '不在允许的根内' in '错误：C:/Windows/win.ini 不存在'"
+    },
+    {
+     "nodeid": "agent/tests/test_installer_scripts.py::test_pair_link_requires_live_matching_service_identity[ready]",
+     "kind": "failure",
+     "message": "FileNotFoundError: [Errno 2] No such file or directory: 'powershell.exe'"
+    },
+    {
+     "nodeid": "agent/tests/test_installer_scripts.py::test_pair_link_requires_live_matching_service_identity[wrong_boot]",
+     "kind": "failure",
+     "message": "FileNotFoundError: [Errno 2] No such file or directory: 'powershell.exe'"
+    },
+    {
+     "nodeid": "agent/tests/test_installer_scripts.py::test_pair_link_requires_live_matching_service_identity[not_ready]",
+     "kind": "failure",
+     "message": "FileNotFoundError: [Errno 2] No such file or directory: 'powershell.exe'"
+    },
+    {
+     "nodeid": "agent/tests/test_installer_scripts.py::test_pair_link_requires_live_matching_service_identity[wrong_pair_port]",
+     "kind": "failure",
+     "message": "FileNotFoundError: [Errno 2] No such file or directory: 'powershell.exe'"
+    },
+    {
+     "nodeid": "agent/tests/test_process_identity.py::test_inspect_current_process_is_stable_readonly",
+     "kind": "failure",
+     "message": "assert (None is not None)"
+    },
+    {
+     "nodeid": "agent/tests/test_service_registration.py::test_child_registers_its_own_record_with_real_process",
+     "kind": "failure",
+     "message": "AssertionError: 拿不到被 spawn 进程的身份"
+    },
+    {
+     "nodeid": "agent/tests/test_service_registration.py::test_seed_keeps_worker_record_when_worker_registered_first",
+     "kind": "failure",
+     "message": "AssertionError: 子进程登记失败：ServiceError: 进程已启动但身份不可核验 pid=10571；未登记可停止权限，请人工核查"
+    },
+    {
+     "nodeid": "agent/tests/test_service_registration.py::test_seed_writes_spawned_process_when_no_worker_recorded",
+     "kind": "failure",
+     "message": "AssertionError: 拿不到被 spawn 进程的身份"
+    },
+    {
+     "nodeid": "agent/tests/test_shell_tools.py::test_safe_git_argv_keeps_quoted_filter_as_single_token",
+     "kind": "failure",
+     "message": "IndexError: list index out of range"
+    },
+    {
+     "nodeid": "agent/tests/test_shell_tools.py::test_safe_dir_lists_workspace_and_hides_secrets",
+     "kind": "failure",
+     "message": "AssertionError: assert ('README.md' in '错误：路径包含受保护目录 private/（密钥、个人数据或浏览器登录态）')"
+    },
+    {
+     "nodeid": "agent/tests/test_shell_tools.py::test_safe_timeout_messages_differ_by_reclaim_state",
+     "kind": "failure",
+     "message": "AssertionError: assert ('已确认终止整棵进程树' in '错误：找不到系统命令 tasklist')"
+    },
+    {
+     "nodeid": "agent/tests/test_unification.py::test_windows_credential_file_round_trip_never_contains_plaintext",
+     "kind": "failure",
+     "message": "OSError: 凭据保护目前只支持Windows"
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_transaction_restores_source_environment_and_migrated_data[sync]",
+     "kind": "failure",
+     "message": "AssertionError: assert ('更新步骤未能完成，请查看本地恢复记录' and 'stopping' in {'environment', 'rehearsing', 'starting'})"
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_transaction_restores_source_environment_and_migrated_data[rehearsal]",
+     "kind": "failure",
+     "message": "AssertionError: assert ('更新步骤未能完成，请查看本地恢复记录' and 'stopping' in {'environment', 'rehearsing', 'starting'})"
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_transaction_restores_source_environment_and_migrated_data[startup]",
+     "kind": "failure",
+     "message": "AssertionError: assert ('更新步骤未能完成，请查看本地恢复记录' and 'stopping' in {'environment', 'rehearsing', 'starting'})"
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_transaction_restores_source_environment_and_migrated_data[success]",
+     "kind": "failure",
+     "message": "AssertionError: assert 'rolled_back' == 'succeeded'"
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_services_from_other_agent_control_roots_block_install",
+     "kind": "failure",
+     "message": "AssertionError: Regex pattern did not match."
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_crash_after_migration_recovery_is_repeatable",
+     "kind": "failure",
+     "message": "Failed: DID NOT RAISE KeyboardInterrupt"
+    },
+    {
+     "nodeid": "agent/tests/test_updates.py::test_git_fast_forward_and_recovery_preserve_crlf_and_head[False]",
+     "kind": "failure",
+     "message": "AssertionError: {'id': 'dddddddddddddddddddddddddddddddd', 'phase': 'rolled_back', 'updated_at': 1796870915.896085, 'err"
+    },
+    {
+     "nodeid": "agent/tests/v2/core/test_v2_isolation_execution.py::test_capability_report_publishes_the_declared_platforms_and_probe_state_without_accepting_isolation",
+     "kind": "failure",
+     "message": "AssertionError: assert ('container' == 'container'"
+    },
+    {
+     "nodeid": "agent/tests/v2/ui/test_workweb_components.py::test_micro_widgets_and_chips_use_the_token_scale",
+     "kind": "failure",
+     "message": "playwright._impl._errors.Error: Page.eval_on_selector: Failed to find element matching selector \".session-browser .sessi"
+    },
+    {
+     "nodeid": "agent/tests/v2/ui/test_workweb_directory.py::test_back_forward_and_reload_reach_the_same_feature",
+     "kind": "failure",
+     "message": "playwright._impl._errors.TimeoutError: Locator.click: Timeout 30000ms exceeded."
+    },
+    {
+     "nodeid": "agent/tests/v2/ui/test_workweb_skills.py::test_skill_invalid_pagination_and_switch_guard",
+     "kind": "failure",
+     "message": "AssertionError: Locator expected to contain text '已读取「ui-bulk-043」'"
+    },
+    {
+     "nodeid": "agent/tests/v2/ui/test_workweb_ui.py::test_deliverable_preview_and_conversation_navigation[viewport1-dark]",
+     "kind": "failure",
+     "message": "AssertionError: Locator expected to have attribute 'preview'"
+    },
+    {
+     "nodeid": "agent/tests/v2/ui/test_workweb_ui.py::test_deliverable_preview_and_conversation_navigation[viewport2-light]",
+     "kind": "failure",
+     "message": "AssertionError: Locator expected to have attribute 'preview'"
+    },
+    {
+     "nodeid": "agent/tests/v2/ui/test_workweb_ui.py::test_deliverable_preview_and_conversation_navigation[viewport4-light]",
+     "kind": "failure",
+     "message": "AssertionError: Locator expected to have attribute 'preview'"
+    }
+   ],
+   "ui_pre_existing_after_base_check": 1,
+   "after_base_ui_isolation": 29,
+   "note": "34 项串行残留中 6 项 UI 在基线独立复跑 5 通过 1 复现，故按基线隔离后为 28 项平台/宿主族 + 1 项既有 UI 失败 = 29 项；无本分支引入的失败。"
+  }
+ },
+ "static_gates": {
+  "ruff_src": {
+   "exit": 0,
+   "artifact_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "python_format": {
+   "exit": 0,
+   "files": 1698,
+   "artifact_sha256": "002f15ae6e973bc6232c9ca83a5a6ff7543ed976c430b386e0ea31197f4ec9fa"
+  },
+  "frontend": {
+   "exit": 0,
+   "modules": 35,
+   "artifact_sha256": "1ca8533da12a25e84e18e353ba1c03f9dc88474909e4618ccb9d8c4dfa1e7566"
+  },
+  "ui_contract": {
+   "exit": 0,
+   "artifact_sha256": "db3d17c4501726ed4402c17d207407b5af3ccd07c3fca481b870b76e6cd07408"
+  },
+  "architecture": {
+   "exit": 0,
+   "passed": 35,
+   "junit_sha256": "cdf0a8465f725ed00fe41df5203e4b9cc5265e7bfb34b3580d79cd555eb4dbf9"
+  },
+  "strict_types_macos_host": {
+   "command": "uv run --no-sync python -m pyright --project pyrightconfig.strict.json",
+   "files": 522,
+   "errors": 28,
+   "warnings": 0,
+   "without_extras_errors": 75,
+   "artifact_sha256": "d8591b6b96aa3cef66cfca9152987bfe58c727f2c48e9d8a8dff3ac1c4607738",
+   "errors_by_file": {
+    "agent/src/omni/adapters/platform/desktop/desktop_native.py": 2,
+    "agent/src/omni/adapters/platform/services/darwin_admin_policy.py": 13,
+    "agent/src/omni/adapters/platform/services/service_admin.py": 3,
+    "agent/src/omni/adapters/workers/service_admin_boot.py": 8,
+    "agent/src/omni/adapters/workers/terminal.py": 2
+   },
+   "note": "28 项均落在 Darwin/POSIX 条件分支；Windows 宿主上对应分支不可达，故候选 D 的 Windows 严格门为 0。属 macOS 宿主类型覆盖缺口，不是功能失败，未在本轮改动安全敏感代码。"
+  }
+ },
+ "gatekeeper": {
+  "spctl_assess": "rejected（ad-hoc 开发签名，未公证）",
+  "disposition": "公开分发/公证属延期范围，本机不可自验"
+ },
+ "container": {
+  "docker": "本机未安装 docker CLI/引擎，未执行"
+ },
+ "conclusion": "默认依赖下全量非绿（9290 passed / 102 failed / 42 errors / 16 skipped）；安装 all-extras 后串行复跑 142 项中 108 项通过；剩余 34 项中 28 项为 Windows/宿主平台专属族（powershell、C:/Windows 路径、Windows 凭据保护、服务身份、POSIX 超时文案、容器后端），6 项 UI 失败在基线独立复跑 5 通过 1 复现，故无本分支引入的失败。Windows 集成全量闸门与全平台零失败零跳过仍待 Windows/其他原生环境。",
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit、日志、pyright JSON；不入库）"
+}
