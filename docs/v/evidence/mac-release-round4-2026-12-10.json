@@ -1,0 +1,141 @@
+{
+ "format": "omni-mac-round4-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第四批：WorkWeb 技能切换确认框竞态缺陷修复（macOS Chromium 红项）、修复后 UI/调用方复验、正式包重建与预检/安装复核",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "22d40964bac5b574d7366e816f72577c88ffdeba",
+  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
+  "source_files": 1992,
+  "fix_commits": [
+   {
+    "sha": "cc7450a36db4a578ab922d85ce4cb31caf29bd53",
+    "summary": "check_package macOS /var 符号链接假红"
+   },
+   {
+    "sha": "f9aa048b8bf0065e0909dd044885e5e9559a4d66",
+    "summary": "AUTH-05 种子用例平台断言跨平台化"
+   },
+   {
+    "sha": "7f5b4c31633f5c1c26f903f5ffa4b68b8248b82d",
+    "summary": "macOS 宿主严格 Pyright 清零"
+   },
+   {
+    "sha": "22d40964bac5b574d7366e816f72577c88ffdeba",
+    "summary": "WorkWeb 技能切换确认框 close 事件竞态修复（取消后迟到 close 覆盖新切换）"
+   }
+  ]
+ },
+ "workweb_skill_switch_fix": {
+  "original_failure": {
+   "nodeid": "agent/tests/v2/ui/test_workweb_skills.py::test_skill_invalid_pagination_and_switch_guard",
+   "repro": "Mac 宿主稳定失败：期望状态『已读取「ui-bulk-0NN」』，实际停留在『新技能草稿…』",
+   "junit_sha256": "d06eaf54067d91de3582bd32749599a49f96f4e426b9a99e2d977ffe53ee8545",
+   "seconds": 21.7,
+   "baseline_comparison": "冻结基线 5c204739 独立复跑同样失败（此前 5/6 UI 波动中唯一可复现项）"
+  },
+  "root_cause": "确认框 close 事件异步派发；取消后若用户/用例很快发起下一次切换，迟到的 close 处理器会执行 revertSkillSelection() 并把新目标清空，confirm 读到空目标后走 newSkillDraft()，状态被覆盖为新技能草稿。Windows/快机事件顺序掩盖了该竞态。",
+  "fix": "取消/关闭按钮与 Esc 均改为同步收口（cancelSkillSwitch：清目标、close、立即回滚选择）；confirm 读取目标后同步清空并应用；移除 close 事件中的状态回滚与 skillSwitchConfirmed 标志。WorkWeb 资源版本串 app.js?v=20261210skills1。",
+  "fix_commit": "22d40964bac5b574d7366e816f72577c88ffdeba",
+  "post_fix": {
+   "skills_file": {
+    "tests": 6,
+    "passed": 6,
+    "seconds": 26.61,
+    "junit_sha256": "424f02a74b35870aaa94379ea9bcf5c2a20f469b3440af94d9eea8c2496b22db"
+   },
+   "callers": {
+    "tests": 8,
+    "passed": 8,
+    "seconds": 11.66,
+    "junit_sha256": "a732d9f03a3139367cc6198d54c7178ad893c5ab3631ff8fdfcb71e39acfb318",
+    "files": [
+     "test_workweb_components.py",
+     "test_workweb_ui.py::test_composer_dock_sends_mode_and_reads_turn_skills"
+    ]
+   },
+   "frontend": {
+    "exit": 0,
+    "modules": 35,
+    "artifact_sha256": "1ca8533da12a25e84e18e353ba1c03f9dc88474909e4618ccb9d8c4dfa1e7566"
+   },
+   "ui_contract": {
+    "exit": 0,
+    "artifact_sha256": "db3d17c4501726ed4402c17d207407b5af3ccd07c3fca481b870b76e6cd07408"
+   }
+  }
+ },
+ "package_revalidation": {
+  "supersedes": "acceptance 回执中的 wheel bfc2895d…（UI 源码变更后需重建；helper/依赖包未变）",
+  "wheel": {
+   "path": "output/wheels-fix/omnioperator-0.1.0-py3-none-any.whl",
+   "sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56",
+   "bytes": 2925342
+  },
+  "check_package": {
+   "assets": 51,
+   "sha256": "15cf2f8cd20e0ac636ede6488ee979020d03e310f10b1012e73df380b4c3ec76",
+   "chains": [
+    "direct wheel",
+    "sdist to wheel",
+    "isolated import"
+   ],
+   "v2": [
+    "packaged assets",
+    "WorkWeb-only UI and bookmark redirection",
+    "isolated fresh schema",
+    "no V1 imports",
+    "clean shutdown"
+   ],
+   "v2_kernel_sha256": "2c9e67b024f6757e53071479b2bf1f5330469615dde2d7a8ed32191c7673dd31",
+   "log_sha256": "14dd7beae52b67ab727b68f3ad1c9785d076712b9846a02cad362e74e9c491cc"
+  },
+  "fresh_installation_check": {
+   "verified": true,
+   "platform": "darwin",
+   "report_sha256": "41411a7d83b3c7d568199dc67aff875cc42549d7059285321068100ee731afe5"
+  },
+  "preflight": {
+   "checks": {
+    "helper_build": "ok",
+    "fixed_helper": "ok",
+    "wheel": "ok",
+    "dependency_bundle": "ok",
+    "installation": "ok",
+    "runtime": "ok"
+   },
+   "pending": [],
+   "sha256": "fefdf336ef1ad2da6f94670ebce149fcfb07048b77afd9e52ac449096c659456"
+  },
+  "install2": {
+   "wheel_sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56",
+   "schema_version": "v2_0074",
+   "mode": "venv"
+  },
+  "packaged_workweb": {
+   "asset_version": "app.js?v=20261210skills1",
+   "receipt_sha256": "005010ad846aa00c39237e4e0f56ce03fcdacf8301368065e7ceb52cd7ea9d12",
+   "browser_smoke_sha256": "d5457c5fee32535d38fdecaaffe4a55fc304ccf1edcfbc71abe9155e68c8d20e",
+   "browser_result": {
+    "status": 200,
+    "title": "OmniOperator · 数字具身智能工作台",
+    "workweb_root": 1,
+    "switch_dialog": 1,
+    "pageerrors": [],
+    "console_errors": []
+   }
+  }
+ },
+ "remaining": [
+  "Windows 干净机/UIA/前台 Worker/真实服务（Windows 集成方）",
+  "Linux X11/Wayland/dbus_next/用户服务（原生 Linux）",
+  "容器构建与运行（本机无 docker 引擎）",
+  "真实模型/账号/设备与真实计费回执",
+  "锁屏/睡眠恢复（睡眠被 IOKit 断言阻止）",
+  "干净机 Gatekeeper/公证（延期范围）",
+  "5 项 UI 负载波动（基线独立复跑通过；修复后本轮未再出现确定性失败）",
+  "GitHub 镜像推送（本机缺凭据/网络超时）"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit/日志/截图；不入库）"
+}

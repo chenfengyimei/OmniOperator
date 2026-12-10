@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`58faaf4093f9e7c7fc440253dc61aad745194f6d7f1df4ce75579093831d6084`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`08fc703f0cda9e08e946d5703399570c16d02747203c8d102f58fbd51b620dd9`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -677,7 +677,7 @@
 |---|---|---:|---|
 | [WorkWeb/ui/administration-pages.js](../../../WorkWeb/ui/administration-pages.js) | V2 | 246 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/api.js](../../../WorkWeb/ui/api.js) | V2 | 2521 | 原生源码、平台脚本或界面资源 |
-| [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js) | V2 | 12647 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/app.js](../../../WorkWeb/ui/app.js) | V2 | 12651 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/bilibili-risk.js](../../../WorkWeb/ui/bilibili-risk.js) | V2 | 96 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/board.css](../../../WorkWeb/ui/board.css) | V2 | 88 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/components.css](../../../WorkWeb/ui/components.css) | V2 | 373 | 原生源码、平台脚本或界面资源 |

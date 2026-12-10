@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "58faaf4093f9e7c7fc440253dc61aad745194f6d7f1df4ce75579093831d6084",
+  "source_sha256": "08fc703f0cda9e08e946d5703399570c16d02747203c8d102f58fbd51b620dd9",
   "modules": [
     {
       "id": "v2-domain",
@@ -765,7 +765,7 @@
         "WorkWeb/ui/workspace-nav.css",
         "WorkWeb/ui/workspace.css"
       ],
-      "lines": 40558,
+      "lines": 40562,
       "dependencies": []
     },
     {
@@ -2530,7 +2530,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 12647,
+      "lines": 12651,
       "imports": [],
       "symbols": [],
       "kind": "asset",
