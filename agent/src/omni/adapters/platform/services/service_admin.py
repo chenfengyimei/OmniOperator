@@ -21,6 +21,10 @@ from omni.domain.service_admin import MAX_FRAME, MAX_REQUESTS, decode, encode, r
 from omni.domain.service_control import start_precondition
 from omni.domain.service_operations import registration_goal, registration_precondition
 
+# Declared as a plain bool so static analysis does not fold the host check to
+# the analyzer's platform and hide the defensive None branches in serve().
+_DARWIN: bool = sys.platform == "darwin"
+
 
 def unknown(code: str) -> dict[str, Any]:
     return {
@@ -284,7 +288,7 @@ def serve(policy: RootServicePolicy) -> int:
     check_path, sync_path = root_path, sync
     administrator: Administrator | None = None
     darwin_commands = None
-    if sys.platform == "darwin":
+    if _DARWIN:
         from omni.adapters.platform.services.darwin_admin_files import protected
         from omni.adapters.platform.services.darwin_admin_files import sync as darwin_sync
         from omni.adapters.platform.services.darwin_admin_policy import DarwinPolicy

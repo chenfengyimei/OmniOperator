@@ -58,20 +58,23 @@ class DarwinPolicy(RootServicePolicy):
         )
         if code != 0 or len(data) > 16384:
             raise error("service_admin_principal_changed")
-        result = plistlib.loads(data)
+        parsed = plistlib.loads(data)
         keys = {"dsAttrTypeStandard:" + key for key in ("UniqueID", "PrimaryGroupID", "NFSHomeDirectory")}
-        if (
-            not isinstance(result, dict)
-            or set(result) != keys
-            or any(
-                not isinstance(value, list) or len(value) != 1 or not isinstance(value[0], str)
-                for value in result.values()
-            )
-        ):
+        if not isinstance(parsed, dict):
             raise error("service_admin_principal_changed")
-        uid, gid, home = (
-            result["dsAttrTypeStandard:" + key][0] for key in ("UniqueID", "PrimaryGroupID", "NFSHomeDirectory")
-        )
+        result = cast(dict[str, object], parsed)
+        if set(result) != keys:
+            raise error("service_admin_principal_changed")
+        values: list[str] = []
+        for key in ("UniqueID", "PrimaryGroupID", "NFSHomeDirectory"):
+            item = result["dsAttrTypeStandard:" + key]
+            if not isinstance(item, list):
+                raise error("service_admin_principal_changed")
+            entries = cast(list[object], item)
+            if len(entries) != 1 or not isinstance(entries[0], str):
+                raise error("service_admin_principal_changed")
+            values.append(entries[0])
+        uid, gid, home = values
         if not uid.isascii() or not uid.isdecimal() or not gid.isascii() or not gid.isdecimal():
             raise error("service_admin_principal_changed")
         identity = (int(uid), int(gid), actor["name"], home)

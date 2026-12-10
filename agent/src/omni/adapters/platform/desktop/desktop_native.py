@@ -343,7 +343,7 @@ def _macos() -> tuple[Record, str, str]:
             session = {"kind": "headless", "identity": None}
         else:
 
-            def value(name: bytes):
+            def value(name: bytes) -> int | None:
                 key = cf.CFStringCreateWithCString(None, name, 0x08000100)
                 if not key:
                     return None
@@ -360,7 +360,7 @@ def _macos() -> tuple[Record, str, str]:
                 )
                 uid = ctypes.c_int(-1)
 
-                def enabled(item):
+                def enabled(item: int | None) -> bool:
                     if not item:
                         return False
                     kind = cf.CFGetTypeID(item)

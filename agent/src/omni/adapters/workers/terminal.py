@@ -303,7 +303,7 @@ def _read() -> Record | None:
 def _session_members(session_id: int) -> list[psutil.Process] | None:
     if sys.platform == "win32":
         return None
-    members = []
+    members: list[psutil.Process] = []
     try:
         for count, process in enumerate(psutil.process_iter(["pid", "create_time", "status"])):
             if count >= 8192:

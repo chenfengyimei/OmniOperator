@@ -68,7 +68,10 @@ def read_owner_file(path: Path, uid: int, maximum: int = 2 * 1024 * 1024) -> byt
                 raise ValueError("private owner JSON required")
             result = stream.read(maximum + 1)
             after = os.fstat(stream.fileno())
-        fields = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+        def fields(info: os.stat_result) -> tuple[int, int, int, int, int]:
+            return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
         current = os.stat(path.name, dir_fd=descriptor, follow_symlinks=False)
         if len(result) != before.st_size or fields(before) != fields(after) or fields(after) != fields(current):
             raise ValueError("source changed")
