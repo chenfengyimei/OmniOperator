@@ -17,6 +17,7 @@ def test_build_gate_keeps_its_v2_checks():
         "node_modules",
         "v2_kernel_sha256",
         "_web/",
+        "expected.resolve()",
     ):
         assert marker in source, f"check_package.py lost V2 check: {marker}"
 

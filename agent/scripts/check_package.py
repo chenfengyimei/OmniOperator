@@ -71,7 +71,9 @@ from fastapi.testclient import TestClient
 from omni.composition.http import http_app, web_assets, workweb_assets
 async def check():
     expected = Path(sys.argv[1]) / 'omni/web_assets'
-    assert web_assets() == expected
+    # macOS resolves /var to /private/var; canonicalize so a symlinked TMPDIR
+    # does not turn the packaged-asset identity check into a platform false red.
+    assert web_assets() == expected.resolve()
     assert (expected / 'ui/workweb/index.html').is_file()
     assert not (expected / 'ui/v2').exists() and not (expected / 'index.html').exists()
     instance = await open_instance(Path(sys.argv[1]) / 'isolated-v2-home')
