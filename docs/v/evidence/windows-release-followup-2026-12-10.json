@@ -223,7 +223,7 @@
   },
   "correction_receipt": {
    "path": "docs/v/evidence/windows-ledger-correction-2026-12-10.json",
-   "sha256": "67d7796e5a96586a3587b05e53a92035517928dfc416c583205b1ad7ca8034cd",
+   "sha256": "28513f5466077baa321dceb43ec481edcc6d6332d62e06435a506c217430eec3",
    "corrects": ["tested_sha 逐行归属", "fullsuite 9450 默认依赖运行与 round12 9478 最终全量的归属", "文档级 stale/串号哈希引用", "CSV CRLF/LF 字节形式", "证据索引缺口"]
   },
   "doc_hashes_verified": "交付/收尾文档 25 处 evidence 哈希引用全部与当前字节一致（CSV 行同时登记 CRLF 与 LF 两种口径）"

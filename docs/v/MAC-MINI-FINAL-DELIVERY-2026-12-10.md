@@ -72,7 +72,7 @@
 | [mac-release-round19-2026-12-10.json](evidence/mac-release-round19-2026-12-10.json) | `fa50f94502dacb1163443db763210e1bcc1ca5926f39c9ae5ee84e4d37e7db20` |
 | [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | `40e8c3a592c41cead598e3ac5b5d41955f3c183053582a7cc7d5dc0c188a5650`（Mac 保存 CRLF 字节；Git/LF 归档为 `ad007e9713c42185c0bb698fe316ab05055ff11ec22e56e8d3917bcc6d85ff4b`） |
 | [release-ledger-corrected-2026-12-10.csv](evidence/release-ledger-corrected-2026-12-10.csv) | `224aeb70d1c8a414ac6c8568dbea58bfeeb1e3cb96a3e2dd96ccc0f6c6b58f22`（校正后台账，192 行逐项证据归属） |
-| [windows-ledger-correction-2026-12-10.json](evidence/windows-ledger-correction-2026-12-10.json) | `67d7796e5a96586a3587b05e53a92035517928dfc416c583205b1ad7ca8034cd`（校正回执：归属、哈希引用、字节形式与全量数字勘误） |
+| [windows-ledger-correction-2026-12-10.json](evidence/windows-ledger-correction-2026-12-10.json) | `28513f5466077baa321dceb43ec481edcc6d6332d62e06435a506c217430eec3`（校正回执：归属、哈希引用、字节形式与全量数字勘误） |
 
 原始 JUnit、日志、pyright JSON、截图、诊断包与小卷镜像留在本机私有目录 `temp/build/mac-release-2026-12-10/`（不入库）。
 
