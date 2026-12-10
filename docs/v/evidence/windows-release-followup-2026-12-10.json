@@ -465,7 +465,16 @@
    "proactive_rules_present": true
   },
   "junit": "business-ui.xml",
-  "junit_sha256": "4278e1709279c7ddb1e2bcc8a7e850dd00ceaac6325f619cc167c78bf5c2a9e9"
+  "junit_sha256": "4278e1709279c7ddb1e2bcc8a7e850dd00ceaac6325f619cc167c78bf5c2a9e9",
+  "summary": {
+   "tests": 14,
+   "passed": 14,
+   "failed": 0,
+   "errors": 0,
+   "skipped": 0,
+   "seconds": 132.6,
+   "junit_sha256": "4278e1709279c7ddb1e2bcc8a7e850dd00ceaac6325f619cc167c78bf5c2a9e9"
+  }
  },
  "full_suite": {
   "tests": 9495,
