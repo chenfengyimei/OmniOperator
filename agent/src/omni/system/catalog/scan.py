@@ -46,7 +46,7 @@ def source_files(root: Path) -> list[Path]:
             ):
                 raise ValueError("源码包含链接或超大文件")
             files.append(path)
-    files = sorted(set(files))
+    files = sorted(set(files), key=lambda path: path.relative_to(root).as_posix())
     if not files or len(files) > MAX_FILES:
         raise ValueError("源码不存在或文件数超过索引上限")
     return files

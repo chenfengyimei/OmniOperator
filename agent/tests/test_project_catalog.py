@@ -71,6 +71,23 @@ def test_repository_sources_have_unique_owners_and_resolvable_flows():
     assert all(step["line"] for flow in result["flows"] for step in flow["steps"])
 
 
+def test_source_inventory_order_is_relative_posix_and_independent_of_walk_order(tmp_path, monkeypatch):
+    from omni.system.catalog.scan import source_files
+
+    relative = [path.relative_to(PROJECT_ROOT).as_posix() for path in source_files(PROJECT_ROOT)]
+    assert relative == sorted(relative)
+    assert [row["path"] for row in build_index()["files"]] == sorted(row["path"] for row in build_index()["files"])
+
+    source = tmp_path / "src/omni"
+    source.mkdir(parents=True)
+    for name in ("zeta.py", "alpha.py", "middle.py"):
+        (source / name).write_text(f"def {name.removesuffix('.py')}(): pass\n", encoding="utf-8")
+    baseline = build_index(tmp_path)
+    walk = Path.rglob
+    monkeypatch.setattr(Path, "rglob", lambda self, pattern: iter(reversed(list(walk(self, pattern)))))
+    assert build_index(tmp_path) == baseline
+
+
 def test_native_source_index_tracks_swift_c_headers_and_ignores_compiler_caches(tmp_path):
     root = tmp_path / "agent/src/omni/adapters/workers/macos"
     root.mkdir(parents=True)

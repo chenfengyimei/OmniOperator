@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`27c7ae15319bd219d100237a490b37ef1e3cd506b6e54720f0aa273acef3cb3b`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -381,7 +381,7 @@
 | [agent/src/omni/adapters/persistence/migrations/versions/v0073.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0073.py) | V2 | 114 | Paired remote runner machines and authoritative control-side dispatch records. |
 | [agent/src/omni/adapters/persistence/migrations/versions/v0074.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0074.py) | V2 | 90 | Engineering-split Worker checkouts and pending patch bindings (DEV-05.1/05.3). |
 | [agent/src/omni/adapters/persistence/object_gc.py](../../../agent/src/omni/adapters/persistence/object_gc.py) | V2 | 248 | Exclusive plan/apply collection; commit unreferenced metadata before unlinking files. |
-| [agent/src/omni/adapters/persistence/object_inventory.py](../../../agent/src/omni/adapters/persistence/object_inventory.py) | V2 | 129 | Offline object registry snapshots and bounded physical inventory validation. |
+| [agent/src/omni/adapters/persistence/object_inventory.py](../../../agent/src/omni/adapters/persistence/object_inventory.py) | V2 | 132 | Offline object registry snapshots and bounded physical inventory validation. |
 | [agent/src/omni/adapters/persistence/object_repository.py](../../../agent/src/omni/adapters/persistence/object_repository.py) | V2 | 233 | Object metadata, pins and real foreign-key references; never touches files. |
 | [agent/src/omni/adapters/persistence/offline_plans.py](../../../agent/src/omni/adapters/persistence/offline_plans.py) | V2 | 190 | Exclusive reviewed maintenance plans; domain callbacks own eligibility and transactional progress. |
 | [agent/src/omni/adapters/persistence/omniweave_artifacts.py](../../../agent/src/omni/adapters/persistence/omniweave_artifacts.py) | V2 | 414 | Versioned objects and explicit reader grants scoped to a Worker plan. |
@@ -419,7 +419,7 @@
 | [agent/src/omni/adapters/persistence/session_search_repository.py](../../../agent/src/omni/adapters/persistence/session_search_repository.py) | V2 | 276 | Bounded read-only history recall over the shared session/message store. |
 | [agent/src/omni/adapters/persistence/skill_repository.py](../../../agent/src/omni/adapters/persistence/skill_repository.py) | V2 | 476 | Immutable skill versions, review state and per-run bindings; no package or filesystem access. |
 | [agent/src/omni/adapters/persistence/sqlalchemy_access.py](../../../agent/src/omni/adapters/persistence/sqlalchemy_access.py) | V2 | 33 | Shared SQLAlchemy SQLite transaction setup for the actor and exclusive offline migration. |
-| [agent/src/omni/adapters/persistence/sqlite_access.py](../../../agent/src/omni/adapters/persistence/sqlite_access.py) | V2 | 32 | Owned SQLite connections for offline inspection, backup and restore only. |
+| [agent/src/omni/adapters/persistence/sqlite_access.py](../../../agent/src/omni/adapters/persistence/sqlite_access.py) | V2 | 64 | Owned SQLite connections for offline inspection, backup and restore only. |
 | [agent/src/omni/adapters/persistence/task_plan_repository.py](../../../agent/src/omni/adapters/persistence/task_plan_repository.py) | V2 | 174 | Session engineering plans and their revisioned persistence. |
 | [agent/src/omni/adapters/persistence/terminal_repository.py](../../../agent/src/omni/adapters/persistence/terminal_repository.py) | V2 | 328 | Terminal intent transactions and immutable metadata receipts; never opens a native process or stores terminal bodies. |
 | [agent/src/omni/adapters/persistence/terminal_review_repository.py](../../../agent/src/omni/adapters/persistence/terminal_review_repository.py) | V2 | 238 | Append owner observations and erasable evidence; terminal receipts and native lifecycle remain unchanged. |

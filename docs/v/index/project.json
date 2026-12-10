@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5",
+  "source_sha256": "27c7ae15319bd219d100237a490b37ef1e3cd506b6e54720f0aa273acef3cb3b",
   "modules": [
     {
       "id": "v2-domain",
@@ -621,7 +621,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88514,
+      "lines": 88549,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -26159,7 +26159,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.object_inventory",
-      "lines": 129,
+      "lines": 132,
       "imports": [
         "omni.adapters.object_store",
         "omni.adapters.persistence.sqlite_access",
@@ -26181,7 +26181,7 @@
         },
         {
           "name": "signature",
-          "line": 59,
+          "line": 62,
           "kind": "function",
           "parameters": [
             "root",
@@ -26194,7 +26194,7 @@
         },
         {
           "name": "physical_keys",
-          "line": 82,
+          "line": 85,
           "kind": "function",
           "parameters": [
             "root"
@@ -26205,7 +26205,7 @@
         },
         {
           "name": "verify_objects",
-          "line": 120,
+          "line": 123,
           "kind": "function",
           "parameters": [
             "database",
@@ -33877,14 +33877,27 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.sqlite_access",
-      "lines": 32,
+      "lines": 64,
       "imports": [
         "omni.domain.contracts"
       ],
       "symbols": [
         {
+          "name": "sqlite_business_error",
+          "line": 19,
+          "kind": "function",
+          "parameters": [
+            "exc",
+            "message"
+          ],
+          "annotations": {
+            "exc": "sqlite3.Error",
+            "message": "str"
+          }
+        },
+        {
           "name": "sqlite_connection",
-          "line": 14,
+          "line": 46,
           "kind": "function",
           "parameters": [
             "path",
