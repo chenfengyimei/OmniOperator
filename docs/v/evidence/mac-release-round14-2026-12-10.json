@@ -1,0 +1,44 @@
+{
+ "format": "omni-mac-round14-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十四批：174 项功能目录逐项登记与 OpenAPI/页面组可达性核对（WEB-03）",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570"
+  }
+ },
+ "feature_registry": {
+  "source": "WorkWeb/ui/feature-directory.json（v38 174 项）",
+  "count": 174,
+  "groups": 8,
+  "off_page_domains": 7,
+  "group_reachable": 174,
+  "http_contracts": 161,
+  "openapi_matched": 161,
+  "unmatched_contracts": 0,
+  "openapi_paths": 250,
+  "artifact": "docs/v/evidence/mac-release-feature-registry-2026-12-10.json",
+  "artifact_sha256": "138de34084ee0fcd05e1a32c250642838790142a4a043723afcecc306f313295",
+  "note": "每项登记 id/分组/入口/目标/契约类型与方法路径/OpenAPI 匹配；161 条 HTTP 合同全部命中实际 OpenAPI 模板路径，页面组与页外域均可归属，0 未匹配、0 不可达。"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "bd87b701c0d4c7d43195201c0f9fd4cc0931d9567d4b6ab751550a3a17ed4b5f",
+  "rows": 192,
+  "status_counts": {
+   "pass": 144,
+   "partial": 25,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实账号/设备、逐页交互登记、软键盘/长中文/滚动锚点、跨平台、24h 采样、真实模型、磁盘压力等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}

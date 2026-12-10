@@ -1,0 +1,2797 @@
+{
+ "format": "omni-mac-feature-registry-1",
+ "candidate": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+ "count": 174,
+ "openapi_paths": 250,
+ "group_reachable": 174,
+ "http_contracts": 161,
+ "openapi_matched": 161,
+ "unmatched_contracts": [],
+ "unreachable_groups": [],
+ "features": [
+  {
+   "id": "chat.send",
+   "name": "发送消息并发起回合",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 输入框",
+   "anchor": "#feature=chat.send",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/turns",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "sessions.rename",
+   "name": "会话重命名",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "侧栏会话 → 会话行标题",
+   "anchor": "#feature=sessions.rename",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/sessions/{session_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.stop",
+   "name": "停止当前运行",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 运行状态",
+   "anchor": "#feature=chat.stop",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/cancel",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.mode",
+   "name": "选择发送模式",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 输入框模式选择",
+   "anchor": "#feature=chat.mode",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/turns",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.turn_skills",
+   "name": "选择本轮技能",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 输入框技能多选",
+   "anchor": "#feature=chat.turn_skills",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/skills/available",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.images",
+   "name": "上传会话截图",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 输入框附件",
+   "anchor": "#feature=chat.images",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/images",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.goal",
+   "name": "修订会话目标",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 目标选择",
+   "anchor": "#feature=chat.goal",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/turns",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.approvals",
+   "name": "处理动作审批",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 待决定事项",
+   "anchor": "#feature=chat.approvals",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/approvals",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.clarifications",
+   "name": "回答澄清请求",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 待决定事项",
+   "anchor": "#feature=chat.clarifications",
+   "actions": 3,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/clarifications",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.action_review",
+   "name": "动作核查与证据历史",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话与协作 → 动作核查",
+   "anchor": "#feature=chat.action_review",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/action-reviews",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.context",
+   "name": "会话上下文与常量",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话 → 上下文",
+   "anchor": "#feature=chat.context",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/context-overview",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.run_context",
+   "name": "单次运行上下文与实时输出",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话 → 运行详情",
+   "anchor": "#feature=chat.run_context",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/context",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.sessions",
+   "name": "浏览与切换会话",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "左侧 → 会话列表",
+   "anchor": "#feature=chat.sessions",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/sessions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.messages",
+   "name": "读取会话消息",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 消息列表",
+   "anchor": "#feature=chat.messages",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.export",
+   "name": "导出已载入消息",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话列表 → 会话操作 → 导出",
+   "anchor": "#feature=chat.export",
+   "actions": 1,
+   "contract": {
+    "type": "local",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "chat.history_paging",
+   "name": "翻页读取更早历史",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话 → 历史",
+   "anchor": "#feature=chat.history_paging",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/messages",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.erase",
+   "name": "擦除消息",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话 → 消息详情",
+   "anchor": "#feature=chat.erase",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/messages/{message_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.queue",
+   "name": "输入队列",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 输入队列",
+   "anchor": "#feature=chat.queue",
+   "actions": 1,
+   "contract": {
+    "type": "local",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "chat.omniweave_main",
+   "name": "主会话编排绑定",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 编排条",
+   "anchor": "#feature=chat.omniweave_main",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/omniweave/main-session",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.omniweave_tickets",
+   "name": "Ticket 任务与归属",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "协作 → Ticket 任务",
+   "anchor": "#feature=chat.omniweave_tickets",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/tickets",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.omniweave_ticket_options",
+   "name": "Ticket 选项与目标版本",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "协作 → Ticket 历史",
+   "anchor": "#feature=chat.omniweave_ticket_options",
+   "actions": 5,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/ticket-options",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.artifacts",
+   "name": "交付物版本与分享",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "右侧 → 交付物",
+   "anchor": "#feature=chat.artifacts",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/omniweave/sessions/{session_id}/artifacts/{artifact_id}/content",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.runs",
+   "name": "运行列表与事件",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工作进展 → 运行",
+   "anchor": "#feature=chat.runs",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.run_snapshots",
+   "name": "运行配置与技能快照",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工作进展 → 运行快照",
+   "anchor": "#feature=chat.run_snapshots",
+   "actions": 3,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/configuration",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.delegations",
+   "name": "委派关系",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "Worker → 委派",
+   "anchor": "#feature=chat.delegations",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/delegations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.todos",
+   "name": "会话任务清单",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "任务 → 待办",
+   "anchor": "#feature=chat.todos",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/todos",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.event_stream",
+   "name": "事件流",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工作进展 → 运行",
+   "anchor": "#feature=chat.event_stream",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/events/stream",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.summaries",
+   "name": "会话摘要",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话 → 上下文",
+   "anchor": "#feature=chat.summaries",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/summaries/{summary_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "chat.captures",
+   "name": "会话截图捕获",
+   "group": "conversation",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "会话 → 图像",
+   "anchor": "#feature=chat.captures",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/sessions/{session_id}/captures",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.list",
+   "name": "浏览长期记忆",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/memory",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.create",
+   "name": "写入长期记忆",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.create",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/memory",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.search",
+   "name": "搜索记忆",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.search",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/memory",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.delete",
+   "name": "删除记忆",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.delete",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/memory/{memory_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.revisions",
+   "name": "记忆修订历史",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.revisions",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/memory/{memory_id}/revisions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.decay",
+   "name": "记忆衰减预览",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.decay",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/memory/decay",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.semantics",
+   "name": "语义关联与降级",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.semantics",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/memory/semantics",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.organization",
+   "name": "记忆整理批次",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 长期记忆",
+   "anchor": "#feature=memory.organization",
+   "actions": 5,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/memory/organizations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "memory.reviews",
+   "name": "记忆评审候选",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 记忆评审",
+   "anchor": "#feature=memory.reviews",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/memory/reviews",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.list",
+   "name": "浏览来源资料",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/documents",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.create",
+   "name": "新建来源资料",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.create",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/documents",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.import",
+   "name": "导入文本资料",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.import",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/documents/import",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.search",
+   "name": "检索来源资料",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.search",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/documents/search",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.update",
+   "name": "修改来源资料",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.update",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/documents/{document_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.history",
+   "name": "资料版本历史与对比",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.history",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/documents/{document_id}/revisions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.index",
+   "name": "重建资料索引",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.index",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/documents/{document_id}/indexes",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "documents.delete",
+   "name": "删除来源资料",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 来源资料",
+   "anchor": "#feature=documents.delete",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/documents/{document_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "reflections.list",
+   "name": "反思信笺",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 反思与学习",
+   "anchor": "#feature=reflections.list",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/reflections",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "reflections.decide",
+   "name": "反思候选决定",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 反思与学习",
+   "anchor": "#feature=reflections.decide",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/reflections/candidates/{candidate_id}/decision",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "people.list",
+   "name": "人物档案列表",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人物档案",
+   "anchor": "#feature=people.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/people",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "people.owner",
+   "name": "查看所有者档案",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 人物与账号",
+   "anchor": "#feature=people.owner",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/people/owner",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "people.profile",
+   "name": "人物档案编辑",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人物档案",
+   "anchor": "#feature=people.profile",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/people/{person_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "people.accounts",
+   "name": "人物账号关联",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人物档案",
+   "anchor": "#feature=people.accounts",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/people/{person_id}/accounts",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "people.documents",
+   "name": "人物常驻文档",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人物档案",
+   "anchor": "#feature=people.documents",
+   "actions": 3,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/people/{person_id}/documents/{kind}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "people.erase",
+   "name": "解除关联与擦除",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人物档案",
+   "anchor": "#feature=people.erase",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/people/{person_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "persona_growth.view",
+   "name": "人格成长派生",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人格成长",
+   "anchor": "#feature=persona_growth.view",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/persona-growth",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "persona_growth.rebuild",
+   "name": "重建人格派生",
+   "group": "knowledge",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "知识与人物 → 人格成长",
+   "anchor": "#feature=persona_growth.rebuild",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/persona-growth/rebuild",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "objects.upload",
+   "name": "上传对象",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "文件与媒体 → 对象",
+   "anchor": "#feature=objects.upload",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/objects",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "objects.list",
+   "name": "对象列表",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "文件与媒体 → 对象",
+   "anchor": "#feature=objects.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/objects",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "objects.read",
+   "name": "读取对象内容",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "文件与媒体 → 对象",
+   "anchor": "#feature=objects.read",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/objects/{object_id}/content",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "objects.pin",
+   "name": "固定对象",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "文件与媒体 → 对象",
+   "anchor": "#feature=objects.pin",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/objects/{object_id}/pin",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.upload",
+   "name": "上传媒体素材",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.upload",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/media/uploads",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.sources",
+   "name": "媒体来源登记",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.sources",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/media/sources",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.jobs",
+   "name": "媒体作业与取消",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.jobs",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/media/sources/{source_id}/jobs",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.transcripts",
+   "name": "转写与字幕窗口",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.transcripts",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/media/transcripts/{transcript_id}/window",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.frames",
+   "name": "抽帧与分镜",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.frames",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/media/frames/{frames_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.processor",
+   "name": "媒体处理器探测",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.processor",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/media/processor/probe",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "media.delete_source",
+   "name": "删除媒体来源",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 媒体",
+   "anchor": "#feature=media.delete_source",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/media/sources/{source_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "file_tools.read",
+   "name": "读取工作区文件",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "missing_contract",
+   "target": "文件与媒体 → 工作区文件",
+   "anchor": "#feature=file_tools.read",
+   "actions": 1,
+   "contract": {
+    "type": "roundtrip",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "file_tools.write",
+   "name": "写入工作区文件",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "missing_contract",
+   "target": "文件与媒体 → 工作区文件",
+   "anchor": "#feature=file_tools.write",
+   "actions": 1,
+   "contract": {
+    "type": "roundtrip",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "file_tools.search",
+   "name": "搜索工作区文件",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "missing_contract",
+   "target": "文件与媒体 → 工作区文件",
+   "anchor": "#feature=file_tools.search",
+   "actions": 1,
+   "contract": {
+    "type": "roundtrip",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "browser.navigate",
+   "name": "受管浏览器导航",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "missing_contract",
+   "target": "工具与扩展 → 受管浏览器",
+   "anchor": "#feature=browser.navigate",
+   "actions": 1,
+   "contract": {
+    "type": "roundtrip",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "browser.act",
+   "name": "受管浏览器操作",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "missing_contract",
+   "target": "工具与扩展 → 受管浏览器",
+   "anchor": "#feature=browser.act",
+   "actions": 1,
+   "contract": {
+    "type": "roundtrip",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "vision.input",
+   "name": "视觉输入与运行图像",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "文件与媒体 → 视觉输入",
+   "anchor": "#feature=vision.input",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/images",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "vision.subagent",
+   "name": "视觉子代理",
+   "group": "files",
+   "group_reachable": true,
+   "reach": "missing_contract",
+   "target": "文件与媒体 → 视觉子代理",
+   "anchor": "#feature=vision.subagent",
+   "actions": 1,
+   "contract": {
+    "type": "roundtrip",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "skills.list",
+   "name": "文本技能列表",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/skills",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.create",
+   "name": "新建文本技能",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.create",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/skills",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.import",
+   "name": "导入文本技能",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.import",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/skills/import",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.enable",
+   "name": "文本技能启用",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.enable",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/state",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.disable",
+   "name": "文本技能停用与归档",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.disable",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/state",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.rollback",
+   "name": "文本技能回滚",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.rollback",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/rollback",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.export",
+   "name": "文本技能导出",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.export",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/export",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.history",
+   "name": "文本技能修订历史",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.history",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/skills/{skill_id}/history",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "skills.available",
+   "name": "可选技能目录",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 文本技能",
+   "anchor": "#feature=skills.available",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/skills/available",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "extensions.list",
+   "name": "可信插件列表",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "readonly",
+   "target": "工具与扩展 → 可信插件",
+   "anchor": "#feature=extensions.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/extensions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "extensions.register",
+   "name": "登记本地插件",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 可信插件",
+   "anchor": "#feature=extensions.register",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/extensions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "extensions.market",
+   "name": "插件市场目录",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 可信插件",
+   "anchor": "#feature=extensions.market",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/extensions/market",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "extensions.authorize",
+   "name": "插件工具授权",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 可信插件",
+   "anchor": "#feature=extensions.authorize",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/authorization",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "extensions.disable",
+   "name": "停用插件",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 可信插件",
+   "anchor": "#feature=extensions.disable",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/disable",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "extensions.actions",
+   "name": "插件动作与产物",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → 可信插件",
+   "anchor": "#feature=extensions.actions",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/extensions/{extension_id}/actions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.servers",
+   "name": "MCP 服务状态",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "readonly",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.servers",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.configure",
+   "name": "MCP 配置",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.configure",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.connect",
+   "name": "连接、断开与重置",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.connect",
+   "actions": 3,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/connect",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.catalog",
+   "name": "MCP 工具目录",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.catalog",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/catalog",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.authorize_tool",
+   "name": "MCP 单工具授权",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.authorize_tool",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/tools/{tool_id}/authorization",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.authorize_batch",
+   "name": "批量保存 MCP 工具授权",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → MCP 服务器 → 工具授权",
+   "anchor": "#feature=mcp.authorize_batch",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/authorization",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.oauth",
+   "name": "OAuth 授权回环",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.oauth",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/oauth/start",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "mcp.calls",
+   "name": "MCP 调用记录与健康",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=mcp.calls",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/mcp/servers/{config_id}/calls",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.list",
+   "name": "计划列表",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/schedules",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.create_daily",
+   "name": "新建每日计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.create_daily",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/schedules",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.create_interval",
+   "name": "新建间隔计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.create_interval",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/schedules",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.create_once",
+   "name": "新建一次性计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.create_once",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/schedules",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.create_cron",
+   "name": "新建自定义 Cron 计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.create_cron",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/schedules",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.update",
+   "name": "编辑计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.update",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.toggle",
+   "name": "启停计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.toggle",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.archive",
+   "name": "删除与归档计划",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.archive",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.history",
+   "name": "计划发生记录",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.history",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/occurrences",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "schedules.review",
+   "name": "计划核查与取消发生",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 计划",
+   "anchor": "#feature=schedules.review",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/schedules/{schedule_id}/review",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "rules.proactive",
+   "name": "计划与 QQ 主动规则",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → 计划 → 主动规则",
+   "anchor": "#feature=rules.proactive",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/omniweave/rules",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.channels",
+   "name": "投递渠道",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "readonly",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.channels",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/deliveries/channels",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.create",
+   "name": "发起投递",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.create",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/deliveries",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.decide",
+   "name": "逐次投递决定",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.decide",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/decision",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.cancel",
+   "name": "取消投递",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.cancel",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/cancel",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.attempts",
+   "name": "投递尝试与回执",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.attempts",
+   "actions": 3,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/deliveries",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.review",
+   "name": "核查未知投递",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.review",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}/review",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "deliveries.archive",
+   "name": "归档投递",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → 投递",
+   "anchor": "#feature=deliveries.archive",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/deliveries/{delivery_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "qq.bindings",
+   "name": "QQ 绑定与状态",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → QQ",
+   "anchor": "#feature=qq.bindings",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/qq/bindings",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "qq.send",
+   "name": "QQ 发送草稿",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → QQ",
+   "anchor": "#feature=qq.send",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/deliveries",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "bilibili.profiles",
+   "name": "B 站账号与配置",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → B 站",
+   "anchor": "#feature=bilibili.profiles",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/bilibili/profiles/{config_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "bilibili.read",
+   "name": "B 站读取",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → B 站",
+   "anchor": "#feature=bilibili.read",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/bilibili/read",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "bilibili.publish",
+   "name": "B 站拟稿与发表",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → B 站",
+   "anchor": "#feature=bilibili.publish",
+   "actions": 3,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/bilibili/publications",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "bilibili.risk",
+   "name": "风险暂停与恢复",
+   "group": "channels",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "渠道与自动化 → B 站",
+   "anchor": "#feature=bilibili.risk",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/bilibili/risk/{config_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "android.access",
+   "name": "安卓探测与授权",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 安卓",
+   "anchor": "#feature=android.access",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/android/probe",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "android.observe",
+   "name": "安卓观察与截图",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 安卓",
+   "anchor": "#feature=android.observe",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/observe",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "android.act",
+   "name": "安卓动作与输入",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 安卓",
+   "anchor": "#feature=android.act",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/android/actions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "android.unicode",
+   "name": "安卓 Unicode 配置",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 安卓",
+   "anchor": "#feature=android.unicode",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/unicode",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "android.revoke",
+   "name": "安卓撤权与环境恢复",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 安卓",
+   "anchor": "#feature=android.revoke",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/android/grants/{grant_id}/revoke",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "desktop.observe",
+   "name": "桌面观察与截图",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 桌面",
+   "anchor": "#feature=desktop.observe",
+   "actions": 5,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/desktop/targets",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "desktop.status",
+   "name": "桌面记录状态",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "桌面能力 → 读取记录状态",
+   "anchor": "#feature=desktop.status",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/desktop",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "desktop.control",
+   "name": "桌面控制范围",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 桌面",
+   "anchor": "#feature=desktop.control",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/desktop/control",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "desktop.portal",
+   "name": "桌面门户授权",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 桌面",
+   "anchor": "#feature=desktop.portal",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/desktop/portal",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "desktop.probe",
+   "name": "桌面能力探测",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 桌面",
+   "anchor": "#feature=desktop.probe",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/desktop/view",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "terminals.sessions",
+   "name": "所有者终端会话",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 所有者终端",
+   "anchor": "#feature=terminals.sessions",
+   "actions": 5,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/terminals/options",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "terminals.attach",
+   "name": "终端连接与分离",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 所有者终端",
+   "anchor": "#feature=terminals.attach",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/attach",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "terminals.input",
+   "name": "终端输入",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 所有者终端",
+   "anchor": "#feature=terminals.input",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/input",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "terminals.output",
+   "name": "终端输出与游标",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 所有者终端",
+   "anchor": "#feature=terminals.output",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/output",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "terminals.close",
+   "name": "终端关闭与尺寸",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 所有者终端",
+   "anchor": "#feature=terminals.close",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/terminals/{terminal_id}/resize",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "terminals.reviews",
+   "name": "终端操作核查与证据",
+   "group": "devices",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "设备与终端 → 终端核查",
+   "anchor": "#feature=terminals.reviews",
+   "actions": 5,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/terminal-reviews",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "workspace.select",
+   "name": "选择 Agent 空间",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "顶栏 → 当前空间",
+   "anchor": "#feature=workspace.select",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "workspace.create",
+   "name": "新建 Agent 空间",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 运行设置",
+   "anchor": "#feature=workspace.create",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "workspace.rename",
+   "name": "重命名 Agent 空间",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 运行设置",
+   "anchor": "#feature=workspace.rename",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "models.list",
+   "name": "模型档案列表",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.list",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/configurations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "models.create",
+   "name": "新建模型档案",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.create",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/configurations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "models.edit",
+   "name": "编辑模型档案",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.edit",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/configurations/{config_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "models.switch",
+   "name": "切换当前模型",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.switch",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/settings",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "models.archive",
+   "name": "停用模型档案",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.archive",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "DELETE",
+    "path": "/api/v1/agents/{agent_id}/configurations/{config_id}",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "models.template",
+   "name": "供应商模型预置",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.template",
+   "actions": 2,
+   "contract": {
+    "type": "local",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "models.probe",
+   "name": "探测已保存配置",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 模型",
+   "anchor": "#feature=models.probe",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/configurations/{config_id}/probe",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.runtime",
+   "name": "运行设置",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 运行设置",
+   "anchor": "#feature=settings.runtime",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/settings",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.routing",
+   "name": "路由与档位",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 路由",
+   "anchor": "#feature=settings.routing",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/routing",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.credentials",
+   "name": "凭据登记与核查",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 凭据",
+   "anchor": "#feature=settings.credentials",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/credentials/register",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.persona",
+   "name": "人物设定",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 运行设置",
+   "anchor": "#feature=settings.persona",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "PUT",
+    "path": "/api/v1/agents/{agent_id}/settings",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.owner_name",
+   "name": "本地显示名",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 运行设置",
+   "anchor": "#feature=settings.owner_name",
+   "actions": 1,
+   "contract": {
+    "type": "local",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "settings.channels",
+   "name": "渠道配置",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 配置",
+   "anchor": "#feature=settings.channels",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/configurations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.presets",
+   "name": "文本预设",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 配置",
+   "anchor": "#feature=settings.presets",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/configurations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "capabilities.summary",
+   "name": "能力报告",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 能力报告",
+   "anchor": "#feature=capabilities.summary",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/capabilities",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "tokens.connect",
+   "name": "本机令牌连接",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 所有者会话与令牌",
+   "anchor": "#feature=tokens.connect",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/owner-token/local",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "tokens.rotate",
+   "name": "令牌轮换",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 所有者会话与令牌",
+   "anchor": "#feature=tokens.rotate",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/owner-token/rotate",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "tokens.sessions",
+   "name": "所有者会话清单",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 所有者会话与令牌",
+   "anchor": "#feature=tokens.sessions",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/owner-token/sessions",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "logs.run_events",
+   "name": "运行事件日志",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=logs.run_events",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/events",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "logs.instance",
+   "name": "实例日志与指标",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=logs.instance",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/system/logs",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "logs.diagnostics",
+   "name": "诊断包",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=logs.diagnostics",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/system/diagnostics",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "audit.list",
+   "name": "审计查询",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 审计",
+   "anchor": "#feature=audit.list",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/audit",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "audit.retention",
+   "name": "留存预览与固定",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 审计",
+   "anchor": "#feature=audit.retention",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runs/{run_id}/retention",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "maintenance.jobs",
+   "name": "维护作业",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=maintenance.jobs",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/maintenance",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "debug.session",
+   "name": "临时调试",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=debug.session",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/debug",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "local.commands",
+   "name": "本机命令与安装发布",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "offline",
+   "target": "运维 → 本机维护",
+   "anchor": "#feature=local.commands",
+   "actions": 1,
+   "contract": {
+    "type": "offline",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "local.backup",
+   "name": "备份恢复与对象维护",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "offline",
+   "target": "运维 → 本机维护",
+   "anchor": "#feature=local.backup",
+   "actions": 1,
+   "contract": {
+    "type": "offline",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "protocol.health",
+   "name": "存活、就绪与身份探测",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=protocol.health",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/health/live",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "protocol.drain",
+   "name": "服务排空",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "offline",
+   "target": "运维 → 诊断与维护",
+   "anchor": "#feature=protocol.drain",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/service/drain",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "protocol.oauth_callback",
+   "name": "OAuth 回调回环",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与扩展 → MCP",
+   "anchor": "#feature=protocol.oauth_callback",
+   "actions": 1,
+   "contract": {
+    "type": "protocol",
+    "method": null,
+    "path": null,
+    "openapi_matched": null
+   }
+  },
+  {
+   "id": "capability_registry",
+   "name": "底层能力与新提供者",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "运维 → 能力报告",
+   "anchor": "#feature=capability_registry",
+   "actions": 1,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/capabilities",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "runtime_tools",
+   "name": "动态工具与回合专属工具",
+   "group": "operations",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "主会话 → 可用工具",
+   "anchor": "#feature=runtime_tools",
+   "actions": 2,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/runtime-tools",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "settings.mcp_configuration",
+   "name": "MCP 配置档案",
+   "group": "settings",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "空间与设置 → 配置 → MCP",
+   "anchor": "#feature=settings.mcp_configuration",
+   "actions": 4,
+   "contract": {
+    "type": "http",
+    "method": "POST",
+    "path": "/api/v1/agents/{agent_id}/configurations",
+    "openapi_matched": true
+   }
+  },
+  {
+   "id": "automation.hooks",
+   "name": "Hooks 生命周期与回执",
+   "group": "tools",
+   "group_reachable": true,
+   "reach": "native",
+   "target": "工具与文件 → Hooks 生命周期与回执",
+   "anchor": "#feature=automation.hooks",
+   "actions": 8,
+   "contract": {
+    "type": "http",
+    "method": "GET",
+    "path": "/api/v1/agents/{agent_id}/extensions/hooks",
+    "openapi_matched": true
+   }
+  }
+ ]
+}
