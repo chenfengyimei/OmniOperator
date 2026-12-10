@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`08fc703f0cda9e08e946d5703399570c16d02747203c8d102f58fbd51b620dd9`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -295,7 +295,7 @@
 | [agent/src/omni/adapters/persistence/image_repository.py](../../../agent/src/omni/adapters/persistence/image_repository.py) | V2 | 367 | Scoped image metadata, model-revision policies and per-call references; never reads files or encodes images. |
 | [agent/src/omni/adapters/persistence/isolation_repository.py](../../../agent/src/omni/adapters/persistence/isolation_repository.py) | V2 | 699 | Durable dispatch permits and isolation jobs; validates the authorization generation before dispatch. |
 | [agent/src/omni/adapters/persistence/lease_repository.py](../../../agent/src/omni/adapters/persistence/lease_repository.py) | V2 | 345 | Persistent FIFO claims and fenced resource leases, within the caller's transaction. |
-| [agent/src/omni/adapters/persistence/maintenance.py](../../../agent/src/omni/adapters/persistence/maintenance.py) | V2 | 1115 | Exclusive offline snapshots and restore. Live SQLite files are never copied directly. |
+| [agent/src/omni/adapters/persistence/maintenance.py](../../../agent/src/omni/adapters/persistence/maintenance.py) | V2 | 1122 | Exclusive offline snapshots and restore. Live SQLite files are never copied directly. |
 | [agent/src/omni/adapters/persistence/maintenance_repository.py](../../../agent/src/omni/adapters/persistence/maintenance_repository.py) | V2 | 543 | Bounded document-maintenance admission, fenced attempts and business-result settlement; no execution or I/O. |
 | [agent/src/omni/adapters/persistence/mcp_repository.py](../../../agent/src/omni/adapters/persistence/mcp_repository.py) | V2 | 1092 | MCP runtime generations, catalog snapshots, per-tool grants, run captures and call records. |
 | [agent/src/omni/adapters/persistence/media_repository.py](../../../agent/src/omni/adapters/persistence/media_repository.py) | V2 | 377 | Scoped media sources, bounded jobs and immutable artifact rows; never reads files. |

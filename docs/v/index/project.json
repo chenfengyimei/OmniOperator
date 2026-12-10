@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "08fc703f0cda9e08e946d5703399570c16d02747203c8d102f58fbd51b620dd9",
+  "source_sha256": "6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5",
   "modules": [
     {
       "id": "v2-domain",
@@ -621,7 +621,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88507,
+      "lines": 88514,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -21675,7 +21675,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.maintenance",
-      "lines": 1115,
+      "lines": 1122,
       "imports": [
         "omni.adapters.object_store",
         "omni.adapters.persistence",
@@ -21777,8 +21777,19 @@
           }
         },
         {
+          "name": "_inspect_open_database",
+          "line": 180,
+          "kind": "function",
+          "parameters": [
+            "connection"
+          ],
+          "annotations": {
+            "connection": "sqlite3.Connection"
+          }
+        },
+        {
           "name": "backup",
-          "line": 327,
+          "line": 334,
           "kind": "function",
           "parameters": [
             "paths",
@@ -21791,7 +21802,7 @@
         },
         {
           "name": "create_snapshot",
-          "line": 341,
+          "line": 348,
           "kind": "function",
           "parameters": [
             "database",
@@ -21806,7 +21817,7 @@
         },
         {
           "name": "durable_json",
-          "line": 397,
+          "line": 404,
           "kind": "function",
           "parameters": [
             "path",
@@ -21819,7 +21830,7 @@
         },
         {
           "name": "migration_snapshot",
-          "line": 416,
+          "line": 423,
           "kind": "function",
           "parameters": [
             "database",
@@ -21832,7 +21843,7 @@
         },
         {
           "name": "object_report",
-          "line": 423,
+          "line": 430,
           "kind": "function",
           "parameters": [
             "paths"
@@ -21843,7 +21854,7 @@
         },
         {
           "name": "_quarantine_restored_work",
-          "line": 467,
+          "line": 474,
           "kind": "function",
           "parameters": [
             "connection",
@@ -21856,7 +21867,7 @@
         },
         {
           "name": "_finish_restore_marker",
-          "line": 876,
+          "line": 883,
           "kind": "function",
           "parameters": [
             "destination",
@@ -21869,7 +21880,7 @@
         },
         {
           "name": "verify_snapshot",
-          "line": 888,
+          "line": 895,
           "kind": "function",
           "parameters": [
             "source"
@@ -21880,7 +21891,7 @@
         },
         {
           "name": "_restore_verified",
-          "line": 963,
+          "line": 970,
           "kind": "function",
           "parameters": [
             "source",
@@ -21899,7 +21910,7 @@
         },
         {
           "name": "restore",
-          "line": 1091,
+          "line": 1098,
           "kind": "function",
           "parameters": [
             "source",

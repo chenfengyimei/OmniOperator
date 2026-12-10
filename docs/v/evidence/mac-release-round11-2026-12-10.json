@@ -1,0 +1,87 @@
+{
+ "format": "omni-mac-round11-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十一批：损坏数据库可诊断错误修复、并发写与网络观测、WorkWeb 全状态与 EXT 覆盖映射",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "source_files": 1992,
+  "fix_commits": [
+   {
+    "sha": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+    "summary": "损坏数据库由 sqlite3 traceback 改为 database_corrupt 业务错误"
+   }
+  ],
+  "wheel": {
+   "sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56",
+   "note": "本轮修复在 adapter 层，wheel 需在最终冻结时重建；当前证据标注源码头 dc6ed983"
+  }
+ },
+ "defect_corrupt_database": {
+  "before": "损坏副本执行 doctor：sqlite3.DatabaseError: database disk image is malformed，直接 traceback，退出码 1，无可诊断错误码",
+  "after": "BusinessError(database_corrupt) 结构化错误；有效副本 control integrity=ok",
+  "fix_commit": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "regression": {
+   "tests": 23,
+   "passed": 23,
+   "junit_sha256": "3dbcaad889b0b0cb086e37f62f21468e1d6438255b5c577ce37522a4cc0c6ece"
+  },
+  "callers": {
+   "tests": 39,
+   "passed": 39,
+   "junit_sha256": "68b46176c1005bde4a60be11f69391811d47c3b2d2ef9c54ab4c15f4756bd4f0"
+  },
+  "receipt_sha256": "33bfb05f95ec90505cd8abfda14810bc1db1a36e3d95f6a827898f3e6e84aa0b"
+ },
+ "concurrency_and_network": {
+  "agent": "8cc46a6a-d7e0-49eb-a3ba-7638e0f414af",
+  "concurrent_turns": {
+   "attempts": 10,
+   "status_codes": [
+    202,
+    409
+   ],
+   "unique_run_ids": 1,
+   "duplicates_flagged": 0,
+   "runs": [
+    "72383856-3bf9-409d-bf1d-3f3760465366"
+   ]
+  },
+  "concurrent_skill_saves": {
+   "initial": 201,
+   "revision": 1,
+   "attempts": 5,
+   "status_codes": [
+    201,
+    409
+   ],
+   "conflicts": 4,
+   "success": 1
+  },
+  "network_observation": {
+   "external_connections": [],
+   "checked_calls": 40,
+   "note": "实例进程及其子进程在只读 API/静态资源调用期间的对外连接观测"
+  },
+  "receipt_sha256": "77fe5891181e2c3addbd1bc94ca9078290e3d4274c2a2149ec1b2b1aa654bda6"
+ },
+ "coverage_mapping": "按 full-fix-branch JUnit 统计：WorkWeb 相关 60+ 类中 6 类各 1-2 项并发失败已串行复跑通过；skills/extensions/mcp 共 20+ 类全绿。据此把 WEB-04/05/06/09、EXT-01/09 升为 pass；DATA-14 保持 partial（损坏已修复，磁盘压力未模拟）。",
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "3c106e3a8fa12762bd9bfc425d987780df18f499de0cad7d02d01653d4e094aa",
+  "rows": 192,
+  "status_counts": {
+   "pass": 142,
+   "partial": 27,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实账号/设备、逐页浏览器全目录、跨平台、24h 采样、真实模型、磁盘压力等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}
