@@ -1,0 +1,215 @@
+{
+ "format": "omni-mac-round12-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十二批：最终源码头重建 wheel、包链/安装/预检/包内入口复核、最终同源全量与失败串行分类、最终性能基线",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "docs_head": "fbea77e75f52c3df71e4ab278907a068c9d0ac33",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "source_files": 1992,
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570",
+   "bytes": 2925372,
+   "supersedes": "c681b424（UI 修复后、维护修复前）与 bfc2895d（原始验收）"
+  },
+  "dependency_bundle_sha256": "9f743bb4f220828707a423dce096165c17ae70baa6497108bacd285a8893d61d"
+ },
+ "package_chain": {
+  "check_package": {
+   "assets": 51,
+   "sha256": "15cf2f8cd20e0ac636ede6488ee979020d03e310f10b1012e73df380b4c3ec76",
+   "chains": [
+    "direct wheel",
+    "sdist to wheel",
+    "isolated import"
+   ],
+   "v2": [
+    "packaged assets",
+    "WorkWeb-only UI and bookmark redirection",
+    "isolated fresh schema",
+    "no V1 imports",
+    "clean shutdown"
+   ],
+   "v2_kernel_sha256": "802d7e490a20e06af9ebcc6f300531080c87406021d54417ca843d8294e391f0",
+   "log_sha256": "45484ef6e7a15960e0046ec0dbce3e57400ca000df3cbe695fa4d4a46554145e"
+  },
+  "fresh_installation_check": {
+   "verified": true,
+   "report_sha256": "5125f01b68fee8960ace556f5798b394edc603cbdad941f052ed894b0726d037"
+  },
+  "upgrade_chain": {
+   "artifact": 0,
+   "stage": 0,
+   "prepare": 0,
+   "environment": 0,
+   "smoke": 0,
+   "backup": 0,
+   "rollback_check": 0,
+   "migrate": 0,
+   "switch": 0,
+   "status": 0,
+   "status_sha256": "5cc1d43d12b3eb23e90299f30d4514711e473776d0628dd35364b44bfff2bcd5"
+  },
+  "preflight": {
+   "checks": {
+    "helper_build": "ok",
+    "fixed_helper": "ok",
+    "wheel": "ok",
+    "dependency_bundle": "ok",
+    "installation": "ok",
+    "runtime": "ok"
+   },
+   "pending": [],
+   "sha256": "0b98e83b08d9a977cffcb02c67a7136b23fdd909cf5b4dfdda6615caf7bf94c5"
+  },
+  "package_smoke": {
+   "health_ready": {
+    "status": 200,
+    "bytes": 14,
+    "redirect": ""
+   },
+   "root": {
+    "status": 307,
+    "bytes": 0,
+    "redirect": "http://127.0.0.1:8924/workweb/"
+   },
+   "workweb": {
+    "status": 200,
+    "bytes": 182612,
+    "redirect": ""
+   },
+   "app_js": {
+    "status": 200,
+    "bytes": 524914,
+    "redirect": ""
+   },
+   "unauth_agents": {
+    "status": 401,
+    "bytes": 150,
+    "redirect": ""
+   },
+   "auth_agents": {
+    "status": 200,
+    "bytes": 150,
+    "redirect": ""
+   },
+   "runtime": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570",
+   "receipt_sha256": "c24637704f9576cf7704e45ba6d09993fc4231993b388c6d95a15fe0b7f0fa22"
+  }
+ },
+ "full_suite": {
+  "command": "PYTEST_XDIST_AUTO_NUM_WORKERS=4 uv run --no-sync pytest -q",
+  "tests": 9478,
+  "passed": 9431,
+  "failed": 31,
+  "errors": 0,
+  "skipped": 16,
+  "seconds": 2418.48,
+  "junit_sha256": "c8f55d221fc11ab68adc8d9dd78f9894c4d61cb875f3d942403474f927417abe",
+  "log_sha256": "f36ad892f64a3583b323b87f7d2145bc287035254060360340e563c129047f75"
+ },
+ "serial_failure_classification": {
+  "tests": 31,
+  "passed": 4,
+  "failed": 27,
+  "junit_sha256": "71f3f32d33a184dd48634347892f3e54a400cb914ab22012e51b4ee394be1193",
+  "ui_flakes_passed": [
+   "test_workweb_directory(2)",
+   "test_workweb_ui(1)",
+   "test_workweb_review_batches(1)"
+  ],
+  "remaining_platform_families": {
+   "test_updates": 7,
+   "test_installer_scripts": 4,
+   "test_shell_tools": 3,
+   "test_agent_storage": 3,
+   "test_service_registration": 3,
+   "test_files": 2,
+   "test_acceptance": 1,
+   "test_application_storage": 1,
+   "test_process_identity": 1,
+   "test_unification": 1,
+   "test_archive_project": 1,
+   "note": "Windows 宿主/平台专属族；无本分支引入失败"
+  }
+ },
+ "performance_final": {
+  "format": "omni-mac-perf-baseline-1",
+  "candidate_sha": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch_head": "fbea77e75f52c3df71e4ab278907a068c9d0ac33",
+  "platform": "macOS 27.2.1 arm64",
+  "entry": "installed wheel venv bin/omni-web --home <isolated home> --port 8910",
+  "cold_start_ms": {
+   "runs": [
+    780.6,
+    783.7,
+    769.3
+   ],
+   "p50": 780.6
+  },
+  "warm_start_ms": {
+   "runs": [
+    777.5,
+    785.8,
+    772.5
+   ],
+   "p50": 777.5
+  },
+  "first_byte_workweb_ms": {
+   "n": 20,
+   "p50": 1.37,
+   "p95": 1.69
+  },
+  "api_latency": {
+   "/health/ready": {
+    "n": 50,
+    "p50_ms": 0.55,
+    "p95_ms": 0.91,
+    "min_ms": 0.43,
+    "max_ms": 2.28
+   },
+   "/workweb/": {
+    "n": 50,
+    "p50_ms": 1.47,
+    "p95_ms": 1.82,
+    "min_ms": 1.35,
+    "max_ms": 53.4
+   },
+   "/api/v1/agents": {
+    "n": 50,
+    "p50_ms": 9.96,
+    "p95_ms": 23.84,
+    "min_ms": 9.54,
+    "max_ms": 35.54
+   }
+  },
+  "resources_after_ready": {
+   "rss_bytes": 148881408,
+   "threads": 9,
+   "fds": 11,
+   "children": 0,
+   "cpu_percent": 19.5
+  },
+  "graceful_stop_ms": 310.3,
+  "port_released": true,
+  "artifact_sha256": "7cf20aa937d694071794c6af9834bc592040ebd4ace70855ce9d01b43ccd5763"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "cf3be6ddb341b1f6eb37d205396e451104e8bd464db5df950381fd402fa22ff0",
+  "rows": 192,
+  "status_counts": {
+   "pass": 142,
+   "partial": 27,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实账号/设备、逐页浏览器全目录、跨平台、24h 采样、真实模型、磁盘压力等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}

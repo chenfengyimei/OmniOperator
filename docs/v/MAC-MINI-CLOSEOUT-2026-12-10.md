@@ -8,8 +8,8 @@
 | --- | --- |
 | 冻结接管 SHA | `5c2047392b7451b7d6359d4641ac86738c8ddcbf`（origin/workweb-only tip） |
 | 任务分支 | `mac-release-followup`（Gitee origin 已同步；GitHub 镜像待凭据） |
-| 被测源码头 | `d824102f73773e8a73fc47286b091c2fe619763f`（本轮之后仅文档/回执提交；分支 tip 见 `origin/mac-release-followup`） |
-| 源码指纹 | `63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896`（1992 文件） |
+| 被测源码头 | `dc6ed983a45ae4b908a8e4bae42315c9013e68d2`（之后仅文档/回执提交；分支 tip 见 `origin/mac-release-followup`） |
+| 源码指纹 | `5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359`（1992 文件） |
 | 环境 | Mac mini arm64 / macOS 27.2.1 (26B131) / Swift 6.4.2 / SDK 27.2 / Python 3.12.16 / Aqua uid 501 |
 
 ## 修复提交
@@ -29,12 +29,12 @@
 | helper / Swift / 签名 | arm64 exec `4b977340…`，manifest `e7338e1b…`，cdhash `498cc09f…`，Swift 门禁 9+8，strict 签名通过 |
 | TCC | 授权 4/4 granted → 受控样例通过 → `tccutil reset` 后 denied → 恢复后 granted，只读验收再次通过 |
 | LaunchAgent | absent→registered→loaded→ready→排空→停止→重启→解绑→absent；无残留，数据保留 |
-| 正式包 | wheel `c681b424…`（2,925,342 B，含 UI 修复）；依赖包 `9f743bb4…`（96 wheels）；全新解释器安装 verified；预检六项 ok |
+| 正式包 | 最终 wheel `e4155911…`（2,925,372 B，含 UI 与损坏库修复）；依赖包 `9f743bb4…`（96 wheels）；全新解释器安装 verified；预检六项 ok |
 | 安装/升级/回滚 | 旧候选 `3d47cae2`→`5c204739`：v2_0068→v2_0074 迁移、业务读回、跨 schema 回滚拒绝、旧包+旧备份读回、保留数据卸载与复装 |
 | WorkWeb | 源码 serve 与包内 omni-web 均进入 WorkWeb；静态资源/旧书签/所有者接口/SSE 连接/重启回读通过；浏览器 smoke 无 pageerror |
 | 严格质量门 | Pyright 522/0/0；ruff（agent/src/omni）通过；格式 1698 文件；前端 35 模块；UI 契约；架构守卫 35 |
-| 全量复验（修复分支 + all-extras） | 9476 项：9426 passed / 34 failed / 0 errors / 16 skipped（39:45）；失败串行复跑 7 passed，余 27 项为 Windows/宿主平台族 |
-| 性能（固定包） | 冷启动 p50 725.6 ms、热启动 740.4 ms、WorkWeb 首字节 p50 1.26 ms、agents p50 9.09 ms/p95 24.65 ms、RSS 150 MB、优雅停止 295 ms |
+| 全量复验（最终源码头 + all-extras） | 9478 项：9431 passed / 31 failed / 0 errors / 16 skipped（40:18）；失败串行复跑 4 passed，余 27 项为 Windows/宿主平台族 |
+| 性能（最终包） | 冷启动 p50 780.6 ms、热启动 777.5 ms、首字节 p50 1.37 ms、agents p50 9.96 ms、RSS 149 MB、优雅停止 310.3 ms |
 | 覆盖台账 | 192 行：pass 142 / partial 27 / not-applicable 8 / env-blocked 15 |
 
 ## 证据索引（脱敏，可跨设备复核）
@@ -52,7 +52,8 @@
 | [mac-release-round8-2026-12-10.json](evidence/mac-release-round8-2026-12-10.json) | 性能分场景、WorkWeb 视口/主题、初始化副作用、快速开始 |
 | [mac-release-round9-2026-12-10.json](evidence/mac-release-round9-2026-12-10.json) | SSE 续读/分页/投影/token 轮换/诊断包 |
 | [mac-release-round10-2026-12-10.json](evidence/mac-release-round10-2026-12-10.json) | 擦除/历史/视觉/记忆/导出导入/入口登记 |
-| [mac-release-round11-2026-12-10.json](evidence/mac-release-round11-2026-12-10.json) | 损坏库可诊断修复/并发写/网络观测/WorkWeb 全状态映射 | `7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232` |
+| [mac-release-round11-2026-12-10.json](evidence/mac-release-round11-2026-12-10.json) | 损坏库可诊断修复/并发写/网络观测/WorkWeb 全状态映射 |
+| [mac-release-round12-2026-12-10.json](evidence/mac-release-round12-2026-12-10.json) | 最终 wheel 重建/包链/最终全量与性能 | `7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232` |
 | [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | 192 项覆盖台账 | `90530574588e9c97219ded5f1f69eb22d2203a8bda55e881dd13e3c513ddb17a` |
 | [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | 本机接续记录 | `728474487d0709b380a1c4f02b2768220181dc49e829cd794ec3ab1a71132162` |
 
