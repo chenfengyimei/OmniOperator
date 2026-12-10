@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`edc261be90c57e64b5f1abf869a76ed098f20a671127169c8432983192ce34f1`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`3c99c77419fec8a23a9e60d93a912b3a9391f0b36225a3cf2c381840c377cc2e`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 

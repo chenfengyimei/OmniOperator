@@ -1,0 +1,584 @@
+{
+ "format": "omni-mac-release-acceptance-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "workweb-only 冻结提交 5c204739 的 Mac mini 正式版前补验：Windows 跳过用例同源复跑、arm64 helper 签名、TCC、LaunchAgent、WorkWeb 正式包、升级与回滚",
+ "candidate": {
+  "branch": "workweb-only",
+  "head": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "source_sha256": "37e15221a44fc193b291acb9a15061c2f3222170cf2792389e2893c372e35c4f",
+  "source_files": 1992,
+  "source_snapshot_sha256": "f7a28c68fa3a599cc93498f487d910d8a91c54efb14d8178a0ba1de0d89ce330",
+  "fix_branch": "mac-release-followup",
+  "fix_commits": [
+   {
+    "sha": "cc7450a36db4a578ab922d85ce4cb31caf29bd53",
+    "summary": "macOS：打包门资产路径比较兼容 /var 符号链接（check_package 隔离导入在 macOS TMPDIR 下假红）"
+   }
+  ]
+ },
+ "environment": {
+  "host": "Mac mini (chenfengmac-mini.local)",
+  "os": "",
+  "arch": "",
+  "session": "Aqua（launchctl managername；console user chenfeng uid 501）",
+  "swift": "; ",
+  "sdk": "/Library/Developer/CommandLineTools / macOS SDK ",
+  "python": "3.12.16（uv 隔离 venv，worktree 专用）",
+  "uv": "uv 0.13.9 (6b2d39dcc 2026-11-17 aarch64-apple-darwin)",
+  "gui": "Aqua 交互会话；锁屏/睡眠本轮未重跑（睡眠仍被 IOKit 断言阻止）"
+ },
+ "tests": {
+  "command": "uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/macos --junitxml=<私有目录>/macos-pytest.xml",
+  "macos_platform": {
+   "tests": 233,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "cases": 233,
+   "sha256": "3fdff0b27ea7606699a68a2eff631ca6f3f7e8255a8c939a37308f87cb295cc0",
+   "collect": "233 tests collected in 6.30s",
+   "previously_skipped_cases": 25,
+   "previously_skipped_by_file": {
+    "test_v2_macos_launcher.py": 11,
+    "test_v2_preflight_macos.py": 8,
+    "test_v2_macos_transport_faults.py": 6
+   }
+  },
+  "previously_skipped_replay": {
+   "windows_skipped_total": 25,
+   "by_file": {
+    "test_v2_macos_launcher.py": 11,
+    "test_v2_preflight_macos.py": 8,
+    "test_v2_macos_transport_faults.py": 6
+   },
+   "result": "25/25 在本机同源真实执行并通过；同目录 233 项 0 失败 0 跳过",
+   "note": "D 的原始 JUnit 在本机不可得，按交接给出的 launcher 11 / preflight 8 / transport faults 6 分布核对，与三个文件的实际收集数逐一相等。"
+  },
+  "portable_posix": {
+   "tests": 2,
+   "failures": 0,
+   "errors": 0,
+   "skipped": 0,
+   "cases": 2,
+   "sha256": "c7b829a5fd5dcb51790d08eb5b5e3c5eb6bffd111308dbe51ed2f701e342bf4a"
+  },
+  "native_extras": {
+   "keychain_acceptance": {
+    "status": "passed",
+    "cleanup_verified": true,
+    "cleanup_required": false,
+    "readback_verified": true,
+    "stderr_bytes": 0
+   },
+   "keychain_receipt_sha256": "3a1f005658a16244fbb1912f29aab78b238ba5ae79823810e78d88a4f0f063db",
+   "terminal_native": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "cases": 10,
+    "sha256": "f6ba346b43706e331d74cee5c4df6357205f790a6dc6ab5442dd5722fd0a7f83"
+   }
+  }
+ },
+ "helper": {
+  "format": "omni-macos-helper-build-1",
+  "protocol": "omni-desktop-ipc-6",
+  "bundle_id": "org.omnioperator.desktophelper",
+  "architectures": [
+   "arm64"
+  ],
+  "signing": "ad_hoc",
+  "signature_verified": true,
+  "dependency_lock_sha256": "3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321",
+  "executable_sha256": "4b97734096030f2ed43240ec91e7a57b69ff5764e9b0e391b7ec59b53327ec15",
+  "created_at": "2026-12-09T16:07:16.371162+00:00",
+  "toolchain": {
+   "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)\nTarget: arm64-apple-macosx27.2.0",
+   "sdk": "27.2",
+   "system": "macOS-27.2.1-arm64-arm-64bit",
+   "python": "3.12.16"
+  },
+  "manifest_sha256": "e7338e1b9738218ceb82c706e764cc89a8975ac62befc8f5da2163e12c561077",
+  "foreground_core": {
+   "passed": 9,
+   "sha256": "87c2db8df915fc67bc1668b1347f7fb1edcc4e4b84806dff118f6e02388a12b4"
+  },
+  "registration_paths": {
+   "passed": 8,
+   "sha256": "117d9105c27d70b928e2a2fa06694c5bc6fe2e2e9c82a4e51ae4bfb339fcce43"
+  },
+  "cdhash": "498cc09f0145878237ad2a154be48629e48c131f",
+  "installed_path": "~/Applications/OmniOperator Desktop Helper.app",
+  "old_helper_archive": {
+   "executable_sha256": "463599d1b06d77fdb28179333463e757371534ce8d2cd5094ed4c33f53dacb2b",
+   "manifest_sha256": "dd99c7deeda82a16d2d6560a6926d6a8246514bae11f7d6da1238c64ab4d91cf"
+  },
+  "codesign": "codesign --verify --strict 通过（valid on disk / satisfies its Designated Requirement）",
+  "note": "同源 arm64 构建，Swift 双门禁 9+8 通过；旧固定安装 helper 已归档到本机私有证据目录（可恢复），新候选安装于固定路径并通过预检互证。"
+ },
+ "tcc": {
+  "pregrant_probe": "all 4 denied",
+  "granted_probe": "all 4 granted",
+  "read_only_acceptance": {
+   "status": "passed",
+   "observation": {
+    "nodes": 9,
+    "truncated": false,
+    "password_redacted": true
+   },
+   "capture": {
+    "sha256": "bd9b8323b51177062dcdd716390d0a328e9591df62a1a39c516dace067750b94",
+    "width": 1040,
+    "height": 556,
+    "method": "screen_capture_kit"
+   }
+  },
+  "semantic": {
+   "receipts": [
+    {
+     "effect": "applied",
+     "error_code": "",
+     "status": "ok",
+     "verification": "value_matches"
+    },
+    {
+     "effect": "unknown",
+     "error_code": "desktop_postcondition_unverified",
+     "status": "unknown",
+     "verification": "not_verified"
+    }
+   ],
+   "independent_state_verified": true,
+   "replayed": false
+  },
+  "foreground": {
+   "receipts": [
+    {
+     "effect": "applied",
+     "error_code": "",
+     "status": "ok",
+     "verification": "text_appended"
+    },
+    {
+     "effect": "unknown",
+     "error_code": "desktop_postcondition_unverified",
+     "status": "unknown",
+     "verification": "not_verified"
+    },
+    {
+     "effect": "unknown",
+     "error_code": "desktop_postcondition_unverified",
+     "status": "unknown",
+     "verification": "not_verified"
+    },
+    {
+     "effect": "unknown",
+     "error_code": "desktop_postcondition_unverified",
+     "status": "unknown",
+     "verification": "not_verified"
+    }
+   ],
+   "independent_state_verified": true,
+   "replayed": false
+  },
+  "revoked_probe": "all 4 denied",
+  "restored_probe": "all 4 granted",
+  "restored_read_only": {
+   "status": "passed",
+   "observation": {
+    "nodes": 9,
+    "truncated": false,
+    "password_redacted": true
+   },
+   "capture": {
+    "sha256": "bd9b8323b51177062dcdd716390d0a328e9591df62a1a39c516dace067750b94",
+    "width": 1040,
+    "height": 556,
+    "method": "screen_capture_kit"
+   }
+  },
+  "receipts": {
+   "desktop-read/acceptance.json": "3d66a45431d6b08d99fa2d7aa2fa9375982ae739e2298652af43fde114a4680d",
+   "desktop-mutate/acceptance.json": "75d2c6eb3df23358e68317c412c9116153039526a9bf8a7ab6ff0ab521600a4d",
+   "desktop-fg/acceptance.json": "aa069288db1076b96290b3b9df5bd071855b064d77381c3079af5ea5e5ac2f20",
+   "desktop-read-restored2/acceptance.json": "958eb684abcd9c61ca18f1f570ab7ba6bded4cfa7b0f26047f3179b6d89ba8b5",
+   "tcc-revoked-probe.json": "7d000fa181f2cb0a1d57b8dea611146317d7d9aac568d43534c567231bfd2b07",
+   "tcc-restored-probe3.json": "fc4a525e31c85fbd389f2e7b8f66928b4431c578231240a7e4a6cbea33686ba6"
+  },
+  "flow": [
+   "预授权基线：新 cdhash 四项全部 denied",
+   "所有者授权（辅助功能/屏幕与系统音频录制/输入监控）后四项 granted",
+   "只读验收通过（AX 9 节点、密码脱敏、ScreenCaptureKit 1040x556）",
+   "受控样例：semantic set_text ok/applied、invoke unknown；foreground type_text ok/applied，其余按策略 unknown；独立 fixture 状态核对、replayed=false",
+   "撤权：tccutil reset Accessibility/ScreenCapture/ListenEvent/PostEvent 后四项立即 denied",
+   "恢复授权后四项 granted，只读验收再次通过"
+  ],
+  "note": "授权条目最初绑定旧候选 cdhash f55938e2…，按 tccd 日志核对后由所有者删除并重新添加当前候选 498cc09f… 生效；恢复轮未再需要 tccd 重启。"
+ },
+ "service_launchagent": {
+  "plan_sha256": "93eebe6a0314f48296488c73180fba41c2a56e2d46012a1cd48540a02d07195b",
+  "bundle_path": "service/bundle",
+  "runtime_build_id": "6027952607dd5bb6733baabc245f13f6af91780b62c5300d9a50248d4b1ebba6",
+  "runtime_editable": false,
+  "schema_head": "v2_0074",
+  "receipts": {
+   "absent-pre": "2e8c6f3ad34f95bed031ffa79a3056cb75966e227697587f3157bc91208f114e",
+   "registered": "0f6ca57a960acc9e980e77859c9634893bb6de502b95fead958edf478f5eb655",
+   "loaded": "f6d1898071b8da496e0077e7e35a2f17e6856ab58063540832257941d1f02448",
+   "ready": "78cb08da1ede322f2a896e4bcf0b9803fe3e17ed5088c79a24b28f2d971a5f07",
+   "ready-after-restart": "4d2baeee7b2918e40c222fcbc42ef9bb72d321e8e296cc94b671fd9408c7825c",
+   "absent-final": "f2763ee9505a14b2bc7b31bd8481ef0830efd6f855aaa7bc59def48380530bfa"
+  },
+  "operations": {
+   "install": "succeeded",
+   "start": "succeeded",
+   "stop": "succeeded",
+   "restart": "succeeded",
+   "stop2": "succeeded",
+   "uninstall": "succeeded"
+  },
+  "pids": {
+   "first": 42345,
+   "restart": 42598
+  },
+  "label": "com.omnioperator.v2.72fc36c5-d6de-472d-8067-05a362c4cb61",
+  "data_kept": {
+   "db_sha256": "d0f9dac12392643e134bdb66aa345cad9cd910404e0d49ce9aac59f15ba836ca"
+  },
+  "workbench_http": {
+   "root": "307 -> /workweb/",
+   "workweb": 200,
+   "app_js": 200,
+   "health_ready": 200,
+   "unauth_agents": 401,
+   "auth_agents": 200,
+   "restart_ready": 200,
+   "agents_after_restart": 1
+  },
+  "state_flow": [
+   "absent(只读)",
+   "operation-plan install → applied/registered",
+   "control-plan start → loaded",
+   "ready(launchd PID + HTTP 200)",
+   "control-plan stop → 优雅排空 closed/instance_lock_released",
+   "再次 start → ready(新 PID，同 instance_id)",
+   "再次 stop → 排空",
+   "operation-plan uninstall → applied/absent",
+   "关闭后 launchctl 无作业、plist 移除、端口释放、无本次进程残留、实例数据保留"
+  ],
+  "residue": "无 omni launchd 作业；~/Library/LaunchAgents 无 omni plist；127.0.0.1:8901 释放；无 service_runner 进程；data/omni.db 与 objects 保留"
+ },
+ "package": {
+  "wheel": {
+   "path": "output/wheels/omnioperator-0.1.0-py3-none-any.whl",
+   "sha256": "bfc2895de210e5aa2eb6fb3ae688dddea8964c83136d3a3704a0e1c3324cac69",
+   "bytes": 2925030
+  },
+  "dependency_bundle": {
+   "manifest_sha256": "9f743bb4f220828707a423dce096165c17ae70baa6497108bacd285a8893d61d",
+   "wheels": 96,
+   "bytes": 128407383,
+   "platform": "darwin",
+   "machine": "arm64",
+   "python": "3.12"
+  },
+  "check_package": {
+   "sha256": "38f319cfedc83e7f798b198260e52f619e66b1d907b741a1e0776e5673019a5c",
+   "result": {
+    "assets": 51,
+    "sha256": "a683d46350e6d241e0216e2a6eaf8d429805c4cc14b52de66ab426494cd9159b",
+    "chains": [
+     "direct wheel",
+     "sdist to wheel",
+     "isolated import"
+    ],
+    "v2": [
+     "packaged assets",
+     "WorkWeb-only UI and bookmark redirection",
+     "isolated fresh schema",
+     "no V1 imports",
+     "clean shutdown"
+    ],
+    "v2_kernel_sha256": "b539d0b7d7ba9f8c4b40b8f7a9bd8c3a340e9c3cd78b4ea3b56f315bb9113023"
+   }
+  },
+  "fresh_installation_check": {
+   "sha256": "7ded02014787d9f5de7a48014e3599c1fd1592d2975d113068086de2fe0da3e1",
+   "verified": true,
+   "platform": "darwin",
+   "phases": [
+    "base:verified",
+    "install:verified",
+    "manager:verified",
+    "candidate:verified",
+    "launcher:verified",
+    "current:verified",
+    "uninstall:verified"
+   ],
+   "installer_sha256": "7f334019c74be950ac8fd003d6add06dcb03cef3956c24c38ddda9fde98ab573",
+   "data_sha256": "2b392f73fac68d0946ebdbb69dd95372e643eb57d7e59dd921ccb79ab9467db0",
+   "backup_manifest_sha256": "c35105b270c88dd34b0c9999bdf121dbf4143da2cfecb9f28e39d5f419e2bb48",
+   "candidate_removed": true,
+   "data_kept": true
+  },
+  "persistent_installation": {
+   "wheel_sha256": "bfc2895de210e5aa2eb6fb3ae688dddea8964c83136d3a3704a0e1c3324cac69",
+   "dependency_bundle_sha256": "9f743bb4f220828707a423dce096165c17ae70baa6497108bacd285a8893d61d",
+   "instance_id": "72fc36c5-d6de-472d-8067-05a362c4cb61",
+   "build_id": "6027952607dd5bb6733baabc245f13f6af91780b62c5300d9a50248d4b1ebba6",
+   "schema": "v2_0074",
+   "tables": 194,
+   "manager_python": "install/manager/venv/bin/python"
+  },
+  "preflight": {
+   "sha256": "0be7532b80f946459e36de42ef1ac00086581f5cd70fe06f6c079ebceae8ee91",
+   "checks": {
+    "helper_build": "ok",
+    "fixed_helper": "ok",
+    "wheel": "ok",
+    "dependency_bundle": "ok",
+    "installation": "ok",
+    "runtime": "ok"
+   },
+   "pending": []
+  },
+  "omni_web_entry": {
+   "entry": "installed wheel venv bin/omni-web --home <isolated home> --port 8908",
+   "health_ready": {
+    "status": 200,
+    "bytes": 14,
+    "content_type": "application/json",
+    "redirect": ""
+   },
+   "root": {
+    "status": 307,
+    "bytes": 0,
+    "content_type": "",
+    "redirect": "http://127.0.0.1:8908/workweb/"
+   },
+   "workweb": {
+    "status": 200,
+    "bytes": 182612,
+    "content_type": "text/html; charset=utf-8",
+    "redirect": ""
+   },
+   "workweb_bytes": 182612,
+   "workweb_marker": true,
+   "app_js": {
+    "status": 200,
+    "bytes": 524783,
+    "content_type": "text/javascript; charset=utf-8",
+    "redirect": ""
+   },
+   "tokens_css": {
+    "status": 200,
+    "bytes": 3840,
+    "content_type": "text/css; charset=utf-8",
+    "redirect": ""
+   },
+   "shared_tokens": {
+    "status": 200,
+    "bytes": 17008,
+    "content_type": "text/css; charset=utf-8",
+    "redirect": ""
+   },
+   "shared_brand": {
+    "status": 200,
+    "bytes": 358,
+    "content_type": "image/svg+xml",
+    "redirect": ""
+   },
+   "unauth_agents": {
+    "status": 401,
+    "bytes": 150,
+    "content_type": "application/json",
+    "redirect": ""
+   },
+   "auth_agents": {
+    "status": 200,
+    "bytes": 150,
+    "content_type": "application/json",
+    "redirect": ""
+   },
+   "auth_owner_token_sessions": {
+    "status": 200,
+    "bytes": 142,
+    "content_type": "application/json",
+    "redirect": ""
+   },
+   "agents_body_sha256": "4805bfba5d09682dcc57538b586ea6fe5d0b5a748a6505e6902cb6bd8a5b817b",
+   "receipt_sha256": "9cc5cf91b50b00ee714b7a741087d9ae67369da0710802a7b05a9e120227d067"
+  },
+  "workweb_browser_smoke": {
+   "receipt_sha256": "f26823f1905b7f69e124b42a72ab428ba2bdebe364398185979bd2eaaf006ccc",
+   "url": "http://127.0.0.1:8909/workweb/",
+   "status": 200,
+   "title": "OmniOperator · 数字具身智能工作台",
+   "workweb_root": 1,
+   "rail_buttons": 7,
+   "body_chars": 273,
+   "pageerrors": [],
+   "console_errors": [],
+   "screenshot": "workweb-package-smoke.png（本机私有，不入库）"
+  },
+  "note": "wheel 与锁定依赖包同源构建；全新独立解释器（非 omni 环境）离线安装/启动/状态/保留数据卸载 verified；正式安装实例以 candidate venv + omni-web 入口实测工作台、静态资源、所有者鉴权、会话与重启回读。"
+ },
+ "upgrade_rollback": {
+  "old_wheel": {
+   "sha256": "256de038a3b72920db69c6b1c10900fb5ff8bf078c4a3b35343caedf9b8ee256",
+   "bytes": 3334339,
+   "source_commit": "3d47cae22001178964beed3d9b9acbe88650a04c"
+  },
+  "old_home": {
+   "schema": "v2_0068",
+   "db_sha256_before_upgrade": "1254f567a05ea1f23ca81547f0fca6cf42787b1e1cddedfd276c8b668e6c5d6f",
+   "synthetic_counts": {
+    "agents": 2,
+    "sessions": 1,
+    "runs": 1,
+    "objects": 1,
+    "approvals": 2,
+    "actions": 2,
+    "session_todos": 1
+   }
+  },
+  "receipts": {
+   "01-artifact": "eeda550c265dbe2cc7987c0a5f4122834eda56646af4af0eee398560e2fe218f",
+   "02-stage": "7016c4de26def01dbe83ac7bd9899f217ad9325b64d4155df616273794474f42",
+   "03-prepare": "b05853db595d419d30027595e2893b686a9a162ea185ec1b3d3658eb99eeecee",
+   "04-environment": "475626642b0cf584023712aaf0a53a3ff0257aa874c059987448607c138f5fe8",
+   "05-smoke": "b5266dc5642dbca599295d53caff767a9a60e934619a83fe107efc3b6f8b9fc7",
+   "06-backup": "7f536f3ad04eaf06e7172fef95d8865f5b48082f2f0815f92193cbd4ac1e51ef",
+   "07-rollback-check": "e357f137819972d454ceb86a749939eaf778ffbae6f5bcd31de203d9c85017da",
+   "08-migrate": "95ab81d89b749389f33bf818497d987e425a5c62177fe83049abacd7bdca98e4",
+   "09-switch": "b6a5bbf913c39595d9abdae3668005a08a3db07dd508af69bbc116cb82f5b39a",
+   "10-status": "2dba5b5bae897fc850a1b3a1a1a62184a9ccd84ef7f285b58941b80f492fb1d9",
+   "11-rollback": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "12-uninstall-keep-data": "3139de04fc3c51cbe3c60cf8e5034b5d7aabafdd32311efaa25a5624766edaa7",
+   "18-reinstall-backup": "1193472e769e090dc53e6e6ada274bbd0ceb3d21619717c9ff28b5be7ba01bbb",
+   "19-reinstall-rollback-check": "d2dd5490d17e00022f8c9688c4c0166306ca85613d078b9fd8a10ca74568b813",
+   "20-reinstall-migrate": "0c922d898c3ac6af4244f9165cb59aa67fef4a6c8a4528be625bd43dd2f0a36f",
+   "21-reinstall-switch": "705b99c471dd3f5cc3d41e9872222ddec35085f447143a409e740bc66643d881",
+   "22-reinstall-status": "a1804e034aec6a24596117bd3b8d909d347eb8ac7f3e9ce5973006684c2e8595"
+  },
+  "migration": {
+   "before": "v2_0068",
+   "after": "v2_0074",
+   "migrated": true,
+   "resealed": true
+  },
+  "backup": {
+   "manifest_sha256": "1f079a7f43fae460486d96f245b947e48c58ad2179ed0f70b212bab5122426f4",
+   "database": {
+    "integrity": "ok",
+    "foreign_key_errors": 0,
+    "schema": "v2_0068",
+    "tables": 181,
+    "agents": 2
+   },
+   "files": [
+    {
+     "path": "data/omni.db",
+     "sha256": "9a9d1e9255152b2b66c6eddf3be27ad97a54ba8783a3f1ef69b5fd8c279ffee4",
+     "bytes": 4317184
+    },
+    {
+     "path": "objects/9727e064-a19a-4a73-b4d1-c961bb588bd6/bd/bdc2981fef93536e6d0d471f592e5080c94b5de4be69f0260f4a3489aef5c2b5.blob",
+     "sha256": "bdc2981fef93536e6d0d471f592e5080c94b5de4be69f0260f4a3489aef5c2b5",
+     "bytes": 51
+    }
+   ]
+  },
+  "rollback_rejected": {
+   "error": "rollback_schema_mismatch",
+   "message": "Restore the matching database backup before rolling back this candidate",
+   "exit_code": 1,
+   "runtime_pointer_unchanged": "bfc2895de210e5aa2eb6fb3ae688dddea8964c83136d3a3704a0e1c3324cac69@v2_0074"
+  },
+  "upgraded_db": {
+   "agents": 2,
+   "sessions": 1,
+   "runs": 1,
+   "objects": 1,
+   "approvals": 2,
+   "actions": 2,
+   "session_todos": 1,
+   "schema": "v2_0074"
+  },
+  "readback": {
+   "agents": [
+    "Default",
+    "UpgradeLegacy"
+   ],
+   "session_title": "synthetic legacy message for migration readback",
+   "todos": [
+    {
+     "id": "legacy-todo-1",
+     "content": "legacy synthetic todo kept across migration",
+     "status": "pending"
+    }
+   ],
+   "run": {
+    "id": "6da3463c-1cd1-42cc-b976-02a205cf22c9",
+    "state": "failed",
+    "error_code": "model_not_configured"
+   },
+   "object_sha256": "bdc2981fef93536e6d0d471f592e5080c94b5de4be69f0260f4a3489aef5c2b5"
+  },
+  "restored_old_db": {
+   "agents": 2,
+   "sessions": 1,
+   "runs": 1,
+   "objects": 1,
+   "approvals": 2,
+   "actions": 2,
+   "session_todos": 1,
+   "schema": "v2_0074"
+  },
+  "old_code_readback": {
+   "agents": [
+    "Default",
+    "UpgradeLegacy"
+   ],
+   "session_title": "synthetic legacy message for migration readback",
+   "todos": [
+    {
+     "id": "legacy-todo-1",
+     "content": "legacy synthetic todo kept across migration",
+     "status": "pending"
+    }
+   ],
+   "object_sha256": "bdc2981fef93536e6d0d471f592e5080c94b5de4be69f0260f4a3489aef5c2b5"
+  },
+  "reinstall_readback": {
+   "agents": [
+    "Default",
+    "UpgradeLegacy"
+   ],
+   "todos": [
+    {
+     "id": "legacy-todo-1",
+     "content": "legacy synthetic todo kept across migration",
+     "status": "pending"
+    }
+   ],
+   "object_sha256": "bdc2981fef93536e6d0d471f592e5080c94b5de4be69f0260f4a3489aef5c2b5"
+  },
+  "note": "旧候选 3d47cae2 由 Git 对象在 Mac 重建 wheel（与 Windows 直构 wheel 4c34457e… 非同字节，登记为可核验重建基线）；合成旧数据经旧版公开 HTTP/持久化落地；升级链 artifact→stage→prepare→environment→smoke→backup→rollback-check→migrate→switch 全部通过，v2_0068→v2_0074 重新 seal；业务读回、跨 schema 指针回滚拒绝、旧 wheel+旧备份新目录读回、保留数据卸载与复装均留回执。"
+ },
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit、构件、回执、截图；不入库）",
+ "remaining": [
+  "锁屏/睡眠恢复：本轮未重跑；系统睡眠仍被 IOKit 断言阻止（powerd/UURemote/configd 的 PreventSystemSleep/PreventUserIdleSystemSleep），锁屏恢复沿用 2026-11-29 证据。",
+  "干净机 Gatekeeper/公证：属公开分发范围，本机 ad-hoc 构建不可自验。",
+  "Windows 原生（UIA/前台 Worker/真实服务）、Linux X11/Wayland/dbus_next、容器实跑、真实模型/账号/设备：本轮未覆盖，按各自环境队列。",
+  "全量 pytest：本轮为原生与构件专项，未重跑全量；稳定性按所有者签收的 D 结果引用。",
+  "28 项平台跳过中，macOS 25 项与 POSIX 2 项已在本机复跑通过；Linux dbus_next 1 项仍归 Linux 队列。"
+ ],
+ "release_readiness": {
+  "same_source_offline_candidate": "Mac 侧专项、打包、安装与升级回滚通过；全量零失败零跳过仍受 Windows/其他平台跳过阻断，候选闸门未改判。",
+  "native_platforms": "macOS arm64 helper/TCC/LaunchAgent/WorkWeb 包已取得同源回执；Windows/Linux 原生与真实服务仍待各自环境。",
+  "stability": "引用所有者签收的候选 D 17.268 小时/1034 样本/0 失败；本轮未重新采样。",
+  "actual_release": "由所有者确认。"
+ }
+}
