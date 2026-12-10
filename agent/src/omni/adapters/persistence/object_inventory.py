@@ -14,7 +14,7 @@ from ...application.ports import Record
 from ...domain.contracts import BusinessError
 from ...domain.objects import MAX_OBJECT_BYTES, Blob, agent_identity
 from ..object_store import checked_path
-from .sqlite_access import sqlite_connection
+from .sqlite_access import sqlite_business_error, sqlite_connection
 
 MAX_INVENTORY = 100_000
 
@@ -22,35 +22,38 @@ MAX_INVENTORY = 100_000
 def registry(database: Path) -> tuple[str, str, list[Record], set[str]]:
     if database.is_symlink() or database.is_junction() or not database.is_file():
         raise BusinessError("database_missing", "A regular V2 database is required")
-    with sqlite_connection(database) as connection:
-        connection.row_factory = sqlite3.Row
-        connection.execute("BEGIN")
-        schema = connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
-        instance_row = connection.execute("SELECT id FROM instances WHERE slot=1").fetchone()
-        instance = instance_row[0] if instance_row else ""
-        rows = [
-            cast(Record, dict(row))
-            for row in connection.execute("SELECT * FROM objects ORDER BY id LIMIT ?", (MAX_INVENTORY + 1,))
-        ]
-        if len(rows) > MAX_INVENTORY:
-            raise BusinessError("inventory_limit", "Object inventory exceeds the maintenance page limit")
-        tables = {str(r[0]) for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        refs: set[str] = set()
-        for table in tables:
-            if table == "image_objects":
-                # Non-owning metadata cascades with its object. Message/call
-                # references, not verification alone, determine retention.
-                continue
-            quoted_table = '"' + table.replace('"', '""') + '"'
-            for foreign_key in connection.execute(f"PRAGMA foreign_key_list({quoted_table})"):
-                if foreign_key["table"] == "objects" and foreign_key["to"] == "id":
-                    column = '"' + foreign_key["from"].replace('"', '""') + '"'
-                    refs.update(
-                        str(row[0])
-                        for row in connection.execute(
-                            f"SELECT DISTINCT {column} FROM {quoted_table} WHERE {column} IS NOT NULL"
+    try:
+        with sqlite_connection(database) as connection:
+            connection.row_factory = sqlite3.Row
+            connection.execute("BEGIN")
+            schema = connection.execute("SELECT version_num FROM alembic_version").fetchone()[0]
+            instance_row = connection.execute("SELECT id FROM instances WHERE slot=1").fetchone()
+            instance = instance_row[0] if instance_row else ""
+            rows = [
+                cast(Record, dict(row))
+                for row in connection.execute("SELECT * FROM objects ORDER BY id LIMIT ?", (MAX_INVENTORY + 1,))
+            ]
+            if len(rows) > MAX_INVENTORY:
+                raise BusinessError("inventory_limit", "Object inventory exceeds the maintenance page limit")
+            tables = {str(r[0]) for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            refs: set[str] = set()
+            for table in tables:
+                if table == "image_objects":
+                    # Non-owning metadata cascades with its object. Message/call
+                    # references, not verification alone, determine retention.
+                    continue
+                quoted_table = '"' + table.replace('"', '""') + '"'
+                for foreign_key in connection.execute(f"PRAGMA foreign_key_list({quoted_table})"):
+                    if foreign_key["table"] == "objects" and foreign_key["to"] == "id":
+                        column = '"' + foreign_key["from"].replace('"', '""') + '"'
+                        refs.update(
+                            str(row[0])
+                            for row in connection.execute(
+                                f"SELECT DISTINCT {column} FROM {quoted_table} WHERE {column} IS NOT NULL"
+                            )
                         )
-                    )
+    except sqlite3.DatabaseError as exc:
+        raise sqlite_business_error(exc, message="V2 object registry could not be read") from None
     for row in rows:
         Blob(str(row["agent_id"]), str(row["sha256"]), cast(int, row["bytes"]))
     return instance, schema, rows, refs

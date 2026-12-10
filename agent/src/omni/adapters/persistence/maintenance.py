@@ -21,7 +21,7 @@ from ...domain.contracts import BusinessError
 from ..object_store import publish_file, sync_directory
 from .history_sequence import allocate_history
 from .object_inventory import registry, verify_objects
-from .sqlite_access import sqlite_connection
+from .sqlite_access import sqlite_business_error, sqlite_connection
 
 
 def _rebuild_fulltext(connection: sqlite3.Connection, table: str) -> None:
@@ -114,8 +114,8 @@ def read_schema(path: Path) -> str:
     try:
         with sqlite_connection(path) as connection:
             row = connection.execute("SELECT version_num FROM alembic_version").fetchone()
-    except sqlite3.Error:
-        raise BusinessError("database_unreadable", "V2 database schema cannot be read", status=503) from None
+    except sqlite3.Error as exc:
+        raise sqlite_business_error(exc, message="V2 database schema cannot be read") from None
     return str(row[0]) if row else ""
 
 
@@ -173,8 +173,8 @@ def inspect_database(path: Path, *, allow_restore_in_progress: bool = False) -> 
     try:
         with sqlite_connection(path) as connection:
             return _inspect_open_database(connection)
-    except sqlite3.DatabaseError:
-        raise BusinessError("database_corrupt", "Database image is malformed or unreadable", status=503) from None
+    except sqlite3.DatabaseError as exc:
+        raise sqlite_business_error(exc, message="V2 database could not be read") from None
 
 
 def _inspect_open_database(connection: sqlite3.Connection) -> Record:
