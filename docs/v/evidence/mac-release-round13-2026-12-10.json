@@ -1,0 +1,142 @@
+{
+ "format": "omni-mac-round13-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十三批：真实浏览器页面组/键盘/可访问名称、上下文窗口专项、Shell 回执平台分类、重复扫描",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570"
+  }
+ },
+ "browser_deep_checks": {
+  "page_groups": {
+   "unique": 23,
+   "visited": [
+    {
+     "page": "conversation",
+     "clicked": true,
+     "current": "conversation",
+     "body_chars": 405,
+     "panels": 1
+    },
+    {
+     "page": "workers",
+     "clicked": true,
+     "current": "workers",
+     "body_chars": 311,
+     "panels": 1
+    },
+    {
+     "page": "activity",
+     "clicked": true,
+     "current": "activity",
+     "body_chars": 492,
+     "panels": 2
+    },
+    {
+     "page": "tasks",
+     "clicked": true,
+     "current": "tasks",
+     "body_chars": 392,
+     "panels": 2
+    },
+    {
+     "page": "approvals",
+     "clicked": true,
+     "current": "approvals",
+     "body_chars": 305,
+     "panels": 1
+    },
+    {
+     "page": "files",
+     "clicked": true,
+     "current": "files",
+     "body_chars": 1952,
+     "panels": 7
+    },
+    {
+     "page": "context",
+     "clicked": true,
+     "current": "context",
+     "body_chars": 329,
+     "panels": 1
+    },
+    {
+     "page": "tickets",
+     "clicked": true,
+     "current": "tickets",
+     "body_chars": 490,
+     "panels": 1
+    },
+    {
+     "page": "reviews",
+     "clicked": true,
+     "current": "reviews",
+     "body_chars": 554,
+     "panels": 1
+    }
+   ],
+   "pageerrors": [],
+   "console_errors": [
+    "Failed to load resource: the server responded with a status of 409 (Conflict)"
+   ]
+  },
+  "keyboard_and_accessibility": {
+   "rail_buttons": 7,
+   "accessible_names": 7,
+   "unnamed": [],
+   "escape": {
+    "dialog_open_before": 1,
+    "focus_inside_dialog": true,
+    "dialog_closed": true,
+    "focus_after": "connection-status"
+   },
+   "keyboard_enter": {
+    "current_page": "tasks"
+   },
+   "pageerrors": [],
+   "receipt_sha256": "f9845069fb87f08419e7dc42056a25aded6c676092637be73d62412d49420852"
+  },
+  "receipt_sha256": "7d9dd369a0d9a728b656d1adc848d8c7ab5159a6702bb31f77c498faa918b06f"
+ },
+ "context_window": {
+  "tests": 13,
+  "passed": 13,
+  "seconds": 23.86,
+  "junit_sha256": "d01c573777122aa5367b74b17050351cd27e9447d081e6a98bbb22c22cdfdd65"
+ },
+ "shell_tools_classification": {
+  "passed": 58,
+  "failed": 3,
+  "junit_sha256": "194d69ccbf8f3dc718d00839c01359bcd35d6301a906241e5fd996e754fd59e4",
+  "families": [
+   "git quoted filter single token",
+   "directory listing hides secrets",
+   "timeout messages differ by reclaim state"
+  ],
+  "note": "Windows/POSIX 宿主差异；同一断言在 Windows 由集成方覆盖"
+ },
+ "duplicate_scan": {
+  "output": "无同名静默覆盖。",
+  "artifact_sha256": "8f5b0af29ab931a3a5e87267420a4ccb1ad3f7dae0b2f603a9f8417031e896ea"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "401d89c540a316c805a483baade144acdf1a09f969889e4942b312b821160b36",
+  "rows": 192,
+  "status_counts": {
+   "pass": 143,
+   "partial": 26,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实账号/设备、逐页 174 项登记、软键盘/长中文/滚动锚点、跨平台、24h 采样、真实模型、磁盘压力等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}

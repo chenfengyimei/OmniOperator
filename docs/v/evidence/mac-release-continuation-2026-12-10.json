@@ -6,7 +6,7 @@
  "head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
- "stage": "第十二批完成：最终 wheel e4155911… 重建并全链复核（check_package/安装/预检/包内 smoke）、最终全量 9478 项 9431/31/0/16、性能基线；覆盖 pass 142/192",
+ "stage": "第十三批完成：浏览器 23 页面组/键盘与可访问名称、上下文窗口 13 项、Shell 平台分类、重复扫描；覆盖 pass 143/192",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -82,6 +82,11 @@
    "path": "docs/v/evidence/mac-release-round12-2026-12-10.json",
    "sha256": "8fa27d76c96842bad6443dfe0d89d44dffd48a1028daa908da336d64c0420990",
    "scope": "最终 wheel 与全量复验"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round13-2026-12-10.json",
+   "sha256": "204ce92f8673b1c6df4e877e27a5aef2e7402571d22643999d96ae26a6c3ae07",
+   "scope": "浏览器深度/上下文窗口/Shell 分类"
   }
  ],
  "latest_commands": [
