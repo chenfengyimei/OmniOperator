@@ -281,11 +281,11 @@
   "doc_hashes_verified": "交付/收尾文档 25 处 evidence 哈希引用全部与当前字节一致（CSV 行同时登记 CRLF 与 LF 两种口径）"
  },
  "pending": {
-  "clean_windows_service": "干净 Windows 机器/系统服务注册、真实服务身份与 ACL 未在本轮执行（HOST-03 仍 env-blocked）",
-  "other_platforms": "Linux dbus_next 与 POSIX 2 项已由 WSL2 Ubuntu 24.04 同源原生回执补齐（3 passed）；Linux X11/Wayland/portal 真实桌面与容器实跑仍未执行",
+  "clean_windows_service": "windows-user Task Scheduler 目标已真实验证注册/就绪/写入读回/停止/重启/注销/保留数据/再注册；系统级服务与干净 VM 未执行（产品未声明 windows-system 目标）",
+  "other_platforms": "WSLg X11/Wayland 传输、固定窗口与位图已实测；正式 Linux 桌面 acceptance 因无 logind 会话返回 desktop_session_unverified，portal 因缺 xdg-desktop-portal 未执行；需原生 Linux 主机",
   "real_capabilities": "真实模型/账号/设备/计费未授权执行；保持 env-blocked",
   "soak": "本轮稳定性沿用所有者签收的候选 D 17.268h/1034 采样；新的 24h 连续采样属后续独立发布轮次",
-  "gate": "官方分段模式回放冻结候选 164a5398 得到 ready_for_windows_offline_review=true、blockers=[]（8/8 检查、28/28 平台回执）；whole_v2_complete=false、production_release_ready=false，正式发布仍由所有者评审"
+  "gate": "验证器 code-3 对冻结候选 164a5398 重放 ready_for_windows_offline_review=true、blockers=[]、28/28 平台合同；single 模式仍保留原拒绝；whole_v2_complete=false、production_release_ready=false"
  },
  "corrections": [
   {
@@ -297,8 +297,8 @@
    "evidence": "D:/xm/omni-win-integration/output/release-followup-dfa4cd10/freeze/package/direct/omnioperator-0.1.0-py3-none-any.whl"
   }
  ],
- "revision": 6,
- "updated_at": "2026-12-10T22:20:00+08:00",
+ "revision": 7,
+ "updated_at": "2026-12-11T01:05:00+08:00",
  "final_candidate": {
   "status": "frozen",
   "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
@@ -863,5 +863,27 @@
   "gitee": "586a27795486e95021d859819a4b8f40b320b6c2",
   "github": "586a27795486e95021d859819a4b8f40b320b6c2",
   "note": "交付内容提交；Gitee 与 GitHub 同名分支同 SHA（586a2779）。合入与发布仍由所有者评审；回执 SHA 记录更新见后续提交。"
+ },
+ "final_followup": {
+  "evidence": "docs/v/evidence/windows-final-followup-2026-12-11.json",
+  "verifier": "omni-v2-candidate-gate-code-3",
+  "verifier_script_sha256": "1764ba83460e6032dbee0aa4f7c08286a1598260d277379558aa8f9556cec1e2",
+  "verifier_delivery_commit": "7426fe5fcd29afd24604c82337aef5275e3eec51",
+  "host03_windows_user_service": "partial",
+  "linux_x11_wayland": "partial",
+  "container_and_isolation": "env-blocked",
+  "real_model_accounts_devices": "env-blocked",
+  "signing": "env-blocked",
+  "auth10": "partial",
+  "ledger": "docs/v/evidence/release-ledger-final-2026-12-11.csv",
+  "statuses": {
+   "windows_segment_review": "pass: reused frozen 9495 split and 28/28 platform evidence; code-3 verifier replay keeps ready_for_windows_offline_review=true with 0 blockers",
+   "machine_offline_gate": "pass for frozen candidate 164a5398 (source 9eed1105…, wheel ac7d5a4f…): verifier code-3, 8/8 checks, 28/28 registered and proven; legacy single mode still rejected",
+   "cross_platform_and_real_environment": "HOST-03 real windows-user service lifecycle pass (scope-limited); Linux X11/Wayland transports and capture verified but formal acceptance blocked by non-logind WSLg session; containers/models/accounts/devices/signing env-blocked with diagnostics",
+   "production_release_review": "not ready: whole_v2_complete=false, production_release_ready=false; external items below must be satisfied before formal release review; actual release stays with the owner"
+  },
+  "gateway": {
+   "status": "recorded after push"
+  }
  }
 }

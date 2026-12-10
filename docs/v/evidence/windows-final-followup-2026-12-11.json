@@ -1,0 +1,809 @@
+{
+  "format": "omni-v2-windows-final-followup-2026-12-11",
+  "date": "2026-12-11",
+  "scope": "正式版前最终收尾：验证器对未知平台跳过的显式合同收紧并在冻结候选重放；真实 Windows 用户服务全生命周期；WSLg Linux X11/Wayland 环境探测与正式验收缺项；容器/模型账号设备/签名环境诊断；AUTH-10 合成脱敏；192 项台账最新状态。",
+  "candidate": {
+    "status": "frozen",
+    "commit": "164a5398246cc8677d90cb4c5eb94511ef3c7ca3",
+    "tree": "b5e41c58d020f306f3ce118b14ce6da221988e41",
+    "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+    "source_files": 1993,
+    "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+    "wheel_bytes": 2940514,
+    "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f"
+  },
+  "verifier": {
+    "delivery_commit": "7426fe5fcd29afd24604c82337aef5275e3eec51",
+    "delivery_tree": "7c4d173dca1fef8f932ffd534714e3f5ff0ce275",
+    "version": "omni-v2-candidate-gate-code-3",
+    "script": {
+      "path": "agent/scripts/v2_candidate_gate.py",
+      "bytes": 39877,
+      "sha256": "1764ba83460e6032dbee0aa4f7c08286a1598260d277379558aa8f9556cec1e2"
+    },
+    "change": "新增 28 行精确 nodeid 平台跳过合同（测试范围、原始原因、允许平台、必要依赖），取消公共路径的 macOS/Linux 宽泛默认；未登记 skip、原因不符、错平台/错候选、缺依赖证据、重复证明、目标平台仍跳过均阻断；single 模式与官方分区白名单、真实退出码、9495 覆盖、原件哈希和其余七项检查保持不变。",
+    "registry": {
+      "entries": 28,
+      "macos": 25,
+      "linux": 1,
+      "posix": 2,
+      "file": "agent/scripts/v2_candidate_gate.py::PLATFORM_SKIP_CONTRACTS"
+    },
+    "tests": {
+      "segments": {
+        "path": "agent/tests/v2/core/test_v2_candidate_gate_segments.py",
+        "bytes": 27032,
+        "sha256": "bb5cb8c91aa135166eeb9af60345618909db95285c34d71f973933c2e49868a4"
+      },
+      "legacy": {
+        "path": "agent/tests/v2/core/test_v2_candidate_gate.py",
+        "bytes": 9041,
+        "sha256": "3b5693af622dd35b21b62f97284f0f9c081661ddfcab970890082c0b12471407"
+      }
+    },
+    "red_green": {
+      "red": {
+        "junit": {
+          "label": "receipts/red-validator.xml",
+          "bytes": 8150,
+          "sha256": "f4d8531259735cb72be368ef194817bb8d44bc0c4d3d511d654999e3cb4b8a4f"
+        },
+        "console": {
+          "label": "receipts/red-validator.log",
+          "bytes": 6385,
+          "sha256": "a5ec2bf8fb5b41c61dad8e04529963cdfcf2db9c165f7c44f935d7b9a5ebed29"
+        },
+        "result": "4 failed / 22 passed against pre-change code-2 validator: registry absent, version boundary and unregistered/reason cases fail"
+      },
+      "green": {
+        "junit": {
+          "label": "receipts/green-validator.xml",
+          "bytes": 9691,
+          "sha256": "31671384b5ac1be4188a3866a357664695cc145b808955ffc0cc39af9fdb87f6"
+        },
+        "console": {
+          "label": "receipts/green-validator.log",
+          "bytes": 1350,
+          "sha256": "d0886ff5ad37f84b107db472e94f03040ed8f98cb20fa16f84f27e48ade46c24"
+        },
+        "result": "66 passed: 26 segment + 24 legacy gate + 9 task_status + 7 packaging/layout/typecheck"
+      }
+    },
+    "replay": {
+      "assessment": {
+        "label": "receipts/replay-code3.json",
+        "bytes": 42160,
+        "sha256": "de932b6553038a2f53fc94189caad35c4bc04020dcd676b68c3a29b7ce33de17"
+      },
+      "verdict": {
+        "ready_for_windows_offline_review": true,
+        "full_suite_mode": "windows_segmented",
+        "blockers": [],
+        "whole_v2_complete": false,
+        "production_release_ready": false
+      },
+      "segments": {
+        "collected": 9495,
+        "passed": 9467,
+        "skipped": 28,
+        "native_cases": 12,
+        "remaining_cases": 9483,
+        "platform_skips_registered": 28,
+        "platform_skips_proven": 28
+      },
+      "legacy_single_mode": {
+        "assessment": {
+          "label": "receipts/legacy-replay-code3.json",
+          "bytes": 769,
+          "sha256": "e6e8a0cc911b60bd90e2053211cbcece010a3a0b288d1ab1dba61fe8c4e088ce"
+        },
+        "blockers": [
+          "full_pytest:ValueError:failed_or_stale_report"
+        ]
+      }
+    }
+  },
+  "windows_reuse": {
+    "segments": "9495 = native 12 + remaining 9483; rc 0/0; remaining 9455 passed / 0 failed / 28 skipped; historical full suite 9463/4/0/28 kept (4 failures pass in official segments)",
+    "platform_evidence": 28,
+    "prior_evidence": {
+      "path": "docs/v/evidence/windows-segmented-gate-2026-12-10.json",
+      "sha256": "b3c66ee12e10bdc95010a3ca608b7492560044a98ae33016390b2607dfbe53e6"
+    },
+    "prior_receipt": {
+      "path": "docs/v/evidence/windows-release-followup-2026-12-10.json",
+      "sha256": "e7ce880072a06f65e47e01307302261680a36d1bcebd662fc67c535e67e153f2"
+    }
+  },
+  "host03_windows_user_service": {
+    "status": "partial",
+    "declared_target": "windows-user (Task Scheduler logon task); product target set has no windows-system target",
+    "scope_note": "real OS registration, readiness, owner API/WorkWeb data write+readback, graceful stop, restart, unregistration, kept-data and re-registration were executed on this Windows host without elevation; a clean Windows VM/system-service environment is still not available",
+    "install": {
+      "receipt": {
+        "label": "host03/install.log",
+        "bytes": 7771,
+        "sha256": "f0533b79070b1338d9ea78a81bf5f1773d9e7a095fde8e02546295230bde2c7d"
+      },
+      "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+      "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+      "home": "<private>/host03/home",
+      "manager_python": "<private>/host03/manager/venv/Scripts/python.exe",
+      "verified": true,
+      "schema": "v2_0074",
+      "integrity": "ok",
+      "tables": 194,
+      "services_registered_before": false
+    },
+    "runtime_identity": {
+      "receipt": {
+        "label": "host03/service/runtime.json",
+        "bytes": 98747,
+        "sha256": "9edc48f966f8409fb25f3e2a3dbc3a556af474eaf257dcacfa387b8f7fac810d"
+      },
+      "platform": "win32",
+      "python": "D:\\xm\\omni-final-followup\\output\\release-final-followup-2026-12-10\\host03\\home\\updates\\ac7d5a4f35636fec\\venv\\Scripts\\python.exe",
+      "package_root": "D:\\xm\\omni-final-followup\\output\\release-final-followup-2026-12-10\\host03\\home\\updates\\ac7d5a4f35636fec\\venv\\Lib\\site-packages\\omni",
+      "python_sha256": "0b471133e110cfb53a061cad528ce8e517d7b9ac41a0a396c39ad795a487fc14",
+      "build_id": "63f557eff3b7280b9f6aeb5d482ef98bca952481e5dc136134d13f52a59ff344",
+      "schema_head": "v2_0074",
+      "principal": {
+        "home": "C:\\Users\\cy",
+        "id": "S-1-5-21-3326786935-1187489864-109748913-1001",
+        "name": "cy"
+      },
+      "files": 671
+    },
+    "plan": {
+      "receipt": {
+        "label": "host03/service/plan.json",
+        "bytes": 99491,
+        "sha256": "aa02dc0e3c402e7f585c962b2a765a03c1e66790d621325f880c011ae105d594"
+      },
+      "sha256": "2c253282a2bf3aca377346d344acfe6f5b05ef192309df99152715b792b53d8d",
+      "target": "windows-user",
+      "home": "C:\\Users\\cy",
+      "bundle_dir": "D:\\xm\\omni-final-followup\\output\\release-final-followup-2026-12-10\\host03\\service\\bundle",
+      "endpoint": "127.0.0.1:18766"
+    },
+    "bundle": {
+      "service_xml": {
+        "path": "host03/service2/bundle/service.xml",
+        "bytes": 1709,
+        "sha256": "2f8ee7a04cb6434874b42a4e6dbf144c402bfa9bb95f44b6643e005dde48731e"
+      },
+      "deployment": {
+        "label": "host03/service2/bundle/deployment.json",
+        "bytes": 133226,
+        "sha256": "eca9985606218fffe4d92bb6b56b78e81f1b0d8d7e8f10b3b7e05211dd58a1b3"
+      },
+      "startup": {
+        "label": "host03/service2/bundle/startup.json",
+        "bytes": 539,
+        "sha256": "67b5e4b7a4877d4dbacd798822da066fe31e7a152273bf3ed2caefbc9a4ec5f5"
+      },
+      "manifest": {
+        "label": "host03/service2/bundle/bundle.manifest.json",
+        "bytes": 703,
+        "sha256": "dd14ed08ad25da8506f2ba2609ed925a0093c245a6c9bb80bb1a651ba5d7186f"
+      },
+      "verify_status": {
+        "verify": {
+          "label": "host03/service2/verify.stdout.log",
+          "bytes": 104296,
+          "sha256": "c04db5d1279c01e4c28cabdbd9b1275bc47f6a6ee6804bf4f8cf14188fd61d5f"
+        },
+        "status_stdout": {
+          "label": "host03/service2/status.stdout.log",
+          "bytes": 504,
+          "sha256": "2153fec1cbeba8e5fa23bbcd38a2560ab3f2423bdff30389ff77320e35469ec4"
+        }
+      }
+    },
+    "registration": {
+      "operation": {
+        "label": "host03/service2/op-install.json",
+        "bytes": 100265,
+        "sha256": "1fe21c60ede511e53b7e87863c0556614902e49943e0bff9b405bb10051c4108"
+      },
+      "operation_sha256": "b520392d158860d84282226d8f74cd52e6cf91b5c5c8e969339c6abde704a1c3",
+      "manager": {
+        "artifact": "service.xml",
+        "domain": "S-1-5-21-3326786935-1187489864-109748913-1001",
+        "installed_path": null,
+        "manager": "task_scheduler",
+        "name": "OmniOperator-V2-064d8d95-e949-4b0b-aac5-94bb0dd944db",
+        "scope": "user"
+      },
+      "apply": {
+        "label": "host03/service2/apply.out",
+        "bytes": 754,
+        "sha256": "261adea148f5f8ad48b042a8bb689f1bc9a76155cf970e722fed1d7406723f7f"
+      },
+      "state": "succeeded",
+      "effect": "applied",
+      "registration_observed": {
+        "format": "omni-service-native-1",
+        "plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+        "action": "inspect",
+        "available": true,
+        "installed": true,
+        "definition_present": true,
+        "definition_matches": true,
+        "enabled": true,
+        "state": "stopped",
+        "engine_pid": null,
+        "effect": "none",
+        "error_code": "",
+        "pid": null
+      },
+      "verification": "command_and_registration_postcondition"
+    },
+    "start": {
+      "receipt": {
+        "label": "host03/service2/ctrl-start.out",
+        "bytes": 839,
+        "sha256": "aa6e656954c7186265b58faa2fa18cfa9f2222e9bb09a8c2afbe7d2bec68bd0f"
+      },
+      "state": "succeeded",
+      "effect": "applied",
+      "observed": {
+        "instance_id": "064d8d95-e949-4b0b-aac5-94bb0dd944db",
+        "boot_id": "5a5c2635-1d99-4f67-bad8-0c4bad31fabe",
+        "pid": 55140,
+        "process_created": 1796921013.712896,
+        "build_id": "63f557eff3b7280b9f6aeb5d482ef98bca952481e5dc136134d13f52a59ff344",
+        "api_version": 1,
+        "schema_version": "v2_0074",
+        "service_plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+        "ready": true,
+        "error_code": null
+      },
+      "verification": "observed_reviewed_boot"
+    },
+    "live_probe": {
+      "receipt": {
+        "label": "host03/service2/probe.json",
+        "bytes": 1042,
+        "sha256": "60d07d639e1c6b6aa7b2cee526694ebbb69791113d32ca8ecb27b179d28f6d2d"
+      },
+      "results": {
+        "root": {
+          "status": 307,
+          "location": "/workweb/"
+        },
+        "workweb": {
+          "status": 200,
+          "bytes": 182612
+        },
+        "unauthenticated_agents": {
+          "status": 401
+        },
+        "agents_before": {
+          "status": 200,
+          "count": 1
+        },
+        "agent_create": {
+          "status": 201,
+          "id": "0e095ae9-746c-4a9f-bb5b-aaeb3bb399a5",
+          "name": "Host03Synthetic-6d9681f11d27"
+        },
+        "agents_after": {
+          "status": 200,
+          "count": 2,
+          "created_present": true
+        },
+        "agent_readback": {
+          "status": 200,
+          "name": "Host03Synthetic-6d9681f11d27"
+        },
+        "approvals": {
+          "status": 200
+        },
+        "legacy_bookmark": {
+          "status": 307,
+          "location": "/workweb/?page=skills"
+        },
+        "wrong_token": {
+          "status": 401
+        }
+      },
+      "synthetic_agent": {
+        "id": "0e095ae9-746c-4a9f-bb5b-aaeb3bb399a5",
+        "name": "Host03Synthetic-6d9681f11d27"
+      }
+    },
+    "stop": {
+      "receipt": {
+        "label": "host03/service2/ctrl-stop.out",
+        "bytes": 482,
+        "sha256": "3094f13731252af900fcdf308e85c84622b600ebcbc161f563bf0573aaf9c162"
+      },
+      "state": "succeeded",
+      "observed": {
+        "closed": true,
+        "instance_lock_released": true
+      }
+    },
+    "restart": {
+      "receipt": {
+        "label": "host03/service2/ctrl-restart.out",
+        "bytes": 840,
+        "sha256": "bae4fd8e166c3f4f3bd4307ae6a56447cb311ee978ac63a6cdeb50b59155f157"
+      },
+      "state": "succeeded",
+      "observed": {
+        "instance_id": "064d8d95-e949-4b0b-aac5-94bb0dd944db",
+        "boot_id": "84330d35-8221-4fc2-b9ff-556a7730695f",
+        "pid": 59852,
+        "process_created": 1796921169.4185266,
+        "build_id": "63f557eff3b7280b9f6aeb5d482ef98bca952481e5dc136134d13f52a59ff344",
+        "api_version": 1,
+        "schema_version": "v2_0074",
+        "service_plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+        "ready": true,
+        "error_code": null
+      }
+    },
+    "unregister": {
+      "receipt": {
+        "label": "host03/service2/apply-uninstall.out",
+        "bytes": 759,
+        "sha256": "15da89bd4583c7dfa047ef08009c3ee2de76ce291aed494b61cdcb1d8aff93be"
+      },
+      "state": "succeeded",
+      "registration_observed": {
+        "format": "omni-service-native-1",
+        "plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+        "action": "inspect",
+        "available": true,
+        "installed": false,
+        "definition_present": false,
+        "definition_matches": null,
+        "enabled": false,
+        "state": "stopped",
+        "engine_pid": null,
+        "effect": "none",
+        "error_code": "",
+        "pid": null
+      },
+      "task_query_after": "schtasks: ERROR: The system cannot find the file specified (verified empty)"
+    },
+    "kept_data_uninstall": {
+      "receipt": {
+        "label": "host03/service2/installation-uninstall.out",
+        "bytes": 195,
+        "sha256": "c0ec6c1574e5f44e362d62925467c285c8514665b2bcd5ddd91fd5d1971e74e7"
+      },
+      "deactivated": true,
+      "removed": false,
+      "data_kept": true,
+      "db_sha256_before": "29e4a68907b2a018366942a6744e098068d3fa0e8bb9fe78ad091bf9f279d2bd",
+      "db_sha256_after": "29e4a68907b2a018366942a6744e098068d3fa0e8bb9fe78ad091bf9f279d2bd",
+      "db_unchanged": true,
+      "retry": {
+        "error": "uninstall_missing",
+        "meaning": "base candidate was deactivated, not a staged update; no second removal"
+      },
+      "worker_reinstall_refused": {
+        "receipt": {
+          "label": "host03/service2/reinstall.out",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "error": null,
+        "meaning": "install_v2 requires fresh manager/home directories; kept-data reinstall is exercised at service level below"
+      }
+    },
+    "service_reregistration": {
+      "install_operation": {
+        "path": "host03/service2/op-install2.json",
+        "sha256": "71800263034a4897f50d36964101b086693b84e7878632267e5a4ae1c4d870e6"
+      },
+      "register": {
+        "receipt": {
+          "label": "host03/service2/apply2.out",
+          "bytes": 754,
+          "sha256": "76deeb88eb981c1a3bcded95a0a0ac3f20bc85ebe0eea80c23a78aab9ae1e56c"
+        },
+        "state": "succeeded",
+        "registration_observed": {
+          "format": "omni-service-native-1",
+          "plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+          "action": "inspect",
+          "available": true,
+          "installed": true,
+          "definition_present": true,
+          "definition_matches": true,
+          "enabled": true,
+          "state": "stopped",
+          "engine_pid": null,
+          "effect": "none",
+          "error_code": "",
+          "pid": null
+        }
+      },
+      "start": {
+        "receipt": {
+          "label": "host03/service2/ctrl3.out",
+          "bytes": 840,
+          "sha256": "20f896ef5bdd9d98104a6860895f22d0e39b10b56fc46655537ffd1100f2b90a"
+        },
+        "state": "succeeded",
+        "observed": {
+          "instance_id": "064d8d95-e949-4b0b-aac5-94bb0dd944db",
+          "boot_id": "e3a51660-e3f0-4b71-9134-4a1e40030392",
+          "pid": 44800,
+          "process_created": 1796921379.7197928,
+          "build_id": "63f557eff3b7280b9f6aeb5d482ef98bca952481e5dc136134d13f52a59ff344",
+          "api_version": 1,
+          "schema_version": "v2_0074",
+          "service_plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+          "ready": true,
+          "error_code": null
+        }
+      },
+      "data_readback": {
+        "status": 200,
+        "synthetic_agent_persisted": true
+      },
+      "stop": {
+        "receipt": {
+          "label": "host03/service2/ctrl4.out",
+          "bytes": 482,
+          "sha256": "49521606ab6329ba178b9563d032c7cafdef74ed350d751bba032fe21072b0f9"
+        },
+        "state": "succeeded",
+        "observed": {
+          "closed": true,
+          "instance_lock_released": true
+        }
+      },
+      "unregister": {
+        "receipt": {
+          "label": "host03/service2/apply-u2.out",
+          "bytes": 759,
+          "sha256": "c50b932ad5a6de0e6071da152d42c6c82448b9d6cf7c032276ad0820d0e7332a"
+        },
+        "state": "succeeded",
+        "registration_observed": {
+          "format": "omni-service-native-1",
+          "plan_sha256": "97425b336c8890b8933585eca837e916366deb75006d8e60e17194a97b81a775",
+          "action": "inspect",
+          "available": true,
+          "installed": false,
+          "definition_present": false,
+          "definition_matches": null,
+          "enabled": false,
+          "state": "stopped",
+          "engine_pid": null,
+          "effect": "none",
+          "error_code": "",
+          "pid": null
+        }
+      },
+      "db_sha256_after_cycle": "29e4a68907b2a018366942a6744e098068d3fa0e8bb9fe78ad091bf9f279d2bd",
+      "db_unchanged": true
+    },
+    "cleanup": {
+      "scheduled_task_present": false,
+      "port_18766_listening": false,
+      "service_runner_processes": 0,
+      "data_kept": true
+    },
+    "missing_for_full_host03": "clean Windows VM/test account with a real system-scope service manager and admin registration; product declares only windows-user target, so scope must be explicitly agreed before claiming system-service acceptance"
+  },
+  "host06_07_08_linux": {
+    "status": "partial",
+    "environment": {
+      "receipt": {
+        "label": "host06/environment.json",
+        "bytes": 4772,
+        "sha256": "4858ecca9ac09d13c6ebb7a42769b15ce06b8e03e0f90d27fe841b3597ce3d60"
+      },
+      "kernel": "Linux cy 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+      "x11": "X.Org 24.1.6",
+      "dimensions": "2560x1440",
+      "wayland_socket": true,
+      "gtk_wayland_window_created": true
+    },
+    "x11": {
+      "fixture_pid": 44,
+      "geometry": {
+        "wm_name": "OmniFinalFixture",
+        "geometry": "360x180",
+        "window_id": "6291456"
+      },
+      "screenshot": {
+        "label": "host06/screenshot/x11-fixture.png",
+        "bytes": 165,
+        "sha256": "dfc8d4a7a40fe4cae6fa1de2851611fa70a40d76922ab65cd3408983bf8eee7d"
+      },
+      "permission": "temporary owner-opened sample only"
+    },
+    "acceptance": {
+      "desktop_x11": {
+        "receipt": {
+          "label": "host06/x11-capture/evidence.json",
+          "bytes": 1318,
+          "sha256": "64e3d0e558bdbc29d07683e146e5a98c319ab9f11bb45fd07bbdc08933857e89"
+        },
+        "status": "failed",
+        "error_code": "linux_sample_read_unavailable",
+        "session_kind": "unknown",
+        "capabilities": [
+          {
+            "id": "window_identity",
+            "supported": true,
+            "installed": false,
+            "permission": "unknown",
+            "available": false,
+            "error_code": "desktop_session_unverified"
+          },
+          {
+            "id": "accessibility",
+            "supported": true,
+            "installed": false,
+            "permission": "unknown",
+            "available": false,
+            "error_code": "desktop_session_unverified"
+          },
+          {
+            "id": "screen_capture",
+            "supported": true,
+            "installed": false,
+            "permission": "unknown",
+            "available": false,
+            "error_code": "desktop_adapter_not_implemented"
+          },
+          {
+            "id": "foreground_control",
+            "supported": true,
+            "installed": false,
+            "permission": "unknown",
+            "available": false,
+            "error_code": "desktop_adapter_not_implemented"
+          }
+        ]
+      },
+      "desktop_atspi": {
+        "receipt": {
+          "label": "host06/atspi-capture/evidence.json",
+          "bytes": 1318,
+          "sha256": "01d952ba76c0be98e48f89472b982f30dd685e04998a4c4a2e0910e94a24b79a"
+        },
+        "status": "failed",
+        "error_code": "linux_sample_read_unavailable",
+        "session_kind": "unknown"
+      },
+      "portal": {
+        "receipt": {
+          "label": "host07/portal-consent/evidence.json",
+          "bytes": 403,
+          "sha256": "63bc6430286b8ff495b947368f865a4cc296b13232824c68c3cf6f53e99e8440"
+        },
+        "status": "failed",
+        "error_code": "desktop_session_unverified",
+        "cleanup_verified": true,
+        "phases": []
+      }
+    },
+    "blocked_by": "WSLg is not a logind-managed native Linux display session: systemd is not PID 1, XDG_SESSION_TYPE/CURRENT_DESKTOP unset, user D-Bus and AT-SPI bus unavailable, no xdg-desktop-portal/PipeWire portal; X11/Wayland transports themselves work.",
+    "next_command": "on a real Linux desktop host: uv sync --frozen --extra desktop-linux --extra desktop-wayland; then run agent/scripts/accept_linux_desktop.py --native-backend x11 --fixture-pid <owner-window> --consent-read-ui --capture-window --output <dir>; accept_linux_portal.py --consent-window-share --output <dir>; record session type/portal versions",
+    "required_environment": "native Linux host with logind-managed X11 session and another with Wayland + portal backend; root/user permissions on that host"
+  },
+  "host09_10_auth05_container": {
+    "status": "env-blocked",
+    "diagnostic": {
+      "label": "container/diagnostics.json",
+      "bytes": 1336,
+      "sha256": "12f3562ea9c44e9e1dc04f3082504fc0701f322be41e5c8de76d0d512ef2aafe"
+    },
+    "engine": {
+      "client_version": "29.6.1",
+      "context": "desktop-linux",
+      "service_state": "Stopped",
+      "server_probe_rc": 1,
+      "server_probe_stderr": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified."
+    },
+    "blocked_by": "Docker Desktop WSL2 backend cannot start (HCS mount error); com.docker.service is Manual/stopped and starting it requires elevation; no alternate container engine",
+    "dockerfile": {
+      "path": "deploy/v2/Dockerfile",
+      "bytes": 1381,
+      "sha256": "2f567174b1fddf92c93f1d33a63b002d1749c102a77a60d3b9b634827ef65ee7"
+    },
+    "offline_contract_tests": {
+      "result": "15 passed",
+      "junit": {
+        "label": "container/contracts.xml",
+        "bytes": 2804,
+        "sha256": "88efb036064d71879635a3bf96ce738af20263ac8838ce2add2d04ecd1992ad7"
+      },
+      "console": {
+        "label": "container/contracts.log",
+        "bytes": 1673,
+        "sha256": "738272dad54235fc7f5cda393a5ede6b712244f8e978d704d22cc28220ebb836"
+      }
+    },
+    "next_command": "docker build -f deploy/v2/Dockerfile -t omnioperator:rc-164a5398 . && uv run --no-sync python scripts/check_v2_container.py --image omnioperator:rc-164a5398 --output <new-private-dir>",
+    "required_environment": "host with running container engine (Linux docker/podman or Windows Docker Desktop with WSL2 backend healthy) and permission to build/run containers"
+  },
+  "model_biz_web_e2e": {
+    "status": "env-blocked",
+    "diagnostic": {
+      "label": "realenv/diagnostics.json",
+      "bytes": 1327,
+      "sha256": "650e0f0e7cd0cdc2309b3d500c2c79a4292720fc764cf7e1d91972507dbcf4d8"
+    },
+    "blocked_by": "no owner-authorized real model endpoint, channel account, device or budget was provided in this round; offline substitutes are not promoted to real acceptance",
+    "credential_env_names_present": [],
+    "android_adb": {
+      "path": "D:\\tools\\platform-tools\\adb.EXE",
+      "devices": []
+    },
+    "offline_evidence": "frozen candidate full suite 9495 -> 9463 passed / 4 failed / 0 errors / 28 skipped; all four failures pass in the official native+remaining segments; platform skip evidence 28/28; candidate gate ready_for_windows_offline_review=true",
+    "next_commands": [
+      "MODEL/KERNEL: docs/v/reference/KERNEL.md + agent/scripts/eval_kernel.py prepare/collect/score with fixed input, authorized endpoint and budget",
+      "BIZ/WEB-10: docs/v/reference/ACCEPTANCE.md env-blocked rows with authorized QQ/Bilibili/device/media accounts; record license, budget, terminal state, readback and cleanup",
+      "E2E: run E2E-01..07 from WorkWeb/public API after MODEL/BIZ rows are authorized; retain offline replay separately"
+    ],
+    "required_environment": "owner-authorized credentials, accounts, devices, media and paid-budget approval on the test account"
+  },
+  "auth10": {
+    "status": "partial",
+    "receipt": {
+      "label": "auth10/redaction.json",
+      "bytes": 641,
+      "sha256": "47f7e70ab4a37f66b94ef0756c00e268225939a76f78971bdf09d02f9a432a15"
+    },
+    "synthetic_only": true,
+    "scrubbed": true,
+    "leaked_markers": [],
+    "diagnostics_tests": {
+      "result": "21 passed",
+      "files": [
+        "agent/tests/v2/core/test_v2_diagnostics.py",
+        "agent/tests/v2/core/test_v2_debug_sink.py"
+      ]
+    },
+    "missing": "real credential store operations, rotation and account-bound secrets were not authorized/executed"
+  },
+  "signing": {
+    "status": "env-blocked",
+    "diagnostic": {
+      "label": "signing/diagnostics.json",
+      "bytes": 1428,
+      "sha256": "f46c2117a4d2371847dcc53c60b94c76ac6bc333c352307f52a6b4bb25fdf844"
+    },
+    "wheel": {
+      "path": "D:\\xm\\omni-win-integration\\output\\release-followup-dfa4cd10\\freeze\\package\\direct\\omnioperator-0.1.0-py3-none-any.whl",
+      "sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+      "bytes": 2940514,
+      "authenticode": "UnknownError (wheel is a ZIP artifact, not a PE)",
+      "signed": false
+    },
+    "signtool": {
+      "path": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe",
+      "exists": true
+    },
+    "certificate_stores": [
+      {
+        "store": "CurrentUser\\\\My",
+        "count_raw": "0",
+        "rc": 0
+      },
+      {
+        "store": "LocalMachine\\\\My",
+        "count_raw": "0",
+        "rc": 0
+      }
+    ],
+    "macos_scope": "ad-hoc arm64 development build (prior Mac receipts); Developer ID/notarization/Gatekeeper on clean machine not authorized",
+    "blocked_by": "no code-signing certificate or signing approval available on this host",
+    "next_command": "obtain approved Developer ID / Windows Authenticode certificate, sign and notarize the declared release artifacts, then collect clean-machine spctl/verify receipts",
+    "required_environment": "owner-approved signing certificate, notarization credentials and a clean distribution test machine"
+  },
+  "stability": {
+    "reference": "docs/v/evidence/soak-owner-acceptance-2026-12-09.json",
+    "candidate": "a43a58d088992af4766c8f020f14a42ab5ef0be4",
+    "hours": 17.268,
+    "samples": 1034,
+    "failures": 0,
+    "note": "owner-signed; no new long run this round; continuous 24h belongs to a later independent release round"
+  },
+  "ledger": {
+    "source": {
+      "path": "docs/v/evidence/release-ledger-windows-gate-2026-12-10.csv",
+      "sha256": "1ee38946e5c49f44e87616c7b7d9256d0fbb7e653c9665be438b253e28a2551e"
+    },
+    "updated": {
+      "path": "docs/v/evidence/release-ledger-final-2026-12-11.csv",
+      "bytes": 140079,
+      "sha256": "f7baa7a1ba336e8f4c43c7ab7d924cca101f5acddb04d00c5e810df8de607a7e"
+    },
+    "mac_status_counts": {
+      "pass": 154,
+      "env-blocked": 30,
+      "not-applicable": 8
+    },
+    "windows_status_counts": {
+      "pass": 12,
+      "none": 170,
+      "env-blocked": 6,
+      "partial": 4
+    },
+    "rows_with_windows_supplement": 22,
+    "note": "macOS 原始 192 行结论不变；Windows/平台列按本轮真实回执更新，不把跨设备结论混入原平台 status。"
+  },
+  "statuses": {
+    "windows_segment_review": "pass: reused frozen 9495 split and 28/28 platform evidence; code-3 verifier replay keeps ready_for_windows_offline_review=true with 0 blockers",
+    "machine_offline_gate": "pass for frozen candidate 164a5398 (source 9eed1105…, wheel ac7d5a4f…): verifier code-3, 8/8 checks, 28/28 registered and proven; legacy single mode still rejected",
+    "cross_platform_and_real_environment": "HOST-03 real windows-user service lifecycle pass (scope-limited); Linux X11/Wayland transports and capture verified but formal acceptance blocked by non-logind WSLg session; containers/models/accounts/devices/signing env-blocked with diagnostics",
+    "production_release_review": "not ready: whole_v2_complete=false, production_release_ready=false; external items below must be satisfied before formal release review; actual release stays with the owner"
+  },
+  "remaining_gaps": [
+    {
+      "items": "HOST-03 clean Windows system-scope service",
+      "owner": "Windows release owner with clean VM/test account",
+      "condition": "clean Windows VM with admin service registration; declare system-scope target (product target set currently only windows-user)",
+      "repro": "install frozen wheel via scripts/install_v2.py in clean VM, run service capture/plan/materialize/operation-plan/apply-operation with admin approval, verify service manager/PID/ready/drain/stop/restart/uninstall/kept-data readback"
+    },
+    {
+      "items": "HOST-06 native X11 desktop",
+      "owner": "native Linux desktop owner",
+      "condition": "logind-managed X11 session",
+      "repro": "accept_linux_desktop.py --native-backend x11 --fixture-pid <owner-window> --consent-read-ui --capture-window --output <dir>; record session type and screenshot receipt"
+    },
+    {
+      "items": "HOST-07 native Wayland + portal",
+      "owner": "native Linux Wayland owner",
+      "condition": "Wayland session with xdg-desktop-portal backend and PipeWire",
+      "repro": "accept_linux_portal.py --consent-window-share --capture-window --output <dir>; verify consent/deny/revoke lifecycle and cleanup"
+    },
+    {
+      "items": "HOST-08 Linux user service",
+      "owner": "native Linux user-service owner",
+      "condition": "systemd user session",
+      "repro": "service capture/plan/materialize/operation-plan/apply-operation on Linux user target; verify start/stop/ready/uninstall and process release"
+    },
+    {
+      "items": "HOST-09/10 AUTH-05 containers and isolation",
+      "owner": "container/isolation owner",
+      "condition": "running container engine with build/run permission",
+      "repro": "docker build -f deploy/v2/Dockerfile -t omnioperator:rc-164a5398 . && uv run --no-sync python scripts/check_v2_container.py --image omnioperator:rc-164a5398 --output <new-private-dir>"
+    },
+    {
+      "items": "MODEL/BIZ/WEB-10/E2E real capabilities",
+      "owner": "owner-authorized accounts/devices/models",
+      "condition": "owner-authorized credentials, accounts, devices, media and paid-budget approval on the test account",
+      "repro": "MODEL/KERNEL: docs/v/reference/KERNEL.md + agent/scripts/eval_kernel.py prepare/collect/score with fixed input, authorized endpoint and budget; BIZ/WEB-10: docs/v/reference/ACCEPTANCE.md env-blocked rows with authorized QQ/Bilibili/device/media accounts; record license, budget, terminal state, readback and cleanup; E2E: run E2E-01..07 from WorkWeb/public API after MODEL/BIZ rows are authorized; retain offline replay separately"
+    },
+    {
+      "items": "SOAK 24h",
+      "owner": "later independent release round",
+      "condition": "continuous 24h window",
+      "repro": "same candidate v2_soak.py run; retain samples/failure/recovery receipts"
+    },
+    {
+      "items": "Signing and distribution",
+      "owner": "signing/release owner",
+      "condition": "owner-approved signing certificate, notarization credentials and a clean distribution test machine",
+      "repro": "obtain approved Developer ID / Windows Authenticode certificate, sign and notarize the declared release artifacts, then collect clean-machine spctl/verify receipts"
+    }
+  ],
+  "private_evidence": {
+    "root": "<private>/release-final-followup-2026-12-10",
+    "host03": "<private>/host03",
+    "linux": "<private>/host06 + <private>/host07",
+    "container": "<private>/container",
+    "signing": "<private>/signing",
+    "realenv": "<private>/realenv",
+    "auth10": "<private>/auth10",
+    "validator": "<private>/receipts"
+  },
+  "gateway": {
+    "gitee": "<pending push>",
+    "github": "<pending push>",
+    "note": "final-followup branch delivery SHA recorded after push"
+  }
+}
