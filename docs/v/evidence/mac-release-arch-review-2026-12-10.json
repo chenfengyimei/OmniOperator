@@ -1,0 +1,65 @@
+{
+ "format": "omni-mac-arch-review-1",
+ "candidate": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+ "duplicate_scan": {
+  "exit": 0,
+  "output": "无同名静默覆盖。"
+ },
+ "inventory": {
+  "modules": 65,
+  "files": 922,
+  "routes": 524,
+  "declared_tools": 94,
+  "openapi_paths": 250
+ },
+ "largest_source_files": [
+  {
+   "path": "agent/src/omni/adapters/persistence/schema.py",
+   "lines": 4376
+  },
+  {
+   "path": "agent/src/omni/application/engine.py",
+   "lines": 2385
+  },
+  {
+   "path": "agent/src/omni/adapters/persistence/repository.py",
+   "lines": 1660
+  },
+  {
+   "path": "agent/src/omni/application/ports.py",
+   "lines": 1555
+  },
+  {
+   "path": "agent/src/omni/core/agent.py",
+   "lines": 1380
+  },
+  {
+   "path": "agent/src/omni/memory/store.py",
+   "lines": 1310
+  },
+  {
+   "path": "agent/src/omni/application/hooks.py",
+   "lines": 1243
+  },
+  {
+   "path": "agent/src/omni/adapters/persistence/project_context_repository.py",
+   "lines": 1238
+  },
+  {
+   "path": "agent/src/omni/adapters/workers/main.py",
+   "lines": 1173
+  },
+  {
+   "path": "agent/src/omni/adapters/persistence/maintenance.py",
+   "lines": 1122
+  }
+ ],
+ "checks": {
+  "duplicate_silent_overrides": "none reported by scripts/scan_duplicates.py",
+  "route_uniqueness": "OpenAPI paths are a mapping (250 unique templates); route order guarded by tests",
+  "tool_registry": "94 declared tools; uniqueness enforced by catalog tests (full suite green)",
+  "cli_entrypoints": "64 CLI commands; entrypoint/alias tests green",
+  "architecture_guards": "test_arch + test_v2_architecture + layout/capability plugins 35 passed"
+ },
+ "review_conclusion": "发行范围内未发现阻断性冗余/孤儿注册；已列出 10 个最大源文件作为后续重构候选，本轮不修改以减少风险；旧兼容分支保留由架构守卫覆盖。"
+}

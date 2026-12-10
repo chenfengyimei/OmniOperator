@@ -1,0 +1,47 @@
+{
+ "format": "omni-mac-owa-traceability-1",
+ "candidate": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+ "rows": {
+  "OWA-01": [
+   "test_v2_omniweave_http 5 项历史红项 Mac 复跑通过（round2 omniweave-red-5.xml）",
+   "全量 omniweave 文件全绿（full-final.xml）"
+  ],
+  "OWA-02": [
+   "test_v2_task_plan 20 项（domain-seed-batch.xml）"
+  ],
+  "OWA-03": [
+   "test_v2_delegation 29 项（domain-seed-batch.xml）"
+  ],
+  "OWA-04": [
+   "omniweave receipt_resume/jobs/watchdog（full-final.xml）"
+  ],
+  "OWA-05": [
+   "peer artifact version/recipient authorization 用例（omniweave-red-5.xml）"
+  ],
+  "OWA-06": [
+   "paired_runner_dispatch 仓库基线/补丁 7 项 + engineering_delivery 补丁回执（domain-seed-batch.xml）"
+  ],
+  "OWA-07": [
+   "omniweave jobs/watchdog 长作业（full-final.xml）"
+  ],
+  "OWA-08": [
+   "omniweave jobs/watchdog 崩溃恢复（full-final.xml）"
+  ],
+  "OWA-09": [
+   "omniweave 交付归约/失败回执 + delivery 用例（full-final.xml）"
+  ],
+  "OWA-10": [
+   "test_v2_dev_queue 11 项（domain-seed-batch.xml）"
+  ],
+  "OWA-11": [
+   "test_v2_paired_runner_dispatch 7 项（domain-seed-batch.xml）"
+  ]
+ },
+ "cross_links": {
+  "acceptance": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
+  "round2": "docs/v/evidence/mac-release-round2-2026-12-10.json",
+  "full": "docs/v/evidence/mac-release-fullsuite-2026-12-10.json",
+  "final": "docs/v/evidence/mac-release-round12-2026-12-10.json"
+ },
+ "note": "OWA-01～11 每行给出实际测试/回执来源；5 项历史 Windows 红项在 Mac 同源未复现且全量文件绿，证据链路由本表贯通。"
+}
