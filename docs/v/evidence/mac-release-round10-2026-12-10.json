@@ -1,0 +1,76 @@
+{
+ "format": "omni-mac-round10-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十批：文档/擦除/历史/视觉/记忆专项批、导出导入批、入口登记核对（BASE-03/DATA-11/DATA-13/MODEL-09/TOOL-07）",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "3e959ae28d1e0a8d1806c7242b23b273662cc5f8",
+  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
+  "source_change_this_round": false,
+  "wheel": {
+   "sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56"
+  }
+ },
+ "batches": {
+  "documents_visual": {
+   "tests": 128,
+   "passed": 128,
+   "seconds": 51.69,
+   "junit_sha256": "e8b8203d71788a5cb20d07a3d7325106f350ca83cc97b99e336bcab09788b39b",
+   "files": [
+    "test_v2_documents.py",
+    "test_v2_documents_faults.py",
+    "test_v2_history.py",
+    "test_v2_history_contract.py",
+    "test_v2_persona_growth*.py",
+    "test_v2_visual_*.py"
+   ]
+  },
+  "memory": {
+   "tests": 69,
+   "passed": 69,
+   "seconds": 56.0,
+   "junit_sha256": "a1e58499439acf83406d4297d787d11413b52e72b5915a38073c67d8476be9c5"
+  },
+  "export_import": {
+   "tests": 38,
+   "passed": 38,
+   "seconds": 24.7,
+   "junit_sha256": "e06a53d4df48c4ebb70c3ddbdb2dbe449e0e76dc8c2bc5364c83eee63a9e6d04"
+  }
+ },
+ "entry_registry": {
+  "openapi_paths": 250,
+  "feature_count": 174,
+  "cli_help_exit": 0,
+  "cli_command_count": 64,
+  "package_assets": {
+   "count": 51,
+   "note": "check_package 断言 51 资源且 WorkWeb-only"
+  },
+  "entry_consumers": {
+   "root": "307→/workweb/",
+   "openapi": "200",
+   "feature-directory": "200",
+   "omni-web": "200"
+  },
+  "receipt_sha256": "69d0154f01565c6af00cfaba4e86e49867781ab9132c660a0e7a3dfab96b59b5"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "567e695312ed58de15d23197d55549bf2e98040ae15190346b91c86a820a7d1b",
+  "rows": 192,
+  "status_counts": {
+   "pass": 134,
+   "partial": 35,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv：真实账号/设备、逐页浏览器全状态、跨平台、24h 采样、真实模型等",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}

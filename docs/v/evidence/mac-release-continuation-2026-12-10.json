@@ -6,7 +6,7 @@
  "head": "22d40964bac5b574d7366e816f72577c88ffdeba",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
- "stage": "第九批完成：SSE 续读、分页、Run 投影、token 轮换、诊断包与运营审阅；覆盖 pass 129/192",
+ "stage": "第十批完成：擦除/历史/视觉/记忆/导出导入专项 235 项通过、入口登记核对；覆盖 pass 134/192",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -67,6 +67,11 @@
    "path": "docs/v/evidence/mac-release-round9-2026-12-10.json",
    "sha256": "7c37ba4b41e5752b05f1487d1cd81e57dd035571cea053b9ef0897f648804a6e",
    "scope": "SSE/分页/投影/token/诊断包"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round10-2026-12-10.json",
+   "sha256": "5adafb5dd24d547e143972ea2ed76c416d021f9309bd273a39a762f76c223dd2",
+   "scope": "擦除/历史/视觉/记忆/导出导入/入口登记"
   }
  ],
  "latest_commands": [
