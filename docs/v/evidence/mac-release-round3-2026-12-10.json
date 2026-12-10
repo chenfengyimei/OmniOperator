@@ -1,0 +1,115 @@
+{
+ "format": "omni-mac-round3-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第三批：macOS 宿主严格类型门清零（5 文件条件分支类型修复）、修复后调用方复验、源码 serve 正式入口复核",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "7f5b4c31633f5c1c26f903f5ffa4b68b8248b82d",
+  "source_sha256": "9d809e5060c4b11c0bed51739a9dab737a049b35c61bee1a0b95c1150cb13662",
+  "source_files": 1992,
+  "fix_commits": [
+   {
+    "sha": "cc7450a36db4a578ab922d85ce4cb31caf29bd53",
+    "summary": "check_package macOS /var 符号链接假红"
+   },
+   {
+    "sha": "f9aa048b8bf0065e0909dd044885e5e9559a4d66",
+    "summary": "AUTH-05 种子用例平台断言跨平台化"
+   },
+   {
+    "sha": "7f5b4c31633f5c1c26f903f5ffa4b68b8248b82d",
+    "summary": "macOS 宿主严格 Pyright 清零：desktop_native/darwin_admin_policy/service_admin/service_admin_boot/terminal 类型补全"
+   }
+  ]
+ },
+ "strict_types_macos_host": {
+  "command": "uv run --no-sync python -m pyright --project pyrightconfig.strict.json",
+  "files": 522,
+  "errors": 0,
+  "warnings": 0,
+  "before_without_extras": 75,
+  "before_with_extras": 28,
+  "after": 0,
+  "changes": [
+   "desktop_native._macos 内 value/enabled 增加返回与参数注解",
+   "darwin_admin_policy 的 plistlib 结果按 dict[str, object] 校验并逐项收窄",
+   "service_admin 宿主判断改为声明为 bool 的 _DARWIN，避免静态分析把防御性 None 分支判为不可达",
+   "service_admin_boot 的 stat 指纹 lambda 改为带注解函数",
+   "terminal._session_members 成员列表显式 list[psutil.Process]"
+  ],
+  "behavior": "仅类型/等价结构改写；相关调用方 384 passed",
+  "artifact_sha256": "59cd8062d5c09067d180f573ca96fd1c556fa0d130461aabe5df69b6bc9c6b72",
+  "related_tests": {
+   "tests": 384,
+   "passed": 384,
+   "junit_sha256": "c49008706b61f2e19a3e402d8e2cda444fef959c01723a42e3e97a9b7ff3e1ab",
+   "seconds": 37.25
+  }
+ },
+ "source_serve_entry": {
+  "entry": "uv run --no-sync python -m omni.composition.cli --home <fresh isolated home> serve --host 127.0.0.1 --port 8911 --stdout-logs",
+  "health_ready": {
+   "status": 200,
+   "bytes": 14,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "root": {
+   "status": 307,
+   "bytes": 0,
+   "content_type": "",
+   "redirect": "http://127.0.0.1:8911/workweb/"
+  },
+  "workweb": {
+   "status": 200,
+   "bytes": 182612,
+   "content_type": "text/html; charset=utf-8",
+   "redirect": ""
+  },
+  "workweb_marker": true,
+  "app_js": {
+   "status": 200,
+   "bytes": 524783,
+   "content_type": "text/javascript; charset=utf-8",
+   "redirect": ""
+  },
+  "shared_tokens": {
+   "status": 200,
+   "bytes": 17008,
+   "content_type": "text/css; charset=utf-8",
+   "redirect": ""
+  },
+  "unauth_agents": {
+   "status": 401,
+   "bytes": 150,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "auth_agents": {
+   "status": 200,
+   "bytes": 150,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "auth_owner_token_sessions": {
+   "status": 200,
+   "bytes": 142,
+   "content_type": "application/json",
+   "redirect": ""
+  },
+  "note": "源码 `python -m omni.composition.cli --home <fresh> serve` 与安装包 omni-web 均进入 WorkWeb；本回执为源码入口，包内入口见 acceptance JSON。",
+  "artifact_sha256": "53a5d12e4468ee37b363be31cc6dab321cf41450124a085a37dcbefa646985ef"
+ },
+ "remaining": [
+  "Windows 干净机/UIA/前台 Worker/真实服务（Windows 集成方）",
+  "Linux X11/Wayland/dbus_next/用户服务（原生 Linux）",
+  "容器构建与运行（本机无 docker 引擎）",
+  "真实模型/账号/设备与真实计费回执",
+  "锁屏/睡眠恢复（睡眠被 IOKit 断言阻止）",
+  "干净机 Gatekeeper/公证（延期范围）",
+  "6 项 UI 残留（5 波动基线通过、1 基线复现）待定位",
+  "GitHub 镜像推送（本机缺凭据）"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit/日志/pyright JSON；不入库）"
+}

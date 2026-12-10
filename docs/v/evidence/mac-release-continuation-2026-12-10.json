@@ -3,10 +3,10 @@
  "worktree": "/Users/chenfeng/xm/omni-release-mac.j5ITrv",
  "frozen_sha": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
  "branch": "mac-release-followup",
- "head": "f9aa048b8bf0065e0909dd044885e5e9559a4d66",
+ "head": "7f5b4c31633f5c1c26f903f5ffa4b68b8248b82d",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
- "source_sha256": "a28dd7cd043d8af6c7fb5943dc91d01eac47cb4006322ed4551a812ef117209e",
- "stage": "第二批完成：分域种子、OmniWeave 红项、AUTH-05 修复、性能基线、192 项覆盖台账；待跨平台/真实能力补证",
+ "source_sha256": "9d809e5060c4b11c0bed51739a9dab737a049b35c61bee1a0b95c1150cb13662",
+ "stage": "第三批完成：macOS 宿主严格类型门清零（522/0/0）、修复后调用方 384 passed、源码 serve 正式入口复核；待覆盖台账逐行与外部平台补证",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -27,6 +27,11 @@
    "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
    "sha256": "fb981af72b1f3248234a9944e1dd6f827f34ed2920e274945bfebeac0e2906f1",
    "scope": "192 项覆盖台账"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round3-2026-12-10.json",
+   "sha256": "c8917be94987512ba499dd9a0509bfa964632ca04d2c0be60fa0f009d4f88a56",
+   "scope": "严格门清零/源码 serve 入口"
   }
  ],
  "latest_commands": [
@@ -54,8 +59,7 @@
   "mac_ui_residual": [
    "test_workweb_skills::test_skill_invalid_pagination_and_switch_guard（基线复现）",
    "5 项负载波动 UI（基线独立复跑通过）"
-  ],
-  "strict_pyright_macos": 28
+  ]
  },
  "pending_external": [
   {

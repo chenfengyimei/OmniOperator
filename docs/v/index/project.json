@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "3c99c77419fec8a23a9e60d93a912b3a9391f0b36225a3cf2c381840c377cc2e",
+  "source_sha256": "58faaf4093f9e7c7fc440253dc61aad745194f6d7f1df4ce75579093831d6084",
   "modules": [
     {
       "id": "v2-domain",
@@ -621,7 +621,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88497,
+      "lines": 88507,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -48983,7 +48983,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.platform.services.darwin_admin_policy",
-      "lines": 181,
+      "lines": 184,
       "imports": [
         "omni.adapters.platform.services.darwin_admin_commands",
         "omni.adapters.platform.services.darwin_admin_files",
@@ -49027,15 +49027,6 @@
         },
         {
           "name": "DarwinPolicy.audit",
-          "line": 87,
-          "kind": "function",
-          "parameters": [
-            "self"
-          ],
-          "annotations": {}
-        },
-        {
-          "name": "DarwinPolicy.initialize",
           "line": 90,
           "kind": "function",
           "parameters": [
@@ -49044,8 +49035,17 @@
           "annotations": {}
         },
         {
+          "name": "DarwinPolicy.initialize",
+          "line": 93,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
           "name": "DarwinPolicy.program",
-          "line": 133,
+          "line": 136,
           "kind": "function",
           "parameters": [
             "self"
@@ -49054,7 +49054,7 @@
         },
         {
           "name": "DarwinPolicy.probe_argv",
-          "line": 141,
+          "line": 144,
           "kind": "function",
           "parameters": [
             "self",
@@ -49066,7 +49066,7 @@
         },
         {
           "name": "DarwinPolicy.definition",
-          "line": 148,
+          "line": 151,
           "kind": "function",
           "parameters": [
             "self"
@@ -49075,7 +49075,7 @@
         },
         {
           "name": "DarwinPolicy.publish_definition",
-          "line": 154,
+          "line": 157,
           "kind": "function",
           "parameters": [
             "self"
@@ -49084,7 +49084,7 @@
         },
         {
           "name": "DarwinPolicy.remove_definition",
-          "line": 158,
+          "line": 161,
           "kind": "function",
           "parameters": [
             "self"
@@ -49093,7 +49093,7 @@
         },
         {
           "name": "DarwinPolicy.dispatched",
-          "line": 166,
+          "line": 169,
           "kind": "function",
           "parameters": [
             "self"
@@ -49102,7 +49102,7 @@
         },
         {
           "name": "DarwinPolicy.record",
-          "line": 180,
+          "line": 183,
           "kind": "function",
           "parameters": [
             "self",
@@ -50130,7 +50130,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.platform.services.service_admin",
-      "lines": 364,
+      "lines": 368,
       "imports": [
         "omni.adapters.platform.services.darwin_admin_files",
         "omni.adapters.platform.services.darwin_admin_peer",
@@ -50148,7 +50148,7 @@
       "symbols": [
         {
           "name": "unknown",
-          "line": 25,
+          "line": 29,
           "kind": "function",
           "parameters": [
             "code"
@@ -50159,12 +50159,12 @@
         },
         {
           "name": "SystemServiceAdministrator",
-          "line": 38,
+          "line": 42,
           "kind": "class"
         },
         {
           "name": "SystemServiceAdministrator.__init__",
-          "line": 39,
+          "line": 43,
           "kind": "function",
           "parameters": [
             "self",
@@ -50178,7 +50178,7 @@
         },
         {
           "name": "SystemServiceAdministrator.inspect",
-          "line": 42,
+          "line": 46,
           "kind": "function",
           "parameters": [
             "self"
@@ -50187,7 +50187,7 @@
         },
         {
           "name": "SystemServiceAdministrator.change",
-          "line": 82,
+          "line": 86,
           "kind": "function",
           "parameters": [
             "self"
@@ -50196,7 +50196,7 @@
         },
         {
           "name": "SystemServiceAdministrator._start",
-          "line": 144,
+          "line": 148,
           "kind": "function",
           "parameters": [
             "self"
@@ -50205,7 +50205,7 @@
         },
         {
           "name": "SystemServiceAdministrator.close",
-          "line": 196,
+          "line": 200,
           "kind": "function",
           "parameters": [
             "self",
@@ -50217,7 +50217,7 @@
         },
         {
           "name": "peer_identity",
-          "line": 200,
+          "line": 204,
           "kind": "function",
           "parameters": [
             "connection"
@@ -50228,7 +50228,7 @@
         },
         {
           "name": "connected",
-          "line": 210,
+          "line": 214,
           "kind": "function",
           "parameters": [
             "connection"
@@ -50239,7 +50239,7 @@
         },
         {
           "name": "receive",
-          "line": 223,
+          "line": 227,
           "kind": "function",
           "parameters": [
             "connection",
@@ -50252,12 +50252,12 @@
         },
         {
           "name": "Administrator",
-          "line": 241,
+          "line": 245,
           "kind": "class"
         },
         {
           "name": "Administrator.policy",
-          "line": 243,
+          "line": 247,
           "kind": "function",
           "parameters": [
             "self"
@@ -50266,7 +50266,7 @@
         },
         {
           "name": "Administrator.inspect",
-          "line": 245,
+          "line": 249,
           "kind": "function",
           "parameters": [
             "self"
@@ -50275,7 +50275,7 @@
         },
         {
           "name": "Administrator.change",
-          "line": 246,
+          "line": 250,
           "kind": "function",
           "parameters": [
             "self"
@@ -50284,7 +50284,7 @@
         },
         {
           "name": "Administrator.close",
-          "line": 247,
+          "line": 251,
           "kind": "function",
           "parameters": [
             "self",
@@ -50296,7 +50296,7 @@
         },
         {
           "name": "serve_connection",
-          "line": 250,
+          "line": 254,
           "kind": "function",
           "parameters": [
             "connection",
@@ -50311,7 +50311,7 @@
         },
         {
           "name": "serve",
-          "line": 281,
+          "line": 285,
           "kind": "function",
           "parameters": [
             "policy"
@@ -56719,7 +56719,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.workers.service_admin_boot",
-      "lines": 211,
+      "lines": 214,
       "imports": [
         "omni.adapters.platform.services.darwin_admin_commands",
         "omni.adapters.platform.services.darwin_admin_files",
@@ -56790,7 +56790,7 @@
         },
         {
           "name": "validate_bundle",
-          "line": 80,
+          "line": 83,
           "kind": "function",
           "parameters": [
             "root"
@@ -56801,7 +56801,7 @@
         },
         {
           "name": "validate_sources",
-          "line": 138,
+          "line": 141,
           "kind": "function",
           "parameters": [
             "manifest",
@@ -56814,7 +56814,7 @@
         },
         {
           "name": "main",
-          "line": 156,
+          "line": 159,
           "kind": "function",
           "parameters": [
             "argv"

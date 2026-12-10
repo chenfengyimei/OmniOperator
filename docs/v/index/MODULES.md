@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`3c99c77419fec8a23a9e60d93a912b3a9391f0b36225a3cf2c381840c377cc2e`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`58faaf4093f9e7c7fc440253dc61aad745194f6d7f1df4ce75579093831d6084`。包含 65 个职责模块、922 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -518,7 +518,7 @@
 | [agent/src/omni/adapters/platform/services/darwin_admin_commands.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_commands.py) | V2 | 276 | Single-threaded Darwin command ownership; pre-exec permit, kqueue no-fork proof and unreaped group anchor. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_files.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_files.py) | V2 | 184 | Darwin local-volume ACL and root file proofs; no application storage or arbitrary library lookup. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_peer.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_peer.py) | V2 | 30 | Kernel Unix peer UID/GID and PID; never accepts a TCP credential result or an empty native option. |
-| [agent/src/omni/adapters/platform/services/darwin_admin_policy.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_policy.py) | V2 | 181 | Exact local-account Darwin administrator policy, protected root artifacts and shared audit bytes. |
+| [agent/src/omni/adapters/platform/services/darwin_admin_policy.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_policy.py) | V2 | 184 | Exact local-account Darwin administrator policy, protected root artifacts and shared audit bytes. |
 | [agent/src/omni/adapters/platform/services/darwin_admin_probe.py](../../../agent/src/omni/adapters/platform/services/darwin_admin_probe.py) | V2 | 154 | Bounded public CoreFoundation/ServiceManagement reads for a separately owned root worker; no mutation or GUI. |
 | [agent/src/omni/adapters/platform/services/darwin_service_admin.py](../../../agent/src/omni/adapters/platform/services/darwin_service_admin.py) | V2 | 147 | Darwin registration and single-start root backend; fixed launchctl operations, no GUI, database or force. |
 | [agent/src/omni/adapters/platform/services/deployment_files.py](../../../agent/src/omni/adapters/platform/services/deployment_files.py) | V2 | 668 | Capture installation identity and publish reviewed deployment bundles; never registers services or opens business storage. |
@@ -526,7 +526,7 @@
 | [agent/src/omni/adapters/platform/services/exchange_files.py](../../../agent/src/omni/adapters/platform/services/exchange_files.py) | V2 | 284 | Private bounded exchange witnesses and maintenance reservations; no database, native calls or rollback. |
 | [agent/src/omni/adapters/platform/services/macos_service.py](../../../agent/src/omni/adapters/platform/services/macos_service.py) | V2 | 109 | Inspect loaded launchd descriptions via the fixed Swift helper; never parses launchctl print as authority. |
 | [agent/src/omni/adapters/platform/services/macos_service_state.py](../../../agent/src/omni/adapters/platform/services/macos_service_state.py) | V2 | 114 | Pure bounded launchd definition and override comparison shared by owner and administrator ports. |
-| [agent/src/omni/adapters/platform/services/service_admin.py](../../../agent/src/omni/adapters/platform/services/service_admin.py) | V2 | 364 | Fixed Linux system-service registration/start broker; no owner code execution, business DB, stop or shell. |
+| [agent/src/omni/adapters/platform/services/service_admin.py](../../../agent/src/omni/adapters/platform/services/service_admin.py) | V2 | 368 | Fixed Linux system-service registration/start broker; no owner code execution, business DB, stop or shell. |
 | [agent/src/omni/adapters/platform/services/service_admin_bundle.py](../../../agent/src/omni/adapters/platform/services/service_admin_bundle.py) | V2 | 144 | Publish a reviewable stdlib-only administrator artifact; never installs it or elevates privileges. |
 | [agent/src/omni/adapters/platform/services/service_admin_client.py](../../../agent/src/omni/adapters/platform/services/service_admin_client.py) | V2 | 446 | Owner-side pinned root broker connection; no elevation, root code launch or automatic request retry. |
 | [agent/src/omni/adapters/platform/services/service_admin_commands.py](../../../agent/src/omni/adapters/platform/services/service_admin_commands.py) | V2 | 220 | Single-threaded root manager process ownership using pidfds and subreaping; never uses historical PIDs. |
@@ -588,7 +588,7 @@
 | [agent/src/omni/adapters/workers/media.py](../../../agent/src/omni/adapters/workers/media.py) | V2 | 651 | Bounded media worker: audio decode + local ASR and frame extraction in an owned subprocess. |
 | [agent/src/omni/adapters/workers/portal.py](../../../agent/src/omni/adapters/workers/portal.py) | V2 | 256 | Owned Wayland window-share helper with explicit one-frame requests; no database, restore token or input capability. |
 | [agent/src/omni/adapters/workers/protocol.py](../../../agent/src/omni/adapters/workers/protocol.py) | V2 | 201 | Strict, bounded IPC records shared by the host and capability worker; no dispatch or I/O. |
-| [agent/src/omni/adapters/workers/service_admin_boot.py](../../../agent/src/omni/adapters/workers/service_admin_boot.py) | V2 | 211 | Standalone administrator entry. Invoke a reviewed root-owned bundle with Python -I -S. |
+| [agent/src/omni/adapters/workers/service_admin_boot.py](../../../agent/src/omni/adapters/workers/service_admin_boot.py) | V2 | 214 | Standalone administrator entry. Invoke a reviewed root-owned bundle with Python -I -S. |
 | [agent/src/omni/adapters/workers/terminal.py](../../../agent/src/omni/adapters/workers/terminal.py) | V2 | 720 | Fixed terminal host. Only this isolated, single-threaded startup may fork. |
 | [agent/src/omni/adapters/workers/terminal_gate.py](../../../agent/src/omni/adapters/workers/terminal_gate.py) | V2 | 104 | Trusted ConPTY gate: no user startup code before the parent owns its Job. |
 | [agent/src/omni/adapters/workers/windows_foreground.cs](../../../agent/src/omni/adapters/workers/windows_foreground.cs) | V2 | 250 | 原生源码、平台脚本或界面资源 |
