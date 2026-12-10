@@ -245,7 +245,6 @@ let skillSelected = "";
 let skillDetailRow = null;
 let skillDirty = false;
 let skillSwitchTarget = "";
-let skillSwitchConfirmed = false;
 let skillHistoryRows = [];
 let skillHistoryCursor = 0;
 let skillHistoryTicket = 0;
@@ -5068,7 +5067,6 @@ function clearSkillState() {
   skillDetailRow = null;
   skillDirty = false;
   skillSwitchTarget = "";
-  skillSwitchConfirmed = false;
   skillHistoryRows = [];
   skillHistoryCursor = 0;
   skillHistoryTicket += 1;
@@ -12096,19 +12094,25 @@ element("skill-list").addEventListener("change", () => onSkillSelectChange());
 element("skill-content").addEventListener("input", () => onSkillContentInput());
 element("skill-save").addEventListener("click", () => void saveSkillDraft());
 element("skill-discard").addEventListener("click", () => discardSkillDraft());
+function cancelSkillSwitch() {
+  // Revert synchronously: the native `close` event is asynchronous, and a stale
+  // one can otherwise clobber a newer pending switch (macOS Chromium race).
+  skillSwitchTarget = "";
+  element("skill-switch-dialog").close();
+  revertSkillSelection();
+}
 element("skill-switch-confirm").addEventListener("click", () => {
   const target = skillSwitchTarget;
-  skillSwitchConfirmed = true;
-  element("skill-switch-dialog").close();
-  skillSwitchConfirmed = false;
   skillSwitchTarget = "";
+  element("skill-switch-dialog").close();
   applySkillSwitch(target);
 });
-element("skill-switch-cancel").addEventListener("click", () => element("skill-switch-dialog").close());
-element("close-skill-switch").addEventListener("click", () => element("skill-switch-dialog").close());
-element("skill-switch-dialog").addEventListener("close", () => {
-  if (!skillSwitchConfirmed && skillSwitchTarget !== "") revertSkillSelection();
-  skillSwitchTarget = "";
+element("skill-switch-cancel").addEventListener("click", cancelSkillSwitch);
+element("close-skill-switch").addEventListener("click", cancelSkillSwitch);
+element("skill-switch-dialog").addEventListener("cancel", (event) => {
+  // Esc: keep the current selection and clear the pending target synchronously.
+  event.preventDefault();
+  cancelSkillSwitch();
 });
 element("skill-history-more").addEventListener("click", () => void loadSkillHistory(true));
 element("skill-enable").addEventListener("click", () => confirmSkillState("enabled", "审阅启用"));
