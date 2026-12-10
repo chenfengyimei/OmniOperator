@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+WINDOWS_STAGES = frozenset({"completed_windows_offline_candidate", "completed_windows_segmented_gate"})
 
 
 def render_current(development: dict, windows: dict) -> str:
@@ -42,7 +43,7 @@ def render_current(development: dict, windows: dict) -> str:
         links = "、".join(f"[{Path(name).stem}]({name.removeprefix('docs/v/')})" for name in references)
         values = [identity, item["title"], labels[status], item.get("next", ""), links or "—"]
         lines.append("| " + " | ".join(str(v).replace("|", "\\|").replace("\n", " ") for v in values) + " |")
-    if windows["status"] != "completed_windows_offline_candidate":
+    if windows["status"] not in WINDOWS_STAGES:
         raise ValueError("Windows stage needs explicit reclassification")
     lines.extend(
         [
