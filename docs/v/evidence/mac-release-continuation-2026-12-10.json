@@ -6,7 +6,7 @@
  "head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
- "stage": "第十四批完成：174 项功能目录逐项登记（分组可达 174/174、161 条 HTTP 合同全匹配 OpenAPI）；覆盖 pass 144/192",
+ "stage": "第十五批完成：CORE-05/11 测试簇映射、AUTH-05 按缺容器引擎登记 env-blocked；覆盖 pass 146/192",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -97,6 +97,11 @@
    "path": "docs/v/evidence/mac-release-feature-registry-2026-12-10.json",
    "sha256": "138de34084ee0fcd05e1a32c250642838790142a4a043723afcecc306f313295",
    "scope": "功能目录逐项台账"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round15-2026-12-10.json",
+   "sha256": "ba89e9f163f5db8de06b12ca9b3fa40f17608cf3e91c6cd2eb1e370a87308b56",
+   "scope": "CORE 边界/取消与 AUTH-05 环境"
   }
  ],
  "latest_commands": [

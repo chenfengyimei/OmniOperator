@@ -1,0 +1,53 @@
+{
+ "format": "omni-mac-round15-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十五批：CORE-05/CORE-11 边界与取消测试簇映射、AUTH-05 执行环境按缺引擎登记 env-blocked",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570"
+  }
+ },
+ "evidence": {
+  "core_05": [
+   "budget_race_cannot_overbook",
+   "global_concurrency_is_capped_at_four",
+   "grace_converges_at_step_budget_for_non_delegated_run",
+   "byte_limit_truncates_with_a_deterministic_marker",
+   "exact_item_content_and_serialized_size_limits",
+   "completion_uses_actual_worker_receipts_even_in_step_limit_wrapup"
+  ],
+  "core_11": [
+   "cancelled_wait_never_dispatches_its_write",
+   "waiting_approval_run_yields_capacity_to_independent_work",
+   "owner_can_approve_after_the_waiter_reads_a_pending_snapshot",
+   "delivery_http_identity_limits_cas_receipts_and_terminal_run_cancel"
+  ],
+  "source_junit": "full-final.xml（9478 项 9431 passed/0 errors）+ domain-seed-batch.xml（704 项 702 passed）"
+ },
+ "auth_05_env_blocked": {
+  "reason": "本机无 docker CLI/daemon，真实 os_isolated 后端不可用",
+  "already_proved": "FakeIsolationBackend 能力报告/审批/许可/取消/清理契约用例通过（前序 AUTH-05 修复 f9aa048b）",
+  "needed": "容器引擎（Docker/Colima）或受支持隔离后端",
+  "next": "安装引擎后运行 capabilities 隔离区探测 + test_v2_isolation_execution（真实后端）并回传原生回执"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "ad646ece4c85637e7bf35ff990f5e8af6bccd6df537cf13601126f3c1e6dc44d",
+  "rows": 192,
+  "status_counts": {
+   "pass": 146,
+   "partial": 22,
+   "env-blocked": 16,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}
