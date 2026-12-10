@@ -170,158 +170,165 @@ def inspect_database(path: Path, *, allow_restore_in_progress: bool = False) -> 
         raise BusinessError("restore_incomplete", "Restore completion has not been verified", status=503)
     if not path.is_file() or path.is_symlink():
         raise BusinessError("database_missing", "V2 database does not exist")
-    with sqlite_connection(path) as connection:
-        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-        if not {"instances", "alembic_version"}.issubset(tables):
-            raise BusinessError("foreign_database", "Database is not a V2 instance")
-        if "action_review_heads" in tables:
-            from sqlalchemy import func, or_, select
-            from sqlalchemy.dialects.sqlite import dialect
+    try:
+        with sqlite_connection(path) as connection:
+            return _inspect_open_database(connection)
+    except sqlite3.DatabaseError:
+        raise BusinessError("database_corrupt", "Database image is malformed or unreadable", status=503) from None
 
-            from . import schema as s
-            from .action_predicates import unresolved_action
 
-            statement = (
-                select(func.count())
-                .select_from(s.actions)
-                .where(
-                    s.actions.c.writes.is_(True),
-                    or_(s.actions.c.state == "unknown", s.actions.c.effect == "unknown"),
-                    unresolved_action(),
-                )
+def _inspect_open_database(connection: sqlite3.Connection) -> Record:
+    tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    if not {"instances", "alembic_version"}.issubset(tables):
+        raise BusinessError("foreign_database", "Database is not a V2 instance")
+    if "action_review_heads" in tables:
+        from sqlalchemy import func, or_, select
+        from sqlalchemy.dialects.sqlite import dialect
+
+        from . import schema as s
+        from .action_predicates import unresolved_action
+
+        statement = (
+            select(func.count())
+            .select_from(s.actions)
+            .where(
+                s.actions.c.writes.is_(True),
+                or_(s.actions.c.state == "unknown", s.actions.c.effect == "unknown"),
+                unresolved_action(),
             )
-            attention = connection.execute(
-                str(statement.compile(dialect=dialect(), compile_kwargs={"literal_binds": True}))
-            ).fetchone()[0]
-        else:
-            attention = connection.execute(
-                "SELECT COUNT(*) FROM actions WHERE writes=1 AND (state='unknown' OR effect='unknown')"
-            ).fetchone()[0]
-        return {
-            "integrity": connection.execute("PRAGMA integrity_check").fetchone()[0],
-            "foreign_key_errors": len(connection.execute("PRAGMA foreign_key_check").fetchall()),
-            "schema": connection.execute("SELECT version_num FROM alembic_version").fetchone()[0],
-            "tables": len(tables),
-            "agents": connection.execute("SELECT count(*) FROM agents").fetchone()[0],
-            "schedule_attention": connection.execute(
-                "SELECT count(*) FROM schedule_progress WHERE error_code!=''"
-            ).fetchone()[0]
-            if "schedule_progress" in tables
-            else 0,
-            "unknown_model_calls": connection.execute(
-                "SELECT count(*) FROM model_calls WHERE state IN ('reserved','unknown')"
-            ).fetchone()[0],
-            "unknown_actions": connection.execute(
-                "SELECT count(*) FROM actions WHERE state IN ('executing','unknown')"
-            ).fetchone()[0],
-            "active_terminals": connection.execute(
-                "SELECT count(*) FROM terminal_sessions WHERE state IN ('starting','running','closing')"
-            ).fetchone()[0]
-            if "terminal_sessions" in tables
-            else 0,
-            "terminal_attention": connection.execute(
-                "SELECT count(*) FROM terminal_sessions WHERE cleanup_pending=1 OR state='unknown'"
-            ).fetchone()[0]
-            if "terminal_sessions" in tables
-            else 0,
-            "unknown_terminal_operations": connection.execute(
-                "SELECT count(*) FROM terminal_operations WHERE state IN ('prepared','unknown')"
-            ).fetchone()[0]
-            if "terminal_operations" in tables
-            else 0,
-            "action_review_attention": attention,
-            "unknown_deliveries": connection.execute(
-                "SELECT count(*) FROM outbox WHERE state IN ('sending','unknown')"
-            ).fetchone()[0],
-            "delivery_attention": connection.execute(
-                "SELECT count(*) FROM outbox WHERE state='blocked' OR (state='unknown' AND (reviewed_epoch!=review_epoch OR resolution IS NULL))"
-            ).fetchone()[0]
-            if "delivery_attempts" in tables
-            else connection.execute("SELECT count(*) FROM outbox WHERE state IN ('sending','unknown')").fetchone()[0],
-            "pending_deliveries": connection.execute(
-                "SELECT count(*) FROM outbox WHERE state IN ('awaiting_approval','approved','claimed','sending','retry_wait','blocked')"
-            ).fetchone()[0]
-            if "delivery_attempts" in tables
-            else 0,
-            "held_dispatch_resources": connection.execute(
-                "SELECT count(*) FROM dispatch_resources WHERE state='held'"
-            ).fetchone()[0]
-            if "dispatch_resources" in tables
-            else 0,
-            "document_erasure_attention": connection.execute(
-                "SELECT count(*) FROM document_erasure_jobs WHERE state != 'done'"
-            ).fetchone()[0]
-            if "document_erasure_jobs" in tables
-            else 0,
-            "document_index_building": connection.execute(
-                "SELECT count(*) FROM document_index_builds WHERE state='building'"
-            ).fetchone()[0]
-            if "document_index_builds" in tables
-            else 0,
-            "execution_retention_attention": connection.execute(
-                "SELECT count(*) FROM retention_batches WHERE state='prepared'"
-            ).fetchone()[0]
-            if "retention_batches" in tables
-            else 0,
-            "paired_runner_attention": connection.execute(
-                "SELECT count(*) FROM paired_runner_dispatches WHERE state IN ('sent','unknown')"
-            ).fetchone()[0]
-            if "paired_runner_dispatches" in tables
-            else 0,
-            "reference_release_attention": connection.execute(
-                "SELECT count(*) FROM reference_release_batches WHERE state='prepared'"
-            ).fetchone()[0]
-            if "reference_release_batches" in tables
-            else 0,
-            "audit_retention_attention": connection.execute(
-                "SELECT count(*) FROM audit_retention_batches WHERE state='prepared'"
-            ).fetchone()[0]
-            if "audit_retention_batches" in tables
-            else 0,
-            "event_retention_attention": connection.execute(
-                "SELECT count(*) FROM event_retention_batches WHERE state='prepared'"
-            ).fetchone()[0]
-            if "event_retention_batches" in tables
-            else 0,
-            "maintenance_attention": connection.execute(
-                "SELECT count(*) FROM maintenance_jobs WHERE state IN ('queued','claimed','running','cancelling')"
-            ).fetchone()[0]
-            if "maintenance_jobs" in tables
-            else 0,
-            "memory_organization_attention": connection.execute(
-                "SELECT count(*) FROM memory_organization_batches WHERE state IN ('queued','ready')"
-            ).fetchone()[0]
-            if "memory_organization_batches" in tables
-            else 0,
-            "memory_index_building": connection.execute(
-                "SELECT count(*) FROM memory_embeddings WHERE state='building'"
-            ).fetchone()[0]
-            if "memory_embeddings" in tables
-            else 0,
-            "memory_semantic_pending": connection.execute(
-                "SELECT count(*) FROM memory_semantic_links WHERE state='pending'"
-            ).fetchone()[0]
-            if "memory_semantic_links" in tables
-            else 0,
-            "enabled_extensions": connection.execute("SELECT count(*) FROM extensions WHERE enabled=1").fetchone()[0]
-            if "extension_revisions" in tables
-            else 0,
-            "extension_attention": connection.execute(
-                "SELECT count(*) FROM extensions WHERE state IN ('drifted','missing') OR error_code!=''"
-            ).fetchone()[0]
-            if "extension_revisions" in tables
-            else 0,
-            "isolation_cleanup_pending": connection.execute(
-                "SELECT count(*) FROM isolation_jobs WHERE resource_hold=1 OR cleanup_state IN ('pending','failed')"
-            ).fetchone()[0]
-            if "isolation_jobs" in tables
-            else 0,
-            "isolation_unknown_jobs": connection.execute(
-                "SELECT count(*) FROM isolation_jobs WHERE state IN ('dispatched','running','unknown')"
-            ).fetchone()[0]
-            if "isolation_jobs" in tables
-            else 0,
-        }
+        )
+        attention = connection.execute(
+            str(statement.compile(dialect=dialect(), compile_kwargs={"literal_binds": True}))
+        ).fetchone()[0]
+    else:
+        attention = connection.execute(
+            "SELECT COUNT(*) FROM actions WHERE writes=1 AND (state='unknown' OR effect='unknown')"
+        ).fetchone()[0]
+    return {
+        "integrity": connection.execute("PRAGMA integrity_check").fetchone()[0],
+        "foreign_key_errors": len(connection.execute("PRAGMA foreign_key_check").fetchall()),
+        "schema": connection.execute("SELECT version_num FROM alembic_version").fetchone()[0],
+        "tables": len(tables),
+        "agents": connection.execute("SELECT count(*) FROM agents").fetchone()[0],
+        "schedule_attention": connection.execute(
+            "SELECT count(*) FROM schedule_progress WHERE error_code!=''"
+        ).fetchone()[0]
+        if "schedule_progress" in tables
+        else 0,
+        "unknown_model_calls": connection.execute(
+            "SELECT count(*) FROM model_calls WHERE state IN ('reserved','unknown')"
+        ).fetchone()[0],
+        "unknown_actions": connection.execute(
+            "SELECT count(*) FROM actions WHERE state IN ('executing','unknown')"
+        ).fetchone()[0],
+        "active_terminals": connection.execute(
+            "SELECT count(*) FROM terminal_sessions WHERE state IN ('starting','running','closing')"
+        ).fetchone()[0]
+        if "terminal_sessions" in tables
+        else 0,
+        "terminal_attention": connection.execute(
+            "SELECT count(*) FROM terminal_sessions WHERE cleanup_pending=1 OR state='unknown'"
+        ).fetchone()[0]
+        if "terminal_sessions" in tables
+        else 0,
+        "unknown_terminal_operations": connection.execute(
+            "SELECT count(*) FROM terminal_operations WHERE state IN ('prepared','unknown')"
+        ).fetchone()[0]
+        if "terminal_operations" in tables
+        else 0,
+        "action_review_attention": attention,
+        "unknown_deliveries": connection.execute(
+            "SELECT count(*) FROM outbox WHERE state IN ('sending','unknown')"
+        ).fetchone()[0],
+        "delivery_attention": connection.execute(
+            "SELECT count(*) FROM outbox WHERE state='blocked' OR (state='unknown' AND (reviewed_epoch!=review_epoch OR resolution IS NULL))"
+        ).fetchone()[0]
+        if "delivery_attempts" in tables
+        else connection.execute("SELECT count(*) FROM outbox WHERE state IN ('sending','unknown')").fetchone()[0],
+        "pending_deliveries": connection.execute(
+            "SELECT count(*) FROM outbox WHERE state IN ('awaiting_approval','approved','claimed','sending','retry_wait','blocked')"
+        ).fetchone()[0]
+        if "delivery_attempts" in tables
+        else 0,
+        "held_dispatch_resources": connection.execute(
+            "SELECT count(*) FROM dispatch_resources WHERE state='held'"
+        ).fetchone()[0]
+        if "dispatch_resources" in tables
+        else 0,
+        "document_erasure_attention": connection.execute(
+            "SELECT count(*) FROM document_erasure_jobs WHERE state != 'done'"
+        ).fetchone()[0]
+        if "document_erasure_jobs" in tables
+        else 0,
+        "document_index_building": connection.execute(
+            "SELECT count(*) FROM document_index_builds WHERE state='building'"
+        ).fetchone()[0]
+        if "document_index_builds" in tables
+        else 0,
+        "execution_retention_attention": connection.execute(
+            "SELECT count(*) FROM retention_batches WHERE state='prepared'"
+        ).fetchone()[0]
+        if "retention_batches" in tables
+        else 0,
+        "paired_runner_attention": connection.execute(
+            "SELECT count(*) FROM paired_runner_dispatches WHERE state IN ('sent','unknown')"
+        ).fetchone()[0]
+        if "paired_runner_dispatches" in tables
+        else 0,
+        "reference_release_attention": connection.execute(
+            "SELECT count(*) FROM reference_release_batches WHERE state='prepared'"
+        ).fetchone()[0]
+        if "reference_release_batches" in tables
+        else 0,
+        "audit_retention_attention": connection.execute(
+            "SELECT count(*) FROM audit_retention_batches WHERE state='prepared'"
+        ).fetchone()[0]
+        if "audit_retention_batches" in tables
+        else 0,
+        "event_retention_attention": connection.execute(
+            "SELECT count(*) FROM event_retention_batches WHERE state='prepared'"
+        ).fetchone()[0]
+        if "event_retention_batches" in tables
+        else 0,
+        "maintenance_attention": connection.execute(
+            "SELECT count(*) FROM maintenance_jobs WHERE state IN ('queued','claimed','running','cancelling')"
+        ).fetchone()[0]
+        if "maintenance_jobs" in tables
+        else 0,
+        "memory_organization_attention": connection.execute(
+            "SELECT count(*) FROM memory_organization_batches WHERE state IN ('queued','ready')"
+        ).fetchone()[0]
+        if "memory_organization_batches" in tables
+        else 0,
+        "memory_index_building": connection.execute(
+            "SELECT count(*) FROM memory_embeddings WHERE state='building'"
+        ).fetchone()[0]
+        if "memory_embeddings" in tables
+        else 0,
+        "memory_semantic_pending": connection.execute(
+            "SELECT count(*) FROM memory_semantic_links WHERE state='pending'"
+        ).fetchone()[0]
+        if "memory_semantic_links" in tables
+        else 0,
+        "enabled_extensions": connection.execute("SELECT count(*) FROM extensions WHERE enabled=1").fetchone()[0]
+        if "extension_revisions" in tables
+        else 0,
+        "extension_attention": connection.execute(
+            "SELECT count(*) FROM extensions WHERE state IN ('drifted','missing') OR error_code!=''"
+        ).fetchone()[0]
+        if "extension_revisions" in tables
+        else 0,
+        "isolation_cleanup_pending": connection.execute(
+            "SELECT count(*) FROM isolation_jobs WHERE resource_hold=1 OR cleanup_state IN ('pending','failed')"
+        ).fetchone()[0]
+        if "isolation_jobs" in tables
+        else 0,
+        "isolation_unknown_jobs": connection.execute(
+            "SELECT count(*) FROM isolation_jobs WHERE state IN ('dispatched','running','unknown')"
+        ).fetchone()[0]
+        if "isolation_jobs" in tables
+        else 0,
+    }
 
 
 def backup(paths: InstancePaths, destination: Path) -> Record:

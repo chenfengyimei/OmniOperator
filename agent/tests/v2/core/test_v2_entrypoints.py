@@ -109,6 +109,27 @@ def test_explicit_cli_arguments_keep_init_doctor_and_legacy_home_rejection(tmp_p
     assert not (legacy / "data").exists()
 
 
+def test_doctor_reports_corrupt_database_without_a_traceback(tmp_path, capsys):
+    home = tmp_path / "corrupt"
+    (home / "data").mkdir(parents=True)
+    (home / "data/omni.db").write_bytes(b"SQLite format 3\x00" + b"\x00" * 1024)
+    assert cli.main(["--home", str(home), "doctor"]) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.err)["error"] == "database_corrupt"
+    assert "Traceback" not in captured.err
+
+
+def test_inspect_database_wraps_a_malformed_image_as_a_business_error(tmp_path):
+    from omni.adapters.persistence.maintenance import inspect_database
+
+    database = tmp_path / "data/omni.db"
+    database.parent.mkdir(parents=True)
+    database.write_bytes(b"SQLite format 3\x00" + b"\x00" * 1024)
+    with pytest.raises(BusinessError) as raised:
+        inspect_database(database)
+    assert raised.value.code == "database_corrupt"
+
+
 def test_cli_aliases_and_web_entry_have_expected_targets():
     scripts = tomllib.loads((ROOT / "agent/pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
     assert {name: scripts[name] for name in ("omni-v1", "omni-v2", "omni-web")} == {
