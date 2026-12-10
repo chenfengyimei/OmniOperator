@@ -771,5 +771,52 @@
    "returncode": 1,
    "stop_seconds": 1.941
   }
+ },
+ "stability": {
+  "recorded": "本轮沿用所有者签收的候选 D 实测：17.268 小时、1,034 条采样、0 条失败；引用 soak-owner-acceptance-2026-12-09.json 与候选 D 原始报告（私有，output/acceptance-2026-12-09/）。本次验收免重跑长跑；台账中仅涉及新一轮采样的 SOAK 条目列入后续独立发布轮次，按连续 24 小时标准执行。",
+  "owner_acceptance": "docs/v/evidence/soak-owner-acceptance-2026-12-09.json",
+  "owner_acceptance_sha256": "b1dcb28b18e37f2b069ef7587722b8d164c00d12800e99c3b287d1a4ecf5042b",
+  "observed_candidate": "a43a58d088992af4766c8f020f14a42ab5ef0be4",
+  "observed_hours": 17.268,
+  "samples": 1034,
+  "failed_samples": 0,
+  "rerun_this_round": false
+ },
+ "remaining_evidence": [
+  {
+   "items": "HOST-03 Windows 干净机/真实系统服务注册、身份、排空与停止",
+   "owner": "Windows 集成方（干净机器/专用账户）",
+   "repro": "scripts/ci_v2.py --windows-repository native 已在隔离实例通过；真实服务注册按 docs/v/reference/V2_PACKAGING.md 官方链执行并回传 JUnit/服务状态/PID 创建时间"
+  },
+  {
+   "items": "HOST-06/07/08 Linux X11/Wayland/dbus_next/用户服务",
+   "owner": "原生 Linux 环境",
+   "repro": "uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/linux（装 desktop-linux extra）并回传平台原生回执"
+  },
+  {
+   "items": "HOST-09/10、AUTH-05 容器镜像与真实 os_isolated 后端",
+   "owner": "有容器引擎的主机",
+   "repro": "docker build -f deploy/v2/Dockerfile -t omnioperator:v2 . && python scripts/check_v2_container.py --image omnioperator:v2 --output <dir>"
+  },
+  {
+   "items": "MODEL-05/10/11、BIZ-03..10、WEB-10、E2E-01..07 真实模型/账号/设备/媒体",
+   "owner": "所有者授权环境",
+   "repro": "按 docs/v/reference/ACCEPTANCE.md 与 Mac 台账 env-blocked 行逐项执行，回传授权范围、费用/终态与清理证据"
+  },
+  {
+   "items": "SOAK-01/02/04/05 连续 24 小时后续轮次",
+   "owner": "所有者/独立发布轮次",
+   "repro": "同一候选连续 24h 采样，保留采样序列、失败计数、资源与停机收据"
+  },
+  {
+   "items": "干净机 Gatekeeper/公证与公开分发",
+   "owner": "所有者（延期范围）",
+   "repro": "Developer ID 签名+公证+干净机 spctl 取证（Mac）；Windows 代码签名未做"
+  }
+ ],
+ "gateway": {
+  "gitee": "e86f4f05f7fa3ac0bac9cccba4317a2c1fb76d3a",
+  "github": "e86f4f05f7fa3ac0bac9cccba4317a2c1fb76d3a",
+  "note": "本轮回交完成，合入/发布仍由所有者评审"
  }
 }
