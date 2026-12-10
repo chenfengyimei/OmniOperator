@@ -1,0 +1,63 @@
+{
+ "format": "omni-mac-round16-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十六批：隔离小卷磁盘压力 fail-closed 与恢复（DATA-14）",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570"
+  }
+ },
+ "disk_pressure": {
+  "storage": "32 MiB APFS sparse image mounted at /Volumes/OmniFull (isolated test volume)",
+  "full_disk": {
+   "object_publish_status": 503,
+   "object_error_code": "database_unavailable",
+   "turn_status": 503,
+   "turn_error_code": "database_unavailable",
+   "note": "写放大导致数据库不可用时按 503 database_unavailable fail-closed，无成功假回执",
+   "disk": {
+    "volume_bytes": 33554432,
+    "fill_peak_percent": 95,
+    "note": "dd 填充至 95% 后写放大触发数据库不可用"
+   }
+  },
+  "recovery": {
+   "doctor_integrity": "ok 见 doctor-recovered.json",
+   "object_publish_after_free": 201,
+   "doctor": {
+    "integrity": "ok",
+    "schema": "v2_0074",
+    "foreign_key_errors": 0,
+    "agents": 1
+   }
+  },
+  "artifacts": {
+   "init.json": "2dde5416b3c047776ea2dd99cfec24fc8e4ffdb277733e30bf98c3e83eacdcc4",
+   "object-response.json": "175c4f8b7122e1ad24e4a5b4a95e2ba8397d4c5be014df56000125dd63b65cc8",
+   "turn-response.json": "fee102cd44f01263643c4e28059906bd65dd4bb06471f52c0d297f5d3391611b",
+   "doctor-recovered.json": "5276a0012bba71d0d49d30b5aff8938f529e3004734fc7a4025fbe783c873ece",
+   "object-recovered.json": "b9b3251f3b73a6fc6fdf2430894994a47282ae4fd8dbe78b8edfe8e1dca3b9c7"
+  },
+  "receipt_sha256": "e445499a49c4b8b7269bcccd8f4d92d3feb40285dceeb51eb339f90a80c349d2"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "5e920a68eca89b08db4b4b5bea2f1a0d78415a4aedcc609a7da6bc1f23da183f",
+  "rows": 192,
+  "status_counts": {
+   "pass": 147,
+   "partial": 21,
+   "env-blocked": 16,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实账号/设备、包内关键流、逐页交互、跨平台、24h 采样、真实模型等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}

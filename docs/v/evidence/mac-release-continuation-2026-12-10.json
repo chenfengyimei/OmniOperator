@@ -6,7 +6,7 @@
  "head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
- "stage": "第十五批完成：CORE-05/11 测试簇映射、AUTH-05 按缺容器引擎登记 env-blocked；覆盖 pass 146/192",
+ "stage": "第十六批完成：32 MiB 隔离卷磁盘压力 fail-closed（503 database_unavailable）与释放后恢复（doctor ok/发布 201）；覆盖 pass 147/192",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -102,6 +102,11 @@
    "path": "docs/v/evidence/mac-release-round15-2026-12-10.json",
    "sha256": "ba89e9f163f5db8de06b12ca9b3fa40f17608cf3e91c6cd2eb1e370a87308b56",
    "scope": "CORE 边界/取消与 AUTH-05 环境"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round16-2026-12-10.json",
+   "sha256": "b38a1f0bb70f9390ea2818b7bcc2625fdb46890cf4f752ff4439aa4ecfab8e42",
+   "scope": "磁盘压力与恢复"
   }
  ],
  "latest_commands": [
