@@ -1,0 +1,103 @@
+{
+ "format": "omni-mac-continuation-2026-12-10-1",
+ "worktree": "/Users/chenfeng/xm/omni-release-mac.j5ITrv",
+ "frozen_sha": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+ "branch": "mac-release-followup",
+ "head": "f9aa048b8bf0065e0909dd044885e5e9559a4d66",
+ "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
+ "source_sha256": "a28dd7cd043d8af6c7fb5943dc91d01eac47cb4006322ed4551a812ef117209e",
+ "stage": "第二批完成：分域种子、OmniWeave 红项、AUTH-05 修复、性能基线、192 项覆盖台账；待跨平台/真实能力补证",
+ "receipts": [
+  {
+   "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
+   "sha256": "b473274d0fe054b1d6326b7c5553d6de7ac0528ede3fe268ecf0bd7aede9e995",
+   "scope": "25 项跳过用例、helper/TCC、LaunchAgent、WorkWeb 包、升级回滚"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-fullsuite-2026-12-10.json",
+   "sha256": "9f8c85e5548da6390fa8b258ff89a2df2b49e6f1db3f7c3f25fcae77a2b35094",
+   "scope": "同源全量 9450 项与质量门分类"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round2-2026-12-10.json",
+   "sha256": "876d708df25765d263e8b89cfc44e8d5bdbd63318f7c50e5ddcd6ac987758498",
+   "scope": "分域种子/OWA 红项/AUTH-05 修复/性能基线"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+   "sha256": "fb981af72b1f3248234a9944e1dd6f827f34ed2920e274945bfebeac0e2906f1",
+   "scope": "192 项覆盖台账"
+  }
+ ],
+ "latest_commands": [
+  "uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/macos --junitxml=<qa>/macos-pytest.xml",
+  "uv run --no-sync pytest -q -n 0 --lf --last-failed-no-failures=none",
+  "uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_omniweave_http.py::<5 red nodeids>",
+  "uv run --no-sync pytest -q -n 0 <domain seed files> --junitxml=<qa>/domain/domain-seed-batch.xml",
+  "python <qa>/perf_bench.py"
+ ],
+ "known_failures": {
+  "windows_host_only": [
+   "test_updates(7)",
+   "test_installer_scripts(4)",
+   "test_files(2)",
+   "test_service_registration(3)",
+   "test_shell_tools(3)",
+   "test_agent_storage(3)",
+   "test_acceptance(1)",
+   "test_application_storage(1)",
+   "test_archive_project(1)",
+   "test_process_identity(1)",
+   "test_unification(1)",
+   "test_v2_isolation_execution(已修复)"
+  ],
+  "mac_ui_residual": [
+   "test_workweb_skills::test_skill_invalid_pagination_and_switch_guard（基线复现）",
+   "5 项负载波动 UI（基线独立复跑通过）"
+  ],
+  "strict_pyright_macos": 28
+ },
+ "pending_external": [
+  {
+   "item": "Windows 干净机/UIA/前台 Worker/真实服务",
+   "owner": "Windows 集成方",
+   "next": "按 Windows 原生段与 ci_v2.py --windows-repository 执行并回传 JUnit"
+  },
+  {
+   "item": "Linux X11/Wayland/dbus_next/用户服务",
+   "owner": "原生 Linux",
+   "next": "安装 desktop-linux extra 后运行 agent/tests/v2/platforms/linux 与 dbus_next nodeid"
+  },
+  {
+   "item": "容器构建/运行",
+   "owner": "有 Docker 引擎主机",
+   "next": "docker build -f deploy/v2/Dockerfile + scripts/check_v2_container.py"
+  },
+  {
+   "item": "真实模型/账号/设备/计费",
+   "owner": "所有者授权环境",
+   "next": "按 ACCEPTANCE 清单授权后执行"
+  },
+  {
+   "item": "锁屏/睡眠恢复",
+   "owner": "所有者 GUI 窗口",
+   "next": "解除 IOKit 断言或专用窗口后运行 lock/sleep 探针"
+  },
+  {
+   "item": "Gatekeeper/公证",
+   "owner": "所有者（延期范围）",
+   "next": "Developer ID 签名+公证+干净机 spctl 取证"
+  },
+  {
+   "item": "GitHub 镜像",
+   "owner": "所有者凭据",
+   "next": "git push github mac-release-followup（同 SHA）"
+  }
+ ],
+ "next_commands": [
+  "在 Mac：uv run --no-sync pytest -q -n 0 agent/tests/v2/platforms/macos（回归）",
+  "在 Mac：uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_isolation_execution.py（修复回归）",
+  "在 Windows：uv run --no-sync pytest -q agent/tests/v2/http/test_v2_omniweave_http.py（同源红项复核）",
+  "在任意环境：按 coverage.csv 的 next_step 继续未完成行"
+ ]
+}

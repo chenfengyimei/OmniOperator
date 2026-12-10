@@ -1,0 +1,148 @@
+{
+ "format": "omni-mac-round2-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第二批：分域种子复验、OmniWeave 已知红项、AUTH-05 跨平台缺陷修复、性能基线与 192 项覆盖台账",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "f9aa048b8bf0065e0909dd044885e5e9559a4d66",
+  "source_sha256": "a28dd7cd043d8af6c7fb5943dc91d01eac47cb4006322ed4551a812ef117209e",
+  "source_files": 1992,
+  "fix_commits": [
+   {
+    "sha": "cc7450a36db4a578ab922d85ce4cb31caf29bd53",
+    "summary": "check_package macOS /var 符号链接假红"
+   },
+   {
+    "sha": "f9aa048b8bf0065e0909dd044885e5e9559a4d66",
+    "summary": "AUTH-05 种子用例隔离能力报告不绑定 win32，改按 sys.platform 校验（macOS 宿主假红）"
+   }
+  ]
+ },
+ "omniweave_known_reds": {
+  "source": "agent/tests/v2/http/test_v2_omniweave_http.py（候选 D Windows 全量中 5 项已知失败）",
+  "nodeids": [
+   "test_router_delivery_commits_once_in_original_session_after_restart[stale]",
+   "test_peer_messages_cite_only_authorized_artifact_versions",
+   "test_peer_references_require_recipient_authorization",
+   "test_queued_peer_reference_dropped_after_recipient_revocation",
+   "test_mailbox_citation_rechecked_before_consumption[replaced]"
+  ],
+  "result": "5 passed in 54.52s（Mac 同源未复现；与全量套件中 omniweave 文件全绿一致）",
+  "junit_sha256": "4592ada2a30461c5fb549c49b99e38001427f1b106a1ac8ea3f884cba9846d90"
+ },
+ "domain_seed_batch": {
+  "description": "按矩阵各域种子测试串行执行（ARCH/CORE/MODEL/DATA/OWA/AUTH/API/EXT/TOOL/BIZ/WEB/PKG/FAULT/HOST 部分）",
+  "tests": 704,
+  "passed": 702,
+  "failed": 1,
+  "skipped": 1,
+  "seconds": 537.29,
+  "junit_sha256": "58b6b76b11563dec606856739346f72253f85dae9c8cd2c45c598dfd1e49cde4",
+  "failed_before_fix": "test_v2_isolation_execution.py::test_capability_report_publishes_the_declared_platforms_and_probe_state_without_accepting_isolation（断言写死 win32）",
+  "post_fix_rerun": {
+   "tests": 11,
+   "passed": 11,
+   "junit_sha256": "8c61cbf452db9340eae8bd8373c8df3fd5841b204b11e72b87bcb2631931b4ff",
+   "files": [
+    "test_v2_isolation_execution.py",
+    "test_v2_capabilities.py",
+    "test_v2_capability_plugins.py"
+   ]
+  }
+ },
+ "performance_baseline": {
+  "format": "omni-mac-perf-baseline-1",
+  "candidate_sha": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch_head": "d1d4a04f267f604ff8ab32d26fa3164223ffa8cc",
+  "platform": "macOS 27.2.1 arm64",
+  "entry": "installed wheel venv bin/omni-web --home <isolated home> --port 8910",
+  "cold_start_ms": {
+   "runs": [
+    871.3,
+    745.2,
+    742.4
+   ],
+   "p50": 745.2
+  },
+  "warm_start_ms": {
+   "runs": [
+    753.6,
+    754.7,
+    771.4
+   ],
+   "p50": 754.7
+  },
+  "first_byte_workweb_ms": {
+   "n": 20,
+   "p50": 1.27,
+   "p95": 1.49
+  },
+  "api_latency": {
+   "/health/ready": {
+    "n": 50,
+    "p50_ms": 0.47,
+    "p95_ms": 0.84,
+    "min_ms": 0.41,
+    "max_ms": 2.06
+   },
+   "/workweb/": {
+    "n": 50,
+    "p50_ms": 1.4,
+    "p95_ms": 1.7,
+    "min_ms": 1.29,
+    "max_ms": 49.83
+   },
+   "/api/v1/agents": {
+    "n": 50,
+    "p50_ms": 9.34,
+    "p95_ms": 22.56,
+    "min_ms": 8.99,
+    "max_ms": 33.8
+   }
+  },
+  "resources_after_ready": {
+   "rss_bytes": 149487616,
+   "threads": 9,
+   "fds": 13,
+   "children": 0,
+   "cpu_percent": 32.7
+  },
+  "graceful_stop_ms": 247.4,
+  "port_released": true,
+  "artifact_sha256": "9c044aa4466fe962c34c016d838fe2ee0ed48733993b9124d3c6408fc94f4dbf",
+  "notes": [
+   "冷/热均为新进程启动，页缓存已预热（本机无法清页缓存），故两者接近；",
+   "API 延迟为 50 次本地回环请求；",
+   "资源为 ready 后 2s 采样，优雅停止 247.4ms 且端口释放。"
+  ]
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "fb981af72b1f3248234a9944e1dd6f827f34ed2920e274945bfebeac0e2906f1",
+  "rows": 192,
+  "status_counts": {
+   "partial": 165,
+   "pass": 19,
+   "not-applicable": 6,
+   "env-blocked": 2
+  },
+  "note": "按矩阵 192 个编号逐行登记；pass 仅用于已有直接 Mac 回执或同源明确回执的行，其余以 partial 标注证据范围，外部平台行标 not-applicable/env-blocked。"
+ },
+ "continuation": {
+  "path": "docs/v/evidence/mac-release-continuation-2026-12-10.json",
+  "note": "worktree/冻结 SHA/阶段/回执/失败项/下一条命令，供跨会话或换机接续。"
+ },
+ "remaining": [
+  "Windows 干净机、UIA/前台 Worker、真实服务注册（Windows 集成方）",
+  "Linux X11/Wayland/dbus_next/用户服务（原生 Linux）",
+  "容器构建与运行（本机无 docker 引擎）",
+  "真实模型/账号/设备与真实计费回执",
+  "锁屏/睡眠恢复（睡眠被 IOKit 断言阻止，需专用窗口）",
+  "干净机 Gatekeeper/公证（公开分发延期范围）",
+  "macOS 宿主严格 Pyright 28 errors（Darwin/POSIX 条件分支，类型覆盖缺口）",
+  "6 项 UI 残留：5 项负载波动（基线独立复跑通过）、1 项基线可复现（test_workweb_skills::test_skill_invalid_pagination_and_switch_guard）",
+  "GitHub 镜像推送（本机缺 GitHub 凭据）"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始 JUnit/日志/perf JSON/截图；不入库）"
+}
