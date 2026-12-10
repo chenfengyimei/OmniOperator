@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sys
 import uuid
 
 from fastapi.testclient import TestClient
@@ -295,7 +296,9 @@ def test_capability_report_publishes_the_declared_platforms_and_probe_state_with
         body = response.json()
         area = next(item for item in body["areas"] if item["id"] == "isolation")
         assert area["state"] == "available"
-        assert area["facts"]["backend"] == "container" and area["facts"]["platform"] == "win32"
+        # The report publishes the host platform (composition passes sys.platform); the
+        # declared contract is platform-independent, so do not pin one host OS here.
+        assert area["facts"]["backend"] == "container" and area["facts"]["platform"] == sys.platform
         assert area["facts"]["probe_state"] == "not_probed"
         assert "未验收" in area["limits"]
         assert body["v2_accepted"] is False
