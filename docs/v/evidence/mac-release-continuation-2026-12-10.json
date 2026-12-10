@@ -6,7 +6,7 @@
  "head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
  "remote": "gitee origin/mac-release-followup（GitHub 镜像待凭据）",
  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
- "stage": "第十六批完成：32 MiB 隔离卷磁盘压力 fail-closed（503 database_unavailable）与释放后恢复（doctor ok/发布 201）；覆盖 pass 147/192",
+ "stage": "第十七批完成：TOOL-08/FAULT-08 转 pass、真实账号/设备/模型类 9 项登记 env-blocked；覆盖 pass 149/192",
  "receipts": [
   {
    "path": "docs/v/evidence/mac-release-acceptance-2026-12-10.json",
@@ -107,6 +107,11 @@
    "path": "docs/v/evidence/mac-release-round16-2026-12-10.json",
    "sha256": "b38a1f0bb70f9390ea2818b7bcc2625fdb46890cf4f752ff4439aa4ecfab8e42",
    "scope": "磁盘压力与恢复"
+  },
+  {
+   "path": "docs/v/evidence/mac-release-round17-2026-12-10.json",
+   "sha256": "01e452ea7f52ca345e74bec05f7990fad58b1104c1cfd2f6434c6b7ff830418d",
+   "scope": "跨工具/失败比对/env-blocked 登记"
   }
  ],
  "latest_commands": [

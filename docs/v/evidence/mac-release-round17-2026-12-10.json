@@ -1,0 +1,83 @@
+{
+ "format": "omni-mac-round17-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第十七批：跨工具批量与同环境失败比对（TOOL-08/FAULT-08），真实账号/设备/模型类条目按条件登记 env-blocked",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "source_head": "dc6ed983a45ae4b908a8e4bae42315c9013e68d2",
+  "source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "final_wheel": {
+   "sha256": "e415591164978300ce8e009a5b1fd921da2245fe2f85661af954706780704570"
+  }
+ },
+ "tool_batch": {
+  "tests": 15,
+  "passed": 15,
+  "seconds": 14.44,
+  "junit_sha256": "5b7afe7ec30fcd1f3e92c8b51c5aa7d8e6b2e1dca5066ab7cd3c7f2c202691e0"
+ },
+ "fault_base_comparison": {
+  "cases": [
+   {
+    "nodeid": "test_installer_scripts::test_installer_scripts_avoid_pwsh7_only_operators",
+    "base": "pass",
+    "branch": "pass",
+    "same_family": true,
+    "base_message_normalized": "",
+    "branch_message_normalized": ""
+   },
+   {
+    "nodeid": "test_service_registration::test_seed_writes_spawned_process_when_no_worker_recorded",
+    "base": "fail",
+    "branch": "fail",
+    "same_family": true,
+    "base_message_normalized": "AssertionError: 拿不到被 spawn 进程的身份",
+    "branch_message_normalized": "AssertionError: 拿不到被 spawn 进程的身份"
+   },
+   {
+    "nodeid": "test_updates::test_git_fast_forward_and_recovery_preserve_crlf_and_head[False]",
+    "base": "fail",
+    "branch": "fail",
+    "same_family": true,
+    "base_message_normalized": "AssertionError: {'id': <dyn>, 'phase': 'rolled_back', 'updated_at': <dyn>, 'error_code': 'update_failed', ...}",
+    "branch_message_normalized": "AssertionError: {'id': <dyn>, 'phase': 'rolled_back', 'updated_at': <dyn>, 'error_code': 'update_failed', ...}"
+   }
+  ],
+  "matched_same_outcome_and_family": 3,
+  "total": 3,
+  "base_junit_sha256": "fa18f25bbcc2048e4ca12c324d820d5ce85a76df6644694b415feba5f5af52c1",
+  "branch_junit_sha256": "c5c9853a9ef84570868e5a8f66198f6c898b9ea96a4da072b0cde6ab6d6ebfdf",
+  "note": "代表用例在冻结基线 5c204739 与当前分支（含 4 项修复）产生相同的宿主/平台失败族（时间戳等动态值已归一化）；同族失败由宿主平台条件决定，非本分支引入",
+  "receipt_sha256": "de73de2e646ba6cd7e7e61f5d4c0b3926ae9f0cf1b4b6df2c0dc110d9846dd46"
+ },
+ "env_blocked_registration": {
+  "rows": [
+   "BIZ-03",
+   "BIZ-04",
+   "BIZ-05",
+   "BIZ-06",
+   "BIZ-07",
+   "BIZ-09",
+   "BIZ-10",
+   "WEB-10",
+   "E2E-01"
+  ],
+  "note": "真实账号/设备/模型类条目保留本地离线回执，登记缺失条件、负责人（所有者/对应平台）与下一条命令"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "49229668fa65515f8d278a58b2782f25f3e53e7a15655ee0987b676533a49060",
+  "rows": 192,
+  "status_counts": {
+   "pass": 149,
+   "partial": 10,
+   "env-blocked": 25,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}
