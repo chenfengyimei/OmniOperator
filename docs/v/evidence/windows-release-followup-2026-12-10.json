@@ -1,0 +1,239 @@
+{
+ "format": "omni-windows-release-followup-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Windows 独立工作树收尾轮：数据库误报修复的证据、跨平台索引一致性、历史失败复验、候选构件与安装/升级链。原始 JUnit、日志、数据库副本与截图留在本机私有证据目录，不入库；本文件为脱敏摘要。",
+ "worktree": {
+  "path": "D:/xm/omni-win-integration",
+  "branch": "win-release-integration",
+  "base_delivery_commit": "a9e109e288e10066244528149c96debe9b4f706a",
+  "base_source_sha256": "5af1842736f2f633f4465163a7c72056b0634bdaeca2f0e2f4cc71a0ed1bb359",
+  "base_source_files": 1992,
+  "line_ending_rule": "git -c core.autocrlf=false -c core.eol=lf worktree，保留 .gitattributes；与 Mac 最终源码指纹逐字节一致",
+  "fix_commits": [
+   {
+    "sha": "e65e92ce",
+    "summary": "健康库锁竞争不再误报 database_corrupt：主码分类 busy/locked→database_busy(retryable 503)、corrupt/notadb→database_corrupt、其余→database_unreadable；doctor/备份/恢复校验/升级 read_schema 与对象注册表共用映射"
+   },
+   {
+    "sha": "5060384c",
+    "summary": "项目索引源码清单按仓库相对 POSIX 路径稳定排序，Windows 生成与 Mac 归档索引逐字节一致；新增遍历顺序回归"
+   },
+   {
+    "sha": "9ff1d35d",
+    "summary": "索引/状态页生成器显式写 UTF-8 LF 并按字节校验"
+   }
+  ],
+  "final_candidate": {
+   "status": "pending_freeze",
+   "note": "修复与文档提交完成后重新冻结源码指纹、候选 wheel/sdist/依赖包并重跑正式全量；本摘要的候选构件为预冻结构建，仅用于接口/安装/升级链复验。"
+  }
+ },
+ "database_inspection_defect": {
+  "repro": "隔离 V2 实例：健康库、PRAGMA integrity_check=ok；另一连接 PRAGMA locking_mode=EXCLUSIVE+BEGIN IMMEDIATE 期间调用 inspect_database()",
+  "red": {
+   "private_receipt": "output/release-followup-dfa4cd10/red/db-inspection-red.json",
+   "receipt_sha256": "4a53f4c95b8da8c50415cb4c8aecffec48292911e2722cf9a92fcfd10af25926",
+   "inspect_error": "database_corrupt",
+   "retryable": false,
+   "status": 503,
+   "doctor_returncode": 1,
+   "doctor_error": "database_corrupt",
+   "raw_sqlite": "OperationalError database is locked / sqlite_errorcode=5 / SQLITE_BUSY",
+   "same_database_sha256_before_during_after": "4db9b16231199646c838eaf25e4e06dc14da0b63cd05716cfbcda57661ece476",
+   "after_release_readback": "integrity=ok, schema=v2_0074, doctor returncode 0"
+  },
+  "green": {
+   "private_receipt": "output/release-followup-dfa4cd10/green/db-inspection-green.json",
+   "receipt_sha256": "ca40f4bf20fdaafb14a1fee0536e2ee3f44fa6625d2945cb1102c2d0fd970f63",
+   "inspect_error": "database_busy",
+   "retryable": true,
+   "status": 503,
+   "detail": 5,
+   "doctor_returncode": 1,
+   "doctor_error": "database_busy",
+   "callers": {
+    "backup": "database_busy(retryable), destination not created",
+    "verify_snapshot": "database_busy(retryable), no raw sqlite error leak",
+    "read_schema": "database_busy(retryable)"
+   },
+   "same_database_sha256_before_during_after": "d4449e2c584d698dda02765adb722e523b2bbd773117d7b96a8a4a0828242af1",
+   "after_release_readback": "integrity=ok, schema=v2_0074, doctor returncode 0",
+   "unchanged_states": {
+    "not_a_sqlite_image": "database_corrupt",
+    "truncated_image": "database_corrupt",
+    "missing_file": "database_missing",
+    "foreign_database": "foreign_database",
+    "hardlink_path": "unsafe_database",
+    "restore_in_progress": "restore_incomplete"
+   }
+  },
+  "regression": {
+   "tests": 15,
+   "file": "agent/tests/v2/core/test_v2_database_failures.py",
+   "covers": "主码/扩展码分类矩阵、对象注册表 busy 映射、真实排他锁红绿与释放后读回、外来库/缺文件/硬链接/恢复未完成",
+   "command": "python -m pytest -q -n 0 agent/tests/v2/core/test_v2_database_failures.py"
+  },
+  "affected_callers": {
+   "tests": 107,
+   "passed": 107,
+   "failed": 0,
+   "seconds": 319.47,
+   "command": "pytest -q -n 0 test_v2_database_failures + test_v2_entrypoints + test_v2_maintenance{,_crash,_migration,_ownership} + test_v2_restore_lock + test_v2_objects + test_v2_schema_release + test_v2_wheel_backup",
+   "private_junit": "output/release-followup-dfa4cd10/green/nodeids/affected-callers.xml"
+  },
+  "error_receipt_redaction": "业务错误只含 code/message/retryable/status/detail(数值 SQLite 码)，不含路径、SQL 文本或原始 sqlite 异常文本；doctor stderr 无 traceback、无 home 路径"
+ },
+ "project_index_cross_platform": {
+  "defect": "source_files 以 Path 排序：Windows 归一化小写与反斜杠、macOS 区分大小写与正斜杠，导致同为 922 文件/元数据的 MODULES.md、project.json 与生成指纹不一致",
+  "red": {
+   "private_receipt": "output/release-followup-dfa4cd10/red/index-before-fix.json",
+   "windows_generated_sha256": "57ede7b1a33d3f01ee3c43c7fc6a3f544b37ed3a885079c737cad0b860b01a2a",
+   "mac_archived_sha256": "6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5",
+   "same_files": 922,
+   "same_metadata_except_order": true
+  },
+  "green": {
+   "private_receipt": "output/release-followup-dfa4cd10/green/index-after-fix.json",
+   "receipt_sha256": "36460b34ae00e980981e44131202bcb7d8143dba5a40d28d63ecf906b80861e6",
+   "documents_identical": ["MODULES.md", "API.md", "project.json", "FEATURES.md"],
+   "source_sha256": "6f2421be4463300ebfb4fa03f865284050555238b8450f45c600ba54cccc20e5",
+   "regression": "agent/tests/test_project_catalog.py::test_source_inventory_order_is_relative_posix_and_independent_of_walk_order",
+   "line_endings": "project_index.py / task_status.py 显式 UTF-8 LF 写入与字节级 --check"
+  }
+ },
+ "windows_historical_failures": {
+  "reference": "候选 D (a43a58d0) 私有 JUnit 提取的 17 项 Windows UI 失败 + 5 项 OmniWeave HTTP 失败；本轮在当前源码复验",
+  "omniweave_http": {
+   "tests": 42,
+   "passed": 42,
+   "failed": 0,
+   "seconds": 508.17,
+   "historical_five": "重启后单次交付、产物版本引用、收件人授权、撤权后丢弃、消费前复查均通过",
+   "junit": "output/release-followup-dfa4cd10/green/owa-http.xml",
+   "junit_sha256": "745822439ddb358926f5b0b0df762e6f021749e281e2161ef78b5b62df2367f2"
+  },
+  "historical_ui": {
+   "tests": 39,
+   "passed": 39,
+   "failed": 0,
+   "seconds": 684.21,
+   "families": ["test_v2_agents_ui", "test_v2_images_ui", "test_v2_skills_ui", "test_v2_ui", "test_workweb_decisions", "test_workweb_jobs", "test_workweb_queue", "test_workweb_ui"],
+   "junit": "output/release-followup-dfa4cd10/green/historical-ui.xml",
+   "junit_sha256": "6906b11320bc46b31fe128fc9f008b6517cfb3d01a8f13c01b43dfcc33bcb5cb"
+  },
+  "windows_native_letter": {
+   "command": "python scripts/ci_v2.py --windows-repository native --evidence <private>",
+   "tests": 12,
+   "passed": 12,
+   "failed": 0,
+   "seconds": 30.52,
+   "covers": "固定 Windows UIA Worker 只读受控 fixture 与密码脱敏；前台 Worker 端口分帧/暂停/部分/清理",
+   "junit": "output/release-followup-dfa4cd10/green/windows-native/pytest-windows-native.xml",
+   "junit_sha256": "ff4122d9f7da008d7f17a0d9fb2482cb53e6cc39c23435e9ecc2540d2e5534c2"
+  }
+ },
+ "candidate_artifacts_prefix": {
+  "note": "预冻结构建，最终候选冻结后重建并重新登记哈希",
+  "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+  "wheel_bytes": 3329996,
+  "check_package": {
+   "assets": 51,
+   "chains": ["direct wheel", "sdist to wheel", "isolated import"],
+   "v2": ["packaged assets", "WorkWeb-only UI and bookmark redirection", "isolated fresh schema", "no V1 imports", "clean shutdown"],
+   "v2_kernel_sha256": "eebb81e3400236b4bcb4514ca6a5f81dceffb06b36b13840a66207e8923a0caf",
+   "private_receipt": "output/release-followup-dfa4cd10/green/package/evidence.json",
+   "receipt_sha256": "2a8a6db149896e9b72f6a1438ee9b6bb752aef2441997d3eab113cd34b8e0456"
+  },
+  "isolated_install": {
+   "format": "omni-candidate-installation-check-1",
+   "verified": true,
+   "platform": "win32",
+   "base_python": "C:/Users/cy/AppData/Local/Programs/Python/Python312/python.exe (3.12.10, cannot import omni)",
+   "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+   "dependency_bundle_note": "复用 D 阶段 win32/amd64/py3.12 依赖包；uv.lock 与 agent/pyproject.toml 自 a43a58d0 未变",
+   "private_receipt": "output/release-followup-dfa4cd10/green/install-check",
+   "verified_at": "2026-12-10"
+  }
+ },
+ "upgrade_rollback_reinstall": {
+  "old_candidate": {
+   "source_commit": "3d47cae22001178964beed3d9b9acbe88650a04c",
+   "wheel_sha256": "4c34457e0733b4da751c46107db0580b08c7299535a0a2ebba3014accfa52717",
+   "wheel_path": "output/integration-w19w21-2026-12-07/package/direct/omnioperator-0.1.0-py3-none-any.whl",
+   "schema": "v2_0068",
+   "match": "与历史文档记录的 Windows 直构 wheel 哈希一致"
+  },
+  "new_candidate_prefix_wheel": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+  "scope": "隔离目录、合成数据、专用 home/端口未注册服务；旧候选包由自身公开 CLI/持久化落地合成数据",
+  "synthetic_records": {
+   "agents": ["Default", "UpgradeLegacy"],
+   "sessions": 1,
+   "messages": 1,
+   "runs": 1,
+   "objects": 1,
+   "session_todos": 1,
+   "run_state": "failed(database 记录 model_not_configured)",
+   "session_title": "synthetic legacy message for migration readback",
+   "object_sha256": "69e8a6cf90d266cee1779863302a0e608e59444b697235a49898d42ed5212afa"
+  },
+  "phases_verified": [
+   "seed_legacy_home(v2_0068)",
+   "old_seal / old_stage / old_environment / old_install / old_launcher_doctor",
+   "new_stage / new_environment / upgrade_install（migrate v2_0068→v2_0074、reseal、switch、rollback verified）",
+   "business readback（agents/session 标题/todos/object sha/计数一致）",
+   "new_launcher_doctor",
+   "cross_schema_rollback_refused=rollback_schema_mismatch（运行时指针不变）",
+   "旧备份恢复到新目录并以旧候选运行时 doctor: schema v2_0068、integrity ok、agents 保留",
+   "uninstall keep data（首次文件访问暂挂，按合同重试后 removed=true；database sha 不变）",
+   "reinstall 同候选（migrate no-op、switch v2_0074、rollback verified）",
+   "final launcher doctor + 业务读回"
+  ],
+  "observations": [
+   "保留数据卸载的首次清理会遇到 Windows 文件访问暂挂，返回 uninstall_cleanup_pending(409, retryable) 且已持久化 deactivation；按合同重试后成功，数据字节不变。",
+   "候选保留数据卸载后再安装同一 SHA 时，安装器按 home 名+SHA 前 16 位生成备份目录并拒绝覆盖，故首轮升级备份目录需由运维归档后方可复装；本轮将首轮备份目录改名归档为 *-archived-first-upgrade（manifest sha 7170efa5…）并留证，产品和合同未改动。"
+  ],
+  "private_receipts": {
+   "upgrade": "output/release-followup-dfa4cd10/green/upgrade-new-candidate/upgrade-new-candidate.json",
+   "upgrade_sha256": "3bd69660535ab5e740a52d3e754a6d9ec5145d1167c383870b848a2cbf5e38c5",
+   "resume": "output/release-followup-dfa4cd10/green/upgrade-new-candidate/upgrade-resume.json",
+   "resume_sha256": "b942e7336069373e271e9a3d9304d0aaa965b864dbe33c258949b616acf6ea36"
+  }
+ },
+ "ledger_and_evidence_correction": {
+  "original_ledger": "docs/v/evidence/mac-release-coverage-2026-12-10.csv（保留不改）",
+  "original_byte_forms": {
+   "Mac_saved_crlf_sha256": "40e8c3a592c41cead598e3ac5b5d41955f3c183053582a7cc7d5dc0c188a5650",
+   "git_lf_sha256": "ad007e9713c42185c0bb698fe316ab05055ff11ec22e56e8d3917bcc6d85ff4b"
+  },
+  "corrected_ledger": {
+   "path": "docs/v/evidence/release-ledger-corrected-2026-12-10.csv",
+   "sha256_lf": "224aeb70d1c8a414ac6c8568dbea58bfeeb1e3cb96a3e2dd96ccc0f6c6b58f22",
+   "tested_sha_counts": {
+    "22d40964bac5b574d7366e816f72577c88ffdeba": 112,
+    "dc6ed983a45ae4b908a8e4bae42315c9013e68d2": 51,
+    "not-run": 8,
+    "3d47cae22001178964beed3d9b9acbe88650a04c": 6,
+    "a43a58d088992af4766c8f020f14a42ab5ef0be4": 6,
+    "5c2047392b7451b7d6359d4641ac86738c8ddcbf": 5,
+    "cc7450a36db4a578ab922d85ce4cb31caf29bd53": 2,
+    "7f5b4c31633f5c1c26f903f5ffa4b68b8248b82d": 1,
+    "f9aa048b8bf0065e0909dd044885e5e9559a4d66": 1
+   },
+   "status_counts": {"pass": 154, "env-blocked": 30, "not-applicable": 8}
+  },
+  "correction_receipt": {
+   "path": "docs/v/evidence/windows-ledger-correction-2026-12-10.json",
+   "sha256": "67d7796e5a96586a3587b05e53a92035517928dfc416c583205b1ad7ca8034cd",
+   "corrects": ["tested_sha 逐行归属", "fullsuite 9450 默认依赖运行与 round12 9478 最终全量的归属", "文档级 stale/串号哈希引用", "CSV CRLF/LF 字节形式", "证据索引缺口"]
+  },
+  "doc_hashes_verified": "交付/收尾文档 25 处 evidence 哈希引用全部与当前字节一致（CSV 行同时登记 CRLF 与 LF 两种口径）"
+ },
+ "pending": {
+  "freeze": "全部修复与文档提交后冻结源码指纹与候选身份",
+  "final_package": "重建 wheel/sdist/依赖包并重跑 check_package、隔离安装、包内 WorkWeb/所有者接口/SSE/重启回读、预检",
+  "full_suite": "冻结后唯一一次正式全量（默认 4 worker，保留原始 JUnit/退出码/耗时）",
+  "windows_segments": "ci_v2 --windows-repository native/remaining 分段回执",
+  "gate": "v2_candidate_gate.py snapshot/assess 实际闸门状态",
+  "state_page": "更新 docs/v/tasks.json 与 docs/v/STATUS.md，追加本轮脱敏摘要"
+ }
+}

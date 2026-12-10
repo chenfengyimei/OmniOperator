@@ -60,9 +60,10 @@
 | [mac-release-round16-2026-12-10.json](evidence/mac-release-round16-2026-12-10.json) | 隔离小卷磁盘压力与恢复 |
 | [mac-release-round17-2026-12-10.json](evidence/mac-release-round17-2026-12-10.json) | 跨工具批量/同环境失败比对/真实能力 env-blocked 登记 |
 | [mac-release-round18-2026-12-10.json](evidence/mac-release-round18-2026-12-10.json) | 长中文/审查/OWA 贯通与跨平台 env-blocked 收口 |
-| [mac-release-round19-2026-12-10.json](evidence/mac-release-round19-2026-12-10.json) | API-08 兼容实测与 SOAK-07 终审材料 | `7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232` |
-| [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | 192 项覆盖台账 | `90530574588e9c97219ded5f1f69eb22d2203a8bda55e881dd13e3c513ddb17a` |
-| [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | 本机接续记录 | `728474487d0709b380a1c4f02b2768220181dc49e829cd794ec3ab1a71132162` |
+| [mac-release-round19-2026-12-10.json](evidence/mac-release-round19-2026-12-10.json) | API-08 兼容实测与 SOAK-07 终审材料 | `fa50f94502dacb1163443db763210e1bcc1ca5926f39c9ae5ee84e4d37e7db20` |
+| [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | 192 项覆盖台账 | `ad007e9713c42185c0bb698fe316ab05055ff11ec22e56e8d3917bcc6d85ff4b`（Git/LF 归档；Mac 保存的 CRLF 字节为 `40e8c3a592c41cead598e3ac5b5d41955f3c183053582a7cc7d5dc0c188a5650`） |
+| [release-ledger-corrected-2026-12-10.csv](evidence/release-ledger-corrected-2026-12-10.csv) | 校正后的 192 项逐项证据归属台账 | `224aeb70d1c8a414ac6c8568dbea58bfeeb1e3cb96a3e2dd96ccc0f6c6b58f22` |
+| [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | 本机接续记录 | `670fd13e49f0031cc18fa3758acce5f4c6278a10146100d1f573258494453b13` |
 
 原始 JUnit、日志、pyright JSON、截图与构件留本机私有目录 `temp/build/mac-release-2026-12-10/`，不入库。
 
@@ -88,4 +89,10 @@ uv run --no-sync python -m pyright --project pyrightconfig.strict.json
 uv run --no-sync python scripts/check_package.py
 ```
 
-接续记录见 [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json)；逐项台账见 [coverage.csv](evidence/mac-release-coverage-2026-12-10.csv)。
+接续记录见 [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json)；逐项台账见 [release-ledger-corrected-2026-12-10.csv](evidence/release-ledger-corrected-2026-12-10.csv)（原 [coverage.csv](evidence/mac-release-coverage-2026-12-10.csv) 保留为采集时原始回执）。
+
+## 校正注记（2026-12-10 Windows 收尾轮，原文保留）
+
+1. 证据索引原有 3 处过期/串号引用，已按当前字节校正：round19 由 round6 文件哈希 `7a280cf1…` 校正为 `fa50f945…`；CSV 由 round6 时点 CRLF 哈希 `90530574…` 校正为 Git/LF 归档 `ad007e97…`（原 Mac CRLF 字节为 `40e8c3a5…`，内容一致）；continuation 由 `d824102f` 时点版本 `72847448…` 校正为 `670fd13e…`。原始回执未改动，勘误明细见 [windows-ledger-correction-2026-12-10.json](evidence/windows-ledger-correction-2026-12-10.json)。
+2. 结果段「9478 项：9431 passed / 31 failed / 16 skipped」的实际回执是 round12（源码头 `dc6ed983`）；[mac-release-fullsuite-2026-12-10.json](evidence/mac-release-fullsuite-2026-12-10.json) 记录的是默认依赖 9450 项运行（9290/102/42/16，运行头 `080fc672`，最近源码 `cc7450a3`，且 `080fc672` 是 `dc6ed983` 的祖先），不得与最终全量混用。
+3. 192 行台账的逐行证据归属已校正到实际源码提交（22d40964 112 行、dc6ed983 51 行、not-run 8 行、3d47cae2 6 行、a43a58d0 6 行、5c204739 5 行、cc7450a3 2 行、7f5b4c31 1 行、f9aa048b 1 行），status 仍为 pass 154 / env-blocked 30 / not-applicable 8；原始 CSV 保留不改。

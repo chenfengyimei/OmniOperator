@@ -48,7 +48,7 @@
 | --- | --- |
 | [mac-release-acceptance-2026-12-10.json](evidence/mac-release-acceptance-2026-12-10.json) | `b473274d0fe054b1d6326b7c5553d6de7ac0528ede3fe268ecf0bd7aede9e995` |
 | [mac-release-arch-review-2026-12-10.json](evidence/mac-release-arch-review-2026-12-10.json) | `e71e386e9df8b2af981b9bf764b364b7e0a1cb03e7675039d7118153029f5e72` |
-| [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | `e9871b734195b2c03bf8f2de9d2c99694c8340958a836d8bfb6add9a4fafb250` |
+| [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | `670fd13e49f0031cc18fa3758acce5f4c6278a10146100d1f573258494453b13` |
 | [mac-release-feature-registry-2026-12-10.json](evidence/mac-release-feature-registry-2026-12-10.json) | `138de34084ee0fcd05e1a32c250642838790142a4a043723afcecc306f313295` |
 | [mac-release-fullsuite-2026-12-10.json](evidence/mac-release-fullsuite-2026-12-10.json) | `9f8c85e5548da6390fa8b258ff89a2df2b49e6f1db3f7c3f25fcae77a2b35094` |
 | [mac-release-owa-traceability-2026-12-10.json](evidence/mac-release-owa-traceability-2026-12-10.json) | `998f3fbedf61bc02fe2f1f163b70b22c1b58039de0943248bde214401e81a2c5` |
@@ -69,7 +69,10 @@
 | [mac-release-round7-2026-12-10.json](evidence/mac-release-round7-2026-12-10.json) | `abcdff380d2e1cf24a9bd1c3fee114a5e70eac8f44da01c9bb363babce1f0323` |
 | [mac-release-round8-2026-12-10.json](evidence/mac-release-round8-2026-12-10.json) | `dfce8b1564bd40a1cfa2700008ef17b3c1e413ef1033855048a11b1629407d15` |
 | [mac-release-round9-2026-12-10.json](evidence/mac-release-round9-2026-12-10.json) | `7c37ba4b41e5752b05f1487d1cd81e57dd035571cea053b9ef0897f648804a6e` |
-| [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | `40e8c3a592c41cead598e3ac5b5d41955f3c183053582a7cc7d5dc0c188a5650` |
+| [mac-release-round19-2026-12-10.json](evidence/mac-release-round19-2026-12-10.json) | `fa50f94502dacb1163443db763210e1bcc1ca5926f39c9ae5ee84e4d37e7db20` |
+| [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | `40e8c3a592c41cead598e3ac5b5d41955f3c183053582a7cc7d5dc0c188a5650`（Mac 保存 CRLF 字节；Git/LF 归档为 `ad007e9713c42185c0bb698fe316ab05055ff11ec22e56e8d3917bcc6d85ff4b`） |
+| [release-ledger-corrected-2026-12-10.csv](evidence/release-ledger-corrected-2026-12-10.csv) | `224aeb70d1c8a414ac6c8568dbea58bfeeb1e3cb96a3e2dd96ccc0f6c6b58f22`（校正后台账，192 行逐项证据归属） |
+| [windows-ledger-correction-2026-12-10.json](evidence/windows-ledger-correction-2026-12-10.json) | `67d7796e5a96586a3587b05e53a92035517928dfc416c583205b1ad7ca8034cd`（校正回执：归属、哈希引用、字节形式与全量数字勘误） |
 
 原始 JUnit、日志、pyright JSON、截图、诊断包与小卷镜像留在本机私有目录 `temp/build/mac-release-2026-12-10/`（不入库）。
 
@@ -102,3 +105,13 @@ uv run --no-sync pytest -q  # 默认 4 worker，全量约 40 分钟
 ```
 
 接续记录：[mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json)；逐项台账：[coverage.csv](evidence/mac-release-coverage-2026-12-10.csv)。
+
+## 8. 校正注记（2026-12-10 Windows 收尾轮，原文保留）
+
+本节只更正索引与归属，不替换任何原始回执；原始回执照采集时内容归档。
+
+1. **全量数字归属。** 第 3 节「同源全量 9478 项：9431 passed / 31 failed / 16 skipped（40:18）」的实际载体是 [mac-release-round12-2026-12-10.json](evidence/mac-release-round12-2026-12-10.json)（源码头 `dc6ed983`）；[mac-release-fullsuite-2026-12-10.json](evidence/mac-release-fullsuite-2026-12-10.json) 记录的是**默认依赖**下 9450 项运行（9290 passed / 102 failed / 42 errors / 16 skipped，41:53），其运行头 `080fc672` 的最近源码祖先是 `cc7450a3`，且 `080fc672` 是 `dc6ed983` 的祖先而非其后回执提交。两处数字各自算术自洽，引用时不得互换；`PROJECT_RELEASE_FOLLOWUP_PLAN.md` 中候选 D 的 `-n 2` 9431 passed/17 failed/28 skipped 与本轮 9478 项全量无关。
+2. **台账归属。** 原 `coverage.csv` 192 行 `tested_sha` 均填 `5c204739`，与逐行证据实际产出的源码状态不符。已按 git 逐版台账把每行归属到其最后实质更新轮次的源码提交，输出 [release-ledger-corrected-2026-12-10.csv](evidence/release-ledger-corrected-2026-12-10.csv)：`22d40964` 112 行、`dc6ed983` 51 行、`not-run` 8 行、`3d47cae2` 6 行、`a43a58d0` 6 行、`5c204739` 5 行、`cc7450a3` 2 行、`7f5b4c31` 1 行、`f9aa048b` 1 行；status 仍为 pass 154 / env-blocked 30 / not-applicable 8。原 CSV 保留不改，字节形式记录为：Mac 保存 CRLF `40e8c3a5…`、Git/LF 归档 `ad007e97…`，两者内容一致。
+3. **哈希引用。** 本文件原第 51 行接续 JSON 哈希 `e9871b73…` 对应上一提交 `569f8e5f` 版本，现校正为 `670fd13e…`；证据表补入 round19。收尾文档另有 3 处过期/串号引用，见 [windows-ledger-correction-2026-12-10.json](evidence/windows-ledger-correction-2026-12-10.json)。
+4. **索引缺口。** 本证据表原先未列 round19，收尾文档未列 arch-review / feature-registry / owa-traceability / soak-owner-acceptance；round2/7–18 的 `coverage_ledger.sha256` 与 continuation `receipts[3]` 属各自时点台账快照，保留为历史快照，以校正回执和新台账为准。
+5. **复算与复跑。** 校正由 `docs/v/evidence/windows-ledger-correction-2026-12-10.json` 记录，生成脚本在 Windows 收尾轮私有证据目录 `audit/scripts/`（不入库），可用同一 git 历史复跑。
