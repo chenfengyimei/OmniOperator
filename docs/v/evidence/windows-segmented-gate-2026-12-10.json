@@ -604,8 +604,8 @@
         "private_copy": "<private>/corrections/windows-release-followup-original-164a5398.json"
       },
       "corrected_receipt": {
-        "sha256": "8fb7b885de519b05d964b7fc56bdb61556f119aa63cab8bb64dbdb9ee6e2e697",
-        "bytes": 36317
+        "sha256": "c4875d3e6443a444cb1a187348a8bb31e9c1307f15bb285f2a867836c66377be",
+        "bytes": 36416
       }
     }
   },
@@ -753,8 +753,8 @@
     "red_green": "<private>/release-gate-followup-2026-12-10/receipts/red-final.xml|green-final.xml"
   },
   "gateway": {
-    "gitee": "<pending push>",
-    "github": "<pending push>",
-    "note": "本分支回交后填充"
+    "gitee": "586a27795486e95021d859819a4b8f40b320b6c2",
+    "github": "586a27795486e95021d859819a4b8f40b320b6c2",
+    "note": "交付内容提交；Gitee 与 GitHub 同名分支同 SHA（586a2779）。合入与发布由所有者评审。"
   }
 }

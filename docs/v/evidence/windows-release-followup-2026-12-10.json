@@ -297,8 +297,8 @@
    "evidence": "D:/xm/omni-win-integration/output/release-followup-dfa4cd10/freeze/package/direct/omnioperator-0.1.0-py3-none-any.whl"
   }
  ],
- "revision": 5,
- "updated_at": "2026-12-10T21:55:00+08:00",
+ "revision": 6,
+ "updated_at": "2026-12-10T22:20:00+08:00",
  "final_candidate": {
   "status": "frozen",
   "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
@@ -860,8 +860,8 @@
   }
  ],
  "gateway": {
-  "gitee": "e86f4f05f7fa3ac0bac9cccba4317a2c1fb76d3a",
-  "github": "e86f4f05f7fa3ac0bac9cccba4317a2c1fb76d3a",
-  "note": "本轮回交完成，合入/发布仍由所有者评审"
+  "gitee": "586a27795486e95021d859819a4b8f40b320b6c2",
+  "github": "586a27795486e95021d859819a4b8f40b320b6c2",
+  "note": "交付内容提交；Gitee 与 GitHub 同名分支同 SHA（586a2779）。合入与发布仍由所有者评审；回执 SHA 记录更新见后续提交。"
  }
 }
