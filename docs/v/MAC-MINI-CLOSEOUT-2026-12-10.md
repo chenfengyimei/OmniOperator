@@ -35,7 +35,7 @@
 | 严格质量门 | Pyright 522/0/0；ruff（agent/src/omni）通过；格式 1698 文件；前端 35 模块；UI 契约；架构守卫 35 |
 | 全量复验（修复分支 + all-extras） | 9476 项：9426 passed / 34 failed / 0 errors / 16 skipped（39:45）；失败串行复跑 7 passed，余 27 项为 Windows/宿主平台族 |
 | 性能（固定包） | 冷启动 p50 725.6 ms、热启动 740.4 ms、WorkWeb 首字节 p50 1.26 ms、agents p50 9.09 ms/p95 24.65 ms、RSS 150 MB、优雅停止 295 ms |
-| 覆盖台账 | 192 行：pass 121 / partial 48 / not-applicable 8 / env-blocked 15 |
+| 覆盖台账 | 192 行：pass 129 / partial 40 / not-applicable 8 / env-blocked 15 |
 
 ## 证据索引（脱敏，可跨设备复核）
 
@@ -49,7 +49,8 @@
 | [mac-release-round5-2026-12-10.json](evidence/mac-release-round5-2026-12-10.json) | 固定包 API/AUTH/WEB 边界与保留数据复装 | `91dd23da54d3420f27112cc4a1b49fcc4ed9a750521f28706532c3b8f7e5d76b` |
 | [mac-release-round6-2026-12-10.json](evidence/mac-release-round6-2026-12-10.json) | 修复分支全量复验与失败分类、文档审计 |
 | [mac-release-round7-2026-12-10.json](evidence/mac-release-round7-2026-12-10.json) | API 输入边界实测与覆盖台账逐行映射 |
-| [mac-release-round8-2026-12-10.json](evidence/mac-release-round8-2026-12-10.json) | 性能分场景、WorkWeb 视口/主题、初始化副作用、快速开始 | `7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232` |
+| [mac-release-round8-2026-12-10.json](evidence/mac-release-round8-2026-12-10.json) | 性能分场景、WorkWeb 视口/主题、初始化副作用、快速开始 |
+| [mac-release-round9-2026-12-10.json](evidence/mac-release-round9-2026-12-10.json) | SSE 续读/分页/投影/token 轮换/诊断包 | `7a280cf193352a3e199a92eb9f5019111a14e16f8cea003e52f7a4b3f7bc8232` |
 | [mac-release-coverage-2026-12-10.csv](evidence/mac-release-coverage-2026-12-10.csv) | 192 项覆盖台账 | `90530574588e9c97219ded5f1f69eb22d2203a8bda55e881dd13e3c513ddb17a` |
 | [mac-release-continuation-2026-12-10.json](evidence/mac-release-continuation-2026-12-10.json) | 本机接续记录 | `728474487d0709b380a1c4f02b2768220181dc49e829cd794ec3ab1a71132162` |
 

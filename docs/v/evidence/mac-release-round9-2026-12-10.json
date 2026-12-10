@@ -1,0 +1,44 @@
+{
+ "format": "omni-mac-round9-2026-12-10-1",
+ "date": "2026-12-10",
+ "scope": "Mac mini 长程目标第九批：SSE 事件/Last-Event-ID 续读、skills 分页、Run 真值投影比对、owner token 轮换回收、诊断包与运营审阅",
+ "candidate": {
+  "base_commit": "5c2047392b7451b7d6359d4641ac86738c8ddcbf",
+  "branch": "mac-release-followup",
+  "head": "94462ebd4fb9f4e464724e2fab4b54a3263b3eb9",
+  "source_sha256": "63fe84176369f13ee611ddca36b350f96173861b22648985b178bb2f6d64d896",
+  "source_change_this_round": false,
+  "wheel": {
+   "sha256": "c681b4247f1cf64326d9d48a4ca9847da8bde93726295eff7aa1b4f3907f7b56"
+  }
+ },
+ "receipts": {
+  "api_sse_pagination_projection": "6a955f7848212f6509a8f7bc53967cbcb761d9f245f6e75b7de7bcfac8378d52",
+  "run_projection_db": "99a1d0a0dafe237c95cb6b7f9d487d040d4d7bd162a739cacf60dd7abc110328",
+  "auth_rotate": "075155e0124c3e77c3ca5a4f0c708328ec7561b0a27403437a0ad4c3a2688572",
+  "diagnostics": "5f547658186b8ae9afb055dc1cf49c23df8e0f0db294303f1d567230d9512878"
+ },
+ "findings": {
+  "sse": "首次连接 200 + history 事件；游标 position 5/9；Last-Event-ID=position5 重连收到 10/12，未重复旧游标",
+  "skills_pagination": "51 创建成功，第一页 50 + next_after，第二页 1，无重复",
+  "run_projection": "API 与 SQLite 同一 Run 状态/错误码一致",
+  "auth_rotation": "旧 token 401、新 token 200；默认 URL 8766，非默认端口需 --url（非缺陷，已在回执注明）",
+  "diagnostics": "zip 8,758 B / 3 条目（summary.json、correlations.jsonl、README.txt），无 token 泄露"
+ },
+ "coverage_ledger": {
+  "path": "docs/v/evidence/mac-release-coverage-2026-12-10.csv",
+  "sha256": "0cfa5b7d553f35586c964aa7097d2d9f8c851c70701fd3d552c5384e14ecbe4a",
+  "rows": 192,
+  "status_counts": {
+   "pass": 129,
+   "partial": 40,
+   "env-blocked": 15,
+   "not-applicable": 8
+  }
+ },
+ "remaining": [
+  "partial 与 env-blocked 行见 coverage.csv（真实模型/账号/设备、跨平台、逐页浏览器、24h 采样等）",
+  "Windows/Linux/容器/真实能力外部项；锁屏/睡眠、Gatekeeper/公证、GitHub 镜像"
+ ],
+ "evidence_location": "本机私有目录 temp/build/mac-release-2026-12-10/（原始回执；不入库）"
+}
