@@ -2,6 +2,13 @@
 
 先看 [当前状态与未完成项](STATUS.md)，再核对本机分支、提交和实际源码。任务编号、下一步、完成条件和已有证据统一维护在 [tasks.json](tasks.json)。同一事项沿用同一行，完成时附被测提交、平台与证据，再生成状态页。
 
+## 2026-12-10 Windows 分段闸门与平台补证轮（接续入口）
+
+固定候选 **`164a5398`**（tree `b5e41c58`，源码指纹 `9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd`/1993 文件，wheel `ac7d5a4f…`/2,940,514 字节）。本轮在独立 worktree `D:\xm\omni-gate-followup`（分支 `release-gate-followup`）实现官方 `native + remaining` 分段证据模式（`agent/scripts/v2_candidate_gate.py`；验证器 `omni-v2-candidate-gate-code-2`，脚本 SHA-256 `410eee41b4fa2cce0a7994200b2fc9484427fab0ea7f4e2e5e2a708bf04ec1db`；旧单份全量模式保留兼容），并对冻结候选回放：9495 = native 12 + remaining 9483，两段退出码 0；remaining 9455 passed / 0 failed / 28 skipped。原始全量 9495 项 9463/4/0/28 保留为非权威历史，4 项失败均在官方分段中通过。28 项平台 skip 全部由同源原生回执关闭：macOS 27.2.1 arm64 25 passed（uv.lock `3900d190…`，JUnit `88faa08b…`）、WSL2 Ubuntu 24.04 Linux 3 passed（dbus-next 0.2.3 与 POSIX 2 项，JUnit `c9973f01…`）。机器闸门 `ready_for_windows_offline_review=true`、`blockers=[]`、8/8 检查；`whole_v2_complete=false`、`production_release_ready=false`。四个独立状态（Windows 分段复验 / 机器离线闸门 / 跨平台与真实环境 / 正式发布评审）、可复跑命令与 remaining_gaps 见 [Windows 分段闸门回执](evidence/windows-segmented-gate-2026-12-10.json)；192 行台账补充见 [Windows 台账补充](evidence/release-ledger-windows-gate-2026-12-10.csv)（原文不改，status 154/30/8 不变）。
+- 验证器边界：闸门/测试改动会改变新工作树源码指纹；本回放以 `--root` 指向冻结 worktree 复核旧候选。若把验证器改动并入新的发布候选，必须重新冻结并重取受变化影响的证据。
+- 仍欠：HOST-03 干净 Windows 真实服务、HOST-06/07/08 Linux 桌面、HOST-09/10/AUTH-05 容器、真实模型/账号/设备、24h 连续采样、Mac 公证/Windows 签名。
+- 回交：分支 `release-gate-followup` 先推 Gitee、再同步 GitHub 同 SHA；最终 SHA 与 gateway 字段见回执。
+
 ## 2026-12-09 正式版前验收轮（接续入口）
 
 本机 `workweb-only` 的上轮验证候选 **D = `a43a58d0`**（源码指纹 `a6e6e62318862d649d0677d4d1d0549102ed237e2531915308e3f817d5d5404d`，9476 项收集）。证据目录 `output/acceptance-2026-12-09/` 含 `coverage/coverage.csv`、`issues.md`、`candidate/candidate.json` 与原始报告。当前任务从全量红项、192 项矩阵和候选评审缺口接续。[上轮证据摘要](evidence/release-acceptance-2026-12-09.json) · [补验计划](PROJECT_RELEASE_FOLLOWUP_PLAN.md) · [补验提示词](PROJECT_RELEASE_FOLLOWUP_PROMPT.md)

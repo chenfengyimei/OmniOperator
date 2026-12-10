@@ -154,9 +154,9 @@ uv run --no-sync python scripts/check_package.py --build-dir (Join-Path $qaRoot 
 
 ### 候选与平台跳过的实证规则
 
-当前 Windows 候选工具验证收集集合与原始 JUnit 一一对应，并要求零失败、零错误、零跳过。既有候选的 Windows 平台跳过曾让该项无法通过。先取得当前真实报告，再针对每个受平台约束的完整 nodeid，记录规则、跳过原因和适用平台。去实际适用平台收集同源的运行回执。保留错环境、缺依赖、崩溃、断档和人工排除为独立发现。 [候选历史](WORKWEB_W19_W21_CANDIDATE_2026-12-07.md)
+2026-12-10 起闸门提供官方 Windows `native + remaining` 分段模式（`omni-v2-candidate-gate-code-2`）：按 `scripts/ci_v2.py` 声明校验分区（native=收集清单同文件项，remaining=补集）、两段命令与退出码、环境与候选 commit/tree、JUnit 哈希与摘要一致性；每个受平台约束的完整 nodeid 记录规则、跳过原因和适用平台，并绑定同源原生通过回执与哈希。冻结候选 `164a5398` 的 28 项（macOS 25、Linux `dbus_next` 1、POSIX 2）均已闭合，`ready_for_windows_offline_review=true`；错环境、缺依赖、跨候选、重复证明与任意失败仍拒绝。单份全量模式保留兼容。 [候选历史](WORKWEB_W19_W21_CANDIDATE_2026-12-07.md)
 
-若要修复汇总口径，在独立变更中让适用平台的真实通过结果与原始收集、平台标记、源码、锁文件、测试配置、结果哈希可核验关联。用错候选、错平台、意外跳过、缺失节点、重复、失败和伪造来源的负向用例验证失败判定。保留所有原始结果与当前旧闸门的返回。Windows 安装配对探测、UIA、前台 Worker 和 OWA 崩溃/挂起先核最小用例，再在原并行及资源条件复核。 [历史全量故障记录](evidence/dev-continuation-final-2026-12-08.json)
+上述汇总口径已在 `release-gate-followup` 分支实现，并由专项负向用例验证：错候选、错平台、意外跳过、缺失/重复节点、失败/错误、伪造来源与篡改哈希均判定失败；旧单份全量闸门返回保留兼容。Windows 安装配对探测、UIA、前台 Worker 和 OWA 崩溃/挂起按原并行及资源条件复核。 [历史全量故障记录](evidence/dev-continuation-final-2026-12-08.json)
 
 ### 24 小时的现场管理
 

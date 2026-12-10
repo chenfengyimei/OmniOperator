@@ -29,22 +29,6 @@
    {
     "sha": "8c403bf9",
     "summary": "校正回执按 UTF-8 LF 字节写入并重算哈希引用"
-   },
-   {
-    "sha": "a7cab5e1",
-    "summary": "校正 Mac 192 项台账归属与哈希引用；登记 Windows 收尾轮脱敏回执"
-   },
-   {
-    "sha": "8c403bf9",
-    "summary": "校正回执按 UTF-8 LF 字节写入并重算哈希引用"
-   },
-   {
-    "sha": "a7cab5e1",
-    "summary": "校正 Mac 192 项台账归属与哈希引用；登记 Windows 收尾轮脱敏回执"
-   },
-   {
-    "sha": "8c403bf9",
-    "summary": "校正回执按 UTF-8 LF 字节写入并重算哈希引用"
    }
   ],
   "final_candidate": {
@@ -179,7 +163,8 @@
  "candidate_artifacts_prefix": {
   "note": "预冻结构建；修复与文档提交未改动源码，冻结后复建字节相同（ac7d5a4f…），因此隔离安装、旧版升级/回滚/复装与包内 WorkWeb 回执直接绑定最终 wheel。",
   "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
-  "wheel_bytes": 3329996,
+  "wheel_bytes": 2940514,
+  "wheel_bytes_correction": "原记录 3,329,996 为采集错误；与 wheel SHA-256 ac7d5a4f… 对应的实物 direct/sdist wheel 均为 2,940,514 字节（见 corrections 段与私有证据 corrections/windows-release-followup-original-164a5398.json，原回执 sha256 3cae2011…，保留在提交 164a5398 历史中）。",
   "check_package": {
    "assets": 51,
    "chains": [
@@ -297,13 +282,23 @@
  },
  "pending": {
   "clean_windows_service": "干净 Windows 机器/系统服务注册、真实服务身份与 ACL 未在本轮执行（HOST-03 仍 env-blocked）",
-  "other_platforms": "Linux X11/Wayland/dbus_next、容器实跑未执行；按 Mac 回执与平台条件登记",
+  "other_platforms": "Linux dbus_next 与 POSIX 2 项已由 WSL2 Ubuntu 24.04 同源原生回执补齐（3 passed）；Linux X11/Wayland/portal 真实桌面与容器实跑仍未执行",
   "real_capabilities": "真实模型/账号/设备/计费未授权执行；保持 env-blocked",
   "soak": "本轮稳定性沿用所有者签收的候选 D 17.268h/1034 采样；新的 24h 连续采样属后续独立发布轮次",
-  "gate": "候选闸门按实际 blockers 保留，未伪造通过"
+  "gate": "官方分段模式回放冻结候选 164a5398 得到 ready_for_windows_offline_review=true、blockers=[]（8/8 检查、28/28 平台回执）；whole_v2_complete=false、production_release_ready=false，正式发布仍由所有者评审"
  },
- "revision": 2,
- "updated_at": "2026-12-10T19:07:41+08:00",
+ "corrections": [
+  {
+   "field": "candidate_artifacts_prefix.wheel_bytes",
+   "original": 3329996,
+   "corrected": 2940514,
+   "reason": "采集错误：同一 wheel SHA-256 ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c 的 direct 与 sdist wheel 实物均为 2,940,514 字节；原回执与原始采集保留在私有证据 corrections/windows-release-followup-original-164a5398.json（sha256 3cae20111e60699c59238cd16e713f13aa825e1b7f6a69eb0f948b8ba5ab75b6，33,655 字节）及提交 164a5398 历史中。",
+   "corrected_at": "2026-12-10T21:32:00+08:00",
+   "evidence": "D:/xm/omni-win-integration/output/release-followup-dfa4cd10/freeze/package/direct/omnioperator-0.1.0-py3-none-any.whl"
+  }
+ ],
+ "revision": 5,
+ "updated_at": "2026-12-10T21:55:00+08:00",
  "final_candidate": {
   "status": "frozen",
   "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
@@ -717,6 +712,7 @@
  },
  "candidate_gate": {
   "format": "omni-v2-candidate-assessment-1",
+  "mode": "single（旧单份全量模式，保留为历史回放）",
   "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
   "ready_for_windows_offline_review": false,
   "blockers": [
@@ -730,7 +726,47 @@
    "native_desktop",
    "24h",
    "other_platforms"
-  ]
+  ],
+  "note": "旧单报告模式的原始判定保留未改；官方 native+remaining 分段模式的真实判定见 segmented_gate。"
+ },
+ "segmented_gate": {
+  "format": "omni-v2-windows-segmented-gate-2026-12-10",
+  "evidence": "docs/v/evidence/windows-segmented-gate-2026-12-10.json",
+  "verifier": {
+   "version": "omni-v2-candidate-gate-code-2",
+   "script": "agent/scripts/v2_candidate_gate.py",
+   "script_sha256": "410eee41b4fa2cce0a7994200b2fc9484427fab0ea7f4e2e5e2a708bf04ec1db",
+   "modes": "single 兼容保留；windows_segmented 新增显式证据模式"
+  },
+  "partition": {
+   "collected": 9495,
+   "native": "12 cases / 12 passed / 0 skipped / rc=0",
+   "remaining": "9483 cases / 9455 passed / 0 failed / 28 skipped / rc=0",
+   "union_equals_collected": true,
+   "overlap": [],
+   "history": "原始全量 9495 项 9463/4/0/28 保留为非权威历史；4 项失败均在官方分段中通过（native 1、remaining 3）"
+  },
+  "platform_skips": {
+   "total": 28,
+   "proven": 28,
+   "macos": 25,
+   "linux_and_posix": 3,
+   "proof": "macOS 27.2.1 arm64 25 passed（源码 9eed1105…、uv.lock 3900d190…、JUnit 88faa08b…）；WSL2 Ubuntu 24.04 Linux 3 passed（dbus-next 0.2.3、POSIX 目录描述符、符号链接，JUnit c9973f01…）"
+  },
+  "verdict": {
+   "ready_for_windows_offline_review": true,
+   "blockers": [],
+   "whole_v2_complete": false,
+   "production_release_ready": false,
+   "unverified_release_gates": [
+    "real_accounts",
+    "real_devices",
+    "native_desktop",
+    "24h",
+    "other_platforms"
+   ]
+  },
+  "scope_note": "回放对象是冻结候选 164a5398/源码 9eed1105…/wheel ac7d5a4f…；验证器与测试改动会改变新工作树源码指纹，若并入新发布候选须重新冻结并重取受影响证据。"
  },
  "source_serve": {
   "verified": true,

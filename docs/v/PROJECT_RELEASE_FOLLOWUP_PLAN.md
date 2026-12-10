@@ -71,7 +71,7 @@
 2. 对 `agent/tests/v2/http/test_v2_omniweave_http.py` 的五个红项按原系列复验，通过明确的事件、事务和同步点重建重启、撤权、版本替换与消费顺序。观察同一主会话、任务、产物版本、授权代次、领取/确认及最终快照。分别核对重复提交、旧授权引用、取消后恢复和晚到回执。
 3. UI 失败读取浏览器侧 `pageerror`、网络状态、SSE 游标、焦点及本机进程/浏览器/DB 清理。用每例独立 BrowserContext 与临时库复验，涉及视图状态时检查真实端点和落库。UIA 和前台 Worker 记录真实测试窗口、焦点与进程归属。逐文件、单例、最小前序、原始协同模式依次收窄。修复绑定可观测条件、资源关闭或实际业务缺陷，依原断言和原业务超时复验。
 4. Windows 的 28 项跳过从当前 JUnit 重建，写清每项预期平台、实际导入依赖、条件和真实通过回执。macOS 领取 daemon/helper/预检/传输用例，Linux 领取 `dbus_next` 与适用 POSIX 用例，符号链接权限归能合法运行该用例的已授权环境。Windows 记录原 skip，平台用例真实执行后保存原报告。
-5. 现有 `v2_candidate_gate.py` 对单次全量要求零失败、零错误、零跳过。提交跨平台合同的修复时保留原始结果，用派生账本对照完整 nodeid 清单和同源码的平台回执。验证缺 receipt、wrong SHA、缺漏/重名 nodeid、缺失平台依赖、用例错平台、未知 skip、任何真实失败及篡改哈希一律失败。尚未取得可验证的合同与原生回执时，状态保持 `env-blocked` 或 `fail`。根清单和诊断资料引用各自的不可变文件，写下实际退出码。
+5. `v2_candidate_gate.py` 已实现官方 Windows `native + remaining` 分段证据模式（`omni-v2-candidate-gate-code-2`）：按 `scripts/ci_v2.py` 的 `WINDOWS_UIA_TESTS` 校验分区（native=收集清单同文件项，remaining=补集），校验两段实际命令、退出码、环境与候选 commit/tree、JUnit 哈希与摘要一致性；平台 skip 逐项要求同源原生通过回执（平台、原因、JUnit 哈希、依赖证明），未知/缺依赖/跨候选/重复/仍跳过一律阻断；历史全量只作非权威证据，单份全量模式保留兼容。冻结候选 `164a5398` 回放 8/8 检查通过、28/28 平台回执（macOS 25、Linux/POSIX 3），`ready_for_windows_offline_review=true`，正式发布仍未就绪。根清单和诊断资料引用各自的不可变文件，写下实际退出码。
 
 ### 4.2 项目架构、内核和可靠性
 

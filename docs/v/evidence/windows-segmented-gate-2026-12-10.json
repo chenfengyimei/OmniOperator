@@ -1,0 +1,760 @@
+{
+  "format": "omni-v2-windows-segmented-gate-2026-12-10",
+  "date": "2026-12-10",
+  "scope": "官方 Windows native + remaining 分段证据的机器闸门实现与冻结候选真实复核；复用已核实的 Windows 执行回执，补齐 macOS 25 项与 Linux/POSIX 3 项同源平台通过回执。",
+  "candidate": {
+    "status": "frozen",
+    "commit": "164a5398246cc8677d90cb4c5eb94511ef3c7ca3",
+    "tree": "b5e41c58d020f306f3ce118b14ce6da221988e41",
+    "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+    "source_files": 1993,
+    "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+    "wheel_bytes": 2940514,
+    "dependency_bundle_sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+    "uv_lock_sha256": "3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321"
+  },
+  "verifier": {
+    "format": "omni-v2-candidate-gate-code-1",
+    "version": "omni-v2-candidate-gate-code-2",
+    "script_sha256": "410eee41b4fa2cce0a7994200b2fc9484427fab0ea7f4e2e5e2a708bf04ec1db",
+    "script_bytes": 35195,
+    "modes": {
+      "single": "旧单份全量模式保持兼容：零失败零跳过，collection 与 JUnit 集合一致",
+      "windows_segmented": "官方 native + remaining 分区、退出码、命令白名单、环境/候选绑定、同源平台回执"
+    },
+    "source_boundary": "验证器改动会改变新工作树的源码指纹；本结论由 --root 指向冻结 worktree 的旧源码指纹 9eed1105… 复核，验证器自身身份单独记录于 verifier.script_sha256。若把验证器/测试改动并入新候选发布，必须重新冻结并重取受变化影响的证据。"
+  },
+  "windows_segments": {
+    "collected": {
+      "count": 9495,
+      "unique": 9495,
+      "sha256": "7183fa9ecfa9cdb71f8cb6dd8de04e760ce7b7c65f9db6f25b178828ee28487b",
+      "bytes": 1172077
+    },
+    "native": {
+      "junit_sha256": "52440a2936e7a071ba130d5fa6fac3b88b317462e1171761a3c824bc70dcfb03",
+      "console_sha256": "6fca0ce2d0e17222057266c5fea9f73df86abc5d88013a1989e82d6434023828",
+      "path": "windows-native/pytest-windows-native.xml",
+      "cases": 12,
+      "passed": 12,
+      "returncode": 0,
+      "command_provenance": "derived_recorded"
+    },
+    "remaining": {
+      "junit_sha256": "193eea72d9fc09bee58bccd8cf734abb48b8468d24d17fe95a60e38cfdd6ed79",
+      "console_sha256": "d6502b7a65d307d98aa34fb29cdd9d4963ec7365ca1f415dadfcf975e4843476",
+      "exit_receipt_sha256": "11657cd3ad273e6002666af143d2ba19d5bb68ff10bf193ba950e032294e2145",
+      "path": "windows-remaining/pytest.xml",
+      "cases": 9483,
+      "passed": 9455,
+      "skipped": 28,
+      "returncode": 0,
+      "duration_seconds": 4548.9,
+      "command_provenance": "official_reconstruction",
+      "command_provenance_note": "原始 console.log 未打印 argv；命令按 scripts/ci_v2.py 的官方 remaining 入口重建，并以 console.log 与 windows-remaining.exit.txt（REMAINING_RC=0）哈希绑定。"
+    },
+    "exit_receipts": {
+      "native": "windows-remaining.exit.txt 仅对应 remaining；native 退出码由 gate/windows_lifecycle.json 的 ci_v2 --windows-repository native 返回码 0 与 12 passed console 共同绑定",
+      "remaining": {
+        "bytes": 34,
+        "sha256": "11657cd3ad273e6002666af143d2ba19d5bb68ff10bf193ba950e032294e2145"
+      },
+      "full_historical": {
+        "bytes": 35,
+        "sha256": "7de5b699798c8a0915c41e52d222e47bc36254370c61a6aa268243614f3560a1"
+      }
+    },
+    "partition": {
+      "union_equals_collected": true,
+      "union_count": 9495,
+      "overlap": [],
+      "native_is_expected_partition": true,
+      "remaining_is_complement": true,
+      "declared_native_files": [
+        "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py",
+        "agent/tests/v2/platforms/common/test_v2_foreground_worker.py"
+      ],
+      "full_failures_pass_in_segments": {
+        "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[act]": "native",
+        "agent/tests/v2/ui/test_v2_models_ui.py::test_models_custom_headers_roundtrip_and_auth_guard": "remaining",
+        "agent/tests/v2/ui/test_workweb_jobs.py::test_job_detail_and_cancel_close_loop": "remaining",
+        "agent/tests/v2/ui/test_workweb_people_documents.py::test_person_documents_save_conflict_clear_and_history": "remaining"
+      },
+      "remaining_skip_set_equals_full_skip_set": true
+    },
+    "historical_full_suite": {
+      "junit": {
+        "bytes": 1558421,
+        "sha256": "7e7c48d5eb7c0f4380ece4ffa2023b1a476cb153f1d485c48dbeb50229105ea8"
+      },
+      "collected": {
+        "bytes": 1172077,
+        "sha256": "7183fa9ecfa9cdb71f8cb6dd8de04e760ce7b7c65f9db6f25b178828ee28487b"
+      },
+      "returncode": 1,
+      "cases": 9495,
+      "passed": 9463,
+      "failed": 4,
+      "errors": 0,
+      "skipped": 28,
+      "failures": [
+        "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[act]",
+        "agent/tests/v2/ui/test_v2_models_ui.py::test_models_custom_headers_roundtrip_and_auth_guard",
+        "agent/tests/v2/ui/test_workweb_jobs.py::test_job_detail_and_cancel_close_loop",
+        "agent/tests/v2/ui/test_workweb_people_documents.py::test_person_documents_save_conflict_clear_and_history"
+      ],
+      "note": "原始全量只作并行负载/共享桌面波动的历史证据，不用于候选通过结论；4 项均在官方分段中通过（native 1、remaining 3）。"
+    },
+    "raw_reports": {
+      "collected": {
+        "bytes": 1172077,
+        "sha256": "7183fa9ecfa9cdb71f8cb6dd8de04e760ce7b7c65f9db6f25b178828ee28487b"
+      },
+      "full": {
+        "bytes": 1558421,
+        "sha256": "7e7c48d5eb7c0f4380ece4ffa2023b1a476cb153f1d485c48dbeb50229105ea8"
+      },
+      "native": {
+        "bytes": 2403,
+        "sha256": "52440a2936e7a071ba130d5fa6fac3b88b317462e1171761a3c824bc70dcfb03"
+      },
+      "native_console": {
+        "bytes": 1729,
+        "sha256": "6fca0ce2d0e17222057266c5fea9f73df86abc5d88013a1989e82d6434023828"
+      },
+      "remaining": {
+        "bytes": 1508244,
+        "sha256": "193eea72d9fc09bee58bccd8cf734abb48b8468d24d17fe95a60e38cfdd6ed79"
+      },
+      "remaining_console": {
+        "bytes": 14861,
+        "sha256": "d6502b7a65d307d98aa34fb29cdd9d4963ec7365ca1f415dadfcf975e4843476"
+      }
+    },
+    "manifest": {
+      "path": "D:\\xm\\omni-win-integration\\output\\release-followup-dfa4cd10\\freeze\\segmented-manifest.json",
+      "sha256": "e4033454b1302986d6f4aaa0f704a312a0aef1eb0546023e4b0034e1fcdb3766"
+    },
+    "segmented_full_pytest_report": {
+      "path": "D:\\xm\\omni-win-integration\\output\\release-followup-dfa4cd10\\freeze\\segmented-full_pytest.json",
+      "sha256": "d255c368cffe071811c1ad291cd15255602f0e993fc61259af410b47a2e0b3f2"
+    }
+  },
+  "platform_skip_evidence": {
+    "total": 28,
+    "proven": 28,
+    "unresolved": [],
+    "by_platform": {
+      "macos": 25,
+      "linux": 3
+    },
+    "rule": "每个 skip 必须对应允许平台、原始 skip 原因、同源（9eed1105…）原生通过回执与 JUnit 哈希；未知跳过、依赖缺失未补、跨候选、重复证明、目标平台仍跳过均阻断。",
+    "entries": [
+      {
+        "nodeid": "agent/tests/test_filesystem_guard.py::test_directory_relative_cleanup_respects_the_descriptor_base",
+        "platform": "linux",
+        "reason": "POSIX directory descriptors",
+        "receipt_sha256": "fe22961c7c7f94a8b63c44a630c381e4ab3ac57b3db7594d3d354acd67924e16",
+        "junit_sha256": "c9973f018519fed877d31ea50a124adf5c08bd90625d0e20f534506284e282e9"
+      },
+      {
+        "nodeid": "agent/tests/v2/core/test_v2_persona_growth.py::test_linked_cache_file_is_rejected",
+        "platform": "linux",
+        "reason": "file symlinks require extra Windows privileges",
+        "receipt_sha256": "fe22961c7c7f94a8b63c44a630c381e4ab3ac57b3db7594d3d354acd67924e16",
+        "junit_sha256": "c9973f018519fed877d31ea50a124adf5c08bd90625d0e20f534506284e282e9"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/linux/test_v2_linux_bus.py::test_message_flag_uses_real_dbus_next_spelling",
+        "platform": "linux",
+        "reason": "could not import 'dbus_next': No module named 'dbus_next'",
+        "receipt_sha256": "fe22961c7c7f94a8b63c44a630c381e4ab3ac57b3db7594d3d354acd67924e16",
+        "junit_sha256": "c9973f018519fed877d31ea50a124adf5c08bd90625d0e20f534506284e282e9"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_backend_uses_the_launchservices_transport_when_selected",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_cancelled_launch_kills_the_launcher_process",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_connect_wait_shares_the_callers_deadline",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_failed_launch_removes_its_private_directory",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_half_close_keeps_the_response_readable",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_launch_accepts_validated_peer_and_serves_frames",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_launch_rejects_a_launcher_that_fails",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_launch_requires_the_connected_peer_to_be_the_fixed_executable",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_launch_times_out_when_nothing_connects",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_natural_exit_releases_the_transport_and_the_directory",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py::test_terminate_reclaims_a_lingering_helper",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_control_round_trip_writes_the_isolated_fixture_and_releases_the_peer",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_interrupted_holder_reclaims_and_the_rival_is_denied_without_a_frame",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_peer_exit_after_the_write_frame_keeps_the_outcome_unknown",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_peer_gone_before_connect_denies_dispatch_without_a_frame",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_refused_launch_maps_to_native_unavailable_without_dispatching",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py::test_silent_peer_after_the_write_frame_reports_unknown_timeout",
+        "platform": "macos",
+        "reason": "Darwin/POSIX socket transport",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_aligns_the_deployed_runtime_with_the_candidate_wheel",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_cli_writes_a_private_report",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_distinguishes_mismatch_unreadable_and_missing",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_flags_dependency_and_installation_mismatches",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_reports_invalid_fixed_installation_as_mismatch",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_reports_missing_fixed_helper_with_precondition",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_reports_ok_facts_for_a_coherent_candidate",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      {
+        "nodeid": "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py::test_preflight_reports_permission_denial_distinctly",
+        "platform": "macos",
+        "reason": "macOS candidate preflight",
+        "receipt_sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801",
+        "junit_sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      }
+    ]
+  },
+  "platform_receipts": [
+    {
+      "platform": "macos",
+      "origin_receipt_sha256": "31f2f7e2155608c373beab3055f4d21227e1c8f40ee55bdb941e236240dd81cd",
+      "normalized_receipt": {
+        "bytes": 4539,
+        "sha256": "88112de92b40df4950fb4530619056afa2d2e963d5ec365e24c910493dfaa801"
+      },
+      "junit": {
+        "path": "segmented-platform/macos/junit.xml",
+        "sha256": "88faa08b549bf16fb11db73d263d50b7617475c85ed5c0fd4398aa0c627b7c1b"
+      },
+      "source_snapshot": {
+        "sha256_lf": "6f4ab5a4bb3254763a81b3b8fb3e429da619e5d684928c03babd885db31d5231",
+        "bytes": 239721,
+        "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+        "source_files": 1993
+      },
+      "environment": {
+        "platform": "macos",
+        "system": "Darwin",
+        "machine": "arm64",
+        "macos_product_version": "27.2.1",
+        "macos_build": "26B131",
+        "hostname": "chenfengmac-mini.local",
+        "python": "3.12.16",
+        "pytest": "9.1.1",
+        "uv": "uv 0.13.9 (6b2d39dcc 2026-11-17 aarch64-apple-darwin)",
+        "user": "chenfeng",
+        "worktree": "/Users/chenfeng/xm/omni-gate-macos-evidence",
+        "uv_lock_sha256": "3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321"
+      },
+      "command": [
+        "/Users/chenfeng/.local/bin/uv",
+        "run",
+        "--no-sync",
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-n",
+        "0",
+        "agent/tests/v2/platforms/macos/test_v2_macos_launcher.py",
+        "agent/tests/v2/platforms/macos/test_v2_preflight_macos.py",
+        "agent/tests/v2/platforms/macos/test_v2_macos_transport_faults.py",
+        "--junitxml=/Users/chenfeng/xm/omni-gate-macos-evidence-out/junit.xml"
+      ],
+      "returncode": 0,
+      "nodeids": 25,
+      "worktree": "/Users/chenfeng/xm/omni-gate-macos-evidence (branch release-gate-macos-evidence, clean)",
+      "source_unchanged_after_run": true
+    },
+    {
+      "platform": "linux",
+      "origin_receipt_sha256": "1e266b715d55538b2273f0e779d43c1042ad6a8848e61e2d28b1d0c1f75b492c",
+      "normalized_receipt": {
+        "bytes": 4376,
+        "sha256": "fe22961c7c7f94a8b63c44a630c381e4ab3ac57b3db7594d3d354acd67924e16"
+      },
+      "junit": {
+        "path": "segmented-platform/linux/junit.xml",
+        "sha256": "c9973f018519fed877d31ea50a124adf5c08bd90625d0e20f534506284e282e9"
+      },
+      "source_snapshot": {
+        "sha256_lf": "6f4ab5a4bb3254763a81b3b8fb3e429da619e5d684928c03babd885db31d5231",
+        "bytes": 239721,
+        "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+        "source_files": 1993
+      },
+      "environment": {
+        "platform": "linux",
+        "system": "Linux",
+        "machine": "x86_64",
+        "distro": "Ubuntu 24.04.4 LTS",
+        "kernel": "6.18.33.2-microsoft-standard-WSL2",
+        "wsl": true,
+        "user": "root",
+        "python": "3.12.3",
+        "python_executable": "/tmp/omni-linux-venv/bin/python",
+        "pytest": "9.1.1",
+        "pip": "26.3.1",
+        "venv": "/tmp/omni-linux-venv",
+        "dbus_next": "0.2.3",
+        "packages": {
+          "PyYAML": "6.0.3",
+          "Pygments": "2.21.0",
+          "annotated-types": "0.8.0",
+          "dbus-next": "0.2.3",
+          "execnet": "2.1.2",
+          "iniconfig": "2.3.1",
+          "packaging": "26.4",
+          "pillow": "13.0.0",
+          "platformdirs": "4.14.3",
+          "pluggy": "1.7.0",
+          "psutil": "7.2.2",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pytest-xdist": "3.8.0",
+          "pytest": "9.1.1",
+          "typing-inspection": "0.4.4",
+          "typing_extensions": "4.16.0",
+          "dbus_next": "0.2.3"
+        },
+        "pip_freeze": [
+          "PyYAML==6.0.3",
+          "Pygments==2.21.0",
+          "annotated-types==0.8.0",
+          "dbus-next==0.2.3",
+          "execnet==2.1.2",
+          "iniconfig==2.3.1",
+          "packaging==26.4",
+          "pillow==13.0.0",
+          "platformdirs==4.14.3",
+          "pluggy==1.7.0",
+          "psutil==7.2.2",
+          "pydantic==2.14.1",
+          "pydantic_core==2.50.1",
+          "pytest-xdist==3.8.0",
+          "pytest==9.1.1",
+          "typing-inspection==0.4.4",
+          "typing_extensions==4.16.0"
+        ],
+        "uv_lock_sha256": "3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321",
+        "uv_lock_bytes": 742081,
+        "host_scope": "WSL2 Linux kernel",
+        "extra_installs_from_uv_lock": [
+          {
+            "package": "pillow",
+            "version": "13.0.0",
+            "reason": "ModuleNotFoundError: PIL - omni/adapters/platform/desktop/desktop_capture.py imports PIL for the linux_bus test module"
+          },
+          {
+            "package": "pydantic",
+            "version": "2.14.1",
+            "reason": "ModuleNotFoundError: pydantic - omni/domain/configuration.py imports pydantic"
+          },
+          {
+            "package": "pydantic-core",
+            "version": "2.50.1",
+            "reason": "pydantic runtime dependency; uv.lock exact pin"
+          },
+          {
+            "package": "annotated-types",
+            "version": "0.8.0",
+            "reason": "pydantic runtime dependency; uv.lock exact pin"
+          },
+          {
+            "package": "typing-extensions",
+            "version": "4.16.0",
+            "reason": "pydantic runtime dependency; uv.lock exact pin"
+          },
+          {
+            "package": "typing-inspection",
+            "version": "0.4.4",
+            "reason": "pydantic runtime dependency; uv.lock exact pin"
+          },
+          {
+            "package": "pyyaml",
+            "version": "6.0.3",
+            "reason": "ModuleNotFoundError: yaml - omni/config.py imports yaml"
+          }
+        ],
+        "note": "Isolated /tmp venv on a real WSL2 Linux kernel; pip upgraded 24.0 -> 26.3.1 by the explicit --upgrade pip provisioning step; every supplementary pin taken verbatim from uv.lock of the frozen candidate; repository files were never modified."
+      },
+      "command": [
+        "/tmp/omni-linux-venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-n",
+        "0",
+        "agent/tests/test_filesystem_guard.py::test_directory_relative_cleanup_respects_the_descriptor_base",
+        "agent/tests/v2/core/test_v2_persona_growth.py::test_linked_cache_file_is_rejected",
+        "agent/tests/v2/platforms/linux/test_v2_linux_bus.py::test_message_flag_uses_real_dbus_next_spelling",
+        "--junitxml=/mnt/d/xm/omni-gate-followup/output/release-gate-followup-2026-12-10/platform/linux/junit.xml"
+      ],
+      "returncode": 0,
+      "nodeids": 3,
+      "worktree": "/mnt/d/xm/omni-win-integration (冻结 worktree，WSL2 只读运行；git 事实取自 Windows 侧)",
+      "source_unchanged_after_run": true
+    }
+  ],
+  "source_snapshot_byte_forms": {
+    "windows_frozen": {
+      "sha256": "5f4d1f58b95091ae038140d2ac88021f7a0682082095ed3338944dc29a971ee1",
+      "bytes": 241720,
+      "newline": "CRLF（Windows 文本模式写出）"
+    },
+    "lf": {
+      "sha256": "6f4ab5a4bb3254763a81b3b8fb3e429da619e5d684928c03babd885db31d5231",
+      "bytes": 239721,
+      "newline": "LF（Mac/Linux 同源复算）"
+    },
+    "same_parsed_source_sha256": true
+  },
+  "gate_assessment": {
+    "format": "omni-v2-candidate-assessment-1",
+    "private_receipt": "<private>/receipts/segmented-replay-final.json",
+    "sha256": "87607ee100625005e30d88539c95f32bbf7664246d4f02a844a92a2563c4f8f2",
+    "verdict": {
+      "ready_for_windows_offline_review": true,
+      "full_suite_mode": "windows_segmented",
+      "blockers": [],
+      "whole_v2_complete": false,
+      "production_release_ready": false,
+      "unverified_release_gates": [
+        "real_accounts",
+        "real_devices",
+        "native_desktop",
+        "24h",
+        "other_platforms"
+      ]
+    },
+    "checks": {
+      "full_pytest": "windows_segmented：9495=12+9483，native rc0 12/0，remaining rc0 9455/0/28，28/28 平台回执，历史全量 9495/9463/4/28 保留",
+      "strict_types": "pyright strict 522 文件 0 errors / 0 warnings（命令须带 --pythonpath 工作区解释器）",
+      "ruff": "agent/src/omni 通过",
+      "python_format": "ruff format --check 1699 文件通过",
+      "frontend": "check_frontend 35 模块通过",
+      "package": "check_package 51 资源 / direct+sdist→wheel / 隔离导入 / WorkWeb-only / 干净关闭",
+      "windows_lifecycle": "ci_v2 --windows-repository native 12/0",
+      "business_ui": "包内业务 UI 14/14（feature-directory v38/174）"
+    },
+    "legacy_single_mode_replay": {
+      "manifest": "freeze/candidate-manifest.json（旧单报告模式）",
+      "verdict": "ready_for_windows_offline_review=false，唯一 blocker full_pytest:failed_or_stale_report，与改造前一致",
+      "note": "旧模式在冻结数据上行为不变；新模式不篡改历史单报告。"
+    }
+  },
+  "independent_audit": {
+    "format": "omni-v2-independent-audit-1",
+    "private_receipt": "<private>/audit-agent/independent-audit.json",
+    "bytes": 32461,
+    "sha256": "57eb0831bb24a59ba83bd56bafbd3606dcd9a1b3f4d65d5c0b64859776a8f369",
+    "verdict_count": 16,
+    "verdicts_all_true": true,
+    "inconsistencies": [],
+    "observations": [
+      "native 段 console.log 汇报 '12 passed in 159.88s'，而 windows-native JUnit testsuite time=32.933s（用例耗时合计 32.689s）；remaining 段 console 4547.82s 与 JUnit 4547.677s 一致。native 两件 artifact 的会话时长不一致，建议解释；不影响 nodeid 集合结论。",
+      "历史全量 full.xml returncode=1（4 failures）；legacy candidate-manifest 的 gate/full_pytest.json 亦为 returncode=1，freeze/assessment.json 因此阻塞（expected，已被 segmented manifest 取代）。",
+      "新验证器脚本（followup 分支，sha256=410eee41b4fa2cce）对冻结 root 复算候选哈希与冻结验证器一致。"
+    ],
+    "note": "独立复核从原始文件重算四份报告哈希、9495 分区、28 skip、平台回执绑定、manifest 哈希与双验证器源码指纹；16 项 verdict 全 true，未发现硬性不一致。"
+  },
+  "corrections": {
+    "windows_receipt_wheel_bytes": {
+      "field": "candidate_artifacts_prefix.wheel_bytes",
+      "original": 3329996,
+      "corrected": 2940514,
+      "reason": "采集错误；direct/sdist wheel 实物均为 2,940,514 字节且 SHA-256 与 final_candidate 相同",
+      "original_receipt": {
+        "sha256": "3cae20111e60699c59238cd16e713f13aa825e1b7f6a69eb0f948b8ba5ab75b6",
+        "bytes": 33655,
+        "private_copy": "<private>/corrections/windows-release-followup-original-164a5398.json"
+      },
+      "corrected_receipt": {
+        "sha256": "8fb7b885de519b05d964b7fc56bdb61556f119aa63cab8bb64dbdb9ee6e2e697",
+        "bytes": 36317
+      }
+    }
+  },
+  "code_changes": {
+    "gate_script": {
+      "path": "agent/scripts/v2_candidate_gate.py",
+      "bytes": 35195,
+      "sha256": "410eee41b4fa2cce0a7994200b2fc9484427fab0ea7f4e2e5e2a708bf04ec1db",
+      "change": "新增 windows_segmented 模式（分区/命令/退出码/环境/候选/平台回执校验）并保留 single 模式；评估输出增加 verifier/full_suite_mode/windows_segmented_evidence/candidate。"
+    },
+    "gate_tests": {
+      "path": "agent/tests/v2/core/test_v2_candidate_gate.py",
+      "sha256": "3b5693af622dd35b21b62f97284f0f9c081661ddfcab970890082c0b12471407",
+      "change": "旧单份模式 24 项兼容测试保持通过。"
+    },
+    "segment_tests": {
+      "path": "agent/tests/v2/core/test_v2_candidate_gate_segments.py",
+      "bytes": 19482,
+      "sha256": "39d211895938a3adb0e0ee4d1b1caf4fe9d49c8cbe38460f38eb40df172d01c3",
+      "change": "23 项分段边界回归：正确分区、重叠/漏项/错分区、退出码、XML failure/error、未补平台 skip、错平台、错 SHA、哈希失配、旧模式兼容、依赖证明、重复证明、历史 skip 失配、候选/环境绑定。"
+    },
+    "task_status": {
+      "path": "agent/scripts/task_status.py",
+      "sha256": "edf0bdf9ca507322307bfc7cc7ba2d6b5631ba344933d9c295a03f31dbc296f7",
+      "change": "显式接受 completed_windows_segmented_gate 阶段并保留未知阶段拒绝；对应 9 项测试通过。"
+    },
+    "compat_shim": "scripts/v2_candidate_gate.py（runpy 入口，未改）",
+    "red_green": {
+      "red": {
+        "junit": {
+          "bytes": 31064,
+          "sha256": "1c0f9f3da2dd78da69c5ba36ed23706afe870f39b75415f35f5c6e2101194816"
+        },
+        "console": {
+          "bytes": 31553,
+          "sha256": "fc91ccc6dc639358c1c9e304bc3e7d22dd2949e112d4fe491c01bd2b9b79e55f"
+        },
+        "result": "22 failed, 1 passed (segmented tests against pre-change single-mode gate, RC=1)",
+        "old_gate_sha256": "8a95409d72104909f827558d94c7ee29585705142cb4814f30b33ac400ab3294"
+      },
+      "green": {
+        "junit": {
+          "bytes": 9248,
+          "sha256": "1295d893e2671141ca2aa95dbd087037a246946bad08a7fc13d79ed990eb87e5"
+        },
+        "console": {
+          "bytes": 1340,
+          "sha256": "407b2482a34fbbc9b59df205d5f9b0dc4f12a1938255fe41554cb9db18407005"
+        },
+        "result": "63 passed (47 gate single+segmented, 9 task_status, 7 packaging/layout/typecheck), RC=0"
+      },
+      "commands": {
+        "red": "pytest -q -n 0 agent/tests/v2/core/test_v2_candidate_gate_segments.py（旧验证器 8a95409d…）",
+        "green": "pytest -q -n 0 agent/tests/v2/core/test_v2_candidate_gate_segments.py agent/tests/v2/core/test_v2_candidate_gate.py agent/tests/test_task_status.py agent/tests/v2/operations/test_v2_packaging_contract.py agent/tests/v2/core/test_v2_layout.py agent/tests/v2/core/test_v2_typecheck_scope.py",
+        "gate_replay": "python scripts/v2_candidate_gate.py assess --root <frozen-worktree> --manifest <freeze>/segmented-manifest.json",
+        "legacy_replay": "python scripts/v2_candidate_gate.py assess --root <frozen-worktree> --manifest <freeze>/candidate-manifest.json"
+      }
+    }
+  },
+  "ledger_update": {
+    "source": {
+      "path": "docs/v/evidence/release-ledger-corrected-2026-12-10.csv",
+      "sha256": "224aeb70d1c8a414ac6c8568dbea58bfeeb1e3cb96a3e2dd96ccc0f6c6b58f22",
+      "rows": 192,
+      "status_counts": {
+        "pass": 154,
+        "env-blocked": 30,
+        "not-applicable": 8
+      }
+    },
+    "updated": {
+      "path": "docs/v/evidence/release-ledger-windows-gate-2026-12-10.csv",
+      "sha256": "1ee38946e5c49f44e87616c7b7d9256d0fbb7e653c9665be438b253e28a2551e",
+      "bytes": 130232,
+      "rows": 192
+    },
+    "rows_with_windows_supplement": 21,
+    "supplement_status_counts": {
+      "env-blocked": 6,
+      "partial": 3,
+      "pass": 12
+    },
+    "note": "原 192 行 Mac 平台 status 不变（154/30/8）；新增三列记录 Windows/平台侧判定，避免把跨设备结论混入原平台行。"
+  },
+  "stability": {
+    "owner_accepted_candidate": "a43a58d088992af4766c8f020f14a42ab5ef0be4",
+    "hours": 17.268,
+    "samples": 1034,
+    "failures": 0,
+    "evidence": "docs/v/evidence/soak-owner-acceptance-2026-12-09.json",
+    "note": "本轮免重跑；24h 连续采样归后续独立发布轮次。"
+  },
+  "statuses": {
+    "windows_segment_review": "pass：9495 收集的官方 native/remaining 分区完整、两段退出码 0、9455/0/28 与 12/0 与独立复核一致，原始全量与 4 项历史失败保留可查。",
+    "machine_offline_gate": "pass（仅对冻结候选 164a5398/源码 9eed1105…、wheel ac7d5a4f…）：8/8 检查通过，ready_for_windows_offline_review=true；验证器 code-2 与旧 single 模式兼容。若发布新候选（含验证器/测试改动）需重新冻结并重取受影响证据。",
+    "cross_platform_and_real_environment": "平台跳过 28/28 已由同源原生回执关闭（macOS 25、Linux/POSIX 3）；真实环境项仍未完成：HOST-03 干净 Windows 服务、HOST-06/07/08 Linux 桌面、HOST-09/10/AUTH-05 容器、真实模型/账号/设备、签名/公证。",
+    "production_release_review": "未就绪：production_release_ready=false、whole_v2_complete=false；由所有者评审，外部环境缺项见 remaining_gaps。"
+  },
+  "remaining_gaps": [
+    {
+      "items": "HOST-03：干净 Windows 真实系统服务注册、运行身份、就绪/排空/停止/重启/解绑、保留数据卸载与复装",
+      "owner": "Windows 发布负责人（干净 VM/专用账户）",
+      "condition": "隔离 VM 或专用账户 + 正式包；当前主机为开发者工作树，未注册真实服务",
+      "repro": "在干净 Windows 按 docs/v/reference/V2_PACKAGING.md 安装正式 wheel 并注册服务；保留服务管理器回执、PID 创建时间、停止/重启与数据读回"
+    },
+    {
+      "items": "HOST-06/07/08：Linux X11/Wayland/portal 真实桌面、权限、用户服务与退出回收",
+      "owner": "原生 Linux 桌面负责人",
+      "condition": "带桌面会话的 Linux 主机（X11 与 Wayland 各一）",
+      "repro": "安装 desktop-linux/desktop-wayland extra 后执行 agent/tests/v2/platforms/linux 原生专项与 scripts/accept_linux_desktop.py / accept_linux_portal.py，保留会话类型与动作回执"
+    },
+    {
+      "items": "HOST-09/10、AUTH-05：容器引擎实跑、非 root/资源/私有卷/就绪/停止/重启读回与隔离清理",
+      "owner": "容器/隔离负责人",
+      "condition": "可用容器引擎（本机 Docker daemon 未运行）",
+      "repro": "docker build -f deploy/v2/Dockerfile -t omnioperator:v2 . && python scripts/check_v2_container.py --image omnioperator:v2 --output <dir>"
+    },
+    {
+      "items": "MODEL/BIZ/WEB-10/E2E：真实模型渠道、账号、设备与计费授权",
+      "owner": "所有者授权后执行",
+      "condition": "真实凭据、账号、设备与费用授权",
+      "repro": "按 docs/v/reference/ACCEPTANCE.md 的 env-blocked 条目，用授权范围执行并回写终态、结果读回与清理；离线替身证据单独保留"
+    },
+    {
+      "items": "SOAK 24h 连续采样",
+      "owner": "后续独立发布轮次",
+      "condition": "24h 连续运行窗口",
+      "repro": "uv run --no-sync python agent/scripts/v2_soak.py 同候选长跑，保留采样、失败与恢复回执"
+    },
+    {
+      "items": "Mac 公证/Gatekeeper 与 Windows 代码签名",
+      "owner": "签名/发布负责人",
+      "condition": "Developer ID 证书与 Windows 签名证书/发布范围",
+      "repro": "Developer ID 签名+公证+干净机 spctl 取证；Windows Authenticode 签名与安装验证"
+    }
+  ],
+  "private_evidence": {
+    "root": "<private>/release-gate-followup-2026-12-10",
+    "freeze_reports": "<private>/release-followup-dfa4cd10/freeze",
+    "segment_manifest": "<private>/release-followup-dfa4cd10/freeze/segmented-manifest.json",
+    "platform_macos": "<private>/release-gate-followup-2026-12-10/platform/macos",
+    "platform_linux": "<private>/release-gate-followup-2026-12-10/platform/linux",
+    "gate_assessment": "<private>/release-gate-followup-2026-12-10/receipts/segmented-replay-final.json",
+    "partition_audit": "<private>/release-gate-followup-2026-12-10/receipts/partition-audit.json",
+    "red_green": "<private>/release-gate-followup-2026-12-10/receipts/red-final.xml|green-final.xml"
+  },
+  "gateway": {
+    "gitee": "<pending push>",
+    "github": "<pending push>",
+    "note": "本分支回交后填充"
+  }
+}
