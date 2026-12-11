@@ -10,7 +10,7 @@
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-0078D6)](#十环境要求与安装)
 [![OWA](https://img.shields.io/badge/architecture-OmniWeave-8A2BE2)](docs/v/architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md)
-[![Status](https://img.shields.io/badge/status-alpha-orange)](docs/v/reference/ACCEPTANCE.md)
+[![Status](https://img.shields.io/badge/release-1.0.0-brightgreen)](docs/v/reference/ACCEPTANCE.md)
 
 </div>
 
@@ -673,7 +673,7 @@ uv run --no-sync python -m omni --home ./temp/omni-check doctor
 
 ## 边界与现状（请务必阅读）
 
-项目处于 **Alpha**。主线功能与内核开发已收口，下列事实各自绑定候选、平台与范围。
+当前对外发行版为 **1.0.0**。主线功能与内核开发已收口，下列事实各自绑定候选、平台与范围。
 
 - **Windows**：冻结候选的分段离线闸门通过，已验 Windows 用户服务的注册、启动、停止、重启、注销与保留数据，
   独立安装、升级与备份恢复有候选回执。 [Windows 验收回执](docs/v/evidence/windows-final-followup-2026-12-11.json)

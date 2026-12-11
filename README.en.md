@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6)](#quick-start)
-[![Status](https://img.shields.io/badge/status-alpha-orange)](docs/v/reference/ACCEPTANCE.md)
+[![Status](https://img.shields.io/badge/release-1.0.0-brightgreen)](docs/v/reference/ACCEPTANCE.md)
 
 </div>
 
@@ -130,7 +130,7 @@ Optional components include Playwright Chromium (`uv run --no-sync python -m pla
 
 ## Platform and validation scope
 
-OmniOperator is in Alpha. The frozen Windows candidate passed the segmented offline gate and has user-service, isolated installation, and upgrade and recovery records. The Mac candidate has separate native arm64, TCC, and LaunchAgent records. The acceptance ledger tracks native Linux desktop sessions, containers, live models, accounts and devices, and production signing by environment.
+OmniOperator 1.0.0 is the first official release. The frozen Windows candidate passed the segmented offline gate and has user-service, isolated installation, and upgrade and recovery records. The Mac candidate has separate native arm64, TCC, and LaunchAgent records. The acceptance ledger tracks native Linux desktop sessions, containers, live models, accounts and devices, and production signing by environment.
 
 `master` is the primary branch. `v2` is used for development integration. Gitee hosts the primary repository and GitHub mirrors it.
 

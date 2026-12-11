@@ -96,7 +96,7 @@ OWA 通过能力安装器挂载到 V2 实例。普通回合与 Worker 都遵循�
 
 ## 当前验证范围
 
-项目处于 **Alpha** 阶段。Windows 冻结候选通过分段离线闸门，已有独立安装、升级恢复和用户服务生命周期回执。macOS arm64 原生专项、TCC 授权与 LaunchAgent 运行记录对应 Mac 候选。原生 Linux 桌面、容器、真实模型与业务账号及设备、正式签名按对应环境继续取证。发布和平台结论以具体候选的回执为准。
+当前对外发行版为 **1.0.0**。Windows 冻结候选通过分段离线闸门，已有独立安装、升级恢复和用户服务生命周期回执。macOS arm64 原生专项、TCC 授权与 LaunchAgent 运行记录对应 Mac 候选。原生 Linux 桌面、容器、真实模型与业务账号及设备、正式签名按对应环境继续取证。发布和平台结论以具体候选的回执为准。
 
 [Windows 验收回执](v/evidence/windows-final-followup-2026-12-11.json) · [macOS 验收回执](v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md) · [状态台账](v/STATUS.md) · [验收标准](v/reference/ACCEPTANCE.md)
 

@@ -24,7 +24,7 @@ def client(tmp_path):
 def test_reading_version_and_cached_status_never_requests_network(client):
     web, runtime, calls = client
     assert runtime.updates.gate.lease is None
-    assert web.get("/api/system/version").json()["version"] == "0.1.0"
+    assert web.get("/api/system/version").json()["version"] == "1.0.0"
     result = web.get("/api/system/updates").json()
     assert result["check"] is None and result["policy"] == {"channel": "stable", "auto_check": True}
     assert calls == []
@@ -83,7 +83,7 @@ def test_about_shows_versions_and_no_release_without_script_errors(ui, width):
     page.goto("http://127.0.0.1/")
     page.locator(".ui-settings" if width < 900 else ".hub-open").click()
     page.locator('.hub-nav [data-go="sec-about"]').click()
-    page.locator("#about-version").get_by_text("0.1.0", exact=False).wait_for()
+    page.locator("#about-version").get_by_text("1.0.0", exact=False).wait_for()
     page.locator("#update-check").click()
     page.locator("#update-status").get_by_text("暂无正式发行版", exact=False).wait_for()
     assert page.locator("#update-blockers").is_visible()
