@@ -139,4 +139,43 @@ Phase 3 的完整链路由一条生产入口场景验收：所有者在私有 We
 
 作业复用 V2 执行器、审批和动作账本。结算时同事务更新作业回执、释放领取并结束 Run。取消或结算后到达的旧执行者受领取代次约束。重启时未派发可重新领取，已结算动作沿用原账本，派发结果未知时进入现有核查流程。 [作业恢复专项](../../../agent/tests/v2/http/test_v2_omniweave_jobs.py)
 
-Watchdog、长作业的稳定状态与取消入口以及清理期间的资源归属继续按 Phase 4 的验收矩阵核对。
+Watchdog、长作业的稳定状态与取消入口以及清理期间的资源归属按 Phase 4 的验收矩阵核对，已交付项见 [Phase 4 作业与 Watchdog 证据](../evidence/owa-phase4-jobs-watchdog-2026-11-28.json) 与 [派发前收口证据](../evidence/owa-phase4-predispatch-close-2026-11-29.json)。
+
+## Phase 5 数字身体
+
+四类 Worker 身体链路均已接通，统一经 `BodyRuntime` 与既有平台安装器、所有者审批和动作账本执行。计划只能声明实际登记且符合 Profile 与当前策略的操作，按规范化物理资源键绑定 Body 身份、代次、授权范围与期限。
+
+| 身体 | Worker 工具 | 回执语义 |
+|---|---|---|
+| 桌面 | `owa_body_observe`、`owa_body_execute` | 受理登记为无独立 Run 的回执槽位，任务投影 `waiting_external`；由邮箱按桌面 Run 与动作账本结算为成功/失败/取消/中断 |
+| 浏览器 | `owa_browser_execute` | 沿用回执槽位与邮箱续接，受管浏览器 worker 执行 |
+| 终端 | `owa_terminal_open`、`owa_terminal_observe`、`owa_terminal_cancel` | 会话行本身就是执行回执；observe 直读账本页，cancel 经原生回收后会话转 `exited` |
+| Android | `owa_android_execute` | 先按授权设备登记 Body，再经受管后端执行；拒绝/取消/未知三态分别结算 |
+
+- 结果未知或中断的作业**不进入邮箱投递**，保留 `needs_review` 投影，由所有者核查流程处理；投递集合只含成功、失败与取消。
+- 同一物理设备的第二个已批准写者被账本门拦下（`android_outcome_unresolved`），fail-closed 且无设备效果；独立核查决议后以新观测恢复派发。
+- 设备失联时等待原因可见，恢复前核对新观测、授权与原执行者静默。
+- 新增 Body 工具需同步四处：`BODY_WORKER_TOOLS`、Worker 目录的 Body 子集、规格重建元组与结算扫描列表。
+
+[桌面身体](../evidence/owa-phase5-desktop-body-2026-11-29.json) · [浏览器身体](../evidence/owa-phase5-browser-body-2026-11-29.json) · [终端身体](../evidence/owa-phase5-terminal-body-2026-11-29.json) · [Android 身体](../evidence/owa-phase5-android-body-2026-11-29.json) · [macOS 身体](../evidence/owa-phase5-macos-body-2026-11-29.json) · [功能闭环记录](../OMNIWEAVE-FUNCTION-LOOP-PROGRESS.md)
+
+## Phase 6 外部触发与主动规则
+
+- 同一 Thread 的后续外部准入（QQ、调度）按订阅范围向已有已提交计划且未取消的根 Ticket 递送补充上下文续接轮；递送是尽力而为，任一检查不满足即跳过，不影响准入。事件只携带来源与来源键，只读试点不携带外部正文。
+- `owa_trigger_binding` 是冻结契约：触发器的入站 Run 必须等于 Ticket 的根 Run。后续 occurrence 保留自己的 Ticket/Trigger 归属，续接表现为向既有家族递送补充上下文，而不是改绑旧 Ticket。
+- 调度 `auto` 接管的根 Mandate 由 `worker_readonly_catalog()` 只从只读目录捕获：按 `writes` 标志排除全部写工具并排除 `owa_job_start`，派生的 Worker Mandate 同样拿不到写工具；一个 occurrence 只派发一次。
+- 主动规则 `off` / `observe` / `auto` 与 OWA 启用状态独立。当前 QQ 准入为 `dispatch=False`，QQ 源续接随 QQ auto 接管派发启用后生效，已登记为发布期缺口而非缺陷。
+
+[外部事件证据](../evidence/owa-phase6-external-events-2026-11-29.json) · [主动规则证据](../evidence/owa-phase6-proactive-rules-2026-11-29.json)
+
+## Phase 7 集成与发布
+
+发布按 T01–T13 验收矩阵、7c 配对基准、同源包生命周期、原生平台与常驻采样推进。逐项候选、闸门结论、平台跳过与外部缺项以 [开发状态](../STATUS.md)、[交接](../HANDOFF.md) 和 [发布矩阵](../evidence/owa-release-matrix.json) 为准，本页不复制批次数字。
+
+- 配对基准比较 V2 默认、V2 显式 `delegate_task` 与 OWA，固定候选、硬件、模型档位、预算、并发、输入、延迟与故障序列。[评测工具](../../../scripts/owa_paired_baseline.py) · [基准证据](../evidence/owa-7c-paired-baseline-2026-11-30.json)
+- 包生命周期、隔离新装与升级、备份恢复演练和保留数据卸载按 [V2 打包手册](V2_PACKAGING.md) 执行；原生平台与常驻采样按 [验收合同](ACCEPTANCE.md) 与 [收口手册第 6、7 节](../OMNIWEAVE-COMPLETION.md) 取证。
+- 工作台侧的 Ticket 历史、交付阶段记账、作业详情与取消、动作核查与开发队列入口见 [WorkWeb 功能目录](../../../WorkWeb/ui/feature-directory.json) 与 [项目介绍](../../README.md#workweb-工作台)。
+
+## 与长程工程能力的关系
+
+OWA Worker 复用主线的工程能力，不另建状态库：仓库基线与私有 worktree 副本、补丁指纹与核验绑定（见上文 DEV-05）、持久计划与故障恢复、带来源的项目上下文、任务级技能/插件/MCP 绑定与三时点 Hooks、`trusted_host` / `os_isolated` 执行隔离、已配对远程机器派发，以及只读开发队列与工程交付证据。各项合同见 [内核](KERNEL.md)、[能力插件与组装](CAPABILITY_PLUGINS.md) 与 [开发计划](../AGENT_ENGINEERING_PLAN.md)。

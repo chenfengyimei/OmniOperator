@@ -8,7 +8,7 @@
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6)](#六环境要求与安装)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6)](#五环境要求与安装)
 [![tests](https://img.shields.io/badge/tests-offline-blue)](docs/v/STATUS.md)
 [![Status](https://img.shields.io/badge/status-alpha-orange)](docs/v/reference/ACCEPTANCE.md)
 
@@ -16,7 +16,7 @@
 
 Windows 安装依赖后双击 `start.bat` 可打开 WorkWeb。在工作台发起任务、处理审批、查看运行过程并核对交付结果。
 
-[项目介绍](docs/README.md) · [OWA 架构](#omniweave-architectureowa) · [能力矩阵](#四能力矩阵) · [环境与安装](#六环境要求与安装) · [English](README.en.md)
+[项目介绍](docs/README.md) · [OWA 架构](#omniweave-architectureowa) · [能力矩阵](#四能力矩阵) · [环境与安装](#五环境要求与安装) · [English](README.en.md)
 
 ---
 
@@ -44,6 +44,28 @@ WorkWeb 主会话 → Thread / Ticket / Mandate → Router 规划
 | **目标修订与原位交付** | 所有者在原会话补充目标。重新规划受影响的工作，复用仍符合条件的已验收结果。交付显示产物、核验回执、冲突和待决定事项。 |
 
 以一个仓库修复为例，研究 Worker 整理需求与依据，编码 Worker 在固定 Git 基线的隔离工作树中生成补丁，核验 Worker 在独立副本应用并检查补丁，文档 Worker 整理说明。相交补丁作为独立候选展示。主会话可查源 Run、变更路径、检查回执和补丁指纹。
+
+### 这套架构为什么撑得住
+
+多 Agent 的难点从来不是「让几个模型互相说话」，而是**在真实副作用、真实故障和真实权限下把协作管住**。OWA 把这几件事写进运行时：
+
+- **主会话永不失联。** Router 提交计划后立即让出执行位；实例容量为四时为控制回合保留一个执行位。三个 Worker 满载时，你依然可以追加需求、读取状态、取消任务；容量降到一时串行轮转，状态读取仍然可用。内部会话、Worker 正文与私有报告在公开列表、详情和搜索中一律不可见。
+- **权限是交集，不是提示词。** 模型的计划提案不产生任何权限：
+
+  ```text
+  可派发范围 = 当前 Agent 策略
+             ∩ 根 Mandate 与执行 Mandate（不可变、版本化的授权快照）
+             ∩ Worker Profile 与本轮能力捕获
+             ∩ 目标数字身体与物理资源租约
+  ```
+
+  在计划准入、Run 捕获、模型调用前、工具派发前与数据读取时逐次复核。Mandate 固定主会话、所有者、目标摘要、策略与历史代次、工具规格与读写风险、预算与期限；**授权到期后，连已经批准的动作也会被拦下**，权限缩小立即禁止新派发而安全清理继续。
+- **隔离是结构性的。** Worker 有独立内部会话与私有工作区，默认不注入所有者的全局私有记忆与技能提示，不继承扩展、MCP 与技能目录，也不能再向下委派。花费、调用次数、逐次批准、动作回执与资源清理全部沿用内核账本。
+- **协作有范围、有因果约束。** 定向请求只达同一根 Ticket 中被授权的对端，只有实际收到原请求的对端可以回复；计划依赖与阻塞请求合并查环；请求带期限，到期产生**可接续**的超时结果而不是永久挂死；未关闭的请求会让下游保持未就绪。产物不可变、版本化、按读者授权，所有者可撤回某个读者对某个版本的访问，来源擦除即退出全部投影。
+- **一个物理资源，只有一个写者。** 两个 Worker 争抢同一部手机或同一个桌面输入时只有一个有效持有人。回执丢失会形成未决动作，账本门拦下第二个已批准的写者（fail-closed，零设备效果），直到独立核查决议后才以新观测恢复派发。
+- **冲突交人裁决，交付一次且可核验。** 同基线上路径相交的补丁候选不自动合并、不覆盖，保留为独立候选并列入冲突与待决定项。每个目标版本只有一个最终交付回执，按真实动作、计费、投递账本与核验读取回执归约为**完成 / 部分完成 / 未完成**；未知结果零自动重放，失败与缺口明确呈现。
+
+这些上限在运行时独立于模型输出强制执行：每根 Ticket 至多 8 个任务、3 个同时活动 Worker、根期限默认 24 小时、同一任务至多 64 个连续目标版本。崩溃恢复覆盖受理、入队、领取、派发、报告与邮箱确认各边界——尚未派发的领取可重新排队，已结算的外部动作从原回执续接而不重复执行，过期代次不能结算新分配。
 
 OWA 通过功能安装器接入 V2，复用 `omni.db`、模型账本、执行队列和审批。默认 `off` 运行普通 V2 回合。`observe` 记录受理信息。`enabled` 对显式绑定的私有主会话启用 Router 和 Worker。
 
@@ -184,7 +206,7 @@ WorkWeb、内核、渠道与调度从同一实例读取队列和账本。V2 按 
 
 ## 四、能力矩阵
 
-当前 WorkWeb 功能目录 v38 有 **8 组 174 项登记**，其中 162 项已接真实控件与 HTTP，3 项只读，3 项通过离线维护入口完成，6 项登记为待公开合同。文件工具、受管浏览器和视觉子代理也有各自的内核入口及授权合同。 [完整 WorkWeb 功能目录](WorkWeb/ui/feature-directory.json) · [完整源码功能索引](docs/v/index/FEATURES.md)
+当前 WorkWeb 功能目录按八组登记全部入口：`reach` 记录实际入口类型（原生控件、只读视图、离线维护或待公开合同），`availability` 记录平台、组件、账号和授权条件。文件工具、受管浏览器和视觉子代理也有各自的内核入口及授权合同。 [完整 WorkWeb 功能目录](WorkWeb/ui/feature-directory.json) · [完整源码功能索引](docs/v/index/FEATURES.md)
 
 | 能力域 | 具体实现 |
 |---|---|
@@ -209,7 +231,7 @@ WorkWeb、内核、渠道与调度从同一实例读取队列和账本。V2 按 
 | **项目索引与交付验证** | 源码与接口索引、功能与测试映射、架构守卫、包资源验证、Windows 分段闸门和平台回执。 [开发地图](docs/v/index/FEATURES.md) · [验收](docs/v/reference/ACCEPTANCE.md) |
 | **历史兼容** | 保留 V1 兼容运行时、旧 CLI、社区插件与独立 `omni-qq` 命令。旧 Web 入口转入现行 WorkWeb。 [兼容规则](docs/v/reference/ARCHITECTURE.md#3-v1-兼容规则) |
 
-在 WorkWeb 使用「全部功能」浏览可用入口。历史交互 CLI 的 `/new`、`/list`、`/use <id>`、`/switch <model>`、`/tools`、`/memory`、`/skills`、`/doctor`、`/help`、`/quit` 属于兼容客户端。现行 V2 命令可从 `python -m omni --help` 查看。
+在 WorkWeb 使用「全部功能」浏览可用入口。历史交互 CLI 的 `/new`、`/list`、`/use <id>`、`/switch <model>`、`/model`、`/mode`、`/doctor`、`/help`、`/quit` 属于兼容客户端。现行 V2 命令可从 `python -m omni --help` 查看。
 
 ![设置中心「小鱼大脑」：人设编辑与预设（仓库演示数据截图）](docs/v/assets/hub.png)
 
@@ -217,26 +239,7 @@ WorkWeb、内核、渠道与调度从同一实例读取队列和账本。V2 按 
 
 ---
 
-## 五、工程质量：这些数字是可验证的
-
-| 指标 | 当前仓库记录 | 怎么核对 |
-|---|---|---|
-| **源码与接口索引** | 65 个职责模块、922 个源码及界面文件、524 条声明接口、94 个声明工具 | [项目索引 JSON](docs/v/index/project.json) · `uv run --no-sync python scripts/project_index.py --check` |
-| **WorkWeb 资源和页面** | 功能目录 v38，174 项。发行包核对 WorkWeb 与显式登记的资源 | [工作台归档与包资源](docs/v/WORKWEB_ARCHIVE.md) · [打包合同](docs/v/reference/V2_PACKAGING.md) |
-| **架构与静态检查** | V2 四层、组装根及兼容边界由守卫检查，类型检查范围由脚本锁定 | [V2 架构守卫](agent/tests/v2/core/test_v2_architecture.py) · [类型检查](docs/v/reference/TYPE_CHECKING.md) |
-| **离线验证** | 冻结 Windows 候选 `164a5398` 的 9,495 项收集使用官方分段合同，28 项平台跳过有逐项补证 | [冻结候选分段回执](docs/v/evidence/windows-segmented-gate-2026-12-10.json) · [测试纪律](docs/v/reference/TESTING.md) |
-| **安装、升级与恢复** | 独立安装、包内 WorkWeb、历史候选升级、旧备份恢复与保留数据卸载有候选回执 | [Windows 收尾回执](docs/v/evidence/windows-release-followup-2026-12-10.json) · [macOS 独立候选](docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md) |
-| **结构与证据一致性** | 单头追加迁移、数据库检查、证据哈希绑定、回执可回放 | [数据模型](docs/v/reference/DATA_MODEL.md) · [发布验收](docs/v/reference/ACCEPTANCE.md) |
-
-开发中运行受影响模块及调用方的专项。全量、包和原生环境证据按源码、依赖、平台和产物归档。可用诊断、恢复和闸门工具从 [CLI 与维护](deploy/v2/README.md) 查找。
-
-![项目索引：职责模块、源码文件、API 与工具跳转（仓库历史演示）](docs/v/assets/project-index.png)
-
-*截图展示项目索引的浏览方式。最新索引数字以同页链接的生成结果为准。*
-
----
-
-## 六、环境要求与安装
+## 五、环境要求与安装
 
 ### 环境要求
 
@@ -320,13 +323,21 @@ uv run --no-sync python -m omni --home ./temp/omni-check doctor
 
 ---
 
-## 七、开发者入口
+## 六、开发者入口
 
 1. 从 [HANDOFF](docs/v/HANDOFF.md)、[架构权威](docs/v/reference/ARCHITECTURE.md) 和 [功能开发地图](docs/v/index/FEATURES.md) 找到功能用例、适配器、界面与测试。
 2. 从 [模块索引](docs/v/index/MODULES.md) 和 [API 索引](docs/v/index/API.md) 查看职责与规范接口。新能力通过现有类型端口和功能安装器接入。 [扩展手册](docs/v/reference/EXTENDING.md)
 3. WorkWeb 使用原生 ES 模块，共享令牌，按 [组件规范](docs/v/design/WORKWEB_UI_COMPONENTS.md) 及 [内核接入合同](docs/v/reference/WORKWEB_INTEGRATION.md) 开发。
 4. 测试使用隔离实例与默认离线的测试配置。开发中运行受影响专项，冻结候选时按发布矩阵补全。新增或删除仓库文件后再生索引。 [测试纪律](docs/v/reference/TESTING.md) · [进度台账](docs/v/STATUS.md)
 5. `master` 是主分支，`v2` 用于集成开发。Gitee 为主仓，GitHub 同步同名分支。 [贡献指南](CONTRIBUTING.md) · [行为准则](CODE_OF_CONDUCT.md)
+
+工程约束由守卫而非自觉保证：V2 四层依赖方向与唯一组装根、DDL 单一声明源、重复定义守卫、路径安全与摘要算法全仓单实现、已发布迁移逐字节不变。类型检查范围由脚本锁定，测试默认离线并对数据、设备与服务隔离注入。开发中运行受影响模块及调用方专项，冻结候选时按发布矩阵补全同源全量、包与原生环境回执，证据按源码、依赖、平台和产物归档。
+
+[架构守卫](agent/tests/v2/core/test_v2_architecture.py) · [类型检查](docs/v/reference/TYPE_CHECKING.md) · [测试纪律](docs/v/reference/TESTING.md) · [打包合同](docs/v/reference/V2_PACKAGING.md) · [数据模型](docs/v/reference/DATA_MODEL.md) · [发布验收](docs/v/reference/ACCEPTANCE.md) · [CLI 与维护](deploy/v2/README.md)
+
+![项目索引：职责模块、源码文件、API 与工具跳转（仓库历史演示）](docs/v/assets/project-index.png)
+
+*截图展示项目索引的浏览方式。索引由 AST 扫描生成，可用 `uv run --no-sync python scripts/project_index.py --check` 核对当前结果。*
 
 **核心文档导航**
 
@@ -336,14 +347,14 @@ uv run --no-sync python -m omni --home ./temp/omni-check doctor
 
 ---
 
-## 八、如实边界（请务必阅读）
+## 七、如实边界（请务必阅读）
 
 项目处于 **Alpha**。下列事实绑定各自候选、平台与范围。
 
-- **Windows**　冻结候选 `164a5398` 的分段离线闸门通过，已验 Windows 用户服务的注册、启动、停止、重启、注销与保留数据。 [Windows 验收回执](docs/v/evidence/windows-final-followup-2026-12-11.json)
+- **Windows**　冻结候选的分段离线闸门通过，已验 Windows 用户服务的注册、启动、停止、重启、注销与保留数据。 [Windows 验收回执](docs/v/evidence/windows-final-followup-2026-12-11.json)
 - **macOS arm64**　独立候选有原生 helper、TCC 授权闭环与 LaunchAgent 生命周期回执。公证、正式签名及干净机 Gatekeeper 仍待相应条件。 [Mac mini 回执](docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md)
 - **Linux、容器和真实业务**　完成平台跳过补证与 WSLg 传输样例。正式原生 Linux 桌面／portal、容器运行、真实模型／账号／设备和生产签名按对应环境取证。 [剩余验证项](docs/v/evidence/windows-final-followup-2026-12-11.json)
-- **稳定性**　本轮候选 D 的 **17.268 小时、1,034 样本、0 失败** 已获所有者签收。后续独立发布轮次采用连续 **24 小时**标准。 [所有者签收](docs/v/evidence/soak-owner-acceptance-2026-12-09.json) · [验收标准](docs/v/reference/ACCEPTANCE.md)
+- **稳定性**　本轮常驻稳定性已获所有者签收，原始采样、健康阈值与最终报告随证据归档。后续独立发布轮次采用连续 **24 小时**标准。 [所有者签收](docs/v/evidence/soak-owner-acceptance-2026-12-09.json) · [验收标准](docs/v/reference/ACCEPTANCE.md)
 
 ### 使用边界
 
@@ -353,7 +364,7 @@ uv run --no-sync python -m omni --home ./temp/omni-check doctor
 
 ---
 
-## 九、许可与目录
+## 八、许可与目录
 
 项目以 [Apache-2.0](LICENSE) 许可证发布。
 

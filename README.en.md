@@ -28,6 +28,41 @@ OmniOperator brings conversation, long-term memory, scheduled work, and authoriz
 | **Managed tools and recovery** | Terminals, browsers, desktop adapters, Android, and long-running jobs use scoped execution, approvals, and leases. Recovery follows recorded dispatch and outcome state. |
 | **Engineering delivery** | Coding Workers can produce patches from a fixed Git baseline. Verification Workers inspect candidates in independent copies. The original session keeps the resulting receipts, conflicting paths, and owner decisions. |
 
+### Why it holds together
+
+Multi-agent work is not "let a few models talk to each other" — it is keeping collaboration under control with
+real side effects, real failures and real permissions:
+
+- **The main session never goes dark.** The Router yields its execution slot right after submitting a plan, and
+  one slot stays reserved for control turns at the default capacity of four. You can add requirements, read
+  status or cancel while three Workers are busy. Internal sessions, Worker text and private reports never appear
+  in public lists, details or search.
+- **Permission is an intersection, not a prompt.** A model's plan proposal grants nothing:
+  `policy ∩ root & execution Mandate ∩ Worker Profile and per-turn capture ∩ target body and resource lease`,
+  re-checked at admission, capture, before each model call, before each dispatch and on every read. Mandates are
+  immutable versioned snapshots binding the main session, owner, goal digest, policy and history epoch, tool
+  specs and write risk, budget and deadline; an expired mandate blocks even an already-approved action.
+- **Isolation is structural.** Each Worker has its own internal session and private workspace, does not inherit
+  the owner's global private memory or skill prompts, does not inherit extensions, MCP or skill catalogs, and
+  cannot delegate further. Cost, call counts, per-action approval, receipts and cleanup stay in the kernel ledgers.
+- **Collaboration is scoped.** Directed requests reach only authorized peers under the same root Ticket, and only
+  the actual recipient may reply. Dependencies and blocking requests are checked for cycles together, requests
+  carry deadlines and produce resumable timeouts, and artifacts are immutable, versioned and granted per reader —
+  the owner can revoke a reader's access to a version, and erasing a source removes it from every projection.
+- **One physical resource, one writer.** Two Workers competing for the same phone or desktop input produce one
+  valid holder. A lost receipt leaves an unresolved action that blocks the second approved writer — fail-closed
+  with zero device effect — until an independent review resolves it and a fresh observation resumes dispatch.
+- **Conflicts go to the owner; delivery happens once.** Overlapping patch candidates on the same baseline are
+  never auto-merged or overwritten. Each goal version has exactly one final delivery receipt, reduced from real
+  action, cost and delivery ledgers plus verification read receipts to completed / partial / not completed.
+  Unknown outcomes are never auto-replayed; failures and gaps are stated explicitly.
+
+Bounds are enforced at runtime independently of model output: up to 8 tasks per root Ticket, 3 concurrent
+Workers, a 24-hour root deadline and up to 64 consecutive goal versions per task. Recovery covers admission,
+queueing, claiming, dispatch, reporting and mailbox acknowledgement: un-dispatched claims can be re-queued,
+settled external actions resume from recorded receipts instead of repeating, and stale generations cannot settle
+new claims.
+
 OWA shares the V2 queue, budget ledger, approval flow, and `omni.db`. The default mode is `off`. Use `observe` to record admissions while ordinary V2 turns continue, or `enabled` and designate a private main session to run the Router and Workers.
 
 [Enable OWA](docs/README.md#启用-owa) · [Runtime reference](docs/v/reference/OMNIWEAVE.md) · [Architecture specification](docs/v/architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md)
