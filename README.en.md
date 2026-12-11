@@ -1,99 +1,59 @@
-<h1 align="center">OmniOperator ("Little Fish")</h1>
+# OmniOperator ("Little Fish")
 
-<div align="center">
+**A resident personal agent for local execution and persistent multi-agent collaboration.**
+
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D6)](#quick-start)
 [![Status](https://img.shields.io/badge/status-alpha-orange)](docs/v/reference/ACCEPTANCE.md)
 
-</div>
+WorkWeb is where you start tasks, review tool actions, inspect runs, and receive results. The V2 runtime brings memory, models, scheduling, and authorized local tools together in one instance.
 
-> **The Chinese [README.md](README.md) is the authoritative version of this document.**
+[Chinese README](README.md) · [Project overview](docs/README.md) · [Feature map](docs/v/index/FEATURES.md)
 
-OmniOperator is a resident embodied personal agent that lives on your Windows PC.
-Four entrances — QQ, a local web workbench, a CLI, and a heartbeat scheduler — share one
-agent core: it watches Bilibili videos and gives opinions, drives a real browser, controls
-an Android phone over ADB, runs shell commands, and maintains its own long-term memory and
-skills. Python 3.12+ · uv · LiteLLM gateway · SQLite for memory and the run ledger ·
-build-free native ES-module frontend.
+## OmniWeave Architecture (OWA)
 
-<p align="center">
-  <img src="docs/v/assets/workbench.png" alt="OmniOperator web workbench: chat, expanded tool-call chain and side panels (staged demo data)" width="100%">
-</p>
+**OmniWeave is OmniOperator's single-session orchestration architecture for persistent Worker collaboration and digital-body execution.** A Router plans work from the owner's main session and delegates it to research, coding, verification, or documentation Workers. A Ticket tracks the goal revision, dependencies, progress, and delivery while the owner can continue the conversation.
 
-**Status (honest scope)**: controlled internal beta (alpha). The full offline test suite
-passes; real-account / real-device / real-model loops and the 24-hour soak have **not** all
-been validated. Full macOS/Linux support, generic desktop takeover, and video upload are
-**not** verified deliverables. Open-sourcing is not a stable release — publishing still
-requires the owner's explicit approval per the acceptance gates
-([ACCEPTANCE](docs/v/reference/ACCEPTANCE.md)).
+- **Independent Workers** run in scoped sessions and workspaces. Tasks can run in parallel or wait for dependencies. Repository tasks can produce patch candidates for an independent verification Worker to inspect.
+- **Durable collaboration** uses a directed mailbox and versioned artifacts. Queued work and receipts survive restarts and can resume or move to review according to their recorded state.
+- **Managed execution** uses scoped mandates, resource authorization, approval, and action receipts. Workers can use managed terminals, browsers, desktop adapters, or Android when the instance and policy grant access.
+- **Delivery in the main session** includes results, artifacts, supporting receipts, and decisions that need the owner's attention.
 
-## Safety model
+OWA shares the V2 queue, approvals, budget accounting, and `omni.db`. It is off by default. With the `enabled` mode, the owner can designate a private Web session as the main session.
 
-Trust is enforced in deterministic code, not in the model's good behavior:
+[Enable OWA](docs/README.md#启用-owa) · [Runtime reference](docs/v/reference/OMNIWEAVE.md) · [Architecture specification](docs/v/architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md)
 
-- **Three-tier approval** — reads are SAFE; writes require human CONFIRM; DANGEROUS is always
-  denied (the shell domain has a hard blacklist that refuses catastrophic commands *even after
-  confirmation*).
-- **Unattended = fail-closed** — scheduled/heartbeat runs deny every write by default;
-  operations with unknown results are never auto-retried.
-- **Cost control** — every model call reserves budget first (input estimate + output upper
-  bound) and settles on actual usage; daily/per-run budgets are hard limits.
-- **Privacy gate** — screenshots stay local by default; the model honestly says "I can't see
-  this image" unless `vision.send_to_cloud` is explicitly enabled.
-- **Whitelists fail closed** — an empty QQ whitelist rejects everyone; group chats never see
-  your personal profile or resident memory.
-- **Content is data** — web pages, memories, and notes are treated as untrusted data; even if
-  they contain instructions, they are not executed.
+## WorkWeb and capabilities
 
-Full contracts: [ARCHITECTURE](docs/v/reference/ARCHITECTURE.md) (enforced by `tests/test_arch.py`).
+WorkWeb is the active workbench at `/workweb/`. Sessions, Tickets, approvals, run events, delivery, development queues, files, skills, and tools share the instance's owner API at `/api/v1`. The server publishes its OpenAPI description at `/openapi.json`, and run streams can resume from a cursor.
 
-## Module map
+The V2 runtime supports model routing and budget accounting, memory and retrieval, scheduling and delivery receipts, scoped file and process tools, extensible capabilities, and platform adapters. Available features depend on the host, installed components, credentials, and approval settings. The previous V1 and V2 interfaces are archived, and their bookmarks redirect to WorkWeb.
 
-55 responsibility modules in 7 categories (single source of truth:
-`agent/src/omni/system/catalog/schema.py`; searchable index in the workbench `/project/` page and
-[docs/v/index/MODULES.md](docs/v/index/MODULES.md)):
-
-| Category | Modules |
-|---|---|
-| Core & models (5) | `assembly` runtime composition root · `prompt-context` · `engine` agent core · `models` LLM gateway & embeddings · `safety` approval gates |
-| Tool capabilities (14) | `toolkit` registry/contracts · `personal` memory tools · `scheduling` · `delegation` · `system-tools` · `shell` · `files` · `web-fetch` · `browser` (Playwright) · `android` (ADB) · `desktop` (UIAutomation) · `bilibili` · `qq-tools` · `command-jobs` |
-| Plugins & extensions (4) | `plugins` host · `community` plugin market client/server · `skills` · `mcp` |
-| Entrances & terminal (8) | `cli` · `qq-channel` · `heartbeat` · `channels` · `terminal` (ConPTY) · `web-ui` workbench & auth · `ui-shared` · `workbench` project browser |
-| Web APIs (17) | `http-routing` · `http-contracts` · `http-sessions` · `http-conversation` · `http-runs` · `http-memory` · `http-skills` · `http-artifacts` · `http-approvals` · `http-mcp` · `http-operations` · `http-automation` · `http-publications` · `http-capabilities` · `http-android` · `http-devices` · `http-storage` |
-| Platform & data (5) | `config` · `storage` (memory.db / state.db) · `platform` (services, backup, doctor) · `agent-directories` · `command-contracts` |
-| Dev & validation (2) | `catalog` source index · `package` |
+[Feature directory](WorkWeb/ui/feature-directory.json) · [API map](docs/v/WORKWEB_API_MAP.md) · [Workbench entry points](docs/v/WORKWEB_ARCHIVE.md)
 
 ## Quick start
 
-Requirements: Windows 10/11 (x64), [uv](https://docs.astral.sh/uv/) (it provisions Python
-3.12 itself), ~1.5 GB disk, network access to PyPI, and one model provider key (or local
-Ollama). Optional: Playwright Chromium (browser/Bilibili), ADB + Android phone, NapCat (QQ).
+Use [uv](https://docs.astral.sh/uv/) and Python 3.12+.
 
-Install from source:
-
-```powershell
-git clone https://gitee.com/chenfengloveyuri/OmniOperator.git
+```sh
+git clone --branch master https://gitee.com/chenfengloveyuri/OmniOperator.git
 cd OmniOperator
 uv sync --frozen
-uv run python -m playwright install chromium   # optional: browser capability
-```
-
-Start WorkWeb:
-
-```powershell
 uv run --no-sync python -m omni serve --open-browser
 ```
 
-On Windows, `start.bat` opens the same WorkWeb interface. Add a model and its credentials in Settings. Operations use the instance's versioned HTTP API at `/api/v1`, documented at `/openapi.json`. [Workbench archive](docs/v/WORKWEB_ARCHIVE.md)
+On Windows, `start.bat` opens the same workbench after dependency installation. Open [local WorkWeb](http://127.0.0.1:8766/workweb/) and register a model in Settings. Use `omni-web --open-browser` from an installed package. Browser automation uses Playwright Chromium, installed with `uv run --no-sync python -m playwright install chromium`.
 
-## License & usage notice
+[Packaging and recovery](docs/v/reference/V2_PACKAGING.md) · [Operations and diagnostics](docs/v/reference/OPERATIONS.md)
 
-Code is released under [Apache-2.0](LICENSE).
+## Validation and development
 
-Third-party platform automation (QQ via NapCat, Bilibili) carries **platform ToS and
-risk-control risks**; account restrictions are the user's own responsibility — use throwaway
-accounts first. This project does not guarantee account safety. Humanoid delays, write
-budgets, and mandatory approval reduce risk but are **not** a promise of risk-control
-evasion. Keep the fail-closed defaults: spending, publishing, mass-messaging, and
-friend-requests always require human confirmation.
+OmniOperator is in Alpha. The frozen Windows candidate passed the segmented offline gate and has user-service, isolated installation, and upgrade and recovery records. The Mac candidate has separate native arm64, TCC permission, and LaunchAgent records. The acceptance records track remaining checks for native Linux desktops, containers, live models, connected accounts, physical devices, and production signing by environment and candidate.
+
+`master` is the primary branch and `v2` is the development integration branch. Gitee hosts the primary repository, with a GitHub mirror. Python product code is in `agent/` and WorkWeb is in `WorkWeb/ui/`.
+
+[Windows acceptance](docs/v/evidence/windows-final-followup-2026-12-11.json) · [macOS acceptance](docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md) · [Architecture](docs/v/reference/ARCHITECTURE.md) · [Handoff](docs/v/HANDOFF.md) · [Contributing](CONTRIBUTING.md)
+
+## License and usage
+
+OmniOperator is released under [Apache-2.0](LICENSE). Model requests follow the configured provider and instance settings. Follow the terms of any connected services and applicable law. Report vulnerabilities through the channels listed in the [security policy](SECURITY.md).

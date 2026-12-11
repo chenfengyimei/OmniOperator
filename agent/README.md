@@ -1,20 +1,20 @@
 # 本地 Agent 产品
 
-这里是 OmniOperator 本地 Agent 的Python产品源码位置（界面源码在仓库根web/）。跨会话接手先读
-[交接](../docs/v/HANDOFF.md) 与 [架构规则](../docs/v/reference/ARCHITECTURE.md)，完整目录规则见
-[仓库结构](../docs/v/reference/REPOSITORY_STRUCTURE.md)。
+这里是 OmniOperator（小鱼）的 Python 产品源码。V2 实例负责回合、模型、调度、审批、存储和平台能力的组装。OmniWeave Architecture（OWA）通过实例的功能安装器接入，用同一套 Run 队列、预算和回执协调 Router、Worker 与 Ticket。唯一工作台 WorkWeb 的界面源码位于仓库根目录的 `WorkWeb/ui/`。
+
+[项目介绍](../docs/README.md) · [开发交接](../docs/v/HANDOFF.md) · [V2 架构](../docs/v/reference/ARCHITECTURE.md) · [OWA 运行合同](../docs/v/reference/OMNIWEAVE.md) · [仓库结构](../docs/v/reference/REPOSITORY_STRUCTURE.md)
 
 ```text
 agent/
   pyproject.toml       产品依赖、打包、omni/omni-web/omni-qq/omni-heartbeat
   src/omni/
     domain/            V2纯领域合同
-    application/       V2应用用例与端口
+    application/       V2 应用用例、内核与 OWA 编排
     adapters/          V2数据/平台/通道适配
     composition/       V2独立实例、CLI/Web组装根
     bootstrap.py       V1兼容组装根
     core/              Agent 内核、上下文、review、调度
-    channels/          CLI/QQ/心跳/Web、终端与可视化界面
+    channels/          兼容入口、QQ、心跳与终端适配
     tools/             文件、命令、浏览器、安卓、MCP 等能力域
     memory/            记忆、档案、会话和运行账本
     llm/               模型、embedding 与用量协议

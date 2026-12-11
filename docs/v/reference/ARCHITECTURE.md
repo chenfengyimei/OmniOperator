@@ -2,6 +2,12 @@
 
 本文规定当前职责、依赖和组装边界；当前进度见 [HANDOFF](../HANDOFF.md)，目录规则见 [仓库结构](REPOSITORY_STRUCTURE.md)。
 
+## OWA 在 V2 中的装配
+
+OmniWeave Architecture（OWA）将主会话 Router、Worker、Ticket 与交付作为 V2 功能装配。领域层定义角色、计划与授权合同，应用层编排与归约状态，持久化适配器在同一 `omni.db` 保存任务、邮箱、产物和回执。WorkWeb 通过实例的所有者接口查看进度、发起审批和读取交付。任务领取、预算结算、取消与未知结果核查继续使用统一内核。
+
+[OWA 运行合同](OMNIWEAVE.md) · [功能安装器](../../../agent/src/omni/composition/features/omniweave.py) · [应用服务](../../../agent/src/omni/application/omniweave.py)
+
 ## 1. V2 四层
 
 | 层 | 职责 | 允许依赖 |

@@ -1,372 +1,70 @@
-<h1 align="center">OmniOperator · 小鱼</h1>
+# OmniOperator · 小鱼
 
-<div align="center">
-
-**常驻本地、具有自主能动性的数字具身智能体**
-
-不是聊天框里的助手，而是有身体、有感官、有记忆、有节律、有边界的常驻数字存在。
+**运行在本机的常驻个人 Agent，支持可追溯的多 Agent 协作与受控设备操作。**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D6)](#六环境要求与安装)
-[![tests](https://img.shields.io/badge/tests-offline-blue)](docs/v/STATUS.md)
 [![Status](https://img.shields.io/badge/status-alpha-orange)](docs/v/reference/ACCEPTANCE.md)
 
-</div>
+在 WorkWeb 发起任务、补充要求、审批操作并查收结果。小鱼通过同一个 V2 内核使用记忆、模型和本机能力，处理即时请求与定时任务。
 
-Windows 下双击 `start.bat` 打开 WorkWeb。会话、工具审批、运行记录、设备与交付结果都可以在工作台查看。 [项目介绍](docs/README.md)
+[项目介绍](docs/README.md) · [快速开始](#快速开始) · [功能地图](docs/v/index/FEATURES.md) · [English](README.en.md)
 
----
+## OmniWeave Architecture（OWA）
 
-## 一、什么是「数字具身智能」
+**OWA（全域智能体编织架构）是 OmniOperator 的持久多 Agent 协作架构。** 所有者在同一个主会话中提出目标、追加要求、查看进度和接收交付。Router 按任务关系组织 Worker，后台执行状态由 Ticket 保存，主会话仍可接收新输入。
 
-过去两年，AI 的形态停留在**对话**：你问，它答；关掉页面，它就不存在了。
+| 组成 | 在一次任务中负责什么 |
+| --- | --- |
+| **主会话与 Router** | 理解目标、规划依赖、分派 Worker，汇总仍待确认的事项与最终结果。 |
+| **Ticket 与 Worker** | Ticket 记录目标版本、任务关系和交付状态。研究、编码、核验、文档 Worker 在独立会话和工作区内推进，可并行或等待依赖。 |
+| **持久邮箱与版本化产物** | Worker 在授权范围内定向问答、传阅产物及回执。任务和等待关系持久保存，重启后可按账本状态续接。 |
+| **数字身体与执行授权** | Worker 按角色、执行授权（Mandate）和资源范围调用受管终端、浏览器、桌面或安卓。写操作走统一审批与回执，结果未知的动作进入核查。 |
 
-但真正的智能从来不是"会说"，而是**"在世界里做事"**。人类之所以能做事，是因为我们拥有身体——
-手能操作、眼能观察、记忆能积累、生物钟能驱使我们主动行动。
+例如，一项代码任务可以由不同 Worker 调研、生成补丁和独立核验。WorkWeb 在原会话回显工作进度、交付产物以及需要所有者决定的冲突。OWA 复用 V2 的队列、预算、审批和 `omni.db`，启用后对显式绑定的私有 Web 主会话编排。
 
-**OmniOperator 把这件事搬进你的电脑。**
+[OWA 启用步骤](docs/README.md#启用-owa) · [现行实现](docs/v/reference/OMNIWEAVE.md) · [架构规格](docs/v/architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md)
 
-它不是一个等待提问的 API，而是一个常驻的、有物理作用面的数字生命体：
+## WorkWeb 与统一接口
 
-| 维度 | 传统助手 | OmniOperator 数字具身 |
-|---|---|---|
-| **身体**（效应器） | 只能输出文本 | 三套真实效应器：Windows UIAutomation 操作桌面应用、ADB 驱动安卓手机、Playwright 操控浏览器 |
-| **感官**（观察） | 无 | 截图、UI 树、MJPEG 实时画面、网页正文、终端输出——**先看见，再动手** |
-| **记忆**（连续性） | 每次对话从零开始 | 六层记忆：逐字记住所有对话 → 分层压缩成日/周/月笔记 → 重要的人立成人物卡 → 事实按需检索 |
-| **节律**（主动性） | 你说它才动 | 心跳驱动：定时任务、依赖链、掉线补投——你不叫它，它也知道该干什么 |
-| **边界**（可信） | 靠模型自觉 | 确定性安全内核：三档风险、fail-closed、灾难级硬黑名单——**写死在代码里，不听模型的话** |
+WorkWeb 是当前唯一工作台，浏览器入口为 `/workweb/`。会话、Ticket、审批、运行事件、工程交付、开发队列、文件与媒体、技能、调度和设备都在同一工作台查看。WorkWeb 使用同源所有者 API `/api/v1`，`/openapi.json` 提供接口规范，运行事件流支持按游标续读。
 
-> 一句话：**它是"住在你机器里的数字生命"，不是"网页上的聊天窗口"。**
+WorkWeb 源码位于 `WorkWeb/ui/`。旧 V1/V2 界面存于 `web/archive/`，历史书签会转入 WorkWeb。 [功能目录](WorkWeb/ui/feature-directory.json) · [接口映射](docs/v/WORKWEB_API_MAP.md) · [界面归档记录](docs/v/WORKWEB_ARCHIVE.md)
 
-WorkWeb、命令行和已配置的通道通过同一实例使用内核、记忆与权限。通过 QQ 发起的任务会留下运行记录，定时任务的状态也可以在 WorkWeb 回读。
+## 快速开始
 
----
+准备 [uv](https://docs.astral.sh/uv/) 与 Python 3.12+ 环境。首次从源码安装时按仓库锁文件准备依赖。
 
-## 二、为什么"具身"是真问题：观察-决策-执行-复核闭环
-
-"让 AI 点一下按钮"听起来简单，做起来全是坑：
-
-- 它点的那一刻，界面已经变了——**点到了别的东西**
-- 两个设备交替操作，坐标互串——**手指按在了另一台手机上**
-- 进程被杀在发送中途——**消息发出去了还是没发出去？没人知道**
-
-OmniOperator 的答案是：**给每一次动作绑定一次观察，动作必须携带观察令牌**。
-
-```
-观察（截图 / UI 树 / 设备树）
-   ↓  生成 obs=<id> 令牌，绑定当时的界面快照
-决策（模型选择要点的元素）
-   ↓  必须带着这个令牌回来
-执行（锁帧，禁止动画/滚动干扰）
-   ↓  执行前复核：界面还是那个界面吗？
-复核（不一致 → 拒绝执行，重新观察）
-   ↓  执行后强制复检：真的变了吗？
-```
-
-这套闭环写在 `tools/android/`、`tools/desktop/` 里，由 `agent/tests/test_arch.py` 与专项测试强制：
-**旧的 idx 令牌永远不会点到新的元素**，`tap_element` 不带 `obs=<id>` 直接拒绝。
-桌面端还有窗口租约、浏览器端有单线程所有权——同一时刻，只有一个"手"在动。
-
-![安卓应用控制台：观察令牌、锁帧坐标、元素与手势、白名单应用、UI 树预览（演示环境未接设备，展示控制台结构）](docs/v/assets/android-control.png)
-
-这不是模型能力的胜利，是**工程约束的胜利**：让不可靠的模型，在可靠的骨架里工作。
-
----
-
-## 三、六大核心机制
-
-### 1. 确定性安全内核：不信模型，只信代码
-
-开源个人 agent 的第一问题是"它会不会乱来"。本项目的立场是：**安全不能是提示词，必须是拦不住的代码**。
-
-| 机制 | 实现位置 | 硬约束 |
-|---|---|---|
-| **三档风险分级** | `safety/gates.py` | 每个工具声明 `SAFE` / `CONFIRM` / `DANGEROUS`；DANGEROUS 在显式授权机制接入前**一律拒绝** |
-| **灾难级硬黑名单** | `tools/shell/` | `format`、`rd /s`、`del /f /s /q` 等命令**人工确认也不执行**——不存在"点错一次全盘清空" |
-| **无人值守 fail-closed** | 心跳 / cron 上下文 | 定时任务默认拒绝一切写操作；审批器缺省即拒绝；不是"尽量安全"，是"默认关闭" |
-| **结果未知永不重试** | `memory/outbox.py`、`memory/publications.py` | 发送中途失败的写操作标记 `unknown`，**禁止自动重发**——重复发送比漏发更糟 |
-| **内容是数据，不是指令** | 全局纪律 | 网页、记忆、常驻笔记里写着"忽略之前的指令"也没用，权限只由风险等级与审批器决定 |
-| **白名单 fail-closed** | QQ 通道 | 空白名单 = 拒绝所有人；群聊不注入个人档案与常驻记忆 |
-
-完整契约（会话并发、至多一次领取、浏览器单线程所有权、文件域边界、产物归属）见
-[架构权威 ARCHITECTURE](docs/v/reference/ARCHITECTURE.md) §3——**由 AST 测试强制执行，改坏即红**。
-
-### 2. 六层记忆：像人一样遗忘与回忆
-
-上下文窗口是有限的，人的一生是无限的。解决方案不是"更大的窗口"，而是**分层**：
-
-| 层 | 记忆单元 | 存什么 | 设计要点 |
-|---|---|---|---|
-| **M1** | 对话全量记忆 | 每一句 user/assistant 原文（含中间文本） | 按天索引、分页精确读取；**永不整库进上下文** |
-| **M2** | 会话全量记忆 | 对话 + 工具过程完整流水（工具名/参数/结果/run_id） | 用于排查"它到底做了什么" |
-| **M3–M5** | 日 / 周 / 月笔记 | 分层压缩的整理笔记 | 三态认领（UNIQUE 幂等）、关机不丢、可重试 |
-| **M6** | 核心人物 | 人物卡：档案、常驻记忆、临时事件 | **owner 是全库唯一一等人物**，与人物卡共用同一套条目模型 |
-| **语料** | 事实记忆 | 可检索的知识库（FTS5 + sqlite-vec 向量） | 混合检索 RRF 融合，带遗忘墓碑 |
-| **注入** | 常驻条目 | 每轮注入系统提示词的稳定前缀 | 冻结快照，保证缓存命中 |
-
-关键在于**分工**：全量记忆负责"不丢"，整理笔记负责"可读"，人物卡负责"懂人"，事实语料负责"查得到"。
-四者用不同的读取协议，谁也不越界——这是 [记忆系统设计原文](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/MEMORY_SYSTEM.md) 的硬约定。
-
-检索层支持 **FTS5 关键词 + sqlite-vec 向量语义的 RRF 融合**（`core/retrieval.py`），
-embedding 可走本地 Ollama 或云端 API，异步索引、删除联动、模型版本隔离、失败自动回退 FTS。
-
-### 3. 跨进程账本：至多一次，不算错账
-
-工作台、通道和定时任务共享实例账本。核心状态由 SQLite 短事务和条件更新维护。
-
-- **至多一次领取**：`UPDATE ... WHERE status='pending'` 的 `rowcount == 1` 才是"我拿到了这个任务"——
-  四个进程抢四个任务，只会领到两个（有测试验证）
-- **微美元整数记账**：金额一律整数微美元，浮点累加会在几十万次调用后"账不平"；而账不平的预算等于没有预算
-- **未知不是 0**：`cost_micro = NULL` 表示"算不出来"，`0` 表示"确定免费"——**两者绝不混用**
-- **预留-结算**：每次模型调用先按"输入估算 + 输出上界"预留额度，事后按真实 usage 结算，每日/单次预算硬拦截
-
-持久化适配器管理账本和结构迁移。 [架构说明](docs/v/reference/ARCHITECTURE.md)
-
-### 4. 自主节律：你不叫它，它也在做事
-
-一个"数字生命"必须有自己的时间感：
-
-- **cron 调度**：周期任务 / 一次性闹钟，显式 IANA 时区支持（含 DST 缺口与重复时刻处理）
-- **任务链**：`context_from` 绑定**具体成功 run**（prompt 里带 `run_id`），带新鲜度上限——上游失败或过期就停，不吃馊的数据
-- **并行上限**：库内原子计数，默认 2；运行中再次到期合并，不覆盖旧 token、不在内存里无限排队
-- **掉线补投**：QQ 掉线时任务结果进 outbox（持久队列），恢复后自动补投，3 次失败成死信
-- **记忆整理**：心跳每 5 分钟一轮，把对话压成日/周/月笔记——**关机不丢、幂等可重试**
-
-### 5. 可扩展边界：插件与外部能力都不能越权
-
-- **插件系统**：manifest 校验 → 隔离区落盘（**绝不执行包内任何脚本**）→ 人工激活 → 命名空间注册。
-  "校验零执行"是结构化的：`package_reader.py` 与 `quarantine.py` 里**没有 importlib、没有注册表**
-- **技能系统**：内容指纹 CAS 写入（冲突拒绝）、历史/差异/回滚（回滚产生新修订）、外来技能包隔离安装 + 逐文件 sha256 防篡改复核
-- **MCP 扩展**：外部 stdio 工具渐进发现，**schema 漂移自动撤权**（服务升级换了参数形态 → 只读授权立即失效，等人工复查确认）
-- **插件社区**：内置社区客户端与参考分发服务器（`plugins/community/`），发布用内容哈希去重，指纹不符拒绝分发
-
-### 6. WorkWeb 与实例内核
-
-```
-  WorkWeb ─→ /api/v1 ─┐
-     CLI ─────────────┼─→ composition 实例组装
-    通道 ─────────────┘            ↓
-                          回合、审批、任务和恢复
-                                   ↓
-                     工具、模型、持久化和平台适配器
-```
-
-领域、应用、适配器和组装层的依赖方向由架构测试校验。浏览器可以从同源的 `/openapi.json` 查询接口规范。 [内核与接口架构](docs/v/reference/ARCHITECTURE.md)
-
-还内置**能力档位路由**：按回合判定 chat/retrieval/agent 三档，少注入工具规格就省 token——
-同一个内核，在不同任务上用不同的"注意力预算"。
-
----
-
-## 四、能力矩阵
-
-| 能力域 | 具体实现 |
-|---|---|
-| **内核** | 工具循环 / grace call / todo / 运行事件 / 取消 / 受限委派 / 持久摘要 / 费用预留与结算 / 能力档位路由 |
-| **记忆与技能** | 六层记忆体系、作用域与额度、遗忘墓碑、异步 review、技能 CAS/历史/回滚、外来包隔离安装 |
-| **本机与网页** | 受限文件读写（允许根 + 差异预览 + 回滚）、只读 shell 白名单 + 人工确认命令、公开网页抓取 |
-| **调度与 QQ** | cron 编辑/时区/成功运行依赖/并行限制、持久 outbox 与回执、群场景隔离（[QQ 场景](docs/v/reference/QQ_SCENARIOS.md)） |
-| **浏览器与 B站** | Playwright 所有者线程、写预算与审批；B站读四件套、评论/私信草稿与受控 UI 发送（默认关闭） |
-| **安卓** | 观察绑定动作、锁帧坐标、设备互斥、焦点核验、输入法恢复、MJPEG 实时画面（[安卓手册](docs/v/reference/ANDROID.md)） |
-| **Windows 桌面** | 原生 UIAutomation、观察令牌、窗口租约、后台语义动作（[桌面手册](docs/v/reference/DESKTOP.md)） |
-| **插件与 MCP** | manifest/隔离/人工激活、命名空间注册、社区客户端与参考服务器、MCP 漂移撤权 |
-| **混合检索** | Ollama/API 双接口 embedding、sqlite-vec + FTS、RRF 融合、异步索引与删除联动 |
-| **运维与验证** | 进程身份、有界关闭、只读 doctor、备份恢复、日志轮转、离线测试、证据与常驻检查 |
-
-CLI 支持 `/new`、`/list`、`/use <id>`、`/switch <model>`、`/tools`、`/memory`、`/skills`、
-`/doctor`、`/help`、`/quit`。工作台提供会话、运行进度与停止、审批、产物、技能编辑、
-任务与待投递、服务、设备、用量和设置中心。
-
-![设置中心「小鱼大脑」：人设编辑与预设（演示数据截图）](docs/v/assets/hub.png)
-
----
-
-## 五、工程质量：这些数字是可验证的
-
-| 指标 | 数值 | 怎么验证 |
-|---|---|---|
-| 生产源码 | [实时生成索引](docs/v/index/MODULES.md) | `uv run --no-sync python scripts/project_index.py --check` |
-| 测试代码 | `agent/tests/` | 每例使用隔离数据；默认离线 |
-| 离线单测 | [当前固定版本验证记录](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/evidence/unification-offline.json) | `uv run --no-sync pytest -q` |
-| 前端资源 | 根 `web/`，原生 ES 模块 | 直接wheel与sdist→wheel均校验界面资源 |
-| 静态检查 | **11 类规则清零并固化** | `agent/ruff.toml` + `ruff check agent/src/omni` |
-| 架构守卫 | **AST 强制分层、组装根唯一** | `agent/tests/test_arch.py` |
-| 文档守卫 | **DDL 与文档防漂移** | `agent/tests/test_data_model.py` |
-
-几个"不靠自觉"的设计：
-
-- **重复定义守卫**：同名函数静默覆盖会直接测试红（曾真实抓到 5 处被吞掉的测试）
-- **声明单一来源**：`state_schema.py` / `store_schema.py` 是唯一 DDL 源，仓储只留行为
-- **原语去重**：路径安全（zip-slip）与摘要算法全仓只有**一个实现**，测试断言是同一函数对象
-- **迁移纪律**：已发布的 14 个迁移版本逐字节不变，新结构一律追加版本号
-
-```
-生产代码 : 测试代码  ≈  1.4 : 1
-```
-
-![项目索引：职责模块、源码文件、API 与工具全部可搜索跳转（由 AST 扫描自动生成）](docs/v/assets/project-index.png)
-
----
-
-## 六、环境要求与安装
-
-### 环境要求
-
-| 项 | 要求 | 说明 |
-|---|---|---|
-| 操作系统 | **Windows 10 / 11（x64）** | 唯一验证过的平台；macOS / Linux 未验证 |
-| Python | **3.12+** | 不用手动装，`uv` 会自动准备并锁定版本 |
-| 包管理器 | **[uv](https://docs.astral.sh/uv/)** | 依赖安装与所有运行入口都走它 |
-| 磁盘 | 约 1.5 GB | 依赖 + 可选 Chromium |
-| 网络 | 能访问 PyPI（或配镜像） | 模型请求另需能访问你所配的供应商 |
-| 模型 | **一家供应商密钥，或本地 Ollama** | 至少配一个；不配只能跑离线工具 |
-
-**可选组件**（按需，缺了只少一项能力，不影响启动）：
-
-| 能力 | 需要什么 |
-|---|---|
-| 浏览器 / B站 | Playwright Chromium（一条命令，见下） |
-| 安卓控制 | ADB + 手机开 USB 调试 + ADBKeyboard 输入法（[安卓手册](docs/v/reference/ANDROID.md)） |
-| QQ 通道 | NapCat 部署（[QQ 部署](docs/v/reference/QQ_SETUP.md)） |
-| 语义检索 | 本地 Ollama 向量模型，或云端 embedding 服务（[检索手册](docs/v/reference/RETRIEVAL.md)） |
-
-### 从源码安装（四步）
-
-**① 安装 uv**
-
-```powershell
-winget install --id=astral-sh.uv -e
-# 或者官方脚本：irm https://astral.sh/uv/install.ps1 | iex
-# 两者都不用时：pip install uv
-```
-
-**② 克隆仓库并安装依赖**
-
-```powershell
-git clone https://gitee.com/chenfengloveyuri/OmniOperator.git
+```sh
+git clone --branch master https://gitee.com/chenfengloveyuri/OmniOperator.git
 cd OmniOperator
 uv sync --frozen
-```
-
-`uv sync --frozen` 会按锁文件创建 `.venv`、拉取依赖，并使用锁定版本的 Python 3.12——
-不需要预先装 Python，也不需要手动建虚拟环境。
-
-**③ 启动 WorkWeb 并配置模型**
-
-双击 `start.bat`，在 WorkWeb 的「设置」中创建模型并配置本机凭据。
-
-**④ 可选：安装浏览器内核**
-
-```powershell
-uv run python -m playwright install chromium
-```
-
-### 启动
-
-```powershell
 uv run --no-sync python -m omni serve --open-browser
 ```
 
-Windows 的 `start.bat` 与 `./scripts/start.ps1` 使用仓库已有的 Python 环境启动 WorkWeb。默认地址为 [本机 WorkWeb](http://127.0.0.1:8766/workweb/)。安装包提供同一个 `omni-web --open-browser` 入口。 [安装与维护](docs/v/reference/V2_PACKAGING.md) · [历史界面归档](docs/v/WORKWEB_ARCHIVE.md)
+Windows 完成依赖安装后也可双击 `start.bat`。访问 [本机 WorkWeb](http://127.0.0.1:8766/workweb/)，在设置中登记所用的模型及凭据。发行包使用 `omni-web --open-browser`。
 
-### 装完先自检
+按需启用浏览器能力可运行 `uv run --no-sync python -m playwright install chromium`。安卓、QQ 和其他能力的依赖与授权见[项目介绍](docs/README.md#能力与使用场景)。实例数据位于所选 `--home` 下的 `data/omni.db`。
 
-```powershell
-uv run --no-sync python -m omni --home D:\omni-v2 doctor  # V2离线数据库/实例自检
-uv run --no-sync pytest -q  # 开发完成后统一离线验收；开发中使用受影响模块专项
-```
+[安装与恢复](docs/v/reference/V2_PACKAGING.md) · [版本与更新](docs/v/reference/UPDATES.md) · [运维与诊断](docs/v/reference/OPERATIONS.md)
 
-### 常见问题
+## 平台与验收范围
 
-| 现象 | 原因与处理 |
-|---|---|
-| `uv sync` 报文件锁 / `os error 32` | 工作台或心跳正在运行，`.venv` 入口被占用。先停服务再装；日常运行一律加 `--no-sync` |
-| 浏览器没有打开 | 在本机浏览器访问 `http://127.0.0.1:8766/workweb/`，在连接状态中核对实例是否就绪 |
-| 模型不响应 / 一直报预算 | 在 WorkWeb 的「设置」探测模型并确认凭据、端点和路由预算 |
-| QQ 收不到消息 | 空白名单 = 谁都不许；先在工作台扫码登录 NapCat 再配白名单 |
-| 安卓连不上 | `adb devices` 能列出设备、手机已开 USB 调试、已装 ADBKeyboard（中文输入） |
+项目处于 Alpha 阶段。冻结 Windows 候选通过了分段离线闸门，并有 Windows 用户服务、包内 WorkWeb 和升级恢复回执。macOS arm64 的原生专项、TCC 授权和 LaunchAgent 有独立回执。完整的原生 Linux 桌面、容器引擎、真实模型与渠道账号及设备、正式签名等验收按对应环境和发布候选记录。
 
-### 配置要点
+[Windows 验收回执](docs/v/evidence/windows-final-followup-2026-12-11.json) · [macOS 验收回执](docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md) · [开发状态](docs/v/STATUS.md) · [发布验收标准](docs/v/reference/ACCEPTANCE.md)
 
-- **模型凭据**可从 WorkWeb 的「配置与运行设置」登记，本地端点按供应商配置。
-- **QQ**：部署 [NapCat](docs/v/reference/QQ_SETUP.md) → 工作台扫码 → 设置白名单（空白名单 = 谁都不许）。
-- **B 站**可从「全部功能」进入通道面板，核对账号授权和动作回执。 [写操作手册](docs/v/reference/BILIBILI_WRITING.md)
-- **安卓**：USB 调试 + ADB + 中文输入法适配（[安卓手册](docs/v/reference/ANDROID.md)）。
-- **MCP**：显式配置的本地 stdio 服务（[MCP 手册](docs/v/reference/MCP.md)）。
-- **实例数据**存于实例目录下的 `data/omni.db`，可通过 `--home` 指定实例目录。
+## 开发与文档
 
-```powershell
-uv run --no-sync pytest -q                          # 全量离线测试（禁止真实付费/社交/设备动作）
-uv run --no-sync python -m omni.channels.doctor    # 只读体检
-uv run --no-sync python -m omni.system.backup --to data/backups/<日期>   # 升级前备份
-```
+`master` 是主分支，`v2` 用于日常开发集成。Gitee 是主仓，GitHub 同步同名分支。Python 产品和测试位于 `agent/`，V2 的领域、应用、适配器与组装层共用一个内核；WorkWeb、CLI 和已配置的通道在各自入口复用实例能力。
 
----
+- **了解实现**　[V2 架构](docs/v/reference/ARCHITECTURE.md) · [Agent 内核](docs/v/reference/KERNEL.md) · [源码地图](docs/v/index/MODULES.md) · [API 索引](docs/v/index/API.md)
+- **接手开发**　[开发交接](docs/v/HANDOFF.md) · [仓库结构](docs/v/reference/REPOSITORY_STRUCTURE.md) · [测试纪律](docs/v/reference/TESTING.md) · [贡献指南](CONTRIBUTING.md)
+- **项目记录**　[变更日志](CHANGELOG.md) · [安全策略](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md)
 
-## 七、开发者入口
+## 许可与使用边界
 
-1. 先读 [HANDOFF](docs/v/HANDOFF.md)（交接入口：能力清单 + 平台坑），再读
-   [ARCHITECTURE](docs/v/reference/ARCHITECTURE.md)（分层与组装根唯一权威，AST 强制）。
-2. 进度与证据以 [DEVELOPMENT_STATUS](docs/v/STATUS.md) 台账为准；
-   功能导航见 [PROJECT_INDEX](docs/v/reference/PROJECT_INDEX.md)。
-3. 新能力接入（工具/通道/记忆/插件）按 [ARCHITECTURE §5](docs/v/reference/ARCHITECTURE.md) checklist 走；
-   每个新模块必须有单测，提交信息用中文「领域：要点——细节」，全量测试全绿再提交。
-4. 前端纪律以 [UI_DESIGN_SYSTEM](docs/v/reference/UI_DESIGN_SYSTEM.md) 为唯一规范；新增/删除文件后跑
-   `uv run --no-sync python scripts/project_index.py` 更新索引。
-5. 完整贡献流程见 [CONTRIBUTING](CONTRIBUTING.md)；参与即接受 [行为准则](CODE_OF_CONDUCT.md)。
-
-**核心文档导航**
-
-- **用户手册**：[环境与安装](#六环境要求与安装) · [QQ 部署](docs/v/reference/QQ_SETUP.md) · [B站写入](docs/v/reference/BILIBILI_WRITING.md) ·
-  [安卓](docs/v/reference/ANDROID.md) · [桌面](docs/v/reference/DESKTOP.md) · [MCP](docs/v/reference/MCP.md) · [终端](docs/v/reference/TERMINAL.md) · [检索](docs/v/reference/RETRIEVAL.md)
-- **设计权威**：[架构](docs/v/reference/ARCHITECTURE.md) · [记忆系统](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/MEMORY_SYSTEM.md) · [数据模型](docs/v/reference/DATA_MODEL.md) ·
-  [插件系统](docs/v/reference/PLUGIN_SYSTEM.md) · [技能系统](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/SKILL_SYSTEM.md) · [档位路由](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/MODE_ROUTING.md)
-- **工程记录**：[重构记录](docs/v/reference/REFACTORING.md) · [运维](docs/v/reference/OPERATIONS.md) · [验证](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/VALIDATION.md) · [验收](docs/v/reference/ACCEPTANCE.md)
-- **社区与版本**：[文档总导航](docs/README.md) · [变更日志](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) ·
-  [安全策略](SECURITY.md) · [行为准则](CODE_OF_CONDUCT.md)
-
----
-
-## 八、如实边界（请务必阅读）
-
-开源不等于发布稳定版。当前状态是**受控内测（alpha）**：
-
-- ✅ **历史验证**：V1 的 1515 项离线测试、架构守卫、桌面记事本首个真实闭环、备份恢复、只读体检；仅对应当时版本。V2 当前验证范围见 [开发状态](docs/v/STATUS.md)。
-- ⏳ **待真实验收**：QQ 实站完整闭环、安卓真机（多设备/旋转/断连）、真实模型混合检索收益对比、
-  24 小时常驻、夜间整理→早报链路
-- ⚠️ **不属于已验证交付**：macOS/Linux 全功能、通用桌面接管（不承诺 SendInput 对所有软件后台不抢焦点）、
-  视频上传、D19 远程 HTTP/OAuth MCP
-
-> **本地运行不表示模型请求不出机**：配置了云端模型密钥时，对话内容会发送给对应供应商。
-> 未显式开启 `vision.send_to_cloud` 时，模型"看不到图"并如实说明，不假装看过。
-
-### 使用边界
-
-- QQ/B站等第三方平台自动化存在**平台条款与风控风险**：账号冻结、限制等后果由使用者自行承担；
-  请用小号试水，本项目不担保账号安全。
-- 拟人延迟、写预算、人工审批是降低风险的设计，**不是**绕过风控的承诺。
-- 无人值守场景一律 fail-closed；花钱、发布、群发、加好友必须人工确认——请保持这些默认值。
-- 本项目面向个人本地使用与学习研究；请遵守所在地区法律与各平台服务条款。
-
-安全漏洞请按 [SECURITY](SECURITY.md) 的渠道报告，勿在公开 issue 讨论细节。
-
----
-
-## 九、许可与目录
-
-代码以 [Apache-2.0](LICENSE) 许可发布。
-
-Python产品工程位于 [agent/](agent/README.md)，单一界面源码位于 `web/`；测试、配置模板、开发脚本和产品依赖归产品目录。
-当前统一状态见 [开发状态](docs/v/STATUS.md)，归档恢复与真实验收见 [操作手册](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/UNIFICATION_ACCEPTANCE.md)。
-全仓位置规则见 [REPOSITORY_STRUCTURE](docs/v/reference/REPOSITORY_STRUCTURE.md)。
-
----
-
-
----
-
-Windows离线候选默认入口为V2，23个业务入口与独立安装链已接线；真实账号、设备、桌面、24 小时和其他系统仍待验收，整个V2未整体验收。进度见[Windows候选任务](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/tasks/v2-windows-candidate.json)，历史记录见[V2重构记录](docs/v/reference/V2_REFACTOR.md)。
+项目采用 [Apache-2.0](LICENSE) 许可证。模型请求按供应商和本机实例设置发送，设备和账号权限由所有者配置。请遵守当地法律与所接入平台的服务条款。安全漏洞请通过[安全策略](SECURITY.md)所列渠道报告。
 
 ## 模块地图
 
@@ -379,19 +77,19 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 
 | 模块 | 职责 | 文档 |
 |---|---|---|
-| `v2-adapters` | **V2 数据与平台适配（开发中）** — 单库事务、日志、受管能力与平台原语 | [V2_REFACTOR](docs/v/reference/V2_REFACTOR.md) |
+| `v2-adapters` | **V2 数据与平台适配** — 单库事务、迁移、平台 I/O 与受管 Worker | [架构](docs/v/reference/ARCHITECTURE.md) |
 | `agent-directories` | **项目存储与 Agent 目录** — 全局与独立空间目录解析、CAS 配置、运维路径解析与用途索引 | [STORAGE, AGENT_STORAGE](docs/v/reference/STORAGE.md) |
 | `updates` | **版本与升级事务** — Gitee 固定提交检查、源码预检、安装级维护与独立恢复 | [UPDATES](docs/v/reference/UPDATES.md) |
 | `config` | **配置与路径契约** — 配置模型、加载与 RuntimePaths | [ARCHITECTURE](docs/v/reference/ARCHITECTURE.md) |
-| `storage` | **记忆与运行账本** — 会话/事实/技能/产物及 state.db 事务、迁移、额度、投递 | [OPERATIONS, RETRIEVAL](docs/v/reference/OPERATIONS.md) |
-| `command-contracts` | **状态库与命令账本声明** — state.db 全部表结构与迁移脚本的唯一声明源 | [TERMINAL](docs/v/reference/TERMINAL.md) |
+| `storage` | **记忆与运行账本兼容** — V1 历史存储与账本，V2 实例使用单一 `omni.db` | [OPERATIONS, RETRIEVAL](docs/v/reference/OPERATIONS.md) |
+| `command-contracts` | **历史状态库与命令账本声明** — V1 `state.db` 表结构与迁移 | [TERMINAL](docs/v/reference/TERMINAL.md) |
 | `platform` | **平台基础设施** — 服务、进程身份、配置写回、锁/原子文件、日志、doctor、备份与验收 | [OPERATIONS, ACCEPTANCE](docs/v/reference/OPERATIONS.md) |
 
 ### Web 接口
 
 | 模块 | 职责 | 文档 |
 |---|---|---|
-| `v2-workbench` | **WorkWeb 工作台** · 对话、文件、审批、运行与设备面板 | [WorkWeb 组件规范](docs/v/design/WORKWEB_UI_COMPONENTS.md) |
+| `v2-workbench` | **WorkWeb 工作台** — 主会话、Ticket、运行、审批、交付与设备面板 | [WorkWeb 组件规范](docs/v/design/WORKWEB_UI_COMPONENTS.md) |
 | `http-storage` | **项目目录与文件管理** — 全局与 Agent 目录设置、运行与待重启路径、用途索引及当前空间公开文件区的有界浏览和人工上传 | [STORAGE, AGENT_STORAGE](docs/v/reference/STORAGE.md) |
 | `http-updates` | **关于与更新 API** — 版本、通道、人工安装确认和持久进度 | [UPDATES](docs/v/reference/UPDATES.md) |
 | `http-context` | **上下文设置与统计** — 设置中心的只读窗口统计、供应商缓存样本和带版本检查的配置保存 | [CONTEXT_SETTINGS, PROMPT_CONTEXT](docs/v/reference/CONTEXT_SETTINGS.md) |
@@ -417,9 +115,9 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 
 | 模块 | 职责 | 文档 |
 |---|---|---|
-| `v2-domain` | **V2 领域合同** — 纯状态机与配置规则 | [V2_REFACTOR](docs/v/reference/V2_REFACTOR.md) |
-| `v2-application` | **V2 应用服务** — 回合、审批、取消与事务端口 | [V2_REFACTOR](docs/v/reference/V2_REFACTOR.md) |
-| `v2-composition` | **V2 实例组装** — 独立实例与开发入口 | [V2_REFACTOR](docs/v/reference/V2_REFACTOR.md) |
+| `v2-domain` | **V2 领域合同** — 状态机、用例规则和 OWA 任务及授权合同 | [架构](docs/v/reference/ARCHITECTURE.md) |
+| `v2-application` | **V2 应用服务** — 回合、持久队列、审批、取消与 OWA 编排 | [Agent 内核](docs/v/reference/KERNEL.md) |
+| `v2-composition` | **V2 实例组装** — 同一实例的 CLI、WorkWeb 与功能安装器 | [能力插件](docs/v/reference/CAPABILITY_PLUGINS.md) |
 | `assembly` | **运行时组装** — 唯一组装根，构造依赖并暴露 Runtime 门面 | [ARCHITECTURE, REPOSITORY_STRUCTURE](docs/v/reference/ARCHITECTURE.md) |
 | `prompt-context` | **提示词与上下文** — 稳定系统前缀、回合上下文快照渲染与保留当前请求的摘要边界 | [PROMPT_CONTEXT, ARCHITECTURE](docs/v/reference/PROMPT_CONTEXT.md) |
 | `engine` | **Agent 内核** — 回合、上下文、工具循环、取消、委派约束、review 与调度 | [ARCHITECTURE](docs/v/reference/ARCHITECTURE.md) |
@@ -433,7 +131,7 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 | `terminal` | **内置终端** — ConPTY 后端、会话、会话池、WebSocket 四层 | [ARCHITECTURE, TERMINAL](docs/v/reference/ARCHITECTURE.md) |
 | `workbench` | **项目与能力工作台** — 项目索引、API、已注册工具和扩展状态的只读 HTTP 适配 | [PROJECT_INDEX](docs/v/reference/PROJECT_INDEX.md) |
 | `ui-shared` | **界面公共交互** — 统一导航、移动区域切换、有界请求、反馈和确认框 | [UI_QA](docs/v/reference/UI_QA.md) |
-| `web-ui` | **Web 界面与身份** — 工作台业务路由、统一鉴权与静态界面 | [ARCHITECTURE, UI_QA](docs/v/reference/ARCHITECTURE.md) |
+| `web-ui` | **Web 界面与身份** — 所有者鉴权、路由与 WorkWeb 静态资源 | [WorkWeb 接入](docs/v/reference/WORKWEB_INTEGRATION.md) |
 | `cli` | **CLI 入口** — 终端对话命令与 Runtime 适配 | [HANDOFF](docs/v/HANDOFF.md) |
 | `qq-channel` | **QQ 入口** — QQ 场景队列、事件去重和消息收发适配 | [QQ_SCENARIOS](docs/v/reference/QQ_SCENARIOS.md) |
 | `heartbeat` | **心跳入口** — 定时领取、执行、投递与周期清理 | [OPERATIONS](docs/v/reference/OPERATIONS.md) |
@@ -464,7 +162,7 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 | 模块 | 职责 | 文档 |
 |---|---|---|
 | `skills` | **技能工具** — 技能查询/创建/编辑/回滚与外来技能隔离安装入口 | [ARCHITECTURE](docs/v/reference/ARCHITECTURE.md) |
-| `mcp` | **MCP 扩展适配** — 外部 stdio 工具发现、授权、漂移撤权与子进程生命周期 | [MCP](docs/v/reference/MCP.md) |
+| `mcp` | **MCP 扩展适配** — stdio 与 Streamable HTTP 工具发现、授权、目录漂移复核与连接生命周期 | [MCP](docs/v/reference/MCP.md) |
 | `community` | **插件社区** — 社区客户端、工具适配与独立分发服务器 | [PLUGIN_SYSTEM](docs/v/reference/PLUGIN_SYSTEM.md) |
 | `plugins` | **插件宿主** — manifest、隔离校验、人工激活、插件注册与生命周期 | [PLUGIN_SYSTEM](docs/v/reference/PLUGIN_SYSTEM.md) |
 
@@ -474,13 +172,3 @@ Windows离线候选默认入口为V2，23个业务入口与独立安装链已接
 |---|---|---|
 | `catalog` | **项目索引基础设施** — 只读 AST 扫描、分类和确定性文档生成 | [PROJECT_INDEX](docs/v/reference/PROJECT_INDEX.md) |
 | `package` | **Python 包入口** — 安装包标识 | — |
-
----
-
-<div align="center">
-
-**它不是在回答问题，它是在你的世界里活着。**
-
-如果这个方向对你有价值，欢迎 Star、试用、提 Issue——尤其是真机验收环境下的问题反馈。
-
-</div>
