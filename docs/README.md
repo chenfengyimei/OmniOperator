@@ -28,7 +28,7 @@ OmniOperator（小鱼）是常驻本地的个人数字具身 Agent。它用 **Om
 
 ### 启用 OWA
 
-完成[源代码安装](../README.md#快速开始)后，可使用独立实例体验编排。在下面的示例中，实例目录为 `./temp/owa-demo`，WorkWeb 端口为 `8767`。
+完成[源代码安装](../README.md#六环境要求与安装)后，可使用独立实例体验编排。在下面的示例中，实例目录为 `./temp/owa-demo`，WorkWeb 端口为 `8767`。
 
 ```sh
 uv run --no-sync python -m omni --home ./temp/owa-demo serve --port 8767 --omniweave-mode enabled --open-browser
@@ -46,22 +46,53 @@ WorkWeb 将主会话、Ticket、Worker 进度、待办、审批、运行详情�
 
 ## 能力与使用场景
 
-| 能力域 | 当前可操作的内容 |
-| --- | --- |
-| **Agent 运行** | 回合与工具循环、能力路由、上下文快照、流式事件、批准与取消、模型用量及预算、交付与未知动作核查。 [Agent 内核](v/reference/KERNEL.md) |
-| **记忆与技能** | 会话历史、人设与档案、事实与知识检索、上下文管理、技能历史与回滚。 [检索](v/reference/RETRIEVAL.md) · [上下文设置](v/reference/CONTEXT_SETTINGS.md) · [扩展手册](v/reference/EXTENDING.md) |
-| **工程与本机工具** | 文件工作区和有界修改、Git 副本与补丁核验、受管命令与终端、Playwright 浏览器和公开网页读取。 [WorkWeb 功能地图](v/index/FEATURES.md) · [终端](v/reference/TERMINAL.md) |
-| **设备与媒体** | 平台桌面观察与受控动作、ADB 安卓观察与交互、视频转写和分镜。 [桌面](v/reference/DESKTOP.md) · [安卓](v/reference/ANDROID.md) · [视频理解](v/reference/VIDEO_UNDERSTANDING.md) |
-| **主动任务与通道** | 周期及一次性任务、审批与投递回执、QQ 通道和 B 站阅读及草稿。 [QQ 配置](v/reference/QQ_SETUP.md) · [B 站写操作](v/reference/BILIBILI_WRITING.md) |
-| **能力扩展与运维** | MCP（stdio、Streamable HTTP）与插件、诊断、备份和恢复、独立安装及服务生命周期。 [MCP](v/reference/MCP.md) · [插件](v/reference/CAPABILITY_PLUGINS.md) · [安装与维护](v/reference/V2_PACKAGING.md) |
+当前 WorkWeb 功能目录 v38 登记 8 组、174 项。`reach` 记录实际入口类型，`availability` 记录平台、组件、账号和授权条件。内核工具、CLI 维护和平台适配从源码功能索引查看。 [全量功能目录](../WorkWeb/ui/feature-directory.json) · [源码功能索引](v/index/FEATURES.md)
 
-可用能力取决于运行平台、组件、实例范围和授权。浏览器使用 Playwright Chromium，安卓需要 ADB 和已授权设备，QQ 通道需按部署手册配套 NapCat，模型可配置本机服务或云端供应商。
+| WorkWeb 功能组 | 登记数 | 主要入口和能力 |
+|---|---:|---|
+| **会话与协作** | 29 | 持久消息与流式运行，历史搜索、会话摘要、上下文和队列，主会话绑定、图片输入、澄清、目标修订、Ticket、委派、取消、产物与工程交付回读。 |
+| **知识与人物** | 27 | 长期记忆与修订、遗忘与降权、语义相关性、来源文档、文本片段、派生索引、反思候选、人物账号、常驻文档、事件与人格成长。 |
+| **文件与媒体** | 18 | 临时附件、附件固定和回读、媒体登记与作业、转写和字幕、分镜与抽帧、工作区文件工具、受管浏览器与视觉能力登记。 |
+| **工具与扩展** | 24 | 技能创建、修订、停用与回滚，插件目录、导入授权和运行记录，MCP 服务与工具目录、授权、OAuth、健康状态及 Hooks。 |
+| **渠道与自动化** | 24 | 周期与一次性计划、cron、历史、取消、QQ 和 B 站、投递渠道与结果、取消、重投、未知状态核查、OWA 主动规则。 |
+| **设备与终端** | 16 | 安卓探测、观察、截图、手势、Unicode 输入、设备授权及恢复，桌面窗口、控件和观察，受管终端会话、输入审批、输出及关闭。 |
+| **空间与设置** | 18 | Agent 空间、模型档案与预设、凭据核查、路由与档位、目录、人设、向量预设、提示词和上下文。 |
+| **运维** | 18 | 实例健康、令牌轮换、所有者会话、日志与审计、用量、保留策略、维护作业、帮助、包安装、备份恢复、服务排空及权限探测。 |
+
+V2 将模型和 HTTP 适配、平台资源、SQLite 持久化、能力提供者、运行审计、构建与部署装配进同一实例。工作区读写、受管浏览器和视觉子代理按具体工具合同提供。离线维护使用 `omni` 的 `doctor`、`installation`、`release`、`service`、`backup`、`restore`、`objects`、`indexes` 等子命令。V1 兼容运行时、社区插件和独立 QQ 命令从源码索引查阅。
+
+浏览器需要 Playwright Chromium。安卓需要 ADB 和已授权设备，QQ 通道有配套 NapCat。图像、外部模型、浏览器、终端和账户可用范围取决于实例配置、平台与授权。 [安卓与设备](v/reference/ANDROID.md) · [桌面](v/reference/DESKTOP.md) · [媒体](v/reference/VIDEO_UNDERSTANDING.md) · [QQ 配置](v/reference/QQ_SETUP.md) · [B 站写操作](v/reference/BILIBILI_WRITING.md) · [MCP](v/reference/MCP.md) · [安装与维护](v/reference/V2_PACKAGING.md)
+
+### 工程协作与长程运行
+
+| 能力 | 已接入工程路径 |
+|---|---|
+| **交付证据（DEV-01）** | 从 Run 回读原始失败、后续检查、最终文件版本、核验范围与未决事项。 |
+| **本地仓库工具（DEV-02）** | 确认 Git 基线和差异，使用隔离工作树、有界补丁和受管检查。 |
+| **规划与恢复（DEV-03）** | 持久待办、目标修订、作业等待、可证的检查点续接和未知动作核查。 |
+| **项目上下文（DEV-04）** | 记录目标、基线、文件、来源、检查与未决项，供后续会话按权限读取。 |
+| **多 Agent 协作（DEV-05）** | OWA 分配研究、编码、核验和文档。核验副本复查对应补丁，相交路径进入候选与冲突列表。 |
+| **扩展与 Hooks（DEV-06）** | 生命周期事件、工具授权、插件或 MCP 调用回执接入现有宿主。 |
+| **执行隔离（DEV-07）** | 按运行合同选择和探测执行环境，保存实际范围与审计。 |
+| **配对执行器（DEV-08）** | 经所有者配对后派发经授权的工程任务，记录目标执行器、状态与结果。 |
+| **开发队列（DEV-09）** | 从工作区查看可执行、等待、需核查、已交付及待所有者接手的事项。 |
+
+[工程任务范围](v/AGENT_ENGINEERING_PLAN.md) · [相应验证记录](v/evidence/dev-final-integration-2026-12-08.json) · [WorkWeb 交付与 Hooks 恢复记录](v/WORKWEB_ARCHIVE.md)
 
 ## Agent 内核与数据
 
-OWA 通过能力安装器挂载到 V2 实例。领域层定义状态和合同，应用层编排回合与工作，适配器处理 HTTP、数据库和平台 I/O，组装层负责装配与关闭。实例用一个 `omni.db` 保存会话、Run、队列、租约、审批、用量和交付回执。受管动作使用同一授权与回执链，工具调用可在 WorkWeb 回读。
+OWA 通过能力安装器挂载到 V2 实例。普通回合与 Worker 都遵循统一的运行生命周期。
 
-[分层与组装](v/reference/ARCHITECTURE.md) · [数据模型](v/reference/DATA_MODEL.md) · [能力安装器](v/reference/CAPABILITY_PLUGINS.md)
+| 层 | 职责 |
+|---|---|
+| **domain** | 定义配置、Run 状态、工具、模型、动作、审批及 Ticket 与 Mandate 的领域合同。 |
+| **application** | 受理、上下文装配、工具循环、自动调度、OWA 编排、预算、取消、恢复和交付。 |
+| **adapters** | 实现所有者 HTTP 与 SSE、模型及通道传输，持久化、浏览器、终端和平台 I/O。 |
+| **composition** | 组装实例与 CLI／Web 入口，安装类型化提供者，管理启动、排空、资源回收和关闭。 |
+
+一次请求先登记消息、Run、队列和来源，再捕获模型、工具范围与上下文。工具执行时检查审批、租约和资源，核验阶段按真实回执记录完成范围。实例以一个 `omni.db` 保存会话、队列、租约、授权、用量和交付，WorkWeb 提供顺着会话、运行和动作回读的入口。
+
+[分层与组装](v/reference/ARCHITECTURE.md) · [Agent 内核](v/reference/KERNEL.md) · [数据模型](v/reference/DATA_MODEL.md) · [能力安装器](v/reference/CAPABILITY_PLUGINS.md)
 
 ## 当前验证范围
 

@@ -1,39 +1,86 @@
-# OmniOperator ("Little Fish")
+<h1 align="center">OmniOperator ("Little Fish")</h1>
 
-**A resident personal agent for local execution and persistent multi-agent collaboration.**
+<div align="center">
+
+**A resident embodied personal agent for local work and persistent multi-agent collaboration.**
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-3776AB)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-0078D6)](#quick-start)
 [![Status](https://img.shields.io/badge/status-alpha-orange)](docs/v/reference/ACCEPTANCE.md)
 
-WorkWeb is where you start tasks, review tool actions, inspect runs, and receive results. The V2 runtime brings memory, models, scheduling, and authorized local tools together in one instance.
+</div>
 
-[Chinese README](README.md) · [Project overview](docs/README.md) · [Feature map](docs/v/index/FEATURES.md)
+> The [Chinese README](README.md) is the authoritative project introduction.
+
+OmniOperator brings conversation, long-term memory, scheduled work, and authorized action into one local V2 instance. In WorkWeb, you can give an instruction, follow a tool call, approve a change, and inspect the resulting files or receipts.
 
 ## OmniWeave Architecture (OWA)
 
-**OmniWeave is OmniOperator's single-session orchestration architecture for persistent Worker collaboration and digital-body execution.** A Router plans work from the owner's main session and delegates it to research, coding, verification, or documentation Workers. A Ticket tracks the goal revision, dependencies, progress, and delivery while the owner can continue the conversation.
+**OmniWeave is OmniOperator's single-session orchestration architecture for persistent Worker collaboration and digital-body execution.** The owner uses one private WorkWeb session to start a task, clarify or revise its goal, approve actions, cancel work, and receive the delivery.
 
-- **Independent Workers** run in scoped sessions and workspaces. Tasks can run in parallel or wait for dependencies. Repository tasks can produce patch candidates for an independent verification Worker to inspect.
-- **Durable collaboration** uses a directed mailbox and versioned artifacts. Queued work and receipts survive restarts and can resume or move to review according to their recorded state.
-- **Managed execution** uses scoped mandates, resource authorization, approval, and action receipts. Workers can use managed terminals, browsers, desktop adapters, or Android when the instance and policy grant access.
-- **Delivery in the main session** includes results, artifacts, supporting receipts, and decisions that need the owner's attention.
+| Component | Responsibility |
+|---|---|
+| **Thread, Trigger, and Ticket** | Associate the source input, main session, goal revisions, task dependencies, and delivery record. |
+| **Router** | Plan and assign work, receive clarifications, and assemble the result and unresolved decisions. |
+| **Workers and mandates** | Research, coding, verification, and documentation Workers run in scoped sessions and workspaces, with separate tool scopes, budgets, durations, and resource grants. |
+| **Durable mailbox and artifacts** | Workers can request and reply to authorized peers, share versioned artifacts, subscribe to updates, and resume from stored receipts. |
+| **Managed tools and recovery** | Terminals, browsers, desktop adapters, Android, and long-running jobs use scoped execution, approvals, and leases. Recovery follows recorded dispatch and outcome state. |
+| **Engineering delivery** | Coding Workers can produce patches from a fixed Git baseline. Verification Workers inspect candidates in independent copies. The original session keeps the resulting receipts, conflicting paths, and owner decisions. |
 
-OWA shares the V2 queue, approvals, budget accounting, and `omni.db`. It is off by default. With the `enabled` mode, the owner can designate a private Web session as the main session.
+OWA shares the V2 queue, budget ledger, approval flow, and `omni.db`. The default mode is `off`. Use `observe` to record admissions while ordinary V2 turns continue, or `enabled` and designate a private main session to run the Router and Workers.
 
 [Enable OWA](docs/README.md#启用-owa) · [Runtime reference](docs/v/reference/OMNIWEAVE.md) · [Architecture specification](docs/v/architecture/OMNIWEAVE-ARCHITECTURE-SPEC-V1.0.md)
 
-## WorkWeb and capabilities
+<p align="center">
+  <img src="docs/v/assets/workbench.png" alt="OmniOperator web workbench: chat, expanded tool-call chain and side panels (staged demo data)" width="100%">
+</p>
 
-WorkWeb is the active workbench at `/workweb/`. Sessions, Tickets, approvals, run events, delivery, development queues, files, skills, and tools share the instance's owner API at `/api/v1`. The server publishes its OpenAPI description at `/openapi.json`, and run streams can resume from a cursor.
+*Repository demo showing conversation and tool traces. The current workbench entry is WorkWeb at `/workweb/`.*
 
-The V2 runtime supports model routing and budget accounting, memory and retrieval, scheduling and delivery receipts, scoped file and process tools, extensible capabilities, and platform adapters. Available features depend on the host, installed components, credentials, and approval settings. The previous V1 and V2 interfaces are archived, and their bookmarks redirect to WorkWeb.
+## Core capabilities
 
-[Feature directory](WorkWeb/ui/feature-directory.json) · [API map](docs/v/WORKWEB_API_MAP.md) · [Workbench entry points](docs/v/WORKWEB_ARCHIVE.md)
+| Area | What the instance supports |
+|---|---|
+| **WorkWeb and Agent runtime** | Main sessions, Worker and Ticket status, resumable events, input queues, tasks, clarification, approvals, cancellation, bounded recovery, and engineering delivery. |
+| **Models, context, and memory** | Model profiles, routing, token and monetary budgets, context compaction, conversation history, facts, source documents, personas, reflections, and retrieval. |
+| **Files, engineering, and terminal** | Scoped file tools, artifact storage, Git baselines, isolated repository copies, patch verification, managed processes, and an opt-in paired executor. |
+| **Browser, devices, and media** | Managed Playwright, desktop observations and window leases, ADB Android controls, image grants, video transcription, and storyboards. |
+| **Scheduling and channels** | One-off and cron schedules, explicit time zones, run dependencies, QQ via NapCat, Bilibili reading and drafts, durable delivery, and outcome review. |
+| **Skills and extensions** | Revisable text skills, trusted plugins, lifecycle Hooks, MCP stdio / Streamable HTTP, tool grants, and explicit OAuth. |
+| **Data and operations** | Instance and Agent scopes, credentials, diagnostics, a single SQLite store, backups, recovery, installations, upgrades, and user-service lifecycle. |
+
+WorkWeb presents these capabilities through the authenticated `/api/v1` interface. `/openapi.json` describes HTTP contracts. The feature directory records native controls, read-only views, offline maintenance entry points, and pending public contracts. Older V1 and V2 interfaces are archived, and their bookmarks redirect to WorkWeb.
+
+[Workbench feature directory](WorkWeb/ui/feature-directory.json) · [Full capability map](docs/v/index/FEATURES.md) · [API mapping](docs/v/WORKWEB_API_MAP.md)
+
+## Safety model
+
+- **Action scope and approval** bind permissions, workspace roots, observations, and human consent to the action being dispatched. Fixed commands and defined workspaces are checked by the runtime.
+- **Unattended runs and accounts** follow configured rules, tool grants, and channel allowlists. Requests without the required permission enter a denied or review state.
+- **Durable action receipts** retain applied, failed, and unknown outcomes. Unknown external effects are held for review to avoid duplicate action.
+- **Model budgets and data grants** apply at request assembly and settlement. Image transfer follows the model's authorization, and group-channel access follows its own memory scope.
+- **Context, files, and received results** enter the run as scoped data. Tools, workers, and connected devices use limits captured and rechecked by the instance.
+
+[Architecture](docs/v/reference/ARCHITECTURE.md) · [Kernel verification and recovery](docs/v/reference/KERNEL.md) · [Security](SECURITY.md)
+
+## Module map
+
+The [generated module index](docs/v/index/MODULES.md) links source, tests, and interfaces. The [feature map](docs/v/index/FEATURES.md) covers the V2 domains, shared development tooling, and compatibility entries.
+
+| Category | Modules and responsibilities |
+|---|---|
+| **Platform and data** | Instance paths, scoped data, SQLite transactions and migrations, releases, services, updates, diagnostics, and backup and recovery. |
+| **Web APIs** | Owner authentication, session and run routes, WorkWeb, OWA and approvals, memory and artifacts, MCP and capabilities, channels, and devices. |
+| **Core and models** | V2 domain and application contracts, instance composition, Agent runtime, context, model adapters, routing, budgets, and approval policies. |
+| **Entrances and terminal** | WorkWeb, CLI, scheduling and channel adapters, managed terminal sessions, and compatibility entry points. |
+| **Tool capabilities** | Repository and file tools, shell, Playwright, desktop, Android, media, vision, personal memory, scheduling, delegation, and channel tools. |
+| **Plugins and extensions** | Skills, MCP, capability providers, plugin lifecycle and Hooks, and historical community compatibility. |
+| **Development and validation** | AST indexes, architecture guards, tests, package checks, segmented Windows acceptance, and platform receipts. |
 
 ## Quick start
 
-Use [uv](https://docs.astral.sh/uv/) and Python 3.12+.
+Use [uv](https://docs.astral.sh/uv/) and Python 3.12+. Windows x64 is the primary integration platform. macOS arm64 has separate native and user-service evidence, and Linux support is recorded by environment and feature.
 
 ```sh
 git clone --branch master https://gitee.com/chenfengloveyuri/OmniOperator.git
@@ -42,18 +89,18 @@ uv sync --frozen
 uv run --no-sync python -m omni serve --open-browser
 ```
 
-On Windows, `start.bat` opens the same workbench after dependency installation. Open [local WorkWeb](http://127.0.0.1:8766/workweb/) and register a model in Settings. Use `omni-web --open-browser` from an installed package. Browser automation uses Playwright Chromium, installed with `uv run --no-sync python -m playwright install chromium`.
+On Windows, `start.bat` opens the same WorkWeb entry after dependency installation. Open [local WorkWeb](http://127.0.0.1:8766/workweb/) and register a model or a local endpoint in Settings. The installed package exposes `omni-web --open-browser`. Use `--home` to select an independent instance, which stores its database at `data/omni.db`.
 
-[Packaging and recovery](docs/v/reference/V2_PACKAGING.md) · [Operations and diagnostics](docs/v/reference/OPERATIONS.md)
+Optional components include Playwright Chromium (`uv run --no-sync python -m playwright install chromium`), ADB and an authorized Android device, NapCat for QQ, and local vector or media runtimes. [Packaging and recovery](docs/v/reference/V2_PACKAGING.md) · [Device and channel guides](docs/README.md#能力与使用场景)
 
-## Validation and development
+## Platform and validation scope
 
-OmniOperator is in Alpha. The frozen Windows candidate passed the segmented offline gate and has user-service, isolated installation, and upgrade and recovery records. The Mac candidate has separate native arm64, TCC permission, and LaunchAgent records. The acceptance records track remaining checks for native Linux desktops, containers, live models, connected accounts, physical devices, and production signing by environment and candidate.
+OmniOperator is in Alpha. The frozen Windows candidate passed the segmented offline gate and has user-service, isolated installation, and upgrade and recovery records. The Mac candidate has separate native arm64, TCC, and LaunchAgent records. The acceptance ledger tracks native Linux desktop sessions, containers, live models, accounts and devices, and production signing by environment.
 
-`master` is the primary branch and `v2` is the development integration branch. Gitee hosts the primary repository, with a GitHub mirror. Python product code is in `agent/` and WorkWeb is in `WorkWeb/ui/`.
+`master` is the primary branch. `v2` is used for development integration. Gitee hosts the primary repository and GitHub mirrors it.
 
-[Windows acceptance](docs/v/evidence/windows-final-followup-2026-12-11.json) · [macOS acceptance](docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md) · [Architecture](docs/v/reference/ARCHITECTURE.md) · [Handoff](docs/v/HANDOFF.md) · [Contributing](CONTRIBUTING.md)
+[Windows acceptance](docs/v/evidence/windows-final-followup-2026-12-11.json) · [macOS acceptance](docs/v/MAC-MINI-FINAL-DELIVERY-2026-12-10.md) · [Acceptance criteria](docs/v/reference/ACCEPTANCE.md) · [Handoff](docs/v/HANDOFF.md) · [Contributing](CONTRIBUTING.md)
 
-## License and usage
+## License & usage notice
 
-OmniOperator is released under [Apache-2.0](LICENSE). Model requests follow the configured provider and instance settings. Follow the terms of any connected services and applicable law. Report vulnerabilities through the channels listed in the [security policy](SECURITY.md).
+OmniOperator is released under [Apache-2.0](LICENSE). Model requests use the configured provider and instance grants. Follow the terms of connected services and applicable law, and review approvals and receipts for high-impact operations. Report vulnerabilities through the [security policy](SECURITY.md).
