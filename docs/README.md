@@ -28,7 +28,7 @@ OmniOperator（小鱼）是常驻本地的个人数字具身 Agent。它用 **Om
 
 ### 启用 OWA
 
-完成[源代码安装](../README.md#五环境要求与安装)后，可使用独立实例体验编排。在下面的示例中，实例目录为 `./temp/owa-demo`，WorkWeb 端口为 `8767`。
+完成[源代码安装](../README.md#十环境要求与安装)后，可使用独立实例体验编排。在下面的示例中，实例目录为 `./temp/owa-demo`，WorkWeb 端口为 `8767`。
 
 ```sh
 uv run --no-sync python -m omni --home ./temp/owa-demo serve --port 8767 --omniweave-mode enabled --open-browser
