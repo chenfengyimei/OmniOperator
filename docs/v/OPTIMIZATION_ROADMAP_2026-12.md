@@ -174,15 +174,18 @@
 | flaky 率 | 单份 4/9,495（UI/UIA） | 修 top 3 | <1% | <0.5% | `flake_report.py` |
 | 严格 Pyright 文件 | 522 | 522 | 700 | 849 | `pyrightconfig.strict.json` |
 | >2,000 行文件 | 2（schema/engine） | 2 | 0（例外登记） | 0 | `code_health.py` |
-| 冷启动 p50 | 780.6 ms | ≤800 | ≤750 | ≤700 | `perf_gate.py` |
-| API p95 | 22.89 ms | ≤25 | ≤20 | ≤15 | `perf_gate.py` |
-| RSS | 149 MB | ≤170 | ≤160 | ≤150 | `perf_gate.py` |
+| 进程就绪 p50（spawn→ready） | 2,156 ms | ≤2,500 | ≤2,000 | ≤1,500 | `perf_gate.py` |
+| health p95 / 首字节 p95 | 16 / 31 ms | ≤50 / ≤100 | ≤40 / ≤80 | ≤30 / ≤60 | `perf_gate.py` |
+| 优雅停止 p50 | 234 ms | ≤500 | ≤500 | ≤500 | `perf_gate.py` |
+| RSS | 148.6 MB | ≤170 | ≤160 | ≤150 | `perf_gate.py` |
 | 文档漂移 | 5 处已知 | 0 | 0 | 0 | `doc_metrics.py --check` |
 | 发布证据完整率 | 0/1（1.0.0 缺） | 1/1 | 1/1 | 1/1 | `check_release_consistency.py` |
 | KERNEL-EVAL | 189/288 | 189 | 288 | 288 | `eval_kernel.py score` |
 | 技能种子 | 3 | 3 | 10 | 12 | `skills/` 计数 |
 | 覆盖率 | 未测 | 基线 | core ≥80% | 整体 ≥75% | `coverage_report.py` |
 | 快车道 CI | 无 | <10 分钟 | <10 分钟 | <8 分钟 | workflow 计时 |
+
+> 历史“冷启动 p50 780.6 ms”是实例构造口径，与 `perf_gate.py` 的“进程 spawn → /health/ready”口径不同，不直接比较；两套口径分别保留在历史证据与本基线中。
 
 ## 8. B001 首批清单（D0–W2）
 
@@ -192,8 +195,8 @@
 - [x] 代码健康 ratchet（`code_health.py` + 基线 `index/code-health.json`）
 - [x] 文档指标（`doc_metrics.py` + 基线 `index/doc-metrics.json`）
 - [x] 快车道 CI（`ci_fast.py` + workflow push/PR；本机实测 40.4 秒）
+- [x] 性能基线门（`perf_gate.py` + 基线 `index/perf-baseline.json`；本机进程就绪 2,156 ms、health p95 16 ms、首字节 p95 31 ms、RSS 148.6 MB、优雅停止 234 ms）
 - [ ] 1.0.1 文档/证据补丁候选（干净 worktree、分段闸门、包检查、隔离安装、tag）
-- [ ] 性能基线门（`perf_gate.py` + 基线 JSON）
 - [ ] flaky 第一批（重复运行、修 top 3、隔离标记）
 - [ ] KERNEL-EVAL 缺口准备（prepare 缺失 99 份）
 - [ ] 审批档位收口由原会话提交（本计划不覆盖其未提交改动）
