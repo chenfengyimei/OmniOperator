@@ -1,0 +1,171 @@
+{
+  "format": "omni-release-evidence-1",
+  "version": "1.0.0",
+  "date": "2026-12-11",
+  "release_decision": "owner_approved_release_with_existing_conditions",
+  "git": {
+    "branch_at_release": "readme-owa-intro",
+    "commit": "c94c9d2ba9d188bb3d3dd3998696aa270085f5b4",
+    "tree": "c5681f273ac7493ad5fc2a57cd78349eff0cc6c4",
+    "parent": "0458ddf92f1b238e1cb6df9d926a64530cc9b345",
+    "commit_date": "2026-12-11T16:36:41+08:00",
+    "agent_src_tree": "e4fd2168ba93cc7f10a14c1ee587724747fb49c0",
+    "tag": {
+      "name": "v1.0.0",
+      "object": "657f6f1097f6d87433960c70cb3a9e2247f4c4a6",
+      "type": "annotated",
+      "tagger": "chenfeng",
+      "tagger_date": "2026-12-11T16:36:52+08:00",
+      "message": "OmniOperator 1.0.0 首个正式版"
+    },
+    "remote_tracking": {
+      "origin/v2": "c94c9d2ba9d188bb3d3dd3998696aa270085f5b4",
+      "origin/master": "c94c9d2ba9d188bb3d3dd3998696aa270085f5b4",
+      "note": "local remote-tracking refs only; remote Gitee/GitHub state unverified in the offline audit"
+    },
+    "frozen_candidate": {
+      "commit": "164a5398246cc8677d90cb4c5eb94511ef3c7ca3",
+      "tree": "b5e41c58d020f306f3ce118b14ce6da221988e41",
+      "agent_src_tree": "e3375aed609fca37a838b32219159bd3f0d9324a",
+      "source_sha256": "9eed110569abbf5d8f8ca71807d864a342628b702f31c9875b1b49286d744dbd",
+      "source_files": 1993,
+      "version": "0.1.0",
+      "wheel_sha256": "ac7d5a4f35636fec54a4001341161420a04d804b2190b5c974e64d92f0beba3c",
+      "wheel_bytes": 2940514
+    },
+    "release_tree_delta_vs_candidate": {
+      "range": "164a5398..c94c9d2b",
+      "agent_src_changes": "agent/src/omni/__init__.py only: 1 file changed, 1 insertion(+), 1 deletion(-) (__version__ 0.1.0 -> 1.0.0)",
+      "other_changes": "README/docs/CHANGELOG/UPDATES, agent/pyproject.toml classifier, agent/tests/test_updates_api.py version assertion, verifier and gate tests delivered before the release commit"
+    }
+  },
+  "artifacts": {
+    "directory": "temp/release/v1.0.0",
+    "tracked": false,
+    "note": "release artifacts live under the gitignored temp/ directory; this evidence JSON is the tracked receipt",
+    "wheel": {
+      "file": "omnioperator-1.0.0-py3-none-any.whl",
+      "bytes": 2927209,
+      "sha256": "e669bd793f962e1364f23f70b68ce9331605a2058bd7aca41cf16373b425b572",
+      "members": 935,
+      "migration_files": 74,
+      "packaged_assets": 51,
+      "metadata_version": "1.0.0"
+    },
+    "sdist": {
+      "file": "omnioperator-1.0.0.tar.gz",
+      "bytes": 4209691,
+      "sha256": "f1ad9b3b90836d6cdee1ef509b0288b1fcc1fe191479d02348097eb99947b1f1"
+    },
+    "dependency_bundle": {
+      "file": "dependencies/manifest.json",
+      "bytes": 15337,
+      "sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f",
+      "wheels": 110,
+      "format": "omni-dependency-bundle-1",
+      "platform": "win32",
+      "machine": "amd64",
+      "python": "3.12"
+    },
+    "sha256sums": {
+      "file": "SHA256SUMS",
+      "bytes": 194,
+      "sha256": "1da581919d50cdc3bdd3f5adb04c8708d5c266c7ff6018c0e5b76726468e1bc3",
+      "entries_verified": 2
+    },
+    "package_evidence": {
+      "file": "package-evidence.json",
+      "bytes": 446,
+      "sha256": "259580a88681c33f40200228195f401df85d0d8e686acc552911b7c23c1cefdf",
+      "assets": 51,
+      "assets_sha256": "7a32f031784c33d885f16d8e7129ce34d42a86e041be00d2e8df74d62a35243a",
+      "chains": [
+        "direct wheel",
+        "sdist to wheel",
+        "isolated import"
+      ],
+      "v2_checks": [
+        "packaged assets",
+        "WorkWeb-only UI and bookmark redirection",
+        "isolated fresh schema",
+        "no V1 imports",
+        "clean shutdown"
+      ],
+      "v2_kernel_sha256": "a9e950c49b3436f1a9603d87c79410ecab8feff03e0aadcf958521b7b84b5c41"
+    },
+    "release_notes": {
+      "file": "RELEASE_NOTES.md",
+      "bytes": 5333,
+      "sha256": "d4b09806aca643a0e1a9bff5a44b2a80518a719c857fd5f9dbb6293fed0504d2"
+    },
+    "upload_script": {
+      "file": "gitee-release.sh",
+      "bytes": 1173,
+      "sha256": "3f56be1c7172dc401c3fb9e9b01e299613a22065d661ec2f37d51bbed67a720d"
+    }
+  },
+  "build": {
+    "commit_at": "2026-12-11T16:36:41+08:00",
+    "tag_at": "2026-12-11T16:36:52+08:00",
+    "wheel_built_at": "2026-12-11T16:37:59+08:00",
+    "sdist_built_at": "2026-12-11T16:37:59+08:00",
+    "upload_script_at": "2026-12-11T16:40:02+08:00",
+    "release_notes_at": "2026-12-11T16:44:56+08:00",
+    "sha256sums_at": "2026-12-11T16:44:58+08:00"
+  },
+  "verification": {
+    "frozen_candidate_gate": {
+      "source": "docs/v/evidence/windows-final-followup-2026-12-11.json",
+      "verifier": "omni-v2-candidate-gate-code-3",
+      "candidate_commit": "164a5398246cc8677d90cb4c5eb94511ef3c7ca3",
+      "mode": "windows_segmented",
+      "collected": 9495,
+      "native_cases": 12,
+      "remaining_cases": 9483,
+      "passed": 9467,
+      "skipped": 28,
+      "platform_skips_registered": 28,
+      "platform_skips_proven": 28,
+      "ready_for_windows_offline_review": true,
+      "blockers": [],
+      "whole_v2_complete": false,
+      "production_release_ready": false
+    },
+    "quality_gates": {
+      "strict_pyright": {
+        "files": 522,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ruff": "passed",
+      "format": "passed",
+      "frontend_modules": 35
+    },
+    "stability": {
+      "this_round": "owner signed off candidate D at 17.268 hours, 1034 samples, 0 failures",
+      "future_standard": "continuous 24 hours for independent release rounds",
+      "receipt": "docs/v/evidence/soak-owner-acceptance-2026-12-09.json"
+    },
+    "known_gaps": [
+      "HOST-03 clean Windows system-scope service",
+      "HOST-06 native X11 desktop",
+      "HOST-07 native Wayland + portal",
+      "HOST-08 Linux user service",
+      "HOST-09/10 and AUTH-05 container build/run/isolation",
+      "MODEL/BIZ/WEB-10/E2E real models, accounts, devices and media",
+      "SOAK 24h for later independent release rounds",
+      "Windows Authenticode and macOS Developer ID/notarization"
+    ]
+  },
+  "status": {
+    "owner_release_decision": "released with existing conditions",
+    "external_acceptance_complete": false,
+    "production_release_ready": false,
+    "evidence_scope": "release artifacts, version/tag binding and frozen-candidate gate; no 1.0.0 full-suite or isolated-install receipt existed at release time",
+    "next": [
+      "1.0.1 docs/evidence patch: reconcile status pages and add this receipt to the release registry",
+      "1.1.0: re-freeze HEAD, rerun segmented gate and package checks, close env-blocked items, run 24h soak",
+      "sign release artifacts once owner-approved certificates are available"
+    ]
+  }
+}

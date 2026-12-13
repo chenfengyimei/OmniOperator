@@ -674,6 +674,7 @@ uv run --no-sync python -m omni --home ./temp/omni-check doctor
 ## 边界与现状（请务必阅读）
 
 当前对外发行版为 **1.0.0**。主线功能与内核开发已收口，下列事实各自绑定候选、平台与范围。
+发布回执见 [release-1.0.0-2026-12-11.json](docs/v/evidence/release-1.0.0-2026-12-11.json)，后续优化与迭代入口见 [优化路线图](docs/v/OPTIMIZATION_ROADMAP_2026-12.md)。
 
 - **Windows**：冻结候选的分段离线闸门通过，已验 Windows 用户服务的注册、启动、停止、重启、注销与保留数据，
   独立安装、升级与备份恢复有候选回执。 [Windows 验收回执](docs/v/evidence/windows-final-followup-2026-12-11.json)

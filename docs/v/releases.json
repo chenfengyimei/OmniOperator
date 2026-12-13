@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "updated_at": "2026-12-14",
+  "note": "Tracked release registry. Every published version must have one entry whose tag/commit/tree, evidence file, CHANGELOG heading and artifact hashes agree. Run `uv run --no-sync python scripts/check_release_consistency.py`.",
+  "releases": [
+    {
+      "version": "1.0.0",
+      "tag": "v1.0.0",
+      "commit": "c94c9d2ba9d188bb3d3dd3998696aa270085f5b4",
+      "tree": "c5681f273ac7493ad5fc2a57cd78349eff0cc6c4",
+      "date": "2026-12-11",
+      "status": "released_with_existing_conditions",
+      "evidence": "evidence/release-1.0.0-2026-12-11.json",
+      "release_notes": "RELEASE_NOTES.md",
+      "artifacts": {
+        "wheel": {
+          "file": "omnioperator-1.0.0-py3-none-any.whl",
+          "bytes": 2927209,
+          "sha256": "e669bd793f962e1364f23f70b68ce9331605a2058bd7aca41cf16373b425b572"
+        },
+        "sdist": {
+          "file": "omnioperator-1.0.0.tar.gz",
+          "bytes": 4209691,
+          "sha256": "f1ad9b3b90836d6cdee1ef509b0288b1fcc1fe191479d02348097eb99947b1f1"
+        },
+        "dependencies_manifest": {
+          "file": "dependencies/manifest.json",
+          "bytes": 15337,
+          "sha256": "ddc242906492a815e1893505f0453f922f2c218dda441ad0088effb9f5e1225f"
+        },
+        "package_evidence": {
+          "file": "package-evidence.json",
+          "sha256": "259580a88681c33f40200228195f401df85d0d8e686acc552911b7c23c1cefdf"
+        },
+        "sha256sums": {
+          "file": "SHA256SUMS",
+          "sha256": "1da581919d50cdc3bdd3f5adb04c8708d5c266c7ff6018c0e5b76726468e1bc3"
+        }
+      },
+      "production_release_ready": false,
+      "external_acceptance_complete": false
+    }
+  ]
+}

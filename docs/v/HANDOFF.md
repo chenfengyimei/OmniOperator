@@ -2,6 +2,16 @@
 
 先看 [当前状态与未完成项](STATUS.md)，再核对本机分支、提交和实际源码。任务编号、下一步、完成条件和已有证据统一维护在 [tasks.json](tasks.json)。同一事项沿用同一行，完成时附被测提交、平台与证据，再生成状态页。
 
+## 2026-12-14 1.0.0 发布收口与优化迭代接续（当前入口）
+
+**1.0.0 已由所有者按现有条件发布**：tag `v1.0.0` → commit `c94c9d2b`（tree `c5681f27`），wheel `e669bd79…`（2,927,209 B）、sdist `f1ad9b3b…`、110 个依赖 wheel 与 51 资源打包证据位于本机 gitignored `temp/release/v1.0.0/`。发布回执已回填 [release-1.0.0-2026-12-11.json](evidence/release-1.0.0-2026-12-11.json)，发布注册表 [releases.json](releases.json)，机器门 [check_release_consistency.py](../../scripts/check_release_consistency.py)。**外部验收仍未闭环**：192 项台账 pass 154 / env-blocked 30 / not-applicable 8；冻结候选 `164a5398` 分段闸门 ready=true、0 blockers，但 `whole_v2_complete=false`、`production_release_ready=false`；24 小时标准留后续独立发布轮次，本轮引用所有者签收的 17.268 小时 / 1,034 样本 / 0 失败。
+
+**当前迭代入口是 [全方面优化与持续迭代计划](OPTIMIZATION_ROADMAP_2026-12.md)**，节奏与 DoD 见 [迭代治理](ITERATION_GOVERNANCE.md)。B001 首批（1.0.x 收口轨）包含：1.0.0 证据回填与发布注册表、发布一致性门、状态口径统一、1.0.1 文档/证据补丁、快车道 CI、代码健康 ratchet、性能基线门、flaky 第一批、KERNEL-EVAL 缺口准备。台账 `OPT-00` 进行中、`OPT-01..09` 已排期。
+
+- 发布后的审批档位 manual/auto/full 在途改动（迁移 `v2_0075`、settings/UI/18 个测试）属原会话，**不并入 1.0.0/1.0.1**；由原会话收口后再进入 1.1.0。
+- 本轮已在任务分支 `opt-b001` 落地发布回执、注册表、一致性检查器与状态页口径；下一步从 B001 剩余项接续，外部平台/真实能力项按 `OPT-01` 逐项关闭。
+- 分支/镜像核对：本机 `readme-owa-intro` 即 `origin/v2`（`c94c9d2b`）；本地 `v2` 在另一 worktree 落后 3 个提交；远端 Gitee/GitHub 实际状态需联网回读。
+
 ## 2026-12-11 最终收尾轮（接续入口）
 
 固定候选 **`164a5398`**（tree `b5e41c58`，源码指纹 `9eed1105…`/1993 文件，wheel `ac7d5a4f…`/2,940,514 字节），验证器交付 **`7426fe5f`**。本轮在独立 worktree `D:\xm\omni-final-followup`（分支 `release-final-followup`）把平台跳过收紧为 28 行精确合同（nodeid 范围、原始原因、允许平台、必要依赖），验证器升为 `omni-v2-candidate-gate-code-3`（脚本 SHA-256 `1764ba83…`）；冻结候选重放 `ready_for_windows_offline_review=true`、0 blockers、28/28 登记与证明，旧 single 模式仍保留实际拒绝，先红后绿 4/22 失败→66 通过。真实环境方面：按产品声明的 **windows-user** 目标完成冻结 wheel 隔离安装、Task Scheduler 注册、启动就绪（PID/创建时间/boot）、WorkWeb+owner API 合成写入读回、优雅停止、重启、注销、保留数据（db SHA-256 不变）、再注册再启动读回再注销，清理后无任务/端口/进程残留；WSLg X11（X.Org 24.1.6）与 Wayland（wayland-0，GTK 窗口）传输与窗口位图实测，但正式 Linux acceptance 因非 logind 会话返回 `desktop_session_unverified`，portal 缺后端未执行；容器引擎、真实模型/账号/设备与签名证书缺席，均已登记条件与精确复跑命令；AUTH-10 合成脱敏探针无泄漏。四个独立状态、192 项台账最新 Windows/平台列与 remaining_gaps 见 [最终收尾回执](evidence/windows-final-followup-2026-12-11.json)；台账最新版本见 [192 项台账](evidence/release-ledger-final-2026-12-11.csv)（macOS 原始 154/30/8 不变）。正式发布仍未就绪，由所有者评审。

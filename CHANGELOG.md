@@ -54,6 +54,7 @@
   macOS arm64 具备原生 helper、TCC 授权闭环与 LaunchAgent 生命周期回执。
 - 本版产物经同源码打包检查：直接 wheel 与 sdist→wheel 两条链、隔离导入与全新 schema 初始化。
 - 逐项范围、平台结论与剩余取证以 [验收标准](docs/v/reference/ACCEPTANCE.md) 与证据目录为准。
+- 发布回执：[release-1.0.0-2026-12-11.json](docs/v/evidence/release-1.0.0-2026-12-11.json)；发布注册表：[releases.json](docs/v/releases.json)；后续优化与迭代：[OPTIMIZATION_ROADMAP_2026-12.md](docs/v/OPTIMIZATION_ROADMAP_2026-12.md)。
 
 ## [0.1.0] — 受控内测（未发布）
 

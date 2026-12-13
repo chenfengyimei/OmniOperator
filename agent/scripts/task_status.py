@@ -20,6 +20,7 @@ def render_current(development: dict, windows: dict) -> str:
         "deferred_by_scope": "本版延期",
         "code_audit_in_progress": "代码核对中",
         "waiting_for_development_completion": "等待开发完成",
+        "planned": "计划中",
     }
     lines = [
         "# 当前开发状态",
