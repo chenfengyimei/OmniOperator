@@ -1,0 +1,57 @@
+{
+ "format": "omni-kernel-eval-prepare-1",
+ "date": "2026-12-14",
+ "status": "prepared_not_collected",
+ "candidate": "64f932be05ea39893a6156cf95d234c12ec44a92",
+ "dataset_sha256": "5bf9723f637177a15d8d52dcfb9b9cafec3847b8eb3dc7d72310b453b7dd316b",
+ "dataset_cases": 32,
+ "categories": {
+  "approval-verification": 36,
+  "coding": 36,
+  "context": 36,
+  "delegation": 36,
+  "learning": 36,
+  "planning": 36,
+  "recovery": 36,
+  "tool-discovery": 36
+ },
+ "arms": {
+  "baseline": 96,
+  "candidate": 96,
+  "hermes": 96
+ },
+ "replicates": {
+  "1": 96,
+  "2": 96,
+  "3": 96
+ },
+ "prepared_jobs": 288,
+ "previous_partial_run": {
+  "source": "docs/v/evidence/kernel-plugins-2026-11-25.json",
+  "measured_trials": 189,
+  "missing_trials": 99,
+  "missing_by_category": {
+   "recovery": 27,
+   "delegation": 36,
+   "learning": 36
+  },
+  "disposition": "insufficient_evidence"
+ },
+ "profile": {
+  "model": "qwen3-4b-instruct-2507",
+  "provider": "llama.cpp",
+  "context_tokens": 65536,
+  "output_tokens": 1536,
+  "max_calls": 12,
+  "budget_micro_per_cell": 1,
+  "budget_micro_total": 288
+ },
+ "profile_note": "planning-only secret-free profile; micro-budgets are placeholders, no model call or spend occurred during prepare",
+ "local_job_tree": "temp/build/kernel-eval-b001 (gitignored)",
+ "manifest_sha256": "6d5e95a99d06f8e8935e468e3bf3f0cb87fcf10e03b1127757005f60f47b1f53",
+ "next": [
+  "provide authorized endpoint, drivers config (hermes/baseline/candidate argv) and real budget",
+  "uv run --no-sync python agent/scripts/eval_kernel.py collect temp/build/kernel-eval-b001 --drivers <drivers.json>",
+  "uv run --no-sync python agent/scripts/eval_kernel.py score temp/build/kernel-eval-b001 --output <score.json>"
+ ]
+}

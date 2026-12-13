@@ -196,9 +196,9 @@
 - [x] 文档指标（`doc_metrics.py` + 基线 `index/doc-metrics.json`）
 - [x] 快车道 CI（`ci_fast.py` + workflow push/PR；本机实测 40.4 秒）
 - [x] 性能基线门（`perf_gate.py` + 基线 `index/perf-baseline.json`；本机进程就绪 2,156 ms、health p95 16 ms、首字节 p95 31 ms、RSS 148.6 MB、优雅停止 234 ms）
+- [x] KERNEL-EVAL 缺口准备（288 个隔离 job 已生成；回执 `evidence/kernel-eval-prepare-2026-12-14.json`，待授权模型 collect/score）
 - [ ] 1.0.1 文档/证据补丁候选（干净 worktree、分段闸门、包检查、隔离安装、tag）
 - [ ] flaky 第一批（重复运行、修 top 3、隔离标记）
-- [ ] KERNEL-EVAL 缺口准备（prepare 缺失 99 份）
 - [ ] 审批档位收口由原会话提交（本计划不覆盖其未提交改动）
 
 ## 9. 风险、假设与不做

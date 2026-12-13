@@ -732,9 +732,11 @@
    "id": "OPT-06",
    "title": "Agent 能力与对标",
    "status": "planned",
-   "next": "KERNEL-EVAL 288/288、tool-discovery 回归修复、技能种子 3→10、provider 目录、渠道 SDK 与一个适配、记忆质量评测、OWA 成本上限。",
+   "next": "B001 已完成 KERNEL-EVAL 缺口准备：按固定数据集 5bf9723f… 与 planning-only profile 生成 288 个隔离 job（32 场景 × 3 臂 × 3 重复，八类各 36），回执 evidence/kernel-eval-prepare-2026-12-14.json；补跑上一轮缺失的 recovery 27/delegation 36/learning 36 共 99 份待授权模型端点、drivers 与预算后 collect/score。其余能力项（tool-discovery 回归、技能种子、provider 目录、渠道 SDK、记忆评测、OWA 成本）待排期。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
-   "evidence": []
+   "evidence": [
+    "evidence/kernel-eval-prepare-2026-12-14.json"
+   ]
   },
   {
    "id": "OPT-07",

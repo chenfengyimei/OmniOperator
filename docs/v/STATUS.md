@@ -62,7 +62,7 @@ WorkWeb 已接管正式浏览器入口，W11–W25 开发范围已交付，开�
 | OPT-03 | 架构与代码健康 | 计划中 | schema.py/engine.py/ports.py/repository.py 按域拆分；文件/函数/复杂度 ratchet；V1 冻结与 2.0 移除门；strict Pyright 522→849；API 版本与弃用政策。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
 | OPT-04 | 性能、容量与可观测性 | 计划中 | SLO 与 perf_gate（冷/热启动、首字节、API p50/p95、RSS、句柄、优雅停止）；数据库/前端/OWA 容量；资源回收；OTel trace/metrics 与诊断页。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
 | OPT-05 | 安全与可靠性 | 计划中 | 审批矩阵 manual/auto/full、隔离实证、SBOM/依赖审计/签名、密钥与隐私、负向测试（CSRF/SSRF/重放/审批绕过）、混沌与灾备演练。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
-| OPT-06 | Agent 能力与对标 | 计划中 | KERNEL-EVAL 288/288、tool-discovery 回归修复、技能种子 3→10、provider 目录、渠道 SDK 与一个适配、记忆质量评测、OWA 成本上限。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
+| OPT-06 | Agent 能力与对标 | 计划中 | B001 已完成 KERNEL-EVAL 缺口准备：按固定数据集 5bf9723f… 与 planning-only profile 生成 288 个隔离 job（32 场景 × 3 臂 × 3 重复，八类各 36），回执 evidence/kernel-eval-prepare-2026-12-14.json；补跑上一轮缺失的 recovery 27/delegation 36/learning 36 共 99 份待授权模型端点、drivers 与预算后 collect/score。其余能力项（tool-discovery 回归、技能种子、provider 目录、渠道 SDK、记忆评测、OWA 成本）待排期。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md)、[kernel-eval-prepare-2026-12-14](evidence/kernel-eval-prepare-2026-12-14.json) |
 | OPT-07 | 产品与 UI/UX | 计划中 | 真实 Agent E2E（配置测试模型 + OWA）、真机与读屏、大数据性能、视觉回归、引导与空错态、i18n 决策。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
 | OPT-08 | 文档、DX、发布工程与生态 | 计划中 | 文档指标与链接/陈旧引用门、文档收敛、dev 脚本与 pre-commit、一条命令发布、分支/远端治理、插件 SDK 与 MCP 目录。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
 | OPT-09 | 数据与隐私治理 | 计划中 | schema 归属与迁移 lint、保留/擦除/导出端到端、备份加密与灾备、PII 分类与脱敏测试。 | [OPTIMIZATION_ROADMAP_2026-12](OPTIMIZATION_ROADMAP_2026-12.md) |
