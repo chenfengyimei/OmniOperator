@@ -1,8 +1,25 @@
 name: V2 full validation
 on:
   workflow_dispatch:
+  push:
+    branches: [v2, master]
+  pull_request:
+    branches: [v2, master]
 jobs:
+  fast-lane:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.13.5
+      - run: uv sync --frozen
+      - run: uv run --no-sync python scripts/ci_fast.py
   candidate-installation:
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +60,7 @@ jobs:
           name: v2-independent-installation-${{ matrix.os }}
           path: temp/build/installation-ci/result/report.json
   container-core:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +77,7 @@ jobs:
           name: v2-container-core-proof
           path: temp/build/v2-container-ci.json
   offline-kernel:
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -104,6 +123,7 @@ jobs:
           name: offline-tests-${{ matrix.os }}
           path: temp/build/v2-ci/pytest.xml
   local-vectors:
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
@@ -123,6 +143,7 @@ jobs:
           name: local-vectors-${{ matrix.os }}
           path: temp/build/local-vectors.xml
   macos-native-build:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

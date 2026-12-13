@@ -191,8 +191,8 @@
 - [x] 状态口径统一（tasks.json / HANDOFF / STATUS / ACCEPTANCE）
 - [x] 代码健康 ratchet（`code_health.py` + 基线 `index/code-health.json`）
 - [x] 文档指标（`doc_metrics.py` + 基线 `index/doc-metrics.json`）
+- [x] 快车道 CI（`ci_fast.py` + workflow push/PR；本机实测 40.4 秒）
 - [ ] 1.0.1 文档/证据补丁候选（干净 worktree、分段闸门、包检查、隔离安装、tag）
-- [ ] 快车道 CI（`ci_fast.py` + workflow push/PR）
 - [ ] 性能基线门（`perf_gate.py` + 基线 JSON）
 - [ ] flaky 第一批（重复运行、修 top 3、隔离标记）
 - [ ] KERNEL-EVAL 缺口准备（prepare 缺失 99 份）
