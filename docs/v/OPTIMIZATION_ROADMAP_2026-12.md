@@ -189,12 +189,12 @@
 - [x] 1.0.0 发布证据回填（`release-1.0.0-2026-12-11.json`）
 - [x] 发布注册表（`releases.json`）与一致性检查器（`check_release_consistency.py` + 测试）
 - [x] 状态口径统一（tasks.json / HANDOFF / STATUS / ACCEPTANCE）
+- [x] 代码健康 ratchet（`code_health.py` + 基线 `index/code-health.json`）
+- [x] 文档指标（`doc_metrics.py` + 基线 `index/doc-metrics.json`）
 - [ ] 1.0.1 文档/证据补丁候选（干净 worktree、分段闸门、包检查、隔离安装、tag）
 - [ ] 快车道 CI（`ci_fast.py` + workflow push/PR）
-- [ ] 代码健康 ratchet（`code_health.py` + 基线）
 - [ ] 性能基线门（`perf_gate.py` + 基线 JSON）
 - [ ] flaky 第一批（重复运行、修 top 3、隔离标记）
-- [ ] 文档指标（`doc_metrics.py`，替换硬编码计数）
 - [ ] KERNEL-EVAL 缺口准备（prepare 缺失 99 份）
 - [ ] 审批档位收口由原会话提交（本计划不覆盖其未提交改动）
 

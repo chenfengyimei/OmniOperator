@@ -1,0 +1,31 @@
+{
+ "docs": {
+  "evidence_files": 155,
+  "files": 306
+ },
+ "migrations": {
+  "count": 74,
+  "head": "v0074"
+ },
+ "project_index": {
+  "declared_tools": 94,
+  "endpoints": 524,
+  "files": 923,
+  "modules": 65
+ },
+ "schema": 1,
+ "source": {
+  "files": 848
+ },
+ "tests": {
+  "files": 655,
+  "functions": 5469
+ },
+ "workweb": {
+  "features": 174,
+  "groups": 8,
+  "legacy_pages": 26,
+  "pages": 23,
+  "ui_files": 44
+ }
+}

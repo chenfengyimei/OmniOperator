@@ -678,11 +678,13 @@
    "id": "OPT-00",
    "title": "发布收口与口径治理",
    "status": "development_in_progress",
-   "next": "B001 进行中：1.0.0 证据回填、发布注册表、一致性门、状态口径统一、1.0.1 文档补丁。审批档位在途改动由原会话提交，不并入 1.0.x。下一步：1.0.1 文档/证据补丁候选。",
+   "next": "B001 进行中：1.0.0 证据回填、发布注册表、一致性门、状态口径统一、doc_metrics 与 code_health 基线已交付；1.0.1 文档/证据补丁、快车道 CI、性能基线门、flaky 第一批与 KERNEL-EVAL 缺口准备待续。审批档位在途改动由原会话提交，不并入 1.0.x。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "evidence/release-1.0.0-2026-12-11.json",
-    "releases.json"
+    "releases.json",
+    "index/doc-metrics.json",
+    "index/code-health.json"
    ]
   },
   {

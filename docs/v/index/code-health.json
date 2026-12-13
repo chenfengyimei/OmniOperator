@@ -1,0 +1,78 @@
+{
+ "schema": 1,
+ "limits": {
+  "file_lines": 2000,
+  "function_lines": 300
+ },
+ "source": {
+  "files": 848,
+  "lines": 183705
+ },
+ "markers": 0,
+ "file_exceptions": {
+  "agent/src/omni/adapters/persistence/schema.py": 4383,
+  "agent/src/omni/application/engine.py": 2385
+ },
+ "function_exceptions": [
+  {
+   "file": "agent/src/omni/adapters/http.py",
+   "function": "create_app",
+   "lines": 655
+  },
+  {
+   "file": "agent/src/omni/adapters/persistence/maintenance.py",
+   "function": "_quarantine_restored_work",
+   "lines": 407
+  },
+  {
+   "file": "agent/src/omni/bootstrap.py",
+   "function": "build_runtime",
+   "lines": 580
+  },
+  {
+   "file": "agent/src/omni/channels/web_api/settings.py",
+   "function": "create_settings_router",
+   "lines": 357
+  },
+  {
+   "file": "agent/src/omni/channels/web_api/skills.py",
+   "function": "create_skills_router",
+   "lines": 400
+  },
+  {
+   "file": "agent/src/omni/composition/capabilities.py",
+   "function": "builtin_plugins",
+   "lines": 306
+  },
+  {
+   "file": "agent/src/omni/composition/instance.py",
+   "function": "open_instance",
+   "lines": 415
+  },
+  {
+   "file": "agent/src/omni/domain/engineering_delivery.py",
+   "function": "engineering_delivery",
+   "lines": 303
+  },
+  {
+   "file": "agent/src/omni/tools/bilibili/tools.py",
+   "function": "register_bilibili_tools",
+   "lines": 348
+  },
+  {
+   "file": "agent/src/omni/tools/files/tools.py",
+   "function": "register_file_tools",
+   "lines": 538
+  },
+  {
+   "file": "agent/src/omni/tools/skills/tools.py",
+   "function": "register_skill_tools",
+   "lines": 306
+  }
+ ],
+ "file_lines": {
+  "agent/src/omni/adapters/persistence/maintenance.py": 1122,
+  "agent/src/omni/adapters/persistence/schema.py": 4383,
+  "agent/src/omni/application/engine.py": 2385
+ }
+}
