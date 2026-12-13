@@ -57,6 +57,34 @@ V2 文档维护的开发反馈先选 `test_v2_maintenance.py`、`test_v2_mainten
 
 历史迁移夹具仅在旧schema造数时使用 `v2_legacy_seed.LegacySeedRepositories`，不把新版扩展表查询或运行目录捕获加到旧库；升级后必须使用真实Repositories。新增capture列由新迁移回归单独核验，旧字段继续精确比较，不在生产加入旧schema兼容层。
 
+## 快车道与生成物门（2026-12-14 起）
+
+日常提交先跑快车道；它把“生成物是否新鲜、静态门是否通过、核心测试是否绿”压缩到一次命令（本机约 40 秒）：
+
+```powershell
+uv run --no-sync python scripts/ci_fast.py
+```
+
+包含：发布一致性、状态页、文档指标、代码健康、项目索引、ruff、格式、strict Pyright、核心测试子集。GitHub 的 `fast-lane` 在 push/PR 到 `v2`/`master` 时运行；五个全量 job 仍只在 `workflow_dispatch` 手动启动。
+
+生成物基线改动后按下表再生并提交；`--check` 失败说明基线过期，不是测试失败：
+
+| 生成物 | 命令 | 说明 |
+|---|---|---|
+| `docs/v/index/doc-metrics.json` | `uv run --no-sync python scripts/doc_metrics.py` | 源文件/测试/迁移/WorkWeb/项目索引/文档计数 |
+| `docs/v/index/code-health.json` | `uv run --no-sync python scripts/code_health.py` | >2,000 行文件与 >300 行函数冻结例外、TODO 计数 |
+| `docs/v/index/perf-baseline.json` | `uv run --no-sync python scripts/perf_gate.py --write` | 临时 home/回环端口启动 `omni serve` 的性能基线 |
+| `docs/v/STATUS.md` | `uv run --no-sync python scripts/task_status.py` | 从 tasks.json 再生 |
+| `docs/v/index/*` | `uv run --no-sync python scripts/project_index.py` | 源码/路由/工具索引 |
+
+性能门 `uv run --no-sync python scripts/perf_gate.py --check` 只在同机同环境比较：进程就绪、health/首字节 p50/p95、RSS、句柄、优雅停止与端口释放；跨机器数值不可直接比较。UI 套件较慢（`test_workweb_ui.py` 单文件 70 项约 386 秒），flaky 分析按文件重复运行并记录 JUnit，不在每次提交重跑：
+
+```powershell
+# 同一批测试重复运行（示例：3 次，各自 JUnit）
+1..3 | ForEach-Object { uv run --no-sync pytest -q -n 0 <nodeid或文件> --junitxml "output/flaky/run$_.xml" }
+uv run --no-sync python scripts/flake_report.py --dir output/flaky --max-flaky 0
+```
+
 ## 并行与浏览器隔离
 
 根目录与 `agent/` 的 pytest 配置一致：`-n auto --dist=loadfile --durations=10`，`conftest.py` 将自动 worker 数限制为 `min(4, CPU 数)`。`pytest-xdist` 属于开发依赖并锁定在 `uv.lock`。`-n 0` 关闭并行，显式 `-n 8` 或 `PYTEST_XDIST_AUTO_NUM_WORKERS` 可覆盖自动 worker 数。

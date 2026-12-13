@@ -244,6 +244,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--write", action="store_true", help="write the baseline file")
     parser.add_argument("--check", action="store_true", help="compare against thresholds/baseline")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--report", type=Path, default=None, help="write the metrics payload to this JSON file")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     target = root / args.baseline
@@ -253,6 +254,9 @@ def main(argv: list[str] | None = None) -> int:
         "thresholds": THRESHOLDS,
         "metrics": metrics,
     }
+    if args.report is not None:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     if args.json:
         print(json.dumps(payload, ensure_ascii=False, indent=1))
     if args.check:

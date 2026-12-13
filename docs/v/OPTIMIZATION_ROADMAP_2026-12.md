@@ -171,7 +171,7 @@
 |---|---:|---:|---:|---:|---|
 | 192 台账 env-blocked | 30 | 30 | ≤10 | ≤5 | `release-ledger-*.csv` |
 | 分段全量时长（4 worker） | ~76 分钟 | ≤76 | ≤45 | ≤40 | JUnit 起止 |
-| flaky 率 | 单份 4/9,495（UI/UIA） | 修 top 3 | <1% | <0.5% | `flake_report.py` |
+| flaky 率 | 历史单份 4/9,495；UI+OWA 3×112 全过/0 flaky | 修 top 3 | <1% | <0.5% | `flake_report.py` |
 | 严格 Pyright 文件 | 522 | 522 | 700 | 849 | `pyrightconfig.strict.json` |
 | >2,000 行文件 | 2（schema/engine） | 2 | 0（例外登记） | 0 | `code_health.py` |
 | 进程就绪 p50（spawn→ready） | 2,156 ms | ≤2,500 | ≤2,000 | ≤1,500 | `perf_gate.py` |
@@ -197,8 +197,8 @@
 - [x] 快车道 CI（`ci_fast.py` + workflow push/PR；本机实测 40.4 秒）
 - [x] 性能基线门（`perf_gate.py` + 基线 `index/perf-baseline.json`；本机进程就绪 2,156 ms、health p95 16 ms、首字节 p95 31 ms、RSS 148.6 MB、优雅停止 234 ms）
 - [x] KERNEL-EVAL 缺口准备（288 个隔离 job 已生成；回执 `evidence/kernel-eval-prepare-2026-12-14.json`，待授权模型 collect/score）
-- [ ] 1.0.1 文档/证据补丁候选（干净 worktree、分段闸门、包检查、隔离安装、tag）
-- [ ] flaky 第一批（重复运行、修 top 3、隔离标记）
+- [x] flaky 第一批（UI + OWA HTTP 各 3 次重复运行：112 项 ×3 全过、0 flaky，单轮 850–883 秒；回执 `evidence/flaky-ui-owa-2026-12-14.json`；UIA 重复待隔离桌面会话；`flake_report.py` 已交付）
+- [ ] 1.0.1 文档/证据补丁候选（待所有者决定；证据回填与口径统一已入库，不改变 1.0.0 版本与产物时默认不做）
 - [ ] 审批档位收口由原会话提交（本计划不覆盖其未提交改动）
 
 ## 9. 风险、假设与不做

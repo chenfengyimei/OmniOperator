@@ -26,6 +26,8 @@ FAST_TESTS = (
     "agent/tests/test_doc_metrics.py",
     "agent/tests/test_code_health.py",
     "agent/tests/test_ci_fast.py",
+    "agent/tests/test_flake_report.py",
+    "agent/tests/test_perf_gate.py",
     "agent/tests/v2/core/test_v2_architecture.py",
 )
 

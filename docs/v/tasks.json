@@ -678,14 +678,16 @@
    "id": "OPT-00",
    "title": "发布收口与口径治理",
    "status": "development_in_progress",
-   "next": "B001 进行中：1.0.0 证据回填、发布注册表、一致性门、状态口径统一、doc_metrics 与 code_health 基线、快车道 CI（本机 40.4 秒）、性能基线门（进程就绪 2,156 ms/health p95 16 ms/首字节 p95 31 ms/RSS 148.6 MB/优雅停止 234 ms）已交付；1.0.1 文档/证据补丁、flaky 第一批与 KERNEL-EVAL 缺口准备待续。审批档位在途改动由原会话提交，不并入 1.0.x。",
+   "next": "B001 完成：1.0.0 证据回填、发布注册表、一致性门、状态口径统一、doc_metrics/code_health 基线、快车道 CI（40.4 秒）、性能基线门、KERNEL-EVAL 288 缺口准备、flake_report 与 UI+OWA 3×112 重复运行（0 flaky，回执 flaky-ui-owa-2026-12-14.json）均已交付；UIA 重复待隔离桌面会话。1.0.1 待所有者决定（证据回填不改变版本时默认不做）；审批档位由原会话提交后进入 1.1.0。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "evidence/release-1.0.0-2026-12-11.json",
     "releases.json",
     "index/doc-metrics.json",
     "index/code-health.json",
-    "index/perf-baseline.json"
+    "index/perf-baseline.json",
+    "evidence/kernel-eval-prepare-2026-12-14.json",
+    "evidence/flaky-ui-owa-2026-12-14.json"
    ]
   },
   {

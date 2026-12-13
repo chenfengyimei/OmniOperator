@@ -1,4 +1,4 @@
-﻿param([switch]$SkipSync, [string]$Python = '3.12', [string]$EvidenceDir = '.pytest_cache/ci', [ValidateRange(0, 64)][int]$Workers = 4)
+param([switch]$SkipSync, [string]$Python = '3.12', [string]$EvidenceDir = '.pytest_cache/ci', [ValidateRange(0, 64)][int]$Workers = 4)
 $ErrorActionPreference = 'Stop'
 $projectDirectory = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 Set-Location -LiteralPath $projectDirectory
@@ -20,6 +20,9 @@ Checked { uv run --no-sync python scripts/check_frontend.py }
 Checked { uv run --no-sync python scripts/check_ui_contract.py }
 Checked { uv run --no-sync python scripts/scan_duplicates.py }
 Checked { uv run --no-sync python scripts/task_status.py --check }
+Checked { uv run --no-sync python scripts/check_release_consistency.py }
+Checked { uv run --no-sync python scripts/doc_metrics.py --check }
+Checked { uv run --no-sync python scripts/code_health.py --check }
 Checked { uv run --no-sync python scripts/check_package.py }
 Checked { uv run --no-sync python scripts/project_index.py --check }
 Checked { uv run --no-sync pytest -q -n $Workers --dist=loadfile --strict-markers --junitxml "$EvidenceDir/pytest.xml" }

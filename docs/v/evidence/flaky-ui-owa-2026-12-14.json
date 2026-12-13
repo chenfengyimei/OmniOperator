@@ -1,0 +1,87 @@
+{
+ "format": "omni-flaky-report-1",
+ "date": "2026-12-14",
+ "candidate": "55eb0e2faecebbbf3c1384a7b4fd33377ef6e5fa",
+ "scope": "agent/tests/v2/ui/test_workweb_ui.py + agent/tests/v2/http/test_v2_omniweave_http.py, 3 serial repeats (-n 0)",
+ "runs": 3,
+ "cases": 112,
+ "run_seconds": [
+  850.42,
+  880.12,
+  882.77
+ ],
+ "flaky": [],
+ "run_totals": [
+  {
+   "file": "run1.xml",
+   "cases": 112,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "run2.xml",
+   "cases": 112,
+   "failed": 0,
+   "skipped": 0
+  },
+  {
+   "file": "run3.xml",
+   "cases": 112,
+   "failed": 0,
+   "skipped": 0
+  }
+ ],
+ "slowest": [
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_router_accepts_new_input_while_three_workers_run_and_waits_for_dependencies",
+   "mean_seconds": 21.515
+  },
+  {
+   "nodeid": "tests.v2.ui.test_workweb_ui::test_dispatch_second_artifact_replaces_delivery",
+   "mean_seconds": 21.001
+  },
+  {
+   "nodeid": "tests.v2.ui.test_workweb_ui::test_dispatch_binding_ticket_worker_and_artifact",
+   "mean_seconds": 20.825
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_router_delivery_commits_once_in_original_session_after_restart[stale]",
+   "mean_seconds": 19.59
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_goal_revision_retains_accepted_worker_evidence",
+   "mean_seconds": 18.243
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_mailbox_citation_rechecked_before_consumption[replaced]",
+   "mean_seconds": 18.076
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_main_goal_update_preserves_ticket_and_fences_previous_work[True]",
+   "mean_seconds": 18.044
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_router_delivery_commits_once_in_original_session_after_restart[none]",
+   "mean_seconds": 17.78
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_router_delivery_commits_once_in_original_session_after_restart[worker]",
+   "mean_seconds": 17.467
+  },
+  {
+   "nodeid": "tests.v2.http.test_v2_omniweave_http::test_router_delivery_commits_once_in_original_session_after_restart[artifact]",
+   "mean_seconds": 17.299
+  }
+ ],
+ "uia_repeats": {
+  "status": "deferred",
+  "reason": "Windows native UIA/foreground-worker repeats need an isolated interactive desktop session; not run in this shared desktop session",
+  "entry": "uv run --no-sync python scripts/ci_v2.py --windows-repository native (repeat 3x on a dedicated session)"
+ },
+ "notes": [
+  "All three runs passed: 112 passed each; no flaky case observed in this scope.",
+  "Durations vary 850.5-883.3 s; the UI suite is the slow part (~6.5 min for 70 cases).",
+  "Skipped-only cases are not counted as flaky by the report.",
+  "The working tree carried unrelated in-flight approval-mode changes (another session); this scope does not exercise them."
+ ]
+}
