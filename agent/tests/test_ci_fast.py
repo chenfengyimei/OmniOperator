@@ -41,6 +41,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "resource-baseline",
         "type-coverage",
         "dr-baseline",
+        "spans-baseline",
         "project-index",
         "ruff-check",
         "ruff-format",
