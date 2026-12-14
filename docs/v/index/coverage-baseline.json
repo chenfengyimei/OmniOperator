@@ -1,0 +1,79 @@
+{
+ "percent": 18.92,
+ "covered_lines": 20495,
+ "num_statements": 92847,
+ "missing_lines": 72352,
+ "files": 849,
+ "top_missing": [
+  {
+   "file": "agent\\src\\omni\\adapters\\workers\\main.py",
+   "missing_lines": 683,
+   "num_statements": 683,
+   "percent_covered": 0.0
+  },
+  {
+   "file": "agent\\src\\omni\\memory\\skills.py",
+   "missing_lines": 647,
+   "num_statements": 647,
+   "percent_covered": 0.0
+  },
+  {
+   "file": "agent\\src\\omni\\memory\\store.py",
+   "missing_lines": 599,
+   "num_statements": 599,
+   "percent_covered": 0.0
+  },
+  {
+   "file": "agent\\src\\omni\\application\\engine.py",
+   "missing_lines": 558,
+   "num_statements": 1281,
+   "percent_covered": 51.98
+  },
+  {
+   "file": "agent\\src\\omni\\core\\agent.py",
+   "missing_lines": 532,
+   "num_statements": 532,
+   "percent_covered": 0.0
+  },
+  {
+   "file": "agent\\src\\omni\\adapters\\workers\\terminal.py",
+   "missing_lines": 508,
+   "num_statements": 508,
+   "percent_covered": 0.0
+  },
+  {
+   "file": "agent\\src\\omni\\domain\\bilibili.py",
+   "missing_lines": 501,
+   "num_statements": 612,
+   "percent_covered": 12.5
+  },
+  {
+   "file": "agent\\src\\omni\\adapters\\bilibili.py",
+   "missing_lines": 496,
+   "num_statements": 564,
+   "percent_covered": 8.39
+  },
+  {
+   "file": "agent\\src\\omni\\system\\services.py",
+   "missing_lines": 482,
+   "num_statements": 482,
+   "percent_covered": 0.0
+  },
+  {
+   "file": "agent\\src\\omni\\tools\\mcp\\client.py",
+   "missing_lines": 482,
+   "num_statements": 482,
+   "percent_covered": 0.0
+  }
+ ],
+ "source": "agent/src/omni",
+ "targets": [
+  "agent/tests/v2/core/test_v2_task_plan.py",
+  "agent/tests/v2/core/test_v2_engineering_delivery.py",
+  "agent/tests/v2/core/test_v2_dev_queue.py",
+  "agent/tests/v2/core/test_v2_project_context.py",
+  "agent/tests/v2/core/test_v2_memory_decay.py",
+  "agent/tests/v2/core/test_v2_tool_discovery_domain.py",
+  "agent/tests/v2/integrations/test_v2_hooks.py"
+ ]
+}

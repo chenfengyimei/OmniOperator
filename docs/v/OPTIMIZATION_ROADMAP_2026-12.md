@@ -182,7 +182,7 @@
 | 发布证据完整率 | 0/1（1.0.0 缺） | 1/1 | 1/1 | 1/1 | `check_release_consistency.py` |
 | KERNEL-EVAL | 189/288 | 189 | 288 | 288 | `eval_kernel.py score` |
 | 技能种子 | 3 | 3 | 10 | 12 | `skills/` 计数 |
-| 覆盖率 | 未测 | 基线 | core ≥80% | 整体 ≥75% | `coverage_report.py` |
+| 覆盖率 | 范围化基线 18.92%（7 文件子集/92,847 行） | 全量基线 | core ≥80% | 整体 ≥75% | `coverage_report.py` |
 | 快车道 CI | 无 | <10 分钟 | <10 分钟 | <8 分钟 | workflow 计时 |
 
 > 历史“冷启动 p50 780.6 ms”是实例构造口径，与 `perf_gate.py` 的“进程 spawn → /health/ready”口径不同，不直接比较；两套口径分别保留在历史证据与本基线中。
@@ -201,6 +201,7 @@
 - [x] W5.4 密钥扫描门：`scripts/secret_scan.py` 扫描 1,023 个跟踪代码/配置文件、8 条高信号规则（私钥/AWS/OpenAI/GitHub/Slack/Google/B站 Cookie），报告只含前缀、0 findings，命中基线 `index/secret-scan.json`；合成 canary 文件登记 allowlist
 - [x] W7.2/W7.4 自动化部分：`scripts/ui_audit.py` 在干净 HEAD 实例上跑 4 视口 × 3 主题（1440/1024/760/390 × dark/light/celadon），检查横向溢出、可访问名称、图片 alt、未捕获 pageerror；基线 `index/ui-audit-baseline.json`（12 组合、0 问题），截图为本机 `output/`；真机读屏与像素级视觉回归仍待外部条件
 - [x] 基础设施探测：干净 worktree（`D:/xm/omni-clean`）用主 `.venv` + `PYTHONPATH` 可正确导入并跑测试；同时发现 HEAD 干净检出 `project_index --check` 过期（1.0.0 发布提交改版本号未再生索引），回执 `evidence/clean-worktree-probe-2026-12-14.json`；agent/src 改动待他人提交统一再生索引后再并入
+- [x] W2.5 覆盖率基线（范围化）：新增 dev 依赖 `coverage 7.18.0` 与 `scripts/coverage_report.py`，固定 7 个代表性离线测试文件 + branch 覆盖 `agent/src/omni`；基线 `index/coverage-baseline.json` 当前 **18.92%（20,495/92,847 行，849 文件）**，`--check` 重跑约 184 秒并拒绝 >1pp 回退；top missing 为 workers/main.py、memory/skills.py 等；全量套件覆盖率与 core ≥80% 目标待后续轮次
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复
 - [x] W2.7 OpenAPI 契约快照：250 paths / 308 operations、指纹 `55a4964c…`、`info.version=2.0.0-alpha`、10 条关键路径；任何增删改需同步 WorkWeb API 映射与本快照
 - [x] W5.5 V2 HTTP 边界负向测试：跨源读写拒绝且无副作用、`null` Origin 拒绝、同源允许、未认证关联错误、CSP/nosniff/no-store 安全头、未知路由不泄漏内部细节（6 项）
