@@ -1,6 +1,6 @@
 # 1.1.0 发布门状态与缺口清单
 
-> 2026-12-14 更新。基线：分支 `opt-b001`（自 `c94c9d2b` 起 33 个提交，已推送 Gitee/GitHub 同 SHA）。本页汇总「发布门还差什么、由谁决定」，逐项技术证据与命令见 [优化路线图](OPTIMIZATION_ROADMAP_2026-12.md) 与 [验收标准](reference/ACCEPTANCE.md)。
+> 2026-12-14 更新。基线：分支 `opt-b001`（自 `c94c9d2b` 起 45+ 提交，已推送 Gitee/GitHub 同 SHA）。本页汇总「发布门还差什么、由谁决定」，逐项技术证据与命令见 [优化路线图](OPTIMIZATION_ROADMAP_2026-12.md) 与 [验收标准](reference/ACCEPTANCE.md)。本机未完成项的逐条命令见 [1.1.0 Owner 运行手册](RELEASE_1.1_OWNER_RUNBOOK.md)。
 
 ## 1. 一句话结论
 
@@ -19,7 +19,7 @@
 | 真实能力（模型/账号/设备/媒体） | **阻塞（外部）** | 无授权模型端点、QQ/B站账号、安卓/桌面设备、媒体素材 |
 | 原生平台（干净 Windows 系统服务、Linux logind/portal） | **阻塞（外部）** | WSLg 仅得传输/前置证据；无干净 Windows VM、无真实 Linux 桌面会话 |
 | 容器（构建/运行/隔离） | **阻塞（外部）** | Docker 引擎不可达；WSL 内未跑容器 |
-| 连续 24 小时采样 | **进行中（已启动）** | 隔离安装的 1.1.0 候选（wheel `0345209…`，schema v2_0075，实例 `c098fc15…`）在回环 `127.0.0.1:8771` 上运行 `v2_soak`（60s/样本，24h 窗口）；进度回执 `evidence/v2-soak-progress-2026-12-14.json`；完成需进程持续存活 24h 并跑 `report` |
+| 连续 24 小时采样 | **进行中（27 样本/1,562s，唯一 blocker duration_below_24h）** | 隔离安装的 1.1.0 候选（wheel `0345209…`，schema v2_0075，实例 `c098fc15…`）在回环 `127.0.0.1:8771` 上运行 `v2_soak`（60s/样本，24h 窗口）；`failed_samples=0`，资源峰值 RSS 154,800,128 B/线程 17/描述符 417 均在 limits 内；进度回执 `evidence/v2-soak-progress-2026-12-14.json`；完成需进程持续存活 24h 并跑 `report`（见 Owner 运行手册 §2） |
 | 签名与公证（Authenticode / Developer ID） | **阻塞（外部）** | 无签名证书；`signtool` 缺失 |
 | 文档/台账/证据一致性 | **已达成** | 主工作树与干净检出均通过 `check_release_consistency`、`task_status --check`、`doc_metrics --check`、`project_index --check` |
 | 快车道与质量门 | **已达成** | `ci_fast.py` 118 项/约 62 秒；覆盖 strict Pyright、ruff/格式、发布一致性、密钥扫描、覆盖率/资源/DR/类型/套件基线 |

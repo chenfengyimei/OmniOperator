@@ -797,13 +797,14 @@
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
    "status": "development_in_progress",
-   "next": "1.1.0 候选已冻结（commit 8c7ec4d8）：wheel 0345209…、sdist 21b8486…、依赖包 483c079…；check_package 51 资源、隔离安装 verified；remaining 本地重放 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（capture 需交互桌面）；1.0.0→1.1.0 升级/迁移/回滚/保留数据卸载演练通过；已启动隔离候选 24h v2_soak（60s/样本，进度回执 evidence/v2-soak-progress-2026-12-14.json）。下一步：采样完成跑 report；owner 交互桌面产 native+remaining 绿色报告与 assess manifest；外部能力/签名仍待条件。",
+   "next": "1.1.0 候选已冻结并经本地验证（wheel 0345209…、sdist 21b8486…、依赖包 483c079…；隔离安装 verified；remaining 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped；native 11/12 需交互桌面；1.0.0→1.1.0 升级/迁移/回滚/保留数据卸载演练通过）；24h v2_soak 采样进行中（28 样本、failed_samples=0、唯一 blocker duration_below_24h）。本机未完成项全部需要 owner/外部条件，逐条命令见 RELEASE_1.1_OWNER_RUNBOOK.md：交互桌面分段重放+manifest/assess、24h 续采、官方 1.0.0 工件重放、真实模型/账号/设备/容器/签名与按需手动云端 CI。",
    "contract": "RELEASE_1.1_GATE_GAPS.md",
    "evidence": [
     "evidence/candidate-1.1.0-2026-12-14.json",
     "evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json",
     "evidence/v2-soak-progress-2026-12-14.json",
-    "RELEASE_1.1_GATE_GAPS.md"
+    "RELEASE_1.1_GATE_GAPS.md",
+    "RELEASE_1.1_OWNER_RUNBOOK.md"
    ]
   }
  ]
