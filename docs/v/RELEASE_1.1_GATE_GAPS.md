@@ -15,7 +15,7 @@
 | 官方 native+remaining 分段全量 0 failed | **本地重放未全绿（环境受限）** | remaining `-n 4`：9,620 项/9,589 passed/3 failed/28 skipped，3 项均为并行浏览器负载 flaky（串行 `-n 0` 3 passed/57.98s）；native：12 项/11 passed/1 failed（`capture` 需 owned interactive desktop fixture）。官方绿色报告需在安静交互桌面重放 |
 | 闸门 `assess` 8/8、0 blockers | **未运行（受阻）** | 本地 headless 环境无法产出 native capture 与 business_ui/windows_lifecycle 桌面证据；需 owner 在交互会话执行 8 项检查 manifest |
 | `check_package` 51 资源、隔离安装 verified | **已验证（候选）** | `check_package` 51 assets/直接 wheel/隔离导入通过；`check_v2_installation` 在 uv-managed 基础解释器 + 私有目录上 **verified=true** |
-| 升级/回滚/保留数据卸载 | **部分** | 记忆数据恢复演练 `rehearse_upgrade --run` 通过（schema 15→15、9 备份、源未改动、未启停服务、凭据未复制）；1.0.0 wheel→1.1.0 wheel 升级/保留数据卸载仍需在候选上验证 |
+| 升级/回滚/保留数据卸载 | **已验证（候选演练）** | 1.0.0（tag 重建 wheel）→ 1.1.0：switch 后显式 `installation migrate` v2_0074→v2_0075、doctor integrity ok/agents=1 数据保留；rollback 被 `rollback_schema_mismatch` 正确拒绝（需恢复匹配备份，install 时 rollback-check 已验证 v2_0074 备份可恢复）；uninstall `data_kept=true`；回执 `evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json` |
 | 真实能力（模型/账号/设备/媒体） | **阻塞（外部）** | 无授权模型端点、QQ/B站账号、安卓/桌面设备、媒体素材 |
 | 原生平台（干净 Windows 系统服务、Linux logind/portal） | **阻塞（外部）** | WSLg 仅得传输/前置证据；无干净 Windows VM、无真实 Linux 桌面会话 |
 | 容器（构建/运行/隔离） | **阻塞（外部）** | Docker 引擎不可达；WSL 内未跑容器 |
@@ -41,7 +41,7 @@
 ## 4. 建议的下一阶段顺序
 
 1. **交互桌面重放（owner 会话）**：在安静、已登录的 Windows 桌面跑 `scripts/ci_v2.py --windows-repository native`（需 owned interactive fixture）与 `remaining`，产出 8 项检查 manifest 并执行 `v2_candidate_gate.py assess`；若仍有 UI 负载 flaky，按串行 nodeid 复核并记录。
-2. **包升级闭环**：用 1.0.0 wheel 建立候选 home，再切到 1.1.0 wheel 验证升级、回滚、保留数据卸载与 v2_0075 迁移。
+2. **包升级闭环**：1.0.0→1.1.0 升级/迁移/回滚/保留数据卸载已在隔离目录演练通过（`evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json`）；发布证据需使用官方 1.0.0 产物在干净机重放。
 3. **外部补齐**：真实模型/账号/设备/容器/签名取证；不可用项保留 `env-blocked` 与精确复跑命令。
 4. **稳定性**：在冻结候选上执行已批准的 24h 采样；完成后更新 192 项台账与发布证据，由所有者决定 1.1.0 发布时点。
 

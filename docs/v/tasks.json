@@ -795,10 +795,11 @@
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
    "status": "development_in_progress",
-   "next": "1.1.0 候选已冻结（commit 8c7ec4d8、源码指纹 b819af24…）：wheel 0345209…/2,929,329 B、sdist 21b8486…、99 wheels 依赖包 manifest 483c079…；check_package 51 资源通过、隔离安装 verified=true；本地重放 remaining 9,620 项/9,589 passed/3 UI 负载 flaky（串行 3 passed）/28 skipped，native 11/12（capture 需 owned interactive desktop）；记忆数据恢复演练 passed。下一步需 owner 在交互桌面产 native+remaining 绿色报告与 8 项检查 manifest → assess；再用 1.0.0 wheel 验证升级/回滚/保留数据卸载；外部能力、签名与 24h 仍待条件。",
+   "next": "1.1.0 候选已冻结（commit 8c7ec4d8、源码指纹 b819af24…）：wheel 0345209…、sdist 21b8486…、99 wheels 依赖包 483c079…；check_package 51 资源、隔离安装 verified；本地重放 remaining 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（capture 需交互桌面）；1.0.0→1.1.0 升级演练通过（显式 migrate v2_0074→v2_0075、doctor integrity/agents 保留、rollback 需备份、uninstall data_kept）。下一步需 owner 在交互桌面产 native+remaining 绿色报告与 8 项检查 manifest → assess，并用官方 1.0.0 产物重放升级证据；外部能力、签名与 24h 仍待条件。",
    "contract": "RELEASE_1.1_GATE_GAPS.md",
    "evidence": [
     "evidence/candidate-1.1.0-2026-12-14.json",
+    "evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json",
     "RELEASE_1.1_GATE_GAPS.md"
    ]
   }

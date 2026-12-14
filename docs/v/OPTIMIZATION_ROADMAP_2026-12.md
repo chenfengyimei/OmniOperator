@@ -212,6 +212,8 @@
 - [x] 解冻 approval-mode：接管原会话在途改动（所有者批准），修复旧归档 UI 缺 approval_mode 的 PUT 兼容与 v2_0022 中断迁移测试的 pinned-schema 种子；提交 `d0fd9da7`（31 文件，相关 139 项通过），随后统一再生索引与生成物基线（`44570b7e`；干净检出 `project_index/doc_metrics/supply_chain --check` 全通）
 - [x] 分支推送：`opt-b001` 已推送到 Gitee 与 GitHub，同 SHA `af0222b4`（29→31 提交后）；修复 supply-chain 基线跨检出 CRLF 差异（LF 归一化哈希，`af0222b4`）
 - [x] filelock CVE 修复（owner 批准修复）：先验证 override 到 4.5.3 因 litellm 旧元数据导致候选 `pip check` 失败，最终**升级 litellm 1.106.4→1.113.4**（允许 `filelock<5`）并移除 override；gateway/retrieval 61 项通过、**候选隔离安装 verified=true**；`pip-audit --no-deps` 复核 **109 依赖 0 漏洞**（回执 dependency-audit-2026-12-14.json）
+- [x] 1.1.0 候选冻结：`agent/src/omni` 版本 1.1.0 + CHANGELOG/README 候选段；wheel `0345209…`（2,929,329 B）、sdist `21b8486…`、99 wheels 依赖包 `483c079…`；候选 commit `8c7ec4d8`/源码指纹 `b819af24…`（2040 文件）；`check_package` 51 资源、隔离安装 verified；回执 candidate-1.1.0-2026-12-14.json
+- [x] 1.1.0 本地重放与升级演练：remaining `-n 4` 9,620 项/9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（capture 需交互桌面）；1.0.0（tag 重建）→1.1.0 switch + 显式 migrate v2_0074→v2_0075、doctor integrity/agents 保留、rollback 被正确拒绝需备份恢复、uninstall data_kept；回执 upgrade-1.0.0-to-1.1.0-2026-12-14.json
 - [x] W5.3 依赖漏洞审计（网络取证）：`pip-audit 2.10.1` 审计 runtime+dev 导出，41 漏洞/2 包 → 升级 OpenTelemetry 1.45.1→1.45.2（api/sdk/semconv）后 40 漏洞/1 包；剩余 `filelock 3.32.7` 40 项因 `litellm==1.106.4` 要求 `<4.0` 无法安装修复版，登记为已接受风险并留上游升级/override-dependencies 决策；回执 `evidence/dependency-audit-2026-12-14.json`
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复
 - [x] W2.7 OpenAPI 契约快照：250 paths / 308 operations、指纹 `55a4964c…`、`info.version=2.0.0-alpha`、10 条关键路径；任何增删改需同步 WorkWeb API 映射与本快照
