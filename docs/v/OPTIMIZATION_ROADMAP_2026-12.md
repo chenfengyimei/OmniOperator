@@ -187,6 +187,15 @@
 
 > 历史“冷启动 p50 780.6 ms”是实例构造口径，与 `perf_gate.py` 的“进程 spawn → /health/ready”口径不同，不直接比较；两套口径分别保留在历史证据与本基线中。
 
+## 7.1 1.1.0 首批进展（B002 起）
+
+- [x] W2.1 测试分层：`scripts/test_tiers.py`（fast/unit/contract/integration/browser/native/e2e，全量测试文件恰好归一层；`--check` 防漏分类）
+- [x] W4.2 数据库基线：`scripts/db_perf.py`（干净 HEAD 导出初始化临时 home：193 表/263 索引/354 触发器/4.62 MB/init 6.2–6.8 s/head v2_0074/integrity ok）
+- [x] W5.3 供应链：`scripts/supply_chain.py` 生成 CycloneDX 1.5 SBOM（130 包）并校验已安装 116 包与 `uv.lock` 一致；基线 `index/supply-chain.json`
+- [x] W6.3 技能种子：新增 `qq-messaging`、`bilibili-research`、`android-device`、`desktop-control`、`terminal-session`（种子 3→8，全部通过 linter 校验）
+- [ ] W2.1 覆盖率基线：`coverage` 依赖离线不可用（不在 uv 缓存），待联网 `uv add --dev coverage` 后补 `coverage_report.py`
+- [ ] W1 环境诊断回执、W4 前端性能、W5 负向测试与依赖审计、W6 tool-discovery 回归/provider 目录、W7 真实 E2E 待后续批次
+
 ## 8. B001 首批清单（D0–W2）
 
 - [x] 1.0.0 发布证据回填（`release-1.0.0-2026-12-11.json`）

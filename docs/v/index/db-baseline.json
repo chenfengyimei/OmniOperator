@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "thresholds": {
+  "init_ms": 15000,
+  "tables_min": 180,
+  "indexes_min": 100,
+  "db_bytes_max": 16777216
+ },
+ "metrics": {
+  "home": "<removed>",
+  "source_mode": "git-head",
+  "source_commit": "1693e8037e87bec634b4be015d654d5103c7fe29",
+  "source_python_files": 848,
+  "init_ms": 6750.0,
+  "db_bytes": 4624384,
+  "page_size": 4096,
+  "page_count": 1129,
+  "journal_mode": "wal",
+  "tables": 193,
+  "indexes": 263,
+  "triggers": 354,
+  "alembic_head": "v2_0074",
+  "integrity": "ok",
+  "integrity_ms": 16.0
+ }
+}

@@ -1,0 +1,33 @@
+{
+ "schema": 1,
+ "lock": {
+  "path": "uv.lock",
+  "sha256": "3900d190babf4b0cfcb42d1e6b82d5ba2ced7a34fe69d28a8f09b5e008f58321",
+  "packages": 130
+ },
+ "project": {
+  "name": "omnioperator",
+  "version": "1.0.0"
+ },
+ "installed": 116,
+ "missing_from_lock": [],
+ "version_mismatch": [],
+ "lock_only": [
+  "coloredlogs",
+  "dbus-next",
+  "httpx2-jsfetch",
+  "humanfriendly",
+  "jeepney",
+  "ml-dtypes",
+  "mpmath",
+  "omnioperator-workspace",
+  "onnx",
+  "pycairo",
+  "pygobject",
+  "python-xlib",
+  "secretstorage",
+  "sympy"
+ ],
+ "project_version": "1.0.0",
+ "sbom_components": 130
+}

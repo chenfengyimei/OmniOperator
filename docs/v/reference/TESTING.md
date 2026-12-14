@@ -85,6 +85,23 @@ uv run --no-sync python scripts/ci_fast.py
 uv run --no-sync python scripts/flake_report.py --dir output/flaky --max-flaky 0
 ```
 
+## 分层、数据库与供应链门（1.1.0 起）
+
+```powershell
+# 测试分层：fast / unit / contract / integration / browser / native / e2e
+uv run --no-sync python scripts/test_tiers.py --check
+uv run --no-sync python scripts/test_tiers.py --tier contract
+
+# 数据库基线：从干净 HEAD 导出 agent/src，临时 home 初始化后测量
+uv run --no-sync python scripts/db_perf.py --check
+
+# 供应链：uv.lock 与已安装版本一致；SBOM 可选输出
+uv run --no-sync python scripts/supply_chain.py --check
+uv run --no-sync python scripts/supply_chain.py --sbom output/sbom-$(Get-Date -Format yyyy-MM-dd).json
+```
+
+生成物基线：`docs/v/index/db-baseline.json`、`docs/v/index/supply-chain.json` 随源码/依赖变化重跑 `--write`；`test_tiers.py --check` 要求每个测试文件恰好归入一层（新增 `v2/` 子目录未登记时会失败）。覆盖率基线依赖 `coverage` 开发依赖；当前离线环境无缓存，需联网执行 `uv add --dev coverage` 后再跑 `scripts/coverage_report.py`（待交付）。
+
 ## 并行与浏览器隔离
 
 根目录与 `agent/` 的 pytest 配置一致：`-n auto --dist=loadfile --durations=10`，`conftest.py` 将自动 worker 数限制为 `min(4, CPU 数)`。`pytest-xdist` 属于开发依赖并锁定在 `uv.lock`。`-n 0` 关闭并行，显式 `-n 8` 或 `PYTEST_XDIST_AUTO_NUM_WORKERS` 可覆盖自动 worker 数。
