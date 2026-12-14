@@ -34,6 +34,7 @@ FAST = (
     "agent/tests/test_task_status.py",
     "agent/tests/test_doc_metrics.py",
     "agent/tests/test_code_health.py",
+    "agent/tests/test_secret_scan.py",
     "agent/tests/test_ci_fast.py",
     "agent/tests/test_flake_report.py",
     "agent/tests/test_perf_gate.py",

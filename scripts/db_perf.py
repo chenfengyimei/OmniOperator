@@ -36,6 +36,51 @@ THRESHOLDS = {
     "indexes_min": 100,
     "db_bytes_max": 16 * 1024 * 1024,
 }
+QUERY_PLANS: dict[str, tuple[str, tuple[object, ...]]] = {
+    "sessions": ("SELECT * FROM sessions WHERE agent_id = ? ORDER BY id DESC LIMIT 50", ("agent",)),
+    "messages": (
+        "SELECT * FROM messages WHERE agent_id = ? AND session_id = ? ORDER BY seq DESC LIMIT 50",
+        ("agent", "session"),
+    ),
+    "runs": (
+        "SELECT * FROM runs WHERE agent_id = ? AND session_id = ? ORDER BY id DESC LIMIT 50",
+        ("agent", "session"),
+    ),
+    "model_calls": (
+        "SELECT * FROM model_calls WHERE agent_id = ? AND run_id = ? ORDER BY id DESC LIMIT 100",
+        ("agent", "run"),
+    ),
+    "settings": ("SELECT * FROM settings WHERE agent_id = ? LIMIT 1", ("agent",)),
+}
+
+
+def scan_plan(plan: list[str]) -> list[str]:
+    """Return problems with a SQLite ``EXPLAIN QUERY PLAN`` result."""
+    text = " | ".join(plan).casefold()
+    if not text:
+        return ["empty plan"]
+    problems: list[str] = []
+    if "scan " in text and "search " not in text:
+        problems.append("full table scan")
+    indexed = "using index" in text or "using covering index" in text or "using integer primary key" in text
+    if not indexed:
+        problems.append("no index used")
+    return problems
+
+
+def explain_plans(connection: sqlite3.Connection) -> dict:
+    plans: dict[str, list[str]] = {}
+    errors: list[str] = []
+    for name, (sql, parameters) in QUERY_PLANS.items():
+        try:
+            rows = connection.execute("EXPLAIN QUERY PLAN " + sql, parameters).fetchall()
+        except sqlite3.Error as exc:
+            errors.append(f"{name}: {exc}")
+            continue
+        plan = [str(row[3]) for row in rows]
+        plans[name] = plan
+        errors.extend(f"{name}: {problem}" for problem in scan_plan(plan))
+    return {"query_plans": plans, "query_plan_errors": errors}
 
 
 def export_head_source(root: Path, work: Path) -> Path:
@@ -124,6 +169,7 @@ def measure(root: Path, keep: bool) -> dict:
         connection = sqlite3.connect(database)
         try:
             summary = summarize(connection, database.stat().st_size)
+            plans = explain_plans(connection)
         finally:
             connection.close()
         summary = {
@@ -132,6 +178,7 @@ def measure(root: Path, keep: bool) -> dict:
             "page_size": summary.pop("page_size"),
             "page_count": summary.pop("page_count"),
             **summary,
+            **plans,
         }
         return {
             "home": str(home) if keep else "<removed>",
@@ -159,6 +206,10 @@ def compare(metrics: dict, thresholds: dict) -> list[str]:
         errors.append(f"integrity check failed: {metrics.get('integrity')!r}")
     if not metrics.get("alembic_head"):
         errors.append("missing alembic head")
+    for problem in metrics.get("query_plan_errors") or []:
+        errors.append(f"query plan: {problem}")
+    if len(metrics.get("query_plans") or {}) < len(QUERY_PLANS):
+        errors.append("query plans missing")
     return errors
 
 

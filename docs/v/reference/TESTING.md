@@ -110,7 +110,12 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_openapi_contract.py
 
 # Provider/模型预设目录（Node 导入 WorkWeb 预设；基线 index/provider-catalog.json）
 uv run --no-sync python scripts/provider_catalog.py --check
+
+# 工作树密钥扫描（私有规则，只报告前缀；历史全量字面量扫描仍用 audit_sensitive.py）
+uv run --no-sync python scripts/secret_scan.py --check
 ```
+
+数据库基线还包含 5 类代表查询的 `EXPLAIN QUERY PLAN` 索引检查（sessions/messages/runs/model_calls/settings），`db_perf.py --check` 会拒绝全表扫描；密钥扫描覆盖 `agent/src`、`scripts`、`WorkWeb/ui`、`config`、`deploy`，报告不含完整密钥。
 
 生成物基线：`docs/v/index/db-baseline.json`、`docs/v/index/supply-chain.json` 随源码/依赖变化重跑 `--write`；`test_tiers.py --check` 要求每个测试文件恰好归入一层（新增 `v2/` 子目录未登记时会失败）。覆盖率基线依赖 `coverage` 开发依赖；当前离线环境无缓存，需联网执行 `uv add --dev coverage` 后再跑 `scripts/coverage_report.py`（待交付）。
 

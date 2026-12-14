@@ -54,6 +54,16 @@ def test_summarize_reports_schema_metrics(tmp_path: Path) -> None:
     assert summary["journal_mode"]
 
 
+def test_scan_plan_accepts_indexed_lookups() -> None:
+    plan = ["SEARCH sessions USING INDEX ix_sessions_agent_id (agent_id=?)", "USE TEMP B-TREE FOR ORDER BY"]
+    assert db_perf.scan_plan(plan) == []
+
+
+def test_scan_plan_rejects_full_scans_and_empty_plans() -> None:
+    assert db_perf.scan_plan(["SCAN sessions"]) == ["full table scan", "no index used"]
+    assert db_perf.scan_plan([]) == ["empty plan"]
+
+
 def test_compare_accepts_healthy_metrics() -> None:
     metrics = {
         "init_ms": 500,
@@ -62,6 +72,8 @@ def test_compare_accepts_healthy_metrics() -> None:
         "db_bytes": 1024,
         "integrity": "ok",
         "alembic_head": "v2_0074",
+        "query_plans": {name: ["SEARCH t USING INDEX ix"] for name in db_perf.QUERY_PLANS},
+        "query_plan_errors": [],
     }
     assert db_perf.compare(metrics, db_perf.THRESHOLDS) == []
 

@@ -9,18 +9,39 @@
  "metrics": {
   "home": "<removed>",
   "source_mode": "git-head",
-  "source_commit": "1693e8037e87bec634b4be015d654d5103c7fe29",
+  "source_commit": "71ac5b4ab82c3f1e22fe668e4a5b35db8720a213",
   "source_python_files": 848,
-  "init_ms": 6750.0,
-  "db_bytes": 4624384,
+  "init_ms": 5891.0,
+  "db_bytes": 4628480,
   "page_size": 4096,
-  "page_count": 1129,
+  "page_count": 1130,
   "journal_mode": "wal",
   "tables": 193,
   "indexes": 263,
   "triggers": 354,
   "alembic_head": "v2_0074",
   "integrity": "ok",
-  "integrity_ms": 16.0
+  "integrity_ms": 16.0,
+  "query_plans": {
+   "sessions": [
+    "SEARCH sessions USING INDEX ix_sessions_agent_id (agent_id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ],
+   "messages": [
+    "SEARCH messages USING INDEX sqlite_autoindex_messages_2 (session_id=?)"
+   ],
+   "runs": [
+    "SEARCH runs USING INDEX ix_runs_session (agent_id=? AND session_id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ],
+   "model_calls": [
+    "SEARCH model_calls USING INDEX ix_model_calls_agent_id (agent_id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+   ],
+   "settings": [
+    "SEARCH settings USING INDEX sqlite_autoindex_settings_1 (agent_id=?)"
+   ]
+  },
+  "query_plan_errors": []
  }
 }

@@ -722,7 +722,7 @@
    "id": "OPT-04",
    "title": "性能、容量与可观测性",
    "status": "development_in_progress",
-   "next": "B002 已交付数据库基线（index/db-baseline.json）、前端首屏基线（index/frontend-baseline.json）与可观测性只读审计（scripts/observability_check.py：metrics 5 键、logs 结构化字段、诊断包 3 条目且不泄漏 owner token、安全头与 X-Request-ID；基线 index/observability-baseline.json）；span 导出、metrics 趋势导出、OWA 并发成本与资源回收待续。",
+   "next": "B002 已交付数据库基线（index/db-baseline.json，含 sessions/messages/runs/model_calls/settings 五类 EXPLAIN QUERY PLAN 索引检查，拒绝全表扫描）、前端首屏基线、可观测性只读审计；span 导出、metrics 趋势导出、OWA 并发成本与资源回收待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/db-baseline.json",
@@ -734,10 +734,11 @@
    "id": "OPT-05",
    "title": "安全与可靠性",
    "status": "development_in_progress",
-   "next": "B002 已交付供应链 SBOM 与锁一致性（index/supply-chain.json）、V2 HTTP 边界负向测试 6 项（跨源读写拒绝无副作用、null Origin、同源允许、未认证关联错误、CSP/nosniff/no-store、未知路由不泄漏），既有 V1 Host/Origin/CSRF、路径穿越、重放与审批绕过用例保留；依赖审计工具离线缺失、签名/公证与混沌/灾备待续。",
+   "next": "B002 已交付供应链 SBOM 与锁一致性、V2 HTTP 边界负向测试 6 项、工作树密钥扫描门（scripts/secret_scan.py：1,023 文件、8 条规则、0 findings，基线 index/secret-scan.json，manual_d36_acceptance.py 的合成 canary 登记 allowlist）；依赖审计工具离线缺失、签名/公证与混沌/灾备待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
-    "index/supply-chain.json"
+    "index/supply-chain.json",
+    "index/secret-scan.json"
    ]
   },
   {
