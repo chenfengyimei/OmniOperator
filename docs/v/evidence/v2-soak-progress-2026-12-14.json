@@ -1,0 +1,72 @@
+{
+ "format": "omni-v2-soak-progress-1",
+ "date": "2026-12-14",
+ "status": "running",
+ "scope": "observational v2_soak on the isolated installed 1.1.0 candidate (idle, no model accounts/devices); the acceptance gate requires a continuous 24h window, so this receipt records progress until the run finishes",
+ "candidate": {
+  "version": "1.1.0",
+  "wheel_sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+  "dependency_bundle_sha256": "483c079354b583787eb17fad3d141b8c5f457413e5193f10e3281eb83d403f58",
+  "schema_version": "v2_0075",
+  "home": "D:/xm/omni-soak/home",
+  "instance_id": "c098fc15-33c0-419b-be9c-b0cd259d3ee8",
+  "boot_id": "3b8b7738-48a2-4851-9b66-fa199bccc545",
+  "build_id": "1df2b563d3528341136f23bc15104c4313ea08a369d41c7d9594ab8925e98919"
+ },
+ "run": {
+  "command": [
+   "uv",
+   "run",
+   "--no-sync",
+   "python",
+   "scripts/v2_soak.py",
+   "run",
+   "--home",
+   "D:/xm/omni-soak/home",
+   "--url",
+   "http://127.0.0.1:8771",
+   "--limits",
+   "D:/xm/omni-soak/limits.json",
+   "--output",
+   "D:/xm/omni-soak/evidence",
+   "--hours",
+   "24",
+   "--interval",
+   "60"
+  ],
+  "origin": "http://127.0.0.1:8771",
+  "interval_s": 60,
+  "limits": {
+   "children": 64,
+   "cleanup_pending": 0,
+   "descendant_rss_sum_bytes": 2147483648,
+   "descriptors": 4096,
+   "main_rss_bytes": 2147483648,
+   "new_failed_runs": 0,
+   "new_unknown_model_calls": 0,
+   "threads": 512
+  },
+  "collector_sha256": "3900cc817d821cf41157b609807af44fc0323a7bb74a2ed27e42f7bb12fd2dc0",
+  "started_at": "2026-12-14T11:04:33.274153+00:00",
+  "expected_finish": "2026-12-15T11:04:33.274153+00:00",
+  "private_output": "D:/xm/omni-soak/evidence (outside the repo)",
+  "manifest_sha256": "b83d554d76d8e9464cddcba9bba74f17b4f34a6cc010a8e70213b0775f0d0879"
+ },
+ "progress": {
+  "samples": 12,
+  "ok_samples": 12,
+  "last_sequence": 12,
+  "main_rss_mb": {
+   "min": 141.1,
+   "max": 145.9
+  },
+  "max_threads": 17,
+  "max_descriptors": 417,
+  "counters": {
+   "failed_runs": 0,
+   "unknown_model_calls": 0
+  },
+  "hash_chain": "each sample records the previous sample sha256; no gaps observed"
+ },
+ "note": "the run keeps sampling every 60s; completion needs the process to stay alive for the full 24h window. If interrupted, resume with the same output directory and --resume is required by the tool."
+}
