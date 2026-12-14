@@ -35,6 +35,7 @@ FAST_TESTS = (
     "agent/tests/test_frontend_perf.py",
     "agent/tests/v2/core/test_v2_architecture.py",
     "agent/tests/v2/core/test_v2_tool_discovery_domain.py",
+    "agent/tests/v2/http/test_v2_http_boundary_security.py",
 )
 
 

@@ -733,7 +733,7 @@
    "id": "OPT-05",
    "title": "安全与可靠性",
    "status": "development_in_progress",
-   "next": "B002 已交付供应链 scripts/supply_chain.py：CycloneDX 1.5 SBOM（130 包）与已安装 116 包对 uv.lock 的一致性检查（基线 index/supply-chain.json；uv.lock sha 3900d190…）；依赖审计工具离线缺失、签名/公证、负向测试与混沌/灾备待续。",
+   "next": "B002 已交付供应链 SBOM 与锁一致性（index/supply-chain.json）、V2 HTTP 边界负向测试 6 项（跨源读写拒绝无副作用、null Origin、同源允许、未认证关联错误、CSP/nosniff/no-store、未知路由不泄漏），既有 V1 Host/Origin/CSRF、路径穿越、重放与审批绕过用例保留；依赖审计工具离线缺失、签名/公证与混沌/灾备待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/supply-chain.json"
