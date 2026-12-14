@@ -1,0 +1,155 @@
+{
+ "schema": 1,
+ "junit": {
+  "path": "D:\\xm\\OmniOperator\\output\\coverage-full\\junit.xml",
+  "sha256": "a3a4b29c80992cfefba4650c5bfdceeff6e9cfd9c00fa495cdbe53996d6ba726"
+ },
+ "tests": 9617,
+ "seconds": 19567.27,
+ "groups": {
+  "v2/ui": {
+   "tests": 579,
+   "seconds": 7347.45,
+   "failed": 4,
+   "skipped": 0
+  },
+  "v2/core": {
+   "tests": 2228,
+   "seconds": 4037.66,
+   "failed": 1,
+   "skipped": 1
+  },
+  "v2/integrations": {
+   "tests": 2030,
+   "seconds": 2153.83,
+   "failed": 0,
+   "skipped": 0
+  },
+  "v2/http": {
+   "tests": 150,
+   "seconds": 2047.08,
+   "failed": 0,
+   "skipped": 0
+  },
+  "top-level": {
+   "tests": 2217,
+   "seconds": 1730.78,
+   "failed": 1,
+   "skipped": 1
+  },
+  "v2/operations": {
+   "tests": 507,
+   "seconds": 1241.29,
+   "failed": 0,
+   "skipped": 0
+  },
+  "v2/platforms": {
+   "tests": 1906,
+   "seconds": 1004.22,
+   "failed": 1,
+   "skipped": 26
+  }
+ },
+ "slowest": [
+  {
+   "nodeid": "agent/tests/v2/ui/test_workweb_export_scope::test_history_pages_export_and_erasure_use_the_real_scoped_api",
+   "seconds": 88.56,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[dark-760]",
+   "seconds": 75.99,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[dark-390]",
+   "seconds": 74.5,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[dark-1024]",
+   "seconds": 72.2,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[dark-1440]",
+   "seconds": 72.18,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[light-1440]",
+   "seconds": 71.99,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[light-390]",
+   "seconds": 71.14,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[light-760]",
+   "seconds": 70.86,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_ui::test_summary_and_erasure_are_visible_in_the_workbench[light-1024]",
+   "seconds": 70.5,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/test_ui_theme::test_theme_toggle_exists_on_all_pages",
+   "seconds": 64.21,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/http/test_v2_omniweave_engineering_split::test_goal_revision_reuses_accepted_patch_and_redelivers_once",
+   "seconds": 59.12,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/http/test_v2_omniweave_campus::test_campus_assistant_full_chain_with_revision_and_restart",
+   "seconds": 56.92,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/test_ui_theme::test_theme_persists_across_pages",
+   "seconds": 48.21,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/operations/test_v2_schema_release::test_real_cross_schema_user_exchange_reuses_prepared_data_and_once_only_launch",
+   "seconds": 47.47,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_workweb_ui::test_dispatch_second_artifact_replaces_delivery",
+   "seconds": 42.76,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_workweb_queue::test_queue_keeps_order_blocks_on_head_failure_and_settles_dedup",
+   "seconds": 42.09,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/core/test_v2_cronjob_e2e::test_model_created_job_triggers_with_skills_and_redacted_context",
+   "seconds": 41.91,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/http/test_v2_omniweave_receipt_resume::test_mailbox_dispatched_write_stays_unknown_until_review",
+   "seconds": 40.36,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_workweb_ui::test_dispatch_binding_ticket_worker_and_artifact",
+   "seconds": 39.04,
+   "outcome": "passed"
+  },
+  {
+   "nodeid": "agent/tests/v2/ui/test_v2_delivery_ui::test_refresh_completion_cannot_invalidate_archive_confirmation[1-delivery]",
+   "seconds": 38.81,
+   "outcome": "passed"
+  }
+ ]
+}

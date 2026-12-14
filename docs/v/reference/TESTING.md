@@ -124,6 +124,10 @@ uv run --no-sync python scripts/coverage_report.py --check
 # 全量覆盖率（4 worker，长跑；同时记录 JUnit 结果，overall + core=domain/application/core）
 uv run --no-sync python scripts/coverage_full.py --write
 
+# 套件耗时画像：从全量 JUnit 汇总最慢用例与分组耗时（基线 index/suite-speed.json）
+uv run --no-sync python scripts/suite_speed.py --write
+uv run --no-sync python scripts/suite_speed.py --check
+
 # 依赖漏洞审计（需联网；发布检查清单项，不在离线快车道）
 uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt
 uvx pip-audit -r output/requirements-audit.txt -f json -o output/pip-audit.json
