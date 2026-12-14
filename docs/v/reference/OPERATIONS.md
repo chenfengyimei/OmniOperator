@@ -59,6 +59,13 @@ D27 实际备份时源库已为 v13，恢复副本两次打开通过；完整采
 [验收手册](ACCEPTANCE.md)。历史报告不能代替当前 doctor。新服务记录另含源码指纹和
 子进程确认，旧记录仍按原有身份规则停止，但不能冒充本版 24 小时验收样本。
 
+## 可观测性与追踪
+
+- 诊断包：`GET /api/v1/system/diagnostics`（所有者鉴权）导出脱敏 zip；`GET /api/v1/system/metrics` 返回运行/模型/工具计数快照；`GET /api/v1/system/logs` 返回结构化日志条目。
+- 结构化日志携带 `record_id`/`boot_id`/`build_id`/`component`/`event`/`level` 等字段；HTTP 回执带 `X-Request-ID` 便于串联。
+- 本机可跑只读审计：`uv run --no-sync python scripts/observability_check.py --check`（临时干净 HEAD 实例，验证 metrics/logs/diagnostics 可读、诊断包不含 owner token、安全头与 X-Request-ID 存在；基线 `docs/v/index/observability-baseline.json`）。
+- span 默认关闭（离线安全）；span 导出配置与 metrics 趋势导出属于后续批次，接入后在此补充。
+
 ## 服务身份与停止
 
 新的 data/run/*.pid 为 JSON：服务名、PID、FILETIME 创建时间、exe 完整路径、启动 nonce。

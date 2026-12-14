@@ -195,6 +195,7 @@
 - [x] W6.3 技能种子：新增 `qq-messaging`、`bilibili-research`、`android-device`、`desktop-control`、`terminal-session`（种子 3→8，全部通过 linter 校验）
 - [x] W1 环境诊断回执：`scripts/env_probe.py` + `evidence/env-probe-2026-12-14.json`（pass 4 / unavailable 1 / env-blocked 2：WSL 与 Chromium 可用，Docker 引擎不可达，模型端点与签名证书缺失，均附复跑命令）
 - [x] W4.3 前端首屏基线：`scripts/frontend_perf.py`（干净 HEAD 实例 + Chromium：load 359–375 ms、DOM 2,358、heap 2.1 MB、0 page errors；基线 `index/frontend-baseline.json`）
+- [x] W4.6 可观测性首步：`scripts/observability_check.py` 只读审计（临时干净 HEAD 实例验证 metrics 5 键、logs 结构化字段、诊断包 3 条目且不含 owner token、安全头与 X-Request-ID；基线 `index/observability-baseline.json`）；span 导出与 metrics 趋势导出留后续批次
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复
 - [x] W5.5 V2 HTTP 边界负向测试：跨源读写拒绝且无副作用、`null` Origin 拒绝、同源允许、未认证关联错误、CSP/nosniff/no-store 安全头、未知路由不泄漏内部细节（6 项）
 - [ ] W2.1 覆盖率基线：`coverage` 依赖离线不可用（不在 uv 缓存），待联网 `uv add --dev coverage` 后补 `coverage_report.py`

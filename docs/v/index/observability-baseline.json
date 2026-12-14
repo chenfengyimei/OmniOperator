@@ -1,0 +1,41 @@
+{
+ "schema": 1,
+ "metrics": {
+  "home": "<removed>",
+  "source_commit": "09b8209e901f0fe053639bd76ab9936e60bc045b",
+  "health_status": 200,
+  "security_headers": {
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "cache-control": "no-store",
+   "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'"
+  },
+  "metrics_status": 200,
+  "metrics_keys": [
+   "host",
+   "measurements",
+   "persisted",
+   "runtime",
+   "schema"
+  ],
+  "logs_status": 200,
+  "log_fields": [
+   "boot_id",
+   "build_id",
+   "component",
+   "event",
+   "level",
+   "message",
+   "record_id",
+   "timestamp"
+  ],
+  "diagnostics_status": 200,
+  "diagnostics_entries": [
+   "summary.json",
+   "correlations.jsonl",
+   "README.txt"
+  ],
+  "diagnostics_leaked": [],
+  "request_id_present": true
+ }
+}
