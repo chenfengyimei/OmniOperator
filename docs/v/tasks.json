@@ -704,7 +704,7 @@
    "id": "OPT-02",
    "title": "质量体系：测试分层、CI、覆盖率与契约",
    "status": "development_in_progress",
-   "next": "B002 已交付测试分层 scripts/test_tiers.py（fast/unit/contract/integration/browser/native/e2e，全量测试文件恰好归一层）并纳入快车道；覆盖率基线因 coverage 不在本机 uv 缓存、离线不可安装而待联网（uv add --dev coverage 后补 coverage_report.py）；分层标记、夜间/周度全量、OpenAPI 契约快照与套件提速待续。",
+   "next": "B002 已交付测试分层 scripts/test_tiers.py（fast=14/unit=383/contract=36/integration=139/browser=90/native=2，total=666）与 OpenAPI 契约快照（250 paths/308 operations/指纹 55a4964c…、10 条关键路径、info.version 2.0.0-alpha）；覆盖率基线因 coverage 离线不可安装待联网，夜间/周度全量与套件提速待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/doc-metrics.json"

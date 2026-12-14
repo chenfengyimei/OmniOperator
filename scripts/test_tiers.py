@@ -46,6 +46,7 @@ FAST = (
     "agent/tests/v2/core/test_v2_architecture.py",
     "agent/tests/v2/core/test_v2_tool_discovery_domain.py",
     "agent/tests/v2/http/test_v2_http_boundary_security.py",
+    "agent/tests/v2/http/test_v2_openapi_contract.py",
 )
 NATIVE = (
     "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py",
