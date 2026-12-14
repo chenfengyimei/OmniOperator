@@ -193,6 +193,7 @@
 - [x] W4.2 数据库基线：`scripts/db_perf.py`（干净 HEAD 导出初始化临时 home：193 表/263 索引/354 触发器/4.62 MB/init 6.2–6.8 s/head v2_0074/integrity ok）
 - [x] W5.3 供应链：`scripts/supply_chain.py` 生成 CycloneDX 1.5 SBOM（130 包）并校验已安装 116 包与 `uv.lock` 一致；基线 `index/supply-chain.json`
 - [x] W6.3 技能种子：新增 `qq-messaging`、`bilibili-research`、`android-device`、`desktop-control`、`terminal-session`（种子 3→8，全部通过 linter 校验）
+- [x] W1 环境诊断回执：`scripts/env_probe.py` + `evidence/env-probe-2026-12-14.json`（pass 4 / unavailable 1 / env-blocked 2：WSL 与 Chromium 可用，Docker 引擎不可达，模型端点与签名证书缺失，均附复跑命令）
 - [ ] W2.1 覆盖率基线：`coverage` 依赖离线不可用（不在 uv 缓存），待联网 `uv add --dev coverage` 后补 `coverage_report.py`
 - [ ] W1 环境诊断回执、W4 前端性能、W5 负向测试与依赖审计、W6 tool-discovery 回归/provider 目录、W7 真实 E2E 待后续批次
 

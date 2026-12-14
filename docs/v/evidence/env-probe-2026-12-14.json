@@ -1,0 +1,66 @@
+{
+ "format": "omni-env-probe-1",
+ "date": "2026-12-14T10:32:45+08:00",
+ "host": {
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "python": "3.12.14",
+  "uv": "uv 0.13.5 (46776a95d 2026-10-21 x86_64-pc-windows-msvc)"
+ },
+ "checks": [
+  {
+   "name": "git",
+   "status": "pass",
+   "detail": "HEAD af94b68a, branch opt-b001, worktree dirty",
+   "repro": "git status --short --branch"
+  },
+  {
+   "name": "container-engine",
+   "status": "unavailable",
+   "detail": "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.",
+   "repro": "docker build -f deploy/v2/Dockerfile -t omnioperator:rc . && uv run --no-sync python scripts/check_v2_container.py --image omnioperator:rc --output <dir>"
+  },
+  {
+   "name": "wsl",
+   "status": "pass",
+   "detail": "NAME              STATE           VERSION\n\n* docker-desktop    Stopped         2\n\n  UbuntuCustom      Stopped         2",
+   "repro": "wsl -l -v"
+  },
+  {
+   "name": "browser",
+   "status": "pass",
+   "detail": "chromium 156.0.8078.4",
+   "repro": "uv run --no-sync python -m playwright install chromium"
+  },
+  {
+   "name": "model-endpoint",
+   "status": "env-blocked",
+   "detail": "no model API key env var present; config files: ['config\\\\config.yaml', '.env']",
+   "repro": "configure an authorized model endpoint/profile and rerun"
+  },
+  {
+   "name": "signing",
+   "status": "env-blocked",
+   "detail": "signtool=missing, certutil=present",
+   "repro": "obtain owner-approved Authenticode certificate, then sign the release wheel"
+  },
+  {
+   "name": "native-service",
+   "status": "pass",
+   "detail": "Windows service manager available; clean VM/system-scope target not verified here",
+   "repro": "clean Windows VM: scripts/install_v2.py + service capture/plan/apply-operation"
+  }
+ ],
+ "summary": {
+  "pass": 4,
+  "unavailable": 1,
+  "env-blocked": 2
+ },
+ "remaining_gaps": [
+  "HOST-03 clean Windows system-scope service (needs clean VM + admin)",
+  "HOST-06/07/08 native Linux X11/Wayland/portal and user service",
+  "HOST-09/10 AUTH-05 container build/run/isolation",
+  "MODEL/BIZ/WEB-10/E2E real models, accounts, devices and media",
+  "Windows Authenticode and macOS Developer ID/notarization"
+ ]
+}

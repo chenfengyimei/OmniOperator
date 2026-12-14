@@ -693,10 +693,12 @@
   {
    "id": "OPT-01",
    "title": "外部平台与真实能力验收",
-   "status": "planned",
-   "next": "环境诊断回执待生成；干净 Windows 系统级服务、原生 Linux X11/Wayland/portal、Linux 用户服务、容器引擎、真实账号/设备/模型与签名仍缺外部条件，缺项保持 env-blocked 并附复跑命令。",
+   "status": "development_in_progress",
+   "next": "B002 已交付环境诊断脚本与回执 evidence/env-probe-2026-12-14.json：git/WSL/Chromium/Windows 服务管理可用，Docker 引擎不可达、模型端点与签名证书缺失，均附复跑命令。可继续尝试 WSL Ubuntu 的 Linux 桌面/portal 用例；干净 Windows 系统服务、原生 Linux、容器、真实账号/设备与签名仍缺外部条件，缺项保持 env-blocked。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
-   "evidence": []
+   "evidence": [
+    "evidence/env-probe-2026-12-14.json"
+   ]
   },
   {
    "id": "OPT-02",

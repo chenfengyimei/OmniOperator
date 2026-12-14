@@ -40,6 +40,7 @@ FAST = (
     "agent/tests/test_test_tiers.py",
     "agent/tests/test_db_perf.py",
     "agent/tests/test_supply_chain.py",
+    "agent/tests/test_env_probe.py",
     "agent/tests/v2/core/test_v2_architecture.py",
 )
 NATIVE = (
