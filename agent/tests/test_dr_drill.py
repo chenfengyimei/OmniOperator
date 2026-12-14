@@ -30,6 +30,7 @@ def _summary(**overrides) -> dict:
         "db_sha256": "a" * 64,
         "total_seconds": 12.5,
         "corrupt_business_error": True,
+        "tampered_detected": True,
     }
     summary.update(overrides)
     return summary
@@ -40,11 +41,20 @@ def test_compare_accepts_healthy_drill() -> None:
 
 
 def test_compare_rejects_failures_and_slow_drill() -> None:
-    errors = dr_drill.compare(_summary(all_ok=False, schema="", total_seconds=500.0, corrupt_business_error=False))
+    errors = dr_drill.compare(
+        _summary(
+            all_ok=False,
+            schema="",
+            total_seconds=500.0,
+            corrupt_business_error=False,
+            tampered_detected=False,
+        )
+    )
     assert any("steps failed" in error for error in errors)
     assert any("missing schema" in error for error in errors)
     assert any("took" in error for error in errors)
     assert any("traceback" in error for error in errors)
+    assert any("tampered" in error for error in errors)
 
 
 def test_json_reads_the_last_line() -> None:

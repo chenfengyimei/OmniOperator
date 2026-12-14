@@ -143,13 +143,35 @@ def measure(root: Path) -> dict:
         if not steps["corrupt_doctor"]["detected"]:
             raise RuntimeError(f"corrupted database was not detected: {output[-400:]}")
 
+        tampered_backup = work / "backup-tampered"
+        shutil.copytree(backup_dir, tampered_backup)
+        manifest_path = tampered_backup / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["files"][0]["sha256"] = "0" * 64
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        code, output, ms = run_cli(root, None, "restore", str(tampered_backup), str(work / "tampered"), env=env)
+        steps["tampered_restore"] = {
+            "exit_code": code,
+            "seconds_ms": ms,
+            "detected": code != 0 and ("fingerprint" in output.casefold() or "backup" in output.casefold()),
+            "business_error": "traceback" not in output.casefold(),
+        }
+        if not steps["tampered_restore"]["detected"]:
+            raise RuntimeError(f"tampered backup was not rejected: {output[-400:]}")
+
         return {
             "steps": steps,
             "summary": {
-                "all_ok": all(step["exit_code"] == 0 for name, step in steps.items() if name != "corrupt_doctor")
-                and steps["corrupt_doctor"]["detected"],
+                "all_ok": all(
+                    step["exit_code"] == 0
+                    for name, step in steps.items()
+                    if name not in {"corrupt_doctor", "tampered_restore"}
+                )
+                and steps["corrupt_doctor"]["detected"]
+                and steps["tampered_restore"]["detected"],
                 "schema": steps["backup"]["schema"],
                 "db_sha256": steps["backup"]["db_sha256"],
+                "tampered_detected": steps["tampered_restore"]["detected"],
                 "total_seconds": round(sum(step["seconds_ms"] for step in steps.values()) / 1000, 1),
                 "corrupt_business_error": steps["corrupt_doctor"]["business_error"],
             },
@@ -168,6 +190,8 @@ def compare(summary: dict) -> list[str]:
         errors.append(f"drill took {summary['total_seconds']}s > {MAX_SECONDS}s")
     if summary.get("corrupt_business_error") is False:
         errors.append("corrupted database produced a traceback instead of a business error")
+    if summary.get("tampered_detected") is not True:
+        errors.append("tampered backup was not rejected")
     return errors
 
 

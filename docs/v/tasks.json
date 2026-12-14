@@ -744,7 +744,7 @@
    "id": "OPT-05",
    "title": "安全与可靠性",
    "status": "development_in_progress",
-   "next": "B002 已交付供应链 SBOM/锁一致性、V2 HTTP 边界负向测试、工作树密钥扫描、依赖漏洞审计（pip-audit 41→40，OpenTelemetry 1.45.2 修复、filelock 40 项因 litellm<4.0 上限登记接受风险）与灾难恢复演练（index/dr-baseline.json：init→backup→restore→doctor→损坏库识别，14 秒内，restore 不还原凭据、损坏库为业务错误无 traceback；--check --no-run 进快车道）；签名/公证、混沌注入矩阵与 filelock override 决策待续。",
+   "next": "B002 已交付供应链 SBOM/锁一致性、V2 HTTP 边界负向测试、工作树密钥扫描、依赖漏洞审计（pip-audit 41→40，OpenTelemetry 1.45.2 修复、filelock 40 项因 litellm<4.0 上限登记接受风险）与灾难恢复演练（index/dr-baseline.json：init→backup→restore→doctor→损坏库识别→篡改备份拒绝，15 秒内，restore 不还原凭据、损坏库为业务错误无 traceback；--check --no-run 进快车道）；签名/公证、更广混沌注入矩阵与 filelock override 决策待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/supply-chain.json",
@@ -789,6 +789,18 @@
    "next": "schema 归属与迁移 lint、保留/擦除/导出端到端、备份加密与灾备、PII 分类与脱敏测试。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": []
+  },
+  {
+   "id": "OPT-10",
+   "title": "1.1.0 发布门评审与缺口跟踪",
+   "status": "development_in_progress",
+   "next": "本机可做工程门已基本补齐（覆盖率/性能/资源/供应链/密钥/DR/边界负向/UI 审计/技能/Provider/EVAL 准备）；发布门仍缺：approval-mode 提交后才能重新冻结候选、分段全量重放、真实能力/原生平台/容器/签名与 24h 采样。缺口、决策人与下一步顺序见 RELEASE_1.1_GATE_GAPS.md；等 owner 对阻塞项作出决定。",
+   "contract": "RELEASE_1.1_GATE_GAPS.md",
+   "evidence": [
+    "OPTIMIZATION_ROADMAP_2026-12.md",
+    "evidence/coverage-full-2026-12-14.json",
+    "evidence/env-probe-2026-12-14.json"
+   ]
   }
  ]
 }
