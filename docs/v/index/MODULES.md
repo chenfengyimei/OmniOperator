@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`9c4139e39a5bf2660e9732ee2d9c444a72e85d164ca1bd38330ddf0e45d492e2`。包含 65 个职责模块、923 个源码/界面文件。
+源码指纹：`cc003a05bb16f673edc6c573796c76232972ef7321f69fdc0be49e150e178066`。包含 65 个职责模块、924 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -550,6 +550,7 @@
 | [agent/src/omni/adapters/temporary_debug.py](../../../agent/src/omni/adapters/temporary_debug.py) | V2 | 322 | Boot-bound, owner-enabled metadata capture; never opens business storage or records free text. |
 | [agent/src/omni/adapters/timezones.py](../../../agent/src/omni/adapters/timezones.py) | V2 | 29 | Pinned tzdata resolver; avoids OS-dependent timezone database drift. |
 | [agent/src/omni/adapters/token_counter.py](../../../agent/src/omni/adapters/token_counter.py) | V2 | 54 | Versioned UTF-8 token envelope: v1 counts bytes, v2 converts conservatively to tokens. |
+| [agent/src/omni/adapters/tracing.py](../../../agent/src/omni/adapters/tracing.py) | V2 | 87 | Opt-in JSONL span export for offline diagnostics. |
 | [agent/src/omni/adapters/vector_files.py](../../../agent/src/omni/adapters/vector_files.py) | V2 | 131 | Verify explicit local vector files and startup selection; never imports a model or downloads data. |
 | [agent/src/omni/adapters/visual.py](../../../agent/src/omni/adapters/visual.py) | V2 | 214 | Production visual-subagent adapters: authorized image objects and one budgeted ModelCalls request. |
 | [agent/src/omni/adapters/workers/__init__.py](../../../agent/src/omni/adapters/workers/__init__.py) | V2 | 1 | Owned capability workers; no application database or credentials access. |
@@ -652,7 +653,7 @@
 | [agent/src/omni/composition/features/terminals.py](../../../agent/src/omni/composition/features/terminals.py) | V2 | 21 | Bind terminal sessions and their review service to the same platform port. |
 | [agent/src/omni/composition/features/vision.py](../../../agent/src/omni/composition/features/vision.py) | V2 | 28 | Install visual analysis over the registered model, media and image services. |
 | [agent/src/omni/composition/http.py](../../../agent/src/omni/composition/http.py) | V2 | 251 | HTTP composition and owner bootstrap; tokens never appear in diagnostic output. |
-| [agent/src/omni/composition/instance.py](../../../agent/src/omni/composition/instance.py) | V2 | 750 | Build one isolated instance; never imports or opens the V1 runtime. |
+| [agent/src/omni/composition/instance.py](../../../agent/src/omni/composition/instance.py) | V2 | 760 | Build one isolated instance; never imports or opens the V1 runtime. |
 | [agent/src/omni/composition/lifecycle.py](../../../agent/src/omni/composition/lifecycle.py) | V2 | 164 | Own startup rollback and one shared shutdown budget; never dispatches business work. |
 | [agent/src/omni/composition/model_providers.py](../../../agent/src/omni/composition/model_providers.py) | V2 | 37 | Bind model transport ports and their instance lifetime. |
 | [agent/src/omni/composition/platform_providers.py](../../../agent/src/omni/composition/platform_providers.py) | V2 | 77 | Select the host platform's desktop and terminal bindings at startup. |

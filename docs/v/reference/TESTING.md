@@ -140,6 +140,11 @@ uv run --no-sync python scripts/type_coverage.py --check
 uv run --no-sync python scripts/dr_drill.py --write
 uv run --no-sync python scripts/dr_drill.py --check
 
+# 可选 JSONL span 导出（OMNI_TRACE_FILE 仅存 allowlist 属性；无提示词/凭据）
+OMNI_TRACE_FILE=$env:TEMP\spans.jsonl uv run --no-sync python -m omni --home <home> serve --host 127.0.0.1 --port 8765
+uv run --no-sync python scripts/spans_check.py --write
+uv run --no-sync python scripts/spans_check.py --check
+
 # 依赖漏洞审计（需联网；发布检查清单项，不在离线快车道）
 uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt
 uvx pip-audit -r output/requirements-audit.txt -f json -o output/pip-audit.json

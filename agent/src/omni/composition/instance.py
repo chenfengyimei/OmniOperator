@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import logging
+import os
 import sys
 from collections.abc import Generator, Mapping
 from contextlib import contextmanager
@@ -22,6 +23,7 @@ from omni.adapters.platform.runtime.runtime_identity import RuntimeIdentityFiles
 from omni.adapters.platform.runtime.secrets import FileVault
 from omni.adapters.platform.runtime.workspaces import WorkerWorkspaces, WorkspacePolicy
 from omni.adapters.platform.services.service_launch import consume_launch
+from omni.adapters.tracing import install_file_exporter
 
 from ..adapters.build_identity import CODE_CACHE_DIRS, CODE_SUFFIXES, LAYERS
 from ..adapters.credentials import Credentials
@@ -119,6 +121,12 @@ from .model_providers import register_model_transport
 from .platform_providers import platform_provider
 
 
+def _span_trace_file() -> Path | None:
+    """Opt-in diagnostic export target for finished spans; never enabled implicitly."""
+    raw = os.environ.get("OMNI_TRACE_FILE", "").strip()
+    return Path(raw) if raw else None
+
+
 @dataclass
 class SpanMeasurement:
     span: Span
@@ -131,9 +139,11 @@ class SpanMeasurement:
 
 
 class Observation:
-    def __init__(self, metrics: MetricsPort, clock: Clock) -> None:
+    def __init__(self, metrics: MetricsPort, clock: Clock, trace_file: Path | None = None) -> None:
         self._metrics, self._clock = metrics, clock
         self.provider = TracerProvider()
+        if trace_file is not None:
+            install_file_exporter(self.provider, trace_file)
         self.tracer = self.provider.get_tracer("omni.v2")
 
     @contextmanager
@@ -403,7 +413,7 @@ async def open_instance(
         logs = LoggingSession(sink)
         lifetime.own("log_writer", 5, lambda budget: close_sync(lambda: logs.close(budget)))
         measurements = Metrics()
-        observation = Observation(measurements, clock)
+        observation = Observation(measurements, clock, _span_trace_file())
         lifetime.own("tracing", 4, lambda _: close_sync(observation.provider.shutdown))
         host_diagnostics = ProcessDiagnostics(sink, asyncio.get_running_loop()) if process_diagnostics else None
         if host_diagnostics:

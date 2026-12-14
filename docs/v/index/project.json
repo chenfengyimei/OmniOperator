@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "9c4139e39a5bf2660e9732ee2d9c444a72e85d164ca1bd38330ddf0e45d492e2",
+  "source_sha256": "cc003a05bb16f673edc6c573796c76232972ef7321f69fdc0be49e150e178066",
   "modules": [
     {
       "id": "v2-domain",
@@ -574,6 +574,7 @@
         "agent/src/omni/adapters/temporary_debug.py",
         "agent/src/omni/adapters/timezones.py",
         "agent/src/omni/adapters/token_counter.py",
+        "agent/src/omni/adapters/tracing.py",
         "agent/src/omni/adapters/vector_files.py",
         "agent/src/omni/adapters/visual.py",
         "agent/src/omni/adapters/workers/__init__.py",
@@ -622,7 +623,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88628,
+      "lines": 88715,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -698,7 +699,7 @@
         "agent/src/omni/composition/service_runner.py",
         "agent/src/omni/composition/serving.py"
       ],
-      "lines": 4964,
+      "lines": 4974,
       "dependencies": [
         "v2-adapters",
         "v2-application",
@@ -53885,6 +53886,99 @@
       "summary": "Versioned UTF-8 token envelope: v1 counts bytes, v2 converts conservatively to tokens."
     },
     {
+      "path": "agent/src/omni/adapters/tracing.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.tracing",
+      "lines": 87,
+      "imports": [],
+      "symbols": [
+        {
+          "name": "_safe_attributes",
+          "line": 32,
+          "kind": "function",
+          "parameters": [
+            "span"
+          ],
+          "annotations": {
+            "span": "ReadableSpan"
+          }
+        },
+        {
+          "name": "FileSpanExporter",
+          "line": 44,
+          "kind": "class"
+        },
+        {
+          "name": "FileSpanExporter.__init__",
+          "line": 47,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "path"
+          ],
+          "annotations": {
+            "path": "Path"
+          }
+        },
+        {
+          "name": "FileSpanExporter.path",
+          "line": 52,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "FileSpanExporter.export",
+          "line": 55,
+          "kind": "function",
+          "parameters": [
+            "self",
+            "spans"
+          ],
+          "annotations": {
+            "spans": "Sequence[ReadableSpan]"
+          }
+        },
+        {
+          "name": "FileSpanExporter.shutdown",
+          "line": 64,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "record",
+          "line": 68,
+          "kind": "function",
+          "parameters": [
+            "span"
+          ],
+          "annotations": {
+            "span": "ReadableSpan"
+          }
+        },
+        {
+          "name": "install_file_exporter",
+          "line": 84,
+          "kind": "function",
+          "parameters": [
+            "provider",
+            "path"
+          ],
+          "annotations": {
+            "provider": "TracerProvider",
+            "path": "Path"
+          }
+        }
+      ],
+      "summary": "Opt-in JSONL span export for offline diagnostics."
+    },
+    {
       "path": "agent/src/omni/adapters/vector_files.py",
       "module": "v2-adapters",
       "version": "V2",
@@ -95125,7 +95219,7 @@
       "module": "v2-composition",
       "version": "V2",
       "python_module": "omni.composition.instance",
-      "lines": 750,
+      "lines": 760,
       "imports": [
         "omni.adapters.build_identity",
         "omni.adapters.credentials",
@@ -95145,6 +95239,7 @@
         "omni.adapters.primitives",
         "omni.adapters.process_diagnostics",
         "omni.adapters.token_counter",
+        "omni.adapters.tracing",
         "omni.adapters.workers.client",
         "omni.application.action_review",
         "omni.application.android",
@@ -95212,13 +95307,20 @@
       ],
       "symbols": [
         {
+          "name": "_span_trace_file",
+          "line": 124,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        },
+        {
           "name": "SpanMeasurement",
-          "line": 123,
+          "line": 131,
           "kind": "class"
         },
         {
           "name": "SpanMeasurement.result",
-          "line": 128,
+          "line": 136,
           "kind": "function",
           "parameters": [
             "self",
@@ -95230,26 +95332,28 @@
         },
         {
           "name": "Observation",
-          "line": 133,
+          "line": 141,
           "kind": "class"
         },
         {
           "name": "Observation.__init__",
-          "line": 134,
+          "line": 142,
           "kind": "function",
           "parameters": [
             "self",
             "metrics",
-            "clock"
+            "clock",
+            "trace_file"
           ],
           "annotations": {
             "metrics": "MetricsPort",
-            "clock": "Clock"
+            "clock": "Clock",
+            "trace_file": "Path | None"
           }
         },
         {
           "name": "Observation.context",
-          "line": 140,
+          "line": 150,
           "kind": "function",
           "parameters": [
             "self",
@@ -95259,7 +95363,7 @@
         },
         {
           "name": "Observation.span",
-          "line": 145,
+          "line": 155,
           "kind": "function",
           "parameters": [
             "self",
@@ -95271,7 +95375,7 @@
         },
         {
           "name": "_record",
-          "line": 187,
+          "line": 197,
           "kind": "function",
           "parameters": [
             "value"
@@ -95282,29 +95386,11 @@
         },
         {
           "name": "Instance",
-          "line": 193,
+          "line": 203,
           "kind": "class"
         },
         {
           "name": "Instance.database",
-          "line": 198,
-          "kind": "function",
-          "parameters": [
-            "self"
-          ],
-          "annotations": {}
-        },
-        {
-          "name": "Instance.logging",
-          "line": 203,
-          "kind": "function",
-          "parameters": [
-            "self"
-          ],
-          "annotations": {}
-        },
-        {
-          "name": "Instance.identity_files",
           "line": 208,
           "kind": "function",
           "parameters": [
@@ -95313,7 +95399,7 @@
           "annotations": {}
         },
         {
-          "name": "Instance.lifetime",
+          "name": "Instance.logging",
           "line": 213,
           "kind": "function",
           "parameters": [
@@ -95322,8 +95408,26 @@
           "annotations": {}
         },
         {
+          "name": "Instance.identity_files",
+          "line": 218,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
+          "name": "Instance.lifetime",
+          "line": 223,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
           "name": "Instance.identity_proof",
-          "line": 268,
+          "line": 278,
           "kind": "function",
           "parameters": [
             "self",
@@ -95335,7 +95439,7 @@
         },
         {
           "name": "Instance.health",
-          "line": 271,
+          "line": 281,
           "kind": "function",
           "parameters": [
             "self"
@@ -95344,7 +95448,7 @@
         },
         {
           "name": "Instance.close",
-          "line": 330,
+          "line": 340,
           "kind": "function",
           "parameters": [
             "self",
@@ -95356,7 +95460,7 @@
         },
         {
           "name": "open_instance",
-          "line": 336,
+          "line": 346,
           "kind": "function",
           "parameters": [
             "home",
