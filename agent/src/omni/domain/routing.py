@@ -181,14 +181,27 @@ def tool_window(specs: tuple[ToolSpec, ...], context_tokens: int, exposed: Seque
     return tuple(window)
 
 
+_CJK_RUN = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+")
+
+
+def _discovery_tokens(text: str) -> set[str]:
+    """Latin words plus CJK runs and bigrams; CJK has no spaces for token matching."""
+    lowered = text.casefold()
+    tokens = {token for token in re.findall(r"[a-z0-9_]+", lowered) if token.strip("_")}
+    for run in _CJK_RUN.findall(lowered):
+        tokens.add(run)
+        tokens.update(run[index : index + 2] for index in range(len(run) - 1))
+    return tokens
+
+
 def discover(specs: tuple[ToolSpec, ...], query: str, context_tokens: int) -> tuple[ToolSpec, ...]:
-    words = set(re.findall(r"[\w]+", query.casefold()))
+    words = _discovery_tokens(query)
     if not words:
         return ()
     scored: list[tuple[int, str, ToolSpec]] = []
     for spec in specs:
         name = spec.name.casefold()
-        keywords = set(re.findall(r"[^\W_]+", (name + " " + spec.description).casefold()))
+        keywords = _discovery_tokens(name + " " + spec.description)
         score = (
             100 if name == query.strip().casefold() else 5 * len(words & set(name.split("_"))) + len(words & keywords)
         )

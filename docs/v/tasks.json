@@ -760,7 +760,7 @@
    "id": "OPT-06",
    "title": "Agent 能力与对标",
    "status": "development_in_progress",
-   "next": "B002 已交付 10 个种子技能（新增 qq-messaging/bilibili-research/android-device/desktop-control/terminal-session/memory-curation/workweb-review，全部过 linter）、KERNEL-EVAL 288 job 准备、9 项 discover/tool_window/select_tools 确定性回归与 Provider 目录校验；KERNEL-EVAL tool-discovery 0/12 需授权模型复跑定位，渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
+   "next": "B002 已交付 10 个种子技能、KERNEL-EVAL 288 job 准备、9 项 discover/tool_window/select_tools 确定性回归、Provider 目录校验，以及 tool-discovery 中文支持（CJK 整段+bigram 分词，中文/混中英查询可命中工具描述；新增 2 项回归，routing 调用方 384 项通过）；KERNEL-EVAL tool-discovery 0/12 仍需授权模型复跑定位，渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "evidence/kernel-eval-prepare-2026-12-14.json",

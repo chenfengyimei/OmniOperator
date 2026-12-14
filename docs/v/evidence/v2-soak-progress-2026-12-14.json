@@ -53,12 +53,12 @@
   "manifest_sha256": "b83d554d76d8e9464cddcba9bba74f17b4f34a6cc010a8e70213b0775f0d0879"
  },
  "progress": {
-  "samples": 12,
-  "ok_samples": 12,
-  "last_sequence": 12,
+  "samples": 26,
+  "ok_samples": 26,
+  "last_sequence": 26,
   "main_rss_mb": {
    "min": 141.1,
-   "max": 145.9
+   "max": 147.6
   },
   "max_threads": 17,
   "max_descriptors": 417,

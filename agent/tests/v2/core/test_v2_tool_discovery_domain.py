@@ -24,6 +24,24 @@ def test_discover_matches_description_keywords() -> None:
     assert [spec.name for spec in found] == ["lookup_tool"]
 
 
+def test_discover_matches_chinese_bigrams() -> None:
+    specs = (
+        _spec("bilibili_search", "搜索哔哩哔哩视频并返回结果"),
+        _spec("other_tool", "Unrelated English description"),
+    )
+    found = discover(specs, "帮我搜索哔哩哔哩视频", 32768)
+    assert [spec.name for spec in found] == ["bilibili_search"]
+
+
+def test_discover_mixed_language_query() -> None:
+    specs = (
+        _spec("bilibili_search", "搜索哔哩哔哩视频并返回结果"),
+        _spec("file_lookup_tool", "Find an artifact file"),
+    )
+    found = discover(specs, "find 视频 artifact", 32768)
+    assert "file_lookup_tool" in [spec.name for spec in found]
+
+
 def test_discover_never_returns_request_mode() -> None:
     specs = (REQUEST_MODE, _spec("other_tool", "request_mode helper"))
     found = discover(specs, "request_mode", 32768)

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "cc003a05bb16f673edc6c573796c76232972ef7321f69fdc0be49e150e178066",
+  "source_sha256": "03e0c8204f0be37ec621456fabfd5e49cd1897314604de0fc3cde760754fdc00",
   "modules": [
     {
       "id": "v2-domain",
@@ -111,7 +111,7 @@
         "agent/src/omni/domain/verification_stop.py",
         "agent/src/omni/domain/visual_subagent.py"
       ],
-      "lines": 20805,
+      "lines": 20818,
       "dependencies": []
     },
     {
@@ -109983,7 +109983,7 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.routing",
-      "lines": 208,
+      "lines": 221,
       "imports": [
         "omni.domain.contracts",
         "omni.domain.metering"
@@ -110094,8 +110094,19 @@
           }
         },
         {
+          "name": "_discovery_tokens",
+          "line": 187,
+          "kind": "function",
+          "parameters": [
+            "text"
+          ],
+          "annotations": {
+            "text": "str"
+          }
+        },
+        {
           "name": "discover",
-          "line": 184,
+          "line": 197,
           "kind": "function",
           "parameters": [
             "specs",
@@ -110110,7 +110121,7 @@
         },
         {
           "name": "notice",
-          "line": 203,
+          "line": 216,
           "kind": "function",
           "parameters": [
             "mode",

@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`cc003a05bb16f673edc6c573796c76232972ef7321f69fdc0be49e150e178066`。包含 65 个职责模块、924 个源码/界面文件。
+源码指纹：`03e0c8204f0be37ec621456fabfd5e49cd1897314604de0fc3cde760754fdc00`。包含 65 个职责模块、924 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -78,7 +78,7 @@
 | [agent/src/omni/domain/repetition.py](../../../agent/src/omni/domain/repetition.py) | V2 | 70 | Conservative model-output repetition degeneration detection; pure rules, no I/O. |
 | [agent/src/omni/domain/repository_tools.py](../../../agent/src/omni/domain/repository_tools.py) | V2 | 278 | Bounded local-repository evidence for engineering tasks (DEV-02). |
 | [agent/src/omni/domain/retention.py](../../../agent/src/omni/domain/retention.py) | V2 | 101 | Execution-body retention policy; time is injected, no erasure or file operations. |
-| [agent/src/omni/domain/routing.py](../../../agent/src/omni/domain/routing.py) | V2 | 208 | Deterministic capability tiers and immutable route policy; neither permissions nor model/network calls. |
+| [agent/src/omni/domain/routing.py](../../../agent/src/omni/domain/routing.py) | V2 | 221 | Deterministic capability tiers and immutable route policy; neither permissions nor model/network calls. |
 | [agent/src/omni/domain/run_recovery.py](../../../agent/src/omni/domain/run_recovery.py) | V2 | 18 | Restart checkpoints contain identities and digests of persisted receipts. |
 | [agent/src/omni/domain/scheduling.py](../../../agent/src/omni/domain/scheduling.py) | V2 | 242 | Deterministic UTC scheduling and numeric cron rules; resolved timezone data is injected. |
 | [agent/src/omni/domain/schema_upgrade.py](../../../agent/src/omni/domain/schema_upgrade.py) | V2 | 81 | Explicit forward-only V2 schema routes bound to both immutable runtime inventories; no IO. |
