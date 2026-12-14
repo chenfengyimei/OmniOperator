@@ -193,7 +193,7 @@
 - [x] W4.2 数据库基线：`scripts/db_perf.py`（干净 HEAD 导出初始化临时 home：193 表/263 索引/354 触发器/4.62 MB/init 6.2–6.8 s/head v2_0074/integrity ok）
 - [x] W5.3 供应链：`scripts/supply_chain.py` 生成 CycloneDX 1.5 SBOM（130 包）并校验已安装 116 包与 `uv.lock` 一致；基线 `index/supply-chain.json`
 - [x] W6.3 技能种子：新增 `qq-messaging`、`bilibili-research`、`android-device`、`desktop-control`、`terminal-session`（种子 3→8，全部通过 linter 校验）
-- [x] W1 环境诊断回执：`scripts/env_probe.py` + `evidence/env-probe-2026-12-14.json`（pass 4 / unavailable 1 / env-blocked 2：WSL 与 Chromium 可用，Docker 引擎不可达，模型端点与签名证书缺失，均附复跑命令）
+- [x] W1 环境诊断回执：`scripts/env_probe.py` + `evidence/env-probe-2026-12-14.json`（pass 5 / unavailable 1 / env-blocked 2：WSL2 内核 6.18.33.2 + WSLg X11 可用、Chromium 可用，但无 systemd/logind 与桌面 portal 后端；Docker 引擎不可达，模型端点与签名证书缺失，均附复跑命令）
 - [x] W4.3 前端首屏基线：`scripts/frontend_perf.py`（干净 HEAD 实例 + Chromium：load 359–375 ms、DOM 2,358、heap 2.1 MB、0 page errors；基线 `index/frontend-baseline.json`）
 - [x] W4.6 可观测性首步：`scripts/observability_check.py` 只读审计（临时干净 HEAD 实例验证 metrics 5 键、logs 结构化字段、诊断包 3 条目且不含 owner token、安全头与 X-Request-ID；基线 `index/observability-baseline.json`）；span 导出与 metrics 趋势导出留后续批次
 - [x] W6.4 Provider 目录首步：`scripts/provider_catalog.py`（Node 导入 WorkWeb 预设，校验 9 供应商/34 模型、供应商内模型 ID 唯一、ctx>out>0、名称/base/ref 完整；`opencode-go` 复用一线模型 ID 记入 `shared_model_ids` 而非报错；基线 `index/provider-catalog.json`，digest `89851b5b…`）

@@ -81,6 +81,15 @@ def check_docker() -> dict:
     )
 
 
+WSL_DISTROS = ("UbuntuCustom", "Ubuntu", "Ubuntu-24.04", "Ubuntu-22.04", "Debian")
+WSL_DESKTOP_SCRIPT = (
+    "uname -r; "
+    "test -S /tmp/.X11-unix/X0 && echo wslg-x11 || echo no-x11; "
+    "test -d /run/systemd/system && echo systemd || echo no-systemd; "
+    "ls /usr/libexec/xdg-desktop-portal 2>/dev/null | wc -l"
+)
+
+
 def check_wsl() -> dict:
     if sys.platform != "win32":
         return check("wsl", "not-applicable", "not a Windows host", "wsl -l -v")
@@ -178,10 +187,42 @@ def check_native_service() -> dict:
     )
 
 
+def check_wsl_desktop() -> dict:
+    """Probe a WSL distro for WSLg X11 / systemd / portal prerequisites."""
+    if sys.platform != "win32":
+        return check("wsl-desktop", "not-applicable", "not a Windows host", "wsl -d <distro> -- sh -c 'uname -r'")
+    last_error = "no WSL distribution matched"
+    for distro in WSL_DISTROS:
+        code, output = run(["wsl.exe", "-d", distro, "--", "sh", "-c", WSL_DESKTOP_SCRIPT], timeout=90)
+        if code != 0:
+            last_error = output[:200]
+            continue
+        lines = [line.strip() for line in output.replace("\x00", "").splitlines() if line.strip()]
+        text = " ".join(lines)
+        kernel = lines[0] if lines else "unknown"
+        x11 = "wslg-x11" in text
+        systemd = "systemd" in text and "no-systemd" not in text
+        portal = next((line for line in lines if line.isdigit()), "0")
+        detail = (
+            f"{distro}: kernel {kernel}; WSLg X11={'yes' if x11 else 'no'}; "
+            f"systemd/logind={'yes' if systemd else 'no'}; xdg-desktop-portal entries={portal}"
+        )
+        status = "pass" if x11 else "unavailable"
+        return check(
+            "wsl-desktop",
+            status,
+            detail,
+            "formal HOST-06/07 still needs logind-managed session + portal: "
+            f"wsl -d {distro} -- bash -lc 'echo $XDG_SESSION_TYPE; ls /tmp/.X11-unix'",
+        )
+    return check("wsl-desktop", "unavailable", last_error, "wsl --install -d Ubuntu")
+
+
 CHECKS = (
     ("git", check_git),
     ("container-engine", check_docker),
     ("wsl", check_wsl),
+    ("wsl-desktop", check_wsl_desktop),
     ("browser", check_browser),
     ("model-endpoint", check_model_config),
     ("signing", check_signing),

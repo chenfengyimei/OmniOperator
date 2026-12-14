@@ -1,6 +1,6 @@
 {
  "format": "omni-env-probe-1",
- "date": "2026-12-14T10:32:45+08:00",
+ "date": "2026-12-14T11:04:57+08:00",
  "host": {
   "platform": "Windows-11-10.0.26300-SP0",
   "machine": "AMD64",
@@ -11,7 +11,7 @@
   {
    "name": "git",
    "status": "pass",
-   "detail": "HEAD af94b68a, branch opt-b001, worktree dirty",
+   "detail": "HEAD 4e6b30e8, branch opt-b001, worktree dirty",
    "repro": "git status --short --branch"
   },
   {
@@ -25,6 +25,12 @@
    "status": "pass",
    "detail": "NAME              STATE           VERSION\n\n* docker-desktop    Stopped         2\n\n  UbuntuCustom      Stopped         2",
    "repro": "wsl -l -v"
+  },
+  {
+   "name": "wsl-desktop",
+   "status": "pass",
+   "detail": "UbuntuCustom: kernel 6.18.33.2-microsoft-standard-WSL2; WSLg X11=yes; systemd/logind=no; xdg-desktop-portal entries=1",
+   "repro": "formal HOST-06/07 still needs logind-managed session + portal: wsl -d UbuntuCustom -- bash -lc 'echo $XDG_SESSION_TYPE; ls /tmp/.X11-unix'"
   },
   {
    "name": "browser",
@@ -52,7 +58,7 @@
   }
  ],
  "summary": {
-  "pass": 4,
+  "pass": 5,
   "unavailable": 1,
   "env-blocked": 2
  },

@@ -694,7 +694,7 @@
    "id": "OPT-01",
    "title": "外部平台与真实能力验收",
    "status": "development_in_progress",
-   "next": "B002 已交付环境诊断脚本与回执 evidence/env-probe-2026-12-14.json：git/WSL/Chromium/Windows 服务管理可用，Docker 引擎不可达、模型端点与签名证书缺失，均附复跑命令。可继续尝试 WSL Ubuntu 的 Linux 桌面/portal 用例；干净 Windows 系统服务、原生 Linux、容器、真实账号/设备与签名仍缺外部条件，缺项保持 env-blocked。",
+   "next": "B002 环境诊断续：env_probe 新增 wsl-desktop 探测——UbuntuCustom WSL2 内核 6.18.33.2、WSLg X11 socket 可用，但无 systemd/logind 与桌面 portal 后端，正式 HOST-06/07 验收仍阻塞；Docker 引擎不可达、模型端点与签名证书缺失。可继续尝试在 WSL 内安装 Linux 依赖后跑 accept_linux_desktop/portal，其余缺项保持 env-blocked。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "evidence/env-probe-2026-12-14.json"

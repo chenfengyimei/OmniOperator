@@ -28,6 +28,7 @@ def test_check_registry_has_expected_probes() -> None:
         "git",
         "container-engine",
         "wsl",
+        "wsl-desktop",
         "browser",
         "model-endpoint",
         "signing",
