@@ -52,6 +52,7 @@ FAST = (
     "agent/tests/test_type_coverage.py",
     "agent/tests/test_dr_drill.py",
     "agent/tests/test_spans_check.py",
+    "agent/tests/test_metrics_trend.py",
     "agent/tests/v2/core/test_v2_tracing_file.py",
     "agent/tests/test_frontend_perf.py",
     "agent/tests/v2/core/test_v2_architecture.py",

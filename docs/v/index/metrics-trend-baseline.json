@@ -1,0 +1,42 @@
+{
+ "format": "omni-metrics-trend-1",
+ "summary": {
+  "sample_count": 8,
+  "series_keys": [
+   "database_read/ok",
+   "database_write/ok",
+   "request/ok"
+  ],
+  "monotonic": true,
+  "max_delta": 21,
+  "request_growth": 14,
+  "dropped": 0,
+  "problems": []
+ },
+ "samples": [
+  {
+   "index": 6,
+   "status": 200,
+   "dropped": 0,
+   "series_count": 3,
+   "total": 264,
+   "counters": {
+    "database_read/ok": 119,
+    "database_write/ok": 131,
+    "request/ok": 14
+   }
+  },
+  {
+   "index": 7,
+   "status": 200,
+   "dropped": 0,
+   "series_count": 3,
+   "total": 302,
+   "counters": {
+    "database_read/ok": 136,
+    "database_write/ok": 150,
+    "request/ok": 16
+   }
+  }
+ ]
+}

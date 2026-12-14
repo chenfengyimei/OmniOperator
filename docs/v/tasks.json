@@ -731,14 +731,15 @@
    "id": "OPT-04",
    "title": "性能、容量与可观测性",
    "status": "development_in_progress",
-   "next": "B002 已交付数据库基线（含 EXPLAIN 索引门）、前端首屏基线、可观测性只读审计、8 轮启停资源回收基线、以及显式选择加入的 JSONL span 导出（OMNI_TRACE_FILE；allowlist 属性、无提示词/凭据；scripts/spans_check.py 校验 agent.turn span 与 canary 不泄漏）；metrics 趋势导出、OWA 并发成本与全量长跑资源采样待续。",
+   "next": "B002 已交付数据库基线（含 EXPLAIN 索引门）、前端首屏基线、可观测性只读审计、8 轮启停资源回收基线、JSONL span 导出（OMNI_TRACE_FILE，allowlist 属性、无提示词/凭据）与 metrics 趋势门（8 样本单调、request 每样本增长、dropped=0；基线 index/metrics-trend-baseline.json）；OWA 并发成本与全量长跑资源采样待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/db-baseline.json",
     "index/frontend-baseline.json",
     "index/observability-baseline.json",
     "index/resource-baseline.json",
-    "index/spans-baseline.json"
+    "index/spans-baseline.json",
+    "index/metrics-trend-baseline.json"
    ]
   },
   {
