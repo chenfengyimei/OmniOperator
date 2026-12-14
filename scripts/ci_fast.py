@@ -40,6 +40,7 @@ FAST_TESTS = (
     "agent/tests/test_coverage_full.py",
     "agent/tests/test_suite_speed.py",
     "agent/tests/test_resource_soak.py",
+    "agent/tests/test_type_coverage.py",
     "agent/tests/test_frontend_perf.py",
     "agent/tests/v2/core/test_v2_architecture.py",
     "agent/tests/v2/core/test_v2_tool_discovery_domain.py",
@@ -64,6 +65,7 @@ def build_steps(python: str, skip_pyright: bool = False) -> list[dict]:
         },
         {"name": "suite-speed", "argv": [python, "scripts/suite_speed.py", "--check"]},
         {"name": "resource-baseline", "argv": [python, "scripts/resource_soak.py", "--check", "--no-run"]},
+        {"name": "type-coverage", "argv": [python, "scripts/type_coverage.py", "--check"]},
         {"name": "project-index", "argv": [python, "scripts/project_index.py", "--check"]},
         {"name": "ruff-check", "argv": [python, "-m", "ruff", "check", "agent/src/omni"]},
         {

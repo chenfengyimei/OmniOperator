@@ -1,0 +1,65 @@
+{
+ "schema": 1,
+ "config": {
+  "path": "pyrightconfig.strict.json",
+  "sha256": "11e4fea59ab679945753515bf8889614593b2bcf16eb665e757947f6f5d54812"
+ },
+ "source_files": 848,
+ "strict_files": 522,
+ "percent": 61.56,
+ "missing_files": [],
+ "by_directory": {
+  "tools": {
+   "uncovered": 88,
+   "total": 88
+  },
+  "channels": {
+   "uncovered": 44,
+   "total": 44
+  },
+  "system": {
+   "uncovered": 41,
+   "total": 41
+  },
+  "memory": {
+   "uncovered": 40,
+   "total": 40
+  },
+  "adapters": {
+   "uncovered": 39,
+   "total": 373
+  },
+  "core": {
+   "uncovered": 16,
+   "total": 16
+  },
+  "plugins": {
+   "uncovered": 12,
+   "total": 12
+  },
+  "application": {
+   "uncovered": 11,
+   "total": 71
+  },
+  "domain": {
+   "uncovered": 11,
+   "total": 93
+  },
+  "llm": {
+   "uncovered": 7,
+   "total": 7
+  },
+  "safety": {
+   "uncovered": 7,
+   "total": 7
+  },
+  "composition": {
+   "uncovered": 6,
+   "total": 52
+  },
+  "(root)": {
+   "uncovered": 4,
+   "total": 4
+  }
+ }
+}

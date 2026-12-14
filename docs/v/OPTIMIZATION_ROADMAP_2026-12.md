@@ -172,7 +172,7 @@
 | 192 台账 env-blocked | 30 | 30 | ≤10 | ≤5 | `release-ledger-*.csv` |
 | 分段全量时长（4 worker） | ~76 分钟 | ≤76 | ≤45 | ≤40 | JUnit 起止 |
 | flaky 率 | 历史单份 4/9,495；UI+OWA 3×112 全过/0 flaky | 修 top 3 | <1% | <0.5% | `flake_report.py` |
-| 严格 Pyright 文件 | 522 | 522 | 700 | 849 | `pyrightconfig.strict.json` |
+| 严格 Pyright 文件 | 522/848（61.56%） | 522 | 700 | 849 | `pyrightconfig.strict.json` |
 | >2,000 行文件 | 2（schema/engine） | 2 | 0（例外登记） | 0 | `code_health.py` |
 | 进程就绪 p50（spawn→ready） | 2,156 ms | ≤2,500 | ≤2,000 | ≤1,500 | `perf_gate.py` |
 | health p95 / 首字节 p95 | 16 / 31 ms | ≤50 / ≤100 | ≤40 / ≤80 | ≤30 / ≤60 | `perf_gate.py` |
@@ -207,6 +207,7 @@
 - [x] W2.6 套件耗时画像：`scripts/suite_speed.py` 从全量 JUnit 生成 `index/suite-speed.json`——9,617 项、逐项累计 19,567 秒（≈5.4 小时串行）、4 worker 墙钟 4,986.5 秒；分组 v2/ui 7,347 秒（37.5%）、v2/core 4,038 秒、integrations 2,154 秒、http 2,047 秒、top-level 1,731 秒、platforms 1,004 秒、operations 1,241 秒；最慢单测 88.6 秒（history pages export/erasure），UI「summary/erasure」8 个视口/主题组合各 70–76 秒；`--check` 拒绝 >240 秒单测与超过基线 150% 的整轮时长
 - [x] W2.5 干净 worktree 全量复核：`D:/xm/omni-clean`（44c06291）4 worker 9,617 项/5,211.3 秒/6 失败/28 跳过，overall 85.63%、core 90.43%，与共享脏树基线一致（差异 <0.01pp）；6 失败：3 项 UI 负载 flaky（串行通过）、2 项为跨工作树生成物基线差异（doc-metrics/supply-chain，主工作树通过）、1 项 Windows UIA 环境；0 项归因已提交 HEAD，回执已并入 `evidence/coverage-full-2026-12-14.json`
 - [x] W4.5 资源回收：`scripts/resource_soak.py` 8 轮启停干净 HEAD 实例，记录 RSS/句柄/线程、就绪与停止时间、端口释放；基线 `index/resource-baseline.json`（RSS -11.9 MB、句柄 +8、线程 0、就绪最慢 5.9 秒、端口全部释放、停止最慢 312 ms）；`--check --no-run` 进快车道，阈值 RSS≤40 MB、句柄≤20、线程≤10、就绪≤6 秒
+- [x] W3.6 严格类型覆盖清单：`scripts/type_coverage.py` 解析 strict include 与跟踪源码，基线 `index/type-coverage.json`——**522/848 文件（61.56%）**；未覆盖集中 tools 88/88、channels 44/44、system 41/41、memory 40/40、adapters 39/373、core 16/16；ratchet 拒绝文件数/百分比回退与 include 指向缺失文件，已进快车道；扩到 700/849 仍需逐模块补类型（待索引解冻后）
 - [x] W5.3 依赖漏洞审计（网络取证）：`pip-audit 2.10.1` 审计 runtime+dev 导出，41 漏洞/2 包 → 升级 OpenTelemetry 1.45.1→1.45.2（api/sdk/semconv）后 40 漏洞/1 包；剩余 `filelock 3.32.7` 40 项因 `litellm==1.106.4` 要求 `<4.0` 无法安装修复版，登记为已接受风险并留上游升级/override-dependencies 决策；回执 `evidence/dependency-audit-2026-12-14.json`
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复
 - [x] W2.7 OpenAPI 契约快照：250 paths / 308 operations、指纹 `55a4964c…`、`info.version=2.0.0-alpha`、10 条关键路径；任何增删改需同步 WorkWeb API 映射与本快照

@@ -719,10 +719,11 @@
    "id": "OPT-03",
    "title": "架构与代码健康",
    "status": "development_in_progress",
-   "next": "B002 已交付代码健康 ratchet（scripts/code_health.py + 基线 index/code-health.json，schema.py/engine.py 冻结例外、11 个 >300 行函数冻结、0 TODO）与干净 worktree 探测（evidence/clean-worktree-probe-2026-12-14.json：主 venv + PYTHONPATH 可跑测试，但 HEAD 干净检出 project_index 过期，源于 1.0.0 发布提交改版本未再生索引）；schema/engine/ports/repository 拆分、strict 700 文件与 V1 冻结待他人提交后统一再生索引再并入。",
+   "next": "B002 已交付代码健康 ratchet、干净 worktree 探测与严格类型覆盖清单（index/type-coverage.json：522/848 文件 61.56%，未覆盖集中 tools 88、channels 44、system 41、memory 40、adapters 39、core 16）；schema/engine/ports/repository 拆分、strict 扩到 700/849、V1 冻结与索引统一再生待他人提交后继续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/code-health.json",
+    "index/type-coverage.json",
     "evidence/clean-worktree-probe-2026-12-14.json"
    ]
   },

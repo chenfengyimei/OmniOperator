@@ -132,6 +132,10 @@ uv run --no-sync python scripts/suite_speed.py --check
 uv run --no-sync python scripts/resource_soak.py --write
 uv run --no-sync python scripts/resource_soak.py --check
 
+# strict 类型覆盖清单与 ratchet（不改代码；基线 index/type-coverage.json）
+uv run --no-sync python scripts/type_coverage.py --write
+uv run --no-sync python scripts/type_coverage.py --check
+
 # 依赖漏洞审计（需联网；发布检查清单项，不在离线快车道）
 uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt
 uvx pip-audit -r output/requirements-audit.txt -f json -o output/pip-audit.json
