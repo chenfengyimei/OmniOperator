@@ -2,7 +2,7 @@
  "schema": 1,
  "lock": {
   "path": "uv.lock",
-  "sha256": "f93dca9150548a9f6b1b02cc02cda3d0f1d6ad3e3358a6319c160d0fb667eefa",
+  "sha256": "7d341a0d451d4b2eeff4145314be85e499aa0d0e5d43ee11faefde1dc912b63c",
   "packages": 132
  },
  "project": {

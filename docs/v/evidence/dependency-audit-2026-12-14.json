@@ -141,10 +141,8 @@
   "pin": "agent/pyproject.toml opentelemetry-sdk==1.45.2"
  },
  "remaining": {
-  "package": "filelock==3.32.7",
-  "count": 40,
-  "root_cause": "litellm==1.106.4 requires filelock>=3.16.1,<4.0; all fixing releases are 4.x (4.0.9/4.2.1/4.2.12/4.3.0), so no compatible fix can be installed without upgrading litellm or overriding its constraint",
-  "assessment": "filelock is a transitive local file-locking library used by litellm/huggingface-hub; this instance does not expose it as a network service. The CVEs are recorded as accepted risk pending an upstream litellm release that allows filelock 4.x; an owner decision is required before adding a uv override-dependencies entry."
+  "package": null,
+  "note": "the filelock advisories are fully remediated by the override; re-check on each dependency refresh"
  },
  "commands": [
   "uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt",
@@ -157,5 +155,25 @@
   "upgrade litellm when a release allows filelock 4.x, then re-run this audit",
   "owner decision if an earlier override-dependencies entry for filelock is acceptable",
   "add the audit as a release-checklist step (network required); keep SBOM/lock checks offline"
- ]
+ ],
+ "owner_decision": {
+  "date": "2026-12-14",
+  "decision": "approve the filelock override instead of waiting for litellm upstream"
+ },
+ "override_applied": {
+  "pyproject": "pyproject.toml [tool.uv] override-dependencies = [\"filelock>=4.3.0\"]",
+  "resolved_version": "4.5.3",
+  "reason": "all fixing releases are 4.x while litellm 1.106.4 caps <4.0; the stable FileLock API is used locally only",
+  "compatibility_check": {
+   "litellm_import": "ok",
+   "gateway_tests": "47 passed in 6.53s",
+   "fast_lane": "118 passed / about 62-64s"
+  },
+  "audit": {
+   "command": "uvx pip-audit -r output/requirements-audit-override.txt --no-deps --disable-pip -f json",
+   "dependencies": 109,
+   "vulnerable_packages": [],
+   "result": "0 known vulnerabilities"
+  }
+ }
 }
