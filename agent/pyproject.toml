@@ -32,7 +32,7 @@ dependencies = [
     "keyring>=25,<26",
     "cryptography>=50,<51",
     "psutil>=6,<8",
-    "opentelemetry-sdk==1.45.1",
+    "opentelemetry-sdk==1.45.2",
     "jsonschema>=4.23,<5",
     "tzdata>=2026.6",
     "uvicorn>=0.54.0",

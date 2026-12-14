@@ -1,0 +1,161 @@
+{
+ "format": "omni-dependency-audit-1",
+ "date": "2026-12-14",
+ "tool": "pip-audit 2.10.1 (uvx, network required; not part of the offline fast lane)",
+ "scope": "uv export --frozen --no-emit-workspace (runtime + dev dependencies, workspace package excluded)",
+ "before": {
+  "requirements_sha256": "9fbbe75eb9a7dc9f33d7a882dacd701cb49d2c4906108a391467e5b8552b8267",
+  "vulnerable_packages": [
+   {
+    "package": "filelock",
+    "version": "3.32.7",
+    "count": 40,
+    "ids": [
+     "CVE-2026-112907",
+     "CVE-2026-112908",
+     "CVE-2026-112909",
+     "CVE-2026-112910",
+     "CVE-2026-112911",
+     "CVE-2026-112912",
+     "CVE-2026-112913",
+     "CVE-2026-112915",
+     "CVE-2026-112935",
+     "CVE-2026-112936",
+     "CVE-2026-112938",
+     "CVE-2026-112939",
+     "CVE-2026-112940",
+     "CVE-2026-144333",
+     "CVE-2026-144334",
+     "CVE-2026-144335",
+     "CVE-2026-144336",
+     "CVE-2026-144338",
+     "CVE-2026-144339",
+     "CVE-2026-144340",
+     "CVE-2026-144342",
+     "CVE-2026-144352",
+     "CVE-2026-144353",
+     "CVE-2026-144381",
+     "CVE-2026-144382",
+     "CVE-2026-144383",
+     "CVE-2026-144384",
+     "CVE-2026-144385",
+     "CVE-2026-144386",
+     "CVE-2026-144387",
+     "CVE-2026-144388",
+     "CVE-2026-144389",
+     "CVE-2026-144391",
+     "CVE-2026-144392",
+     "CVE-2026-144393",
+     "CVE-2026-144394",
+     "CVE-2026-144395",
+     "CVE-2026-144403",
+     "CVE-2026-144404",
+     "CVE-2026-144405"
+    ],
+    "fix_versions": [
+     "4.0.9",
+     "4.2.1",
+     "4.2.12",
+     "4.3.0"
+    ]
+   },
+   {
+    "package": "opentelemetry-api",
+    "version": "1.45.1",
+    "count": 1,
+    "ids": [
+     "CVE-2026-126360"
+    ],
+    "fix_versions": [
+     "1.45.2"
+    ]
+   }
+  ],
+  "total": 41
+ },
+ "after": {
+  "requirements_sha256": "7bcd893841b90938d143b04d1721a93fa19b36ad646def3bef0e27b0708f3dde",
+  "vulnerable_packages": [
+   {
+    "package": "filelock",
+    "version": "3.32.7",
+    "count": 40,
+    "ids": [
+     "CVE-2026-112907",
+     "CVE-2026-112908",
+     "CVE-2026-112909",
+     "CVE-2026-112910",
+     "CVE-2026-112911",
+     "CVE-2026-112912",
+     "CVE-2026-112913",
+     "CVE-2026-112915",
+     "CVE-2026-112935",
+     "CVE-2026-112936",
+     "CVE-2026-112938",
+     "CVE-2026-112939",
+     "CVE-2026-112940",
+     "CVE-2026-144333",
+     "CVE-2026-144334",
+     "CVE-2026-144335",
+     "CVE-2026-144336",
+     "CVE-2026-144338",
+     "CVE-2026-144339",
+     "CVE-2026-144340",
+     "CVE-2026-144342",
+     "CVE-2026-144352",
+     "CVE-2026-144353",
+     "CVE-2026-144381",
+     "CVE-2026-144382",
+     "CVE-2026-144383",
+     "CVE-2026-144384",
+     "CVE-2026-144385",
+     "CVE-2026-144386",
+     "CVE-2026-144387",
+     "CVE-2026-144388",
+     "CVE-2026-144389",
+     "CVE-2026-144391",
+     "CVE-2026-144392",
+     "CVE-2026-144393",
+     "CVE-2026-144394",
+     "CVE-2026-144395",
+     "CVE-2026-144403",
+     "CVE-2026-144404",
+     "CVE-2026-144405"
+    ],
+    "fix_versions": [
+     "4.0.9",
+     "4.2.1",
+     "4.2.12",
+     "4.3.0"
+    ]
+   }
+  ],
+  "total": 40
+ },
+ "action": {
+  "upgraded": {
+   "opentelemetry-sdk": "1.45.1 -> 1.45.2",
+   "opentelemetry-api": "1.45.1 -> 1.45.2",
+   "opentelemetry-semantic-conventions": "0.66b1 -> 0.66b2"
+  },
+  "pin": "agent/pyproject.toml opentelemetry-sdk==1.45.2"
+ },
+ "remaining": {
+  "package": "filelock==3.32.7",
+  "count": 40,
+  "root_cause": "litellm==1.106.4 requires filelock>=3.16.1,<4.0; all fixing releases are 4.x (4.0.9/4.2.1/4.2.12/4.3.0), so no compatible fix can be installed without upgrading litellm or overriding its constraint",
+  "assessment": "filelock is a transitive local file-locking library used by litellm/huggingface-hub; this instance does not expose it as a network service. The CVEs are recorded as accepted risk pending an upstream litellm release that allows filelock 4.x; an owner decision is required before adding a uv override-dependencies entry."
+ },
+ "commands": [
+  "uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt",
+  "uvx pip-audit -r output/requirements-audit.txt -f json -o output/pip-audit.json",
+  "uv lock --upgrade-package filelock --upgrade-package opentelemetry-sdk (filelock capped by litellm)",
+  "uv lock --upgrade-package opentelemetry-sdk && uv sync --frozen",
+  "uvx pip-audit -r output/requirements-audit-after.txt -f json -o output/pip-audit-after.json"
+ ],
+ "follow_ups": [
+  "upgrade litellm when a release allows filelock 4.x, then re-run this audit",
+  "owner decision if an earlier override-dependencies entry for filelock is acceptable",
+  "add the audit as a release-checklist step (network required); keep SBOM/lock checks offline"
+ ]
+}

@@ -120,6 +120,10 @@ uv run --no-sync python scripts/ui_audit.py --check
 # 覆盖率基线：固定 7 个代表性离线测试文件 + branch 覆盖 agent/src/omni（约 3 分钟）
 uv run --no-sync python scripts/coverage_report.py --write
 uv run --no-sync python scripts/coverage_report.py --check
+
+# 依赖漏洞审计（需联网；发布检查清单项，不在离线快车道）
+uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt
+uvx pip-audit -r output/requirements-audit.txt -f json -o output/pip-audit.json
 ```
 
 数据库基线还包含 5 类代表查询的 `EXPLAIN QUERY PLAN` 索引检查（sessions/messages/runs/model_calls/settings），`db_perf.py --check` 会拒绝全表扫描；密钥扫描覆盖 `agent/src`、`scripts`、`WorkWeb/ui`、`config`、`deploy`，报告不含完整密钥。

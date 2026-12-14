@@ -738,11 +738,12 @@
    "id": "OPT-05",
    "title": "安全与可靠性",
    "status": "development_in_progress",
-   "next": "B002 已交付供应链 SBOM 与锁一致性、V2 HTTP 边界负向测试 6 项、工作树密钥扫描门（scripts/secret_scan.py：1,023 文件、8 条规则、0 findings，基线 index/secret-scan.json，manual_d36_acceptance.py 的合成 canary 登记 allowlist）；依赖审计工具离线缺失、签名/公证与混沌/灾备待续。",
+   "next": "B002 已交付供应链 SBOM 与锁一致性、V2 HTTP 边界负向测试、工作树密钥扫描门、依赖漏洞审计（pip-audit：41→40，OpenTelemetry 1.45.2 修复；filelock 3.32.7 的 40 项因 litellm<4.0 上限无法安装修复版，已登记接受风险与上游跟踪，回执 evidence/dependency-audit-2026-12-14.json）；签名/公证、混沌/灾备与 owner 对 filelock override 的决策待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/supply-chain.json",
-    "index/secret-scan.json"
+    "index/secret-scan.json",
+    "evidence/dependency-audit-2026-12-14.json"
    ]
   },
   {

@@ -202,6 +202,7 @@
 - [x] W7.2/W7.4 自动化部分：`scripts/ui_audit.py` 在干净 HEAD 实例上跑 4 视口 × 3 主题（1440/1024/760/390 × dark/light/celadon），检查横向溢出、可访问名称、图片 alt、未捕获 pageerror；基线 `index/ui-audit-baseline.json`（12 组合、0 问题），截图为本机 `output/`；真机读屏与像素级视觉回归仍待外部条件
 - [x] 基础设施探测：干净 worktree（`D:/xm/omni-clean`）用主 `.venv` + `PYTHONPATH` 可正确导入并跑测试；同时发现 HEAD 干净检出 `project_index --check` 过期（1.0.0 发布提交改版本号未再生索引），回执 `evidence/clean-worktree-probe-2026-12-14.json`；agent/src 改动待他人提交统一再生索引后再并入
 - [x] W2.5 覆盖率基线（范围化）：新增 dev 依赖 `coverage 7.18.0` 与 `scripts/coverage_report.py`，固定 7 个代表性离线测试文件 + branch 覆盖 `agent/src/omni`；基线 `index/coverage-baseline.json` 当前 **18.92%（20,495/92,847 行，849 文件）**，`--check` 重跑约 184 秒并拒绝 >1pp 回退；top missing 为 workers/main.py、memory/skills.py 等；全量套件覆盖率与 core ≥80% 目标待后续轮次
+- [x] W5.3 依赖漏洞审计（网络取证）：`pip-audit 2.10.1` 审计 runtime+dev 导出，41 漏洞/2 包 → 升级 OpenTelemetry 1.45.1→1.45.2（api/sdk/semconv）后 40 漏洞/1 包；剩余 `filelock 3.32.7` 40 项因 `litellm==1.106.4` 要求 `<4.0` 无法安装修复版，登记为已接受风险并留上游升级/override-dependencies 决策；回执 `evidence/dependency-audit-2026-12-14.json`
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复
 - [x] W2.7 OpenAPI 契约快照：250 paths / 308 operations、指纹 `55a4964c…`、`info.version=2.0.0-alpha`、10 条关键路径；任何增删改需同步 WorkWeb API 映射与本快照
 - [x] W5.5 V2 HTTP 边界负向测试：跨源读写拒绝且无副作用、`null` Origin 拒绝、同源允许、未认证关联错误、CSP/nosniff/no-store 安全头、未知路由不泄漏内部细节（6 项）
