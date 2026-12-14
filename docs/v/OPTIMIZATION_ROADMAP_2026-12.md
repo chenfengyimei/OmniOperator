@@ -200,6 +200,7 @@
 - [x] W4.2 查询级索引门：`db_perf.py` 对 sessions/messages/runs/model_calls/settings 五类代表查询做 `EXPLAIN QUERY PLAN`，拒绝全表扫描与缺失索引（基线 `index/db-baseline.json`）
 - [x] W5.4 密钥扫描门：`scripts/secret_scan.py` 扫描 1,023 个跟踪代码/配置文件、8 条高信号规则（私钥/AWS/OpenAI/GitHub/Slack/Google/B站 Cookie），报告只含前缀、0 findings，命中基线 `index/secret-scan.json`；合成 canary 文件登记 allowlist
 - [x] W7.2/W7.4 自动化部分：`scripts/ui_audit.py` 在干净 HEAD 实例上跑 4 视口 × 3 主题（1440/1024/760/390 × dark/light/celadon），检查横向溢出、可访问名称、图片 alt、未捕获 pageerror；基线 `index/ui-audit-baseline.json`（12 组合、0 问题），截图为本机 `output/`；真机读屏与像素级视觉回归仍待外部条件
+- [x] 基础设施探测：干净 worktree（`D:/xm/omni-clean`）用主 `.venv` + `PYTHONPATH` 可正确导入并跑测试；同时发现 HEAD 干净检出 `project_index --check` 过期（1.0.0 发布提交改版本号未再生索引），回执 `evidence/clean-worktree-probe-2026-12-14.json`；agent/src 改动待他人提交统一再生索引后再并入
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复
 - [x] W2.7 OpenAPI 契约快照：250 paths / 308 operations、指纹 `55a4964c…`、`info.version=2.0.0-alpha`、10 条关键路径；任何增删改需同步 WorkWeb API 映射与本快照
 - [x] W5.5 V2 HTTP 边界负向测试：跨源读写拒绝且无副作用、`null` Origin 拒绝、同源允许、未认证关联错误、CSP/nosniff/no-store 安全头、未知路由不泄漏内部细节（6 项）

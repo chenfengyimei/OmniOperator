@@ -1,0 +1,25 @@
+{
+ "format": "omni-clean-worktree-probe-1",
+ "date": "2026-12-14",
+ "purpose": "verify that a clean worktree plus the main .venv and PYTHONPATH can run tests for agent/src changes while another session's uncommitted v0075/approval-mode work stays in the main worktree",
+ "worktree": "D:/xm/omni-clean (branch clean-probe, from 21eb3133)",
+ "procedure": [
+  "git worktree add D:/xm/omni-clean -b clean-probe HEAD",
+  "set UV_PROJECT_ENVIRONMENT=D:/xm/OmniOperator/.venv",
+  "set PYTHONPATH=D:/xm/omni-clean/agent/src"
+ ],
+ "results": {
+  "import_resolves_to_clean_tree": true,
+  "package_version": "1.0.0",
+  "targeted_tests": {
+   "agent/tests/test_task_status.py": "9 passed in 0.25s"
+  },
+  "project_index_check": "stale: MODULES.md, project.json",
+  "doc_metrics_check": "stale: docs/v/index/doc-metrics.json"
+ },
+ "finding": "HEAD itself is not index-clean: the 1.0.0 release commit changed agent/src/omni/__init__.py (__version__) without regenerating docs/v/index, so a clean checkout reports project_index --check stale. The main worktree passes only because another session's uncommitted index regeneration matches its dirty tree. Regenerating the index in the clean worktree would conflict with that session's modified index files, so agent/src changes stay out of opt-b001 until the session commits (or the owner approves taking over the index).",
+ "next": [
+  "after the approval-mode source is committed, regenerate docs/v/index from a clean HEAD and commit once",
+  "then use the clean worktree for W4.4/W4.6/W6.5 source changes and re-run the fast lane there"
+ ]
+}

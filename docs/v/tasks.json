@@ -713,10 +713,13 @@
   {
    "id": "OPT-03",
    "title": "架构与代码健康",
-   "status": "planned",
-   "next": "schema.py/engine.py/ports.py/repository.py 按域拆分；文件/函数/复杂度 ratchet；V1 冻结与 2.0 移除门；strict Pyright 522→849；API 版本与弃用政策。",
+   "status": "development_in_progress",
+   "next": "B002 已交付代码健康 ratchet（scripts/code_health.py + 基线 index/code-health.json，schema.py/engine.py 冻结例外、11 个 >300 行函数冻结、0 TODO）与干净 worktree 探测（evidence/clean-worktree-probe-2026-12-14.json：主 venv + PYTHONPATH 可跑测试，但 HEAD 干净检出 project_index 过期，源于 1.0.0 发布提交改版本未再生索引）；schema/engine/ports/repository 拆分、strict 700 文件与 V1 冻结待他人提交后统一再生索引再并入。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
-   "evidence": []
+   "evidence": [
+    "index/code-health.json",
+    "evidence/clean-worktree-probe-2026-12-14.json"
+   ]
   },
   {
    "id": "OPT-04",
