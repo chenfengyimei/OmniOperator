@@ -107,6 +107,9 @@ uv run --no-sync python scripts/observability_check.py --check
 
 # OpenAPI 契约快照（250 paths/308 ops/指纹）：改接口必须同步本测试与 WorkWeb API 映射
 uv run --no-sync pytest -q -n 0 agent/tests/v2/http/test_v2_openapi_contract.py
+
+# Provider/模型预设目录（Node 导入 WorkWeb 预设；基线 index/provider-catalog.json）
+uv run --no-sync python scripts/provider_catalog.py --check
 ```
 
 生成物基线：`docs/v/index/db-baseline.json`、`docs/v/index/supply-chain.json` 随源码/依赖变化重跑 `--write`；`test_tiers.py --check` 要求每个测试文件恰好归入一层（新增 `v2/` 子目录未登记时会失败）。覆盖率基线依赖 `coverage` 开发依赖；当前离线环境无缓存，需联网执行 `uv add --dev coverage` 后再跑 `scripts/coverage_report.py`（待交付）。

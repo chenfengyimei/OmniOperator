@@ -744,10 +744,11 @@
    "id": "OPT-06",
    "title": "Agent 能力与对标",
    "status": "development_in_progress",
-   "next": "B002 已交付 5 个种子技能（3→8）与 KERNEL-EVAL 288 job 准备，并补 9 项 discover/tool_window/select_tools 确定性边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需授权模型带计量复跑定位，provider 目录、渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
+   "next": "B002 已交付 5 个种子技能（3→8）、KERNEL-EVAL 288 job 准备、9 项 discover/tool_window/select_tools 确定性回归，以及 Provider 目录校验（9 供应商/34 模型、供应商内 ID 唯一、opencode-go 复用一线模型 ID 记入 shared_model_ids；基线 index/provider-catalog.json，digest 89851b5b…）；KERNEL-EVAL tool-discovery 0/12 需授权模型复跑定位，渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
-    "evidence/kernel-eval-prepare-2026-12-14.json"
+    "evidence/kernel-eval-prepare-2026-12-14.json",
+    "index/provider-catalog.json"
    ]
   },
   {

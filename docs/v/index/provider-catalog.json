@@ -1,0 +1,26 @@
+{
+ "schema": 1,
+ "catalog": "WorkWeb\\ui\\panels\\model-presets.js",
+ "providers": 9,
+ "models": 34,
+ "digest": "89851b5b14e49eed3aef5aa5262d518627c92eb67b8396a0de12a1864ed9f2de",
+ "issues": [],
+ "shared_model_ids": [
+  "openai/glm-5.3",
+  "openai/glm-5.3-flash",
+  "openai/gpt-6-luna",
+  "openai/kimi-k3.1-pro",
+  "openai/qwen3.8-flash"
+ ],
+ "provider_ids": [
+  "openai",
+  "anthropic",
+  "dashscope",
+  "deepseek",
+  "moonshot",
+  "zhipu",
+  "gemini",
+  "opencode-go",
+  "custom"
+ ]
+}
