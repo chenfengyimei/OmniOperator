@@ -69,10 +69,22 @@
   "ui_content_included": false,
   "local_output": "output/omni-linux-accept/evidence.json (gitignored raw sample)"
  },
- "finding": "Linux install, CLI and instance init work on WSL2 and WSLg X11 is reachable, but formal HOST-06/07 acceptance still returns desktop_session_unverified: the WSLg session has no logind/XDG session and screen capture/foreground control adapters are not implemented for this path. Dependencies were installed after the first sample (which reported desktop_dependency_missing), proving the sandbox prerequisites separately.",
+ "finding": "Linux install, CLI and instance init work on WSL2 and WSLg X11 is reachable, but formal HOST-06/07 acceptance still returns desktop_session_unverified: the WSLg session has no logind/XDG session and screen capture/foreground control adapters are not implemented for this path. Dependencies were installed after the first sample (which reported desktop_dependency_missing), proving the sandbox prerequisites separately. Portal prerequisites were also installed (xdg-desktop-portal 1.18.4 + gtk backend) and the portal sample still returns desktop_session_unverified because the WSLg session has no logind/XDG user session; pixels were not read and no PipeWire fd was opened (cleanup verified).",
  "next": [
   "run the same script in a real logind-managed X11/Wayland session with xdg-desktop-portal",
   "record session type, consent/deny/revoke lifecycle and window capture receipts there",
   "keep WSLg results as transport/prerequisite evidence only, never as platform acceptance"
- ]
+ ],
+ "portal_sample": {
+  "install": "apt-get install xdg-desktop-portal xdg-desktop-portal-gtk (1.18.4 + gtk backend binaries present)",
+  "user_systemd": "offline (no logind/XDG session)",
+  "script": "agent/scripts/accept_linux_portal.py",
+  "command": "DISPLAY=:0 xmessage fixture + --consent-window-share --capture-window",
+  "status": "failed",
+  "error_code": "desktop_session_unverified",
+  "pixels_read": false,
+  "pipewire_fd_opened": false,
+  "cleanup_verified": true,
+  "local_output": "output/omni-linux-portal/evidence.json (gitignored raw sample)"
+ }
 }
