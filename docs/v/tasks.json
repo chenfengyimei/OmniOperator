@@ -730,12 +730,13 @@
    "id": "OPT-04",
    "title": "性能、容量与可观测性",
    "status": "development_in_progress",
-   "next": "B002 已交付数据库基线（index/db-baseline.json，含 sessions/messages/runs/model_calls/settings 五类 EXPLAIN QUERY PLAN 索引检查，拒绝全表扫描）、前端首屏基线、可观测性只读审计；span 导出、metrics 趋势导出、OWA 并发成本与资源回收待续。",
+   "next": "B002 已交付数据库基线（含 5 类 EXPLAIN QUERY PLAN）、前端首屏基线、可观测性只读审计、8 轮启停资源回收基线（index/resource-baseline.json：RSS -11.9 MB、句柄 +8、线程 0、就绪最慢 5.9 秒、端口全部释放，阈值 RSS≤40 MB/句柄≤20/线程≤10/就绪≤6 秒）；spans 导出、metrics 趋势导出、OWA 并发成本与全量长跑资源采样待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/db-baseline.json",
     "index/frontend-baseline.json",
-    "index/observability-baseline.json"
+    "index/observability-baseline.json",
+    "index/resource-baseline.json"
    ]
   },
   {

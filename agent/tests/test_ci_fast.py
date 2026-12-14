@@ -38,6 +38,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "secret-scan",
         "coverage-baseline",
         "suite-speed",
+        "resource-baseline",
         "project-index",
         "ruff-check",
         "ruff-format",

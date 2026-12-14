@@ -1,0 +1,91 @@
+{
+ "schema": 1,
+ "thresholds": {
+  "rss_growth_mb": 40.0,
+  "handle_growth": 20,
+  "thread_growth": 10,
+  "ready_ms": 6000.0
+ },
+ "cycles": [
+  {
+   "cycle": 1,
+   "ready_ms": 5875.0,
+   "rss_mb": 154.55,
+   "handles": 424,
+   "threads": 20,
+   "stop_ms": 266.0,
+   "port_released": true
+  },
+  {
+   "cycle": 2,
+   "ready_ms": 3703.0,
+   "rss_mb": 142.96,
+   "handles": 432,
+   "threads": 20,
+   "stop_ms": 297.0,
+   "port_released": true
+  },
+  {
+   "cycle": 3,
+   "ready_ms": 2641.0,
+   "rss_mb": 139.39,
+   "handles": 436,
+   "threads": 20,
+   "stop_ms": 234.0,
+   "port_released": true
+  },
+  {
+   "cycle": 4,
+   "ready_ms": 2640.0,
+   "rss_mb": 143.41,
+   "handles": 432,
+   "threads": 20,
+   "stop_ms": 312.0,
+   "port_released": true
+  },
+  {
+   "cycle": 5,
+   "ready_ms": 2156.0,
+   "rss_mb": 140.95,
+   "handles": 432,
+   "threads": 20,
+   "stop_ms": 312.0,
+   "port_released": true
+  },
+  {
+   "cycle": 6,
+   "ready_ms": 2656.0,
+   "rss_mb": 141.73,
+   "handles": 432,
+   "threads": 20,
+   "stop_ms": 297.0,
+   "port_released": true
+  },
+  {
+   "cycle": 7,
+   "ready_ms": 2656.0,
+   "rss_mb": 143.62,
+   "handles": 432,
+   "threads": 20,
+   "stop_ms": 297.0,
+   "port_released": true
+  },
+  {
+   "cycle": 8,
+   "ready_ms": 2656.0,
+   "rss_mb": 142.68,
+   "handles": 432,
+   "threads": 20,
+   "stop_ms": 297.0,
+   "port_released": true
+  }
+ ],
+ "summary": {
+  "rss_growth_mb": -11.87,
+  "handle_growth": 8,
+  "thread_growth": 0,
+  "max_ready_ms": 5875.0,
+  "all_ports_released": true,
+  "max_stop_ms": 312.0
+ }
+}
