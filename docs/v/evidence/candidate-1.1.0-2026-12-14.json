@@ -2,7 +2,7 @@
  "format": "omni-candidate-1.1.0-artifacts-1",
  "date": "2026-12-14",
  "version": "1.1.0",
- "status": "candidate_frozen_artifacts",
+ "status": "candidate_frozen",
  "artifacts": {
   "wheel": {
    "file": "omnioperator-1.1.0-py3-none-any.whl",
@@ -29,5 +29,13 @@
   "wheel and sdist are built from the 1.1.0 candidate commit with uv build",
   "dependency bundle built from a local Windows cp312 wheel directory; 99 wheels",
   "isolated install uses a uv-managed base interpreter and a private manager/home outside the repo"
- ]
+ ],
+ "candidate": {
+  "commit": "eb955ef57884b93663a19c1001aa479acab91930",
+  "tree": "754b35ef70d44c357651de73291b6aede97eb1dc",
+  "source_sha256": "bba30df88e5100e182df88aea40f19f653b46b3203ffc9bef80d05e5c3e29b5b",
+  "source_files": 2040,
+  "snapshot_sha256": "a813da44c6dfc09284517a8090d4c2a37e3c168a55028934def519bff8bb64e1",
+  "snapshot_private": "temp/release/v1.1.0/source.json (gitignored)"
+ }
 }
