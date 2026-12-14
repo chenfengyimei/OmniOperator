@@ -68,3 +68,23 @@ def test_configuration_http_import_limits_revisions_and_passive_diagnosis(tmp_pa
         saved = client.get(base + f"/runs/{receipt['run_id']}/configuration").json()
         assert saved["model_profile_id"] == model_id and saved["model_revision_id"]
         assert len(client.get(base + "/settings/revisions").json()["items"]) == 1
+
+
+def test_settings_put_from_legacy_client_preserves_approval_mode(tmp_path):
+    with TestClient(http_app(tmp_path)) as client:
+        client.headers["Authorization"] = "Bearer " + (tmp_path / "run/owner.token").read_text()
+        agent = client.get("/api/v1/agents").json()["items"][0]["id"]
+        base = f"/api/v1/agents/{agent}"
+        cfg = client.get(base + "/settings").json()
+        value = dict(cfg["value"])
+        value["approval_mode"] = "auto"
+        value["persona"] = "auto mode"
+        switched = client.put(base + "/settings", json={"revision": cfg["revision"], "value": value})
+        assert switched.status_code == 200 and switched.json()["value"]["approval_mode"] == "auto"
+        current = client.get(base + "/settings").json()
+        legacy = {key: item for key, item in current["value"].items() if key != "approval_mode"}
+        legacy["persona"] = "legacy client"
+        response = client.put(base + "/settings", json={"revision": current["revision"], "value": legacy})
+        assert response.status_code == 200
+        assert response.json()["value"]["approval_mode"] == "auto"
+        assert client.get(base + "/settings").json()["value"]["approval_mode"] == "auto"

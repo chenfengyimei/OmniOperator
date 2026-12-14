@@ -6,7 +6,7 @@ from contextlib import nullcontext
 import pytest
 from omni_test_support.v2.objects import Clock, opened
 from omni_test_support.v2.v2_configuration_helpers import model_instance, model_uow
-from sqlalchemy import update
+from sqlalchemy import select, update
 
 from omni.adapters.persistence import schema as s
 from omni.adapters.token_counter import ConservativeTokenCounter
@@ -443,5 +443,61 @@ def test_utf8_envelope_v2_keeps_cjk_conservative_and_still_fails_closed():
         oversized = ({"role": "user", "content": "x" * 200_000},)
         huge = await ConservativeTokenCounter().count(oversized, (), _envelope("utf8-envelope-v2"))  # type: ignore[arg-type]
         assert not ModelCalls.fits(huge, {"context_tokens": 32768, "output_tokens": 2048, "margin_tokens": 1024})  # type: ignore[arg-type]
+
+    asyncio.run(scenario())
+
+
+def test_approval_mode_defaults_to_manual_and_auto_mode_approves_writes_at_prepare(tmp_path):
+    async def scenario():
+        async with opened(tmp_path, Clock()) as (_, db, _, agent):
+            cfg = await db.read(lambda u: u.settings(agent))
+            assert cfg["value"]["approval_mode"] == "manual"
+            with pytest.raises(BusinessError) as error:
+                await db.write(
+                    lambda u: u.settings_put(agent, {**cfg["value"], "approval_mode": "yolo"}, cfg["revision"])
+                )
+            assert error.value.code == "invalid_settings"
+            auto = await db.write(
+                lambda u: u.settings_put(agent, {**cfg["value"], "approval_mode": "auto"}, cfg["revision"])
+            )
+            assert auto["value"]["approval_mode"] == "auto"
+            assert auto["policy_revision"] == cfg["policy_revision"]
+
+            def prepare(key):
+                def write(u):
+                    turn = u.accept_turn(agent, None, key, "write", {})
+                    u.transition(agent, turn["run_id"], "running")
+                    policy = u.settings(agent)["policy_revision"]
+                    action = u.prepare_action(
+                        agent,
+                        turn["run_id"],
+                        ToolSpec("files_write", "write", {}, writes=True),
+                        {},
+                        policy,
+                    )
+                    return turn["run_id"], action
+
+                return write
+
+            run_id, action = await db.write(prepare("approval-auto"))
+            assert action["state"] == "approved"
+            assert (await db.read(lambda u: u.get_run(agent, run_id)))["state"] == "running"
+            assert await db.read(lambda u: u.pending_approvals(agent)) == []
+            assert (await db.read(lambda u: u.action(agent, action["id"])))["approval_state"] == "approved"
+            audits = await db.read(
+                lambda u: [
+                    dict(row)
+                    for row in u.connection.execute(select(s.audit).where(s.audit.c.agent_id == agent)).mappings()
+                ]
+            )
+            assert sum(row["kind"] == "action.auto_approved" for row in audits) == 1
+
+            await db.write(
+                lambda u: u.settings_put(agent, {**auto["value"], "approval_mode": "manual"}, auto["revision"])
+            )
+            run_id, action = await db.write(prepare("approval-manual"))
+            assert action["state"] == "pending"
+            assert (await db.read(lambda u: u.get_run(agent, run_id)))["state"] == "waiting_approval"
+            assert len(await db.read(lambda u: u.pending_approvals(agent))) == 1
 
     asyncio.run(scenario())

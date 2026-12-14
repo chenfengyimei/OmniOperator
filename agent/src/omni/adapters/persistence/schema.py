@@ -227,6 +227,13 @@ def preference_columns():
             nullable=False,
         ),
         Column("max_steps", Integer, CheckConstraint("max_steps BETWEEN 1 AND 32", name="step_budget"), nullable=False),
+        Column(
+            "approval_mode",
+            String(16),
+            CheckConstraint("approval_mode IN ('manual','auto','full')", name="approval_mode_choice"),
+            nullable=False,
+            server_default="manual",
+        ),
         Column("model_profile_id", String(36), nullable=False),
         Column(
             "model_kind",

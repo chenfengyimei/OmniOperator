@@ -166,6 +166,7 @@ def test_preset_apply_only_fills_draft_then_settings_roundtrip(configuration_pag
     page.locator("#runtime-daily_budget_micro").fill("750000")
     page.locator("#runtime-call_reservation_micro").fill("100")
     page.locator("#runtime-max_steps").fill("7")
+    page.locator("#runtime-approval_mode").select_option("auto")
     with page.expect_response(
         lambda response: response.url == base + "/settings" and response.request.method == "PUT"
     ) as written:
@@ -183,6 +184,7 @@ def test_preset_apply_only_fills_draft_then_settings_roundtrip(configuration_pag
         "daily_budget_micro": 750000,
         "call_reservation_micro": 100,
         "max_steps": 7,
+        "approval_mode": "auto",
     }
     page.locator("#runtime-history-button").click()
     expect(page.locator("#runtime-history article")).to_have_count(2)

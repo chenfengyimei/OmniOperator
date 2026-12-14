@@ -10,6 +10,7 @@ import pytest
 from alembic import command
 from omni_test_support.v2.objects import Clock, opened
 from omni_test_support.v2.v2_configuration_helpers import add_model_headers_column
+from omni_test_support.v2.v2_legacy_seed import PreKernelSeedRepositories
 from omni_test_support.v2.v2_terminal_helpers import configure_workspace, open_request
 from omni_test_support.v2.v2_terminal_review_helpers import request, unknown
 from sqlalchemy import create_engine, inspect
@@ -19,7 +20,6 @@ from omni.adapters.persistence.database import Database
 from omni.adapters.persistence.maintenance import backup, restore
 from omni.adapters.persistence.migration_config import configuration
 from omni.adapters.persistence.migration_config import head as migration_head
-from omni.adapters.persistence.repository import Repositories
 from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.adapters.platform.runtime.paths import InstanceLock, InstancePaths
 from omni.adapters.primitives import UUIDs
@@ -37,7 +37,7 @@ def test_v25_to_v26_preserves_terminal_rows_and_adds_scoped_immutable_review_sch
         config.attributes["connection"] = connection
         command.upgrade(config, "v2_0025")
         add_model_headers_column(connection)
-        u = Repositories(connection, Clock(), UUIDs(), str(uuid.uuid4()))
+        u = PreKernelSeedRepositories(connection, Clock(), UUIDs(), str(uuid.uuid4()))
         u.initialize()
         agent = u.query("agents", "")[0]["id"]
         settings = configure_workspace(u, agent, workspace)
@@ -127,7 +127,7 @@ def test_interrupted_v26_schema_transaction_rolls_back_before_retry(tmp_path):
         config.attributes["connection"] = connection
         command.upgrade(config, "v2_0025")
         add_model_headers_column(connection)
-        Repositories(connection, Clock(), UUIDs()).initialize()
+        PreKernelSeedRepositories(connection, Clock(), UUIDs()).initialize()
     engine.dispose()
     with sqlite_connection(paths.database) as connection:
         before = connection.execute("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name").fetchall()

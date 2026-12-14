@@ -1,5 +1,7 @@
 """Session ordering, independent concurrency, approvals and cancellation certainty."""
 
+import datetime as dt
+
 from omni_test_support.v2.execution import (
     ActionResult as ActionResult,
 )
@@ -66,6 +68,9 @@ from omni_test_support.v2.execution import (
 from omni_test_support.v2.execution import (
     wait_state as wait_state,
 )
+from sqlalchemy import select
+
+from omni.adapters.persistence import schema as s
 
 
 def test_same_session_fifo_and_other_session_progress(tmp_path):
@@ -235,5 +240,75 @@ def test_owner_can_approve_after_the_waiter_reads_a_pending_snapshot(tmp_path, i
             assert (await app.query("actions", agent))[0]["state"] == ("unknown" if interrupt_after_grant else "ok")
         finally:
             await app.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", ["auto", "full"])
+def test_auto_approval_modes_execute_writes_without_a_human_wait(tmp_path, mode):
+    class Writer:
+        def __init__(self):
+            self.calls = 0
+
+        async def invoke(self, name, arguments, *, operation_id, context):
+            self.calls += 1
+            return ActionResult(Outcome.OK, "written")
+
+        async def close(self, timeout_s):
+            return True
+
+    class Model:
+        def __init__(self):
+            self.turns = 0
+
+        async def complete(self, messages, tools, settings):
+            self.turns += 1
+            if self.turns == 1:
+                return ModelReply("", (Invocation(str(uuid.uuid4()), "write", {}),), cost_micro=0)
+            return ModelReply("done", cost_micro=0)
+
+    async def scenario():
+        writer = Writer()
+        instance = await open_instance(
+            tmp_path,
+            model=Model(),
+            capabilities=(Capability(ToolSpec("write", "write", {"type": "object"}, True), writer),),
+        )
+        try:
+            app = instance.application
+            agent = await configure(app, instance._database)
+            settings = await app.settings(agent)
+            assert settings["value"]["approval_mode"] == "manual"
+            await app.save_settings(agent, {**settings["value"], "approval_mode": mode}, settings["revision"])
+            receipt = await app.submit_turn(agent, None, "write", "write")
+            result = await wait_state(app, agent, receipt["run_id"], {"succeeded", "failed"})
+            assert result["state"] == "succeeded", result
+            assert writer.calls == 1
+            assert await app.approvals(agent) == []
+            assert (await app.query("actions", agent))[0]["state"] == "ok"
+
+            approvals = await instance._database.read(
+                lambda u: [
+                    dict(row)
+                    for row in u.connection.execute(
+                        select(s.approvals).where(s.approvals.c.agent_id == agent)
+                    ).mappings()
+                ]
+            )
+            assert len(approvals) == 1 and approvals[0]["state"] == "approved"
+            expires = dt.datetime.fromisoformat(approvals[0]["expires_at"])
+            if mode == "auto":
+                assert expires <= dt.datetime.now().astimezone() + dt.timedelta(hours=1)
+            else:
+                assert expires.year >= dt.datetime.now().year + 50
+            audit = await instance._database.read(
+                lambda u: [
+                    dict(row)
+                    for row in u.connection.execute(select(s.audit).where(s.audit.c.agent_id == agent)).mappings()
+                ]
+            )
+            assert sum(row["kind"] == "action.auto_approved" for row in audit) == 1
+        finally:
+            await instance.close()
 
     asyncio.run(scenario())

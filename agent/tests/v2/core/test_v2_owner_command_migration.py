@@ -6,6 +6,7 @@ import pytest
 from alembic import command
 from omni_test_support.v2.extensions_migration import raw_run
 from omni_test_support.v2.v2_configuration_helpers import add_model_headers_column
+from omni_test_support.v2.v2_legacy_seed import PreKernelSeedRepositories
 from sqlalchemy import create_engine, event, select, update
 
 from omni.adapters.persistence import schema as s
@@ -36,7 +37,7 @@ def test_v23_interrupted_ddl_rolls_back_then_preserves_model_run_with_new_kind(t
             cfg.attributes["connection"] = connection
             command.upgrade(cfg, "v2_0022")
             add_model_headers_column(connection)
-            unit = Repositories(connection, SystemClock(), UUIDs())
+            unit = PreKernelSeedRepositories(connection, SystemClock(), UUIDs())
             unit.initialize()
             agent = unit.query("agents", "")[0]["id"]
             run = raw_run(unit, agent)

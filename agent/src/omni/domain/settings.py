@@ -16,8 +16,10 @@ KEYS = {
     "call_reservation_micro",
     "max_steps",
     "disabled_tools",
+    "approval_mode",
     "model_profile_id",
 }
+APPROVAL_MODES = ("manual", "auto", "full")
 MODEL_KEYS = frozenset(ModelOptions.model_fields)
 
 
@@ -28,6 +30,7 @@ class AgentSettings(TypedDict):
     call_reservation_micro: int
     max_steps: int
     disabled_tools: list[str]
+    approval_mode: str
     model_profile_id: str
 
 
@@ -76,6 +79,9 @@ def validate_settings(value: dict[str, object]) -> None:
         uuid.UUID(str(value["model_profile_id"]))
     except (ValueError, TypeError, AttributeError) as exc:
         raise BusinessError("invalid_settings", "Select a model configuration UUID", status=422) from exc
+    mode = value["approval_mode"]
+    if not isinstance(mode, str) or mode not in APPROVAL_MODES:
+        raise BusinessError("invalid_settings", "Approval mode must be manual, auto or full", status=422)
     tools = value["disabled_tools"]
     if not isinstance(tools, list):
         raise BusinessError("invalid_settings", "Invalid disabled tool list", status=422)

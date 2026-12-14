@@ -8,13 +8,13 @@ import pytest
 from alembic import command
 from alembic.script import ScriptDirectory
 from omni_test_support.v2.v2_configuration_helpers import model_uow
+from omni_test_support.v2.v2_legacy_seed import PreKernelSeedRepositories
 from sqlalchemy import select
 
 from omni.adapters.persistence import schema as s
 from omni.adapters.persistence.database import Database
 from omni.adapters.persistence.maintenance import verify_snapshot
 from omni.adapters.persistence.migration_config import configuration
-from omni.adapters.persistence.repository import Repositories
 from omni.adapters.persistence.sqlalchemy_access import database_engine
 from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.adapters.primitives import SystemClock, UUIDs
@@ -22,8 +22,8 @@ from omni.adapters.primitives import SystemClock, UUIDs
 
 async def _verify_current_schema(database):
     script = ScriptDirectory.from_config(configuration())
-    assert script.get_heads() == ["v2_0074"] and len(list(script.walk_revisions())) == 74
-    assert database.schema_version == "v2_0074"
+    assert script.get_heads() == ["v2_0075"] and len(list(script.walk_revisions())) == 75
+    assert database.schema_version == "v2_0075"
     integrity = await database.integrity()
     assert integrity["integrity"] == "ok" and integrity["foreign_keys"] == 0
     assert len(s.metadata.tables) == 182
@@ -62,7 +62,7 @@ def test_upgrade_of_old_test_copy_preserves_admission_and_verified_backup(tmp_pa
             config = configuration()
             config.attributes["connection"] = connection
             command.upgrade(config, revision)
-            unit = Repositories(connection, clock, ids, ids.new())
+            unit = PreKernelSeedRepositories(connection, clock, ids, ids.new())
             owner = unit.initialize()["owner_id"]
             agent = connection.execute(select(s.agents.c.id)).scalar_one()
             model_uow(unit, agent)

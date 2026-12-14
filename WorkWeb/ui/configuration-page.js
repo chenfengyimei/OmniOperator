@@ -45,8 +45,14 @@ const settingsSchema = [
   ["daily_budget_micro", "每日预算（微美元，0 表示不设每日上限）", number(0, 1000000000000)],
   ["call_reservation_micro", "单次调用预留（微美元）", number(1, 1000000000000)],
   ["max_steps", "每次运行最多步骤", number(1, 32)],
+  ["approval_mode", "审批档位（写操作）", { options: [
+    ["manual", "逐次人工审批"],
+    ["auto", "自动审批（保留 3 分钟授权窗口）"],
+    ["full", "完全访问（授权不过期）"],
+  ] }],
   ["disabled_tools", "停用工具（每行一个工具名，修改后立即核验）", { type: "textarea", rows: 4, toolNames: true }],
 ];
+const approvalModes = { manual: "逐次人工审批", auto: "自动审批", full: "完全访问" };
 
 function node(tag, text, className) {
   const element = document.createElement(tag);
@@ -569,9 +575,15 @@ export function mountConfigurationPage({ getContext, onUnauthorized, onSettingsS
   $('runtime-form').addEventListener("submit", (event) => { event.preventDefault(); if (!$('runtime-form').reportValidity()) return; void action(async (target) => {
     if (!prefs || prefs.conflict || prefs.uncertain) return;
     const origin = prefs; const item = copy(origin);
-    if ((JSON.stringify(item.value.disabled_tools) !== JSON.stringify(item.baseValue.disabled_tools) || item.value.workspace !== item.baseValue.workspace) &&
-      !(await ask("修改运行权限边界", "工具开关或工作目录变化会更新权限修订，并立即核验后续工具执行。工作目录：" + (item.value.workspace || "实例默认目录") +
-        "；停用工具：" + (item.value.disabled_tools.join("、") || "空列表") + "。其他设置用于新运行。", $('runtime-save')))) return;
+    const boundary = JSON.stringify(item.value.disabled_tools) !== JSON.stringify(item.baseValue.disabled_tools) ||
+      item.value.workspace !== item.baseValue.workspace;
+    const modeChanged = item.value.approval_mode !== item.baseValue.approval_mode;
+    if ((boundary || modeChanged) &&
+      !(await ask("修改运行权限边界", "工具开关或工作目录变化会更新权限修订，并立即核验后续工具执行。" +
+        "审批档位变更对新准备的动作生效，不追溯已批准的动作。工作目录：" + (item.value.workspace || "实例默认目录") +
+        "；停用工具：" + (item.value.disabled_tools.join("、") || "空列表") +
+        (modeChanged ? "；审批档位：" + (approvalModes[item.value.approval_mode] || item.value.approval_mode) : "") +
+        "。其他设置用于新运行。", $('runtime-save')))) return;
     if (!current(target)) return;
     let saved = null;
     try {

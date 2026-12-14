@@ -78,6 +78,12 @@ def _json_excerpt(arguments: Record) -> str:
     return raw[:240] + ("…" if len(raw) > 240 else "")
 
 
+# 自动审批（auto）沿用人工审批同样的有界授权时效；完全访问（full）是所有者
+# 显式选择的常驻授权，不设实际过期时间，账本、审计、策略代次和隔离边界不变。
+APPROVAL_WINDOW = dt.timedelta(seconds=180)
+FULL_ACCESS_APPROVAL_WINDOW = dt.timedelta(days=36500)
+
+
 def _text_excerpt(text: str) -> str:
     """工具结果摘录（对齐 V1 _result_excerpt）：不把长输出整段塞进事件流。"""
     raw = str(text or "")
@@ -157,6 +163,7 @@ class Repositories(
             "call_reservation_micro": 10_000,
             "max_steps": 12,
             "disabled_tools": [],
+            "approval_mode": "manual",
             "model_profile_id": model["id"],
         }
         self.connection.execute(
@@ -165,10 +172,13 @@ class Repositories(
                 revision=1,
                 permission_epoch=1,
                 updated_at=self.clock.now(),
-                **{k: v for k, v in value.items() if k != "disabled_tools"},
+                # approval_mode defaults to manual at the column level.
+                **{k: v for k, v in value.items() if k not in {"disabled_tools", "approval_mode"}},
             )
         )
-        self._settings_history_record(cast(str, agent["id"]), value, 1, 1)
+        self._settings_history_record(
+            cast(str, agent["id"]), {k: v for k, v in value.items() if k != "approval_mode"}, 1, 1
+        )
         self.ensure_owner(cast(str, agent["id"]))
         return agent
 
@@ -901,6 +911,8 @@ class Repositories(
         ):
             raise BusinessError("policy_changed", "Action policy changed; submit a new action")
         digest = arguments_digest(arguments)
+        approval_mode = str(current_value.get("approval_mode", "manual"))
+        auto_approved = spec.writes and approval_mode in {"auto", "full"}
         action = self._record(
             s.actions,
             {
@@ -909,7 +921,7 @@ class Repositories(
                 "arguments": arguments,
                 "arguments_sha256": digest,
                 "writes": spec.writes,
-                "state": "pending" if spec.writes else "approved",
+                "state": "pending" if spec.writes and not auto_approved else "approved",
                 "effect": "none",
                 "policy_revision": policy,
             },
@@ -926,10 +938,33 @@ class Repositories(
                 .where(s.owner_commands.c.id == command["id"])
                 .values(arguments=None, action_id=action["id"])
             )
-        if spec.writes:
-            expires = (dt.datetime.fromisoformat(self.clock.now()) + dt.timedelta(seconds=180)).isoformat(
-                timespec="microseconds"
+        if spec.writes and auto_approved:
+            # A standing owner policy approves the action at prepare time. The action
+            # ledger, audit trail, policy-generation checks, OS isolation boundary and
+            # unknown-outcome handling stay intact; only the human wait is skipped.
+            # "auto" keeps the same bounded intent window as a human approval, while
+            # "full" is an explicit standing authorization without a practical expiry.
+            now = dt.datetime.fromisoformat(self.clock.now())
+            horizon = APPROVAL_WINDOW if approval_mode == "auto" else FULL_ACCESS_APPROVAL_WINDOW
+            expires = (now + horizon).isoformat(timespec="microseconds")
+            self._record(
+                s.approvals,
+                {
+                    "action_id": action["id"],
+                    "state": "approved",
+                    "expires_at": expires,
+                    "resolved_at": self.clock.now(),
+                },
+                agent_id,
             )
+            self.audit(
+                agent_id,
+                "action.auto_approved",
+                cast(str, action["id"]),
+                {"tool": spec.name, "mode": approval_mode, "arguments_sha256": digest, "policy_revision": policy},
+            )
+        elif spec.writes:
+            expires = (dt.datetime.fromisoformat(self.clock.now()) + APPROVAL_WINDOW).isoformat(timespec="microseconds")
             self._record(s.approvals, {"action_id": action["id"], "state": "pending", "expires_at": expires}, agent_id)
             self.transition(agent_id, run_id, "waiting_approval")
         self.audit(
@@ -955,12 +990,13 @@ class Repositories(
             {
                 "action_id": action["id"],
                 "tool": spec.name,
-                "requires_approval": spec.writes,
+                "requires_approval": spec.writes and not auto_approved,
                 "environment": spec.environment,
                 # 调用链可视化（对齐 V1）：入参摘录只进本库事件流——模型上下文
                 # 全文本来就在这里，不新增隐私面；截断防长参数撑爆事件。
                 "args_excerpt": _json_excerpt(arguments),
                 "arguments_sha256": digest,
+                **({"approval_mode": approval_mode} if spec.writes else {}),
             },
         )
         return action

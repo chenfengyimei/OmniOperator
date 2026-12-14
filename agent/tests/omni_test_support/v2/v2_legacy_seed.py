@@ -1,11 +1,15 @@
 """Explicit pre-v19 fixture seeding only; upgraded databases always use the real repositories."""
 
-from sqlalchemy import MetaData, Table, select
+from typing import cast
+
+from sqlalchemy import MetaData, Table, delete, select, update
 
 from omni.adapters.persistence import schema as s
 from omni.adapters.persistence.repository import Repositories
+from omni.application.ports import Record
 from omni.domain.contracts import BusinessError
 from omni.domain.routing import KERNEL_DEFAULT, POLICY_DEFAULT
+from omni.domain.settings import KEYS, validate_settings
 
 _MEMORY_DECAY_COLUMNS = ("importance", "clarity", "recall_count", "decay_steps", "pinned", "last_seen_at")
 
@@ -49,7 +53,85 @@ class PreKernelSeedRepositories(Repositories):
         if table is s.run_routes:
             table = Table("run_routes", MetaData(), autoload_with=self.connection)
             values = {k: v for k, v in values.items() if k in table.c}
+        if table is s.settings_revisions and "approval_mode" not in self._pinned_columns("settings_revisions"):
+            values = {k: v for k, v in values.items() if k != "approval_mode"}
         return super()._record(table, values, agent_id)
+
+    def _pinned_columns(self, name):
+        key = "_pinned_columns_" + name
+        if not hasattr(self, key):
+            setattr(self, key, {row[1] for row in self.connection.exec_driver_sql(f"PRAGMA table_info({name})")})
+        return cast(set[str], getattr(self, key))
+
+    def _one(self, table, agent_id, entity_id):
+        if table is s.settings_revisions and "approval_mode" not in self._pinned_columns("settings_revisions"):
+            reflected = Table("settings_revisions", MetaData(), autoload_with=self.connection)
+            row = (
+                self.connection.execute(
+                    select(reflected).where(reflected.c.id == entity_id, reflected.c.agent_id == agent_id)
+                )
+                .mappings()
+                .first()
+            )
+            if row is None:
+                raise BusinessError("not_found", "Resource does not exist in this Agent space", status=404)
+            return cast(Record, {**dict(row), "approval_mode": "manual"})
+        return super()._one(table, agent_id, entity_id)
+
+    def settings(self, agent_id: str) -> Record:
+        if "approval_mode" in self._pinned_columns("settings"):
+            return super().settings(agent_id)
+        # Pinned schemas predate the approval-mode column; fixtures seed the built-in default.
+        table = Table("settings", MetaData(), autoload_with=self.connection)
+        row = self.connection.execute(select(table).where(table.c.agent_id == agent_id)).mappings().first()
+        if row is None:
+            raise BusinessError("agent_not_found", "Agent does not exist", status=404)
+        value = {k: row[k] for k in KEYS if k in row and k != "disabled_tools"}
+        value["approval_mode"] = "manual"
+        value["disabled_tools"] = list(
+            self.connection.execute(
+                select(s.settings_disabled_tools.c.tool)
+                .where(s.settings_disabled_tools.c.agent_id == agent_id)
+                .order_by(s.settings_disabled_tools.c.tool)
+            ).scalars()
+        )
+        return cast(Record, {"revision": row["revision"], "policy_revision": row["permission_epoch"], "value": value})
+
+    def settings_put(self, agent_id: str, value: Record, revision: int) -> Record:
+        if "approval_mode" in self._pinned_columns("settings"):
+            return super().settings_put(agent_id, value, revision)
+        checked = cast(Record, {**value, "approval_mode": "manual"})
+        validate_settings(cast(dict[str, object], checked))
+        current = self.settings(agent_id)
+        if current["revision"] != revision:
+            raise BusinessError("revision_conflict", "Settings changed; retain your draft and reload")
+        model = self.configuration_get(agent_id, cast(str, checked["model_profile_id"]))
+        if model["kind"] != "model" or not model["enabled"]:
+            raise BusinessError("model_configuration_unavailable", "Select an enabled model configuration")
+        current_value = cast(Record, current["value"])
+        epoch = cast(int, current["policy_revision"]) + (
+            set(cast(list[object], checked["disabled_tools"]))
+            != set(cast(list[object], current_value["disabled_tools"]))
+            or checked["workspace"] != current_value["workspace"]
+        )
+        self.connection.execute(
+            update(s.settings)
+            .where(s.settings.c.agent_id == agent_id, s.settings.c.revision == revision)
+            .values(
+                **{k: v for k, v in checked.items() if k not in {"disabled_tools", "approval_mode"}},
+                revision=revision + 1,
+                permission_epoch=epoch,
+                updated_at=self.clock.now(),
+            )
+        )
+        self.connection.execute(
+            delete(s.settings_disabled_tools).where(s.settings_disabled_tools.c.agent_id == agent_id)
+        )
+        for tool in cast(list[object], checked["disabled_tools"]):
+            self.connection.execute(s.settings_disabled_tools.insert().values(agent_id=agent_id, tool=tool))
+        identity = self._settings_history_record(agent_id, checked, revision + 1, epoch)
+        self.audit(agent_id, "settings.changed", identity, {"revision": revision + 1, "policy_revision": epoch})
+        return self.settings(agent_id)
 
     def route_policy(self, agent_id):
         return {

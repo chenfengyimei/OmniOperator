@@ -172,6 +172,7 @@ def configurations_router(runtime: RuntimeLookup) -> APIRouter:
             "call_reservation_micro": 1,
             "max_steps": 1,
             "disabled_tools": [],
+            "approval_mode": "manual",
             "model_profile_id": str(config_id),
             "model_revision_id": str(row.get("revision_id", "")),
             "model_permission_epoch": 1,
@@ -211,6 +212,12 @@ def configurations_router(runtime: RuntimeLookup) -> APIRouter:
     @router.put("/agents/{agent_id}/settings")
     async def save_settings(agent_id: uuid.UUID, request: Request):
         data = configuration_input(SettingsInput, await bounded_configuration(request))
-        return await runtime(request).application.save_settings(str(agent_id), cast(Record, data.value), data.revision)
+        value = dict(data.value)
+        if "approval_mode" not in value:
+            # Archived V2 UI and older clients predate approval_mode; preserve the
+            # stored mode instead of rejecting an otherwise complete settings payload.
+            current = await runtime(request).application.settings(str(agent_id))
+            value["approval_mode"] = cast(Record, current["value"]).get("approval_mode", "manual")
+        return await runtime(request).application.save_settings(str(agent_id), cast(Record, value), data.revision)
 
     return router
