@@ -1,0 +1,36 @@
+{
+ "command": [
+  "D:\\xm\\OmniOperator\\.venv\\Scripts\\python.exe",
+  "-m",
+  "pytest",
+  "-q",
+  "-n",
+  "4",
+  "--dist=loadfile",
+  "--cov=omni",
+  "--cov-report=json:D:\\xm\\OmniOperator\\output\\coverage-full\\coverage.json",
+  "--junitxml",
+  "D:\\xm\\OmniOperator\\output\\coverage-full\\junit.xml"
+ ],
+ "seconds": 4986.5,
+ "exit_code": 1,
+ "junit": {
+  "tests": 9617,
+  "failed": 7,
+  "errors": 0,
+  "skipped": 28
+ },
+ "overall": {
+  "percent": 85.63,
+  "num_statements": 91685,
+  "covered_lines": 78514,
+  "missing_lines": 13171,
+  "files": 779
+ },
+ "core": {
+  "files": 180,
+  "num_statements": 23936,
+  "covered_lines": 21643,
+  "percent": 90.42
+ }
+}

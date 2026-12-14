@@ -37,6 +37,7 @@ FAST_TESTS = (
     "agent/tests/test_provider_catalog.py",
     "agent/tests/test_ui_audit.py",
     "agent/tests/test_coverage_report.py",
+    "agent/tests/test_coverage_full.py",
     "agent/tests/test_frontend_perf.py",
     "agent/tests/v2/core/test_v2_architecture.py",
     "agent/tests/v2/core/test_v2_tool_discovery_domain.py",
@@ -55,6 +56,10 @@ def build_steps(python: str, skip_pyright: bool = False) -> list[dict]:
         {"name": "doc-metrics", "argv": [python, "scripts/doc_metrics.py", "--check"]},
         {"name": "code-health", "argv": [python, "scripts/code_health.py", "--check"]},
         {"name": "secret-scan", "argv": [python, "scripts/secret_scan.py", "--check"]},
+        {
+            "name": "coverage-baseline",
+            "argv": [python, "scripts/coverage_full.py", "--check", "--no-run"],
+        },
         {"name": "project-index", "argv": [python, "scripts/project_index.py", "--check"]},
         {"name": "ruff-check", "argv": [python, "-m", "ruff", "check", "agent/src/omni"]},
         {

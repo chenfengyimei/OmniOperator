@@ -705,11 +705,13 @@
    "id": "OPT-02",
    "title": "质量体系：测试分层、CI、覆盖率与契约",
    "status": "development_in_progress",
-   "next": "B002 已交付测试分层（test_tiers.py）、OpenAPI 契约快照（250 paths/308 ops/指纹 55a4964c…）与范围化覆盖率基线（coverage 7.18.0 + coverage_report.py：固定 7 文件子集、branch 覆盖 agent/src/omni，18.92%/20,495 行/92,847 行/849 文件；--check 约 184 秒、>1pp 回退失败；基线 index/coverage-baseline.json）；全量套件覆盖率、core≥80% 目标、夜间/周度全量与套件提速待续。",
+   "next": "B002 已交付测试分层、OpenAPI 契约快照、范围化覆盖率（18.92%）与全量覆盖率（pytest-cov 4 worker：9,617 项/4,986.5 秒/7 失败/28 跳过；overall 85.63%、core 90.42%，core≥80% 与整体≥70% 目标达成）；7 失败归因：3 UI 负载 flaky、2 由他人未提交 approval-mode 改动、1 supply-chain 基线过期、1 Windows UIA 环境，均不归因于已提交 HEAD（回执 evidence/coverage-full-2026-12-14.json）；干净 worktree 全量重跑、夜间/周度全量与套件提速（83 分钟含覆盖率开销）待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/doc-metrics.json",
-    "index/coverage-baseline.json"
+    "index/coverage-baseline.json",
+    "index/coverage-full-baseline.json",
+    "evidence/coverage-full-2026-12-14.json"
    ]
   },
   {

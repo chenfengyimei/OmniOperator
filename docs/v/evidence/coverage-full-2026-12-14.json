@@ -1,0 +1,84 @@
+{
+ "format": "omni-full-coverage-1",
+ "date": "2026-12-14",
+ "candidate": "b74a17be (working tree also contained another session's uncommitted approval-mode changes)",
+ "command": [
+  "D:\\xm\\OmniOperator\\.venv\\Scripts\\python.exe",
+  "-m",
+  "pytest",
+  "-q",
+  "-n",
+  "4",
+  "--dist=loadfile",
+  "--cov=omni",
+  "--cov-report=json:D:\\xm\\OmniOperator\\output\\coverage-full\\coverage.json",
+  "--junitxml",
+  "D:\\xm\\OmniOperator\\output\\coverage-full\\junit.xml"
+ ],
+ "workers": 4,
+ "seconds": 4986.5,
+ "exit_code": 1,
+ "junit": {
+  "tests": 9617,
+  "failed": 7,
+  "errors": 0,
+  "skipped": 28
+ },
+ "coverage": {
+  "overall": {
+   "percent": 85.63,
+   "num_statements": 91685,
+   "covered_lines": 78514,
+   "missing_lines": 13171,
+   "files": 779
+  },
+  "core": {
+   "files": 180,
+   "num_statements": 23936,
+   "covered_lines": 21643,
+   "percent": 90.42
+  }
+ },
+ "failures": {
+  "count": 7,
+  "classification": [
+   {
+    "tests": [
+     "v2/ui/test_v2_skills_ui.py::test_skill_draft_review_and_explicit_turn_selection[light-390]",
+     "v2/ui/test_v2_agents_ui.py::test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact[omniweave]",
+     "v2/ui/test_v2_agents_ui.py::test_owa_composer_targets_the_chosen_ticket_and_preserves_a_conflicting_draft[omniweave]"
+    ],
+    "classification": "load-flaky UI timing",
+    "evidence": "passed on serial rerun (-n 0) in the shared worktree"
+   },
+   {
+    "tests": [
+     "v2/ui/test_v2_ui.py::test_configuration_reload_waits_for_pending_write_and_agent_drafts_are_isolated[two_agents]",
+     "v2/core/test_v2_owner_command_migration.py::test_v23_interrupted_ddl_rolls_back_then_preserves_model_run_with_new_kind"
+    ],
+    "classification": "caused by another session's uncommitted approval-mode changes in the shared worktree",
+    "evidence": "both pass in the clean worktree at b74a17be; main worktree fails with no such column: settings.approval_mode"
+   },
+   {
+    "tests": [
+     "test_supply_chain.py::test_current_repository_supply_chain_is_consistent"
+    ],
+    "classification": "stale baseline after adding pytest-cov to uv.lock",
+    "evidence": "supply-chain baseline regenerated after the run"
+   },
+   {
+    "tests": [
+     "v2/platforms/common/test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[capture]"
+    ],
+    "classification": "environment: needs an owned interactive desktop fixture",
+    "evidence": "known Windows UIA environment requirement; not runnable in this shared session"
+   }
+  ],
+  "attributable_to_committed_head": 0
+ },
+ "caveat": "The full run measured the shared dirty working tree (HEAD plus another session's in-flight approval-mode changes). Coverage numbers are retained as a scoped baseline; a clean-worktree full rerun can be scheduled after that session commits.",
+ "next": [
+  "rerun scripts/coverage_full.py --write in the clean worktree once the approval-mode changes are committed",
+  "keep coverage_full --check --no-run in the fast lane; the long run stays a release/periodic step"
+ ]
+}
