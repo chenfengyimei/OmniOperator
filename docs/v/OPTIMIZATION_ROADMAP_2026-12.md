@@ -181,7 +181,7 @@
 | 文档漂移 | 5 处已知 | 0 | 0 | 0 | `doc_metrics.py --check` |
 | 发布证据完整率 | 0/1（1.0.0 缺） | 1/1 | 1/1 | 1/1 | `check_release_consistency.py` |
 | KERNEL-EVAL | 189/288 | 189 | 288 | 288 | `eval_kernel.py score` |
-| 技能种子 | 3 | 3 | 10 | 12 | `skills/` 计数 |
+| 技能种子 | 10 | 10 | 10 | 12 | `skills/` 计数 |
 | 覆盖率 | 范围化基线 18.92%（7 文件子集/92,847 行） | 全量基线 | core ≥80% | 整体 ≥75% | `coverage_report.py` |
 | 快车道 CI | 无 | <10 分钟 | <10 分钟 | <8 分钟 | workflow 计时 |
 
@@ -192,7 +192,7 @@
 - [x] W2.1 测试分层：`scripts/test_tiers.py`（fast/unit/contract/integration/browser/native/e2e，全量测试文件恰好归一层；`--check` 防漏分类）
 - [x] W4.2 数据库基线：`scripts/db_perf.py`（干净 HEAD 导出初始化临时 home：193 表/263 索引/354 触发器/4.62 MB/init 6.2–6.8 s/head v2_0074/integrity ok）
 - [x] W5.3 供应链：`scripts/supply_chain.py` 生成 CycloneDX 1.5 SBOM（130 包）并校验已安装 116 包与 `uv.lock` 一致；基线 `index/supply-chain.json`
-- [x] W6.3 技能种子：新增 `qq-messaging`、`bilibili-research`、`android-device`、`desktop-control`、`terminal-session`（种子 3→8，全部通过 linter 校验）
+- [x] W6.3 技能种子：新增 `qq-messaging`、`bilibili-research`、`android-device`、`desktop-control`、`terminal-session`、`memory-curation`、`workweb-review`（种子 3→10，全部通过 linter 校验）
 - [x] W1 环境诊断回执：`scripts/env_probe.py` + `evidence/env-probe-2026-12-14.json`（pass 5 / unavailable 1 / env-blocked 2：WSL2 内核 6.18.33.2 + WSLg X11 可用、Chromium 可用，但无 systemd/logind 与桌面 portal 后端；Docker 引擎不可达，模型端点与签名证书缺失，均附复跑命令）
 - [x] W4.3 前端首屏基线：`scripts/frontend_perf.py`（干净 HEAD 实例 + Chromium：load 359–375 ms、DOM 2,358、heap 2.1 MB、0 page errors；基线 `index/frontend-baseline.json`）
 - [x] W4.6 可观测性首步：`scripts/observability_check.py` 只读审计（临时干净 HEAD 实例验证 metrics 5 键、logs 结构化字段、诊断包 3 条目且不含 owner token、安全头与 X-Request-ID；基线 `index/observability-baseline.json`）；span 导出与 metrics 趋势导出留后续批次
@@ -201,6 +201,7 @@
 - [x] W5.4 密钥扫描门：`scripts/secret_scan.py` 扫描 1,023 个跟踪代码/配置文件、8 条高信号规则（私钥/AWS/OpenAI/GitHub/Slack/Google/B站 Cookie），报告只含前缀、0 findings，命中基线 `index/secret-scan.json`；合成 canary 文件登记 allowlist
 - [x] W7.2/W7.4 自动化部分：`scripts/ui_audit.py` 在干净 HEAD 实例上跑 4 视口 × 3 主题（1440/1024/760/390 × dark/light/celadon），检查横向溢出、可访问名称、图片 alt、未捕获 pageerror；基线 `index/ui-audit-baseline.json`（12 组合、0 问题），截图为本机 `output/`；真机读屏与像素级视觉回归仍待外部条件
 - [x] 基础设施探测：干净 worktree（`D:/xm/omni-clean`）用主 `.venv` + `PYTHONPATH` 可正确导入并跑测试；同时发现 HEAD 干净检出 `project_index --check` 过期（1.0.0 发布提交改版本号未再生索引），回执 `evidence/clean-worktree-probe-2026-12-14.json`；agent/src 改动待他人提交统一再生索引后再并入
+- [x] W1 Linux/WSLg 取证：WSL2 Ubuntu 24.04 内 `pip install -e` 干净 worktree 成功，CLI 帮助与 `init`（schema v2_0074、193 表）通过；WSLg `DISPLAY=:0`/`wayland-0` 可用，安装 python-xlib+dbus-next 后 `accept_linux_desktop.py` X11 只读采样仍返回 `desktop_session_unverified`（无 logind/XDG 会话，capture/foreground 适配未实现），cleanup 通过；回执 `evidence/linux-wsl-desktop-sample-2026-12-14.json`，正式 HOST-06/07 验收仍待真实 Linux 桌面会话
 - [x] W2.5 覆盖率基线（范围化）：新增 dev 依赖 `coverage 7.18.0` 与 `scripts/coverage_report.py`，固定 7 个代表性离线测试文件 + branch 覆盖 `agent/src/omni`；基线 `index/coverage-baseline.json` 当前 **18.92%（20,495/92,847 行，849 文件）**，`--check` 重跑约 184 秒并拒绝 >1pp 回退；top missing 为 workers/main.py、memory/skills.py 等；全量套件覆盖率与 core ≥80% 目标待后续轮次
 - [x] W5.3 依赖漏洞审计（网络取证）：`pip-audit 2.10.1` 审计 runtime+dev 导出，41 漏洞/2 包 → 升级 OpenTelemetry 1.45.1→1.45.2（api/sdk/semconv）后 40 漏洞/1 包；剩余 `filelock 3.32.7` 40 项因 `litellm==1.106.4` 要求 `<4.0` 无法安装修复版，登记为已接受风险并留上游升级/override-dependencies 决策；回执 `evidence/dependency-audit-2026-12-14.json`
 - [x] W6.2 确定性补强：新增 9 项 `discover`/`tool_window`/`select_tools` 边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需带计量复跑定位，不在无模型条件下冒充已修复

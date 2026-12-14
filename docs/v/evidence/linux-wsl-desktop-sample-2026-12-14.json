@@ -1,0 +1,78 @@
+{
+ "format": "omni-linux-wsl-sample-1",
+ "date": "2026-12-14",
+ "scope": "WSL2 Ubuntu install smoke and read-only X11 desktop sample; not a complete Linux platform acceptance",
+ "host": {
+  "wsl_distribution": "Ubuntu 24.04.4 LTS",
+  "kernel": "6.18.33.2-microsoft-standard-WSL2",
+  "python": "3.12.3",
+  "venv": "~/omni-venv (pip install -e from the clean worktree)",
+  "display": {
+   "DISPLAY": ":0",
+   "WAYLAND_DISPLAY": "wayland-0",
+   "x11_socket": "/tmp/.X11-unix/X0"
+  },
+  "session": "no systemd/logind (WSLg only)"
+ },
+ "install_smoke": {
+  "source": "/mnt/d/xm/omni-clean/agent (clean worktree, HEAD 21eb3133)",
+  "package": "omni 1.0.0",
+  "cli_help": "ok",
+  "init": "ok: schema v2_0074, 193 tables, instance created",
+  "note": "an earlier init from the shared dirty worktree reported v2_0075 because the other session's untracked migration is visible there"
+ },
+ "desktop_sample": {
+  "script": "agent/scripts/accept_linux_desktop.py",
+  "command": "DISPLAY=:0 xmessage fixture + --native-backend x11 --fixture-pid <pid> --consent-read-ui --capture-window",
+  "dependencies_installed": [
+   "python-xlib",
+   "dbus-next"
+  ],
+  "status": "failed",
+  "error_code": "linux_sample_read_unavailable",
+  "session_kind": "unknown",
+  "capabilities": [
+   {
+    "id": "window_identity",
+    "supported": true,
+    "installed": false,
+    "permission": "unknown",
+    "available": false,
+    "error_code": "desktop_session_unverified"
+   },
+   {
+    "id": "accessibility",
+    "supported": true,
+    "installed": false,
+    "permission": "unknown",
+    "available": false,
+    "error_code": "desktop_session_unverified"
+   },
+   {
+    "id": "screen_capture",
+    "supported": true,
+    "installed": false,
+    "permission": "unknown",
+    "available": false,
+    "error_code": "desktop_adapter_not_implemented"
+   },
+   {
+    "id": "foreground_control",
+    "supported": true,
+    "installed": false,
+    "permission": "unknown",
+    "available": false,
+    "error_code": "desktop_adapter_not_implemented"
+   }
+  ],
+  "cleanup_verified": true,
+  "ui_content_included": false,
+  "local_output": "output/omni-linux-accept/evidence.json (gitignored raw sample)"
+ },
+ "finding": "Linux install, CLI and instance init work on WSL2 and WSLg X11 is reachable, but formal HOST-06/07 acceptance still returns desktop_session_unverified: the WSLg session has no logind/XDG session and screen capture/foreground control adapters are not implemented for this path. Dependencies were installed after the first sample (which reported desktop_dependency_missing), proving the sandbox prerequisites separately.",
+ "next": [
+  "run the same script in a real logind-managed X11/Wayland session with xdg-desktop-portal",
+  "record session type, consent/deny/revoke lifecycle and window capture receipts there",
+  "keep WSLg results as transport/prerequisite evidence only, never as platform acceptance"
+ ]
+}

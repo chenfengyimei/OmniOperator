@@ -694,10 +694,11 @@
    "id": "OPT-01",
    "title": "外部平台与真实能力验收",
    "status": "development_in_progress",
-   "next": "B002 环境诊断续：env_probe 新增 wsl-desktop 探测——UbuntuCustom WSL2 内核 6.18.33.2、WSLg X11 socket 可用，但无 systemd/logind 与桌面 portal 后端，正式 HOST-06/07 验收仍阻塞；Docker 引擎不可达、模型端点与签名证书缺失。可继续尝试在 WSL 内安装 Linux 依赖后跑 accept_linux_desktop/portal，其余缺项保持 env-blocked。",
+   "next": "B002 已交付环境诊断（env-probe：WSL2 + WSLg X11/Chromium 可用，Docker/模型/签名 env-blocked）与 Linux/WSLg 取证：Ubuntu 24.04 内 pip install -e 干净 worktree、CLI 与 init（v2_0074/193 表）通过；安装 python-xlib+dbus-next 后 accept_linux_desktop X11 采样仍为 desktop_session_unverified（无 logind/XDG 会话，回执 evidence/linux-wsl-desktop-sample-2026-12-14.json）；HOST-06/07 正式验收待真实 Linux 桌面会话，容器/真实模型账号设备/签名仍缺条件。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
-    "evidence/env-probe-2026-12-14.json"
+    "evidence/env-probe-2026-12-14.json",
+    "evidence/linux-wsl-desktop-sample-2026-12-14.json"
    ]
   },
   {
@@ -750,7 +751,7 @@
    "id": "OPT-06",
    "title": "Agent 能力与对标",
    "status": "development_in_progress",
-   "next": "B002 已交付 5 个种子技能（3→8）、KERNEL-EVAL 288 job 准备、9 项 discover/tool_window/select_tools 确定性回归，以及 Provider 目录校验（9 供应商/34 模型、供应商内 ID 唯一、opencode-go 复用一线模型 ID 记入 shared_model_ids；基线 index/provider-catalog.json，digest 89851b5b…）；KERNEL-EVAL tool-discovery 0/12 需授权模型复跑定位，渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
+   "next": "B002 已交付 10 个种子技能（新增 qq-messaging/bilibili-research/android-device/desktop-control/terminal-session/memory-curation/workweb-review，全部过 linter）、KERNEL-EVAL 288 job 准备、9 项 discover/tool_window/select_tools 确定性回归与 Provider 目录校验；KERNEL-EVAL tool-discovery 0/12 需授权模型复跑定位，渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "evidence/kernel-eval-prepare-2026-12-14.json",
