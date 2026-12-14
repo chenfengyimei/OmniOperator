@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "source_commit": "7129403d69ada1777dfedebe32157df3226b50af",
+ "source_commit": "44c062913d8950d7c772154c1513b419cda5d704",
  "results": [
   {
    "overflow": false,
@@ -12,6 +12,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": true
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": true
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 1440,
    "height": 900,
    "page_errors": 0
@@ -26,6 +69,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": true
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": true
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 1440,
    "height": 900,
    "page_errors": 0
@@ -40,6 +126,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": true
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": true
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 1440,
    "height": 900,
    "page_errors": 0
@@ -54,6 +183,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": true
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": true
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 1024,
    "height": 768,
    "page_errors": 0
@@ -68,6 +240,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": true
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": true
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 1024,
    "height": 768,
    "page_errors": 0
@@ -82,6 +297,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": true
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": true
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 1024,
    "height": 768,
    "page_errors": 0
@@ -96,6 +354,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": false
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": false
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 760,
    "height": 900,
    "page_errors": 0
@@ -110,6 +411,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": false
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": false
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 760,
    "height": 900,
    "page_errors": 0
@@ -124,6 +468,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": false
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": false
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 760,
    "height": 900,
    "page_errors": 0
@@ -138,6 +525,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": false
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": false
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 390,
    "height": 844,
    "page_errors": 0
@@ -152,6 +582,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": false
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": false
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 390,
    "height": 844,
    "page_errors": 0
@@ -166,6 +639,49 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "emptyStates": [
+    {
+     "id": "session-empty",
+     "text": "还没有会话。发送第一条消息即可创建。",
+     "visible": false
+    },
+    {
+     "id": "messages-empty",
+     "text": "在下方写一条消息，开始会话。",
+     "visible": true
+    },
+    {
+     "id": "work-empty",
+     "text": "",
+     "visible": false
+    },
+    {
+     "id": "memory-empty",
+     "text": "还没有长期记忆。",
+     "visible": false
+    },
+    {
+     "id": "document-empty",
+     "text": "还没有来源资料。",
+     "visible": false
+    },
+    {
+     "id": "schedule-empty",
+     "text": "还没有计划。可以新建一条。",
+     "visible": false
+    },
+    {
+     "id": "channel-empty",
+     "text": "还没有配置渠道。可以在实例设置中添加。",
+     "visible": false
+    },
+    {
+     "id": "artifact-empty",
+     "text": "这段会话还没有产物。\n          完成的清单、文档或其他交付物会显示在这里。",
+     "visible": false
+    }
+   ],
+   "emptyStatesWithoutText": [],
    "width": 390,
    "height": 844,
    "page_errors": 0

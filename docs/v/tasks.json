@@ -705,7 +705,7 @@
    "id": "OPT-02",
    "title": "质量体系：测试分层、CI、覆盖率与契约",
    "status": "development_in_progress",
-   "next": "B002 已交付测试分层、OpenAPI 契约快照、范围化覆盖率（18.92%）、全量覆盖率（overall 85.63%/core 90.42%）与套件耗时画像（index/suite-speed.json：逐项累计 19,567 秒、v2/ui 占 37.5%、最慢单测 88.6 秒）；干净 worktree 全量重跑、套件提速（UI 8 组 summary/erasure 各 70–76 秒、history pages 88.6 秒）与夜间/周度全量待续。",
+   "next": "B002 已交付测试分层、OpenAPI 契约快照、范围化覆盖率（18.92%）、全量覆盖率（pytest-cov 4 worker：overall 85.63%/core 90.42%）与干净 worktree 复核（44c06291：9,617 项/5,211.3 秒/6 失败，overall 85.63%/core 90.43%，与脏树一致；6 失败：3 UI 负载 flaky、2 跨工作树生成物基线、1 Windows UIA 环境，0 项归因 HEAD）及套件耗时画像（逐项累计 19,567 秒、v2/ui 占 37.5%、最慢 88.6 秒）；下一批：UI 分组提速、生成物基线在干净树统一再生、夜间/周度全量。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/doc-metrics.json",
@@ -765,9 +765,11 @@
    "id": "OPT-07",
    "title": "产品与 UI/UX",
    "status": "development_in_progress",
-   "next": "B002 已交付 WorkWeb 自动化 UI 审计（scripts/ui_audit.py：4 视口 × 3 主题，检查横向溢出、可访问名称、图片 alt、未捕获 pageerror；12 组合 0 问题，基线 index/ui-audit-baseline.json，截图仅本机 output/）；真实 Agent E2E 仍阻塞于授权模型端点，真机读屏（NVDA/VoiceOver）、像素级视觉回归、大数据 UI 与引导/空错态待外部条件或后续批次。",
+   "next": "B002 已交付 WorkWeb 自动化 UI 审计（4 视口 × 3 主题：横向溢出、可访问名称、图片 alt、空态容器与可见空态文案、未捕获 pageerror；12 组合 0 问题，基线 index/ui-audit-baseline.json；截图仅本机 output/）；真实 Agent E2E 仍阻塞于授权模型端点，真机读屏（NVDA/VoiceOver）、像素级视觉回归、大数据 UI 与引导流程待外部条件。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
-   "evidence": []
+   "evidence": [
+    "index/ui-audit-baseline.json"
+   ]
   },
   {
    "id": "OPT-08",

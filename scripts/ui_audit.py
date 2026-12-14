@@ -37,6 +37,14 @@ AUDIT_SCRIPT = """
   const unnamedLinks = links.filter((link) => !name(link)).map((link) => link.outerHTML.slice(0, 120));
   const images = [...document.querySelectorAll('img')];
   const imagesWithoutAlt = images.filter((image) => !image.hasAttribute('alt')).length;
+  const emptyStates = [...document.querySelectorAll('[id$="-empty"]')].map((element) => ({
+    id: element.id,
+    text: (element.textContent || '').trim(),
+    visible: visible(element),
+  }));
+  const emptyStatesWithoutText = emptyStates
+    .filter((entry) => entry.visible && !entry.text)
+    .map((entry) => entry.id);
   const root = document.documentElement;
   return {
     overflow: root.scrollWidth > root.clientWidth + 1,
@@ -48,6 +56,8 @@ AUDIT_SCRIPT = """
     unnamedButtons,
     unnamedLinks,
     imagesWithoutAlt,
+    emptyStates,
+    emptyStatesWithoutText,
   };
 }
 """
@@ -79,6 +89,12 @@ def audit_problems(result: dict) -> list[str]:
         problems.append(f"{label}: {len(result['unnamedLinks'])} link(s) without accessible name")
     if result.get("imagesWithoutAlt", 0) > 0:
         problems.append(f"{label}: {result['imagesWithoutAlt']} image(s) without alt")
+    if result.get("emptyStatesWithoutText"):
+        problems.append(
+            f"{label}: empty states without explanatory text: {', '.join(result['emptyStatesWithoutText'])}"
+        )
+    if len(result.get("emptyStates") or []) < 5:
+        problems.append(f"{label}: fewer than 5 registered empty-state containers")
     if result.get("page_errors", 0) > 0:
         problems.append(f"{label}: {result['page_errors']} uncaught page error(s)")
     return problems

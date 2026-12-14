@@ -80,5 +80,65 @@
  "next": [
   "rerun scripts/coverage_full.py --write in the clean worktree once the approval-mode changes are committed",
   "keep coverage_full --check --no-run in the fast lane; the long run stays a release/periodic step"
- ]
+ ],
+ "clean_worktree_run": {
+  "worktree": "D:/xm/omni-clean (branch clean-probe reset to 44c06291; main .venv + PYTHONPATH)",
+  "seconds": 5211.3,
+  "exit_code": 1,
+  "junit": {
+   "tests": 9617,
+   "failed": 6,
+   "errors": 0,
+   "skipped": 28
+  },
+  "coverage": {
+   "overall": {
+    "percent": 85.63,
+    "num_statements": 91670,
+    "covered_lines": 78500,
+    "missing_lines": 13170,
+    "files": 779
+   },
+   "core": {
+    "files": 180,
+    "num_statements": 23931,
+    "covered_lines": 21640,
+    "percent": 90.43
+   }
+  },
+  "comparison_to_dirty_run": {
+   "overall": "85.63% -> 85.63%",
+   "core": "90.42% -> 90.43%",
+   "conclusion": "identical within rounding; the dirty-worktree baseline is confirmed by a clean HEAD run"
+  },
+  "failures": {
+   "count": 6,
+   "classification": [
+    {
+     "tests": [
+      "test_ui_navigation.py::test_legacy_address_opens_registered_workbench_section[project-sec-project]",
+      "test_ui_flows.py::test_capability_pages_have_mobile_navigation_and_safe_initial_state[project]",
+      "test_project_catalog.py::test_real_browser_project_navigation_search_details_and_mobile"
+     ],
+     "classification": "load-flaky UI timing",
+     "evidence": "all three pass on serial rerun (-n 0) in the clean worktree (36.1 s)"
+    },
+    {
+     "tests": [
+      "test_doc_metrics.py::test_committed_metrics_are_fresh",
+      "test_supply_chain.py::test_current_repository_supply_chain_is_consistent"
+     ],
+     "classification": "generated baselines captured from the shared dirty worktree (doc-metrics reads the other session's modified project.json; supply-chain hashes the working-copy lock bytes)",
+     "evidence": "both pass in the main worktree; regenerating them from a clean tree is folded into the post-approval-mode-index task"
+    },
+    {
+     "tests": [
+      "v2/platforms/common/test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[capture]"
+     ],
+     "classification": "environment: needs an owned interactive desktop fixture"
+    }
+   ],
+   "attributable_to_committed_head": 0
+  }
+ }
 }

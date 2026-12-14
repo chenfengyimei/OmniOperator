@@ -34,6 +34,14 @@ def _result(**overrides) -> dict:
         "unnamedButtons": [],
         "unnamedLinks": [],
         "imagesWithoutAlt": 0,
+        "emptyStates": [
+            {"id": "messages-empty", "text": "在下方写一条消息，开始会话。"},
+            {"id": "work-empty", "text": "还没有工作。"},
+            {"id": "memory-empty", "text": "还没有长期记忆。"},
+            {"id": "document-empty", "text": "还没有来源资料。"},
+            {"id": "session-empty", "text": "没有找到相符的会话。"},
+        ],
+        "emptyStatesWithoutText": [],
         "page_errors": 0,
     }
     result.update(overrides)
@@ -61,6 +69,14 @@ def test_audit_reports_overflow_and_a11y_gaps() -> None:
     assert any("link" in problem for problem in problems)
     assert any("image" in problem for problem in problems)
     assert any("page error" in problem for problem in problems)
+
+
+def test_audit_reports_empty_state_gaps() -> None:
+    problems = ui_audit.audit_problems(
+        _result(emptyStates=[], emptyStatesWithoutText=["messages-empty"]),
+    )
+    assert any("empty states without explanatory text" in problem for problem in problems)
+    assert any("fewer than 5" in problem for problem in problems)
 
 
 def test_committed_baseline_covers_all_viewport_theme_combinations() -> None:
