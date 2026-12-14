@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "27c7ae15319bd219d100237a490b37ef1e3cd506b6e54720f0aa273acef3cb3b",
+  "source_sha256": "fc954772a122416e67b2bccab2c4fac2f527f2e886ae7e44edfa19ac2e112162",
   "modules": [
     {
       "id": "v2-domain",
@@ -111,7 +111,7 @@
         "agent/src/omni/domain/verification_stop.py",
         "agent/src/omni/domain/visual_subagent.py"
       ],
-      "lines": 20799,
+      "lines": 20805,
       "dependencies": []
     },
     {
@@ -404,6 +404,7 @@
         "agent/src/omni/adapters/persistence/migrations/versions/v0072.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0073.py",
         "agent/src/omni/adapters/persistence/migrations/versions/v0074.py",
+        "agent/src/omni/adapters/persistence/migrations/versions/v0075.py",
         "agent/src/omni/adapters/persistence/object_gc.py",
         "agent/src/omni/adapters/persistence/object_inventory.py",
         "agent/src/omni/adapters/persistence/object_repository.py",
@@ -621,7 +622,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88549,
+      "lines": 88628,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -765,7 +766,7 @@
         "WorkWeb/ui/workspace-nav.css",
         "WorkWeb/ui/workspace.css"
       ],
-      "lines": 40562,
+      "lines": 40574,
       "dependencies": []
     },
     {
@@ -2574,7 +2575,7 @@
       "version": "V2",
       "module": "v2-workbench",
       "python_module": null,
-      "lines": 622,
+      "lines": 634,
       "imports": [],
       "symbols": [],
       "kind": "asset",
@@ -7468,7 +7469,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.http_routes.configurations",
-      "lines": 216,
+      "lines": 223,
       "imports": [
         "omni.adapters.http_routes",
         "omni.application.ports",
@@ -7735,7 +7736,7 @@
         },
         {
           "name": "configurations_router.settings_history",
-          "line": 195,
+          "line": 196,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -7752,7 +7753,7 @@
         },
         {
           "name": "configurations_router.run_configuration",
-          "line": 204,
+          "line": 205,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -7767,7 +7768,7 @@
         },
         {
           "name": "configurations_router.settings",
-          "line": 208,
+          "line": 209,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -7780,7 +7781,7 @@
         },
         {
           "name": "configurations_router.save_settings",
-          "line": 212,
+          "line": 213,
           "kind": "function",
           "parameters": [
             "agent_id",
@@ -26069,6 +26070,31 @@
       "summary": "Engineering-split Worker checkouts and pending patch bindings (DEV-05.1/05.3)."
     },
     {
+      "path": "agent/src/omni/adapters/persistence/migrations/versions/v0075.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.migrations.versions.v0075",
+      "lines": 29,
+      "imports": [],
+      "symbols": [
+        {
+          "name": "upgrade",
+          "line": 23,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        },
+        {
+          "name": "downgrade",
+          "line": 28,
+          "kind": "function",
+          "parameters": [],
+          "annotations": {}
+        }
+      ],
+      "summary": "Owner-selectable approval mode on Agent settings (manual/auto/full)."
+    },
+    {
       "path": "agent/src/omni/adapters/persistence/object_gc.py",
       "module": "v2-adapters",
       "version": "V2",
@@ -31394,7 +31420,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.repository",
-      "lines": 1660,
+      "lines": 1696,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.action_review_repository",
@@ -31465,7 +31491,7 @@
         },
         {
           "name": "_text_excerpt",
-          "line": 81,
+          "line": 87,
           "kind": "function",
           "parameters": [
             "text"
@@ -31476,20 +31502,11 @@
         },
         {
           "name": "Repositories",
-          "line": 90,
+          "line": 96,
           "kind": "class"
         },
         {
           "name": "Repositories.instance_identity",
-          "line": 130,
-          "kind": "function",
-          "parameters": [
-            "self"
-          ],
-          "annotations": {}
-        },
-        {
-          "name": "Repositories.initialize",
           "line": 136,
           "kind": "function",
           "parameters": [
@@ -31498,8 +31515,17 @@
           "annotations": {}
         },
         {
+          "name": "Repositories.initialize",
+          "line": 142,
+          "kind": "function",
+          "parameters": [
+            "self"
+          ],
+          "annotations": {}
+        },
+        {
           "name": "Repositories.probe_write",
-          "line": 145,
+          "line": 151,
           "kind": "function",
           "parameters": [
             "self"
@@ -31508,7 +31534,7 @@
         },
         {
           "name": "Repositories.create_agent",
-          "line": 148,
+          "line": 154,
           "kind": "function",
           "parameters": [
             "self",
@@ -31520,7 +31546,7 @@
         },
         {
           "name": "Repositories.get_agent",
-          "line": 175,
+          "line": 185,
           "kind": "function",
           "parameters": [
             "self",
@@ -31532,7 +31558,7 @@
         },
         {
           "name": "Repositories.rename_agent",
-          "line": 181,
+          "line": 191,
           "kind": "function",
           "parameters": [
             "self",
@@ -31548,7 +31574,7 @@
         },
         {
           "name": "Repositories.rename_session",
-          "line": 205,
+          "line": 215,
           "kind": "function",
           "parameters": [
             "self",
@@ -31564,7 +31590,7 @@
         },
         {
           "name": "Repositories.visible_session",
-          "line": 234,
+          "line": 244,
           "kind": "function",
           "parameters": [
             "self",
@@ -31578,7 +31604,7 @@
         },
         {
           "name": "Repositories.session_channel",
-          "line": 253,
+          "line": 263,
           "kind": "function",
           "parameters": [
             "self",
@@ -31592,7 +31618,7 @@
         },
         {
           "name": "Repositories.issue_token",
-          "line": 262,
+          "line": 272,
           "kind": "function",
           "parameters": [
             "self",
@@ -31606,7 +31632,7 @@
         },
         {
           "name": "Repositories.token_valid",
-          "line": 267,
+          "line": 277,
           "kind": "function",
           "parameters": [
             "self",
@@ -31618,7 +31644,7 @@
         },
         {
           "name": "Repositories.token_sessions",
-          "line": 279,
+          "line": 289,
           "kind": "function",
           "parameters": [
             "self",
@@ -31630,7 +31656,7 @@
         },
         {
           "name": "Repositories.revoke_other_tokens",
-          "line": 289,
+          "line": 299,
           "kind": "function",
           "parameters": [
             "self",
@@ -31642,7 +31668,7 @@
         },
         {
           "name": "Repositories._message",
-          "line": 296,
+          "line": 306,
           "kind": "function",
           "parameters": [
             "self",
@@ -31660,7 +31686,7 @@
         },
         {
           "name": "Repositories.accept_turn",
-          "line": 304,
+          "line": 314,
           "kind": "function",
           "parameters": [
             "self",
@@ -31698,7 +31724,7 @@
         },
         {
           "name": "Repositories.owner_command",
-          "line": 467,
+          "line": 477,
           "kind": "function",
           "parameters": [
             "self",
@@ -31712,7 +31738,7 @@
         },
         {
           "name": "Repositories.owner_command_replay",
-          "line": 479,
+          "line": 489,
           "kind": "function",
           "parameters": [
             "self",
@@ -31728,7 +31754,7 @@
         },
         {
           "name": "Repositories.accept_owner_command",
-          "line": 496,
+          "line": 506,
           "kind": "function",
           "parameters": [
             "self",
@@ -31750,7 +31776,7 @@
         },
         {
           "name": "Repositories.assert_run_authorized",
-          "line": 544,
+          "line": 554,
           "kind": "function",
           "parameters": [
             "self",
@@ -31764,7 +31790,7 @@
         },
         {
           "name": "Repositories.desktop_dispatch",
-          "line": 549,
+          "line": 559,
           "kind": "function",
           "parameters": [
             "self",
@@ -31782,7 +31808,7 @@
         },
         {
           "name": "Repositories.browser_dispatch",
-          "line": 563,
+          "line": 573,
           "kind": "function",
           "parameters": [
             "self",
@@ -31800,7 +31826,7 @@
         },
         {
           "name": "Repositories.owner_dispatch",
-          "line": 575,
+          "line": 585,
           "kind": "function",
           "parameters": [
             "self",
@@ -31820,7 +31846,7 @@
         },
         {
           "name": "Repositories.approved_dispatch",
-          "line": 581,
+          "line": 591,
           "kind": "function",
           "parameters": [
             "self",
@@ -31840,7 +31866,7 @@
         },
         {
           "name": "Repositories.get_run",
-          "line": 604,
+          "line": 614,
           "kind": "function",
           "parameters": [
             "self",
@@ -31854,7 +31880,7 @@
         },
         {
           "name": "Repositories.run_input_source",
-          "line": 607,
+          "line": 617,
           "kind": "function",
           "parameters": [
             "self",
@@ -31868,7 +31894,7 @@
         },
         {
           "name": "Repositories.transition",
-          "line": 616,
+          "line": 626,
           "kind": "function",
           "parameters": [
             "self",
@@ -31886,7 +31912,7 @@
         },
         {
           "name": "Repositories.event",
-          "line": 666,
+          "line": 676,
           "kind": "function",
           "parameters": [
             "self",
@@ -31904,7 +31930,7 @@
         },
         {
           "name": "Repositories.messages",
-          "line": 683,
+          "line": 693,
           "kind": "function",
           "parameters": [
             "self",
@@ -31920,7 +31946,7 @@
         },
         {
           "name": "Repositories.message_page",
-          "line": 687,
+          "line": 697,
           "kind": "function",
           "parameters": [
             "self",
@@ -31940,7 +31966,7 @@
         },
         {
           "name": "Repositories._message_rows",
-          "line": 707,
+          "line": 717,
           "kind": "function",
           "parameters": [
             "self",
@@ -31958,7 +31984,7 @@
         },
         {
           "name": "Repositories.run_context",
-          "line": 718,
+          "line": 728,
           "kind": "function",
           "parameters": [
             "self",
@@ -31972,7 +31998,7 @@
         },
         {
           "name": "Repositories.finish",
-          "line": 727,
+          "line": 737,
           "kind": "function",
           "parameters": [
             "self",
@@ -31990,7 +32016,7 @@
         },
         {
           "name": "Repositories.reserve_call",
-          "line": 757,
+          "line": 767,
           "kind": "function",
           "parameters": [
             "self",
@@ -32012,7 +32038,7 @@
         },
         {
           "name": "Repositories._call_route",
-          "line": 803,
+          "line": 813,
           "kind": "function",
           "parameters": [
             "self",
@@ -32026,7 +32052,7 @@
         },
         {
           "name": "Repositories.begin_call",
-          "line": 816,
+          "line": 826,
           "kind": "function",
           "parameters": [
             "self",
@@ -32040,7 +32066,7 @@
         },
         {
           "name": "Repositories.settle_call",
-          "line": 836,
+          "line": 846,
           "kind": "function",
           "parameters": [
             "self",
@@ -32058,7 +32084,7 @@
         },
         {
           "name": "Repositories.prepare_action",
-          "line": 892,
+          "line": 902,
           "kind": "function",
           "parameters": [
             "self",
@@ -32078,7 +32104,7 @@
         },
         {
           "name": "Repositories.pending_approvals",
-          "line": 968,
+          "line": 1004,
           "kind": "function",
           "parameters": [
             "self",
@@ -32090,7 +32116,7 @@
         },
         {
           "name": "Repositories.resolve_approval",
-          "line": 983,
+          "line": 1019,
           "kind": "function",
           "parameters": [
             "self",
@@ -32108,7 +32134,7 @@
         },
         {
           "name": "Repositories.authorize_action",
-          "line": 1007,
+          "line": 1043,
           "kind": "function",
           "parameters": [
             "self",
@@ -32122,7 +32148,7 @@
         },
         {
           "name": "Repositories.extension_dispatch",
-          "line": 1038,
+          "line": 1074,
           "kind": "function",
           "parameters": [
             "self",
@@ -32140,7 +32166,7 @@
         },
         {
           "name": "Repositories._extension_revoke",
-          "line": 1068,
+          "line": 1104,
           "kind": "function",
           "parameters": [
             "self",
@@ -32152,7 +32178,7 @@
         },
         {
           "name": "Repositories.settle_action",
-          "line": 1108,
+          "line": 1144,
           "kind": "function",
           "parameters": [
             "self",
@@ -32168,7 +32194,7 @@
         },
         {
           "name": "Repositories.action",
-          "line": 1159,
+          "line": 1195,
           "kind": "function",
           "parameters": [
             "self",
@@ -32182,7 +32208,7 @@
         },
         {
           "name": "Repositories.run_applied_writes",
-          "line": 1177,
+          "line": 1213,
           "kind": "function",
           "parameters": [
             "self",
@@ -32196,7 +32222,7 @@
         },
         {
           "name": "Repositories.run_completion",
-          "line": 1203,
+          "line": 1239,
           "kind": "function",
           "parameters": [
             "self",
@@ -32210,7 +32236,7 @@
         },
         {
           "name": "Repositories.run_execution_source",
-          "line": 1235,
+          "line": 1271,
           "kind": "function",
           "parameters": [
             "self",
@@ -32224,7 +32250,7 @@
         },
         {
           "name": "Repositories.run_evaluation",
-          "line": 1260,
+          "line": 1296,
           "kind": "function",
           "parameters": [
             "self",
@@ -32240,7 +32266,7 @@
         },
         {
           "name": "Repositories.evaluation_summary",
-          "line": 1326,
+          "line": 1362,
           "kind": "function",
           "parameters": [
             "self",
@@ -32256,7 +32282,7 @@
         },
         {
           "name": "Repositories.run_browser_evidence",
-          "line": 1340,
+          "line": 1376,
           "kind": "function",
           "parameters": [
             "self",
@@ -32270,7 +32296,7 @@
         },
         {
           "name": "Repositories.run_delivery",
-          "line": 1370,
+          "line": 1406,
           "kind": "function",
           "parameters": [
             "self",
@@ -32284,7 +32310,7 @@
         },
         {
           "name": "Repositories.cancel",
-          "line": 1417,
+          "line": 1453,
           "kind": "function",
           "parameters": [
             "self",
@@ -32298,7 +32324,7 @@
         },
         {
           "name": "Repositories.cancel_approvals",
-          "line": 1446,
+          "line": 1482,
           "kind": "function",
           "parameters": [
             "self"
@@ -32307,7 +32333,7 @@
         },
         {
           "name": "Repositories.close_run_actions",
-          "line": 1463,
+          "line": 1499,
           "kind": "function",
           "parameters": [
             "self",
@@ -32321,7 +32347,7 @@
         },
         {
           "name": "Repositories.recover",
-          "line": 1510,
+          "line": 1546,
           "kind": "function",
           "parameters": [
             "self"
@@ -32330,7 +32356,7 @@
         },
         {
           "name": "Repositories.query",
-          "line": 1618,
+          "line": 1654,
           "kind": "function",
           "parameters": [
             "self",
@@ -33255,7 +33281,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.schema",
-      "lines": 4376,
+      "lines": 4383,
       "imports": [],
       "symbols": [
         {
@@ -33313,7 +33339,7 @@
         },
         {
           "name": "option_columns",
-          "line": 310,
+          "line": 317,
           "kind": "function",
           "parameters": [
             "kind"
@@ -33324,7 +33350,7 @@
         },
         {
           "name": "history_retention_batches",
-          "line": 2328,
+          "line": 2335,
           "kind": "function",
           "parameters": [
             "name",
@@ -111756,7 +111782,7 @@
       "module": "v2-domain",
       "version": "V2",
       "python_module": "omni.domain.settings",
-      "lines": 112,
+      "lines": 118,
       "imports": [
         "omni.domain.configuration",
         "omni.domain.contracts"
@@ -111764,17 +111790,17 @@
       "symbols": [
         {
           "name": "AgentSettings",
-          "line": 24,
+          "line": 26,
           "kind": "class"
         },
         {
           "name": "Settings",
-          "line": 34,
+          "line": 37,
           "kind": "class"
         },
         {
           "name": "agent_settings_value",
-          "line": 52,
+          "line": 55,
           "kind": "function",
           "parameters": [
             "value"
@@ -111785,7 +111811,7 @@
         },
         {
           "name": "validate_settings",
-          "line": 59,
+          "line": 62,
           "kind": "function",
           "parameters": [
             "value"
@@ -111796,7 +111822,7 @@
         },
         {
           "name": "settings_value",
-          "line": 91,
+          "line": 97,
           "kind": "function",
           "parameters": [
             "value"
@@ -142858,7 +142884,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/runs/{run_id}/configuration",
       "source": "agent/src/omni/adapters/http_routes/configurations.py",
-      "line": 204,
+      "line": 205,
       "handler": "configurations_router.run_configuration",
       "module": "v2-adapters",
       "parameters": [
@@ -143432,7 +143458,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/settings",
       "source": "agent/src/omni/adapters/http_routes/configurations.py",
-      "line": 208,
+      "line": 209,
       "handler": "configurations_router.settings",
       "module": "v2-adapters",
       "parameters": [
@@ -143449,7 +143475,7 @@
       "method": "PUT",
       "path": "/api/v1/agents/{agent_id}/settings",
       "source": "agent/src/omni/adapters/http_routes/configurations.py",
-      "line": 212,
+      "line": 213,
       "handler": "configurations_router.save_settings",
       "module": "v2-adapters",
       "parameters": [
@@ -143466,7 +143492,7 @@
       "method": "GET",
       "path": "/api/v1/agents/{agent_id}/settings/revisions",
       "source": "agent/src/omni/adapters/http_routes/configurations.py",
-      "line": 195,
+      "line": 196,
       "handler": "configurations_router.settings_history",
       "module": "v2-adapters",
       "parameters": [

@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`27c7ae15319bd219d100237a490b37ef1e3cd506b6e54720f0aa273acef3cb3b`。包含 65 个职责模块、922 个源码/界面文件。
+源码指纹：`fc954772a122416e67b2bccab2c4fac2f527f2e886ae7e44edfa19ac2e112162`。包含 65 个职责模块、923 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -91,7 +91,7 @@
 | [agent/src/omni/domain/service_isolation.py](../../../agent/src/omni/domain/service_isolation.py) | V2 | 115 | Reviewed offline startup quarantine; retains unknown outcomes and authorizes only a separate recovery plan. |
 | [agent/src/omni/domain/service_operations.py](../../../agent/src/omni/domain/service_operations.py) | V2 | 140 | Fingerprint offline service changes; registration never implies a healthy running service. |
 | [agent/src/omni/domain/session_search.py](../../../agent/src/omni/domain/session_search.py) | V2 | 271 | Pure rules for model-side history recall: mode inference, bounded shaping and lineage-free dedup. |
-| [agent/src/omni/domain/settings.py](../../../agent/src/omni/domain/settings.py) | V2 | 112 | Editable Agent settings and immutable resolved run configuration; no I/O. |
+| [agent/src/omni/domain/settings.py](../../../agent/src/omni/domain/settings.py) | V2 | 118 | Editable Agent settings and immutable resolved run configuration; no I/O. |
 | [agent/src/omni/domain/skills.py](../../../agent/src/omni/domain/skills.py) | V2 | 251 | Versioned textual skills, bounded disclosure and edit rules; skills confer no authority. |
 | [agent/src/omni/domain/soak.py](../../../agent/src/omni/domain/soak.py) | V2 | 120 | V2 observational soak coverage and owner limits; no sampling, clocks, files or acceptance execution. |
 | [agent/src/omni/domain/som.py](../../../agent/src/omni/domain/som.py) | V2 | 132 | Pure Android SoM node admission and stable numbering: bounded, password-excluding; no image I/O. |
@@ -218,7 +218,7 @@
 | [agent/src/omni/adapters/http_routes/action_reviews.py](../../../agent/src/omni/adapters/http_routes/action_reviews.py) | V2 | 44 | Owner review for actions that require durable effect verification. |
 | [agent/src/omni/adapters/http_routes/android.py](../../../agent/src/omni/adapters/http_routes/android.py) | V2 | 128 | Owner Android grants, observations and approved actions. |
 | [agent/src/omni/adapters/http_routes/bilibili.py](../../../agent/src/omni/adapters/http_routes/bilibili.py) | V2 | 121 | Owner APIs for Bilibili profile revisions, reads and publication drafts. |
-| [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py) | V2 | 216 | Model and routing configuration, revisions, probes and Agent settings. |
+| [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py) | V2 | 223 | Model and routing configuration, revisions, probes and Agent settings. |
 | [agent/src/omni/adapters/http_routes/credentials.py](../../../agent/src/omni/adapters/http_routes/credentials.py) | V2 | 95 | Owner credential registration, changes and authority reviews. |
 | [agent/src/omni/adapters/http_routes/deliveries.py](../../../agent/src/omni/adapters/http_routes/deliveries.py) | V2 | 116 | Owner delivery queues, approval, cancellation and unknown-effect review. |
 | [agent/src/omni/adapters/http_routes/desktop.py](../../../agent/src/omni/adapters/http_routes/desktop.py) | V2 | 108 | Owner desktop views, window sharing, control consent and approved actions. |
@@ -380,6 +380,7 @@
 | [agent/src/omni/adapters/persistence/migrations/versions/v0072.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0072.py) | V2 | 56 | Persistent engineering plans (goal version, acceptance criteria, dependencies, next action). |
 | [agent/src/omni/adapters/persistence/migrations/versions/v0073.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0073.py) | V2 | 114 | Paired remote runner machines and authoritative control-side dispatch records. |
 | [agent/src/omni/adapters/persistence/migrations/versions/v0074.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0074.py) | V2 | 90 | Engineering-split Worker checkouts and pending patch bindings (DEV-05.1/05.3). |
+| [agent/src/omni/adapters/persistence/migrations/versions/v0075.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0075.py) | V2 | 29 | Owner-selectable approval mode on Agent settings (manual/auto/full). |
 | [agent/src/omni/adapters/persistence/object_gc.py](../../../agent/src/omni/adapters/persistence/object_gc.py) | V2 | 248 | Exclusive plan/apply collection; commit unreferenced metadata before unlinking files. |
 | [agent/src/omni/adapters/persistence/object_inventory.py](../../../agent/src/omni/adapters/persistence/object_inventory.py) | V2 | 132 | Offline object registry snapshots and bounded physical inventory validation. |
 | [agent/src/omni/adapters/persistence/object_repository.py](../../../agent/src/omni/adapters/persistence/object_repository.py) | V2 | 233 | Object metadata, pins and real foreign-key references; never touches files. |
@@ -407,13 +408,13 @@
 | [agent/src/omni/adapters/persistence/reflection_media.py](../../../agent/src/omni/adapters/persistence/reflection_media.py) | V2 | 97 | Resolve media evidence from settled tool receipts and the tool-image dispatch ledger. |
 | [agent/src/omni/adapters/persistence/reflection_repository.py](../../../agent/src/omni/adapters/persistence/reflection_repository.py) | V2 | 496 | Scoped reflection review, exact excerpts and atomic owner decisions. |
 | [agent/src/omni/adapters/persistence/releases.py](../../../agent/src/omni/adapters/persistence/releases.py) | V2 | 215 | Consistent release snapshots and quarantined new-directory restores under caller-owned instance locks. |
-| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1660 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
+| [agent/src/omni/adapters/persistence/repository.py](../../../agent/src/omni/adapters/persistence/repository.py) | V2 | 1696 | Transaction-scoped repositories. No connection creation, DDL or external calls. |
 | [agent/src/omni/adapters/persistence/repository_base.py](../../../agent/src/omni/adapters/persistence/repository_base.py) | V2 | 52 | Common transaction-scoped identity, ownership and audit primitives. |
 | [agent/src/omni/adapters/persistence/retention_repository.py](../../../agent/src/omni/adapters/persistence/retention_repository.py) | V2 | 155 | Context barriers invalidate derived views without deleting original conversations. |
 | [agent/src/omni/adapters/persistence/routing_repository.py](../../../agent/src/omni/adapters/persistence/routing_repository.py) | V2 | 379 | Scoped immutable tier policies, run choices, promotions and actual tool manifests; no model calls or I/O. |
 | [agent/src/omni/adapters/persistence/run_checkpoint_repository.py](../../../agent/src/omni/adapters/persistence/run_checkpoint_repository.py) | V2 | 245 | Use the turn queue's existing payload, instance lock and lease for safe restart. |
 | [agent/src/omni/adapters/persistence/schedule_repository.py](../../../agent/src/omni/adapters/persistence/schedule_repository.py) | V2 | 648 | Immutable schedule definitions, durable due cursors and atomic occurrence admission. |
-| [agent/src/omni/adapters/persistence/schema.py](../../../agent/src/omni/adapters/persistence/schema.py) | V2 | 4376 | V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots. |
+| [agent/src/omni/adapters/persistence/schema.py](../../../agent/src/omni/adapters/persistence/schema.py) | V2 | 4383 | V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots. |
 | [agent/src/omni/adapters/persistence/schema_upgrade.py](../../../agent/src/omni/adapters/persistence/schema_upgrade.py) | V2 | 161 | Reviewed migration catalog and transactional upgrades only in a locked, fenced release target. |
 | [agent/src/omni/adapters/persistence/search_schema.py](../../../agent/src/omni/adapters/persistence/search_schema.py) | V2 | 8 | Derived FTS definitions. Applied only by versioned migrations. |
 | [agent/src/omni/adapters/persistence/session_search_repository.py](../../../agent/src/omni/adapters/persistence/session_search_repository.py) | V2 | 276 | Bounded read-only history recall over the shared session/message store. |
@@ -681,7 +682,7 @@
 | [WorkWeb/ui/bilibili-risk.js](../../../WorkWeb/ui/bilibili-risk.js) | V2 | 96 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/board.css](../../../WorkWeb/ui/board.css) | V2 | 88 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/components.css](../../../WorkWeb/ui/components.css) | V2 | 373 | 原生源码、平台脚本或界面资源 |
-| [WorkWeb/ui/configuration-page.js](../../../WorkWeb/ui/configuration-page.js) | V2 | 622 | 原生源码、平台脚本或界面资源 |
+| [WorkWeb/ui/configuration-page.js](../../../WorkWeb/ui/configuration-page.js) | V2 | 634 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/configuration.css](../../../WorkWeb/ui/configuration.css) | V2 | 37 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/delivery-page.js](../../../WorkWeb/ui/delivery-page.js) | V2 | 452 | 原生源码、平台脚本或界面资源 |
 | [WorkWeb/ui/demo.js](../../../WorkWeb/ui/demo.js) | V2 | 175 | 原生源码、平台脚本或界面资源 |

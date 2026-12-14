@@ -284,7 +284,7 @@ WebSocket 先校验身份，再由会话池创建独立 ConPTY；断开时核查
 | v2 | GET | `/api/v1/agents/{agent_id}/runs` | `create_app.runs` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L773) |
 | v2 | GET | `/api/v1/agents/{agent_id}/runs/{run_id}` | `create_app.run` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L777) |
 | v2 | POST | `/api/v1/agents/{agent_id}/runs/{run_id}/cancel` | `create_app.cancel` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L824) |
-| v2 | GET | `/api/v1/agents/{agent_id}/runs/{run_id}/configuration` | `configurations_router.run_configuration` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L204) |
+| v2 | GET | `/api/v1/agents/{agent_id}/runs/{run_id}/configuration` | `configurations_router.run_configuration` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L205) |
 | v2 | GET | `/api/v1/agents/{agent_id}/runs/{run_id}/context` | `create_app.run_context` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L560) |
 | v2 | GET | `/api/v1/agents/{agent_id}/runs/{run_id}/delegations` | `create_app.run_delegations` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L769) |
 | v2 | GET | `/api/v1/agents/{agent_id}/runs/{run_id}/events` | `create_app.events` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L811) |
@@ -312,9 +312,9 @@ WebSocket 先校验身份，再由会话池创建独立 ConPTY；断开时核查
 | v2 | GET | `/api/v1/agents/{agent_id}/sessions/{session_id}/messages` | `create_app.messages` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L727) |
 | v2 | GET | `/api/v1/agents/{agent_id}/sessions/{session_id}/task-plan` | `create_app.session_task_plan` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L753) |
 | v2 | GET | `/api/v1/agents/{agent_id}/sessions/{session_id}/todos` | `create_app.session_todos` | [agent/src/omni/adapters/http.py](../../../agent/src/omni/adapters/http.py#L749) |
-| v2 | GET | `/api/v1/agents/{agent_id}/settings` | `configurations_router.settings` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L208) |
-| v2 | PUT | `/api/v1/agents/{agent_id}/settings` | `configurations_router.save_settings` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L212) |
-| v2 | GET | `/api/v1/agents/{agent_id}/settings/revisions` | `configurations_router.settings_history` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L195) |
+| v2 | GET | `/api/v1/agents/{agent_id}/settings` | `configurations_router.settings` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L209) |
+| v2 | PUT | `/api/v1/agents/{agent_id}/settings` | `configurations_router.save_settings` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L213) |
+| v2 | GET | `/api/v1/agents/{agent_id}/settings/revisions` | `configurations_router.settings_history` | [agent/src/omni/adapters/http_routes/configurations.py](../../../agent/src/omni/adapters/http_routes/configurations.py#L196) |
 | v2 | GET | `/api/v1/agents/{agent_id}/skills` | `skills_router.skill_list` | [agent/src/omni/adapters/http_routes/skills.py](../../../agent/src/omni/adapters/http_routes/skills.py#L51) |
 | v2 | POST | `/api/v1/agents/{agent_id}/skills` | `skills_router.skill_save` | [agent/src/omni/adapters/http_routes/skills.py](../../../agent/src/omni/adapters/http_routes/skills.py#L57) |
 | v2 | GET | `/api/v1/agents/{agent_id}/skills/available` | `skills_router.skill_available` | [agent/src/omni/adapters/http_routes/skills.py](../../../agent/src/omni/adapters/http_routes/skills.py#L73) |

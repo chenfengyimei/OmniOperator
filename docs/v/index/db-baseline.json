@@ -9,9 +9,9 @@
  "metrics": {
   "home": "<removed>",
   "source_mode": "git-head",
-  "source_commit": "71ac5b4ab82c3f1e22fe668e4a5b35db8720a213",
-  "source_python_files": 848,
-  "init_ms": 5891.0,
+  "source_commit": "d0fd9da727ef59964566ccd34fd10b1e3a556259",
+  "source_python_files": 849,
+  "init_ms": 6421.0,
   "db_bytes": 4628480,
   "page_size": 4096,
   "page_count": 1130,
@@ -19,7 +19,7 @@
   "tables": 193,
   "indexes": 263,
   "triggers": 354,
-  "alembic_head": "v2_0074",
+  "alembic_head": "v2_0075",
   "integrity": "ok",
   "integrity_ms": 16.0,
   "query_plans": {

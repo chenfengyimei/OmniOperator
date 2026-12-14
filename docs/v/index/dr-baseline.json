@@ -3,54 +3,54 @@
  "steps": {
   "init": {
    "exit_code": 0,
-   "seconds_ms": 6547.0,
-   "schema": "v2_0074"
+   "seconds_ms": 6609.0,
+   "schema": "v2_0075"
   },
   "backup": {
    "exit_code": 0,
-   "seconds_ms": 2844.0,
+   "seconds_ms": 3000.0,
    "complete": true,
-   "schema": "v2_0074",
+   "schema": "v2_0075",
    "integrity": "ok",
-   "db_sha256": "086a09964d989cd2b3dc0390f1d8ca4d7a8f4a81fc2cc40db47b0756925a09fa",
+   "db_sha256": "cd9784c06801eb4cff623a4c2eef820bc3930fd9a9a03ecfca2f9dfd433ff089",
    "manifest_written": true
   },
   "restore": {
    "exit_code": 0,
-   "seconds_ms": 1578.0,
-   "schema": "v2_0074",
+   "seconds_ms": 1672.0,
+   "schema": "v2_0075",
    "integrity": "ok",
-   "manifest_sha256": "4b2bb57d7dc5151254d05b73d727f0b33cf01fee90fa4db6726786c13c79eea8",
+   "manifest_sha256": "62ff9e2bcb979d40152b451b1423a5550c98522f6a7e2c073af6106dc2847d2a",
    "credentials_restored": false,
    "work_quarantined": true
   },
   "doctor": {
    "exit_code": 0,
-   "seconds_ms": 1469.0,
-   "schema": "v2_0074",
+   "seconds_ms": 1516.0,
+   "schema": "v2_0075",
    "integrity": "ok",
    "agents": 1,
    "objects_ok": true
   },
   "corrupt_doctor": {
    "exit_code": 1,
-   "seconds_ms": 1484.0,
+   "seconds_ms": 1579.0,
    "detected": true,
    "business_error": true
   },
   "tampered_restore": {
    "exit_code": 1,
-   "seconds_ms": 1422.0,
+   "seconds_ms": 1453.0,
    "detected": true,
    "business_error": true
   }
  },
  "summary": {
   "all_ok": true,
-  "schema": "v2_0074",
-  "db_sha256": "086a09964d989cd2b3dc0390f1d8ca4d7a8f4a81fc2cc40db47b0756925a09fa",
+  "schema": "v2_0075",
+  "db_sha256": "cd9784c06801eb4cff623a4c2eef820bc3930fd9a9a03ecfca2f9dfd433ff089",
   "tampered_detected": true,
-  "total_seconds": 15.3,
+  "total_seconds": 15.8,
   "corrupt_business_error": true
  }
 }
