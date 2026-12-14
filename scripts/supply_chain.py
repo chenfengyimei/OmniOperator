@@ -34,7 +34,10 @@ def normalize(name: str) -> str:
 def load_lock(path: Path) -> dict:
     if not path.is_file():
         raise SystemExit(f"missing lock file: {path}")
-    payload = tomllib.loads(path.read_text(encoding="utf-8"))
+    # Hash the LF-normalized content so the baseline does not depend on the
+    # checkout's CRLF/LF working-copy convention.
+    raw = path.read_bytes().replace(b"\r\n", b"\n")
+    payload = tomllib.loads(raw.decode("utf-8"))
     packages: dict[str, dict] = {}
     for package in payload.get("package", []):
         name = normalize(str(package.get("name") or ""))
@@ -51,7 +54,7 @@ def load_lock(path: Path) -> dict:
         packages[name] = {"name": name, "version": version, "hashes": sorted(hashes)}
     if not packages:
         raise SystemExit("lock file has no packages")
-    return {"packages": packages, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    return {"packages": packages, "sha256": hashlib.sha256(raw).hexdigest()}
 
 
 def installed_packages() -> dict[str, str]:
