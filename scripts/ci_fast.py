@@ -35,6 +35,7 @@ FAST_TESTS = (
     "agent/tests/test_env_probe.py",
     "agent/tests/test_observability_check.py",
     "agent/tests/test_provider_catalog.py",
+    "agent/tests/test_ui_audit.py",
     "agent/tests/test_frontend_perf.py",
     "agent/tests/v2/core/test_v2_architecture.py",
     "agent/tests/v2/core/test_v2_tool_discovery_domain.py",

@@ -113,6 +113,9 @@ uv run --no-sync python scripts/provider_catalog.py --check
 
 # 工作树密钥扫描（私有规则，只报告前缀；历史全量字面量扫描仍用 audit_sensitive.py）
 uv run --no-sync python scripts/secret_scan.py --check
+
+# WorkWeb 四视口 × 三主题可访问性/溢出审计（截图仅本机 output/）
+uv run --no-sync python scripts/ui_audit.py --check
 ```
 
 数据库基线还包含 5 类代表查询的 `EXPLAIN QUERY PLAN` 索引检查（sessions/messages/runs/model_calls/settings），`db_perf.py --check` 会拒绝全表扫描；密钥扫描覆盖 `agent/src`、`scripts`、`WorkWeb/ui`、`config`、`deploy`，报告不含完整密钥。

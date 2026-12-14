@@ -755,8 +755,8 @@
   {
    "id": "OPT-07",
    "title": "产品与 UI/UX",
-   "status": "planned",
-   "next": "真实 Agent E2E 需授权模型端点；真机与读屏、大数据 UI、视觉回归、引导/空错态与 i18n 决策待排期。",
+   "status": "development_in_progress",
+   "next": "B002 已交付 WorkWeb 自动化 UI 审计（scripts/ui_audit.py：4 视口 × 3 主题，检查横向溢出、可访问名称、图片 alt、未捕获 pageerror；12 组合 0 问题，基线 index/ui-audit-baseline.json，截图仅本机 output/）；真实 Agent E2E 仍阻塞于授权模型端点，真机读屏（NVDA/VoiceOver）、像素级视觉回归、大数据 UI 与引导/空错态待外部条件或后续批次。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": []
   },
