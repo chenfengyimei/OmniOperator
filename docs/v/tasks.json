@@ -722,10 +722,11 @@
    "id": "OPT-04",
    "title": "性能、容量与可观测性",
    "status": "development_in_progress",
-   "next": "B002 已交付数据库基线 scripts/db_perf.py（干净 HEAD 导出 + 临时 home 初始化：193 表/263 索引/354 触发器/4.62 MB/init 6.2–6.8 s/v2_0074/integrity ok，基线 index/db-baseline.json）；前端性能、OWA 并发成本、资源回收与 OTel 可观测性待续。",
+   "next": "B002 已交付数据库基线（index/db-baseline.json）与前端首屏基线（scripts/frontend_perf.py；load 359–375 ms、DOM 2,358、heap 2.1 MB、0 page errors，基线 index/frontend-baseline.json）；OWA 并发成本、资源回收与 OTel 可观测性待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
-    "index/db-baseline.json"
+    "index/db-baseline.json",
+    "index/frontend-baseline.json"
    ]
   },
   {
@@ -742,7 +743,7 @@
    "id": "OPT-06",
    "title": "Agent 能力与对标",
    "status": "development_in_progress",
-   "next": "B002 已交付 5 个种子技能（qq-messaging/bilibili-research/android-device/desktop-control/terminal-session，种子 3→8，全部过 linter）与 KERNEL-EVAL 288 job 准备；待授权模型 collect/score、tool-discovery 回归修复、provider 目录、渠道 SDK、记忆质量评测与 OWA 成本上限。",
+   "next": "B002 已交付 5 个种子技能（3→8）与 KERNEL-EVAL 288 job 准备，并补 9 项 discover/tool_window/select_tools 确定性边界回归；KERNEL-EVAL 的 tool-discovery 0/12 属模型行为差异，需授权模型带计量复跑定位，provider 目录、渠道 SDK、记忆质量评测与 OWA 成本上限待续。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "evidence/kernel-eval-prepare-2026-12-14.json"

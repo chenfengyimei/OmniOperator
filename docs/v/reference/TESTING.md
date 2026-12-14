@@ -98,6 +98,9 @@ uv run --no-sync python scripts/db_perf.py --check
 # 供应链：uv.lock 与已安装版本一致；SBOM 可选输出
 uv run --no-sync python scripts/supply_chain.py --check
 uv run --no-sync python scripts/supply_chain.py --sbom output/sbom-$(Get-Date -Format yyyy-MM-dd).json
+
+# 前端首屏：干净 HEAD 实例 + Playwright Chromium（静态壳，不含登录态页面切换）
+uv run --no-sync python scripts/frontend_perf.py --check
 ```
 
 生成物基线：`docs/v/index/db-baseline.json`、`docs/v/index/supply-chain.json` 随源码/依赖变化重跑 `--write`；`test_tiers.py --check` 要求每个测试文件恰好归入一层（新增 `v2/` 子目录未登记时会失败）。覆盖率基线依赖 `coverage` 开发依赖；当前离线环境无缓存，需联网执行 `uv add --dev coverage` 后再跑 `scripts/coverage_report.py`（待交付）。

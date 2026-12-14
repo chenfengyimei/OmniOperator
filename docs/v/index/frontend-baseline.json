@@ -1,0 +1,24 @@
+{
+ "schema": 1,
+ "thresholds": {
+  "load_ms": 2500,
+  "dom_content_loaded_ms": 2000,
+  "load_event_ms": 2500,
+  "dom_nodes": 5000,
+  "heap_mb": 80,
+  "page_errors": 0
+ },
+ "metrics": {
+  "home": "<removed>",
+  "source_mode": "git-head",
+  "source_commit": "b0d08b381e6ca1a4f0898709158e794e437a8ad6",
+  "load_ms": 359.0,
+  "dom_content_loaded_ms": 352.8,
+  "load_event_ms": 354.2,
+  "dom_nodes": 2358,
+  "heap_mb": 2.1,
+  "page_errors": 0,
+  "page_error_samples": [],
+  "title": "OmniOperator · 数字具身智能工作台"
+ }
+}

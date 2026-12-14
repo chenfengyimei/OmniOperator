@@ -41,7 +41,9 @@ FAST = (
     "agent/tests/test_db_perf.py",
     "agent/tests/test_supply_chain.py",
     "agent/tests/test_env_probe.py",
+    "agent/tests/test_frontend_perf.py",
     "agent/tests/v2/core/test_v2_architecture.py",
+    "agent/tests/v2/core/test_v2_tool_discovery_domain.py",
 )
 NATIVE = (
     "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py",
