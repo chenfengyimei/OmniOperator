@@ -2,7 +2,7 @@
  "format": "omni-candidate-1.1.0-artifacts-1",
  "date": "2026-12-14",
  "version": "1.1.0",
- "status": "candidate_frozen",
+ "status": "candidate_replayed_partial",
  "artifacts": {
   "wheel": {
    "file": "omnioperator-1.1.0-py3-none-any.whl",
@@ -31,11 +31,77 @@
   "isolated install uses a uv-managed base interpreter and a private manager/home outside the repo"
  ],
  "candidate": {
-  "commit": "eb955ef57884b93663a19c1001aa479acab91930",
-  "tree": "754b35ef70d44c357651de73291b6aede97eb1dc",
-  "source_sha256": "bba30df88e5100e182df88aea40f19f653b46b3203ffc9bef80d05e5c3e29b5b",
+  "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+  "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
+  "source_sha256": "b819af244b196e7843cbb1f6ff4b19d9b27fd1f1459f12b6d2f28c4539cf66e2",
   "source_files": 2040,
-  "snapshot_sha256": "a813da44c6dfc09284517a8090d4c2a37e3c168a55028934def519bff8bb64e1",
-  "snapshot_private": "temp/release/v1.1.0/source.json (gitignored)"
+  "snapshot_sha256": "798af80ca0b36a76c194866219bef117d290a70aef53a0415e739414273e10d1"
+ },
+ "replay": {
+  "environment": "headless Windows session; no interactive owned desktop fixture",
+  "remaining_segment": {
+   "command": [
+    "pytest",
+    "-q",
+    "-o",
+    "addopts=",
+    "-n",
+    "4",
+    "--dist=loadfile",
+    "--ignore=agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py",
+    "--ignore=agent/tests/v2/platforms/common/test_v2_foreground_worker.py",
+    "--junitxml=temp/release/v1.1.0/segmented/pytest-n4.xml"
+   ],
+   "report": "temp/release/v1.1.0/segmented/pytest-n4.xml",
+   "report_sha256": "001ec05b8c6e9ca979d4a5ffce5561a0bb40484d27c86a71a740aa02f49e0f8b",
+   "seconds": 4145.08,
+   "tests": 9620,
+   "passed": 9589,
+   "failed": 3,
+   "skipped": 28,
+   "failures": [
+    "agent/tests/v2/ui/test_v2_agents_ui.py::test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact[omniweave]",
+    "agent/tests/v2/ui/test_v2_agents_ui.py::test_owa_composer_targets_the_chosen_ticket_and_preserves_a_conflicting_draft[omniweave]",
+    "agent/tests/v2/ui/test_workweb_queue.py::test_queue_keeps_order_blocks_on_head_failure_and_settles_dedup"
+   ],
+   "failure_classification": "parallel-browser load flakiness: all three pass on a serial rerun (-n 0, 3 passed in 57.98s). A green official segmented report still has to be produced on a quiet/interactive host."
+  },
+  "native_segment": {
+   "command": [
+    "python",
+    "scripts/ci_v2.py",
+    "--windows-repository",
+    "native",
+    "--evidence",
+    "temp/release/v1.1.0/segmented-native"
+   ],
+   "report": "temp/release/v1.1.0/segmented-native/pytest-windows-native.xml",
+   "report_sha256": "49e413e64aa2ffbccec98c3e14b4ef990100a2573f7d0fb2f5143427ac9ceef3",
+   "seconds": 34.06,
+   "tests": 12,
+   "passed": 11,
+   "failed": 1,
+   "failure": "test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[capture] requires an owned interactive desktop fixture and the platform-skip contract receipt; the other 11 native nodes passed"
+  },
+  "upgrade_rehearsal": {
+   "report": "temp/release/v1.1.0/upgrade-rehearsal/report.json (gitignored)",
+   "passed": true,
+   "original_schema": 15,
+   "target_schema": 15,
+   "backup_entries": 9,
+   "source_mutated_by_script": false,
+   "real_services_started_or_stopped": false,
+   "workspace_isolated": true,
+   "credential_copy": false
+  },
+  "assessment": {
+   "ready_for_windows_offline_review": false,
+   "blockers": [
+    "native_desktop: capture node needs an owned interactive desktop fixture and a platform-skip receipt",
+    "business_ui / windows_lifecycle: desktop evidence not collectable in this headless session",
+    "24h soak and real accounts/devices/containers/signing remain external"
+   ],
+   "note": "artifacts (wheel/sdist/dependency bundle) and the isolated install are verified; only the desktop-dependent gate evidence remains for the owner's interactive session."
+  }
  }
 }

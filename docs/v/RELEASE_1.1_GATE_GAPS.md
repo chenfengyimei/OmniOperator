@@ -11,11 +11,11 @@
 
 | 发布门（ACCEPTANCE） | 状态 | 证据 / 缺口 |
 |---|---|---|
-| 干净 worktree 重新冻结候选（源码指纹/wheel/依赖哈希） | **已执行候选构建** | 候选 artifact 回执 `evidence/candidate-1.1.0-2026-12-14.json`：wheel `0345209…`/2,929,329 B、sdist `21b8486…`、依赖包 99 wheels/manifest `483c079…`；源码快照随最终提交登记 |
-| 官方 native+remaining 分段全量 0 failed | **待新候选重放** | 1.0.0/164a5398 有 8/8、28/28 回执；approval-mode 相关 139 专项通过，尚未跑新候选分段全量 |
-| 闸门 `assess` 8/8、0 blockers | **待重放** | 同上；需 owner 确认 `production_release_ready` |
+| 干净 worktree 重新冻结候选（源码指纹/wheel/依赖哈希） | **已完成候选冻结** | 候选 commit `8c7ec4d8`、tree `b82a9e19…`、源码指纹 `b819af24…`（2040 文件）；wheel `0345209…`/2,929,329 B、sdist `21b8486…`、依赖包 99 wheels/manifest `483c079…`；回执 `evidence/candidate-1.1.0-2026-12-14.json` |
+| 官方 native+remaining 分段全量 0 failed | **本地重放未全绿（环境受限）** | remaining `-n 4`：9,620 项/9,589 passed/3 failed/28 skipped，3 项均为并行浏览器负载 flaky（串行 `-n 0` 3 passed/57.98s）；native：12 项/11 passed/1 failed（`capture` 需 owned interactive desktop fixture）。官方绿色报告需在安静交互桌面重放 |
+| 闸门 `assess` 8/8、0 blockers | **未运行（受阻）** | 本地 headless 环境无法产出 native capture 与 business_ui/windows_lifecycle 桌面证据；需 owner 在交互会话执行 8 项检查 manifest |
 | `check_package` 51 资源、隔离安装 verified | **已验证（候选）** | `check_package` 51 assets/直接 wheel/隔离导入通过；`check_v2_installation` 在 uv-managed 基础解释器 + 私有目录上 **verified=true** |
-| 升级/回滚/保留数据卸载 | **部分** | 1.0.0 与历史候选有回执；approval-mode 迁移（v2_0075，纯加法）需在新候选重跑 |
+| 升级/回滚/保留数据卸载 | **部分** | 记忆数据恢复演练 `rehearse_upgrade --run` 通过（schema 15→15、9 备份、源未改动、未启停服务、凭据未复制）；1.0.0 wheel→1.1.0 wheel 升级/保留数据卸载仍需在候选上验证 |
 | 真实能力（模型/账号/设备/媒体） | **阻塞（外部）** | 无授权模型端点、QQ/B站账号、安卓/桌面设备、媒体素材 |
 | 原生平台（干净 Windows 系统服务、Linux logind/portal） | **阻塞（外部）** | WSLg 仅得传输/前置证据；无干净 Windows VM、无真实 Linux 桌面会话 |
 | 容器（构建/运行/隔离） | **阻塞（外部）** | Docker 引擎不可达；WSL 内未跑容器 |
@@ -40,9 +40,9 @@
 
 ## 4. 建议的下一阶段顺序
 
-1. **冻结 1.1.0 候选**：干净 worktree 重新导出源码指纹/wheel/依赖哈希，再生全部 `docs/v/index` 与生成物基线（已具备条件）。
-2. **重放发布门**：分段全量 → `assess` 闸门 → `check_package` → 隔离安装/升级/回滚/v2_0075 保留数据卸载。
-3. **外部补齐**：按上表 3–6 项并行取证；不可用项保留 `env-blocked` 与精确复跑命令。
+1. **交互桌面重放（owner 会话）**：在安静、已登录的 Windows 桌面跑 `scripts/ci_v2.py --windows-repository native`（需 owned interactive fixture）与 `remaining`，产出 8 项检查 manifest 并执行 `v2_candidate_gate.py assess`；若仍有 UI 负载 flaky，按串行 nodeid 复核并记录。
+2. **包升级闭环**：用 1.0.0 wheel 建立候选 home，再切到 1.1.0 wheel 验证升级、回滚、保留数据卸载与 v2_0075 迁移。
+3. **外部补齐**：真实模型/账号/设备/容器/签名取证；不可用项保留 `env-blocked` 与精确复跑命令。
 4. **稳定性**：在冻结候选上执行已批准的 24h 采样；完成后更新 192 项台账与发布证据，由所有者决定 1.1.0 发布时点。
 
 ## 5. 明确不在本迭代内
