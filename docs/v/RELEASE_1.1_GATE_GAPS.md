@@ -4,17 +4,17 @@
 
 ## 1. 一句话结论
 
-**解冻完成**：原会话的 approval-mode 改动已由本迭代接管并提交（`d0fd9da7`），索引与生成物基线在干净工作树统一再生（`44570b7e`），干净检出 `project_index/doc_metrics/supply_chain --check` 全通；分支已推送 Gitee 与 GitHub；filelock 40 项 CVE 经所有者批准的 override 修复（audit 109 依赖 **0 漏洞**）。
-**1.1.0 仍未发布就绪**：冻结候选重放、真实能力/原生平台/容器/签名与 24 小时采样尚未完成。24h 采样与手动云端 CI 已获所有者批准，待冻结候选后执行。
+**解冻完成**：原会话的 approval-mode 改动已由本迭代接管并提交（`d0fd9da7`），索引与生成物基线在干净工作树统一再生（`44570b7e`），干净检出 `project_index/doc_metrics/supply_chain --check` 全通；分支已推送 Gitee 与 GitHub；filelock 40 项 CVE 经升级 litellm 1.113.4 修复（filelock 4.5.3 无 override 通过 `pip check`，audit 109 依赖 **0 漏洞**）；1.1.0 候选 wheel/sdist/依赖包已构建，`check_package` 51 资源通过、隔离安装 **verified=true**。
+**1.1.0 仍未发布就绪**：冻结候选的分段全量重放、真实能力/原生平台/容器/签名与 24 小时采样尚未完成。24h 采样与手动云端 CI 已获所有者批准，待候选重放后执行。
 
 ## 2. 发布门逐项状态
 
 | 发布门（ACCEPTANCE） | 状态 | 证据 / 缺口 |
 |---|---|---|
-| 干净 worktree 重新冻结候选（源码指纹/wheel/依赖哈希） | **可执行（已解冻）** | approval-mode 已提交、索引已再生；干净检出 `project_index --check` 通过；下一步执行冻结脚本 |
+| 干净 worktree 重新冻结候选（源码指纹/wheel/依赖哈希） | **已执行候选构建** | 候选 artifact 回执 `evidence/candidate-1.1.0-2026-12-14.json`：wheel `0345209…`/2,929,329 B、sdist `21b8486…`、依赖包 99 wheels/manifest `483c079…`；源码快照随最终提交登记 |
 | 官方 native+remaining 分段全量 0 failed | **待新候选重放** | 1.0.0/164a5398 有 8/8、28/28 回执；approval-mode 相关 139 专项通过，尚未跑新候选分段全量 |
 | 闸门 `assess` 8/8、0 blockers | **待重放** | 同上；需 owner 确认 `production_release_ready` |
-| `check_package` 51 资源、隔离安装 verified | **待重跑** | 1.0.0 产物有回执；1.1.0 候选需重建 |
+| `check_package` 51 资源、隔离安装 verified | **已验证（候选）** | `check_package` 51 assets/直接 wheel/隔离导入通过；`check_v2_installation` 在 uv-managed 基础解释器 + 私有目录上 **verified=true** |
 | 升级/回滚/保留数据卸载 | **部分** | 1.0.0 与历史候选有回执；approval-mode 迁移（v2_0075，纯加法）需在新候选重跑 |
 | 真实能力（模型/账号/设备/媒体） | **阻塞（外部）** | 无授权模型端点、QQ/B站账号、安卓/桌面设备、媒体素材 |
 | 原生平台（干净 Windows 系统服务、Linux logind/portal） | **阻塞（外部）** | WSLg 仅得传输/前置证据；无干净 Windows VM、无真实 Linux 桌面会话 |
@@ -35,7 +35,7 @@
 | 5 | 干净 Windows VM、真实 Linux 桌面、容器引擎 | 阻塞（外部） | 提供环境与管理员权限 |
 | 6 | Authenticode / Developer ID 证书 | 阻塞（外部） | 提供所有者批准的证书与分发机 |
 | 7 | 24 小时连续采样 | **已批准**（owner 2026-12-14） | 冻结候选后安排 24h 窗口或登记豁免 |
-| 8 | filelock 3.32.7 的 40 项 CVE | **已解决**：override 到 4.5.3，audit 0 漏洞 | 每次依赖刷新重跑审计 |
+| 8 | filelock 3.32.7 的 40 项 CVE | **已解决**：升级 litellm 到 1.113.4（允许 filelock<5），filelock 4.5.3 无 override 通过 `pip check`；候选隔离安装 verified；audit 0 漏洞 | 每次依赖刷新重跑审计 |
 | 9 | 云端夜间/周度全量 CI | **已批准但限制频率**：仅在需要时手动触发 `V2 full validation`，不设定时 | 按需手动启动 |
 
 ## 4. 建议的下一阶段顺序

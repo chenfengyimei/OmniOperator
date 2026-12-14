@@ -7,10 +7,6 @@ dependencies = ["omnioperator"]
 
 [tool.uv]
 package = false
-# litellm 1.106.4 caps filelock<4.0, but all fixes for the 40 advisories are 4.x.
-# Owner approved the override; litellm/huggingface-hub only use filelock's stable
-# FileLock API locally, and the dependency audit is re-run after the upgrade.
-override-dependencies = ["filelock>=4.3.0"]
 
 [tool.uv.sources]
 omnioperator = { workspace = true }

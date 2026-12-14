@@ -744,13 +744,14 @@
    "id": "OPT-05",
    "title": "安全与可靠性",
    "status": "development_in_progress",
-   "next": "B002 已交付供应链 SBOM/锁一致性（LF 归一化哈希）、V2 HTTP 边界负向测试、工作树密钥扫描、依赖漏洞审计（owner 批准 override：filelock 4.5.3，109 依赖 0 漏洞；OpenTelemetry 1.45.2）与灾难恢复演练（init→backup→restore→doctor→损坏库→篡改备份拒绝，15 秒内）；签名/公证与更广混沌注入矩阵待外部条件。",
+   "next": "B002 已交付供应链 SBOM/锁一致性（LF 归一化哈希）、V2 HTTP 边界负向测试、工作树密钥扫描、依赖漏洞审计（litellm 1.113.4 + filelock 4.5.3 无 override 通过 pip check；109 依赖 0 漏洞；OpenTelemetry 1.45.2）、灾难恢复演练（备份/恢复/doctor/损坏库/篡改备份拒绝，15 秒内）与候选隔离安装 verified；签名/公证与更广混沌注入矩阵待外部条件。",
    "contract": "OPTIMIZATION_ROADMAP_2026-12.md",
    "evidence": [
     "index/supply-chain.json",
     "index/secret-scan.json",
     "index/dr-baseline.json",
-    "evidence/dependency-audit-2026-12-14.json"
+    "evidence/dependency-audit-2026-12-14.json",
+    "evidence/candidate-1.1.0-2026-12-14.json"
    ]
   },
   {
@@ -794,7 +795,7 @@
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
    "status": "development_in_progress",
-   "next": "解冻完成：approval-mode 已接管提交（d0fd9da7）、索引与生成物基线干净再生（44570b7e）、分支推送 Gitee/GitHub（af0222b4）、filelock override 后 audit 0 漏洞；下一步按 RELEASE_1.1_GATE_GAPS.md：冻结 1.1.0 候选 → 分段全量/assess/check_package/升级回滚重放 → 外部平台与真实能力取证 → 已批准的 24h 采样；云端全量 CI 仅在需要时手动触发。",
+   "next": "1.1.0 候选已冻结产物：wheel 0345209…/2,929,329 B、sdist 21b8486…、依赖包 99 wheels/manifest 483c079…；check_package 51 资源通过、隔离安装 verified=true；remaining 分段全量重跑中，之后跑 native 分段与 assess、升级/回滚/保留数据卸载；外部平台/真实能力/签名/24h 仍待条件。",
    "contract": "RELEASE_1.1_GATE_GAPS.md",
    "evidence": [
     "OPTIMIZATION_ROADMAP_2026-12.md",

@@ -2,12 +2,12 @@
  "schema": 1,
  "lock": {
   "path": "uv.lock",
-  "sha256": "7d341a0d451d4b2eeff4145314be85e499aa0d0e5d43ee11faefde1dc912b63c",
+  "sha256": "1d15ebf742c863e00f94a2dc902c5c20fe13244a832d7107ef38603bea42b86d",
   "packages": 132
  },
  "project": {
   "name": "omnioperator",
-  "version": "1.0.0"
+  "version": "1.1.0"
  },
  "installed": 120,
  "missing_from_lock": [],
@@ -26,6 +26,6 @@
   "secretstorage",
   "sympy"
  ],
- "project_version": "1.0.0",
+ "project_version": "1.1.0",
  "sbom_components": 132
 }

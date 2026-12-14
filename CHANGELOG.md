@@ -19,8 +19,9 @@
 
 ### 安全
 
-- 依赖漏洞审计：`pip-audit` 全量运行时+开发依赖，OpenTelemetry 升级到 1.45.2；经所有者批准以
-  `override-dependencies` 将 filelock 固定到 4.x（4.5.3），复核 109 依赖 0 已知漏洞。
+- 依赖漏洞审计：`pip-audit` 全量运行时+开发依赖，OpenTelemetry 升级到 1.45.2；将 litellm 从 1.106.4 升级到
+  1.113.4（其元数据允许 `filelock<5`），filelock 4.5.3 在无 override 情况下通过 `pip check`，
+  复核 109 依赖 0 已知漏洞；候选隔离安装 `verified=true`。
 - 默认 `--no-sync` 离线套件继续：SBOM/锁一致性、工作树密钥扫描、V2 HTTP 边界负向测试、
   灾难恢复演练（备份/恢复/doctor/损坏库/篡改备份拒绝）。
 

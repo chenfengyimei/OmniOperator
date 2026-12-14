@@ -142,7 +142,7 @@
  },
  "remaining": {
   "package": null,
-  "note": "the filelock advisories are fully remediated by the override; re-check on each dependency refresh"
+  "note": "no known advisories in the pinned runtime+dev closure"
  },
  "commands": [
   "uv export --frozen --no-emit-workspace --no-annotate --no-header --output-file output/requirements-audit.txt",
@@ -171,6 +171,27 @@
   },
   "audit": {
    "command": "uvx pip-audit -r output/requirements-audit-override.txt --no-deps --disable-pip -f json",
+   "dependencies": 109,
+   "vulnerable_packages": [],
+   "result": "0 known vulnerabilities"
+  }
+ },
+ "resolution": {
+  "date": "2026-12-14",
+  "approach": "upgrade litellm from 1.106.4 to 1.113.4, whose metadata allows filelock>=3.16.1,<5, then remove the uv override",
+  "versions": {
+   "litellm": "1.113.4",
+   "filelock": "4.5.3",
+   "opentelemetry-sdk": "1.45.2"
+  },
+  "why": "the override resolved dependencies but pip check (used by the candidate installer) still rejected litellm's stale <4.0 metadata; upgrading litellm removes the conflict without an override",
+  "compatibility_check": {
+   "gateway_and_retrieval_tests": "61 passed in 29.23s",
+   "isolated_candidate_install_check": "verified=true",
+   "fast_lane": "118 passed after the supply-chain baseline refresh"
+  },
+  "audit": {
+   "command": "uvx pip-audit -r output/requirements-audit-final.txt --no-deps --disable-pip -f json",
    "dependencies": 109,
    "vulnerable_packages": [],
    "result": "0 known vulnerabilities"
