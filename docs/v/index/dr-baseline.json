@@ -1,0 +1,49 @@
+{
+ "schema": 1,
+ "steps": {
+  "init": {
+   "exit_code": 0,
+   "seconds_ms": 6688.0,
+   "schema": "v2_0074"
+  },
+  "backup": {
+   "exit_code": 0,
+   "seconds_ms": 2922.0,
+   "complete": true,
+   "schema": "v2_0074",
+   "integrity": "ok",
+   "db_sha256": "ffc80990fe9d17890d0d587dcd76836c4c55bc5be9c26b246b980c1cf50cc97e",
+   "manifest_written": true
+  },
+  "restore": {
+   "exit_code": 0,
+   "seconds_ms": 1640.0,
+   "schema": "v2_0074",
+   "integrity": "ok",
+   "manifest_sha256": "f7f235e7b8592491e4bae37202e44d65dd4383951575bb3308cd08cee518f047",
+   "credentials_restored": false,
+   "work_quarantined": true
+  },
+  "doctor": {
+   "exit_code": 0,
+   "seconds_ms": 1485.0,
+   "schema": "v2_0074",
+   "integrity": "ok",
+   "agents": 1,
+   "objects_ok": true
+  },
+  "corrupt_doctor": {
+   "exit_code": 1,
+   "seconds_ms": 1360.0,
+   "detected": true,
+   "business_error": true
+  }
+ },
+ "summary": {
+  "all_ok": true,
+  "schema": "v2_0074",
+  "db_sha256": "ffc80990fe9d17890d0d587dcd76836c4c55bc5be9c26b246b980c1cf50cc97e",
+  "total_seconds": 14.1,
+  "corrupt_business_error": true
+ }
+}
