@@ -57,7 +57,7 @@
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 687 测试文件 / 5,600 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 688 测试文件 / 5,602 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
@@ -67,7 +67,7 @@
 | 前端/资源 | load 344 ms（DCL 341 ms）、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/表单标签/role 控件键盘可达/重复 id/pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
 | 供应链/安全 | SBOM 132 组件、120 installed/0 mismatch/12 lock-only；secret scan 1,023 文件/8 规则/0；依赖审计 109 依赖 **0 漏洞**（litellm 1.113.4、filelock 4.5.3、OTel 1.45.2）；`supply-chain.json`、`secret-scan.json`、`evidence/dependency-audit-2026-12-14.json` |
-| 快车道 | `ci_fast.py` 24 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、extension-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**162 项/约 95–105 s**；推送/PR 到 v2/master 自动运行 |
+| 快车道 | `ci_fast.py` 24 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、extension-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**164 项/约 95–105 s**；推送/PR 到 v2/master 自动运行 |
 | 外部 | 30 项 env-blocked；缺交互桌面证据、官方 1.0.0 原工件、真实模型/预算、QQ/B站账号、安卓/桌面设备、干净 Windows VM、真实 Linux logind/portal 桌面、容器引擎、签名证书 |
 
 ### 2.4 关键矛盾与漂移（本计划必须处理）
@@ -307,7 +307,7 @@
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
 | 已知 flaky | 3（串行通过） | 0 未登记 | <0.5% | 3× 重复 + `flake_report.py` |
-| 快车道 | 162 项/约 95–105 s | ≤2 min | ≤2 min | workflow 计时 |
+| 快车道 | 164 项/约 95–105 s | ≤2 min | ≤2 min | workflow 计时 |
 | 性能（同机） | ready 2,156 ms；health p95 16；首字节 31；RSS 148.6 MB；停止 234 ms | 不超既有阈值；每版本复测 | 维持/收紧 | `perf_gate.py` |
 | DB | 193 表/263 索引/354 触发器/4.63 MB/init 6.1 s | 无全表扫描；10k 容量 | 100k 容量；init 不退化 | `db_perf.py` + 新容量脚本 |
 | 文档 | 337 文件/166 证据；0 断链（link-check）；旧口径漂移继续在 19.1 收敛 | 0 断链/链接与基线审计门；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py`（待建） |
@@ -412,6 +412,7 @@
 | v4.1 | 2026-12-15 | 19.4 落地：新增 `scripts/dev.ps1`（fast/tiers/typecheck/lint/format/status/index/baseline/test/soak-report/preflight；始终 `--no-sync`、不启动全量）与 `.github/pull_request_template.md`；TESTING 增加快捷入口说明；fast 分层计数 37（总 687） |
 | v4.2 | 2026-12-15 | 19.1 起步：新增 `docs/v/DOC_INDEX.md`（10 分钟阅读路径；计划/合同/设计/生成物/历史分类与权威层级；维护规则），README/HANDOFF 增加入口；`link_check` 覆盖 143 文件/4,618 链接 0 断链；基线计数更新（342 文档/167 证据） |
 | v4.3 | 2026-12-15 | ports 分包调用方专项证据：`evidence/ports-split-targeted-2026-12-15.json`（execution 6、architecture/openapi/tracing/tool-discovery 22、action-review/isolation/engineering 22 项均 0 失败；fast lane 162 项/95.41s；全量未跑，候选 1.1.0 不受影响）；基线计数 343 文档/168 证据 |
+| v4.4 | 2026-12-15 | 18.6 部分落地：`.github/workflows/v2.yml` 增加顶层 `permissions: contents: read` 与 fast-lane 并发取消（`v2-fast-${{ github.ref }}`），保留 push/PR 仅快车道、全量 job 仅 workflow_dispatch、无 schedule；新增 `test_ci_workflow_policy.py` 2 项静态守卫（fast 164 项/688 测试文件/5,602 函数）；actions SHA 固定与产物保留策略列为后续项 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

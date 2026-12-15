@@ -1,4 +1,8 @@
 name: V2 full validation
+# Policy: fast lane runs on push/PR; full jobs are manual workflow_dispatch only
+# (owner decision, no scheduled full runs). Keep the top-level token read-only.
+permissions:
+  contents: read
 on:
   workflow_dispatch:
   push:
@@ -8,6 +12,9 @@ on:
 jobs:
   fast-lane:
     if: github.event_name != 'workflow_dispatch'
+    concurrency:
+      group: v2-fast-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
