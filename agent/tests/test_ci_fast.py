@@ -41,6 +41,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "suite-speed",
         "resource-baseline",
         "type-coverage",
+        "migration-lint",
         "dr-baseline",
         "spans-baseline",
         "metrics-trend",
