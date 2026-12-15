@@ -29,6 +29,10 @@ def error(code: str = "service_admin_path_unsafe") -> BusinessError:
     return BusinessError(code, "The scoped service administrator requires verified root-owned resources")
 
 
+def _stat_fields(info: os.stat_result) -> tuple[int, int, int, int, int, int]:
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink)
+
+
 def root_path(path: Path, *, missing: bool = False) -> None:
     if not path.is_absolute() or ".." in path.parts:
         raise error()
@@ -63,8 +67,11 @@ def root_read(path: Path, maximum: int = 65536) -> bytes:
         data = stream.read(maximum + 1)
         after = os.fstat(stream.fileno())
     current = path.lstat()
-    fields = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink)
-    if len(data) != before.st_size or fields(before) != fields(after) or fields(after) != fields(current):
+    if (
+        len(data) != before.st_size
+        or _stat_fields(before) != _stat_fields(after)
+        or _stat_fields(after) != _stat_fields(current)
+    ):
         raise error("service_admin_file_changed")
     return data
 
@@ -126,7 +133,7 @@ class RootServicePolicy:
         actor = self.plan["request"]["principal"]
         # Only local accounts are supported. Do not execute NSS modules or wait
         # on LDAP/network identity lookups inside the privileged transaction.
-        matches = []
+        matches: list[tuple[int, int, str, str]] = []
         for line in root_read(Path("/etc/passwd"), 1024 * 1024).decode("utf-8").splitlines():
             fields = line.split(":")
             if len(fields) == 7 and (fields[0] == actor["name"] or fields[2] == actor["id"]):
