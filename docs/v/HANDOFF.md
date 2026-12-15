@@ -4,7 +4,7 @@
 
 ## 2026-12-15 长期总计划与 1.1.0 收口（当前入口）
 
-**长期计划入口已更新为 [ROADMAP.md](ROADMAP.md)（v3.0，2026-12-15）**，替代原 `OPTIMIZATION_ROADMAP_2026-12.md`；原计划范围与 B001/B002 执行记录移入 [ITERATION_LOG_2026-12.md](ITERATION_LOG_2026-12.md)。批次节奏、DoD、证据与 CI 策略见 [ITERATION_GOVERNANCE.md](ITERATION_GOVERNANCE.md)；发布门见 [reference/ACCEPTANCE.md](reference/ACCEPTANCE.md)。
+**长期计划入口已更新为 [ROADMAP.md](ROADMAP.md)（v3.0，2026-12-15）**，替代原 `OPTIMIZATION_ROADMAP_2026-12.md`；原计划范围与 B001/B002 执行记录移入 [ITERATION_LOG_2026-12.md](ITERATION_LOG_2026-12.md)。**文档入口与权威索引见 [DOC_INDEX.md](DOC_INDEX.md)**（10 分钟阅读路径、计划/合同/设计/生成物/历史分类）。批次节奏、DoD、证据与 CI 策略见 [ITERATION_GOVERNANCE.md](ITERATION_GOVERNANCE.md)；发布门见 [reference/ACCEPTANCE.md](reference/ACCEPTANCE.md)。
 
 **当前在 1.1.0 收口（B003）**：
 - 候选冻结 `8c7ec4d8`（tree `b82a9e19…`，源码指纹 `b819af24…`/2040 文件；wheel `0345209…`/2,929,329 B、sdist `21b8486…`、依赖包 99 wheels/`483c079…`）；隔离安装 verified、1.0.0→1.1.0 升级/迁移/回滚演练通过；本地 remaining 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（`capture` 需交互桌面）。详见 [RELEASE_1.1_GATE_GAPS.md](RELEASE_1.1_GATE_GAPS.md) 与 [RELEASE_1.1_OWNER_RUNBOOK.md](RELEASE_1.1_OWNER_RUNBOOK.md)。

@@ -675,7 +675,7 @@ uv run --no-sync python -m omni --home ./temp/omni-check doctor
 
 当前对外发行版为 **1.0.0**；**1.1.0 候选（未发布）** 正在按 [发布门缺口清单](docs/v/RELEASE_1.1_GATE_GAPS.md) 准备冻结与重放。
 主线功能与内核开发已收口，下列事实各自绑定候选、平台与范围。
-发布回执见 [release-1.0.0-2026-12-11.json](docs/v/evidence/release-1.0.0-2026-12-11.json)，长期优化与迭代总计划见 [ROADMAP.md](docs/v/ROADMAP.md)（2026-12 执行记录见 [ITERATION_LOG_2026-12.md](docs/v/ITERATION_LOG_2026-12.md)）。
+发布回执见 [release-1.0.0-2026-12-11.json](docs/v/evidence/release-1.0.0-2026-12-11.json)，长期优化与迭代总计划见 [ROADMAP.md](docs/v/ROADMAP.md)（2026-12 执行记录见 [ITERATION_LOG_2026-12.md](docs/v/ITERATION_LOG_2026-12.md)），文档入口与权威索引见 [DOC_INDEX.md](docs/v/DOC_INDEX.md)。
 
 - **Windows**：冻结候选的分段离线闸门通过，已验 Windows 用户服务的注册、启动、停止、重启、注销与保留数据，
   独立安装、升级与备份恢复有候选回执。 [Windows 验收回执](docs/v/evidence/windows-final-followup-2026-12-11.json)

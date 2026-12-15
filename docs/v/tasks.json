@@ -893,17 +893,18 @@
    "id": "OPT-19",
    "title": "文档、DX 与治理",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 19.4：scripts/dev.ps1（fast/tiers/typecheck/lint/format/status/index/baseline/test/soak-report/preflight，始终 --no-sync、不启动全量）与 .github/pull_request_template.md；TESTING 增加快捷入口。19.2 已交付 link_check/baseline_audit；6 个度量基线已在 HEAD 1fd432aa 复测刷新。下一步：19.1 文档收敛/归档、19.3 TESTING 拆分、19.5 分支/worktree/镜像卫生、19.6 ADR/月度评审。",
+   "next": "2026-12-15 B005 已交付 19.4（scripts/dev.ps1 + PR 模板）与 19.1 起步（docs/v/DOC_INDEX.md：10 分钟阅读路径、计划/合同/设计/生成物/历史分类、权威层级与维护规则；README/HANDOFF 入口；link_check 143 文件/4,618 链接 0 断链）。19.2 已交付 link_check/baseline_audit；6 个度量基线已复测。下一步：19.1 历史文档归档/活跃索引收敛、19.3 TESTING 拆分、19.5 worktree/镜像卫生、19.6 ADR/月度评审。",
    "contract": "ROADMAP.md",
    "evidence": [
+    "DOC_INDEX.md",
+    "ROADMAP.md",
     "index/doc-metrics.json",
     "index/db-baseline.json",
     "index/frontend-baseline.json",
     "index/observability-baseline.json",
     "index/schema-report.json",
     "index/spans-baseline.json",
-    "index/ui-audit-baseline.json",
-    "ROADMAP.md"
+    "index/ui-audit-baseline.json"
    ]
   },
   {
