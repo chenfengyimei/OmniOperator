@@ -34,6 +34,9 @@ def _result(**overrides) -> dict:
         "unnamedButtons": [],
         "unnamedLinks": [],
         "imagesWithoutAlt": 0,
+        "controlsWithoutLabel": [],
+        "unfocusableRoleControls": [],
+        "duplicateIds": [],
         "emptyStates": [
             {"id": "messages-empty", "text": "在下方写一条消息，开始会话。"},
             {"id": "work-empty", "text": "还没有工作。"},
@@ -61,6 +64,9 @@ def test_audit_reports_overflow_and_a11y_gaps() -> None:
             unnamedButtons=["<button></button>"],
             unnamedLinks=["<a href='#'></a>"],
             imagesWithoutAlt=2,
+            controlsWithoutLabel=["<input id='x'>"],
+            unfocusableRoleControls=["<div role='button'>x</div>"],
+            duplicateIds=["message", "draft"],
             page_errors=1,
         )
     )
@@ -68,6 +74,9 @@ def test_audit_reports_overflow_and_a11y_gaps() -> None:
     assert any("button" in problem for problem in problems)
     assert any("link" in problem for problem in problems)
     assert any("image" in problem for problem in problems)
+    assert any("without label" in problem for problem in problems)
+    assert any("not keyboard focusable" in problem for problem in problems)
+    assert any("duplicate id" in problem for problem in problems)
     assert any("page error" in problem for problem in problems)
 
 

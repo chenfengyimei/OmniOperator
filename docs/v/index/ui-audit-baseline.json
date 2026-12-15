@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "source_commit": "1fd432aa784e67ab600c46b1084e08a69e1b11a1",
+ "source_commit": "c164539b569345bf24ef24f0a00f93d4dfab3595",
  "results": [
   {
    "overflow": false,
@@ -12,6 +12,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -69,6 +72,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -126,6 +132,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -183,6 +192,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -240,6 +252,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -297,6 +312,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -354,6 +372,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -411,6 +432,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -468,6 +492,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -525,6 +552,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -582,6 +612,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",
@@ -639,6 +672,9 @@
    "unnamedButtons": [],
    "unnamedLinks": [],
    "imagesWithoutAlt": 0,
+   "controlsWithoutLabel": [],
+   "unfocusableRoleControls": [],
+   "duplicateIds": [],
    "emptyStates": [
     {
      "id": "session-empty",

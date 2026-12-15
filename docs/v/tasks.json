@@ -863,10 +863,13 @@
   {
    "id": "OPT-16",
    "title": "产品体验、可访问性与 i18n",
-   "status": "planned",
-   "next": "174 功能目录/四态/首用、键盘与读屏（NVDA/VoiceOver）、视觉回归（4×3 本机）、大数据 UI（10k 日志/5k 审计/1k 事件/100 任务）、i18n 决策与首片、UI 套件效率；首批 16.1/16.2（B008）。",
+   "status": "development_in_progress",
+   "next": "2026-12-15 B005 已交付 16.3 部分：scripts/ui_audit.py 在原有溢出/可访问名称/alt/空态/pageerror 之外，新增表单控件标签（label/aria-label/placeholder）、role 控件键盘可达性（tabindex）、重复 id 检查；12 组合（4 视口×3 主题）重测 0 问题。下一步：键盘遍历/Esc/200% 缩放自动化、NVDA/VoiceOver 人工 runbook、16.1 功能目录/16.2 四态审计、16.4 视觉回归。",
    "contract": "ROADMAP.md",
-   "evidence": []
+   "evidence": [
+    "index/ui-audit-baseline.json",
+    "ROADMAP.md"
+   ]
   },
   {
    "id": "OPT-17",

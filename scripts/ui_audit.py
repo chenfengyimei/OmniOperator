@@ -37,6 +37,32 @@ AUDIT_SCRIPT = """
   const unnamedLinks = links.filter((link) => !name(link)).map((link) => link.outerHTML.slice(0, 120));
   const images = [...document.querySelectorAll('img')];
   const imagesWithoutAlt = images.filter((image) => !image.hasAttribute('alt')).length;
+  const labelled = new Set([...document.querySelectorAll('label[for]')].map((label) => label.getAttribute('for')));
+  const controls = [...document.querySelectorAll('input, select, textarea')]
+    .filter(visible)
+    .filter((el) => !(el instanceof HTMLInputElement && el.type === 'hidden'));
+  const hasControlName = (el) =>
+    Boolean(
+      el.getAttribute('aria-label') ||
+        el.getAttribute('aria-labelledby') ||
+        el.getAttribute('title') ||
+        el.getAttribute('placeholder') ||
+        (el.id && labelled.has(el.id)) ||
+        el.closest('label'),
+    );
+  const controlsWithoutLabel = controls
+    .filter((el) => !hasControlName(el))
+    .map((el) => el.outerHTML.slice(0, 120));
+  const roleControls = [...document.querySelectorAll('[role=button],[role=link],[role=tab],[role=menuitem],[role=checkbox],[role=switch]')].filter(visible);
+  const unfocusableRoleControls = roleControls
+    .filter((el) => {
+      if (el.matches('button, a[href], input, select, textarea')) return false;
+      const tabindex = el.getAttribute('tabindex');
+      return tabindex === null || Number(tabindex) < 0;
+    })
+    .map((el) => el.outerHTML.slice(0, 120));
+  const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+  const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].slice(0, 10);
   const emptyStates = [...document.querySelectorAll('[id$="-empty"]')].map((element) => ({
     id: element.id,
     text: (element.textContent || '').trim(),
@@ -56,6 +82,9 @@ AUDIT_SCRIPT = """
     unnamedButtons,
     unnamedLinks,
     imagesWithoutAlt,
+    controlsWithoutLabel,
+    unfocusableRoleControls,
+    duplicateIds,
     emptyStates,
     emptyStatesWithoutText,
   };
@@ -89,6 +118,12 @@ def audit_problems(result: dict) -> list[str]:
         problems.append(f"{label}: {len(result['unnamedLinks'])} link(s) without accessible name")
     if result.get("imagesWithoutAlt", 0) > 0:
         problems.append(f"{label}: {result['imagesWithoutAlt']} image(s) without alt")
+    if result.get("controlsWithoutLabel"):
+        problems.append(f"{label}: {len(result['controlsWithoutLabel'])} form control(s) without label/aria-label")
+    if result.get("unfocusableRoleControls"):
+        problems.append(f"{label}: {len(result['unfocusableRoleControls'])} role control(s) not keyboard focusable")
+    if result.get("duplicateIds"):
+        problems.append(f"{label}: duplicate id(s): {', '.join(result['duplicateIds'])}")
     if result.get("emptyStatesWithoutText"):
         problems.append(
             f"{label}: empty states without explanatory text: {', '.join(result['emptyStatesWithoutText'])}"
