@@ -57,7 +57,7 @@
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 689 测试文件 / 5,606 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 690 测试文件 / 5,609 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
@@ -67,7 +67,7 @@
 | 前端/资源 | load 344 ms（DCL 341 ms）、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/表单标签/role 控件键盘可达/重复 id/pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
 | 供应链/安全 | SBOM 132 组件、120 installed/0 mismatch/12 lock-only；secret scan 1,023 文件/8 规则/0；依赖审计 109 依赖 **0 漏洞**（litellm 1.113.4、filelock 4.5.3、OTel 1.45.2）；`supply-chain.json`、`secret-scan.json`、`evidence/dependency-audit-2026-12-14.json` |
-| 快车道 | `ci_fast.py` 25 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、extension-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、data-map、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**168 项/约 95–105 s**；推送/PR 到 v2/master 自动运行 |
+| 快车道 | `ci_fast.py` 25 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、extension-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、data-map、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**171 项/约 95–105 s**；推送/PR 到 v2/master 自动运行 |
 | 外部 | 30 项 env-blocked；缺交互桌面证据、官方 1.0.0 原工件、真实模型/预算、QQ/B站账号、安卓/桌面设备、干净 Windows VM、真实 Linux logind/portal 桌面、容器引擎、签名证书 |
 
 ### 2.4 关键矛盾与漂移（本计划必须处理）
@@ -307,7 +307,7 @@
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
 | 已知 flaky | 3（串行通过） | 0 未登记 | <0.5% | 3× 重复 + `flake_report.py` |
-| 快车道 | 168 项/约 95–105 s | ≤2 min | ≤2 min | workflow 计时 |
+| 快车道 | 171 项/约 95–105 s | ≤2 min | ≤2 min | workflow 计时 |
 | 性能（同机） | ready 2,156 ms；health p95 16；首字节 31；RSS 148.6 MB；停止 234 ms | 不超既有阈值；每版本复测 | 维持/收紧 | `perf_gate.py` |
 | DB | 193 表/263 索引/354 触发器/4.63 MB/init 6.1 s | 无全表扫描；10k 容量 | 100k 容量；init 不退化 | `db_perf.py` + 新容量脚本 |
 | 文档 | 337 文件/166 证据；0 断链（link-check）；旧口径漂移继续在 19.1 收敛 | 0 断链/链接与基线审计门；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py`（待建） |
@@ -417,6 +417,7 @@
 | v4.6 | 2026-12-15 | 11.4 部分（UoW）落地：`uow.py` 1,088 行/572 方法 → 复合 `UnitOfWork` + 10 个领域协议 mixin（uow_actions/core/delivery/execution/extensions/memory/omniweave/platform/retention/schedules，最大 uow_platform 402 行）；`TurnCancellation`/`TurnAdmissionObserver` 移至 `base.py`（TYPE_CHECKING 前向引用）；`architecture_audit` 忽略 TYPE_CHECKING 边（环 21→10，模块 622/边 2,561）；strict 553/622（V2 88.91%）、全源 553/881、code-health >1,000 文件 12；证据 `evidence/uow-split-targeted-2026-12-15.json`；新增 TYPE_CHECKING 边单测（fast 165 项/5,603 函数） |
 | v4.7 | 2026-12-15 | 12.5 起步：新增 `scripts/data_map.py` + `index/data-map.json`（metadata 182 表 → schema 模块 + category/sensitivity；分类：personal 35/content 53/audit 22/operational 58/credential 7/external 7），`--check` 入快车道（25 步/168 项）；新增 `reference/DATA_PRIVACY_MAP.md`（生命周期/入口/待定项：备份加密 D-08、180 天摘要清理、证据边界、分类精度）；DOC_INDEX 增入口；基线计数 347 文档、689 测试文件/5,606 函数 |
 | v4.8 | 2026-12-15 | 12.3 演练脚本：新增 `scripts/privacy_drill.py` 并实跑 5 个离线核心套件（保留预览、审计/事件/执行清理、人物成长擦除）**80 项/0 失败/147.14s**；回执 `evidence/privacy-drill-2026-12-15.json`（只存计数/命令/提交，原始 JUnit 留本机）；DATA_PRIVACY_MAP 增加演练入口；基线计数 348 文档/171 证据 |
+| v4.9 | 2026-12-15 | B003 归档工具：新增 `scripts/soak_archive.py` + 3 项单测（仅当 `observational_soak_passed` 且无 blocker 才写 passed 回执；未通过退出 2 不落盘；对当前 campaign 实测 204 样本/12,199s 判定 incomplete 且不写文件）；runbook §2 增加归档命令；fast 171 项/690 测试文件/5,609 函数 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

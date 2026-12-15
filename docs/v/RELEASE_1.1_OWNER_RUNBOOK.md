@@ -51,6 +51,9 @@ uv run --no-sync python scripts/v2_candidate_gate.py assess --root D:\xm\omni-11
 ```powershell
 # 完成后（或在采样进行中只读查看）
 uv run --no-sync python scripts/v2_soak.py report --output D:\xm\omni-soak\evidence-24h-2
+# 满 24h 且 report 通过后归档（未通过时退出 2、不写 passed 回执；见 scripts/soak_archive.py）
+uv run --no-sync python scripts/soak_archive.py --output-dir D:\xm\omni-soak\evidence-24h-2 `
+  --archive docs/v/evidence/v2-soak-24h-2026-12-16.json
 # 若确需续采同一 campaign（仅在同 boot/collector 且中断符合规则时）
 uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url http://127.0.0.1:8771 `
   --limits D:\xm\omni-soak\limits.json --output D:\xm\omni-soak\evidence-24h-2 --hours 24 --interval 60 --resume
@@ -76,7 +79,7 @@ uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url
 ## 5. 提交前自检
 
 ```powershell
-uv run --no-sync python scripts/ci_fast.py           # 期望 ~168 项、约 95-105 秒
+uv run --no-sync python scripts/ci_fast.py           # 期望 ~171 项、约 95-105 秒
 uv run --no-sync python scripts/project_index.py --check
 uv run --no-sync python scripts/task_status.py --check
 uv run --no-sync python scripts/doc_metrics.py --check
