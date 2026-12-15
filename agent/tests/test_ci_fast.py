@@ -45,6 +45,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "type-coverage",
         "migration-lint",
         "schema-report",
+        "data-map",
         "dr-baseline",
         "spans-baseline",
         "metrics-trend",

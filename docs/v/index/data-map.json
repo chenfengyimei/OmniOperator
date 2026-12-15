@@ -1,0 +1,982 @@
+{
+ "schema": 1,
+ "source": "agent/src/omni/adapters/persistence/schema",
+ "categories": {
+  "actions": {
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "channels": {
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "delivery": {
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "documents": {
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "execution": {
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "extensions": {
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "identity": {
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory": {
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "owa": {
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "platform": {
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "retention": {
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "routing": {
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "schedules": {
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "security": {
+   "category": "credential",
+   "sensitivity": "high"
+  }
+ },
+ "counts": {
+  "audit": 22,
+  "content": 53,
+  "credential": 7,
+  "external": 7,
+  "operational": 58,
+  "personal": 35
+ },
+ "tables": {
+  "accounts": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "action_extension_bindings": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "action_objects": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "action_review_evidence": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "action_review_heads": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "action_reviews": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "actions": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "agents": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "android_access": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "android_access_kinds": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "android_access_packages": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "android_grants": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "android_unicode_environments": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "android_unicode_profiles": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "approvals": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "audit": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "audit_retention_batches": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "audit_retention_targets": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "auth_sessions": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "background_review_batches": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "background_review_candidates": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "bilibili_deliveries": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "bilibili_profile_revisions": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "bilibili_profiles": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "bilibili_publications": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "bilibili_risk_pauses": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "budget_accounts": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "channel_options": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "clarifications": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "configuration_revisions": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "configurations": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "context_documents": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "context_memories": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "context_messages": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "context_snapshots": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "context_summaries": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "credential_operations": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "credential_references": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "credential_reviews": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "delivery_approvals": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "delivery_attempts": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "delivery_results": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "delivery_reviews": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "dispatch_resources": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "document_chunks": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "document_erasure_jobs": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "document_index_builds": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "document_revisions": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "document_vectors": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "event_retention_batches": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "event_retention_targets": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "extension_install_requests": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "extension_revisions": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "extension_tools": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "extensions": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "grants": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "history_identity": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "history_scopes": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "history_sequences": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "hook_invocations": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "hook_subscription_revisions": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "hook_subscriptions": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "image_objects": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "inbox": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "instance_audit": {
+   "module": "actions",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "instances": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "isolation_jobs": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "isolation_permits": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "leases": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "maintenance_attempts": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "maintenance_jobs": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "mcp_action_bindings": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_calls": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_catalogs": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_grants": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_options": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_run_tools": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_servers": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "mcp_tools": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "media_frames": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "media_jobs": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "media_sources": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "media_transcripts": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "memory_decay_state": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_embeddings": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_entries": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_organization_batches": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_organization_candidates": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_organization_sources": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_revisions": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_semantic_batches": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_semantic_links": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "memory_semantic_sources": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "message_parts": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "messages": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "model_call_images": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "model_call_route_tools": {
+   "module": "routing",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "model_call_routes": {
+   "module": "routing",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "model_calls": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "model_image_policies": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "model_options": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "model_route_policies": {
+   "module": "routing",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "objects": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "occurrences": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "outbox": {
+   "module": "delivery",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "owa_artifact_grants": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_artifact_links": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_artifacts": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_body_endpoints": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_deliveries": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_dependencies": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_executions": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_jobs": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_mandates": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_peer_links": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_peer_requests": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_proactive_rules": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_task_attempts": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_task_reuse": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_task_workspaces": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_tasks": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_threads": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_tickets": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owa_triggers": {
+   "module": "owa",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "owner_commands": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "paired_runner_dispatches": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "paired_runner_machines": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "people": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "preset_options": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "principals": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "project_handoff_sources": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "project_handoffs": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "qq_bindings": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "qq_runs": {
+   "module": "channels",
+   "category": "external",
+   "sensitivity": "medium"
+  },
+  "reference_release_batches": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "reference_release_targets": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "reflection_candidates": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "reflection_document_links": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "reflection_journals": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "reflection_media_links": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "reflection_reads": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "reflection_slots": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "retention_batches": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "retention_targets": {
+   "module": "retention",
+   "category": "audit",
+   "sensitivity": "medium"
+  },
+  "route_changes": {
+   "module": "routing",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "run_delegations": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "run_events": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "run_extension_tools": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "run_routes": {
+   "module": "routing",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "run_skill_activations": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "run_skill_catalog": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "run_task_bindings": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "runs": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "schedule_context_refs": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "schedule_progress": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "schedule_reviews": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "schedule_revisions": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "schedule_skills": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "schedules": {
+   "module": "schedules",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "session_captures": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "session_todos": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "sessions": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "settings": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "settings_disabled_tools": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "settings_revisions": {
+   "module": "identity",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "skill_files": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "skill_manifests": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "skill_revisions": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "skills": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "source_anchors": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "source_documents": {
+   "module": "documents",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "summaries": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "summary_messages": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "task_extension_bindings": {
+   "module": "extensions",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "task_plans": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  },
+  "terminal_operations": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "terminal_reviews": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "terminal_sessions": {
+   "module": "platform",
+   "category": "operational",
+   "sensitivity": "low"
+  },
+  "tombstone_sources": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "tombstones": {
+   "module": "memory",
+   "category": "personal",
+   "sensitivity": "medium"
+  },
+  "vault": {
+   "module": "security",
+   "category": "credential",
+   "sensitivity": "high"
+  },
+  "work_items": {
+   "module": "execution",
+   "category": "content",
+   "sensitivity": "medium"
+  }
+ }
+}

@@ -39,6 +39,7 @@
 | [reference/MCP.md](reference/MCP.md) / [reference/EXTENDING.md](reference/EXTENDING.md) | MCP 与扩展/技能开发 |
 | [reference/PROMPT_CONTEXT.md](reference/PROMPT_CONTEXT.md) / [reference/RETRIEVAL.md](reference/RETRIEVAL.md) | 提示词/上下文与检索/记忆 |
 | [reference/OPERATIONS.md](reference/OPERATIONS.md) / [reference/STORAGE.md](reference/STORAGE.md) / [reference/UPDATES.md](reference/UPDATES.md) / [reference/V2_PACKAGING.md](reference/V2_PACKAGING.md) | 运维、存储、更新、打包 |
+| [reference/DATA_PRIVACY_MAP.md](reference/DATA_PRIVACY_MAP.md) | 数据/隐私地图（182 表分类、保留/擦除/导出/备份边界；初版） |
 | [reference/REFACTORING.md](reference/REFACTORING.md) / [reference/V2_REFACTOR.md](reference/V2_REFACTOR.md) | 重构约束与历史重构记录 |
 | [reference/TESTING.md](reference/TESTING.md) / [reference/UI_QA.md](reference/UI_QA.md) | 测试命令/门禁/基线、UI 验收 |
 | [reference/TYPE_CHECKING.md](reference/TYPE_CHECKING.md) | strict 覆盖范围与历史基线 |
@@ -61,6 +62,7 @@
 | [index/project.json](index/project.json) / [index/MODULES.md](index/MODULES.md) | 项目索引（`project_index.py` 再生） |
 | [index/doc-metrics.json](index/doc-metrics.json) / [index/type-coverage.json](index/type-coverage.json) / [index/code-health.json](index/code-health.json) / [index/architecture-baseline.json](index/architecture-baseline.json) | 文档/类型/代码健康/架构环基线 |
 | [index/db-baseline.json](index/db-baseline.json) / [index/schema-report.json](index/schema-report.json) / [index/migration-baseline.json](index/migration-baseline.json) | 数据库/schema/迁移基线 |
+| [index/data-map.json](index/data-map.json) | 表级数据分类（`scripts/data_map.py` 生成；新表未分类即失败） |
 | [index/perf-baseline.json](index/perf-baseline.json) / [index/frontend-baseline.json](index/frontend-baseline.json) / [index/resource-baseline.json](index/resource-baseline.json) | 性能/前端/资源基线 |
 | [index/coverage-baseline.json](index/coverage-baseline.json) / [index/coverage-full-baseline.json](index/coverage-full-baseline.json) / [index/suite-speed.json](index/suite-speed.json) | 覆盖率与套件画像 |
 | `evidence/*.json` | 脱敏回执（候选冻结、预检、升级演练、24h 进度、发布回执、依赖审计等） |

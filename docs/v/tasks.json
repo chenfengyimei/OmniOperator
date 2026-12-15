@@ -830,11 +830,13 @@
    "id": "OPT-12",
    "title": "数据、备份与隐私治理",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 12.2 迁移 lint（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）与 12.1 schema 报告（scripts/schema_report.py + index/schema-report.json：193 表/263 索引/354 触发器/v2_0075，实时 init 校验 DATA_MODEL 头部一致），并入快车道（21 步/147 项）。下一步：12.3 保留/擦除/导出 E2E、12.4 DR/加密、12.5 数据地图。",
+   "next": "2026-12-15 B005 已交付 12.1/12.2/12.5 初版：schema_report（193 表/v2_0075 与 DATA_MODEL 一致）、migration_lint（75 迁移冻结/单头/破坏性标记）、data_map（metadata 182 表 → schema 模块 + category/sensitivity，182/182 分类：personal 35/content 53/audit 22/operational 58/credential 7/external 7；新表未分类即失败）与 reference/DATA_PRIVACY_MAP.md（保留/擦除/导出/备份边界与待定项）。下一步：12.3 保留/擦除/导出端到端演练、12.4 备份/DR 每版本演练与加密决策（D-08）、12.5 分类精修/脱敏专项。",
    "contract": "ROADMAP.md",
    "evidence": [
     "index/migration-baseline.json",
     "index/schema-report.json",
+    "index/data-map.json",
+    "reference/DATA_PRIVACY_MAP.md",
     "ROADMAP.md"
    ]
   },
