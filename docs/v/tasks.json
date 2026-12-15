@@ -797,7 +797,7 @@
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
    "status": "development_in_progress",
-   "next": "2026-12-15 所有者：D-01 保持 1.1.0 候选 8c7ec4d8；D-02..D-09/D-11 按建议记录；D-10 外部资源仍 env-blocked；16:29 书面豁免 24h（>1h 按正常），16:39 选择暂缓发布，待 owner 交互桌面候选 worktree native+remaining 与 8 项 assess（不采用现有条件发布）。复核完成（evidence/candidate-1.1.0-verification-2026-12-15.json）：已建干净候选 worktree D:/xm/omni-110-candidate；strict 0/0、ruff/format 通过；3 个并行 flaky 串行 3 passed/52.9s；architecture/openapi/execution 14 passed/33.5s；隔离安装 verified=true；desktop capture 探针失败（无交互桌面）。重要发现：冻结 source_sha b819af24 与干净检出 f86aa90d 的 2040 文件中 112 个仅行尾不同（80 CRLF/LF、32 LF/CRLF，0 语义差异）；桌面重放 manifest 必须用候选 worktree 现场 snapshot（f86aa90d），release evidence 同时记录两身份与对账；是否重冻产物待 owner 决定。发布材料已备（私有 SHA256SUMS/package-evidence.json、runbook §6、readiness 回执）；未创建 tag/未写 release 回执/未发布。",
+   "next": "2026-12-15 所有者：D-01 保持 1.1.0 候选 8c7ec4d8；16:29 书面豁免 24h；16:39 选择暂缓发布，待 owner 交互桌面候选 worktree native+remaining 与 8 项 assess。复核与修复：候选 clean worktree D:/xm/omni-110-candidate 上 strict 0/0、ruff/format、3 flaky 串行 3 passed/52.9s、architecture/openapi/execution 14 passed/33.5s、隔离安装 verified=true；发现冻结快照 b819af24 vs 干净检出 f86aa90d 的 112 文件仅行尾差异（0 语义），已提供 source_snapshot_reconcile.py 分类核对；candidate_preflight 新增 --soak-waiver，带 waiver 预检后 blockers 仅剩 desktop/segmented（soak 仍显示 report 未通过，另有 soak_owner_waiver 记录）。发布材料备至可执行状态（私有 SHA256SUMS/package-evidence.json、runbook §6、readiness 回执）；未创建 tag/未写 release 回执/未发布。桌面完成后按 runbook §6：现场 snapshot → assess 8/8 → 带 waiver 预检 → release evidence/releases.json/CHANGELOG/README/STATUS → tag v1.1.0 指向 8c7ec4d8 → 双远端回读 → 清理采样进程。",
    "contract": "ROADMAP.md",
    "evidence": [
     "ROADMAP.md",

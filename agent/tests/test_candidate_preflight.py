@@ -106,6 +106,22 @@ def test_preflight_detects_mismatched_wheel(tmp_path: Path) -> None:
     assert "wheel_mismatch" in result["blockers"]
 
 
+def test_waiver_state_validates_candidate_and_stability_gate() -> None:
+    evidence = {"candidate": {"commit": "abc"}}
+    waiver = {
+        "candidate": {"commit": "abc"},
+        "status": "owner_waived",
+        "stability_gate_satisfied": True,
+        "owner_waiver": {"accepted": True},
+    }
+    assert candidate_preflight.waiver_state(evidence, waiver)[0] is True
+    assert candidate_preflight.waiver_state(evidence, {**waiver, "candidate": {"commit": "other"}})[0] is False
+    assert candidate_preflight.waiver_state(evidence, {**waiver, "status": "incomplete"})[0] is False
+    assert candidate_preflight.waiver_state(evidence, {**waiver, "stability_gate_satisfied": False})[0] is False
+    assert candidate_preflight.waiver_state(evidence, {**waiver, "owner_waiver": {"accepted": False}})[0] is False
+    assert candidate_preflight.waiver_state(evidence, None)[0] is False
+
+
 def test_preflight_detects_non_green_segmented_report(tmp_path: Path) -> None:
     release, evidence = _release(tmp_path)
     (release / "segmented" / "pytest-n4.xml").write_text(_junit(failures=1), encoding="utf-8")

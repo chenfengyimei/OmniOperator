@@ -58,14 +58,18 @@
   {
    "name": "soak_24h",
    "ok": false,
-   "detail": "samples=258 failed=0 observed=15444.062000000005 blockers=['duration_below_24h']"
+   "detail": "samples=426 failed=0 observed=25539.125 blockers=['duration_below_24h']"
+  },
+  {
+   "name": "soak_owner_waiver",
+   "ok": true,
+   "detail": "owner waiver accepted (candidate/stability/statement checks pass); report itself remains not passed (blockers=['duration_below_24h'])"
   }
  ],
  "blockers": [
   "desktop_replay_pending",
   "segmented_native_not_green",
-  "segmented_remaining_not_green",
-  "soak_24h_not_passed"
+  "segmented_remaining_not_green"
  ],
  "ready": false,
  "date": "2026-12-15"

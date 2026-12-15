@@ -14,6 +14,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import subprocess
@@ -31,6 +32,25 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def waiver_state(evidence: dict, waiver: dict | None) -> tuple[bool, str]:
+    """Validate an owner-written 24h waiver receipt against the candidate evidence."""
+    if not isinstance(waiver, dict):
+        return False, "waiver receipt is not a JSON object"
+    candidate = (waiver.get("candidate") or {}).get("commit")
+    expected = (evidence.get("candidate") or {}).get("commit")
+    if candidate != expected:
+        return False, f"waiver candidate {candidate} != evidence candidate {expected}"
+    status = waiver.get("status")
+    if status != "owner_waived":
+        return False, f"waiver status is {status!r}, expected 'owner_waived'"
+    if waiver.get("stability_gate_satisfied") is not True:
+        return False, "waiver stability_gate_satisfied is not true"
+    accepted = (waiver.get("owner_waiver") or {}).get("accepted")
+    if accepted is not True:
+        return False, "waiver owner_waiver.accepted is not true"
+    return True, "owner waiver accepted (candidate/stability/statement checks pass)"
 
 
 def parse_junit(path: Path) -> dict:
@@ -71,7 +91,12 @@ def bundle_check(release_dir: Path, expected: dict) -> tuple[bool, str]:
     return ok, detail
 
 
-def preflight(evidence: dict, release_dir: Path, soak_output: Path | None) -> dict:
+def preflight(
+    evidence: dict,
+    release_dir: Path,
+    soak_output: Path | None,
+    soak_waiver: dict | None = None,
+) -> dict:
     checks: list[dict] = []
     blockers: list[str] = []
 
@@ -180,8 +205,19 @@ def preflight(evidence: dict, release_dir: Path, soak_output: Path | None) -> di
                 f"observed={report.get('observed_seconds')} blockers={report.get('blockers')}"
             )
             record("soak_24h", ok, detail)
-            if not ok:
+            waiver_ok, waiver_detail = (False, "no --soak-waiver provided")
+            if soak_waiver is not None:
+                waiver_ok, waiver_detail = waiver_state(evidence, soak_waiver)
+            if not ok and soak_waiver is not None and waiver_ok:
+                record(
+                    "soak_owner_waiver",
+                    True,
+                    f"{waiver_detail}; report itself remains not passed (blockers={report.get('blockers')})",
+                )
+            elif not ok:
                 blockers.append("soak_24h_not_passed")
+                if soak_waiver is not None:
+                    record("soak_owner_waiver", False, waiver_detail)
     else:
         record("soak_24h", False, "no --soak-output provided")
         blockers.append("soak_not_provided")
@@ -202,6 +238,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--evidence", type=Path, default=DEFAULT_EVIDENCE)
     parser.add_argument("--release-dir", type=Path, required=True)
     parser.add_argument("--soak-output", type=Path)
+    parser.add_argument(
+        "--soak-waiver",
+        type=Path,
+        help="owner-written 24h waiver receipt; accept it only when the soak report is otherwise not passed",
+    )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--require-ready", action="store_true")
     args = parser.parse_args(argv)
@@ -218,8 +259,15 @@ def main(argv: list[str] | None = None) -> int:
     soak_output = args.soak_output
     if soak_output is not None and not soak_output.is_absolute():
         soak_output = root / soak_output
-    result = preflight(evidence, release_dir, soak_output)
-    result["date"] = "2026-12-15"
+    soak_waiver = None
+    if args.soak_waiver is not None:
+        waiver_path = args.soak_waiver if args.soak_waiver.is_absolute() else root / args.soak_waiver
+        if not waiver_path.is_file():
+            print(f"missing soak waiver receipt: {waiver_path}", file=sys.stderr)
+            return 1
+        soak_waiver = json.loads(waiver_path.read_text(encoding="utf-8"))
+    result = preflight(evidence, release_dir, soak_output, soak_waiver=soak_waiver)
+    result["date"] = dt.date.today().isoformat()
     text = json.dumps(result, ensure_ascii=False, indent=1) + "\n"
     if args.output is not None:
         target = args.output if args.output.is_absolute() else root / args.output

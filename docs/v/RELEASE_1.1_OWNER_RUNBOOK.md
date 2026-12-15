@@ -79,7 +79,7 @@ uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url
 ## 5. 提交前自检
 
 ```powershell
-uv run --no-sync python scripts/ci_fast.py           # 期望 ~172 项、约 95-105 秒
+uv run --no-sync python scripts/ci_fast.py           # 期望 ~175 项、约 95-105 秒
 uv run --no-sync python scripts/project_index.py --check
 uv run --no-sync python scripts/task_status.py --check
 uv run --no-sync python scripts/doc_metrics.py --check
@@ -94,8 +94,13 @@ uv run --no-sync python scripts/check_release_consistency.py
 
 桌面就绪后的执行顺序：
 1. 候选 worktree `8c7ec4d8` 干净检出（已创建 `D:\xm\omni-110-candidate`，detached、git status 干净），在 owner 交互桌面跑 `scripts/ci_v2.py --windows-repository native|remaining`（保存 JUnit/退出码/环境；可将结果同步到 `temp/release/v1.1.0/segmented*` 以便预检读取）。
-   - **快照行尾注意（2026-12-15 复核）**：候选冻结快照 source_sha 为 `b819af24…`（来自混合 CRLF/LF 的冻结工作树）；干净检出 `8c7ec4d8` 的 `v2_candidate_gate.py snapshot` 得到 `f86aa90d…`；2040 个文件中 112 个仅行尾不同（80 个原 CRLF/现 LF，32 个原 LF/现 CRLF，0 语义差异），详见 `evidence/candidate-1.1.0-verification-2026-12-15.json`。桌面重放的 manifest 必须使用**同一候选 worktree 现场生成的 snapshot**（`f86aa90d…`），不可把 `b819af24…` 写成干净检出快照；release evidence 同时记录两个身份与对账结论。若要求与冻结快照逐字节一致，需 owner 决定是否从干净树重建候选产物（会改变 wheel/依赖哈希并使当前 campaign/豁免绑定失效）。
+   - **快照行尾注意（2026-12-15 复核）**：候选冻结快照 source_sha 为 `b819af24…`（来自混合 CRLF/LF 的冻结工作树）；干净检出 `8c7ec4d8` 的 `v2_candidate_gate.py snapshot` 得到 `f86aa90d…`；2040 个文件中 112 个仅行尾不同（80 个原 CRLF/现 LF，32 个原 LF/现 CRLF，0 语义差异），详见 `evidence/candidate-1.1.0-verification-2026-12-15.json`。桌面重放的 manifest 必须使用**同一候选 worktree 现场生成的 snapshot**（`f86aa90d…`），不可把 `b819af24…` 写成干净检出快照；release evidence 同时记录两个身份与对账结论。可用以下命令把“行尾差异/语义差异”显式分类（退出码 1 表示有语义差异或文件增减，必须停止发布）：
+     ```powershell
+     uv run --no-sync python scripts/source_snapshot_reconcile.py --expected temp/release/v1.1.0/source.json --actual "$qa\source.json" --worktree D:\xm\omni-110-candidate
+     ```
+     若要求与冻结快照逐字节一致，需 owner 决定是否从干净树重建候选产物（会改变 wheel/依赖哈希并使当前 campaign/豁免绑定失效）。
 2. 按 8 项检查组装 manifest，`v2_candidate_gate.py assess --root <候选 worktree> --manifest … --output …`，要求 8/8、0 blockers（24h 例外引用 owner waiver）。
+   - 预检已支持 `--soak-waiver`（校验候选/状态/`stability_gate_satisfied`/statement）：`candidate_preflight.py --release-dir temp/release/v1.1.0 --soak-output D:\xm\omni-soak\evidence-24h-2 --soak-waiver docs/v/evidence/v2-soak-owner-waiver-2026-12-15.json --output …`；`soak_24h` 仍如实显示 report 未通过，`soak_owner_waiver` 记录豁免并把 24h 从 blockers 中移除。
 3. 写 `docs/v/evidence/release-1.1.0-<date>.json`（含 24h waiver、桌面/assess 结果、候选 commit/tree、wheel/sdist/依赖包/package-evidence/SHA256SUMS 哈希、env-blocked 外部范围），在 `docs/v/releases.json` 增加 1.1.0 条目（`tag: v1.1.0`、`commit: 8c7ec4d8…`、`tree: b82a9e19…`、evidence 路径、5 类产物 file/sha256），把 `CHANGELOG.md` 的 1.1.0 标题由“候选版本”改为已发布，确认 README/STATUS 口径。
 4. 在 `8c7ec4d8` 上创建 annotated tag `v1.1.0`（不早于上述证据提交）；先推 Gitee、再推 GitHub 并回读同 SHA；运行 `check_release_consistency.py`。
 5. 归档/停止本机候选采样进程（PID 15980、候选服务 PID 13520，均为 1.1.0 隔离实例）；保留私有证据目录，清理旧 worktree。

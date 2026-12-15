@@ -27,7 +27,7 @@ function Show-Help {
     @"
 scripts/dev.ps1 - OmniOperator local commands (uv run --no-sync python ...)
 
-  fast          scripts/ci_fast.py（25 步/172 项，约 95 秒）
+  fast          scripts/ci_fast.py（25 步/175 项，约 95 秒）
   tiers         scripts/test_tiers.py --check
   typecheck     pyright --project pyrightconfig.strict.json
   lint          ruff check agent/src/omni

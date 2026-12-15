@@ -65,9 +65,10 @@
    "blockers": [
     "desktop_replay_pending",
     "segmented_remaining_not_green",
-    "segmented_native_not_green",
-    "soak_24h_not_passed"
-   ]
+    "segmented_native_not_green"
+   ],
+   "soak_waiver_recognized_by_preflight": true,
+   "note_zh": "2026-12-15 复核：candidate_preflight 新增 --soak-waiver 支持，soak_24h 仍如实显示 report 未通过，soak_owner_waiver 记录豁免并将 24h 从 blockers 移除；当前仅剩 desktop/segmented 两类 blocker。"
   },
   "segmented_existing_receipt": {
    "remaining": "9,620 tests / 9,589 passed / 3 failed (parallel-browser load flaky; serial -n 0 all 3 passed) / 28 skipped",
@@ -89,5 +90,18 @@
   "write docs/v/evidence/release-1.1.0-<date>.json (include 24h owner waiver, desktop/assess results, artifact hashes, env-blocked scope), add releases.json entry (tag v1.1.0 -> 8c7ec4d8), update CHANGELOG heading/README/STATUS",
   "create annotated tag v1.1.0 at 8c7ec4d8; push branch and tag to Gitee then GitHub; verify check_release_consistency.py",
   "archive/clean sampler PID 15980 and candidate server PID 13520; keep private evidence"
+ ],
+ "source_snapshot_reconciliation": {
+  "reconcile_tool": "scripts/source_snapshot_reconcile.py",
+  "reconcile_result": "2040 files, 112 EOL-only, 0 semantic, exit 0",
+  "frozen_sha256": "b819af244b196e7843cbb1f6ff4b19d9b27fd1f1459f12b6d2f28c4539cf66e2",
+  "clean_worktree_sha256": "f86aa90d2f527097e9507fc9a4e010d4733215c8fda56158a1a78f7a4d2130dc",
+  "receipt": "docs/v/evidence/candidate-1.1.0-verification-2026-12-15.json"
+ },
+ "fixes_2026_12_15": [
+  "candidate_preflight --soak-waiver：校验候选/owner_waived/stability_gate_satisfied/statement 后移除 24h blocker，report 仍标未通过",
+  "source_snapshot_reconcile.py：冻结快照 vs 干净 worktree 快照逐文件分类 EOL-only/语义差异（1.1.0: 112 EOL-only, 0 semantic）",
+  "runbook §6 更新：桌面重放必须用候选 worktree 现场 snapshot，并在发布前运行 reconcile 与带 waiver 的预检",
+  "GitHub 推送已恢复（a789ce29 双远端一致）；云端 CI 触发前先完成本轮本地快车道与提交"
  ]
 }

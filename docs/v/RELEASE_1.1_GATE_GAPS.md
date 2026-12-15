@@ -22,7 +22,7 @@
 | 连续 24 小时采样 | **所有者书面豁免已记录（未写 passed）** | 旧 campaign 899 样本中断不计；新 campaign 2026-12-15 11:14:55 启动，截至 16:35 为 **318 样本/19,049.3 s/0 失败**；`report` 仍 `duration_below_24h`，但所有者 2026-12-15 16:29 书面豁免“运行超过 1 小时即可默认正常”，`soak_archive --owner-waiver` 记录 `status=owner_waived`/`stability_gate_satisfied=true`（`evidence/v2-soak-owner-waiver-2026-12-15.json`），**不把 report 标为 passed**；campaign 仍在跑，可继续采样 |
 | 签名与公证（Authenticode / Developer ID） | **阻塞（外部）** | 无签名证书；`signtool` 缺失 |
 | 文档/台账/证据一致性 | **已达成** | 主工作树与干净检出均通过 `check_release_consistency`、`task_status --check`、`doc_metrics --check`、`project_index --check` |
-| 快车道与质量门 | **已达成** | `ci_fast.py` 172 项/约 95–105 秒；25 步覆盖发布一致性、状态、文档指标、链接、技能/扩展 lint、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/数据地图/DR/span/metrics/基线审计/架构环、索引、ruff/格式、strict Pyright、fast tests |
+| 快车道与质量门 | **已达成** | `ci_fast.py` 175 项/约 95–105 秒；25 步覆盖发布一致性、状态、文档指标、链接、技能/扩展 lint、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/数据地图/DR/span/metrics/基线审计/架构环、索引、ruff/格式、strict Pyright、fast tests |
 
 ## 3. 阻塞项与决策（更新）
 
