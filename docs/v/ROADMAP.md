@@ -57,7 +57,7 @@
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 683 测试文件 / 5,585 函数；fast 33 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 684 测试文件 / 5,588 函数；fast 33 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
@@ -67,13 +67,13 @@
 | 前端/资源 | load 359 ms、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/ pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
 | 供应链/安全 | SBOM 132 组件、120 installed/0 mismatch/12 lock-only；secret scan 1,023 文件/8 规则/0；依赖审计 109 依赖 **0 漏洞**（litellm 1.113.4、filelock 4.5.3、OTel 1.45.2）；`supply-chain.json`、`secret-scan.json`、`evidence/dependency-audit-2026-12-14.json` |
-| 快车道 | `ci_fast.py` 22 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**150 项/约 85–95 s**；推送/PR 到 v2/master 自动运行 |
+| 快车道 | `ci_fast.py` 23 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**153 项/约 90–100 s**；推送/PR 到 v2/master 自动运行 |
 | 外部 | 30 项 env-blocked；缺交互桌面证据、官方 1.0.0 原工件、真实模型/预算、QQ/B站账号、安卓/桌面设备、干净 Windows VM、真实 Linux logind/portal 桌面、容器引擎、签名证书 |
 
 ### 2.4 关键矛盾与漂移（本计划必须处理）
 1. **候选 ≠ HEAD**：`8c7ec4d8` 之后有 3 个源码提交；24h/安装/重放证据绑定候选；1.1.0 是否保持候选（建议）或重冻结（D-01）。
 2. **24h 采样中断后重开**：旧 campaign 899 样本不计通过；新 campaign 在跑；不预写通过。
-3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（850）；`doc_metrics` 改为从 `project_index.build_index()` 计算；`19.2` 已新增 `scripts/link_check.py`（0 断链）与 `scripts/baseline_audit.py`（project.json 与源构建不一致即失败；5 个基线度量于旧提交仅报告为信息）；`12.2` 已新增 `scripts/migration_lint.py` + `index/migration-baseline.json`（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）；`12.1` 已新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 头部一致）。以上均入快车道。`baseline_audit` 的旧提交度量基线需在 1.2 候选前按需复测；文档收敛见 19.1。
+3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（850）；`doc_metrics` 改为从 `project_index.build_index()` 计算；`19.2` 已新增 `scripts/link_check.py`（0 断链）与 `scripts/baseline_audit.py`（project.json 与源构建不一致即失败；5 个基线度量于旧提交仅报告为信息）；`12.2` 已新增 `scripts/migration_lint.py` + `index/migration-baseline.json`（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）；`12.1` 已新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 头部一致）；`11.8` 已新增 `scripts/architecture_audit.py` + `index/architecture-baseline.json`（591 模块/2,491 内部边，21 个已知静态环登记，新增环即失败）。以上均入快车道。`baseline_audit` 的旧提交度量基线需在 1.2 候选前按需复测；文档收敛见 19.1。
 4. **文档口径漂移**：`DATA_MODEL.md` 头“125 表/v2_0035”；`TESTING.md` “覆盖率待交付”；`TYPE_CHECKING.md` 未分 V2/V1；`RELEASE_1.1_GATE_GAPS.md` 24h 27 样本/快车道 118 项；旧路线图 §7.1 检查项与已交付事实矛盾。本批修正直接影响判断的条目，其余入 OPT-19.1。
 5. **strict 目标与 V1 退场冲突**：全源 849 需类型化 256 个 V1 文件/49,682 行，而这些文件计划在 2.0 移除；建议改 V2-only 100%（D-02）。
 6. **API 版本分离未成政策**：`info.version=2.0.0-alpha` 与包版本 1.1.0 未定义关系（D-04）。
@@ -307,7 +307,7 @@
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
 | 已知 flaky | 3（串行通过） | 0 未登记 | <0.5% | 3× 重复 + `flake_report.py` |
-| 快车道 | 150 项/约 85–95 s | ≤2 min | ≤2 min | workflow 计时 |
+| 快车道 | 153 项/约 90–100 s | ≤2 min | ≤2 min | workflow 计时 |
 | 性能（同机） | ready 2,156 ms；health p95 16；首字节 31；RSS 148.6 MB；停止 234 ms | 不超既有阈值；每版本复测 | 维持/收紧 | `perf_gate.py` |
 | DB | 193 表/263 索引/354 触发器/4.63 MB/init 6.4 s | 无全表扫描；10k 容量 | 100k 容量；init 不退化 | `db_perf.py` + 新容量脚本 |
 | 文档 | 337 文件/166 证据；0 断链（link-check）；旧口径漂移继续在 19.1 收敛 | 0 断链/链接与基线审计门；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py`（待建） |
@@ -403,6 +403,7 @@
 | v3.2 | 2026-12-15 | 12.2 落地：新增 `scripts/migration_lint.py` 与 `index/migration-baseline.json`（75 迁移/v2_0075；单头、命名、历史哈希冻结、破坏性变更需 `migration-lint: destructive-approved`），并入快车道（19 步/139 项）；更新基线计数与变更记录 |
 | v3.3 | 2026-12-15 | 12.1/19.2 落地：新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075，校验 DATA_MODEL 头部）与 `scripts/baseline_audit.py`（project.json 源构建一致性 + 5 个旧提交度量基线信息），并入快车道（21 步/147 项）；更新基线计数与变更记录 |
 | v3.4 | 2026-12-15 | 14.4 部分落地：种子技能 10→12（`project-handoff`、`release-candidate`），新增 `scripts/skill_lint.py`（frontmatter/名称-目录/description/正文/四节校验）并入快车道（22 步/150 项）；更新基线计数（683 测试文件/5,585 函数、339 文档） |
+| v3.5 | 2026-12-15 | 11.8 落地：新增 `scripts/architecture_audit.py` + `index/architecture-baseline.json`（591 模块/2,491 内部边、21 个已知静态导入环登记、新增环即失败），并入快车道（23 步/153 项）；更新基线计数（684 测试文件/5,588 函数） |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

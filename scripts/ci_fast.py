@@ -46,6 +46,7 @@ FAST_TESTS = (
     "agent/tests/test_migration_lint.py",
     "agent/tests/test_schema_report.py",
     "agent/tests/test_baseline_audit.py",
+    "agent/tests/test_architecture_audit.py",
     "agent/tests/test_dr_drill.py",
     "agent/tests/test_spans_check.py",
     "agent/tests/test_metrics_trend.py",
@@ -84,6 +85,7 @@ def build_steps(python: str, skip_pyright: bool = False) -> list[dict]:
         {"name": "metrics-trend", "argv": [python, "scripts/metrics_trend.py", "--check", "--no-run"]},
         {"name": "project-index", "argv": [python, "scripts/project_index.py", "--check"]},
         {"name": "baseline-audit", "argv": [python, "scripts/baseline_audit.py", "--check"]},
+        {"name": "architecture-audit", "argv": [python, "scripts/architecture_audit.py", "--check"]},
         {"name": "ruff-check", "argv": [python, "-m", "ruff", "check", "agent/src/omni"]},
         {
             "name": "ruff-format",

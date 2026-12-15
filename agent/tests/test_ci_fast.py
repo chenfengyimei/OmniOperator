@@ -49,6 +49,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "metrics-trend",
         "project-index",
         "baseline-audit",
+        "architecture-audit",
         "ruff-check",
         "ruff-format",
         "pyright-strict",

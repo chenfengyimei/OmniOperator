@@ -812,11 +812,12 @@
    "id": "OPT-11",
    "title": "架构与代码健康",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 11.1 基线/守卫：type_coverage V2-only 指标（522/591=88.32%）与 V2/全源回退约束、基线刷新至 source 850；doc_metrics 改由 project_index.build_index() 计算；基线一致性由 19.2 baseline_audit 门覆盖。下一步：11.8 架构守卫、11.2 schema 分包（阶段1）。",
+   "next": "2026-12-15 B005 已交付 11.1 基线/守卫与 11.8 架构环 ratchet：type_coverage V2-only（522/591=88.32%）与回退约束、基线刷新（850）；doc_metrics 由 build_index 计算；architecture_audit.py + index/architecture-baseline.json（591 模块/2,491 内部边、21 个已知静态导入环登记、新增环即失败）；并入快车道（23 步/153 项）。下一步：11.2 schema 分包（阶段1）、11.3 ports 分包；环清单随拆分批只减不增。",
    "contract": "ROADMAP.md",
    "evidence": [
     "index/type-coverage.json",
     "index/doc-metrics.json",
+    "index/architecture-baseline.json",
     "ROADMAP.md"
    ]
   },
