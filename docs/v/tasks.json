@@ -813,14 +813,16 @@
    "id": "OPT-11",
    "title": "架构与代码健康",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 11.1 基线/守卫、11.8 架构环 ratchet 与 11.3 ports 分包：application/ports.py（1,555 行/54 协议）→ ports/ 包（base/services/platform/capabilities/uow + __init__ 再导出 58 名，保留 @runtime_checkable 与导入面）；strict 527/596（V2 88.42%）、架构 596 模块/2,507 边/21 环、源 855 文件；MODULES/WORKWEB_MASTER_PLAN 链接与基线同步；调用方 openapi/architecture/execution/fast 通过。下一步：11.4 仓储/UoW 拆分（uow.py 1,088 行再细分为领域协议）、11.2 schema 分包（阶段 1 干净 worktree 搬迁 + 数据模型/迁移专项）。",
+   "next": "2026-12-15 B005 已交付 11.1/11.8/11.3/11.2：type_coverage V2-only（543/612=88.73%）与架构环 ratchet、ports 分包（58 名再导出）、schema 分包（schema.py 4,383 行/182 metadata 表 → schema/ 16 模块 + patches；__init__ 再导出 193 名 + OBJECT/AUDIT_REFERENCES；DB 193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 一致）。证据：index 基线 + evidence/ports-split-targeted-2026-12-15.json + evidence/schema-split-targeted-2026-12-15.json。下一步：11.4 仓储/UoW 拆細（uow.py 1,088 行、repository.py 1,696 行）、11.5 engine 拆分（2,385 行）、11.6/11.7 代码健康与 strict 扩面。",
    "contract": "ROADMAP.md",
    "evidence": [
     "index/type-coverage.json",
     "index/doc-metrics.json",
     "index/architecture-baseline.json",
     "index/code-health.json",
+    "index/schema-report.json",
     "evidence/ports-split-targeted-2026-12-15.json",
+    "evidence/schema-split-targeted-2026-12-15.json",
     "ROADMAP.md"
    ]
   },

@@ -47,11 +47,11 @@
 ### 2.2 规模、数据与接口
 | 项 | 值 / 来源 |
 |---|---|
-| 源码 | 855 py / 184,016 行；V2 四层 596 文件（adapters 375/85,984、application 76/21,667、composition 52/4,969、domain 93/20,818）；V1 256 文件/49,682 行（tools 88、channels 44、system 41、memory 40、core 16、plugins 12、llm 7、safety 7、bootstrap 1）；root 3 文件/896 行 |
+| 源码 | 871 py / 185,279 行；V2 四层 612 文件（adapters 391/87,247、application 76/21,667、composition 52/4,969、domain 93/20,818）；V1 256 文件/49,682 行（tools 88、channels 44、system 41、memory 40、core 16、plugins 12、llm 7、safety 7、bootstrap 1）；root 3 文件/896 行 |
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 343 文件、168 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 344 文件、169 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -61,8 +61,8 @@
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
-| 类型 | strict **527 文件**（全部在 V2 四层）；V2 覆盖 **527/596 = 88.42%**；全源 527/855 = 61.64%；基线 `type-coverage.json` 已含 `v2` 指标（11.1 已落地：V2 strict 数量/百分比与全源 strict 回退均受 `--check` 约束；ports 分包后 strict 清单由 522/591 增至 527/596） |
-| 代码健康 | 14 文件 >1,000 行；2 文件 >2,000 行（`schema.py` 4,383、`engine.py` 2,385）；11 个 >300 行函数冻结例外；0 TODO；`code-health.json` |
+| 类型 | strict **543 文件**（全部在 V2 四层）；V2 覆盖 **543/612 = 88.73%**；全源 543/871 = 62.34%；基线 `type-coverage.json` 已含 `v2` 指标（11.1 已落地：V2 strict 数量/百分比与全源 strict 回退均受 `--check` 约束；ports/schema 分包后 strict 清单由 522/591 → 527/596 → 543/612） |
+| 代码健康 | 13 文件 >1,000 行；1 文件 >2,000 行（`engine.py` 2,385）；11 个 >300 行函数冻结例外；0 TODO；`code-health.json` |
 | 性能 | ready 2,156 ms；health p95 16 ms；首字节 p95 31 ms；RSS 148.6 MB；句柄 461；停止 234 ms；mixed 200 请求 0 错误 2,922 ms（`perf-baseline.json`） |
 | 前端/资源 | load 344 ms（DCL 341 ms）、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/表单标签/role 控件键盘可达/重复 id/pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
@@ -73,7 +73,7 @@
 ### 2.4 关键矛盾与漂移（本计划必须处理）
 1. **候选 ≠ HEAD**：`8c7ec4d8` 之后有 3 个源码提交；24h/安装/重放证据绑定候选；1.1.0 是否保持候选（建议）或重冻结（D-01）。
 2. **24h 采样中断后重开**：旧 campaign 899 样本不计通过；新 campaign 在跑；不预写通过。
-3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（当前 527/855）；`doc_metrics` 改为从 `project_index.build_index()` 计算；`19.2` 已新增 `scripts/link_check.py`（0 断链）与 `scripts/baseline_audit.py`（project.json 与源构建不一致即失败；6 个度量基线已复测）；`12.2` 已新增 `scripts/migration_lint.py` + `index/migration-baseline.json`（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）；`12.1` 已新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 头部一致）；`11.8` 已新增 `scripts/architecture_audit.py` + `index/architecture-baseline.json`（596 模块/2,507 内部边，21 个已知静态环登记，新增环即失败）。以上均入快车道。原 6 个旧提交度量基线（db/frontend/observability/schema-report/spans/ui-audit）已于 2026-12-15 在 HEAD `1fd432aa` 复测刷新（刷新时 `baseline_audit` fresh=6/stale=0；后续提交会使度量基线显示为上一提交，属正常，按需复测）；本文档批次的 `ui_audit` 扩展后已重新测量；文档收敛见 19.1。
+3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（当前 543/871）；`doc_metrics` 改为从 `project_index.build_index()` 计算；`19.2` 已新增 `scripts/link_check.py`（0 断链）与 `scripts/baseline_audit.py`（project.json 与源构建不一致即失败；6 个度量基线已复测）；`12.2` 已新增 `scripts/migration_lint.py` + `index/migration-baseline.json`（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）；`12.1` 已新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 头部一致）；`11.8` 已新增 `scripts/architecture_audit.py` + `index/architecture-baseline.json`（612 模块/2,550 内部边，21 个已知静态环登记，新增环即失败）；`11.2` 已把 schema 拆为 16 模块+patches 并在 `index/schema-report.json` 与迁移/反射守卫下保持 193 表/263 索引/354 触发器/v2_0075。以上均入快车道。原 6 个旧提交度量基线（db/frontend/observability/schema-report/spans/ui-audit）已于 2026-12-15 在 HEAD `1fd432aa` 复测刷新（刷新时 `baseline_audit` fresh=6/stale=0；后续提交会使度量基线显示为上一提交，属正常，按需复测）；本文档批次的 `ui_audit` 扩展后已重新测量；文档收敛见 19.1。
 4. **文档口径漂移**：`DATA_MODEL.md` 头“125 表/v2_0035”；`TESTING.md` “覆盖率待交付”；`TYPE_CHECKING.md` 未分 V2/V1；`RELEASE_1.1_GATE_GAPS.md` 24h 27 样本/快车道 118 项；旧路线图 §7.1 检查项与已交付事实矛盾。本批修正直接影响判断的条目，其余入 OPT-19.1。
 5. **strict 目标与 V1 退场冲突**：全源 849 需类型化 256 个 V1 文件/49,682 行，而这些文件计划在 2.0 移除；建议改 V2-only 100%（D-02）。
 6. **API 版本分离未成政策**：`info.version=2.0.0-alpha` 与包版本 1.1.0 未定义关系（D-04）。
@@ -82,7 +82,7 @@
 
 | 域 | 现状（责任与关键合同） | 已知债 / 风险 | 对应程序 |
 |---|---|---|---|
-| 分层 | domain（纯规则）→ application（用例/端口）→ adapters（持久化/HTTP/模型/平台/worker）→ composition（唯一组装/关闭）；V1 独立旧包 | `schema.py` 4,383、`engine.py` 2,385、`repository.py` 1,696 行；ports 已拆 6 文件包（uow.py 1,088 行）；V2 strict 未覆盖 69 文件；导入/循环/大函数需守卫 | OPT-11 |
+| 分层 | domain（纯规则）→ application（用例/端口）→ adapters（持久化/HTTP/模型/平台/worker）→ composition（唯一组装/关闭）；V1 独立旧包 | schema 已拆 16 模块+patches（最大 patches 745 行）、ports 已拆 6 文件包（uow 1,088 行）、`engine.py` 2,385、`repository.py` 1,696 行；V2 strict 未覆盖 69 文件；导入/循环/大函数需守卫 | OPT-11 |
 | 数据模型 | 单库 193 表/263 索引/354 触发器/75 迁移；objects/来源/修订/墓碑/保留/擦除/审计/凭据/OWA 等均有 SQL 约束；V1 两库不导入 V2 | 历史文档表数过期；缺自动 schema 报告/迁移 lint；保留/擦除/摘要链路需端到端核对；备份含私人记忆、加密未决 | OPT-12 |
 | 内核执行 | Run 生命周期（准入/队列/租约/fence/审批/动作/预算/上下文/压缩/恢复/检查点/完成核验/后台学习）；manual/auto/full 审批档位（`v2_0075`）；unknown 不重放；`safe_resume` | engine 过大；审批×风险×无人值守矩阵需系统化负向；上下文/缓存/压缩质量需评测；KERNEL-EVAL 288 缺 99 份真实模型采集 | OPT-15、OPT-11 |
 | 上下文/记忆/检索 | 提示词唯一 system、前缀稳定、快照冻结、群聊隔离、来源锚定、遗忘传播；FTS+可选 embedding | 混合检索未用真实模型验证（FTS 基线 0.7778）；记忆质量/衰减/整理回归需固定评测集；长历史压缩质量未量化 | OPT-15、OPT-12 |
@@ -154,7 +154,7 @@
 | ID | 任务与主要改动 | 验收 | 版本 | 规模 |
 |---|---|---|---|---|
 | 11.1 | 基线与守卫加固：`type_coverage.py` 增 V2-only 覆盖率与 source 数量 ratchet；`doc_metrics.py` 改调 `project_index.build_index()`；新增 `baseline_audit.py`（freshness/来源 sha/计数） | 干净树再生一致；V2/全源两项指标；基线过期可见；测试覆盖数量回退 | 1.2 | S |
-| 11.2 | schema 分包（3 阶段）：`schema.py` → `schema/` 按域（core/config/execution/actions/delivery/memory/documents/skills/omniweave/platform/retention/credentials）；保留再导出 | 193 表/263 索引/354 触发器/v2_0075 不变；数据模型/迁移/恢复专项全绿；`schema.py` ≤300 行或删除；code-health 例外移除 | 1.2 | L |
+| 11.2 | schema 分包：`schema.py`（4,383 行/182 metadata 表）→ `schema/` 16 模块 + patches（base/identity/execution/actions/delivery/memory/documents/owa/schedules/channels/routing/security/platform/extensions/retention/patches + `__init__` 再导出 193 名与 OBJECT/AUDIT_REFERENCES）；136 条顶层 Index/append/循环收进 patches 并在全部表定义后执行 | metadata 182 表列/外键与冻结迁移反射一致；DB 193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 一致；`schema.py` 删除；code-health >2,000 文件 1（engine）；保留再导出 | 1.2 | L |
 | 11.3 | ports 分包：`ports.py` 1,555 行/54 协议 → `ports/`（base/services/platform/capabilities/uow + `__init__` 再导出 58 名）；保留再导出 | 调用方零改动；无循环；新包 strict；base/services/platform/capabilities 均小模块，`uow.py` 1,088 行随 11.4 再拆 | 1.2 | M |
 | 11.4 | 仓储/UoW 拆分：`repository.py` → 领域仓储 + 窄 `Repositories` 门面；事务/约束不变 | engine/HTTP/OWA 调用方全绿；回滚/中断/迁移测试；门面 ≤300 行 | 1.2/1.3 | M |
 | 11.5 | engine 拆分（3 阶段）：`engine.py` → `engine/` 阶段模块（turn/tool/delegation/owner/jobs/notices）；保持 `Application` 公共方法 | 阶段 1 纯搬移+黄金测试；阶段 2 TurnExecutor；阶段 3 收尾；`engine.py` ≤600 行；内核/执行/OWA 调用方全绿 | 1.3 | L |
@@ -299,10 +299,10 @@
 | 指标 | 当前 | 1.2.0 | 1.3.0 / 2.0.0 | 测量 |
 |---|---|---|---|---|
 | 192 台账 env-blocked | 30 | ≤15 | ≤5 / 0（或 owner 登记范围） | 台账 CSV + 证据 |
-| V2 strict 覆盖 | 527/596 = 88.42% | ≥95%（≈566/596） | 100% | `type_coverage.py`（11.1 增 V2 指标直接输出） |
-| 全源 strict | 527/855 = 61.64% | 记录不设目标 | 2.0 后重算 | 同上（D-02） |
-| >2,000 行文件 | 2 | 0 | 0 | `code_health.py` |
-| >1,000 行文件 | 14 | ≤6 | ≤3 | `code_health.py` |
+| V2 strict 覆盖 | 543/612 = 88.73% | ≥95%（≈582/612） | 100% | `type_coverage.py`（11.1 增 V2 指标直接输出） |
+| 全源 strict | 543/871 = 62.34% | 记录不设目标 | 2.0 后重算 | 同上（D-02） |
+| >2,000 行文件 | 1 | 0 | 0 | `code_health.py` |
+| >1,000 行文件 | 13 | ≤6 | ≤3 | `code_health.py` |
 | >300 行函数例外 | 11 | ≤4 | 0 | `code_health.py` |
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
@@ -413,6 +413,7 @@
 | v4.2 | 2026-12-15 | 19.1 起步：新增 `docs/v/DOC_INDEX.md`（10 分钟阅读路径；计划/合同/设计/生成物/历史分类与权威层级；维护规则），README/HANDOFF 增加入口；`link_check` 覆盖 143 文件/4,618 链接 0 断链；基线计数更新（342 文档/167 证据） |
 | v4.3 | 2026-12-15 | ports 分包调用方专项证据：`evidence/ports-split-targeted-2026-12-15.json`（execution 6、architecture/openapi/tracing/tool-discovery 22、action-review/isolation/engineering 22 项均 0 失败；fast lane 162 项/95.41s；全量未跑，候选 1.1.0 不受影响）；基线计数 343 文档/168 证据 |
 | v4.4 | 2026-12-15 | 18.6 部分落地：`.github/workflows/v2.yml` 增加顶层 `permissions: contents: read` 与 fast-lane 并发取消（`v2-fast-${{ github.ref }}`），保留 push/PR 仅快车道、全量 job 仅 workflow_dispatch、无 schedule；新增 `test_ci_workflow_policy.py` 2 项静态守卫（fast 164 项/688 测试文件/5,602 函数）；actions SHA 固定与产物保留策略列为后续项 |
+| v4.5 | 2026-12-15 | 11.2 落地：`schema.py`（4,383 行/182 metadata 表）→ `schema/` 16 模块 + patches；136 条顶层 Index/append/循环迁入 patches 并在全部表后执行；`__init__` 再导出 193 名与 OBJECT/AUDIT_REFERENCES；strict 543/612（V2 88.73%）、全源 543/871、架构 612 模块/2,550 边/21 环、code-health >2,000 文件 1（engine 2,385）；DB 193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 一致；证据 `evidence/schema-split-targeted-2026-12-15.json`；ROADMAP 计数与基线更新 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

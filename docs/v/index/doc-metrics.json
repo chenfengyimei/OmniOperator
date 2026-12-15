@@ -1,7 +1,7 @@
 {
  "docs": {
-  "evidence_files": 168,
-  "files": 343
+  "evidence_files": 169,
+  "files": 344
  },
  "migrations": {
   "count": 75,
@@ -10,12 +10,12 @@
  "project_index": {
   "declared_tools": 94,
   "endpoints": 524,
-  "files": 929,
+  "files": 945,
   "modules": 65
  },
  "schema": 1,
  "source": {
-  "files": 855
+  "files": 871
  },
  "tests": {
   "files": 688,

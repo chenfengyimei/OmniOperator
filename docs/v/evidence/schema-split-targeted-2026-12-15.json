@@ -1,0 +1,38 @@
+{
+ "format": "omni-targeted-verification-1",
+ "date": "2026-12-15",
+ "scope": "schema package split (11.2); metadata 182 tables preserved; not a full suite and not candidate 1.1.0 evidence",
+ "source_commit": "25ea6d0cc8fca51fd54e11da3b8a44fc11c7027b",
+ "notes": [
+  "schema.py (4,383 lines, 182 metadata tables + helpers + follow-up statements) -> schema/ package: base/identity/execution/actions/delivery/memory/documents/owa/schedules/channels/routing/security/platform/extensions/retention/patches + __init__",
+  "patches.py carries the 136 top-level follow-up statements (Index, append_column, append_constraint, loops) after all tables are defined",
+  "schema_report gate: live 193 tables / 263 indexes / 354 triggers / v2_0075 and DATA_MODEL header match; migration_lint gate passes",
+  "candidate 1.1.0 remains 8c7ec4d8; this receipt records 1.2.0 worktree validation only"
+ ],
+ "runs": [
+  {
+   "command": ["pytest", "-q", "-n", "0", "agent/tests/v2/core/test_v2_architecture.py"],
+   "tests": 6,
+   "failed": 0,
+   "seconds": 3.44,
+   "note": "includes metadata columns/foreign keys vs frozen migration reflection for every metadata table"
+  },
+  {
+   "command": ["pytest", "-q", "-n", "0", "agent/tests/v2/core/test_v2_execution.py", "agent/tests/v2/core/test_v2_action_review_repository.py"],
+   "tests": 20,
+   "failed": 0,
+   "seconds": 44.89
+  },
+  {
+   "command": ["pwsh", "-File", "scripts/dev.ps1", "fast"],
+   "tests": 164,
+   "failed": 0,
+   "seconds": 93.55,
+   "note": "includes strict Pyright 0/0 (schema modules 543/612 included), schema_report, migration_lint, architecture audit"
+  }
+ ],
+ "full_suite": {
+  "run": false,
+  "reason": "per repo policy full suite is reserved for integration/release windows; full result for 1.2.0 worktree not yet produced"
+ }
+}

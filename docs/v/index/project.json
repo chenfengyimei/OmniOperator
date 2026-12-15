@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "74f90ae6fa19a068f86916de0e71d6541d4adac07ef72d62d18bd453efe0feb1",
+  "source_sha256": "99338400df6476bfbdb8006ecbe21a909de365941aca78a7361b8e5c798725c2",
   "modules": [
     {
       "id": "v2-domain",
@@ -443,7 +443,23 @@
         "agent/src/omni/adapters/persistence/routing_repository.py",
         "agent/src/omni/adapters/persistence/run_checkpoint_repository.py",
         "agent/src/omni/adapters/persistence/schedule_repository.py",
-        "agent/src/omni/adapters/persistence/schema.py",
+        "agent/src/omni/adapters/persistence/schema/__init__.py",
+        "agent/src/omni/adapters/persistence/schema/actions.py",
+        "agent/src/omni/adapters/persistence/schema/base.py",
+        "agent/src/omni/adapters/persistence/schema/channels.py",
+        "agent/src/omni/adapters/persistence/schema/delivery.py",
+        "agent/src/omni/adapters/persistence/schema/documents.py",
+        "agent/src/omni/adapters/persistence/schema/execution.py",
+        "agent/src/omni/adapters/persistence/schema/extensions.py",
+        "agent/src/omni/adapters/persistence/schema/identity.py",
+        "agent/src/omni/adapters/persistence/schema/memory.py",
+        "agent/src/omni/adapters/persistence/schema/owa.py",
+        "agent/src/omni/adapters/persistence/schema/patches.py",
+        "agent/src/omni/adapters/persistence/schema/platform.py",
+        "agent/src/omni/adapters/persistence/schema/retention.py",
+        "agent/src/omni/adapters/persistence/schema/routing.py",
+        "agent/src/omni/adapters/persistence/schema/schedules.py",
+        "agent/src/omni/adapters/persistence/schema/security.py",
         "agent/src/omni/adapters/persistence/schema_upgrade.py",
         "agent/src/omni/adapters/persistence/search_schema.py",
         "agent/src/omni/adapters/persistence/session_search_repository.py",
@@ -628,7 +644,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 88715,
+      "lines": 89978,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -33283,37 +33299,76 @@
       "summary": "Immutable schedule definitions, durable due cursors and atomic occurrence admission."
     },
     {
-      "path": "agent/src/omni/adapters/persistence/schema.py",
+      "path": "agent/src/omni/adapters/persistence/schema/__init__.py",
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.schema",
-      "lines": 4383,
+      "lines": 436,
+      "imports": [
+        "omni.adapters.persistence.schema.actions",
+        "omni.adapters.persistence.schema.base",
+        "omni.adapters.persistence.schema.channels",
+        "omni.adapters.persistence.schema.delivery",
+        "omni.adapters.persistence.schema.documents",
+        "omni.adapters.persistence.schema.execution",
+        "omni.adapters.persistence.schema.extensions",
+        "omni.adapters.persistence.schema.identity",
+        "omni.adapters.persistence.schema.memory",
+        "omni.adapters.persistence.schema.owa",
+        "omni.adapters.persistence.schema.patches",
+        "omni.adapters.persistence.schema.platform",
+        "omni.adapters.persistence.schema.retention",
+        "omni.adapters.persistence.schema.routing",
+        "omni.adapters.persistence.schema.schedules",
+        "omni.adapters.persistence.schema.security"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/actions.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.actions",
+      "lines": 221,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/base.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.base",
+      "lines": 97,
       "imports": [],
       "symbols": [
         {
           "name": "ident",
-          "line": 37,
+          "line": 30,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "scope",
-          "line": 41,
+          "line": 34,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "stamp",
-          "line": 45,
+          "line": 38,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "scoped_fk",
-          "line": 49,
+          "line": 42,
           "kind": "function",
           "parameters": [
             "column",
@@ -33326,7 +33381,7 @@
         },
         {
           "name": "scoped",
-          "line": 53,
+          "line": 46,
           "kind": "function",
           "parameters": [
             "name",
@@ -33338,14 +33393,14 @@
         },
         {
           "name": "preference_columns",
-          "line": 216,
+          "line": 50,
           "kind": "function",
           "parameters": [],
           "annotations": {}
         },
         {
           "name": "option_columns",
-          "line": 317,
+          "line": 87,
           "kind": "function",
           "parameters": [
             "kind"
@@ -33353,10 +33408,155 @@
           "annotations": {
             "kind": "str"
           }
-        },
+        }
+      ],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/channels.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.channels",
+      "lines": 144,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/delivery.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.delivery",
+      "lines": 232,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/documents.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.documents",
+      "lines": 281,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/execution.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.execution",
+      "lines": 450,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/extensions.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.extensions",
+      "lines": 604,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/identity.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.identity",
+      "lines": 212,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/memory.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.memory",
+      "lines": 562,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/owa.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.owa",
+      "lines": 392,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/patches.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.patches",
+      "lines": 745,
+      "imports": [
+        "omni.adapters.persistence.schema.actions",
+        "omni.adapters.persistence.schema.base",
+        "omni.adapters.persistence.schema.delivery",
+        "omni.adapters.persistence.schema.documents",
+        "omni.adapters.persistence.schema.execution",
+        "omni.adapters.persistence.schema.extensions",
+        "omni.adapters.persistence.schema.identity",
+        "omni.adapters.persistence.schema.memory",
+        "omni.adapters.persistence.schema.owa",
+        "omni.adapters.persistence.schema.platform",
+        "omni.adapters.persistence.schema.retention",
+        "omni.adapters.persistence.schema.schedules",
+        "omni.adapters.persistence.schema.security"
+      ],
+      "symbols": [],
+      "summary": "Schema follow-up statements: indexes, appended columns/constraints and loops."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/platform.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.platform",
+      "lines": 429,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/retention.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.retention",
+      "lines": 379,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [
         {
           "name": "history_retention_batches",
-          "line": 2335,
+          "line": 161,
           "kind": "function",
           "parameters": [
             "name",
@@ -33368,7 +33568,43 @@
           }
         }
       ],
-      "summary": "V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots."
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/routing.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.routing",
+      "lines": 109,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/schedules.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.schedules",
+      "lines": 184,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
+    },
+    {
+      "path": "agent/src/omni/adapters/persistence/schema/security.py",
+      "module": "v2-adapters",
+      "version": "V2",
+      "python_module": "omni.adapters.persistence.schema.security",
+      "lines": 169,
+      "imports": [
+        "omni.adapters.persistence.schema.base"
+      ],
+      "symbols": [],
+      "summary": "V2 relational schema tables (split by domain); package re-exports the public surface."
     },
     {
       "path": "agent/src/omni/adapters/persistence/schema_upgrade.py",

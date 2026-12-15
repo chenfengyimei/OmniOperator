@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`74f90ae6fa19a068f86916de0e71d6541d4adac07ef72d62d18bd453efe0feb1`。包含 65 个职责模块、929 个源码/界面文件。
+源码指纹：`99338400df6476bfbdb8006ecbe21a909de365941aca78a7361b8e5c798725c2`。包含 65 个职责模块、945 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -419,7 +419,23 @@
 | [agent/src/omni/adapters/persistence/routing_repository.py](../../../agent/src/omni/adapters/persistence/routing_repository.py) | V2 | 379 | Scoped immutable tier policies, run choices, promotions and actual tool manifests; no model calls or I/O. |
 | [agent/src/omni/adapters/persistence/run_checkpoint_repository.py](../../../agent/src/omni/adapters/persistence/run_checkpoint_repository.py) | V2 | 245 | Use the turn queue's existing payload, instance lock and lease for safe restart. |
 | [agent/src/omni/adapters/persistence/schedule_repository.py](../../../agent/src/omni/adapters/persistence/schedule_repository.py) | V2 | 648 | Immutable schedule definitions, durable due cursors and atomic occurrence admission. |
-| [agent/src/omni/adapters/persistence/schema.py](../../../agent/src/omni/adapters/persistence/schema.py) | V2 | 4383 | V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots. |
+| [agent/src/omni/adapters/persistence/schema/__init__.py](../../../agent/src/omni/adapters/persistence/schema/__init__.py) | V2 | 436 | V2 relational schema. Repositories never issue DDL; migrations use frozen SQL snapshots. |
+| [agent/src/omni/adapters/persistence/schema/actions.py](../../../agent/src/omni/adapters/persistence/schema/actions.py) | V2 | 221 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/base.py](../../../agent/src/omni/adapters/persistence/schema/base.py) | V2 | 97 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/channels.py](../../../agent/src/omni/adapters/persistence/schema/channels.py) | V2 | 144 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/delivery.py](../../../agent/src/omni/adapters/persistence/schema/delivery.py) | V2 | 232 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/documents.py](../../../agent/src/omni/adapters/persistence/schema/documents.py) | V2 | 281 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/execution.py](../../../agent/src/omni/adapters/persistence/schema/execution.py) | V2 | 450 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/extensions.py](../../../agent/src/omni/adapters/persistence/schema/extensions.py) | V2 | 604 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/identity.py](../../../agent/src/omni/adapters/persistence/schema/identity.py) | V2 | 212 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/memory.py](../../../agent/src/omni/adapters/persistence/schema/memory.py) | V2 | 562 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/owa.py](../../../agent/src/omni/adapters/persistence/schema/owa.py) | V2 | 392 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/patches.py](../../../agent/src/omni/adapters/persistence/schema/patches.py) | V2 | 745 | Schema follow-up statements: indexes, appended columns/constraints and loops. |
+| [agent/src/omni/adapters/persistence/schema/platform.py](../../../agent/src/omni/adapters/persistence/schema/platform.py) | V2 | 429 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/retention.py](../../../agent/src/omni/adapters/persistence/schema/retention.py) | V2 | 379 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/routing.py](../../../agent/src/omni/adapters/persistence/schema/routing.py) | V2 | 109 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/schedules.py](../../../agent/src/omni/adapters/persistence/schema/schedules.py) | V2 | 184 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/security.py](../../../agent/src/omni/adapters/persistence/schema/security.py) | V2 | 169 | V2 relational schema tables (split by domain); package re-exports the public surface. |
 | [agent/src/omni/adapters/persistence/schema_upgrade.py](../../../agent/src/omni/adapters/persistence/schema_upgrade.py) | V2 | 161 | Reviewed migration catalog and transactional upgrades only in a locked, fenced release target. |
 | [agent/src/omni/adapters/persistence/search_schema.py](../../../agent/src/omni/adapters/persistence/search_schema.py) | V2 | 8 | Derived FTS definitions. Applied only by versioned migrations. |
 | [agent/src/omni/adapters/persistence/session_search_repository.py](../../../agent/src/omni/adapters/persistence/session_search_repository.py) | V2 | 276 | Bounded read-only history recall over the shared session/message store. |
