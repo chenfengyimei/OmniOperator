@@ -1,0 +1,81 @@
+{
+ "format": "omni-candidate-verification-1",
+ "date": "2026-12-15",
+ "version": "1.1.0",
+ "candidate": {
+  "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+  "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
+  "wheel_sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+  "sdist_sha256": "21b848637e053784ebed6933e9c6783f87c593885207e8ffe0ac4f9f1ff44216",
+  "dependency_bundle_manifest_sha256": "483c079354b583787eb17fad3d141b8c5f457413e5193f10e3281eb83d403f58",
+  "clean_worktree": "D:/xm/omni-110-candidate (detached at 8c7ec4d8; clean git status)"
+ },
+ "source_snapshot_reconciliation": {
+  "frozen_snapshot": {
+   "source_sha256": "b819af244b196e7843cbb1f6ff4b19d9b27fd1f1459f12b6d2f28c4539cf66e2",
+   "files": 2040,
+   "receipt": "temp/release/v1.1.0/source.json (private); snapshot_sha256 in candidate evidence: 798af80ca0b36a76c194866219bef117d290a70aef53a0415e739414273e10d1"
+  },
+  "clean_worktree_snapshot": {
+   "source_sha256": "f86aa90d2f527097e9507fc9a4e010d4733215c8fda56158a1a78f7a4d2130dc",
+   "files": 2040,
+   "command": "v2_candidate_gate.py snapshot --root D:/xm/omni-110-candidate --output <private>"
+  },
+  "diff_files": 112,
+  "differences": "all line-ending only: 80 files where frozen snapshot equals CRLF-normalized clean bytes and 32 where frozen snapshot equals LF-normalized clean bytes; no content/semantic differences; remaining 1928 files identical",
+  "cause": "the frozen worktree had mixed CRLF/LF working-tree bytes that a clean git checkout at 8c7ec4d8 does not reproduce",
+  "implication": "desktop replay/assess must generate its manifest snapshot from the same candidate worktree it runs (clean worktree yields f86aa90d); do not claim b819af24 from a clean checkout. Release evidence must record both identities and this EOL-only reconciliation; no semantic source change was found.",
+  "recommendation": "keep candidate 8c7ec4d8; document f86aa90d as the clean-replay snapshot; if strict byte-identical candidate snapshot binding is required before release, owner should decide whether to re-freeze artifacts from the clean tree (would invalidate current campaign/wheel hashes) or accept this documented EOL-only equivalence. Release remains held pending desktop replay/assess."
+ },
+ "checks": {
+  "strict_pyright_candidate": {
+   "command": "python -m pyright --pythonpath D:/xm/OmniOperator/.venv/Scripts/python.exe --project pyrightconfig.strict.json",
+   "cwd": "D:/xm/omni-110-candidate",
+   "result": "0 errors, 0 warnings, 0 informations",
+   "seconds": null
+  },
+  "ruff_candidate": {
+   "command": "python -m ruff check agent/src/omni && python -m ruff format --check agent/src/omni agent/tests agent/scripts agent/hatch_build.py",
+   "cwd": "D:/xm/omni-110-candidate",
+   "result": "All checks passed; 1725 files already formatted"
+  },
+  "candidate_flaky_nodes_serial": {
+   "command": "pytest -q -n 0 <3 known parallel-load flaky nodeids>",
+   "cwd": "D:/xm/omni-110-candidate with PYTHONPATH=candidate/agent/src",
+   "result": "3 passed",
+   "seconds": 52.9
+  },
+  "candidate_contract_subset": {
+   "command": "pytest -q -n 0 test_v2_architecture.py test_v2_openapi_contract.py test_v2_execution.py",
+   "cwd": "D:/xm/omni-110-candidate with PYTHONPATH=candidate/agent/src",
+   "result": "14 passed",
+   "seconds": 33.5
+  },
+  "isolated_installation": {
+   "command": "check_v2_installation.py --wheel temp/release/v1.1.0/omnioperator-1.1.0-py3-none-any.whl --sha256 0345209… --dependency-bundle temp/release/v1.1.0/dependency-bundle --dependency-sha256 483c079… --base-python <uv-managed Python> --output D:/xm/omni-soak/verify/install-check-2026-12-15",
+   "result": "verified=true, wheel_sha256 matches",
+   "seconds": null
+  },
+  "candidate_preflight": {
+   "receipt": "docs/v/evidence/candidate-1.1.0-preflight-2026-12-15.json",
+   "result": "artifact hashes/source snapshot/install/upgrade all pass; blockers desktop_replay_pending, segmented_remaining_not_green, segmented_native_not_green, soak_24h_not_passed",
+   "note": "soak_24h blocker is superseded by owner waiver receipt evidence/v2-soak-owner-waiver-2026-12-15.json (report itself remains false, not marked passed)"
+  },
+  "desktop_probe": {
+   "command": "pytest -q -n 0 test_v2_desktop_observation_native.py::test_fixed_windows_uia_worker_reads_only_owned_fixture_and_redacts_password[capture]",
+   "result": "failed in 2.03s: desktop_observation_unavailable/desktop_capture_unavailable; no interactive desktop in this session"
+  },
+  "current_head_fast_lane": {
+   "command": "pwsh -File scripts/dev.ps1 fast",
+   "result": "172 passed",
+   "seconds": 98.56,
+   "note": "current 1.2.0 worktree, not candidate source"
+  }
+ },
+ "remaining_release_blockers": [
+  "owner interactive desktop: candidate worktree native+remaining + 8-check manifest + assess (cannot be produced in this session)",
+  "existing segmented receipt: remaining 3 parallel-load flaky (serial pass) and native capture 1 failure; desktop replay must produce green reports",
+  "external env-blocked: official 1.0.0 original artifacts, real model endpoints/budget, QQ/Bilibili accounts/devices, Docker engine, Authenticode/Developer ID certificates"
+ ],
+ "release_status": "held (no tag created, no release evidence written, no release published)"
+}

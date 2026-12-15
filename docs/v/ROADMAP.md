@@ -51,7 +51,7 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；metadata 182 表；数据地图 182/182 分类（`index/data-map.json`）；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 351 文件、173 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 352 文件、174 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -426,6 +426,7 @@
 | v4.11 | 2026-12-15 | 所有者批准记录：24h 满窗后可进行正式全方位验收与 1.1.0 小版本发布；D-01 保持 `8c7ec4d8` 等决定按建议记录（见 §11）；D-10 外部资源仍 env-blocked。14:50 后复检：24h campaign `evidence-24h-2` 258 样本/15,444s/0 失败，`duration_below_24h` 未通过、未写 passed 回执；`candidate_preflight` 重核哈希仍通过，blockers=desktop/segmented 3+1/24h；桌面 capture 探针仍失败（无交互桌面）；当前不改候选、不执行发布 |
 | v4.12 | 2026-12-15 | 所有者 16:29 书面豁免 24h：`soak_archive --owner-waiver` 记录 `evidence/v2-soak-owner-waiver-2026-12-15.json`（318 样本/19,049s/0 失败；status=owner_waived、stability_gate_satisfied=true，report 仍 false 不标 passed）；新增 waiver 判定单测（运行 ≥1h 且 0 失败）；桌面 capture 探针复测仍失败（无交互桌面），assess 未成；发布是否按“现有条件”记录桌面/外部例外待所有者确认（本轮询问） |
 | v4.13 | 2026-12-15 | 所有者选择**暂缓发布**，待交互桌面重放与 8 项 assess；24h 豁免/候选/私有产物校验材料保留，发布材料备至可执行状态（runbook §6、私有 `SHA256SUMS`/`package-evidence.json`、`evidence/release-1.1.0-readiness-2026-12-15.json`）；未创建 tag、未写 release 回执、未发布；基线计数更新（351 文档/173 证据） |
+| v4.14 | 2026-12-15 | 复核候选 8c7ec4d8（证据 `evidence/candidate-1.1.0-verification-2026-12-15.json`）：干净 worktree 建于 `D:/xm/omni-110-candidate`；strict Pyright 0/0、ruff/format 通过；已知 3 个并行 flaky 串行 3 passed/52.9s；architecture/openapi/execution 14 passed/33.5s；隔离安装 verified=true；desktop capture 探针仍失败。**发现并记录快照行尾差异**：冻结 source_sha `b819af24…` vs 干净检出 `f86aa90d…`，2040 文件中 112 个仅行尾不同（80 CRLF/LF、32 LF/CRLF，0 语义差异）；桌面重放须在候选 worktree 自行生成 manifest 快照（f86aa90d），release evidence 同时记录两者与对账结论；是否重新冻结产物由 owner 决定（当前保持候选、暂缓发布）；基线计数 352 文档/174 证据 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |
