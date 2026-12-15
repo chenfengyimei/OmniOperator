@@ -1,0 +1,93 @@
+{
+ "format": "omni-release-readiness-1",
+ "date": "2026-12-15",
+ "version": "1.1.0",
+ "status": "held_awaiting_interactive_desktop_replay",
+ "release_created": false,
+ "tag_created": false,
+ "candidate": {
+  "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+  "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
+  "source_sha256": "b819af244b196e7843cbb1f6ff4b19d9b27fd1f1459f12b6d2f28c4539cf66e2",
+  "source_files": 2040,
+  "wheel_sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+  "wheel_bytes": 2929329,
+  "sdist_sha256": "21b848637e053784ebed6933e9c6783f87c593885207e8ffe0ac4f9f1ff44216",
+  "sdist_bytes": 4231194,
+  "dependency_bundle_manifest_sha256": "483c079354b583787eb17fad3d141b8c5f457413e5193f10e3281eb83d403f58",
+  "dependency_bundle_wheels": 99,
+  "dependency_bundle_bytes": 156735955
+ },
+ "owner_decisions": {
+  "D-01": "keep candidate 8c7ec4d8 for 1.1.0; post-candidate work belongs to 1.2.0 (approved 2026-12-15)",
+  "24h_waiver": {
+   "statement": "所有者 2026-12-15 16:29：24 小时窗口我手动同意，只要你运行超过 1 小时了，本次可以默认正常了",
+   "receipt": "docs/v/evidence/v2-soak-owner-waiver-2026-12-15.json",
+   "campaign": "D:/xm/omni-soak/evidence-24h-2",
+   "samples_at_waiver": 318,
+   "observed_seconds_at_waiver": 19049.312,
+   "failed_samples": 0,
+   "report_observational_passed": false,
+   "stability_gate_satisfied": true,
+   "note": "owner-written waiver; the soak report itself remains duration_below_24h and is not marked passed"
+  },
+  "release_scope": {
+   "decision": "hold until interactive desktop replay + 8-check assess",
+   "recorded_at": "2026-12-15T16:39:36+08:00",
+   "note": "owner chose option B (defer) instead of releasing with desktop/assess exceptions"
+  }
+ },
+ "prepared_private_materials": {
+  "release_dir": "D:/xm/OmniOperator/temp/release/v1.1.0 (gitignored, not committed)",
+  "sha256sums": {
+   "file": "SHA256SUMS",
+   "sha256": "e7132975114565e9dfe671583fd60f9be56d2423b65451aae0910b02efbe75ba"
+  },
+  "package_evidence": {
+   "file": "package-evidence.json",
+   "sha256": "441daa8816553e2c6a7bf470079d7942c3d742275bb73f228c61c762507c4fe0",
+   "assets": 51,
+   "assets_sha256": "c7710e5ca3d45ebae42660b068e6e5f130dd94ab05b6a4a274fcb84beddeee0d",
+   "chains": [
+    "direct wheel",
+    "sdist to wheel",
+    "isolated import"
+   ]
+  },
+  "note": "SHA256SUMS and package-evidence.json were added to the private release dir from verified artifacts/evidence.json; no tag/release evidence created"
+ },
+ "gate_status": {
+  "candidate_preflight": {
+   "receipt": "docs/v/evidence/candidate-1.1.0-preflight-2026-12-15.json",
+   "artifact_hashes_verified": true,
+   "install_verified": true,
+   "upgrade_rehearsal_passed": true,
+   "blockers": [
+    "desktop_replay_pending",
+    "segmented_remaining_not_green",
+    "segmented_native_not_green",
+    "soak_24h_not_passed"
+   ]
+  },
+  "segmented_existing_receipt": {
+   "remaining": "9,620 tests / 9,589 passed / 3 failed (parallel-browser load flaky; serial -n 0 all 3 passed) / 28 skipped",
+   "native": "12 tests / 11 passed / 1 failed (capture requires owned interactive desktop fixture)"
+  },
+  "desktop_probe_2026_12_15": "failed: desktop_observation_unavailable / desktop_capture_unavailable (no interactive desktop); assess could not be produced",
+  "soak": "owner_waived (318 samples/19,049s/0 failures at waiver); report still false",
+  "external_env_blocked": [
+   "official 1.0.0 original artifacts (upgrade evidence currently tag-rebuilt rehearsal)",
+   "real model endpoints/budget",
+   "QQ/Bilibili accounts, Android/desktop devices, media",
+   "Docker engine",
+   "Authenticode/Developer ID certificates"
+  ]
+ },
+ "next_steps_after_desktop_ready": [
+  "run candidate 8c7ec4d8 clean worktree native+remaining on an owned interactive desktop; save JUnit also under temp/release/v1.1.0/segmented and segmented-native if preflight is to read them",
+  "assemble 8-check manifest and run v2_candidate_gate.py assess --root <candidate worktree>; require 8/8 and 0 blockers",
+  "write docs/v/evidence/release-1.1.0-<date>.json (include 24h owner waiver, desktop/assess results, artifact hashes, env-blocked scope), add releases.json entry (tag v1.1.0 -> 8c7ec4d8), update CHANGELOG heading/README/STATUS",
+  "create annotated tag v1.1.0 at 8c7ec4d8; push branch and tag to Gitee then GitHub; verify check_release_consistency.py",
+  "archive/clean sampler PID 15980 and candidate server PID 13520; keep private evidence"
+ ]
+}

@@ -87,3 +87,14 @@ uv run --no-sync python scripts/check_release_consistency.py
 ```
 
 证据纪律：原始日志/截图只在本机 `output/` 或仓库外私有目录；`docs/v/evidence/*.json` 只放脱敏回执（哈希、命令、退出码、环境、结论），不上传、不入库大文件。
+
+## 6. 桌面重放完成后的 1.1.0 发布执行清单（当前：所有者选择暂缓，待交互桌面/assess）
+
+**当前决定（2026-12-15）**：所有者选择**暂缓发布**，先完成交互桌面 native+remaining 与 8 项 `assess`；24h 豁免保留（`evidence/v2-soak-owner-waiver-2026-12-15.json`，318 样本/19,049 s/0 失败，`status=owner_waived`，report 仍不标 passed）；候选保持 `8c7ec4d8`。私有发布目录已补齐 `SHA256SUMS`（wheel/sdist）与 `package-evidence.json`（51 assets，`c7710e5c…`）；发布材料与缺口见 `evidence/release-1.1.0-readiness-2026-12-15.json`。**未创建 tag、未写 release 回执、未发布。**
+
+桌面就绪后的执行顺序：
+1. 候选 worktree `8c7ec4d8` 干净检出，在 owner 交互桌面跑 `scripts/ci_v2.py --windows-repository native|remaining`（保存 JUnit/退出码/环境；可将结果同步到 `temp/release/v1.1.0/segmented*` 以便预检读取）。
+2. 按 8 项检查组装 manifest，`v2_candidate_gate.py assess --root <候选 worktree> --manifest … --output …`，要求 8/8、0 blockers（24h 例外引用 owner waiver）。
+3. 写 `docs/v/evidence/release-1.1.0-<date>.json`（含 24h waiver、桌面/assess 结果、候选 commit/tree、wheel/sdist/依赖包/package-evidence/SHA256SUMS 哈希、env-blocked 外部范围），在 `docs/v/releases.json` 增加 1.1.0 条目（`tag: v1.1.0`、`commit: 8c7ec4d8…`、`tree: b82a9e19…`、evidence 路径、5 类产物 file/sha256），把 `CHANGELOG.md` 的 1.1.0 标题由“候选版本”改为已发布，确认 README/STATUS 口径。
+4. 在 `8c7ec4d8` 上创建 annotated tag `v1.1.0`（不早于上述证据提交）；先推 Gitee、再推 GitHub 并回读同 SHA；运行 `check_release_consistency.py`。
+5. 归档/停止本机候选采样进程（PID 15980、候选服务 PID 13520，均为 1.1.0 隔离实例）；保留私有证据目录，清理旧 worktree。

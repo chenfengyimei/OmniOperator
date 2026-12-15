@@ -51,7 +51,7 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；metadata 182 表；数据地图 182/182 分类（`index/data-map.json`）；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 350 文件、172 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 351 文件、173 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -374,7 +374,7 @@
 
 **所有者批准记录（2026-12-15，回复“允许执行，全部同意”）**：按建议默认值记录——D-01 1.1.0 保持候选 `8c7ec4d8`，候选后改动进 1.2.0；D-02 strict 改 V2-only（1.2 ≥95%、1.3 100%；V1 不投入类型化）；D-03 不单独做 1.0.1；D-04 API 契约版本独立并写弃用政策；D-05 V1 1.2 冻结、1.3 迁移指南、2.0 移除（移除前仍需批准）；D-06 1.2 先英文文档、UI 语言后置；D-07 渠道顺序飞书 → 企业微信/邮件；D-08 1.2 评估可选备份加密；D-09 24h/豁免按建议；D-11 云端 CI 仍仅手动。**D-10**：外部资源（桌面/真实模型/账号设备/容器/签名/官方 1.0.0 工件）未提供，继续按实缺登记 `env-blocked`。所有者授权在 24h 满窗且发布门可满足后，进行正式全方位验收与 1.1.0 小版本发布；缺资源项仍如实登记、不伪造通过。D-01 生效后无需再等待该决定，余下发布硬门为 24h 满窗与候选 worktree 桌面重放/assess。
 
-**24h 豁免记录（2026-12-15 16:29）**：所有者书面指示“24 小时窗口我手动同意，只要你运行超过 1 小时了，本次可以默认正常了”。已写入 `evidence/v2-soak-owner-waiver-2026-12-15.json`：campaign 318 样本/19,049.3 s/0 失败（>1 小时）、`status=owner_waived`、`stability_gate_satisfied=true`，但 `observational_soak_passed` 仍为 false、不伪写通过；旧 campaign 不计。D-09 稳定性门按该 waiver 满足。**仍未满足的发布门**：候选 worktree 交互桌面 native+remaining、8 项 manifest/assess（本机无交互桌面，capture 探针失败）；segmented 现有回执中 remaining 3 个并行负载 flaky（串行全过）与 native capture 1 失败；官方 1.0.0 原工件/真实模型账号设备/容器/签名等外部项。是否以“现有条件发布”方式记录这些例外，见本轮向所有者的确认问题。
+**24h 豁免记录（2026-12-15 16:29）**：所有者书面指示“24 小时窗口我手动同意，只要你运行超过 1 小时了，本次可以默认正常了”。已写入 `evidence/v2-soak-owner-waiver-2026-12-15.json`：campaign 318 样本/19,049.3 s/0 失败（>1 小时）、`status=owner_waived`、`stability_gate_satisfied=true`，但 `observational_soak_passed` 仍为 false、不伪写通过；旧 campaign 不计。D-09 稳定性门按该 waiver 满足。**所有者随后选择（2026-12-15 16:39）暂缓发布**：不采用“现有条件发布”，先等在 owner 交互桌面完成候选 worktree native+remaining 与 8 项 manifest/assess；候选、24h 豁免与私有产物校验材料保持不动，发布材料已备但未创建 tag/未写 release 回执/未发布（`evidence/release-1.1.0-readiness-2026-12-15.json`、runbook §6）。发布仍需满足的硬门：候选 worktree 交互桌面 native+remaining、8 项 manifest/assess（本机无交互桌面，capture 探针失败）；现有分段回执中 remaining 3 个并行负载 flaky（串行全过）与 native capture 1 失败须由桌面重放覆盖为绿色报告；官方 1.0.0 原工件/真实模型账号设备/容器/签名等外部项如实登记 env-blocked。
 
 | ID | 决定 | 选项与建议 | 期限/影响 |
 |---|---|---|---|
@@ -425,6 +425,7 @@
 | v4.10 | 2026-12-15 | 19.3 部分：TESTING.md 耗时历史与 R3 保留/清理/游标阶段记录（原 278 行后段）移入 `reference/TESTING_HISTORY.md`（历史，不作当前证据）；TESTING 保留当前命令/门禁并链接历史；DOC_INDEX 增入口；基线计数 349 文档/171 证据 |
 | v4.11 | 2026-12-15 | 所有者批准记录：24h 满窗后可进行正式全方位验收与 1.1.0 小版本发布；D-01 保持 `8c7ec4d8` 等决定按建议记录（见 §11）；D-10 外部资源仍 env-blocked。14:50 后复检：24h campaign `evidence-24h-2` 258 样本/15,444s/0 失败，`duration_below_24h` 未通过、未写 passed 回执；`candidate_preflight` 重核哈希仍通过，blockers=desktop/segmented 3+1/24h；桌面 capture 探针仍失败（无交互桌面）；当前不改候选、不执行发布 |
 | v4.12 | 2026-12-15 | 所有者 16:29 书面豁免 24h：`soak_archive --owner-waiver` 记录 `evidence/v2-soak-owner-waiver-2026-12-15.json`（318 样本/19,049s/0 失败；status=owner_waived、stability_gate_satisfied=true，report 仍 false 不标 passed）；新增 waiver 判定单测（运行 ≥1h 且 0 失败）；桌面 capture 探针复测仍失败（无交互桌面），assess 未成；发布是否按“现有条件”记录桌面/外部例外待所有者确认（本轮询问） |
+| v4.13 | 2026-12-15 | 所有者选择**暂缓发布**，待交互桌面重放与 8 项 assess；24h 豁免/候选/私有产物校验材料保留，发布材料备至可执行状态（runbook §6、私有 `SHA256SUMS`/`package-evidence.json`、`evidence/release-1.1.0-readiness-2026-12-15.json`）；未创建 tag、未写 release 回执、未发布；基线计数更新（351 文档/173 证据） |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |
