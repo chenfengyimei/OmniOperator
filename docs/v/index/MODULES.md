@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`1844da2bb107333e82c40fd854afaecdceb56e5f995000fde5eacec0803745f9`。包含 65 个职责模块、955 个源码/界面文件。
+源码指纹：`605c7de6f60d0e4ad095d2488350dfce34aae87687186265c0ce0747c2949757`。包含 65 个职责模块、955 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -562,7 +562,7 @@
 | [agent/src/omni/adapters/platform/services/service_admin_bundle.py](../../../agent/src/omni/adapters/platform/services/service_admin_bundle.py) | V2 | 144 | Publish a reviewable stdlib-only administrator artifact; never installs it or elevates privileges. |
 | [agent/src/omni/adapters/platform/services/service_admin_client.py](../../../agent/src/omni/adapters/platform/services/service_admin_client.py) | V2 | 446 | Owner-side pinned root broker connection; no elevation, root code launch or automatic request retry. |
 | [agent/src/omni/adapters/platform/services/service_admin_commands.py](../../../agent/src/omni/adapters/platform/services/service_admin_commands.py) | V2 | 220 | Single-threaded root manager process ownership using pidfds and subreaping; never uses historical PIDs. |
-| [agent/src/omni/adapters/platform/services/service_admin_policy.py](../../../agent/src/omni/adapters/platform/services/service_admin_policy.py) | V2 | 329 | Root-only fixed Linux paths and append-only dispatch evidence; never opens owner business storage. |
+| [agent/src/omni/adapters/platform/services/service_admin_policy.py](../../../agent/src/omni/adapters/platform/services/service_admin_policy.py) | V2 | 336 | Root-only fixed Linux paths and append-only dispatch evidence; never opens owner business storage. |
 | [agent/src/omni/adapters/platform/services/service_cleanup_files.py](../../../agent/src/omni/adapters/platform/services/service_cleanup_files.py) | V2 | 265 | Separate cleanup journals and two-home reservations; preserves old unknown records, fences and business data. |
 | [agent/src/omni/adapters/platform/services/service_control_files.py](../../../agent/src/omni/adapters/platform/services/service_control_files.py) | V2 | 126 | Service lifecycle journal and once-only startup reservation; reuses registration audit and file-lock ownership. |
 | [agent/src/omni/adapters/platform/services/service_handover.py](../../../agent/src/omni/adapters/platform/services/service_handover.py) | V2 | 77 | Two pinned root phases, opened in order and owned until native lock release; never elevates or spawns a broker. |
