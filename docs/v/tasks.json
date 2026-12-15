@@ -893,7 +893,7 @@
    "id": "OPT-19",
    "title": "文档、DX 与治理",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 19.2 基础：scripts/link_check.py（docs/v+README 相对链接，0 断链）与 scripts/baseline_audit.py（project.json 与 build_index 不一致即失败；度量基线提交新鲜度报告）；6 个旧提交度量基线（db/frontend/observability/schema-report/spans/ui-audit）已在 HEAD 1fd432aa 复测刷新，baseline_audit fresh=6/stale=0；并入快车道（23 步/157 项）。下一步：19.1 文档收敛/归档、19.3 TESTING 拆分、19.4–19.6 DX/ADR。",
+   "next": "2026-12-15 B005 已交付 19.4：scripts/dev.ps1（fast/tiers/typecheck/lint/format/status/index/baseline/test/soak-report/preflight，始终 --no-sync、不启动全量）与 .github/pull_request_template.md；TESTING 增加快捷入口。19.2 已交付 link_check/baseline_audit；6 个度量基线已在 HEAD 1fd432aa 复测刷新。下一步：19.1 文档收敛/归档、19.3 TESTING 拆分、19.5 分支/worktree/镜像卫生、19.6 ADR/月度评审。",
    "contract": "ROADMAP.md",
    "evidence": [
     "index/doc-metrics.json",

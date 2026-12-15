@@ -57,7 +57,7 @@
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 687 测试文件 / 5,600 函数；fast 33 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 687 测试文件 / 5,600 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
@@ -409,6 +409,7 @@
 | v3.8 | 2026-12-15 | 16.3 部分落地：`scripts/ui_audit.py` 新增表单控件标签、role 控件键盘可达性、重复 id 检查（12 组合 0 问题，`ui-audit-baseline.json` 重测）；校正 ROADMAP 中 schema/engine/ports/repository 实测行数（4,383/2,385/1,555/1,696）与基线新鲜度表述 |
 | v3.9 | 2026-12-15 | 14.1/14.2 部分落地：新增第二个扩展示例 `agent/examples/extensions/line-count`（`ext__line_count__line_count`，直接调用测试验证行/非空行/字符数），新增 `scripts/extension_lint.py`（用运行时 `parse_manifest` 静态校验清单、entry 存在与可编译、`invoke` 存在、包大小限制；不执行插件代码）并入快车道（24 步/162 项）；EXTENDING 文档与基线计数更新（687 测试文件/5,600 函数） |
 | v4.0 | 2026-12-15 | 11.3 落地：`application/ports.py`（1,555 行/54 协议）→ `application/ports/` 包（base/services/platform/capabilities/uow + `__init__` 再导出 58 名；保留 `@runtime_checkable` 装饰器与全部导入面）；strict 清单 522/591→527/596（V2 88.42%），架构 596 模块/2,507 边/21 环，源 855 文件/184,016 行，更新 MODULES/WORKWEB_MASTER_PLAN 链接与基线；调用方专项（openapi/architecture/execution/fast）通过；uow.py 1,088 行留待 11.4 再拆 |
+| v4.1 | 2026-12-15 | 19.4 落地：新增 `scripts/dev.ps1`（fast/tiers/typecheck/lint/format/status/index/baseline/test/soak-report/preflight；始终 `--no-sync`、不启动全量）与 `.github/pull_request_template.md`；TESTING 增加快捷入口说明；fast 分层计数 37（总 687） |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

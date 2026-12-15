@@ -4,6 +4,8 @@
 
 按所有者最新要求，持续开发优先实现与受影响模块及调用方的专项验证，不为每个小模块或每次提交运行全量；多个模块集成收尾或所有者明确要求时再运行一次全量。专项通过只证明该范围，每批明确当前源码是否已被全量覆盖。
 
+Windows 下可用 `scripts/dev.ps1` 作为等价的本地快捷入口（始终 `uv run --no-sync`，不启动全量）：`pwsh -File scripts/dev.ps1 tiers|status|index|fast|typecheck|lint|baseline`、`pwsh -File scripts/dev.ps1 test <pytest args>`、`pwsh -File scripts/dev.ps1 soak-report <output-dir>`、`pwsh -File scripts/dev.ps1 preflight <candidate_preflight args>`；提交说明可用 `.github/pull_request_template.md` 的检查清单。
+
 ```powershell
 # 小范围验证：串行避免 worker 启动、重复导入/收集的开销
 uv run --no-sync pytest -q -n 0 agent/tests/test_memory.py agent/tests/test_owner_memory.py
