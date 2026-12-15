@@ -375,7 +375,7 @@ def test_proactive_rules_decouple_external_admission_from_owa_mode(tmp_path):
     """An explicit QQ rule decides admission on its own; the OWA mode stays independent (spec §8)."""
 
     async def scenario():
-        async with opened(tmp_path, omniweave_mode="off") as (i, agent, cfg, binding, _transport, _model, _clock, _):
+        async with opened(tmp_path, omniweave_mode="off") as (i, agent, cfg, _binding, _transport, _model, _clock, _):
             owa = i.feature_services["omniweave"]
 
             def advance(seconds=11):

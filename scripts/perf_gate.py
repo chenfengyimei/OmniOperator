@@ -170,13 +170,23 @@ def process_resources(pid: int) -> tuple[float, int]:
     return rss / (1024 * 1024), handles
 
 
-def port_released(port: int) -> bool:
-    with socket.socket() as sock:
-        try:
-            sock.bind(("127.0.0.1", port))
-            return True
-        except OSError:
+def port_released(port: int, timeout: float = 3.0) -> bool:
+    deadline = time.monotonic() + timeout
+    while True:
+        with socket.socket() as sock:
+            # On POSIX a just-closed listener can leave TIME_WAIT entries; allow
+            # rebinding to prove the process is gone while still retrying for a
+            # short grace period on busy hosts. Windows keeps strict bind semantics.
+            if sys.platform != "win32":
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                sock.bind(("127.0.0.1", port))
+                return True
+            except OSError:
+                pass
+        if time.monotonic() >= deadline:
             return False
+        time.sleep(0.1)
 
 
 def measure(root: Path, samples: int = 20) -> dict:

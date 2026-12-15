@@ -314,7 +314,7 @@ def test_worker_model_manifest_records_job_control_without_shell_target(tmp_path
     with TestClient(http_app(tmp_path, model=model, omniweave_mode="dispatch")) as client:
         base = _model_base(client, _authorize(client, tmp_path))
         session_id = _select_main(client, base)
-        receipt = client.post(
+        client.post(
             base + "/turns", json={"key": "manifest", "session_id": session_id, "message": "Run a managed job"}
         ).json()
         _wait_job(tmp_path, "SELECT id FROM owa_jobs WHERE state='running'")
@@ -356,7 +356,7 @@ def test_file_job_runs_with_original_authorization_when_shell_disabled(tmp_path)
             },
         )
         assert disabled.status_code == 200, disabled.text
-        receipt = _submit(client, base, tmp_path)
+        _submit(client, base, tmp_path)
         [(job_id, run_id)] = _wait_job(tmp_path, "SELECT id, run_id FROM owa_jobs WHERE state='running'")
         [(job_action,)] = _wait_job(tmp_path, "SELECT id FROM actions WHERE run_id=?", (run_id,))
         assert _rows(tmp_path, "SELECT tool FROM actions WHERE id=?", (job_action,)) == [("files_write",)]

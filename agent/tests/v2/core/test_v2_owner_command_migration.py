@@ -12,7 +12,6 @@ from sqlalchemy import create_engine, event, select, update
 from omni.adapters.persistence import schema as s
 from omni.adapters.persistence.database import Database
 from omni.adapters.persistence.migration_config import configuration
-from omni.adapters.persistence.repository import Repositories
 from omni.adapters.persistence.sqlite_access import sqlite_connection
 from omni.adapters.primitives import SystemClock, UUIDs
 from omni.domain.contracts import BusinessError
