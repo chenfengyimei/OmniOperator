@@ -820,6 +820,7 @@
     "index/doc-metrics.json",
     "index/architecture-baseline.json",
     "index/code-health.json",
+    "evidence/ports-split-targeted-2026-12-15.json",
     "ROADMAP.md"
    ]
   },

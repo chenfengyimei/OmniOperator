@@ -1,0 +1,70 @@
+{
+ "format": "omni-targeted-verification-1",
+ "date": "2026-12-15",
+ "scope": "ports package split (b8b0e4ff) caller verification; not a full suite and not candidate 1.1.0 evidence",
+ "source_commit": "942bac925fb138dfd16298c4f2e76eb434991d53",
+ "relevant_source_commit": "b8b0e4ff910c74044e5e5630c00a16135856f28e",
+ "notes": [
+  "changes after b8b0e4ff are dev.ps1, DOC_INDEX/README/HANDOFF and generated baselines; no agent/src or agent/tests edits",
+  "candidate 1.1.0 remains 8c7ec4d8; this receipt records 1.2.0 worktree validation only"
+ ],
+ "runs": [
+  {
+   "command": [
+    "pytest",
+    "-q",
+    "-n",
+    "0",
+    "agent/tests/v2/core/test_v2_execution.py"
+   ],
+   "tests": 6,
+   "failed": 0,
+   "seconds": 22.49
+  },
+  {
+   "command": [
+    "pytest",
+    "-q",
+    "-n",
+    "0",
+    "agent/tests/v2/core/test_v2_architecture.py",
+    "agent/tests/v2/http/test_v2_openapi_contract.py",
+    "agent/tests/v2/core/test_v2_tracing_file.py",
+    "agent/tests/v2/core/test_v2_tool_discovery_domain.py"
+   ],
+   "tests": 22,
+   "failed": 0,
+   "seconds": 8.69
+  },
+  {
+   "command": [
+    "pytest",
+    "-q",
+    "-n",
+    "0",
+    "agent/tests/v2/core/test_v2_action_review_execution.py",
+    "agent/tests/v2/core/test_v2_isolation_execution.py",
+    "agent/tests/v2/core/test_v2_engineering_delivery.py"
+   ],
+   "tests": 22,
+   "failed": 0,
+   "seconds": 57.96
+  },
+  {
+   "command": [
+    "pwsh",
+    "-File",
+    "scripts/dev.ps1",
+    "fast"
+   ],
+   "tests": 162,
+   "failed": 0,
+   "seconds": 95.41,
+   "note": "24-step fast lane: includes strict Pyright 0/0, architecture/openapi contract, link/skill/extension lint, baselines"
+  }
+ ],
+ "full_suite": {
+  "run": false,
+  "reason": "per repo policy full suite is reserved for integration/release windows; current full-suite result for candidate 8c7ec4d8 is recorded separately"
+ }
+}

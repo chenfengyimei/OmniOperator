@@ -51,7 +51,7 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 342 文件、167 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 343 文件、168 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -411,6 +411,7 @@
 | v4.0 | 2026-12-15 | 11.3 落地：`application/ports.py`（1,555 行/54 协议）→ `application/ports/` 包（base/services/platform/capabilities/uow + `__init__` 再导出 58 名；保留 `@runtime_checkable` 装饰器与全部导入面）；strict 清单 522/591→527/596（V2 88.42%），架构 596 模块/2,507 边/21 环，源 855 文件/184,016 行，更新 MODULES/WORKWEB_MASTER_PLAN 链接与基线；调用方专项（openapi/architecture/execution/fast）通过；uow.py 1,088 行留待 11.4 再拆 |
 | v4.1 | 2026-12-15 | 19.4 落地：新增 `scripts/dev.ps1`（fast/tiers/typecheck/lint/format/status/index/baseline/test/soak-report/preflight；始终 `--no-sync`、不启动全量）与 `.github/pull_request_template.md`；TESTING 增加快捷入口说明；fast 分层计数 37（总 687） |
 | v4.2 | 2026-12-15 | 19.1 起步：新增 `docs/v/DOC_INDEX.md`（10 分钟阅读路径；计划/合同/设计/生成物/历史分类与权威层级；维护规则），README/HANDOFF 增加入口；`link_check` 覆盖 143 文件/4,618 链接 0 断链；基线计数更新（342 文档/167 证据） |
+| v4.3 | 2026-12-15 | ports 分包调用方专项证据：`evidence/ports-split-targeted-2026-12-15.json`（execution 6、architecture/openapi/tracing/tool-discovery 22、action-review/isolation/engineering 22 项均 0 失败；fast lane 162 项/95.41s；全量未跑，候选 1.1.0 不受影响）；基线计数 343 文档/168 证据 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |
