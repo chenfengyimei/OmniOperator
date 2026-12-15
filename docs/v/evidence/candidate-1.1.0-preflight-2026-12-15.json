@@ -58,7 +58,7 @@
   {
    "name": "soak_24h",
    "ok": false,
-   "detail": "samples=43 failed=0 observed=2524.2339999999967 blockers=['duration_below_24h']"
+   "detail": "samples=258 failed=0 observed=15444.062000000005 blockers=['duration_below_24h']"
   }
  ],
  "blockers": [
