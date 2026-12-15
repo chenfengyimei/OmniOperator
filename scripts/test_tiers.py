@@ -52,6 +52,8 @@ FAST = (
     "agent/tests/test_resource_soak.py",
     "agent/tests/test_type_coverage.py",
     "agent/tests/test_migration_lint.py",
+    "agent/tests/test_schema_report.py",
+    "agent/tests/test_baseline_audit.py",
     "agent/tests/test_dr_drill.py",
     "agent/tests/test_spans_check.py",
     "agent/tests/test_metrics_trend.py",

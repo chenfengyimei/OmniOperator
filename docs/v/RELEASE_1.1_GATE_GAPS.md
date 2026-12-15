@@ -22,7 +22,7 @@
 | 连续 24 小时采样 | **进行中（旧 campaign 中断，新 campaign 运行）** | 旧 campaign：2026-12-14 19:04:33 启动，899 样本/53,959.7 s/0 失败/RSS 峰值 177,975,296 B，采样器于 10:03 中断，`report` blocker `duration_below_24h`，**不计通过**；新 campaign：2026-12-15 11:14:55 启动（`D:/xm/omni-soak/evidence-24h-2`，同一候选服务/boot/collector，60s/样本），预计 **2026-12-16 11:15** 完成；回执 `evidence/v2-soak-progress-2026-12-15.json`，完成后跑 `report` 归档 |
 | 签名与公证（Authenticode / Developer ID） | **阻塞（外部）** | 无签名证书；`signtool` 缺失 |
 | 文档/台账/证据一致性 | **已达成** | 主工作树与干净检出均通过 `check_release_consistency`、`task_status --check`、`doc_metrics --check`、`project_index --check` |
-| 快车道与质量门 | **已达成** | `ci_fast.py` 139 项/约 65–75 秒；19 步覆盖发布一致性、状态、文档指标、链接、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/DR/span/metrics 基线、索引、ruff/格式、strict Pyright、fast tests |
+| 快车道与质量门 | **已达成** | `ci_fast.py` 147 项/约 85–95 秒；21 步覆盖发布一致性、状态、文档指标、链接、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/DR/span/metrics/基线审计、索引、ruff/格式、strict Pyright、fast tests |
 
 ## 3. 阻塞项与决策（更新）
 
