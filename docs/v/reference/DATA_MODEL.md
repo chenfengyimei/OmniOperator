@@ -4,7 +4,7 @@
 
 ## V2 技能修订与一次封存目录
 
-当前 **125张业务表，迁移头`v2_0035`**。复用`skill_revisions`主文档对象，新增`skills/skill_manifests/skill_files/run_skill_catalog/run_skill_activations`，目录与实际使用分离，内容和参考文件只保存在现有对象。`runs.skill_capture_epoch`一次封存，历史运行不补造授权；启用审阅同时由技能头和捕获目录的真实审计外键保留。更新/归档/停用提升代次并取消待派发审批，恢复停用已启用项并记录审计；未知动作和费用不改写。详见[技能合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/contracts/V2_SKILLS.md)。
+当前 **193 张业务表，迁移头 `v2_0075`**（以 `docs/v/index/db-baseline.json` 与 `scripts/db_perf.py` 实测为准；自动 schema 报告见 ROADMAP OPT-12.1）。复用`skill_revisions`主文档对象，新增`skills/skill_manifests/skill_files/run_skill_catalog/run_skill_activations`，目录与实际使用分离，内容和参考文件只保存在现有对象。`runs.skill_capture_epoch`一次封存，历史运行不补造授权；启用审阅同时由技能头和捕获目录的真实审计外键保留。更新/归档/停用提升代次并取消待派发审批，恢复停用已启用项并记录审计；未知动作和费用不改写。详见[技能合同](https://gitee.com/chenfengloveyuri/OmniOperator/blob/3f6594ebd307dfd3d7f64be7b21c83a36b938fb5/docs/v2/contracts/V2_SKILLS.md)。
 
 ## V2 记忆派生向量与相关关系
 

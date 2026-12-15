@@ -1,0 +1,54 @@
+{
+ "format": "omni-v2-soak-progress-1",
+ "date": "2026-12-15",
+ "status": "restarted",
+ "scope": "observational v2_soak on the installed 1.1.0 candidate (wheel 0345209…, schema v2_0075, instance c098fc15-33c0-419b-be9c-b0cd259d3ee8) on loopback 127.0.0.1:8771; idle workload, no model/account/device calls",
+ "candidate": {
+  "version": "1.1.0",
+  "wheel_sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+  "home": "D:/xm/omni-soak/home",
+  "instance_id": "c098fc15-33c0-419b-be9c-b0cd259d3ee8",
+  "boot_id": "3b8b7738-48a2-4851-9b66-fa199bccc545",
+  "build_id": "1df2b563d3528341136f23bc15104c4313ea08a369d41c7d9594ab8925e98919",
+  "schema_version": "v2_0075"
+ },
+ "campaigns": {
+  "archived_interrupted": {
+   "output": "D:/xm/omni-soak/evidence",
+   "started_at": "2026-12-14T11:04:33.274153+00:00",
+   "last_sample_local": "2026-12-15 10:03:53",
+   "samples": 899,
+   "failed_samples": 0,
+   "observed_seconds": 53959.719,
+   "required_seconds": 86400,
+   "resource_maxima": {
+    "main_rss_bytes": 177975296,
+    "threads": 17,
+    "descriptors": 417,
+    "children": 0,
+    "cleanup_pending": 0
+   },
+   "status": "interrupted",
+   "reason": "sampler process stopped at 10:03 (session/job end); gap before restart",
+   "report_blockers": [
+    "duration_below_24h"
+   ],
+   "accepted": false,
+   "note": "kept as history only; must not be used as a passed 24h window"
+  },
+  "running": {
+   "output": "D:/xm/omni-soak/evidence-24h-2",
+   "started_at": "2026-12-15T03:14:55.873957+00:00",
+   "expected_finish": "2026-12-16T03:14:55Z",
+   "interval_s": 60,
+   "collector_sha256": "3900cc817d821cf41157b609807af44fc0323a7bb74a2ed27e42f7bb12fd2dc0",
+   "origin": "http://127.0.0.1:8771",
+   "same_server_boot": true,
+   "sampler_pid": 15980,
+   "detached": true,
+   "status": "running",
+   "report_command": "uv run --no-sync python scripts/v2_soak.py report --output D:/xm/omni-soak/evidence-24h-2"
+  }
+ },
+ "note": "the candidate server remained alive (same boot) after the sampler stopped; the new campaign is a fresh 24h window on the same boot/collector. Completion must be verified with the report after 2026-12-16 11:15 local; if the sampler is interrupted again, archive and start a new window."
+}

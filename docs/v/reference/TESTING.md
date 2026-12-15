@@ -156,7 +156,7 @@ uvx pip-audit -r output/requirements-audit.txt -f json -o output/pip-audit.json
 
 数据库基线还包含 5 类代表查询的 `EXPLAIN QUERY PLAN` 索引检查（sessions/messages/runs/model_calls/settings），`db_perf.py --check` 会拒绝全表扫描；密钥扫描覆盖 `agent/src`、`scripts`、`WorkWeb/ui`、`config`、`deploy`，报告不含完整密钥。
 
-生成物基线：`docs/v/index/db-baseline.json`、`docs/v/index/supply-chain.json` 随源码/依赖变化重跑 `--write`；`test_tiers.py --check` 要求每个测试文件恰好归入一层（新增 `v2/` 子目录未登记时会失败）。覆盖率基线依赖 `coverage` 开发依赖；当前离线环境无缓存，需联网执行 `uv add --dev coverage` 后再跑 `scripts/coverage_report.py`（待交付）。
+生成物基线：`docs/v/index/db-baseline.json`、`docs/v/index/supply-chain.json` 随源码/依赖变化重跑 `--write`；`test_tiers.py --check` 要求每个测试文件恰好归入一层（新增 `v2/` 子目录未登记时会失败）。覆盖率依赖 `coverage`/`pytest-cov` 已在根 `pyproject.toml` dev 组；`coverage_report.py` 固定 7 文件子集约 3 分钟，`coverage_full.py` 为全量 4 worker 长跑；基线见 `docs/v/index/coverage-baseline.json` 与 `coverage-full-baseline.json`。
 
 ## 并行与浏览器隔离
 

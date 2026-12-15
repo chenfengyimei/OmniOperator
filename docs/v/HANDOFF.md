@@ -2,7 +2,18 @@
 
 先看 [当前状态与未完成项](STATUS.md)，再核对本机分支、提交和实际源码。任务编号、下一步、完成条件和已有证据统一维护在 [tasks.json](tasks.json)。同一事项沿用同一行，完成时附被测提交、平台与证据，再生成状态页。
 
-## 2026-12-14 1.0.0 发布收口与优化迭代接续（当前入口）
+## 2026-12-15 长期总计划与 1.1.0 收口（当前入口）
+
+**长期计划入口已更新为 [ROADMAP.md](ROADMAP.md)（v3.0，2026-12-15）**，替代原 `OPTIMIZATION_ROADMAP_2026-12.md`；原计划范围与 B001/B002 执行记录移入 [ITERATION_LOG_2026-12.md](ITERATION_LOG_2026-12.md)。批次节奏、DoD、证据与 CI 策略见 [ITERATION_GOVERNANCE.md](ITERATION_GOVERNANCE.md)；发布门见 [reference/ACCEPTANCE.md](reference/ACCEPTANCE.md)。
+
+**当前在 1.1.0 收口（B003）**：
+- 候选冻结 `8c7ec4d8`（tree `b82a9e19…`，源码指纹 `b819af24…`/2040 文件；wheel `0345209…`/2,929,329 B、sdist `21b8486…`、依赖包 99 wheels/`483c079…`）；隔离安装 verified、1.0.0→1.1.0 升级/迁移/回滚演练通过；本地 remaining 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（`capture` 需交互桌面）。详见 [RELEASE_1.1_GATE_GAPS.md](RELEASE_1.1_GATE_GAPS.md) 与 [RELEASE_1.1_OWNER_RUNBOOK.md](RELEASE_1.1_OWNER_RUNBOOK.md)。
+- 分支 HEAD `b06d384a` 比候选多 8 提交，其中 3 个源码提交（`adapters/tracing.py`、`composition/instance.py`、`domain/routing.py`）**不属于 1.1.0 候选**；建议 1.1.0 保持 `8c7ec4d8`、候选后改动进 1.2.0（决策 D-01；交互桌面重放必须用候选 worktree）。
+- 24h 采样：旧 campaign 899 样本（14.99h、0 失败）因采样器中断不计通过；新 campaign（`D:/xm/omni-soak/evidence-24h-2`，2026-12-15 11:14:55 启动）预计 2026-12-16 11:15 完成，完成前不写通过。回执 `evidence/v2-soak-progress-2026-12-15.json`。
+- 下一步（B003）：24h report；候选 worktree 交互桌面 native+remaining/8 项 manifest/assess；D-01/D-10 决定；发布评审/tag/证据/双远端回读；清理 worktree 与采样进程。
+- 长期程序 OPT-11..OPT-20 已登记到 [tasks.json](tasks.json)；1.2.0（架构第一波+数据治理+渠道/扩展 SDK）、1.3.0（V2 strict 100%+V1 迁移指南+SDK v1）、2.0.0（V1 退场）排期见 ROADMAP §7。待所有者决定 D-01..D-11 见 ROADMAP §11。
+
+## 2026-12-14 1.0.0 发布收口与优化迭代接续
 
 **1.0.0 已由所有者按现有条件发布**：tag `v1.0.0` → commit `c94c9d2b`（tree `c5681f27`），wheel `e669bd79…`（2,927,209 B）、sdist `f1ad9b3b…`、110 个依赖 wheel 与 51 资源打包证据位于本机 gitignored `temp/release/v1.0.0/`。发布回执已回填 [release-1.0.0-2026-12-11.json](evidence/release-1.0.0-2026-12-11.json)，发布注册表 [releases.json](releases.json)，机器门 [check_release_consistency.py](../../scripts/check_release_consistency.py)。**外部验收仍未闭环**：192 项台账 pass 154 / env-blocked 30 / not-applicable 8；冻结候选 `164a5398` 分段闸门 ready=true、0 blockers，但 `whole_v2_complete=false`、`production_release_ready=false`；24 小时标准留后续独立发布轮次，本轮引用所有者签收的 17.268 小时 / 1,034 样本 / 0 失败。
 

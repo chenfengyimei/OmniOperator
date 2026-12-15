@@ -1,7 +1,7 @@
 # 1.1.0 发布门 Owner 运行手册（本机未完成项）
 
-> 2026-12-14 更新。适用候选：commit `8c7ec4d8`、tree `b82a9e19…`、源码指纹 `b819af24…`（2040 文件）。
-> 候选产物与回执：`docs/v/evidence/candidate-1.1.0-2026-12-14.json`；发布门缺口：`docs/v/RELEASE_1.1_GATE_GAPS.md`。
+> 2026-12-15 更新。适用候选：commit `8c7ec4d8`、tree `b82a9e19…`、源码指纹 `b819af24…`（2040 文件）。**当前分支 HEAD 为 `b06d384a`（比候选多 8 提交，含 3 个候选后源码提交），候选重放必须使用 `8c7ec4d8` 的干净 worktree，不能直接用 HEAD。**
+> 候选产物与回执：`docs/v/evidence/candidate-1.1.0-2026-12-14.json`；发布门缺口：`docs/v/RELEASE_1.1_GATE_GAPS.md`；长期计划与决策 D-01..D-11：`docs/v/ROADMAP.md`。
 > 所有私有证据目录保持在仓库外，不入库、不上传。
 
 ## 0. 候选与已验证项（直接引用，无需重跑）
@@ -17,40 +17,46 @@
 
 ## 1. 交互桌面：native + remaining 绿色报告与 assess（唯一需桌面的一步）
 
-在**安静、已登录的 Windows 交互桌面**、干净候选 worktree 中执行（避免并行全量）：
+在**安静、已登录的 Windows 交互桌面**、**候选 `8c7ec4d8` 的干净 worktree** 中执行（避免并行全量；不要在 HEAD `b06d384a` 上跑，否则源码指纹与候选不符）：
 
 ```powershell
+# 1) 准备候选 worktree（如尚不存在）
+git worktree add --detach D:\xm\omni-110-candidate 8c7ec4d8
+Set-Location D:\xm\omni-110-candidate
+
 # 私有证据目录（仓库外）
 $qa = "D:\omni-private-evidence\v1.1.0-final"
 New-Item -ItemType Directory -Force $qa | Out-Null
 
-# 1) 分段全量（各自保存 JUnit 与命令/退出码）
+# 2) 分段全量（各自保存 JUnit 与命令/退出码）
 uv run --no-sync python scripts/ci_v2.py --windows-repository native --evidence "$qa\segmented-native"
 uv run --no-sync python scripts/ci_v2.py --windows-repository remaining --evidence "$qa\segmented"
 ```
 
 - native 需要 owned interactive desktop fixture（当前 headless 会话只能到 11/12）。
 - 若 UI 负载 flaky 再次出现：用失败 nodeid 串行 `-n 0` 复核，并在报告中记录为 flaky；候选必须有一段 0 failed 的原始报告。
-- 之后按 `docs/v/PROJECT_RELEASE_ACCEPTANCE_PLAN.md` 的八项检查组装 manifest，执行：
+- 之后按 `docs/v/PROJECT_RELEASE_ACCEPTANCE_PLAN.md` 的八项检查组装 manifest，执行（`--root` 指向候选 worktree）：
 
 ```powershell
-uv run --no-sync python scripts/v2_candidate_gate.py assess --root . --manifest "$qa\manifest.json" --output "$qa\assessment.json"
+uv run --no-sync python scripts/v2_candidate_gate.py assess --root D:\xm\omni-110-candidate --manifest "$qa\manifest.json" --output "$qa\assessment.json"
 ```
 
-## 2. 24h 采样（已启动，需进程存活满 24h）
+## 2. 24h 采样（旧 campaign 中断，新 campaign 运行中）
 
-已运行的隔离候选服务（本机）：home `D:/xm/omni-soak/home`、回环 `http://127.0.0.1:8771`、证据 `D:/xm/omni-soak/evidence`。
-当前 27 样本 / 1,562 秒，`failed_samples=0`，资源峰值 RSS 154,800,128 B、线程 17、描述符 417，全部在 limits 内；report 唯一 blocker 是 `duration_below_24h`。
+隔离候选服务（本机，仍在运行）：home `D:/xm/omni-soak/home`、回环 `http://127.0.0.1:8771`、实例 `c098fc15-33c0-419b-be9c-b0cd259d3ee8`、boot `3b8b7738-48a2-4851-9b66-fa199bccc545`。
+
+- **旧 campaign**（`D:/xm/omni-soak/evidence`）：2026-12-14 19:04:33 启动，899 样本 / 53,959.7 s / `failed_samples=0` / RSS 峰值 177,975,296 B、线程 17、描述符 417；采样器于 10:03 中断，`report` 仅剩 `duration_below_24h`，**不计通过**（历史归档）。
+- **新 campaign**（`D:/xm/omni-soak/evidence-24h-2`）：2026-12-15 11:14:55 启动，同 boot/collector，60s/样本、`--hours 24`，预计 **2026-12-16 11:15** 完成；采样器为 detached 进程（启动时 PID 15980）。若被中断，按 ACCEPTANCE 归档并重开新窗口；同 boot/连续采样链才可 `--resume`。
 
 ```powershell
-# 断点续采（同输出目录、同 origin、同 collector）
+# 完成后（或在采样进行中只读查看）
+uv run --no-sync python scripts/v2_soak.py report --output D:\xm\omni-soak\evidence-24h-2
+# 若确需续采同一 campaign（仅在同 boot/collector 且中断符合规则时）
 uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url http://127.0.0.1:8771 `
-  --limits D:\xm\omni-soak\limits.json --output D:\xm\omni-soak\evidence --hours 24 --interval 60 --resume
-# 完成后
-uv run --no-sync python scripts/v2_soak.py report --output D:\xm\omni-soak\evidence
+  --limits D:\xm\omni-soak\limits.json --output D:\xm\omni-soak\evidence-24h-2 --hours 24 --interval 60 --resume
 ```
 
-要求：同一 boot、连续采样链；停机/换版/断档后按 ACCEPTANCE 规则归档并重开 24h 窗口。
+要求：同一 boot、连续采样链；停机/换版/断档后按 ACCEPTANCE 规则归档并重开 24h 窗口。旧 campaign 回执 `evidence/v2-soak-progress-2026-12-15.json`。
 
 ## 3. 官方 1.0.0 产物升级重放（本机缺原始工件）
 
