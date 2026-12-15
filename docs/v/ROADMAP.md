@@ -51,13 +51,13 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,421 ms；**75 迁移**，头 **v2_0075**；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 338 文件、166 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 339 文件、166 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 681 测试文件 / 5,577 函数；fast 29 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 683 测试文件 / 5,585 函数；fast 33 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
@@ -67,7 +67,7 @@
 | 前端/资源 | load 359 ms、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/ pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
 | 供应链/安全 | SBOM 132 组件、120 installed/0 mismatch/12 lock-only；secret scan 1,023 文件/8 规则/0；依赖审计 109 依赖 **0 漏洞**（litellm 1.113.4、filelock 4.5.3、OTel 1.45.2）；`supply-chain.json`、`secret-scan.json`、`evidence/dependency-audit-2026-12-14.json` |
-| 快车道 | `ci_fast.py` 21 步（release-consistency、task-status、doc-metrics、link-check、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**147 项/约 85–95 s**；推送/PR 到 v2/master 自动运行 |
+| 快车道 | `ci_fast.py` 22 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**150 项/约 85–95 s**；推送/PR 到 v2/master 自动运行 |
 | 外部 | 30 项 env-blocked；缺交互桌面证据、官方 1.0.0 原工件、真实模型/预算、QQ/B站账号、安卓/桌面设备、干净 Windows VM、真实 Linux logind/portal 桌面、容器引擎、签名证书 |
 
 ### 2.4 关键矛盾与漂移（本计划必须处理）
@@ -307,7 +307,7 @@
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
 | 已知 flaky | 3（串行通过） | 0 未登记 | <0.5% | 3× 重复 + `flake_report.py` |
-| 快车道 | 147 项/约 85–95 s | ≤2 min | ≤2 min | workflow 计时 |
+| 快车道 | 150 项/约 85–95 s | ≤2 min | ≤2 min | workflow 计时 |
 | 性能（同机） | ready 2,156 ms；health p95 16；首字节 31；RSS 148.6 MB；停止 234 ms | 不超既有阈值；每版本复测 | 维持/收紧 | `perf_gate.py` |
 | DB | 193 表/263 索引/354 触发器/4.63 MB/init 6.4 s | 无全表扫描；10k 容量 | 100k 容量；init 不退化 | `db_perf.py` + 新容量脚本 |
 | 文档 | 337 文件/166 证据；0 断链（link-check）；旧口径漂移继续在 19.1 收敛 | 0 断链/链接与基线审计门；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py`（待建） |
@@ -402,6 +402,7 @@
 | v3.1 | 2026-12-15 | 11.1 落地：`type_coverage.py` 增 V2-only 指标（522/591=88.32%）与回退约束、基线刷新到 source 850；`doc_metrics.py` 改为由 `project_index.build_index()` 计算；19.2 起点：新增 `scripts/link_check.py` 并入快车道（0 断链）；更新基线/文档漂移描述 |
 | v3.2 | 2026-12-15 | 12.2 落地：新增 `scripts/migration_lint.py` 与 `index/migration-baseline.json`（75 迁移/v2_0075；单头、命名、历史哈希冻结、破坏性变更需 `migration-lint: destructive-approved`），并入快车道（19 步/139 项）；更新基线计数与变更记录 |
 | v3.3 | 2026-12-15 | 12.1/19.2 落地：新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075，校验 DATA_MODEL 头部）与 `scripts/baseline_audit.py`（project.json 源构建一致性 + 5 个旧提交度量基线信息），并入快车道（21 步/147 项）；更新基线计数与变更记录 |
+| v3.4 | 2026-12-15 | 14.4 部分落地：种子技能 10→12（`project-handoff`、`release-candidate`），新增 `scripts/skill_lint.py`（frontmatter/名称-目录/description/正文/四节校验）并入快车道（22 步/150 项）；更新基线计数（683 测试文件/5,585 函数、339 文档） |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

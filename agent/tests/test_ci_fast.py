@@ -35,6 +35,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "task-status",
         "doc-metrics",
         "link-check",
+        "skill-lint",
         "code-health",
         "secret-scan",
         "coverage-baseline",
