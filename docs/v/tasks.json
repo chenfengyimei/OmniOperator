@@ -901,7 +901,7 @@
    "id": "OPT-19",
    "title": "文档、DX 与治理",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 19.4（scripts/dev.ps1 + PR 模板）与 19.1 起步（docs/v/DOC_INDEX.md：10 分钟阅读路径、计划/合同/设计/生成物/历史分类、权威层级与维护规则；README/HANDOFF 入口；link_check 143 文件/4,618 链接 0 断链）。19.2 已交付 link_check/baseline_audit；6 个度量基线已复测。下一步：19.1 历史文档归档/活跃索引收敛、19.3 TESTING 拆分、19.5 worktree/镜像卫生、19.6 ADR/月度评审。",
+   "next": "2026-12-15 B005 已交付 19.4（dev.ps1 + PR 模板）、19.1 起步（DOC_INDEX：10 分钟路径/权威分类）与 19.3 部分：把 TESTING.md 的耗时历史与 R3 保留/清理/游标阶段记录移入 reference/TESTING_HISTORY.md（TESTING 保留当前命令/门禁并链接）；DOC_INDEX 增入口。19.2 已交付 link_check/baseline_audit；6 个度量基线已复测。下一步：19.1 历史顶层文档归档/活跃索引收敛、19.3 其余长段落收敛、19.5 worktree/镜像卫生、19.6 ADR/月度评审。",
    "contract": "ROADMAP.md",
    "evidence": [
     "DOC_INDEX.md",

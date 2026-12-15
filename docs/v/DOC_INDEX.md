@@ -42,6 +42,7 @@
 | [reference/DATA_PRIVACY_MAP.md](reference/DATA_PRIVACY_MAP.md) | 数据/隐私地图（182 表分类、保留/擦除/导出/备份边界；初版） |
 | [reference/REFACTORING.md](reference/REFACTORING.md) / [reference/V2_REFACTOR.md](reference/V2_REFACTOR.md) | 重构约束与历史重构记录 |
 | [reference/TESTING.md](reference/TESTING.md) / [reference/UI_QA.md](reference/UI_QA.md) | 测试命令/门禁/基线、UI 验收 |
+| [reference/TESTING_HISTORY.md](reference/TESTING_HISTORY.md) | 测试历史测量与 R3 保留/清理阶段记录（历史，不作当前证据） |
 | [reference/TYPE_CHECKING.md](reference/TYPE_CHECKING.md) | strict 覆盖范围与历史基线 |
 | [reference/WORKWEB_INTEGRATION.md](reference/WORKWEB_INTEGRATION.md) / [WORKWEB_API_MAP.md](WORKWEB_API_MAP.md) | WorkWeb 集成与 API 映射 |
 

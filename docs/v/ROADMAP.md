@@ -51,7 +51,7 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；metadata 182 表；数据地图 182/182 分类（`index/data-map.json`）；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 348 文件、171 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 349 文件、171 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -418,6 +418,7 @@
 | v4.7 | 2026-12-15 | 12.5 起步：新增 `scripts/data_map.py` + `index/data-map.json`（metadata 182 表 → schema 模块 + category/sensitivity；分类：personal 35/content 53/audit 22/operational 58/credential 7/external 7），`--check` 入快车道（25 步/168 项）；新增 `reference/DATA_PRIVACY_MAP.md`（生命周期/入口/待定项：备份加密 D-08、180 天摘要清理、证据边界、分类精度）；DOC_INDEX 增入口；基线计数 347 文档、689 测试文件/5,606 函数 |
 | v4.8 | 2026-12-15 | 12.3 演练脚本：新增 `scripts/privacy_drill.py` 并实跑 5 个离线核心套件（保留预览、审计/事件/执行清理、人物成长擦除）**80 项/0 失败/147.14s**；回执 `evidence/privacy-drill-2026-12-15.json`（只存计数/命令/提交，原始 JUnit 留本机）；DATA_PRIVACY_MAP 增加演练入口；基线计数 348 文档/171 证据 |
 | v4.9 | 2026-12-15 | B003 归档工具：新增 `scripts/soak_archive.py` + 3 项单测（仅当 `observational_soak_passed` 且无 blocker 才写 passed 回执；未通过退出 2 不落盘；对当前 campaign 实测 204 样本/12,199s 判定 incomplete 且不写文件）；runbook §2 增加归档命令；fast 171 项/690 测试文件/5,609 函数 |
+| v4.10 | 2026-12-15 | 19.3 部分：TESTING.md 耗时历史与 R3 保留/清理/游标阶段记录（原 278 行后段）移入 `reference/TESTING_HISTORY.md`（历史，不作当前证据）；TESTING 保留当前命令/门禁并链接历史；DOC_INDEX 增入口；基线计数 349 文档/171 证据 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |
