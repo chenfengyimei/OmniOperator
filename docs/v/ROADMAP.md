@@ -57,7 +57,7 @@
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 691 测试文件 / 5,613 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 692 测试文件 / 5,614 函数；fast 37 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
@@ -67,7 +67,7 @@
 | 前端/资源 | load 344 ms（DCL 341 ms）、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/表单标签/role 控件键盘可达/重复 id/pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
 | 供应链/安全 | SBOM 132 组件、120 installed/0 mismatch/12 lock-only；secret scan 1,023 文件/8 规则/0；依赖审计 109 依赖 **0 漏洞**（litellm 1.113.4、filelock 4.5.3、OTel 1.45.2）；`supply-chain.json`、`secret-scan.json`、`evidence/dependency-audit-2026-12-14.json` |
-| 快车道 | `ci_fast.py` 25 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、extension-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、data-map、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**175 项/约 95–105 s**；推送/PR 到 v2/master 自动运行 |
+| 快车道 | `ci_fast.py` 25 步（release-consistency、task-status、doc-metrics、link-check、skill-lint、extension-lint、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、migration-lint、schema-report、data-map、dr-baseline、spans-baseline、metrics-trend、project-index、baseline-audit、architecture-audit、ruff-check、ruff-format、pyright-strict、fast-tests）**176 项/约 95–105 s**；推送/PR 到 v2/master 自动运行 |
 | 外部 | 30 项 env-blocked；缺交互桌面证据、官方 1.0.0 原工件、真实模型/预算、QQ/B站账号、安卓/桌面设备、干净 Windows VM、真实 Linux logind/portal 桌面、容器引擎、签名证书 |
 
 ### 2.4 关键矛盾与漂移（本计划必须处理）
@@ -307,7 +307,7 @@
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
 | 已知 flaky | 3（串行通过） | 0 未登记 | <0.5% | 3× 重复 + `flake_report.py` |
-| 快车道 | 175 项/约 95–105 s | ≤2 min | ≤2 min | workflow 计时 |
+| 快车道 | 176 项/约 95–105 s | ≤2 min | ≤2 min | workflow 计时 |
 | 性能（同机） | ready 2,156 ms；health p95 16；首字节 31；RSS 148.6 MB；停止 234 ms | 不超既有阈值；每版本复测 | 维持/收紧 | `perf_gate.py` |
 | DB | 193 表/263 索引/354 触发器/4.63 MB/init 6.1 s | 无全表扫描；10k 容量 | 100k 容量；init 不退化 | `db_perf.py` + 新容量脚本 |
 | 文档 | 337 文件/166 证据；0 断链（link-check）；旧口径漂移继续在 19.1 收敛 | 0 断链/链接与基线审计门；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py`（待建） |
@@ -429,6 +429,7 @@
 | v4.14 | 2026-12-15 | 复核候选 8c7ec4d8（证据 `evidence/candidate-1.1.0-verification-2026-12-15.json`）：干净 worktree 建于 `D:/xm/omni-110-candidate`；strict Pyright 0/0、ruff/format 通过；已知 3 个并行 flaky 串行 3 passed/52.9s；architecture/openapi/execution 14 passed/33.5s；隔离安装 verified=true；desktop capture 探针仍失败。**发现并记录快照行尾差异**：冻结 source_sha `b819af24…` vs 干净检出 `f86aa90d…`，2040 文件中 112 个仅行尾不同（80 CRLF/LF、32 LF/CRLF，0 语义差异）；桌面重放须在候选 worktree 自行生成 manifest 快照（f86aa90d），release evidence 同时记录两者与对账结论；是否重新冻结产物由 owner 决定（当前保持候选、暂缓发布）；基线计数 352 文档/174 证据 |
 | v4.15 | 2026-12-15 | 修复复核发现的两处工具问题：① `candidate_preflight.py` 新增 `--soak-waiver`（校验候选/状态/`stability_gate_satisfied`/statement 后移除 24h blocker；`soak_24h` 仍如实 false，新增 `soak_owner_waiver`），带 waiver 重跑预检后 blockers 仅剩 desktop/segmented；② 新增 `scripts/source_snapshot_reconcile.py`（冻结快照 vs 干净 worktree 逐文件分类 EOL-only/语义差异；1.1.0 实测 112 EOL-only/0 semantic/退出 0）与 3 项单测；runbook §6 增加 reconcile 与带 waiver 预检命令；GitHub 推送恢复（`a789ce29` 双远端一致）；测试 691 文件/5,613 函数、快车道 175 项 |
 | v4.16 | 2026-12-15 | 触发手动云端 CI（run `49518201382`，`8f3edbd6`）并根据首轮失败修复：① `offline-kernel (ubuntu)` 4 条测试 lint（`test_v2_owner_command_migration.py` 未用 import、`test_v2_omniweave_jobs.py` 2 处未用 receipt、`test_v2_qq.py` 未用 unpack 变量）→ 清理，ruff 与 9 项定向测试通过；② `performance-baseline` “port was not released after graceful stop”：`port_released` 在非 Windows 设置 `SO_REUSEADDR` 并 3s 重试兼容 TIME_WAIT（Windows 绑定语义不变），`test_perf_gate` 通过；修复后提交并重跑云端 CI，结果见后续回执 |
+| v4.17 | 2026-12-15 | 第二轮云端 CI（run `49519241258`）确认 `performance-baseline` 已通过；`offline-kernel (ubuntu/macos)` 失败于 `scripts/ci_v2.py` 用默认配置对全部源做 Pyright（332/147 个非 strict 范围错误），修复为 `--project pyrightconfig.strict.json`（与快车道同一 strict 范围），新增 `test_ci_v2.py` 守卫；测试 692 文件/5,614 函数、快车道 176 项；重新提交并触发第三轮云端 CI |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

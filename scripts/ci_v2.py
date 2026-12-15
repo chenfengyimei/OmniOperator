@@ -8,14 +8,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCES = [
-    f"agent/src/omni/{name}"
-    for name in ("domain", "application", "adapters", "composition")
-]
+SOURCES = [f"agent/src/omni/{name}" for name in ("domain", "application", "adapters", "composition")]
 WINDOWS_UIA_TESTS = (
     "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py",
     "agent/tests/v2/platforms/common/test_v2_foreground_worker.py",
 )
+
+
+def pyright_command() -> list[str]:
+    """Portable checks use the repository's declared strict scope, same as the fast lane."""
+    return [sys.executable, "-m", "pyright", "--project", "pyrightconfig.strict.json"]
 
 
 def test_files(root: Path) -> list[str]:
@@ -75,7 +77,7 @@ def main() -> int:
     commands = [
         [sys.executable, "-m", "ruff", "check", *SOURCES, *tests],
         [sys.executable, "-m", "ruff", "format", "--check", *SOURCES, *tests],
-        [sys.executable, "-m", "pyright", *SOURCES],
+        pyright_command(),
         [
             sys.executable,
             "-m",

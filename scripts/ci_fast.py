@@ -28,6 +28,7 @@ FAST_TESTS = (
     "agent/tests/test_skill_lint.py",
     "agent/tests/test_extension_lint.py",
     "agent/tests/test_ci_workflow_policy.py",
+    "agent/tests/test_ci_v2.py",
     "agent/tests/test_code_health.py",
     "agent/tests/test_secret_scan.py",
     "agent/tests/test_ci_fast.py",
