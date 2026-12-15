@@ -1,0 +1,40 @@
+{
+ "format": "omni-privacy-drill-1",
+ "date": "2026-12-15",
+ "scope": "curated offline V2 retention/erasure/pruning tests against real SQLite temp homes; not a full suite; candidate 1.1.0 evidence unaffected",
+ "commit": "e922ca73e349de43ad604e869d2e0a264773e78a",
+ "files": [
+  "agent/tests/v2/core/test_v2_persona_growth_erasure.py",
+  "agent/tests/v2/core/test_v2_retention_preview.py",
+  "agent/tests/v2/core/test_v2_audit_pruning.py",
+  "agent/tests/v2/core/test_v2_event_pruning.py",
+  "agent/tests/v2/core/test_v2_execution_pruning.py"
+ ],
+ "command": [
+  "pytest",
+  "-q",
+  "-n",
+  "0",
+  "agent/tests/v2/core/test_v2_persona_growth_erasure.py",
+  "agent/tests/v2/core/test_v2_retention_preview.py",
+  "agent/tests/v2/core/test_v2_audit_pruning.py",
+  "agent/tests/v2/core/test_v2_event_pruning.py",
+  "agent/tests/v2/core/test_v2_execution_pruning.py"
+ ],
+ "counts": {
+  "tests": 80,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 80
+ },
+ "seconds": 147.14,
+ "exit_code": 0,
+ "passed": true,
+ "raw_output": "removed after run",
+ "known_open_items": [
+  "180-day summary cleanup pending owner decision (12.3)",
+  "backup encryption pending D-08 (12.4)",
+  "classification precision pending 12.5 review"
+ ]
+}

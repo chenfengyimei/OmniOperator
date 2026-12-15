@@ -22,6 +22,7 @@
 | 环节 | 现有机制 | 关键位置/命令 |
 |---|---|---|
 | 保留期 | 运行/事件/审计/保留批次与目标表；参考发布禁止引用被删数据；摘要 180 天清理等待定项 | `scripts/retention_*`（测试）；[DATA_MODEL.md](DATA_MODEL.md)；OPT-12.3 核清 |
+| 端到端演练 | 运行 5 个离线核心套件（80 项，真实 SQLite 临时库）：保留预览、审计/事件/执行清理、人物成长擦除；产出脱敏回执（原始 JUnit 留本机） | `uv run --no-sync python scripts/privacy_drill.py --output docs/v/evidence/privacy-drill-<date>.json`；回执 `evidence/privacy-drill-2026-12-15.json` |
 | 擦除 | 记忆遗忘/人物删除、文档擦除任务、来源锚定失效、摘要/投影/向量失效传播；审计与墓碑保留 | `test_v2_persona_growth_erasure.py`、`test_workweb_export_scope.py`、保留/擦除专项 |
 | 导出 | 所有者按作用域读取/导出消息与历史；越权与跨 Agent 拒绝 | WorkWeb 导出/擦除范围测试；OPT-12.3 端到端演练 |
 | 备份/恢复 | 一致快照、恢复只进新目录、凭据默认不复制；当前备份未静态加密（D-08） | `dr_drill.py`、`rehearse_upgrade.py`；[OPERATIONS.md](OPERATIONS.md)、[UPDATES.md](UPDATES.md) |

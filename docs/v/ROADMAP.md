@@ -51,7 +51,7 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；metadata 182 表；数据地图 182/182 分类（`index/data-map.json`）；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 347 文件、170 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 348 文件、171 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -73,7 +73,7 @@
 ### 2.4 关键矛盾与漂移（本计划必须处理）
 1. **候选 ≠ HEAD**：`8c7ec4d8` 之后有 3 个源码提交；24h/安装/重放证据绑定候选；1.1.0 是否保持候选（建议）或重冻结（D-01）。
 2. **24h 采样中断后重开**：旧 campaign 899 样本不计通过；新 campaign 在跑；不预写通过。
-3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（当前 553/881）；`doc_metrics` 改为从 `project_index.build_index()` 计算；`19.2` 已新增 `scripts/link_check.py`（0 断链）与 `scripts/baseline_audit.py`（project.json 与源构建不一致即失败；6 个度量基线已复测）；`12.2` 已新增 `scripts/migration_lint.py` + `index/migration-baseline.json`（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）；`12.1` 已新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 头部一致）；`11.8` 已新增 `scripts/architecture_audit.py` + `index/architecture-baseline.json`（622 模块/2,561 内部边，10 个已知静态环；2026-12-15 起忽略 `TYPE_CHECKING` 仅静态边，环由 21 降至 10；新增环即失败）；`11.2` 已把 schema 拆为 16 模块+patches 并在 `index/schema-report.json` 与迁移/反射守卫下保持 193 表/263 索引/354 触发器/v2_0075；`12.5` 已新增 `scripts/data_map.py` + `index/data-map.json`（182/182 表分类，新表未分类即失败）与 `reference/DATA_PRIVACY_MAP.md`。以上均入快车道。原 6 个旧提交度量基线（db/frontend/observability/schema-report/spans/ui-audit）已于 2026-12-15 在 HEAD `1fd432aa` 复测刷新（刷新时 `baseline_audit` fresh=6/stale=0；后续提交会使度量基线显示为上一提交，属正常，按需复测）；本文档批次的 `ui_audit` 扩展后已重新测量；文档收敛见 19.1。
+3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（当前 553/881）；`doc_metrics` 改为从 `project_index.build_index()` 计算；`19.2` 已新增 `scripts/link_check.py`（0 断链）与 `scripts/baseline_audit.py`（project.json 与源构建不一致即失败；6 个度量基线已复测）；`12.2` 已新增 `scripts/migration_lint.py` + `index/migration-baseline.json`（75 迁移/v2_0075 冻结、单头/命名/破坏性标记）；`12.1` 已新增 `scripts/schema_report.py` + `index/schema-report.json`（193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 头部一致）；`11.8` 已新增 `scripts/architecture_audit.py` + `index/architecture-baseline.json`（622 模块/2,561 内部边，10 个已知静态环；2026-12-15 起忽略 `TYPE_CHECKING` 仅静态边，环由 21 降至 10；新增环即失败）；`11.2` 已把 schema 拆为 16 模块+patches 并在 `index/schema-report.json` 与迁移/反射守卫下保持 193 表/263 索引/354 触发器/v2_0075；`12.5` 已新增 `scripts/data_map.py` + `index/data-map.json`（182/182 表分类，新表未分类即失败）与 `reference/DATA_PRIVACY_MAP.md`；`12.3` 已新增 `scripts/privacy_drill.py` 与 `evidence/privacy-drill-2026-12-15.json`（80 项/0 失败/147.14s）。以上均入快车道或按演练命令执行。原 6 个旧提交度量基线（db/frontend/observability/schema-report/spans/ui-audit）已于 2026-12-15 在 HEAD `1fd432aa` 复测刷新（刷新时 `baseline_audit` fresh=6/stale=0；后续提交会使度量基线显示为上一提交，属正常，按需复测）；本文档批次的 `ui_audit` 扩展后已重新测量；文档收敛见 19.1。
 4. **文档口径漂移**：`DATA_MODEL.md` 头“125 表/v2_0035”；`TESTING.md` “覆盖率待交付”；`TYPE_CHECKING.md` 未分 V2/V1；`RELEASE_1.1_GATE_GAPS.md` 24h 27 样本/快车道 118 项；旧路线图 §7.1 检查项与已交付事实矛盾。本批修正直接影响判断的条目，其余入 OPT-19.1。
 5. **strict 目标与 V1 退场冲突**：全源 849 需类型化 256 个 V1 文件/49,682 行，而这些文件计划在 2.0 移除；建议改 V2-only 100%（D-02）。
 6. **API 版本分离未成政策**：`info.version=2.0.0-alpha` 与包版本 1.1.0 未定义关系（D-04）。
@@ -416,6 +416,7 @@
 | v4.5 | 2026-12-15 | 11.2 落地：`schema.py`（4,383 行/182 metadata 表）→ `schema/` 16 模块 + patches；136 条顶层 Index/append/循环迁入 patches 并在全部表后执行；`__init__` 再导出 193 名与 OBJECT/AUDIT_REFERENCES；strict 543/612（V2 88.73%）、全源 543/871、架构 612 模块/2,550 边/21 环、code-health >2,000 文件 1（engine 2,385）；DB 193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 一致；证据 `evidence/schema-split-targeted-2026-12-15.json`；ROADMAP 计数与基线更新 |
 | v4.6 | 2026-12-15 | 11.4 部分（UoW）落地：`uow.py` 1,088 行/572 方法 → 复合 `UnitOfWork` + 10 个领域协议 mixin（uow_actions/core/delivery/execution/extensions/memory/omniweave/platform/retention/schedules，最大 uow_platform 402 行）；`TurnCancellation`/`TurnAdmissionObserver` 移至 `base.py`（TYPE_CHECKING 前向引用）；`architecture_audit` 忽略 TYPE_CHECKING 边（环 21→10，模块 622/边 2,561）；strict 553/622（V2 88.91%）、全源 553/881、code-health >1,000 文件 12；证据 `evidence/uow-split-targeted-2026-12-15.json`；新增 TYPE_CHECKING 边单测（fast 165 项/5,603 函数） |
 | v4.7 | 2026-12-15 | 12.5 起步：新增 `scripts/data_map.py` + `index/data-map.json`（metadata 182 表 → schema 模块 + category/sensitivity；分类：personal 35/content 53/audit 22/operational 58/credential 7/external 7），`--check` 入快车道（25 步/168 项）；新增 `reference/DATA_PRIVACY_MAP.md`（生命周期/入口/待定项：备份加密 D-08、180 天摘要清理、证据边界、分类精度）；DOC_INDEX 增入口；基线计数 347 文档、689 测试文件/5,606 函数 |
+| v4.8 | 2026-12-15 | 12.3 演练脚本：新增 `scripts/privacy_drill.py` 并实跑 5 个离线核心套件（保留预览、审计/事件/执行清理、人物成长擦除）**80 项/0 失败/147.14s**；回执 `evidence/privacy-drill-2026-12-15.json`（只存计数/命令/提交，原始 JUnit 留本机）；DATA_PRIVACY_MAP 增加演练入口；基线计数 348 文档/171 证据 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |
