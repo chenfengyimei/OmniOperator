@@ -813,7 +813,7 @@
    "id": "OPT-11",
    "title": "架构与代码健康",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 11.1/11.8/11.3/11.2：type_coverage V2-only（543/612=88.73%）与架构环 ratchet、ports 分包（58 名再导出）、schema 分包（schema.py 4,383 行/182 metadata 表 → schema/ 16 模块 + patches；__init__ 再导出 193 名 + OBJECT/AUDIT_REFERENCES；DB 193 表/263 索引/354 触发器/v2_0075 与 DATA_MODEL 一致）。证据：index 基线 + evidence/ports-split-targeted-2026-12-15.json + evidence/schema-split-targeted-2026-12-15.json。下一步：11.4 仓储/UoW 拆細（uow.py 1,088 行、repository.py 1,696 行）、11.5 engine 拆分（2,385 行）、11.6/11.7 代码健康与 strict 扩面。",
+   "next": "2026-12-15 B005 已交付 11.1/11.8/11.3/11.2/11.4 部分：type_coverage V2-only（553/622=88.91%）与架构环 ratchet（忽略 TYPE_CHECKING，环 21→10）、ports 分包 + UnitOfWork 拆 10 个领域协议 mixin（572 方法不变）、schema 分包（schema.py 4,383 行/182 metadata 表 → 16 模块+patches；DB 193 表/263 索引/354 触发器/v2_0075 一致）。证据：index 基线 + evidence/ports-split-targeted-2026-12-15.json + evidence/schema-split-targeted-2026-12-15.json + evidence/uow-split-targeted-2026-12-15.json。下一步：11.4 剩余 repository.py 1,696 行收窄、11.5 engine 拆分（2,385 行）、11.6/11.7 代码健康与 strict 扩面。",
    "contract": "ROADMAP.md",
    "evidence": [
     "index/type-coverage.json",

@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 import datetime as dt
+from collections.abc import Callable
 from contextlib import AbstractContextManager
-from typing import Protocol, TypedDict, TypeVar
+from typing import TYPE_CHECKING, Protocol, TypedDict, TypeVar
 
 from ...domain.contracts import JSON, Outcome
+
+if TYPE_CHECKING:
+    from .uow import UnitOfWork
 
 T = TypeVar("T")
 
 
 Record = dict[str, JSON]
+
+TurnCancellation = tuple[list[str], list[str]]
+TurnAdmissionObserver = Callable[["UnitOfWork", Record], "TurnCancellation | None"]
 
 
 class MessagePage(TypedDict):

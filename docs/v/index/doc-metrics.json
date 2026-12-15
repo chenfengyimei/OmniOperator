@@ -1,7 +1,7 @@
 {
  "docs": {
-  "evidence_files": 169,
-  "files": 344
+  "evidence_files": 170,
+  "files": 345
  },
  "migrations": {
   "count": 75,
@@ -10,16 +10,16 @@
  "project_index": {
   "declared_tools": 94,
   "endpoints": 524,
-  "files": 945,
+  "files": 955,
   "modules": 65
  },
  "schema": 1,
  "source": {
-  "files": 871
+  "files": 881
  },
  "tests": {
   "files": 688,
-  "functions": 5602
+  "functions": 5603
  },
  "workweb": {
   "features": 174,

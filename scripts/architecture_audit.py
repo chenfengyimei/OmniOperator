@@ -37,23 +37,41 @@ def edges_for(path: Path, relative: Path, nodes: set[str]) -> set[str]:
     package = "omni." + ".".join(relative.with_suffix("").parts[:-1])
     targets: set[str] = set()
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    for node in ast.walk(tree):
-        names: list[str] = []
-        if isinstance(node, ast.Import):
-            names = [item.name for item in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            base = resolve_name("." * node.level + (node.module or ""), package) if node.level else (node.module or "")
-            names = [base]
-            for alias in node.names:
-                candidate = f"{base}.{alias.name}"
-                names.append(candidate)
-        for name in names:
-            if not name.startswith("omni."):
-                continue
-            for option in (name, name.rsplit(".", 1)[0] if "." in name else name):
-                if option in nodes:
-                    targets.add(option)
-                    break
+
+    def is_type_checking(node: ast.AST) -> bool:
+        return (isinstance(node, ast.Name) and node.id == "TYPE_CHECKING") or (
+            isinstance(node, ast.Attribute) and node.attr == "TYPE_CHECKING"
+        )
+
+    def visit(node: ast.AST) -> None:
+        if isinstance(node, ast.If) and is_type_checking(node.test):
+            # TYPE_CHECKING imports are static-analysis only; they are not runtime edges.
+            for child in node.orelse:
+                visit(child)
+            return
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            names: list[str] = []
+            if isinstance(node, ast.Import):
+                names = [item.name for item in node.names]
+            else:
+                base = (
+                    resolve_name("." * node.level + (node.module or ""), package) if node.level else (node.module or "")
+                )
+                names = [base]
+                for alias in node.names:
+                    names.append(f"{base}.{alias.name}")
+            for name in names:
+                if not name.startswith("omni."):
+                    continue
+                for option in (name, name.rsplit(".", 1)[0] if "." in name else name):
+                    if option in nodes:
+                        targets.add(option)
+                        break
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child)
+
+    visit(tree)
     return targets
 
 

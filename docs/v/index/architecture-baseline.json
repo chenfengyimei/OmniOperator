@@ -6,45 +6,9 @@
   "adapters",
   "composition"
  ],
- "modules": 612,
- "edges": 2550,
+ "modules": 622,
+ "edges": 2561,
  "cycles": [
-  [
-   "omni.adapters.http",
-   "omni.adapters.http_routes",
-   "omni.adapters.http"
-  ],
-  [
-   "omni.adapters.persistence.configuration_repository",
-   "omni.adapters.persistence.qq_authority",
-   "omni.adapters.persistence.configuration_repository"
-  ],
-  [
-   "omni.adapters.persistence.image_repository",
-   "omni.adapters.persistence.repository",
-   "omni.adapters.persistence.routing_repository",
-   "omni.adapters.persistence.image_repository"
-  ],
-  [
-   "omni.adapters.persistence.memory_semantic_repository",
-   "omni.adapters.persistence.repository",
-   "omni.adapters.persistence.memory_semantic_repository"
-  ],
-  [
-   "omni.adapters.persistence.qq_repository",
-   "omni.adapters.persistence.repository",
-   "omni.adapters.persistence.qq_repository"
-  ],
-  [
-   "omni.adapters.persistence.repository",
-   "omni.adapters.persistence.routing_repository",
-   "omni.adapters.persistence.repository"
-  ],
-  [
-   "omni.adapters.persistence.repository",
-   "omni.adapters.persistence.skill_repository",
-   "omni.adapters.persistence.repository"
-  ],
   [
    "omni.adapters.platform.desktop",
    "omni.adapters.platform.desktop.backend",
@@ -69,29 +33,8 @@
    "omni.adapters.platform.desktop.linux.linux_atspi"
   ],
   [
-   "omni.adapters.platform.desktop.linux.linux_button_mapping",
-   "omni.adapters.platform.desktop.linux.linux_pointer_target",
-   "omni.adapters.platform.desktop.linux.linux_foreground",
-   "omni.adapters.platform.desktop.linux.linux_button_mapping"
-  ],
-  [
-   "omni.adapters.platform.desktop.linux.linux_eis",
-   "omni.adapters.platform.desktop.linux.linux_eis_key_packet",
-   "omni.adapters.platform.desktop.linux.linux_eis"
-  ],
-  [
-   "omni.adapters.platform.desktop.linux.linux_eis",
-   "omni.adapters.platform.desktop.linux.linux_eis_key_packet",
-   "omni.adapters.platform.desktop.linux.linux_eis_devices",
-   "omni.adapters.platform.desktop.linux.linux_eis"
-  ],
-  [
    "omni.adapters.platform.desktop.linux.linux_eis_devices",
    "omni.adapters.platform.desktop.linux.linux_eis_key_packet",
-   "omni.adapters.platform.desktop.linux.linux_eis_devices"
-  ],
-  [
-   "omni.adapters.platform.desktop.linux.linux_eis_devices",
    "omni.adapters.platform.desktop.linux.linux_eis_keyboard",
    "omni.adapters.platform.desktop.linux.linux_eis_devices"
   ],

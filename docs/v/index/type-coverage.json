@@ -2,11 +2,11 @@
  "schema": 1,
  "config": {
   "path": "pyrightconfig.strict.json",
-  "sha256": "c5847f6905679645b80f9df69c7e65a79eb58de2e232b2284034db9a1cdf177a"
+  "sha256": "768a47da4ca5174edd932c8cfc2ec0807f0911d96028e7577a4c768163cdb7ed"
  },
- "source_files": 871,
- "strict_files": 543,
- "percent": 62.34,
+ "source_files": 881,
+ "strict_files": 553,
+ "percent": 62.77,
  "v2": {
   "layers": [
    "domain",
@@ -14,9 +14,9 @@
    "adapters",
    "composition"
   ],
-  "source_files": 612,
-  "strict_files": 543,
-  "percent": 88.73
+  "source_files": 622,
+  "strict_files": 553,
+  "percent": 88.91
  },
  "missing_files": [],
  "by_directory": {
@@ -50,7 +50,7 @@
   },
   "application": {
    "uncovered": 11,
-   "total": 76
+   "total": 86
   },
   "domain": {
    "uncovered": 11,

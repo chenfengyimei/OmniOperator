@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`99338400df6476bfbdb8006ecbe21a909de365941aca78a7361b8e5c798725c2`。包含 65 个职责模块、945 个源码/界面文件。
+源码指纹：`1844da2bb107333e82c40fd854afaecdceb56e5f995000fde5eacec0803745f9`。包含 65 个职责模块、955 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -165,11 +165,21 @@
 | [agent/src/omni/application/persona.py](../../../agent/src/omni/application/persona.py) | V2 | 80 | Owner-only persona growth projection over the approved reflection ledger. |
 | [agent/src/omni/application/planning.py](../../../agent/src/omni/application/planning.py) | V2 | 85 | Engineering plan control and model-facing hints; no execution or authorization changes. |
 | [agent/src/omni/application/ports/__init__.py](../../../agent/src/omni/application/ports/__init__.py) | V2 | 133 | Application boundaries. Implementations belong to adapters. |
-| [agent/src/omni/application/ports/base.py](../../../agent/src/omni/application/ports/base.py) | V2 | 61 | Application ports split by domain; the package re-exports the public surface. |
+| [agent/src/omni/application/ports/base.py](../../../agent/src/omni/application/ports/base.py) | V2 | 68 | Application ports split by domain; the package re-exports the public surface. |
 | [agent/src/omni/application/ports/capabilities.py](../../../agent/src/omni/application/ports/capabilities.py) | V2 | 143 | Application ports split by domain; the package re-exports the public surface. |
 | [agent/src/omni/application/ports/platform.py](../../../agent/src/omni/application/ports/platform.py) | V2 | 137 | Application ports split by domain; the package re-exports the public surface. |
 | [agent/src/omni/application/ports/services.py](../../../agent/src/omni/application/ports/services.py) | V2 | 140 | Application ports split by domain; the package re-exports the public surface. |
-| [agent/src/omni/application/ports/uow.py](../../../agent/src/omni/application/ports/uow.py) | V2 | 1107 | Application ports split by domain; the package re-exports the public surface. |
+| [agent/src/omni/application/ports/uow.py](../../../agent/src/omni/application/ports/uow.py) | V2 | 49 | UnitOfWork composite protocol and DatabasePort; mixins live in uow_*.py. |
+| [agent/src/omni/application/ports/uow_actions.py](../../../agent/src/omni/application/ports/uow_actions.py) | V2 | 75 | UnitOfWork protocol mixin: actions methods. |
+| [agent/src/omni/application/ports/uow_core.py](../../../agent/src/omni/application/ports/uow_core.py) | V2 | 188 | UnitOfWork protocol mixin: core methods. |
+| [agent/src/omni/application/ports/uow_delivery.py](../../../agent/src/omni/application/ports/uow_delivery.py) | V2 | 165 | UnitOfWork protocol mixin: delivery methods. |
+| [agent/src/omni/application/ports/uow_execution.py](../../../agent/src/omni/application/ports/uow_execution.py) | V2 | 220 | UnitOfWork protocol mixin: execution methods. |
+| [agent/src/omni/application/ports/uow_extensions.py](../../../agent/src/omni/application/ports/uow_extensions.py) | V2 | 210 | UnitOfWork protocol mixin: extensions methods. |
+| [agent/src/omni/application/ports/uow_memory.py](../../../agent/src/omni/application/ports/uow_memory.py) | V2 | 146 | UnitOfWork protocol mixin: memory methods. |
+| [agent/src/omni/application/ports/uow_omniweave.py](../../../agent/src/omni/application/ports/uow_omniweave.py) | V2 | 171 | UnitOfWork protocol mixin: omniweave methods. |
+| [agent/src/omni/application/ports/uow_platform.py](../../../agent/src/omni/application/ports/uow_platform.py) | V2 | 402 | UnitOfWork protocol mixin: platform methods. |
+| [agent/src/omni/application/ports/uow_retention.py](../../../agent/src/omni/application/ports/uow_retention.py) | V2 | 119 | UnitOfWork protocol mixin: retention methods. |
+| [agent/src/omni/application/ports/uow_schedules.py](../../../agent/src/omni/application/ports/uow_schedules.py) | V2 | 61 | UnitOfWork protocol mixin: schedules methods. |
 | [agent/src/omni/application/project_context.py](../../../agent/src/omni/application/project_context.py) | V2 | 79 | Project handoff use cases: refresh, read, revision history and model-facing injection. |
 | [agent/src/omni/application/qq.py](../../../agent/src/omni/application/qq.py) | V2 | 296 | Own bounded QQ listeners and owner conversation grants; turns use the shared V2 kernel. |
 | [agent/src/omni/application/reflections.py](../../../agent/src/omni/application/reflections.py) | V2 | 148 | Local reflection control and owner review use cases sharing one transactional ledger. |

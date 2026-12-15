@@ -1,0 +1,31 @@
+{
+ "format": "omni-targeted-verification-1",
+ "date": "2026-12-15",
+ "scope": "UnitOfWork protocol split into 10 domain mixins (11.4 partial); not a full suite and not candidate 1.1.0 evidence",
+ "source_commit": "6369cf0fcf5b8253d3501a9cf01d24a4062c6acb",
+ "notes": [
+  "uow.py (1,088 lines, 572 methods) -> uow.py composite + uow_actions/core/delivery/execution/extensions/memory/omniweave/platform/retention/schedules mixins; UnitOfWork still exposes all 572 methods; DatabasePort stays in uow.py",
+  "TurnCancellation/TurnAdmissionObserver moved to base.py with TYPE_CHECKING-only UnitOfWork forward reference; architecture_audit now ignores TYPE_CHECKING blocks (runtime graph): cycles 21 -> 10",
+  "strict list 543/612 -> 553/622 (V2 88.91%); architecture 622 modules / 2,561 edges / 10 known cycles; code-health >1,000 files 13 -> 12",
+  "candidate 1.1.0 remains 8c7ec4d8; this receipt records 1.2.0 worktree validation only"
+ ],
+ "runs": [
+  {
+   "command": ["pytest", "-q", "-n", "0", "agent/tests/v2/core/test_v2_execution.py", "agent/tests/v2/core/test_v2_action_review_repository.py"],
+   "tests": 20,
+   "failed": 0,
+   "seconds": 44.01
+  },
+  {
+   "command": ["pwsh", "-File", "scripts/dev.ps1", "fast"],
+   "tests": 164,
+   "failed": 0,
+   "seconds": 96.89,
+   "note": "includes strict Pyright 0/0, architecture audit (TYPE_CHECKING excluded), schema_report, migration_lint, fast tests"
+  }
+ ],
+ "full_suite": {
+  "run": false,
+  "reason": "per repo policy full suite is reserved for integration/release windows; full result for 1.2.0 worktree not yet produced"
+ }
+}

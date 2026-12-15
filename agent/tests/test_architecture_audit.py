@@ -46,6 +46,24 @@ def test_compare_rejects_new_cycle_only() -> None:
     assert any("new import cycle" in error for error in errors)
 
 
+def test_type_checking_imports_are_not_runtime_edges(tmp_path: Path) -> None:
+    source = tmp_path / "m.py"
+    source.write_text(
+        "from typing import TYPE_CHECKING\n"
+        "if TYPE_CHECKING:\n"
+        "    from omni.domain.x import Y\n"
+        "from omni.domain.x import Z\n",
+        encoding="utf-8",
+    )
+    edges = architecture_audit.edges_for(source, Path("application/m.py"), {"omni.domain.x"})
+    assert edges == {"omni.domain.x"}
+    source.write_text(
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from omni.domain.x import Y\n",
+        encoding="utf-8",
+    )
+    assert architecture_audit.edges_for(source, Path("application/m.py"), {"omni.domain.x"}) == set()
+
+
 def test_committed_baseline_has_expected_shape() -> None:
     baseline = REPO / "docs/v/index/architecture-baseline.json"
     assert baseline.is_file(), "architecture baseline missing"
