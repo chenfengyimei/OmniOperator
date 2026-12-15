@@ -4,9 +4,20 @@
   "path": "pyrightconfig.strict.json",
   "sha256": "11e4fea59ab679945753515bf8889614593b2bcf16eb665e757947f6f5d54812"
  },
- "source_files": 849,
+ "source_files": 850,
  "strict_files": 522,
- "percent": 61.48,
+ "percent": 61.41,
+ "v2": {
+  "layers": [
+   "domain",
+   "application",
+   "adapters",
+   "composition"
+  ],
+  "source_files": 591,
+  "strict_files": 522,
+  "percent": 88.32
+ },
  "missing_files": [],
  "by_directory": {
   "tools": {
@@ -17,13 +28,13 @@
    "uncovered": 44,
    "total": 44
   },
+  "adapters": {
+   "uncovered": 41,
+   "total": 375
+  },
   "system": {
    "uncovered": 41,
    "total": 41
-  },
-  "adapters": {
-   "uncovered": 40,
-   "total": 374
   },
   "memory": {
    "uncovered": 40,

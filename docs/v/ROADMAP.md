@@ -50,30 +50,30 @@
 | 源码 | 850 py / 183,850 行；V2 四层 591 文件（adapters 375/79,088、application 71/19,443、composition 52/4,427、domain 93/18,231）；V1 256 文件/49,682 行（tools 88、channels 44、system 41、memory 40、core 16、plugins 12、llm 7、safety 7、bootstrap 1） |
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,421 ms；**75 迁移**，头 **v2_0075**；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
-| WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；43 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 333 文件、165 证据；本次新增后再生 `doc-metrics.json` |
+| WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
+| 文档 | `docs/v` 337 文件、166 证据（B003/B005 新增后；`doc-metrics.json` 为准） |
 | 台账 | 55 requirements：implemented_scoped_passed 30、development_in_progress 9、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2、planned 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
 | 类别 | 基线 |
 |---|---|
-| 测试分层 | 679 测试文件 / 5,568 函数；fast 29 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
+| 测试分层 | 679 测试文件 / 5,569 函数；fast 29 / unit 383 / contract 36 / integration 139 / browser 90 / native 2 / e2e 0；候选全量约 9,632 项 |
 | 全量时长 | remaining 4 worker 3,846.7 s（约 64 min）+ native 34 s；含覆盖率全量 4,986.5 s（83 min） |
 | 覆盖率 | 全量 overall **85.63%**（78,514/91,685 行，779 文件）、core **90.42%**（21,643/23,936 行，180 文件）；干净树复核 85.63/90.43；范围化 7 文件子集 18.92%；9,617 项/7 失败已归因/28 跳过（`coverage-full-baseline.json`、`evidence/coverage-full-2026-12-14.json`） |
 | 套件画像 | 逐项累计 19,567 s；v2/ui 7,347 s（37.5%）；最慢单测 88.6 s；summary/erasure 8 组合各 70–76 s（`suite-speed.json`） |
-| 类型 | strict **522 文件**（全部在 V2 四层）；V2 覆盖 **522/591 = 88.3%**；全源 522/850 = 61.4%；基线 `type-coverage.json` 仍记 source 849（滞后于 tracing.py） |
+| 类型 | strict **522 文件**（全部在 V2 四层）；V2 覆盖 **522/591 = 88.32%**；全源 522/850 = 61.41%；基线 `type-coverage.json` 已含 `v2` 指标（11.1 已落地：V2 strict 数量/百分比与全源 strict 回退均受 `--check` 约束；基线 source 850 已刷新） |
 | 代码健康 | 14 文件 >1,000 行；2 文件 >2,000 行（`schema.py` 4,285、`engine.py` 2,250）；11 个 >300 行函数冻结例外；0 TODO；`code-health.json` |
 | 性能 | ready 2,156 ms；health p95 16 ms；首字节 p95 31 ms；RSS 148.6 MB；句柄 461；停止 234 ms；mixed 200 请求 0 错误 2,922 ms（`perf-baseline.json`） |
 | 前端/资源 | load 359 ms、DOM 2,358、heap 2.1 MB、0 pageerror；8 轮启停 RSS -11.9 MB/句柄 +8/线程 0/端口全释放/停止最慢 312 ms（`frontend-baseline.json`、`resource-baseline.json`） |
 | 可观测/UI | 12 组合 UI 审计 0 问题（溢出/可访问名称/alt/空态/ pageerror）；span 1 个 `agent.turn` 无泄漏；metrics 8 样本单调/request +14；DR 全链路约 15–16 s（`ui-audit-baseline.json`、`spans-baseline.json`、`metrics-trend-baseline.json`、`dr-baseline.json`） |
 | 供应链/安全 | SBOM 132 组件、120 installed/0 mismatch/12 lock-only；secret scan 1,023 文件/8 规则/0；依赖审计 109 依赖 **0 漏洞**（litellm 1.113.4、filelock 4.5.3、OTel 1.45.2）；`supply-chain.json`、`secret-scan.json`、`evidence/dependency-audit-2026-12-14.json` |
-| 快车道 | `ci_fast.py` 17 步（release-consistency、task-status、doc-metrics、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、dr-baseline、spans-baseline、metrics-trend、project-index、ruff-check、ruff-format、pyright-strict、fast-tests）**130 项/约 60–65 s**；推送/PR 到 v2/master 自动运行 |
+| 快车道 | `ci_fast.py` 18 步（release-consistency、task-status、doc-metrics、link-check、code-health、secret-scan、coverage-baseline、suite-speed、resource-baseline、type-coverage、dr-baseline、spans-baseline、metrics-trend、project-index、ruff-check、ruff-format、pyright-strict、fast-tests）**134 项/约 65–75 s**；推送/PR 到 v2/master 自动运行 |
 | 外部 | 30 项 env-blocked；缺交互桌面证据、官方 1.0.0 原工件、真实模型/预算、QQ/B站账号、安卓/桌面设备、干净 Windows VM、真实 Linux logind/portal 桌面、容器引擎、签名证书 |
 
 ### 2.4 关键矛盾与漂移（本计划必须处理）
 1. **候选 ≠ HEAD**：`8c7ec4d8` 之后有 3 个源码提交；24h/安装/重放证据绑定候选；1.1.0 是否保持候选（建议）或重冻结（D-01）。
 2. **24h 采样中断后重开**：旧 campaign 899 样本不计通过；新 campaign 在跑；不预写通过。
-3. **生成物基线滞后**：`type-coverage.json` source 849 vs 实际 850；`doc_metrics` 读工作树 `project.json` 而非构建结果（11.1）。
+3. **生成物与基线漂移（已部分收敛）**：`11.1` 已完成 type_coverage 的 V2-only 指标/回退约束与基线刷新（850）；`doc_metrics` 改为从 `project_index.build_index()` 计算，不再读工作树 `project.json`；`19.2` 已新增 `scripts/link_check.py` 并进入快车道（0 断链）；`baseline_audit.py` 与文档收敛仍在后续批次。原基线漂移：`type-coverage.json` 曾记 source 849；`RELEASE_1.1_GATE_GAPS.md` 24h 27 样本/快车道 118 项等已在本批刷新。
 4. **文档口径漂移**：`DATA_MODEL.md` 头“125 表/v2_0035”；`TESTING.md` “覆盖率待交付”；`TYPE_CHECKING.md` 未分 V2/V1；`RELEASE_1.1_GATE_GAPS.md` 24h 27 样本/快车道 118 项；旧路线图 §7.1 检查项与已交付事实矛盾。本批修正直接影响判断的条目，其余入 OPT-19.1。
 5. **strict 目标与 V1 退场冲突**：全源 849 需类型化 256 个 V1 文件/49,682 行，而这些文件计划在 2.0 移除；建议改 V2-only 100%（D-02）。
 6. **API 版本分离未成政策**：`info.version=2.0.0-alpha` 与包版本 1.1.0 未定义关系（D-04）。
@@ -307,10 +307,10 @@
 | 全量 4 worker 时长 | remaining ~64–69 min；含覆盖 83 min | ≤55 min | ≤45 min / ≤40 min | JUnit 起止/`suite_speed.py` |
 | 覆盖率 overall/core | 85.63% / 90.42% | 不下降 | 不下降（core ≥85%） | `coverage_full.py` |
 | 已知 flaky | 3（串行通过） | 0 未登记 | <0.5% | 3× 重复 + `flake_report.py` |
-| 快车道 | 130 项/60–65 s | ≤2 min | ≤2 min | workflow 计时 |
+| 快车道 | 134 项/约 65–75 s | ≤2 min | ≤2 min | workflow 计时 |
 | 性能（同机） | ready 2,156 ms；health p95 16；首字节 31；RSS 148.6 MB；停止 234 ms | 不超既有阈值；每版本复测 | 维持/收紧 | `perf_gate.py` |
 | DB | 193 表/263 索引/354 触发器/4.63 MB/init 6.4 s | 无全表扫描；10k 容量 | 100k 容量；init 不退化 | `db_perf.py` + 新容量脚本 |
-| 文档 | 333 文件/165 证据；漂移 5+ | 0 断链/0 漂移；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py` |
+| 文档 | 337 文件/166 证据；0 断链（link-check）；旧口径漂移继续在 19.1 收敛 | 0 断链/链接与基线审计门；活跃索引 | 维持 | `doc_metrics.py` + `link_check.py` + `baseline_audit.py`（待建） |
 | 供应链 | 132 SBOM/120 installed/0 mismatch；audit 0 | 每版本 SBOM + 0 high/critical | 同 | `supply_chain.py` + `pip-audit` |
 | 安全 | secret 0；DR ~15 s；未建威胁模型 | 威胁模型/负向套件；每版本 DR | 同 + 签名（可用时） | 专项/回执 |
 | 发布证据 | 1.0.0 ✓；1.1.0 待门 | 每版本 candidate gate/24h/包/升级 | 同 | `check_release_consistency.py` |
@@ -399,6 +399,7 @@
 | 版本 | 日期 | 变更 |
 |---|---|---|
 | v3.0 | 2026-12-15 | 初始：替代 2026-12 路线图；建立 1.1.0 收口、OPT-11..OPT-20、1.2/1.3/2.0 列车、KPI/门禁/失效矩阵/决策 D-01..D-11；旧内容移入 ITERATION_LOG_2026-12.md |
+| v3.1 | 2026-12-15 | 11.1 落地：`type_coverage.py` 增 V2-only 指标（522/591=88.32%）与回退约束、基线刷新到 source 850；`doc_metrics.py` 改为由 `project_index.build_index()` 计算；19.2 起点：新增 `scripts/link_check.py` 并入快车道（0 断链）；更新基线/文档漂移描述 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |
@@ -435,7 +436,7 @@
 
 | 领域 | 命令 | 产出/判定 |
 |---|---|---|
-| 快车道 | `uv run --no-sync python scripts/ci_fast.py` | 17 步全绿；约 60–70 s |
+| 快车道 | `uv run --no-sync python scripts/ci_fast.py` | 18 步全绿；约 65–75 s |
 | 状态/文档/索引 | `task_status.py`/`--check`；`doc_metrics.py`/`--check`；`project_index.py`/`--check`；`code_health.py`/`--check`；`type_coverage.py`/`--check` | 再生/检查生成物；失败先再生再检查 |
 | 链接/基线审计（待建） | `scripts/link_check.py`；`scripts/baseline_audit.py` | 断链=失败；基线过期/回退=告警或失败（OPT-19.2） |
 | 契约/类型/静态 | `pytest agent/tests/v2/http/test_v2_openapi_contract.py`；`pyright --project pyrightconfig.strict.json`；`ruff check agent/src/omni`；`ruff format --check` | OpenAPI 快照；strict 0/0；ruff/格式 |

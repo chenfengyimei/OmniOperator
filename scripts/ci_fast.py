@@ -24,6 +24,7 @@ FAST_TESTS = (
     "agent/tests/test_release_consistency.py",
     "agent/tests/test_task_status.py",
     "agent/tests/test_doc_metrics.py",
+    "agent/tests/test_link_check.py",
     "agent/tests/test_code_health.py",
     "agent/tests/test_secret_scan.py",
     "agent/tests/test_ci_fast.py",
@@ -61,6 +62,7 @@ def build_steps(python: str, skip_pyright: bool = False) -> list[dict]:
         },
         {"name": "task-status", "argv": [python, "scripts/task_status.py", "--check"]},
         {"name": "doc-metrics", "argv": [python, "scripts/doc_metrics.py", "--check"]},
+        {"name": "link-check", "argv": [python, "scripts/link_check.py", "--check"]},
         {"name": "code-health", "argv": [python, "scripts/code_health.py", "--check"]},
         {"name": "secret-scan", "argv": [python, "scripts/secret_scan.py", "--check"]},
         {

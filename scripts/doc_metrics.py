@@ -101,10 +101,15 @@ def summarize_docs(root: Path, files: list[str]) -> dict:
 
 
 def summarize_project_index(root: Path) -> dict:
-    path = root / "docs/v/index/project.json"
-    if not path.is_file():
-        return {"modules": 0, "files": 0, "endpoints": 0, "declared_tools": 0}
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    """Build the index form source instead of reading a possibly dirty project.json.
+
+    The committed project.json belongs to the indexed worktree and can be stale
+    or modified by another session; deriving counts here keeps doc metrics tied
+    to the tracked source.
+    """
+    from omni.system.catalog import build_index
+
+    payload = build_index(root)
     return {
         "modules": len(payload.get("modules") or []),
         "files": len(payload.get("files") or []),
