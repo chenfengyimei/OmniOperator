@@ -52,6 +52,27 @@ def test_archive_receipt_marks_incomplete_without_passed_status() -> None:
     assert receipt["campaign"]["collector_sha256"] is None
 
 
+def test_owner_waiver_requires_one_hour_and_zero_failures() -> None:
+    summary = soak_archive.summarize({**PASSED, "blockers": ["duration_below_24h"], "observational_soak_passed": False})
+    accepted = soak_archive.archive_receipt(
+        summary, None, Path("D:/private/evidence"), "abc", owner_waiver="owner approved"
+    )
+    assert accepted["status"] == "owner_waived"
+    assert accepted["stability_gate_satisfied"] is True
+    assert accepted["passed"] is False
+    assert accepted["observational_soak_passed"] is False
+    assert accepted["owner_waiver"]["runtime_met"] is True
+    short = soak_archive.summarize(
+        {**PASSED, "observed_seconds": 3599.0, "blockers": ["duration_below_24h"], "observational_soak_passed": False}
+    )
+    rejected = soak_archive.archive_receipt(short, None, Path("D:/private/evidence"), "abc", owner_waiver="x")
+    assert rejected["status"] == "incomplete"
+    assert rejected["stability_gate_satisfied"] is False
+    failed = soak_archive.summarize({**PASSED, "failed_samples": 1, "blockers": ["duration_below_24h"]})
+    rejected = soak_archive.archive_receipt(failed, None, Path("D:/private/evidence"), "abc", owner_waiver="x")
+    assert rejected["stability_gate_satisfied"] is False
+
+
 def test_passed_receipt_carries_identity_and_summary() -> None:
     summary = soak_archive.summarize(PASSED)
     manifest = {

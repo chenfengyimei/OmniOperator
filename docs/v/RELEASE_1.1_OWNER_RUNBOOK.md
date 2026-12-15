@@ -46,7 +46,7 @@ uv run --no-sync python scripts/v2_candidate_gate.py assess --root D:\xm\omni-11
 隔离候选服务（本机，仍在运行）：home `D:/xm/omni-soak/home`、回环 `http://127.0.0.1:8771`、实例 `c098fc15-33c0-419b-be9c-b0cd259d3ee8`、boot `3b8b7738-48a2-4851-9b66-fa199bccc545`。
 
 - **旧 campaign**（`D:/xm/omni-soak/evidence`）：2026-12-14 19:04:33 启动，899 样本 / 53,959.7 s / `failed_samples=0` / RSS 峰值 177,975,296 B、线程 17、描述符 417；采样器于 10:03 中断，`report` 仅剩 `duration_below_24h`，**不计通过**（历史归档）。
-- **新 campaign**（`D:/xm/omni-soak/evidence-24h-2`）：2026-12-15 11:14:55 启动，同 boot/collector，60s/样本、`--hours 24`；截至 2026-12-15 15:32 约 **258 样本/15,444 s/0 失败**，当前状态为 `duration_below_24h`（尚未满窗，不写 passed 回执），预计 **2026-12-16 11:15** 完成；采样器为 detached 进程（启动时 PID 15980）。若被中断，按 ACCEPTANCE 归档并重开新窗口；同 boot/连续采样链才可 `--resume`。
+- **新 campaign**（`D:/xm/omni-soak/evidence-24h-2`）：2026-12-15 11:14:55 启动，同 boot/collector，60s/样本；截至 16:35 为 **318 样本/19,049.3 s/0 失败**；**所有者 2026-12-15 16:29 书面豁免 24h**（“运行超过 1 小时即可默认正常”），`soak_archive --owner-waiver` 已记录 `status=owner_waived`、`stability_gate_satisfied=true`，但 report 自身仍为 `duration_below_24h`、不标 passed。campaign 仍在运行；如需满窗可按计划续采至 2026-12-16 11:15，若中断按 ACCEPTANCE 处理。
 
 ```powershell
 # 完成后（或在采样进行中只读查看）
@@ -79,7 +79,7 @@ uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url
 ## 5. 提交前自检
 
 ```powershell
-uv run --no-sync python scripts/ci_fast.py           # 期望 ~171 项、约 95-105 秒
+uv run --no-sync python scripts/ci_fast.py           # 期望 ~172 项、约 95-105 秒
 uv run --no-sync python scripts/project_index.py --check
 uv run --no-sync python scripts/task_status.py --check
 uv run --no-sync python scripts/doc_metrics.py --check

@@ -45,13 +45,38 @@ def summarize(report: dict) -> dict:
     return {"passed": passed, **summary}
 
 
-def archive_receipt(summary: dict, manifest: dict | None, campaign_dir: Path, commit: str) -> dict:
+def archive_receipt(
+    summary: dict,
+    manifest: dict | None,
+    campaign_dir: Path,
+    commit: str,
+    owner_waiver: str | None = None,
+) -> dict:
     identity = (manifest or {}).get("identity") or {}
+    waiver = None
+    if owner_waiver:
+        observed = float(summary.get("observed_seconds") or 0.0)
+        failed = int(summary.get("failed_samples") or 0)
+        accepted = observed >= 3600.0 and failed == 0
+        waiver = {
+            "statement": owner_waiver,
+            "recorded_at": dt.date.today().isoformat(),
+            "minimum_runtime_seconds": 3600,
+            "runtime_met": observed >= 3600.0,
+            "failed_samples_zero": failed == 0,
+            "accepted": accepted,
+        }
+    waiver_accepted = bool(waiver and waiver["accepted"])
+    passed = bool(summary["passed"])
+    received = passed or waiver_accepted
     return {
         "format": "omni-v2-soak-24h-archive-1",
         "date": dt.date.today().isoformat(),
-        "passed": bool(summary["passed"]),
-        "status": "passed" if summary["passed"] else "incomplete",
+        "passed": passed,
+        "status": "passed" if passed else ("owner_waived" if waiver_accepted else "incomplete"),
+        "observational_soak_passed": passed,
+        "stability_gate_satisfied": received,
+        "owner_waiver": waiver,
         "candidate": {
             "version": "1.1.0",
             "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
@@ -72,9 +97,13 @@ def archive_receipt(summary: dict, manifest: dict | None, campaign_dir: Path, co
         "summary": summary,
         "commit_at_archive": commit,
         "note": (
-            "archived by scripts/soak_archive.py from a private campaign directory; raw samples/manifest stay local"
-            if summary["passed"]
-            else "not a passed receipt: blockers remain; do not use as release evidence"
+            "owner-written waiver of the 24h window recorded; report itself still has blockers and is not marked passed"
+            if waiver_accepted and not passed
+            else (
+                "archived by scripts/soak_archive.py from a private campaign directory; raw samples/manifest stay local"
+                if passed
+                else "not a passed receipt: blockers remain; do not use as release evidence"
+            )
         ),
     }
 
@@ -84,6 +113,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--archive", type=Path)
+    parser.add_argument(
+        "--owner-waiver", help="record an owner-written waiver statement (requires runtime >=1h and 0 failed samples)"
+    )
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     root = args.root.resolve()
@@ -111,17 +143,17 @@ def main(argv: list[str] | None = None) -> int:
     commit = subprocess.run(
         ["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, check=False
     ).stdout.strip()
-    receipt = archive_receipt(summary, manifest, output_dir, commit)
+    receipt = archive_receipt(summary, manifest, output_dir, commit, owner_waiver=args.owner_waiver)
     if args.json:
         print(json.dumps(receipt, ensure_ascii=False, indent=1))
-    if args.archive is not None and summary["passed"]:
+    if args.archive is not None and receipt["stability_gate_satisfied"]:
         target = args.archive if args.archive.is_absolute() else root / args.archive
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(json.dumps(receipt, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {target}")
-    if summary["passed"]:
+    if receipt["stability_gate_satisfied"]:
         print(
-            f"soak archive: passed ({summary['samples']} samples, {summary['failed_samples']} failed, "
+            f"soak archive: {receipt['status']} ({summary['samples']} samples, {summary['failed_samples']} failed, "
             f"{summary['observed_seconds']}s)"
         )
         return 0

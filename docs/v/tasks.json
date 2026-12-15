@@ -797,7 +797,7 @@
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
    "status": "development_in_progress",
-   "next": "2026-12-15 所有者“允许执行，全部同意”：D-01 保持 1.1.0 候选 8c7ec4d8（候选后改动进 1.2.0）；D-02..D-09/D-11 按建议记录在 ROADMAP §11；D-10 外部资源仍 env-blocked；授权 24h 满窗且门满足后做正式全方位验收与 1.1.0 小版本发布。当前状态：预检（candidate_preflight 重核）wheel/sdist/依赖包/源码/安装/升级哈希一致；24h 新 campaign（evidence-24h-2，11:14:55 启动）截至 15:32 为 258 样本/15,444s/0 失败，duration_below_24h 未通过、未写 passed 回执，预计 2026-12-16 11:15 满窗；本机桌面 capture 探针仍失败（无交互桌面）。B003 待办：满窗后 soak-report → soak_archive（仅通过落盘）→ 候选 worktree 交互桌面 native+remaining/8 项 manifest/assess → preflight 重核 → 发布评审/tag/证据/双远端回读。",
+   "next": "2026-12-15 所有者“允许执行，全部同意”并明确 24h 豁免：D-01 保持 1.1.0 候选 8c7ec4d8（候选后改动进 1.2.0）；D-02..D-09/D-11 按建议记录在 ROADMAP §11；D-10 外部资源仍 env-blocked。所有者 16:29 指示“24 小时窗口我手动同意，只要你运行超过 1 小时了，本次可以默认正常了”：soak_archive --owner-waiver 已记录 evidence/v2-soak-owner-waiver-2026-12-15.json（318 样本/19,049s/0 失败，status=owner_waived、stability_gate_satisfied=true，report 仍 false 不标 passed）。预检哈希通过；仍缺候选 worktree 交互桌面 native+remaining/8 项 manifest/assess（本机无交互桌面，capture 探针失败）与真实模型/账号设备/容器/签名/官方 1.0.0 工件。下一步：等待所有者确认是否按“现有条件发布”记录桌面/assess 与外部例外；获准后写 release-1.1.0 evidence、更新 releases.json/CHANGELOG/README、tag v1.1.0 指向 8c7ec4d8、Gitee/GitHub 回读并清理采样进程。",
    "contract": "ROADMAP.md",
    "evidence": [
     "ROADMAP.md",
@@ -806,7 +806,8 @@
     "evidence/candidate-1.1.0-2026-12-14.json",
     "evidence/candidate-1.1.0-preflight-2026-12-15.json",
     "evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json",
-    "evidence/v2-soak-progress-2026-12-15.json"
+    "evidence/v2-soak-progress-2026-12-15.json",
+    "evidence/v2-soak-owner-waiver-2026-12-15.json"
    ]
   },
   {
