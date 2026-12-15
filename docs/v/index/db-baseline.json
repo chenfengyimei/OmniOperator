@@ -9,9 +9,9 @@
  "metrics": {
   "home": "<removed>",
   "source_mode": "git-head",
-  "source_commit": "d0fd9da727ef59964566ccd34fd10b1e3a556259",
-  "source_python_files": 849,
-  "init_ms": 6421.0,
+  "source_commit": "1fd432aa784e67ab600c46b1084e08a69e1b11a1",
+  "source_python_files": 850,
+  "init_ms": 6125.0,
   "db_bytes": 4628480,
   "page_size": 4096,
   "page_count": 1130,
@@ -21,7 +21,7 @@
   "triggers": 354,
   "alembic_head": "v2_0075",
   "integrity": "ok",
-  "integrity_ms": 16.0,
+  "integrity_ms": 15.0,
   "query_plans": {
    "sessions": [
     "SEARCH sessions USING INDEX ix_sessions_agent_id (agent_id=?)",

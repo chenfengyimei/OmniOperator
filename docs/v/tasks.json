@@ -888,10 +888,16 @@
    "id": "OPT-19",
    "title": "文档、DX 与治理",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 19.2 基础：scripts/link_check.py（docs/v+README 相对链接，0 断链）与 scripts/baseline_audit.py（project.json 与 build_index 不一致即失败；5 个旧提交度量基线以信息报告），并入快车道（21 步/147 项）。下一步：19.1 文档收敛/归档、19.3 TESTING 拆分、19.4–19.6 DX/ADR。",
+   "next": "2026-12-15 B005 已交付 19.2 基础：scripts/link_check.py（docs/v+README 相对链接，0 断链）与 scripts/baseline_audit.py（project.json 与 build_index 不一致即失败；度量基线提交新鲜度报告）；6 个旧提交度量基线（db/frontend/observability/schema-report/spans/ui-audit）已在 HEAD 1fd432aa 复测刷新，baseline_audit fresh=6/stale=0；并入快车道（23 步/157 项）。下一步：19.1 文档收敛/归档、19.3 TESTING 拆分、19.4–19.6 DX/ADR。",
    "contract": "ROADMAP.md",
    "evidence": [
     "index/doc-metrics.json",
+    "index/db-baseline.json",
+    "index/frontend-baseline.json",
+    "index/observability-baseline.json",
+    "index/schema-report.json",
+    "index/spans-baseline.json",
+    "index/ui-audit-baseline.json",
     "ROADMAP.md"
    ]
   },

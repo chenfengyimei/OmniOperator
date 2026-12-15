@@ -1,9 +1,9 @@
 {
  "format": "omni-spans-check-1",
- "source_commit": "d6c68f2fdfcdf16d3f8add78c329521d58f7f668",
+ "source_commit": "1fd432aa784e67ab600c46b1084e08a69e1b11a1",
  "metrics": {
   "home": "<removed>",
-  "source_commit": "d6c68f2fdfcdf16d3f8add78c329521d58f7f668",
+  "source_commit": "1fd432aa784e67ab600c46b1084e08a69e1b11a1",
   "agents_status": 200,
   "turn_status": 202,
   "span_count": 1,
@@ -16,14 +16,14 @@
    "attributes": {
     "omni.outcome": "error"
    },
-   "duration_ms": 663.645,
-   "end_ns": 1797245900064869600,
+   "duration_ms": 604.266,
+   "end_ns": 1797307415428808700,
    "name": "agent.turn",
    "parent_span_id": null,
-   "span_id": "a68cfdb99311c733",
-   "start_ns": 1797245899401224300,
+   "span_id": "3091010667715362",
+   "start_ns": 1797307414824542400,
    "status": "ERROR",
-   "trace_id": "a38d26acd8b3bdd4bce02d1e5e41c93b"
+   "trace_id": "fec924d590ce7cec23e0e3bf4cc8b9e9"
   }
  }
 }
