@@ -6,8 +6,8 @@
   "adapters",
   "composition"
  ],
- "modules": 591,
- "edges": 2491,
+ "modules": 596,
+ "edges": 2507,
  "cycles": [
   [
    "omni.adapters.http",

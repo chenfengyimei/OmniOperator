@@ -10,12 +10,12 @@
  "project_index": {
   "declared_tools": 94,
   "endpoints": 524,
-  "files": 924,
+  "files": 929,
   "modules": 65
  },
  "schema": 1,
  "source": {
-  "files": 850
+  "files": 855
  },
  "tests": {
   "files": 687,
