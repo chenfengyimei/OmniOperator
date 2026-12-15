@@ -1,0 +1,72 @@
+{
+ "format": "omni-candidate-preflight-1",
+ "candidate": {
+  "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+  "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
+  "source_sha256": "b819af244b196e7843cbb1f6ff4b19d9b27fd1f1459f12b6d2f28c4539cf66e2",
+  "source_files": 2040,
+  "snapshot_sha256": "798af80ca0b36a76c194866219bef117d290a70aef53a0415e739414273e10d1"
+ },
+ "version": "1.1.0",
+ "release_dir": "D:\\xm\\OmniOperator\\temp\\release\\v1.1.0",
+ "checks": [
+  {
+   "name": "artifact_wheel",
+   "ok": true,
+   "detail": "4 matching copy(ies) of omnioperator-1.1.0-py3-none-any.whl"
+  },
+  {
+   "name": "artifact_sdist",
+   "ok": true,
+   "detail": "2 matching copy(ies) of omnioperator-1.1.0.tar.gz"
+  },
+  {
+   "name": "dependency_bundle",
+   "ok": true,
+   "detail": "99 wheels, 156735955 bytes, manifest 483c079354b583787eb17fad3d141b8c5f457413e5193f10e3281eb83d403f58"
+  },
+  {
+   "name": "source_snapshot",
+   "ok": true,
+   "detail": "source.json sha256 798af80ca0b36a76c194866219bef117d290a70aef53a0415e739414273e10d1"
+  },
+  {
+   "name": "install_check",
+   "ok": true,
+   "detail": "verified=True wheel=034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f"
+  },
+  {
+   "name": "upgrade_rehearsal",
+   "ok": true,
+   "detail": "passed=True"
+  },
+  {
+   "name": "segmented_remaining",
+   "ok": false,
+   "detail": "9620 tests, 3 failed, 0 errors"
+  },
+  {
+   "name": "segmented_native",
+   "ok": false,
+   "detail": "12 tests, 1 failed, 0 errors"
+  },
+  {
+   "name": "desktop_replay",
+   "ok": false,
+   "detail": "requires owner interactive desktop session (not checked by preflight)"
+  },
+  {
+   "name": "soak_24h",
+   "ok": false,
+   "detail": "samples=43 failed=0 observed=2524.2339999999967 blockers=['duration_below_24h']"
+  }
+ ],
+ "blockers": [
+  "desktop_replay_pending",
+  "segmented_native_not_green",
+  "segmented_remaining_not_green",
+  "soak_24h_not_passed"
+ ],
+ "ready": false,
+ "date": "2026-12-15"
+}

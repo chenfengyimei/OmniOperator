@@ -797,13 +797,14 @@
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
    "status": "development_in_progress",
-   "next": "2026-12-15 起采用 ROADMAP.md v3.0；1.1.0 候选保持 8c7ec4d8（D-01 待 owner 确认）：wheel 0345209…、sdist 21b8486…、依赖包 483c079…；隔离安装 verified、升级/迁移/回滚/保留数据卸载演练通过；本地 remaining 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（capture 需交互桌面）。24h 旧 campaign 899 样本因采样器中断不计通过，新 campaign（evidence-24h-2）2026-12-15 11:14:55 启动，预计 2026-12-16 11:15 完成。B003 待办：在候选 worktree（8c7ec4d8）做交互桌面 native+remaining、组装 8 项 manifest 并 assess；确认 D-01/D-10；按 report 归档 24h；完成发布评审/tag/证据/双远端回读。",
+   "next": "2026-12-15 起采用 ROADMAP.md v3.0；1.1.0 候选保持 8c7ec4d8（D-01 待 owner 确认）：wheel 0345209…/sdist 21b8486…/依赖包 483c079…；隔离安装 verified、升级/迁移/回滚/保留数据卸载演练通过；本地 remaining 9,589 passed/3 UI 负载 flaky（串行全过）/28 skipped，native 11/12（capture 需交互桌面）。2026-12-15 预检（candidate_preflight）重核 wheel 4 份/sdist 2 份/99 wheels/源码快照/安装/升级哈希一致；blockers：desktop_replay_pending、segmented_remaining_not_green、segmented_native_not_green、soak_24h_not_passed（新 campaign 进行中，预计 2026-12-16 11:15 满 24h）。B003 待办：在候选 worktree（8c7ec4d8）做交互桌面 native+remaining、组装 8 项 manifest 并 assess；确认 D-01/D-10；24h 满窗后跑 report 归档；发布评审/tag/证据/双远端回读。",
    "contract": "ROADMAP.md",
    "evidence": [
     "ROADMAP.md",
     "RELEASE_1.1_GATE_GAPS.md",
     "RELEASE_1.1_OWNER_RUNBOOK.md",
     "evidence/candidate-1.1.0-2026-12-14.json",
+    "evidence/candidate-1.1.0-preflight-2026-12-15.json",
     "evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json",
     "evidence/v2-soak-progress-2026-12-15.json"
    ]

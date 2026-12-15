@@ -14,15 +14,15 @@
 | 干净 worktree 重新冻结候选（源码指纹/wheel/依赖哈希） | **已完成候选冻结** | 候选 commit `8c7ec4d8`、tree `b82a9e19…`、源码指纹 `b819af24…`（2040 文件）；wheel `0345209…`/2,929,329 B、sdist `21b8486…`、依赖包 99 wheels/manifest `483c079…`；回执 `evidence/candidate-1.1.0-2026-12-14.json` |
 | 官方 native+remaining 分段全量 0 failed | **本地重放未全绿（环境受限）** | remaining `-n 4`：9,620 项/9,589 passed/3 failed/28 skipped，3 项均为并行浏览器负载 flaky（串行 `-n 0` 3 passed/57.98s）；native：12 项/11 passed/1 failed（`capture` 需 owned interactive desktop fixture）。官方绿色报告需在安静交互桌面重放 |
 | 闸门 `assess` 8/8、0 blockers | **未运行（受阻）** | 本地 headless 环境无法产出 native capture 与 business_ui/windows_lifecycle 桌面证据；需 owner 在交互会话执行 8 项检查 manifest |
-| `check_package` 51 资源、隔离安装 verified | **已验证（候选）** | `check_package` 51 assets/直接 wheel/隔离导入通过；`check_v2_installation` 在 uv-managed 基础解释器 + 私有目录上 **verified=true** |
-| 升级/回滚/保留数据卸载 | **已验证（候选演练）** | 1.0.0（tag 重建 wheel）→ 1.1.0：switch 后显式 `installation migrate` v2_0074→v2_0075、doctor integrity ok/agents=1 数据保留；rollback 被 `rollback_schema_mismatch` 正确拒绝（需恢复匹配备份，install 时 rollback-check 已验证 v2_0074 备份可恢复）；uninstall `data_kept=true`；回执 `evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json` |
+| `check_package` 51 资源、隔离安装 verified | **已验证（候选）** | `check_package` 51 assets/直接 wheel/隔离导入通过；`check_v2_installation` 在 uv-managed 基础解释器 + 私有目录上 **verified=true**；2026-12-15 预检（`evidence/candidate-1.1.0-preflight-2026-12-15.json`）确认 wheel（4 份匹配）与 sdist（2 份）哈希/大小、99 wheels 依赖包、源码快照、安装与升级回执一致 |
+| 升级/回滚/保留数据卸载 | **已验证（候选演练）** | 1.0.0（tag 重建 wheel）→ 1.1.0：switch 后显式 `installation migrate` v2_0074→v2_0075、doctor integrity ok/agents=1 数据保留；rollback 被 `rollback_schema_mismatch` 正确拒绝（需恢复匹配备份，install 时 rollback-check 已验证 v2_0074 备份可恢复）；uninstall `data_kept=true`；回执 `evidence/upgrade-1.0.0-to-1.1.0-2026-12-14.json`；预检重新确认 `passed=true` 与哈希一致 |
 | 真实能力（模型/账号/设备/媒体） | **阻塞（外部）** | 无授权模型端点、QQ/B站账号、安卓/桌面设备、媒体素材 |
 | 原生平台（干净 Windows 系统服务、Linux logind/portal） | **阻塞（外部）** | WSLg 仅得传输/前置证据；无干净 Windows VM、无真实 Linux 桌面会话 |
 | 容器（构建/运行/隔离） | **阻塞（外部）** | Docker 引擎不可达；WSL 内未跑容器 |
 | 连续 24 小时采样 | **进行中（旧 campaign 中断，新 campaign 运行）** | 旧 campaign：2026-12-14 19:04:33 启动，899 样本/53,959.7 s/0 失败/RSS 峰值 177,975,296 B，采样器于 10:03 中断，`report` blocker `duration_below_24h`，**不计通过**；新 campaign：2026-12-15 11:14:55 启动（`D:/xm/omni-soak/evidence-24h-2`，同一候选服务/boot/collector，60s/样本），预计 **2026-12-16 11:15** 完成；回执 `evidence/v2-soak-progress-2026-12-15.json`，完成后跑 `report` 归档 |
 | 签名与公证（Authenticode / Developer ID） | **阻塞（外部）** | 无签名证书；`signtool` 缺失 |
 | 文档/台账/证据一致性 | **已达成** | 主工作树与干净检出均通过 `check_release_consistency`、`task_status --check`、`doc_metrics --check`、`project_index --check` |
-| 快车道与质量门 | **已达成** | `ci_fast.py` 153 项/约 90–100 秒；23 步覆盖发布一致性、状态、文档指标、链接、技能 lint、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/DR/span/metrics/基线审计/架构环、索引、ruff/格式、strict Pyright、fast tests |
+| 快车道与质量门 | **已达成** | `ci_fast.py` 157 项/约 90–100 秒；23 步覆盖发布一致性、状态、文档指标、链接、技能 lint、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/DR/span/metrics/基线审计/架构环、索引、ruff/格式、strict Pyright、fast tests |
 
 ## 3. 阻塞项与决策（更新）
 
