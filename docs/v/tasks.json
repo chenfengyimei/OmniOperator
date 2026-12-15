@@ -846,10 +846,11 @@
    "id": "OPT-14",
    "title": "扩展生态与插件 SDK",
    "status": "development_in_progress",
-   "next": "2026-12-15 B005 已交付 14.4 部分：种子技能 10→12（新增 project-handoff、release-candidate），新增 scripts/skill_lint.py（frontmatter、名称与目录一致、description≤60、正文≥50、四节齐全）并入快车道（22 步/150 项）；技能总数 12 全部通过 lint。下一步：14.1 Extension SDK v0.1、14.2 作者工具链、14.3 MCP 预置、14.5 扩展安全审查。",
+   "next": "2026-12-15 B005 已交付 14.4 部分（种子技能 10→12 + scripts/skill_lint.py）与 14.1/14.2 部分：新增第二个扩展示例 agent/examples/extensions/line-count（ext__line_count__line_count）、scripts/extension_lint.py（运行时 parse_manifest 静态校验清单/entry/编译/invoke/包大小，不执行插件代码），并入快车道（24 步/162 项）。下一步：14.1 Extension SDK v0.1 合同文档与端到端示例测试、14.2 打包/指纹工具、14.3 MCP 预置、14.5 扩展安全审查。",
    "contract": "ROADMAP.md",
    "evidence": [
-    "ROADMAP.md"
+    "ROADMAP.md",
+    "reference/EXTENDING.md"
    ]
   },
   {

@@ -1,0 +1,27 @@
+{
+  "format": "omni-python-extension-1",
+  "id": "line_count",
+  "version": "1.0",
+  "entry": "plugin.py",
+  "tools": [
+    {
+      "name": "line_count",
+      "description": "Count lines, non-empty lines and characters of the supplied text without side effects.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "writes": true,
+      "timeout_s": 5
+    }
+  ]
+}

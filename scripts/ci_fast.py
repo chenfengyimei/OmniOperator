@@ -26,6 +26,7 @@ FAST_TESTS = (
     "agent/tests/test_doc_metrics.py",
     "agent/tests/test_link_check.py",
     "agent/tests/test_skill_lint.py",
+    "agent/tests/test_extension_lint.py",
     "agent/tests/test_code_health.py",
     "agent/tests/test_secret_scan.py",
     "agent/tests/test_ci_fast.py",
@@ -70,6 +71,7 @@ def build_steps(python: str, skip_pyright: bool = False) -> list[dict]:
         {"name": "doc-metrics", "argv": [python, "scripts/doc_metrics.py", "--check"]},
         {"name": "link-check", "argv": [python, "scripts/link_check.py", "--check"]},
         {"name": "skill-lint", "argv": [python, "scripts/skill_lint.py", "--check"]},
+        {"name": "extension-lint", "argv": [python, "scripts/extension_lint.py", "--check"]},
         {"name": "code-health", "argv": [python, "scripts/code_health.py", "--check"]},
         {"name": "secret-scan", "argv": [python, "scripts/secret_scan.py", "--check"]},
         {

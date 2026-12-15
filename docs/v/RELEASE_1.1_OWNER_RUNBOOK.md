@@ -76,7 +76,7 @@ uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url
 ## 5. 提交前自检
 
 ```powershell
-uv run --no-sync python scripts/ci_fast.py           # 期望 ~157 项、约 90-100 秒
+uv run --no-sync python scripts/ci_fast.py           # 期望 ~162 项、约 95-105 秒
 uv run --no-sync python scripts/project_index.py --check
 uv run --no-sync python scripts/task_status.py --check
 uv run --no-sync python scripts/doc_metrics.py --check

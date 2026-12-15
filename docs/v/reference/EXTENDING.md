@@ -21,7 +21,7 @@
 
 ## 试做一个可执行插件
 
-[示例目录](../../../agent/examples/extensions/text-summary) 含清单和入口两个文件。工具 `ext__text_summary__summarize` 接受最多 4096 个字符，返回首个非空行（最多 120 字符）、非空行数和原文字符数。算法确定，可在无网络、无模型服务的环境复现。
+[示例目录](../../../agent/examples/extensions/text-summary) 含清单和入口两个文件。工具 `ext__text_summary__summarize` 接受最多 4096 个字符，返回首个非空行（最多 120 字符）、非空行数和原文字符数。算法确定，可在无网络、无模型服务的环境复现。第二个最小示例 [line-count](../../../agent/examples/extensions/line-count) 提供 `ext__line_count__line_count`（行/非空行/字符数）；`uv run --no-sync python scripts/extension_lint.py --check` 静态校验所有示例（不执行插件代码）。
 
 1. **准备草稿。** 在 Agent 设置中选定工作区。所有者先在其中建立空子目录 `text-summary/`，现有 `files_write` 要求父目录已存在。可以给 Agent 下达下方任务，把示例两文件的文本随任务提供；分别审批写入，并保留返回的文件 SHA-256。
 

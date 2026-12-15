@@ -36,6 +36,7 @@ def test_steps_include_static_gates_and_fast_tests() -> None:
         "doc-metrics",
         "link-check",
         "skill-lint",
+        "extension-lint",
         "code-health",
         "secret-scan",
         "coverage-baseline",
