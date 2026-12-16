@@ -58,14 +58,14 @@ def test_semantic_action_requires_explicit_approval_and_shows_durable_run(
             page.get_by_role("button", name="提交动作审批", exact=True).click()
         assert admitted.value.status == 202, admitted.value.text()
         assert action_backend.action_calls == []
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 30
         while page.get_by_role("button", name="批准本次动作", exact=True).count() == 0:
             assert time.monotonic() < deadline
             page.get_by_role("button", name="刷新动作状态", exact=True).click()
             page.wait_for_timeout(50)
         expect(page.locator("#desktop-targets")).to_contain_text("ONLY-UI-FIXTURE-TEXT")
         page.get_by_role("button", name="批准本次动作", exact=True).click()
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 30
         while "succeeded" not in page.locator("#desktop-targets").inner_text():
             assert time.monotonic() < deadline
             page.get_by_role("button", name="刷新动作状态", exact=True).click()

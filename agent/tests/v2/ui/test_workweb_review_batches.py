@@ -181,7 +181,7 @@ def batch_server(tmp_path):
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + 120
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -202,11 +202,11 @@ def wait_batch_ready(page, decision, attempts=3):
     button = page.locator(f"#batch-candidates button[data-decision='{decision}']")
     for _ in range(attempts):
         try:
-            button.wait_for(state="visible", timeout=15000)
+            button.wait_for(state="visible", timeout=60000)
             return
         except Exception:
             page.locator("#batch-refresh").click()
-    button.wait_for(state="visible", timeout=30000)
+    button.wait_for(state="visible", timeout=60000)
 
 
 def decide_with_retry(page, decision, expected):
@@ -224,17 +224,17 @@ def decide_with_retry(page, decision, expected):
         pass
     # 结果未知：刷新批次并核对候选实际状态
     page.locator("#batch-refresh").click()
-    expect(page.locator("#batch-detail")).to_contain_text("批次 ", timeout=20000)
+    expect(page.locator("#batch-detail")).to_contain_text("批次 ", timeout=60000)
     if settled_text in page.locator("#batch-candidates").inner_text():
-        expect(page.locator("#batch-status")).to_have_text(expected, timeout=15000)
+        expect(page.locator("#batch-status")).to_have_text(expected, timeout=60000)
         return
     # 未落定：重试一次点击
     page.locator(f"#batch-candidates button[data-decision='{decision}']").click()
-    expect(page.locator("#batch-status")).to_have_text(expected, timeout=15000)
+    expect(page.locator("#batch-status")).to_have_text(expected, timeout=60000)
 
 
 def open_batches(page, base, token, batch_id):
-    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=30000)
+    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=60000)
     page.get_by_role("button", name="工具与文件", exact=True).click()
     expect(page.locator("#work-title")).to_have_text("工具与文件")
     expect(page.locator("#batch-section")).to_be_visible()

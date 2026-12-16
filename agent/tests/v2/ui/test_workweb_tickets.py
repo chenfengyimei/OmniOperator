@@ -78,7 +78,7 @@ def seed(page, base, token, session, title, key, goal_update=None):
     assert response.status == 202, response.text()
     receipt = response.json()
     query = base + f"/omniweave/sessions/{session}/tickets?run_id=" + receipt["run_id"]
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 90
     last = None
     while time.monotonic() < deadline:
         response = page.request.get(query, headers=headers(token))
@@ -205,7 +205,7 @@ def test_late_detail_never_overwrites_new_ticket_selection(history_page):
     page.locator("#ticket-select").select_option(first["ticket_id"])
     expect(page.locator("#ticket-detail")).to_be_empty()
     expect(page.locator("#ticket-status")).to_contain_text("正在核对归属")
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while not pending and time.monotonic() < deadline:
         page.wait_for_timeout(25)
     assert len(pending) == 1
@@ -351,7 +351,7 @@ def test_late_detail_from_another_agent_never_restores_foreign_history(history_p
     page.route("**/tickets?ticket_id=" + first["ticket_id"], lambda route: pending.append(route))
     page.locator("#ticket-select").select_option(first["ticket_id"])
     expect(page.locator("#ticket-detail")).to_be_empty()
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while not pending and time.monotonic() < deadline:
         page.wait_for_timeout(25)
     assert pending

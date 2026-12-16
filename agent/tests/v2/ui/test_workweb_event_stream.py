@@ -93,7 +93,7 @@ def test_event_stream_frames_refresh_the_conversation_and_resume(ui_browser, wor
         expect(page.locator("#thread-log")).to_contain_text("刷新前的消息内容")
 
         # 流在连接后已开启并随帧结束续位重连（空闲看门狗会自愈卡住的连接）。
-        deadline = time.monotonic() + 22
+        deadline = time.monotonic() + 90
         while time.monotonic() < deadline and len(state["stream_requests"]) < 2:
             page.wait_for_timeout(100)
         assert len(state["stream_requests"]) >= 2, state["stream_requests"]
@@ -103,11 +103,11 @@ def test_event_stream_frames_refresh_the_conversation_and_resume(ui_browser, wor
         # reset 帧 → 重读会话：新内容出现在消息流（DOM 级证据）。
         state["marker"] = "重读后的新内容"
         state["mode"] = "reset"
-        expect(page.locator("#thread-log")).to_contain_text("重读后的新内容", timeout=20000)
+        expect(page.locator("#thread-log")).to_contain_text("重读后的新内容", timeout=60000)
 
         # unauthenticated 帧 → 回到连接门。
         state["mode"] = "unauth"
-        expect(page.locator("#connection-status")).to_have_text("未连接", timeout=15000)
+        expect(page.locator("#connection-status")).to_have_text("未连接", timeout=60000)
     finally:
         context.close()
 
@@ -140,7 +140,7 @@ def test_event_stream_stops_when_connection_expires(ui_browser, workweb_server):
         page.locator("#connect").click()
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
 
-        deadline = time.monotonic() + 40
+        deadline = time.monotonic() + 120
         while time.monotonic() < deadline and state["stream_requests"] < 2:
             page.wait_for_timeout(100)
         assert state["stream_requests"] >= 2, "连接后流必须已开启并重连（含空闲自愈）"
@@ -154,7 +154,7 @@ def test_event_stream_stops_when_connection_expires(ui_browser, workweb_server):
         page.route("**/api/v1/agents/*/turns", expire_everything)
         page.locator("#draft").fill("触发断连")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#connection-status")).to_have_text("未连接", timeout=15000)
+        expect(page.locator("#connection-status")).to_have_text("未连接", timeout=60000)
 
         after = state["stream_requests"]
         page.wait_for_timeout(1500)

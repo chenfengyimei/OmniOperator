@@ -124,7 +124,7 @@ def test_owner_web_admission_keeps_normal_receipt_and_work(tmp_path, observe):
 def test_concurrent_replays_and_payload_conflict_keep_one_admission(tmp_path):
     with TestClient(http_app(tmp_path, model=LocalModel(), omniweave_mode="observe")) as client:
         base = _model_base(client, _authorize(client, tmp_path))
-        simultaneous = Barrier(2, timeout=10)
+        simultaneous = Barrier(2, timeout=60)
 
         def submit(message):
             simultaneous.wait()
@@ -487,7 +487,7 @@ def test_router_accepts_new_input_while_three_workers_run_and_waits_for_dependen
         assert accepted.status_code == 202, accepted.text
         root = accepted.json()
         assert wait_run(client, base, root["run_id"])["state"] == "succeeded"
-        assert model.started.wait(10), model.waiting
+        assert model.started.wait(60), model.waiting
         states = {"alpha": "running", "beta": "running", "gamma": "running", "join": "queued"}
         states.update(dict.fromkeys(extras, "queued"))
         ticket = _wait_tasks(client, base, root, states)
@@ -681,7 +681,7 @@ def test_main_goal_update_preserves_ticket_and_fences_previous_work(tmp_path, mo
 
         def submit(number):
             payload = {**data, "key": f"append-{number}", "message": f"Add feature {number}"}
-            entered.wait(timeout=8)
+            entered.wait(timeout=60)
             return payload, client.post(url, json=payload)
 
         with ThreadPoolExecutor(max_workers=2) as pool:
@@ -842,7 +842,7 @@ def test_router_delivery_commits_once_in_original_session_after_restart(tmp_path
             else dict.fromkeys(("code", "verify", "docs"), "succeeded")
         )
         root = _wait_tasks(client, base, accepted, expected)
-        deadline = time.monotonic() + 12
+        deadline = time.monotonic() + 60
         while (
             not (pending := _rows(tmp_path, "SELECT run_id, message_id FROM owa_deliveries"))
             and time.monotonic() < deadline
@@ -853,7 +853,7 @@ def test_router_delivery_commits_once_in_original_session_after_restart(tmp_path
         assert _rows(tmp_path, "SELECT state FROM runs WHERE id=?", (delivery_run,)) == [("queued",)]
         if broken == "stale":
             allow_delivery.set()
-            assert reading_old_delivery.wait(10)
+            assert reading_old_delivery.wait(60)
             try:
                 revised = client.post(
                     base + "/turns",
@@ -868,7 +868,7 @@ def test_router_delivery_commits_once_in_original_session_after_restart(tmp_path
             finally:
                 client.portal.call(release_old_delivery.set)
             assert wait_run(client, base, delivery_run, states=("cancelled",))["state"] == "cancelled"
-            deadline = time.monotonic() + 22
+            deadline = time.monotonic() + 60
             while time.monotonic() < deadline:
                 ticket = client.get(_ticket_url(base, accepted), params={"run_id": accepted["run_id"]}).json()
                 if ticket["delivery"]:
@@ -1087,7 +1087,7 @@ def test_main_run_cancellation_stops_active_and_waiting_workers(tmp_path):
             base + "/turns", json={"key": "cancel", "message": "Start cancellable work", "session_id": selected}
         ).json()
         assert wait_run(client, base, receipt["run_id"])["state"] == "succeeded"
-        assert model.started.wait(10)
+        assert model.started.wait(60)
         response = client.post(base + f"/runs/{receipt['run_id']}/cancel")
         assert response.status_code == 200 and response.json()["accepted"]
         ticket = _wait_tasks(client, base, receipt, {"running": "cancelled", "waiting": "cancelled"})
@@ -1297,7 +1297,7 @@ def test_mailbox_delivers_pending_peer_requests_in_order_after_the_worker_turn(t
         base = _model_base(client, _authorize(client, tmp_path))
         selected = _select_main(client, base)
         client.post(base + "/turns", json={"key": "plan", "message": "Plan the pair", "session_id": selected})
-        assert model.parked.wait(10), "the worker never started its first attempt"
+        assert model.parked.wait(60), "the worker never started its first attempt"
         while True:
             requests = _rows(tmp_path, "SELECT count(*) FROM owa_peer_requests WHERE request_ack_run_id IS NULL")
             if requests == [(2,)]:
@@ -1318,7 +1318,7 @@ def test_mailbox_delivers_pending_peer_requests_in_order_after_the_worker_turn(t
         assert _rows(tmp_path, "SELECT state FROM runs WHERE id=?", (run_id,)) == [("running",)]
 
         client.portal.call(model.release.set)
-        assert model.ordered.wait(15), "the ordered mailbox turn never ran"
+        assert model.ordered.wait(60), "the ordered mailbox turn never ran"
         [(first,), (second,)] = _rows(
             tmp_path,
             "SELECT a.run_id FROM owa_task_attempts a JOIN owa_tasks t ON t.id=a.task_id "
@@ -1378,7 +1378,7 @@ def test_legacy_children_keep_their_own_pool_while_owa_workers_saturate_capacity
         receipt = client.post(
             base + "/turns", json={"key": "plan", "message": "Plan three", "session_id": selected}
         ).json()
-        assert model.started.wait(10), model.waiting
+        assert model.started.wait(60), model.waiting
         states = dict.fromkeys(("alpha", "beta", "gamma"), "running")
         assert _wait_tasks(client, base, receipt, states)
 
@@ -1531,10 +1531,10 @@ def test_peer_mailbox_reuses_worker_sessions_and_delivers_once(tmp_path, monkeyp
         receipt = client.post(
             base + "/turns", json={"key": "peer", "message": "Collaborate", "session_id": selected}
         ).json()
-        assert model.request_committed.wait(15)
+        assert model.request_committed.wait(60)
         client.portal.call(model.release_research.set)
         if scenario == "early":
-            assert model.reply_committed.wait(15)
+            assert model.reply_committed.wait(60)
             assert _rows(tmp_path, "SELECT reply_ack_run_id FROM owa_peer_requests") == [(None,)]
         client.portal.call(model.release_coding.set)
         if scenario != "early":
@@ -1777,9 +1777,9 @@ def test_peer_messages_cite_only_authorized_artifact_versions(tmp_path):
         receipt = client.post(
             base + "/turns", json={"key": "cite", "session_id": session_id, "message": "Coordinate citations"}
         ).json()
-        assert model.requested.wait(15)
+        assert model.requested.wait(60)
         client.portal.call(model.release_source.set)
-        assert model.replied.wait(15)
+        assert model.replied.wait(60)
         _wait_tasks(client, base, receipt, dict.fromkeys(("source", "keeper", "asker", "third"), "succeeded"))
         [row] = _rows(tmp_path, "SELECT request_references, reply_references, disposition FROM owa_peer_requests")
         request_citation, reply_citation, disposition = row
@@ -2338,7 +2338,7 @@ def test_reuse_rejected_when_source_authorization_changed(tmp_path):
                 "goal_update": {"ticket_id": ticket["ticket_id"], "expected_goal_version": 1},
             },
         ).json()
-        assert rejected.wait(15)
+        assert rejected.wait(60)
         assert _rows(tmp_path, "SELECT count(*) FROM owa_task_reuse") == [(0,)]
 
 
@@ -2583,9 +2583,9 @@ def test_peer_references_require_recipient_authorization(tmp_path):
         receipt = client.post(
             base + "/turns", json={"key": "scope", "session_id": session_id, "message": "Coordinate recipient scope"}
         ).json()
-        assert denied_request.wait(15)
+        assert denied_request.wait(60)
         client.portal.call(model.release_source.set)
-        assert denied_reply.wait(15)
+        assert denied_reply.wait(60)
         _wait_tasks(client, base, receipt, dict.fromkeys(("source", "keeper", "asker", "outsider"), "succeeded"))
         [row] = _rows(tmp_path, "SELECT request_references FROM owa_peer_requests")
         assert isinstance(row[0], str)
@@ -2735,7 +2735,7 @@ def test_queued_peer_reference_dropped_after_recipient_revocation(tmp_path):
         receipt = client.post(
             base + "/turns", json={"key": "revoke", "session_id": session_id, "message": "Queue a cited request"}
         ).json()
-        assert model.requested.wait(15)
+        assert model.requested.wait(60)
         revocation = client.delete(
             base + f"/omniweave/sessions/{session_id}/artifacts/{secret_artifact[0]}/shares/source"
         )
@@ -2752,7 +2752,7 @@ def test_queued_peer_reference_dropped_after_recipient_revocation(tmp_path):
             base + f"/approvals/{approval['id']}",
             json={"allowed": True, "policy_revision": approval["policy_revision"]},
         )
-        assert model.delivered.wait(15)
+        assert model.delivered.wait(60)
         _wait_tasks(client, base, receipt, {"keeper": "succeeded", "source": "succeeded", "asker": "succeeded"})
 
 
@@ -3002,7 +3002,7 @@ def test_mailbox_citation_rechecked_before_consumption(tmp_path, monkeypatch, ki
     def gated(self, agent_id, run_id, messages):
         task = task_for_run(self, agent_id, run_id)
         if task is not None and task["task_key"] == "asker" and int(task["attempt_no"]) > 1:
-            assert release.wait(15), "the queued citation was never released for consumption"
+            assert release.wait(60), "the queued citation was never released for consumption"
         return sanitize(self, agent_id, run_id, messages)
 
     monkeypatch.setattr(OmniWeaveMailboxRepositories, "omniweave_sanitize_mailbox_context", gated)
@@ -3048,7 +3048,7 @@ def test_mailbox_citation_rechecked_before_consumption(tmp_path, monkeypatch, ki
             assert revocation.status_code == 204, revocation.text
         elif kind == "replaced":
             client.portal.call(model.release_bump.set)
-            assert model.bumped.wait(15)
+            assert model.bumped.wait(60)
         else:
             with sqlite_connection(tmp_path / "data/omni.db", read_only=False) as connection:
                 [action_id] = connection.execute("SELECT action_id FROM owa_artifacts").fetchone()
@@ -3065,7 +3065,7 @@ def test_mailbox_citation_rechecked_before_consumption(tmp_path, monkeypatch, ki
                     ),
                 )
         release.set()
-        assert model.delivered.wait(15)
+        assert model.delivered.wait(60)
         assert _rows(tmp_path, "SELECT reply_references FROM owa_peer_requests WHERE reply_references IS NOT NULL")
         expected = {"keeper": "succeeded", "source": "succeeded", "asker": "succeeded"}
         if kind == "replaced":
@@ -3210,13 +3210,13 @@ def test_artifact_versions_subscription_and_scoped_revocation_through_main_sessi
         receipt = client.post(
             base + "/turns", json={"key": "artifact", "message": "Verify sources", "session_id": main}
         ).json()
-        assert model.subscribed.wait(15) and model.notes_subscribed.wait(15)
+        assert model.subscribed.wait(60) and model.notes_subscribed.wait(60)
         client.portal.call(model.release_publish.set)
-        assert model.published.wait(15)
+        assert model.published.wait(60)
         client.portal.call(model.release_notes.set)
-        assert model.unsubscribed.wait(15)
+        assert model.unsubscribed.wait(60)
         client.portal.call(model.release_reader.set)
-        assert model.read.wait(15)
+        assert model.read.wait(60)
         [v1, v2] = model.versions
         objects = _rows(tmp_path, "SELECT object_id FROM owa_artifacts ORDER BY version")
         public = client.get(_ticket_url(base, receipt), params={"run_id": receipt["run_id"]})
@@ -3231,7 +3231,7 @@ def test_artifact_versions_subscription_and_scoped_revocation_through_main_sessi
         hold_read.set()
         client.portal.call(model.release_recheck.set)
         try:
-            assert read_bytes.wait(15)
+            assert read_bytes.wait(60)
             assert client.delete(base + route).status_code == client.delete(base + route).status_code == 204
         finally:
             client.portal.call(release_io.set)

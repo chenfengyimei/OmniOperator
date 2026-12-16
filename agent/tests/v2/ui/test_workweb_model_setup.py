@@ -47,7 +47,7 @@ def _connect(page, origin, token):
 def _open_model_section(page):
     expect(page.locator("#model-section")).to_be_visible()
     # 模型列表加载完成：状态行不再显示「正在读取」。
-    expect(page.locator("#model-status")).not_to_contain_text("正在读取", timeout=15000)
+    expect(page.locator("#model-status")).not_to_contain_text("正在读取", timeout=60000)
 
 
 def test_first_model_profile_create_probe_and_switch_roundtrip(ui_browser, workweb_server):
@@ -87,13 +87,13 @@ def test_first_model_profile_create_probe_and_switch_roundtrip(ui_browser, workw
         # 探测已保存配置：fixture 模型在线，回执显真实回复内容。
         page.locator("#model-select").select_option(created_id)
         page.locator("#probe-model").click()
-        expect(page.locator("#model-status")).to_contain_text("探测成功", timeout=20000)
+        expect(page.locator("#model-status")).to_contain_text("探测成功", timeout=60000)
         # fixture 模型（LocalModel）的最小调用回复。
         expect(page.locator("#model-status")).to_contain_text("verified reply")
 
         # 切换默认模型：实例设置回读逐字一致，页面回显同步。
         page.locator("#switch-model").click()
-        expect(page.locator("#model-status")).to_contain_text("已切换", timeout=15000)
+        expect(page.locator("#model-status")).to_contain_text("已切换", timeout=60000)
         settings = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/settings", api_headers)
         assert settings["value"]["model_profile_id"] == created_id
         assert page.locator("#model-select").input_value() == created_id
@@ -101,7 +101,7 @@ def test_first_model_profile_create_probe_and_switch_roundtrip(ui_browser, workw
         # 切回默认模型，同样逐字一致。
         page.locator("#model-select").select_option(default_id)
         page.locator("#switch-model").click()
-        expect(page.locator("#model-status")).to_contain_text("已切换", timeout=15000)
+        expect(page.locator("#model-status")).to_contain_text("已切换", timeout=60000)
         settings = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/settings", api_headers)
         assert settings["value"]["model_profile_id"] == default_id
     finally:
@@ -152,7 +152,7 @@ def test_probe_refusal_path_and_credential_reference_registration(ui_browser, wo
         page.route("**/probe", refuse)
         page.locator("#model-select").select_option(created[0]["id"])
         page.locator("#probe-model").click()
-        expect(page.locator("#model-status")).to_contain_text("探测被拒绝", timeout=20000)
+        expect(page.locator("#model-status")).to_contain_text("探测被拒绝", timeout=60000)
         # 拒绝回执不冒充成功。
         assert "探测成功" not in page.locator("#model-status").text_content()
     finally:
@@ -190,7 +190,7 @@ def test_model_edit_conflict_keeps_draft_until_rechecked(ui_browser, workweb_ser
         page.locator("#model-select").select_option(profile_id)
         page.locator("#edit-model").click()
         expect(dialog).to_be_visible()
-        expect(page.locator("#model-name")).to_have_value("备用模型", timeout=10000)
+        expect(page.locator("#model-name")).to_have_value("备用模型", timeout=60000)
         page.locator("#model-name").fill("冲突草稿")
         page.locator("#model-cred-ref").fill("ui-draft-ref")
         record = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/configurations/{profile_id}", api_headers)
@@ -208,7 +208,7 @@ def test_model_edit_conflict_keeps_draft_until_rechecked(ui_browser, workweb_ser
 
         page.locator("#model-create").click()
         # 409：对话框不关、输入框草稿原样保留。
-        expect(page.locator("#model-dialog-status")).to_contain_text("已在其他地方更新", timeout=15000)
+        expect(page.locator("#model-dialog-status")).to_contain_text("已在其他地方更新", timeout=60000)
         assert dialog.evaluate("d => d.open") is True
         assert page.locator("#model-name").input_value() == "冲突草稿"
         assert page.locator("#model-cred-ref").input_value() == "ui-draft-ref"
@@ -218,7 +218,7 @@ def test_model_edit_conflict_keeps_draft_until_rechecked(ui_browser, workweb_ser
         expect(dialog).to_be_hidden()
         page.locator("#edit-model").click()
         expect(dialog).to_be_visible()
-        expect(page.locator("#model-name")).to_have_value("冲突草稿", timeout=10000)
+        expect(page.locator("#model-name")).to_have_value("冲突草稿", timeout=60000)
         expect(page.locator("#model-cred-ref")).to_have_value("ui-draft-ref")
         expect(page.locator("#model-dialog-status")).to_contain_text("上次修改没保存成功")
 

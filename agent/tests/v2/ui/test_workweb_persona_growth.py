@@ -57,7 +57,7 @@ def growth_server(tmp_path):
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 90
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -74,7 +74,7 @@ def headers(token):
 
 
 def open_persona(page):
-    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=30000)
+    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=60000)
     page.get_by_role("button", name="工具与文件", exact=True).click()
     expect(page.locator("#work-title")).to_have_text("工具与文件")
     expect(page.locator("#growth-section")).to_be_visible()

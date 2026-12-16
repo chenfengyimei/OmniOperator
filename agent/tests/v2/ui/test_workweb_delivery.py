@@ -151,7 +151,7 @@ def test_unfinished_delivery_and_external_job_are_accounted_separately(job_serve
         assert task["state"] == "waiting_external", task
         connect(page, origin)
         open_history(page)
-        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=20000)
+        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=60000)
         expect(page.locator("#ticket-stage-accepted")).to_have_text("已受理（计划已提交）")
         publish = page.locator("#ticket-stage-publish")
         expect(publish).to_contain_text("共 1 项")

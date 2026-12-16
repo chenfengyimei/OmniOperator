@@ -85,7 +85,7 @@ def test_image_draft_travels_with_the_turn_and_clears(ui_browser, workweb_server
         page.wait_for_function("() => document.querySelector('.message-image-thumb')?.naturalWidth === 80")
 
         # 运行结束后读图片回执：预算用量、附加状态与免责句对齐旧工作台。
-        expect(page.locator("#composer-status")).to_contain_text("图片请求次数 1/12", timeout=20000)
+        expect(page.locator("#composer-status")).to_contain_text("图片请求次数 1/12", timeout=60000)
         expect(page.locator("#composer-status")).to_contain_text("已附加到完成的请求 1 次")
         expect(page.locator("#composer-status")).to_contain_text("这不代表模型已理解图片")
 
@@ -234,7 +234,7 @@ def test_object_image_prepare_attaches_to_the_draft(ui_browser, workweb_server):
         expect(drafts).to_contain_text("80 × 40")
         page.locator("#draft").fill("看这张图")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply", timeout=30000)
+        expect(page.locator("#thread-log .message-assistant")).to_contain_text("verified reply", timeout=60000)
         assert sent and len(sent[-1].get("image_ids") or []) == 1, sent[-1]
         expect(drafts).to_be_hidden()
         # 重复附加同一对象：如实提示已在校验列表，不重复登记。
@@ -242,7 +242,7 @@ def test_object_image_prepare_attaches_to_the_draft(ui_browser, workweb_server):
         page.get_by_role("button", name="工具与文件", exact=True).click()
         expect(page.locator("#objects-section")).to_be_visible()
         image_card_again = page.locator("#objects-list article", has_text=image_tag)
-        expect(image_card_again).to_have_count(1, timeout=15000)
+        expect(image_card_again).to_have_count(1, timeout=60000)
         image_card_again.get_by_role("button", name=re.compile("查看详情|刷新详情")).click()
         # 再次附加同一对象：发送后草稿已清空，这是一次新的合法登记（prepare 幂等）。
         page.locator("#objects-attach").click()

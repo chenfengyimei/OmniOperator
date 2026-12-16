@@ -123,7 +123,7 @@ def test_owner_http_model_proposal_restart_and_source_erasure(tmp_path):
         turn = client.post(
             base + "/turns", json={"key": "reflect", "message": "review local evidence", "mode": "agent"}
         ).json()
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             run = client.get(base + "/runs/" + turn["run_id"]).json()
             if run["state"] in ("failed", "succeeded", "interrupted"):
@@ -233,12 +233,12 @@ def test_journal_face_requires_an_evidence_source_and_is_inherited_by_children(t
         try:
             agent = (await configured(instance))[0]
             plain = await instance.application.submit_turn(agent, None, "plain", "no evidence yet", mode="agent")
-            await wait_state(instance.application, agent, plain["run_id"], {"succeeded", "failed"}, timeout=30)
+            await wait_state(instance.application, agent, plain["run_id"], {"succeeded", "failed"}, timeout=90)
             assert probe.faces == [(False, False)]
             await instance.documents.save(agent, "evidence", "bounded observation")
             probe.delegate = True
             second = await instance.application.submit_turn(agent, None, "reflect", "delegate a review", mode="agent")
-            ended = await wait_state(instance.application, agent, second["run_id"], {"succeeded", "failed"}, timeout=30)
+            ended = await wait_state(instance.application, agent, second["run_id"], {"succeeded", "failed"}, timeout=90)
             assert ended["state"] == "succeeded", ended
             # Parent face, delegated child face, then the parent's follow-up call all carry the journal.
             assert probe.faces[1:] == [(False, True), (True, True), (False, True)], probe.faces

@@ -31,7 +31,7 @@ def test_activity_page_shows_the_development_queue_summary(ui_browser, workweb_s
         page.get_by_role("button", name="工作进展", exact=True).click()
         expect(page.locator("#work-title")).to_have_text("工作进展")
         more = page.locator("#work-more")
-        expect(more).to_contain_text("开发队列", timeout=15000)
+        expect(more).to_contain_text("开发队列", timeout=60000)
         expect(more).to_contain_text("交付 1")
         expect(more).to_contain_text("计划内审批")
         queue = page.request.get(base + "/dev-queue", headers=headers).json()

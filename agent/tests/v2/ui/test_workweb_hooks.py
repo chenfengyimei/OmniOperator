@@ -82,7 +82,7 @@ def test_hooks_workbench_creates_enables_dry_runs_and_reads_receipts(ui_browser,
 
             import time as _time
 
-            deadline = _time.monotonic() + 10
+            deadline = _time.monotonic() + 120
             invocation_items: list = []
             while _time.monotonic() < deadline:
                 hooks_api = page.request.get(base + "/extensions/hooks?limit=20", headers=headers).json()

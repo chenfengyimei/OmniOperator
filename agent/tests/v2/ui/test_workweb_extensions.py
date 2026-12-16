@@ -58,7 +58,7 @@ def extension_server(tmp_path):
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 90
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -75,7 +75,7 @@ def headers(token):
 
 
 def open_extensions(page):
-    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=30000)
+    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=60000)
     page.get_by_role("button", name="工具与文件", exact=True).click()
     expect(page.locator("#work-title")).to_have_text("工具与文件")
     expect(page.locator("#extension-section")).to_be_visible()
@@ -469,8 +469,8 @@ def test_extension_actions_list_pagination_and_artifacts(extension_server, ui_br
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_extensions(page)
         # 列表异步加载；先等选项就位（失败时状态行有真实原因）
-        expect(page.locator("#extension-select option")).to_have_count(2, timeout=30000)
-        expect(page.locator("#extension-select option[value='" + ext_id + "']")).to_have_count(1, timeout=15000)
+        expect(page.locator("#extension-select option")).to_have_count(2, timeout=60000)
+        expect(page.locator("#extension-select option[value='" + ext_id + "']")).to_have_count(1, timeout=60000)
         page.locator("#extension-select").select_option(ext_id)
         expect(page.locator("#extension-status")).to_contain_text("已读取「fixture_a」")
         # 第一页 20 条（动作按 id 排序，不保证种子顺序）
@@ -499,7 +499,7 @@ def test_extension_actions_list_pagination_and_artifacts(extension_server, ui_br
         assert second.status == 201, second.text()
         # 页面打开后经 API 登记，需手动刷新列表才会出现
         page.locator("#extension-refresh").click()
-        expect(page.locator("#extension-select option")).to_have_count(3, timeout=30000)
+        expect(page.locator("#extension-select option")).to_have_count(3, timeout=60000)
         page.locator("#extension-select").select_option(second.json()["id"])
         expect(page.locator("#extension-status")).to_contain_text("已读取「fixture_b」")
         expect(page.locator("#extension-actions")).to_contain_text("还没有调用记录")

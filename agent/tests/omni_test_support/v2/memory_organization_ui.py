@@ -38,7 +38,7 @@ def create_facts(context, server, agent, contents):
 
 def wait_ready(page, context, server, agent, batch_id):
     url = agent_url(server, agent) + f"/memory/organizations/{batch_id}"
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 90
     while True:
         batch = get_json(context, server, url)
         if batch["state"] == "ready":

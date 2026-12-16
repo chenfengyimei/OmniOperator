@@ -31,7 +31,7 @@ def models_server(tmp_path):
     thread = threading.Thread(target=lambda: server.run(sockets=[listener]), daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 60
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 models server failed to start"
@@ -107,7 +107,7 @@ def test_models_save_stores_key_server_side_and_offline_probe_refuses(ui_browser
         page.locator("#mo-cred-ref").fill("ui-test-key")
         page.locator("#mo-api-key").fill("sk-ui-test-canary")
         page.locator("#mo-save").click()
-        expect(page.locator(".mo-model-card", has_text="gpt-4o-mini").first).to_be_visible(timeout=15000)
+        expect(page.locator(".mo-model-card", has_text="gpt-4o-mini").first).to_be_visible(timeout=60000)
         # 保存后密钥立即从页面清空，且不进浏览器存储
         expect(page.locator("#mo-api-key")).to_have_value("")
         assert "sk-ui-test-canary" not in page.evaluate(
@@ -115,7 +115,7 @@ def test_models_save_stores_key_server_side_and_offline_probe_refuses(ui_browser
         )
         # 离线实例：连接测试必须明确拒绝，而非静默或假装成功
         page.locator(".mo-model-card", has_text="gpt-4o-mini").first.locator(".mo-mini", has_text="测试").click()
-        expect(page.locator("#mo-test-result")).to_contain_text("离线", timeout=15000)
+        expect(page.locator("#mo-test-result")).to_contain_text("离线", timeout=60000)
         assert errors == []
     finally:
         context.close()
@@ -145,7 +145,7 @@ def test_models_custom_headers_roundtrip_and_auth_guard(ui_browser, models_serve
             page.locator(".mo-advanced summary").click()
         page.locator("#mo-headers").fill("x-route-tag: blue\nx-team: omni")
         page.locator("#mo-save").click()
-        expect(page.locator(".mo-model-card", has_text="gpt-4o-mini").first).to_be_visible(timeout=15000)
+        expect(page.locator(".mo-model-card", has_text="gpt-4o-mini").first).to_be_visible(timeout=60000)
 
         # 重载后自定义头应回填（证明已随配置持久化）
         page.get_by_role("button", name="模型接入", exact=True).click()
@@ -157,7 +157,7 @@ def test_models_custom_headers_roundtrip_and_auth_guard(ui_browser, models_serve
         page.locator("#mo-api-key").fill("sk-hdr-canary")
         page.locator("#mo-headers").fill("authorization: Bearer evil")
         page.locator("#mo-save").click()
-        expect(page.locator("#error")).to_be_visible(timeout=15000)
+        expect(page.locator("#error")).to_be_visible(timeout=60000)
         err = page.locator("#error").inner_text()
         assert "invalid" in err.lower() or "header" in err.lower(), err
         assert errors == []

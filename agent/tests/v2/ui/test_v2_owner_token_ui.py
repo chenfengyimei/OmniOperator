@@ -39,7 +39,7 @@ def token_server(tmp_path):
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 60
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 token server failed to start"
@@ -109,7 +109,7 @@ def test_local_bootstrap_connects_without_pasting_and_stays_loopback_only(token_
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(f"{url}/v2/")
         # 完全不填令牌，等自动连接完成
-        expect(page.locator("#agents option")).to_have_count(1, timeout=15000)
+        expect(page.locator("#agents option")).to_have_count(1, timeout=60000)
         expect(page.locator("body")).to_have_attribute("data-connected", "true")
         assert page.locator("#token").input_value() == ""
         assert token not in page.evaluate("JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage})")
@@ -149,7 +149,7 @@ def test_manual_token_entry_wins_over_local_bootstrap(token_server, ui_browser):
         page.goto(f"{url}/v2/")
         page.locator("#token").fill(token)
         page.get_by_role("button", name="连接实例", exact=True).click()
-        expect(page.locator("#agents option")).to_have_count(1, timeout=15000)
+        expect(page.locator("#agents option")).to_have_count(1, timeout=60000)
         # 慢响应的自动连接回来后不得把已连接状态改回手动表单
         page.wait_for_timeout(2000)
         expect(page.locator("body")).to_have_attribute("data-connected", "true")

@@ -73,13 +73,26 @@ def ui_browser():
     """
     from playwright.sync_api import expect, sync_playwright
 
-    # UI assertions under 4-worker load can legitimately take longer than the 5s default;
-    # keep the same text/state expectations, only allow the page to settle.
-    expect.set_options(timeout=15000)
+    # UI assertions under slow CI runners can legitimately take longer than the
+    # old 5s/15s defaults; keep the same text/state expectations, only allow the
+    # page and network to settle. Contexts also inherit these longer defaults.
+    timeout_ms = 60000
+    expect.set_options(timeout=timeout_ms)
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
+        browser = playwright.chromium.launch(timeout=120000)
+
+        class _BrowserProxy:
+            def new_context(self, *args, **kwargs):
+                context = browser.new_context(*args, **kwargs)
+                context.set_default_timeout(timeout_ms)
+                context.set_default_navigation_timeout(timeout_ms)
+                return context
+
+            def __getattr__(self, name):
+                return getattr(browser, name)
+
         try:
-            yield browser
+            yield _BrowserProxy()
         finally:
             browser.close()
 

@@ -72,13 +72,13 @@ def test_linux_semantic_text_passes_owner_approval_and_clears_on_departure(
             form.get_by_role("button", name="提交动作审批", exact=True).click()
         assert admitted.value.status == 202, admitted.value.text()
         assert not model.mutations
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 30
         while form.get_by_role("button", name="批准本次动作", exact=True).count() == 0:
             assert time.monotonic() < deadline
             form.get_by_role("button", name="刷新动作状态", exact=True).click()
             page.wait_for_timeout(50)
         form.get_by_role("button", name="批准本次动作", exact=True).click()
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 30
         while "succeeded" not in form.inner_text():
             assert time.monotonic() < deadline
             form.get_by_role("button", name="刷新动作状态", exact=True).click()

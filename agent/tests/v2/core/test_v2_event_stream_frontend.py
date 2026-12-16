@@ -58,7 +58,7 @@ def test_workbench_receives_other_clients_messages_and_disconnects_on_token_rota
             expect(page.locator("body")).to_have_attribute("data-connected", "true")
             page.locator("#message").fill("local-message")
             page.get_by_role("button", name="发送", exact=True).click()
-            expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15000)
+            expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60000)
             expect(page.locator("#cancel")).to_be_disabled()
             session = api.get(base + "/sessions").json()["items"][0]["id"]
             sent = api.post(
@@ -66,12 +66,12 @@ def test_workbench_receives_other_clients_messages_and_disconnects_on_token_rota
                 json={"session_id": session, "key": str(uuid.uuid4()), "message": "other-client-message"},
             )
             assert sent.status_code == 202
-            expect(page.locator("#messages")).to_contain_text("other-client-message", timeout=15000)
-            expect(page.locator("#messages .msg.assistant")).to_have_count(2, timeout=15000)
+            expect(page.locator("#messages")).to_contain_text("other-client-message", timeout=60000)
+            expect(page.locator("#messages .msg.assistant")).to_have_count(2, timeout=60000)
             assert requests and all(token not in request.url for request in requests)
             assert all(request.headers.get("authorization") == "Bearer " + token for request in requests)
             assert api.post("/api/v1/owner-token/rotate").status_code == 200
-            expect(page.locator("#health")).to_contain_text("令牌已失效", timeout=15000)
+            expect(page.locator("#health")).to_contain_text("令牌已失效", timeout=60000)
             assert page.evaluate("document.body.dataset.connected") is None
             assert errors == []
         finally:

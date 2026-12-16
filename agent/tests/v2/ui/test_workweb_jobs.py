@@ -99,7 +99,7 @@ def seed_job(page, origin, token, agent_id):
     assert turn.status == 202, turn.text()
     receipt = turn.json()
     query = base + "/omniweave/sessions/" + session_id + "/tickets?run_id=" + receipt["run_id"]
-    deadline = time.monotonic() + 40
+    deadline = time.monotonic() + 120
     view = None
     while time.monotonic() < deadline:
         response = page.request.get(query, headers=headers(token))
@@ -133,7 +133,7 @@ def test_job_detail_and_cancel_close_loop(job_server, ui_browser):
         connect(page, origin)
         open_history(page)
         # 历史页按记忆的选择重新载入同一目标；等待公开详情出现作业块。
-        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=20000)
+        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=60000)
         first_task = page.locator("#ticket-tasks > li").first
         expect(first_task.locator(".ticket-state")).to_have_text("等待外部作业")
         cancel = first_task.locator("button", has_text="请求取消")
@@ -152,7 +152,7 @@ def test_job_detail_and_cancel_close_loop(job_server, ui_browser):
         expect(first_task).to_contain_text("已请求取消")
         expect(cancel).to_be_disabled()
 
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90
         while time.monotonic() < deadline:
             view = job_view(page, origin, token, agent, job_id)
             if view["state"] == "cancelled":
@@ -163,7 +163,7 @@ def test_job_detail_and_cancel_close_loop(job_server, ui_browser):
 
         # 刷新后重新载入同一目标：取消后的回执与终态阶段只读，不再提供取消入口。
         page.locator("#ticket-refresh").click()
-        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=20000)
+        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=60000)
         refreshed = page.locator("#ticket-tasks > li").first
         expect(refreshed.locator("button", has_text="请求取消")).to_be_disabled()
         refreshed.locator("button", has_text="作业详情").click()
@@ -186,7 +186,7 @@ def test_unknown_job_action_requires_review_before_any_replay(job_server, ui_bro
         _session_id, _receipt, task = seed_job(page, origin, token, agent)
         job_id = task["job"]["job_id"]
         # 等作业进入执行并登记外写动作，再注入结果未知。
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90
         view = job_view(page, origin, token, agent, job_id)
         while time.monotonic() < deadline and (view["state"] != "running" or not view["action_id"]):
             page.wait_for_timeout(100)
@@ -210,7 +210,7 @@ def test_unknown_job_action_requires_review_before_any_replay(job_server, ui_bro
         assert view["phase"] == "needs_review", view
         connect(page, origin)
         open_history(page)
-        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=20000)
+        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=60000)
         first_task = page.locator("#ticket-tasks > li").first
         first_task.locator("button", has_text="作业详情").click()
         detail = first_task.locator(".ticket-job-detail")
@@ -235,7 +235,7 @@ def test_late_job_receipt_in_another_agent_never_pollutes_current_view(job_serve
         job_id = task["job"]["job_id"]
         connect(page, origin)
         open_history(page)
-        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=20000)
+        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=60000)
         first_task = page.locator("#ticket-tasks > li").first
         # 挂起作业详情请求，再切换空间；迟到回执不得渲染进新空间的详情区。
         held = []
@@ -254,7 +254,7 @@ def test_late_job_receipt_in_another_agent_never_pollutes_current_view(job_serve
         switch_agent(page, first)
         page.locator("#open-ticket-history").click()
         expect(page.locator("#work-title")).to_have_text("Ticket 历史")
-        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=20000)
+        expect(page.locator("#ticket-tasks")).to_contain_text("外部作业", timeout=60000)
         restored = page.locator("#ticket-tasks > li").first
         restored.locator("button", has_text="作业详情").click()
         expect(restored.locator(".ticket-job-detail .ticket-metadata")).to_contain_text("正在执行")

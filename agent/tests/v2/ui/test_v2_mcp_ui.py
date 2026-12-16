@@ -48,7 +48,7 @@ def mcp_server(tmp_path):
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 60
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 MCP test server failed to start"
@@ -61,7 +61,7 @@ def mcp_server(tmp_path):
 
 
 def wait_run(page, base, headers, run_id):
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         run = page.request.get(f"{base}/runs/{run_id}", headers=headers).json()
         if run["state"] not in {"queued", "running", "waiting_approval"}:

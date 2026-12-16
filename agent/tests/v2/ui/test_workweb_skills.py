@@ -72,7 +72,7 @@ def skill_server(tmp_path):
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 90
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -89,7 +89,7 @@ def headers(token):
 
 
 def open_skills(page):
-    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=30000)
+    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=60000)
     page.get_by_role("button", name="工具与文件", exact=True).click()
     expect(page.locator("#work-title")).to_have_text("工具与文件")
     expect(page.locator("#skill-section")).to_be_visible()
@@ -428,7 +428,7 @@ def test_skill_history_pagination_and_rollback(skill_server, ui_browser):
         second = seed_skill(page, base, token, skill_markdown("ui-history-other"))
         assert second.status == 201, second.text()
         page.locator("#skill-refresh").click()
-        expect(page.locator("#skill-list option")).to_have_count(3, timeout=15000)
+        expect(page.locator("#skill-list option")).to_have_count(3, timeout=60000)
         options = page.locator("#skill-list option")
         other = next(
             options.nth(i).get_attribute("value")

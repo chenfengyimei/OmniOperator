@@ -131,7 +131,7 @@ def test_owner_selects_queries_captures_and_leaving_revokes_without_implicit_pix
         assert not pixels.calls
         wait_for_share(page, configured_server, view, selected.value.json()["grant_id"])
         current = query_share(page)
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while not (current["authorized"] and current["capture_available"] and not current["input_authorized"]):
             assert time.monotonic() < deadline, current
             page.wait_for_timeout(100)

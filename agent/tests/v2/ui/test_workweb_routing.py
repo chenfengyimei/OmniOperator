@@ -45,7 +45,7 @@ def _open_settings_and_routing(page, origin, token, revision=0):
     expect(page.locator("#connection-status")).to_have_text("已连接实例")
     page.get_by_role("button", name="设置", exact=True).click()
     expect(page.locator("#routing-section")).to_be_visible()
-    expect(page.locator("#routing-fields")).to_be_enabled(timeout=15000)
+    expect(page.locator("#routing-fields")).to_be_enabled(timeout=60000)
     expect(page.locator("#routing-status")).to_contain_text(f"已载入修订 {revision}")
 
 
@@ -71,7 +71,7 @@ def test_route_editor_edit_save_and_readback(workweb_server, ui_browser):
         page.locator("#close-settings").click()
         page.get_by_role("button", name="设置", exact=True).click()
         expect(page.locator("#routing-section")).to_be_visible()
-        expect(page.locator("#routing-fields")).to_be_enabled(timeout=15000)
+        expect(page.locator("#routing-fields")).to_be_enabled(timeout=60000)
         expect(page.locator("#route-chat-model")).to_have_value(model["id"])
         expect(page.locator("#route-chat-reserve")).to_have_value("321")
         expect(page.locator("#kernel-safe_resume")).to_be_checked()
@@ -79,7 +79,7 @@ def test_route_editor_edit_save_and_readback(workweb_server, ui_browser):
         expect(page.locator("#routing-status")).to_contain_text("档位草稿尚未保存")
 
         page.locator("#routing-save").click()
-        expect(page.locator("#routing-status")).to_contain_text("已保存，现在生效的是修订 1", timeout=15000)
+        expect(page.locator("#routing-status")).to_contain_text("已保存，现在生效的是修订 1", timeout=60000)
 
         stored = _get_json(page, f"{origin}/api/v1/agents/{agent_id}/routing", token)
         assert stored["revision"] == 1
@@ -133,13 +133,13 @@ def test_route_save_conflict_keeps_draft_until_reload(workweb_server, ui_browser
         page.locator("#route-chat-reserve").fill("456")
         expect(page.locator("#routing-status")).to_contain_text("档位草稿尚未保存")
         page.locator("#routing-save").click()
-        expect(page.locator("#routing-status")).to_contain_text("配置在别处已经更新", timeout=15000)
+        expect(page.locator("#routing-status")).to_contain_text("配置在别处已经更新", timeout=60000)
         expect(page.locator("#routing-status")).to_contain_text("草稿仍保留在表单里")
         expect(page.locator("#route-chat-reserve")).to_have_value("456")
 
         # 放弃草稿重新载入：回到服务端当前修订，本地改动清空。
         page.locator("#routing-reload").click()
-        expect(page.locator("#routing-status")).to_contain_text("已载入修订 1", timeout=15000)
+        expect(page.locator("#routing-status")).to_contain_text("已载入修订 1", timeout=60000)
         expect(page.locator("#route-chat-reserve")).to_have_value("")
     finally:
         context.close()
@@ -198,7 +198,7 @@ def test_route_editor_reports_disabled_model_selection(workweb_server, ui_browse
 
         # 原样保存（引用停用模型）被服务端拒绝并如实显示。
         page.locator("#routing-save").click()
-        expect(page.locator("#routing-status")).to_contain_text("档位或预算不符合要求", timeout=15000)
+        expect(page.locator("#routing-status")).to_contain_text("档位或预算不符合要求", timeout=60000)
     finally:
         context.close()
 

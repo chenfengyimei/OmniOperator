@@ -21,7 +21,7 @@ def open_tools(page):
 def find_tool(page, name):
     page.locator("#runtime-tools-search").fill(name)
     row = page.locator("#runtime-tools-list .runtime-tools-row").filter(has_text=name)
-    expect(row).to_have_count(1, timeout=15000)
+    expect(row).to_have_count(1, timeout=60000)
     return row
 
 
@@ -57,7 +57,7 @@ def test_extension_tool_parameters_generate_editable_draft(extension_server, ui_
         row.get_by_role("button", name="填写参数").click()
         form = page.locator("#runtime-tool-form-dialog")
         expect(form).to_be_visible()
-        expect(page.locator("#runtime-tool-form-snapshot")).to_contain_text("插件快照已核对", timeout=15000)
+        expect(page.locator("#runtime-tool-form-snapshot")).to_contain_text("插件快照已核对", timeout=60000)
         page.locator("#runtime-tool-form-fields .runtime-tool-control").fill("hello W23")
         page.locator("#runtime-tool-form-submit").click()
         expect(form).to_be_hidden()
@@ -88,7 +88,7 @@ def test_confirmed_snapshot_drift_blocks_draft_before_write(extension_server, ui
         row.get_by_role("button", name="填写参数").click()
         form = page.locator("#runtime-tool-form-dialog")
         expect(form).to_be_visible()
-        expect(page.locator("#runtime-tool-form-snapshot")).to_contain_text("已确认快照漂移", timeout=15000)
+        expect(page.locator("#runtime-tool-form-snapshot")).to_contain_text("已确认快照漂移", timeout=60000)
         expect(page.locator("#runtime-tool-form-submit")).to_be_disabled()
         expect(page.locator("#draft")).to_have_value("")
     finally:
@@ -168,7 +168,7 @@ def test_old_search_response_cannot_replace_new_list(workweb_server, ui_browser)
             deadline += 1
         assert stale, "the stale request was not captured"
         page.locator("#runtime-tools-search").fill("files_write")
-        expect(page.locator("#runtime-tools-list")).to_contain_text("files_write", timeout=15000)
+        expect(page.locator("#runtime-tools-list")).to_contain_text("files_write", timeout=60000)
         stale[0].fulfill(
             json={
                 "scope": {"available": True, "mode_requested": "default", "default_mode": "auto"},

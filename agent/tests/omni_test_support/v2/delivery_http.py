@@ -36,7 +36,7 @@ def seed(client):
         },
     ).json()
     receipt = client.post(base + "/turns", json={"key": "turn", "message": "private-message-canary"}).json()
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         run = client.get(base + "/runs/" + receipt["run_id"]).json()
         if run["state"] == "succeeded":

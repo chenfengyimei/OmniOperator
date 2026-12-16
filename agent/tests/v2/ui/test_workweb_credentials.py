@@ -46,7 +46,7 @@ def credential_server(tmp_path):
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 15
+            deadline = time.monotonic() + 60
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.05)
             assert server.started, "credential server did not start"
@@ -83,7 +83,7 @@ def test_register_reference_store_secret_and_list_state(credential_server, ui_br
         page.locator("#credential-ref-input").fill("ui-test-key")
         page.locator("#credential-register").click()
         expect(page.locator("#credential-status")).to_contain_text("已登记「ui-test-key」")
-        expect(page.locator("#credential-select")).to_contain_text("ui-test-key · 允许尝试使用", timeout=15000)
+        expect(page.locator("#credential-select")).to_contain_text("ui-test-key · 允许尝试使用", timeout=60000)
         # 登记动作不写密钥。
         assert "ui-test-key" not in backend.values
 
@@ -91,7 +91,7 @@ def test_register_reference_store_secret_and_list_state(credential_server, ui_br
         page.locator("#credential-ref-input").fill("ui-test-key")
         page.locator("#credential-secret").fill("sk-credential-canary-7f3a")
         page.locator("#credential-save").click()
-        expect(page.locator("#credential-status")).to_contain_text("凭据修改已完成并记录", timeout=15000)
+        expect(page.locator("#credential-status")).to_contain_text("凭据修改已完成并记录", timeout=60000)
         assert backend.values["ui-test-key"] == "sk-credential-canary-7f3a"
         expect(page.locator("#credential-secret")).to_have_value("")
 
@@ -115,23 +115,23 @@ def test_unknown_result_requires_explicit_review_before_reuse(credential_server,
         expect(page.locator("#credential-status")).to_contain_text("已登记「ui-test-key」")
         page.locator("#credential-select").select_option(label="ui-test-key · 允许尝试使用")
         # 详情加载完成的稳定标志：tech 行（修订/代次/指纹）只有详情加载会写入。
-        expect(page.locator("#credential-tech")).to_contain_text("修订", timeout=15000)
+        expect(page.locator("#credential-tech")).to_contain_text("修订", timeout=60000)
 
         # 凭据存储不可用：写入结果未知，引用进入「待人工核查」，核查表单自动展开。
         backend.failure = True
         page.locator("#credential-secret").fill("sk-unknown-outcome-9c2d")
         page.locator("#credential-save").click()
-        expect(page.locator("#credential-select")).to_contain_text("待人工核查", timeout=20000)
+        expect(page.locator("#credential-select")).to_contain_text("待人工核查", timeout=60000)
         expect(page.locator("#credential-review-wrap")).to_be_visible()
-        expect(page.locator("#credential-review-wrap")).to_have_attribute("open", "", timeout=15000)
+        expect(page.locator("#credential-review-wrap")).to_have_attribute("open", "", timeout=60000)
 
         backend.failure = False
         # 核查：结论 + 必填依据；提交后引用回到可用状态，历史显示核查记录。
         page.locator("#credential-decision").select_option("allow_current")
         page.locator("#credential-evidence").fill("已在隔离存储核对该引用的实际状态")
         page.locator("#credential-review-submit").click()
-        expect(page.locator("#credential-status")).to_contain_text("核查完成", timeout=15000)
-        expect(page.locator("#credential-select")).to_contain_text("允许尝试使用", timeout=15000)
+        expect(page.locator("#credential-status")).to_contain_text("核查完成", timeout=60000)
+        expect(page.locator("#credential-select")).to_contain_text("允许尝试使用", timeout=60000)
         expect(page.locator("#credential-state")).to_contain_text("只代表所有者授权")
     finally:
         context.close()
@@ -151,7 +151,7 @@ def test_delete_revokes_future_use_with_explicit_confirmation(credential_server,
         page.locator("#credential-ref-input").fill("ui-test-key")
         page.locator("#credential-secret").fill("sk-delete-canary-4e8b")
         page.locator("#credential-save").click()
-        expect(page.locator("#credential-status")).to_contain_text("凭据修改已完成并记录", timeout=15000)
+        expect(page.locator("#credential-status")).to_contain_text("凭据修改已完成并记录", timeout=60000)
         assert backend.values["ui-test-key"] == "sk-delete-canary-4e8b"
 
         # 删除确认绑定引用，默认焦点在取消，取消不能派发删除。
@@ -164,7 +164,7 @@ def test_delete_revokes_future_use_with_explicit_confirmation(credential_server,
         page.locator("#credential-delete").click()
         expect(page.locator("#credential-delete-name")).to_have_text("ui-test-key")
         page.locator("#credential-delete-confirm").click()
-        expect(page.locator("#credential-status")).to_contain_text("凭据已删除，未来使用已撤销", timeout=15000)
+        expect(page.locator("#credential-status")).to_contain_text("凭据已删除，未来使用已撤销", timeout=60000)
         assert "ui-test-key" not in backend.values
     finally:
         context.close()

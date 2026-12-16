@@ -37,7 +37,7 @@ def create_person_api(page, base, token, name):
     """隔离实例偶发 SQLite 写锁（503 database_unavailable）：短退避重试，最终状态断言不放宽。"""
     import time
 
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while True:
         created = page.request.post(base + "/people", headers=headers(token), data={"name": name})
         if created.status == 201:

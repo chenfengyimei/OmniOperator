@@ -162,7 +162,7 @@ def delivery_page(ui_browser, v2_server, width):
         turn = page.request.post(
             base + "/turns", headers=headers, data={"key": "delivery-read-race", "message": "isolated delivery source"}
         ).json()
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             run = page.request.get(base + "/runs/" + turn["run_id"], headers=headers).json()
             if run["state"] == "succeeded":

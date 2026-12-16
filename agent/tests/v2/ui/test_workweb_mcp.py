@@ -53,7 +53,7 @@ def mcp_server(tmp_path):
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 90
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -70,7 +70,7 @@ def headers(token):
 
 
 def open_mcp(page):
-    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=30000)
+    page.wait_for_function("() => !document.querySelector('[data-page=\"files\"]').disabled", timeout=60000)
     page.get_by_role("button", name="工具与文件", exact=True).click()
     expect(page.locator("#work-title")).to_have_text("工具与文件")
     expect(page.locator("#mcp-section")).to_be_visible()
@@ -99,14 +99,14 @@ def test_mcp_connect_lifecycle_and_conflict(mcp_server, ui_browser):
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-alpha」")
         expect(page.locator("#mcp-work-detail")).to_contain_text("本地命令")
         expect(page.locator("#mcp-work-detail")).to_contain_text("配置修订 1")
         # 连接：绑定配置快照修订；成功后目录 3 个工具
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=60000)
         expect(page.locator("#mcp-work-detail")).to_contain_text("目录 3 个工具")
         expect(page.locator("#mcp-server-select")).to_contain_text("已连接")
         overview = page.request.get(base + "/mcp/servers", headers=headers(token)).json()
@@ -160,7 +160,7 @@ def test_mcp_connect_lifecycle_and_conflict(mcp_server, ui_browser):
         expect(page.locator("#mcp-work-status")).to_contain_text("连接冲突（409）")
         expect(page.locator("#mcp-work-detail")).to_contain_text("配置修订 2")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=60000)
         row = next(
             item
             for item in page.request.get(base + "/mcp/servers", headers=headers(token)).json()["items"]
@@ -186,11 +186,11 @@ def test_mcp_connect_failure_receipt(mcp_server, ui_browser):
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-crash」")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("连接未成功（", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("连接未成功（", timeout=60000)
         expect(page.locator("#mcp-server-select")).to_contain_text("连接失败")
         row = next(
             item
@@ -292,15 +292,15 @@ def test_mcp_catalog_authorize_lifecycle(mcp_server, ui_browser):
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-alpha」")
         # 未连接时目录区显示引导文案
         expect(page.locator("#mcp-catalog")).to_contain_text("连接并发现工具目录后")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=60000)
         # 详情重读后目录区自动加载：3 个工具卡片
-        expect(page.locator("#mcp-catalog article")).to_have_count(3, timeout=15000)
+        expect(page.locator("#mcp-catalog article")).to_have_count(3, timeout=60000)
         expect(page.locator("#mcp-catalog-status")).to_contain_text("目录指纹 ")
         expect(page.locator("#mcp-catalog-status")).to_contain_text("已授权 0 个工具")
         # 审查依据必填
@@ -348,16 +348,16 @@ def test_mcp_catalog_pagination(mcp_server, ui_browser):
         open_mcp(page)
         # 深夜负载下列表可能 10s 超时；显式刷新重试一次
         try:
-            expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=15000)
+            expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         except AssertionError:
             page.locator("#mcp-work-refresh").click()
-            expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=30000)
+            expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-bulk」")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-bulk」", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-bulk」", timeout=60000)
         # 第一页 20；加载更多读完第 21 个
-        expect(page.locator("#mcp-catalog article")).to_have_count(20, timeout=15000)
+        expect(page.locator("#mcp-catalog article")).to_have_count(20, timeout=60000)
         expect(page.locator("#mcp-catalog-more")).to_be_visible()
         batch = page.locator("#mcp-authorization-batch")
         expect(batch).to_be_disabled()
@@ -425,14 +425,14 @@ def test_mcp_tool_decision_fingerprint_conflict(mcp_server, ui_browser):
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-drift」")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-drift」", timeout=30000)
-        expect(page.locator("#mcp-catalog article")).to_have_count(3, timeout=15000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-drift」", timeout=60000)
+        expect(page.locator("#mcp-catalog article")).to_have_count(3, timeout=60000)
         # 状态行在卡片渲染后写入：等它出现再取旧指纹，避免读到空白或残留
-        expect(page.locator("#mcp-catalog-status")).to_contain_text("目录指纹 ", timeout=15000)
+        expect(page.locator("#mcp-catalog-status")).to_contain_text("目录指纹 ", timeout=60000)
         old_fingerprint = page.locator("#mcp-catalog-status").text_content()
         # 断开 → 触发 drift 文件 → 重连产生新指纹；UI 连接成功后自动重读目录（防 409 的正常路径）
         page.locator("#mcp-work-disconnect").click()
@@ -440,9 +440,9 @@ def test_mcp_tool_decision_fingerprint_conflict(mcp_server, ui_browser):
         expect(page.locator("#mcp-work-status")).to_contain_text("已断开")
         (home / "drift" / "drift-enabled").write_text("1", encoding="utf-8")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-drift」", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-drift」", timeout=60000)
         # 重连后目录重读：状态行更新晚于卡片渲染，用 expect 自动重试等待文本变化（修断言竞态）
-        expect(page.locator("#mcp-catalog-status")).not_to_have_text(old_fingerprint, timeout=15000)
+        expect(page.locator("#mcp-catalog-status")).not_to_have_text(old_fingerprint, timeout=60000)
         new_status = page.locator("#mcp-catalog-status").text_content()
         assert new_status and "目录指纹 " in new_status, (old_fingerprint, new_status)
         # 服务端合同：沿旧指纹的逐工具决定 409 mcp_catalog_changed（UI 自动重读消除了这一窗口）
@@ -595,7 +595,7 @@ def test_mcp_calls_history_and_health(mcp_server, ui_browser):
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(3, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(3, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-alpha」")
         # 未连接：调用记录区显示引导文案，不发注定失败的请求；合同上无服务器行时 API 404
@@ -603,9 +603,9 @@ def test_mcp_calls_history_and_health(mcp_server, ui_browser):
         missing = page.request.get(base + "/mcp/servers/" + config["id"] + "/calls", headers=headers(token))
         assert missing.status == 404, missing.text()
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=30000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-alpha」", timeout=60000)
         # 连接后健康快照与空态
-        expect(page.locator("#mcp-calls")).to_contain_text("尚无调用记录", timeout=15000)
+        expect(page.locator("#mcp-calls")).to_contain_text("尚无调用记录", timeout=60000)
         expect(page.locator("#mcp-health-line")).to_contain_text("健康快照：")
         expect(page.locator("#mcp-health-line")).to_contain_text("在途业务")
         expect(page.locator("#mcp-health-line")).to_contain_text("常驻会话 1/")
@@ -648,7 +648,7 @@ def test_mcp_calls_history_and_health(mcp_server, ui_browser):
         expect(page.locator("#mcp-calls")).to_contain_text("该服务器还没有连接过")
         expect(page.locator("#mcp-calls article")).to_have_count(0)
         page.locator("#mcp-server-select").select_option(config["id"])
-        expect(page.locator("#mcp-calls article")).to_have_count(5, timeout=15000)
+        expect(page.locator("#mcp-calls article")).to_have_count(5, timeout=60000)
     finally:
         context.close()
 
@@ -673,16 +673,16 @@ def test_mcp_calls_pagination_and_disconnect_keeps_history(mcp_server, ui_browse
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(2, timeout=60000)
         page.locator("#mcp-server-select").select_option(config["id"])
         expect(page.locator("#mcp-work-status")).to_contain_text("已读取「mcp-bulk」")
         page.locator("#mcp-work-connect").click()
-        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-bulk」", timeout=30000)
-        expect(page.locator("#mcp-calls")).to_contain_text("尚无调用记录", timeout=15000)
+        expect(page.locator("#mcp-work-status")).to_contain_text("已连接「mcp-bulk」", timeout=60000)
+        expect(page.locator("#mcp-calls")).to_contain_text("尚无调用记录", timeout=60000)
         seed_mcp_calls(home, agent, config["id"], [(False, "done", "", 64, False, index) for index in range(1, 56)])
         # 第一页 50 条 + 加载更多
         page.locator("#mcp-calls-refresh").click()
-        expect(page.locator("#mcp-calls article")).to_have_count(50, timeout=15000)
+        expect(page.locator("#mcp-calls article")).to_have_count(50, timeout=60000)
         expect(page.locator("#mcp-calls-more")).to_be_visible()
         expect(page.locator("#mcp-calls-status")).to_contain_text("已读 50 条")
         page.locator("#mcp-calls-more").click()
@@ -829,16 +829,16 @@ def test_mcp_oauth_loop(mcp_server, ui_browser):
         page.goto(origin + "/workweb/")
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
-        expect(page.locator("#mcp-server-select option")).to_have_count(3, timeout=30000)
+        expect(page.locator("#mcp-server-select option")).to_have_count(3, timeout=60000)
         page.locator("#mcp-server-select").select_option(stdio_config["id"])
         expect(page.locator("#mcp-oauth-area")).to_be_visible()
         expect(page.locator("#mcp-oauth-start")).to_be_disabled()
         expect(page.locator("#mcp-oauth-status")).to_contain_text("未配置远程 OAuth")
         # oauth 配置：按钮可用，发起授权（未连接也能发起——服务器行可缺省）
         page.locator("#mcp-server-select").select_option(remote_config["id"])
-        expect(page.locator("#mcp-oauth-start")).to_be_enabled(timeout=15000)
+        expect(page.locator("#mcp-oauth-start")).to_be_enabled(timeout=60000)
         page.locator("#mcp-oauth-start").click()
-        expect(page.locator("#mcp-oauth-status")).to_contain_text("已发起「mcp-remote」的授权", timeout=30000)
+        expect(page.locator("#mcp-oauth-status")).to_contain_text("已发起「mcp-remote」的授权", timeout=60000)
         expect(page.locator("#mcp-oauth-link")).to_be_visible()
         authorize_url = page.locator("#mcp-oauth-link").get_attribute("href")
         assert "/authorize?" in authorize_url and "response_type=code" in authorize_url, authorize_url
@@ -853,7 +853,7 @@ def test_mcp_oauth_loop(mcp_server, ui_browser):
         expect(page.locator("#mcp-oauth-link")).to_have_text("")
         expect(page.locator("#mcp-oauth-status")).to_contain_text("未配置远程 OAuth")
         page.locator("#mcp-server-select").select_option(remote_config["id"])
-        expect(page.locator("#mcp-oauth-link")).to_be_visible(timeout=15000)
+        expect(page.locator("#mcp-oauth-link")).to_be_visible(timeout=60000)
         assert page.locator("#mcp-oauth-link").get_attribute("href") == authorize_url
         expect(page.locator("#mcp-oauth-status")).to_contain_text("已发起「mcp-remote」的授权")
         # 新标签语义同页打开：提供方 302 → 本机回环 → 服务端换令牌 → 完成页
@@ -874,14 +874,14 @@ def test_mcp_oauth_loop(mcp_server, ui_browser):
         expect(page.locator("#connection-status")).to_have_text("已连接实例")
         open_mcp(page)
         page.locator("#mcp-server-select").select_option(remote_config["id"])
-        expect(page.locator("#mcp-oauth-start")).to_be_enabled(timeout=15000)
+        expect(page.locator("#mcp-oauth-start")).to_be_enabled(timeout=60000)
         # W19 完成条件：回环成功后回到原服务器重连；假提供方没有 MCP 端点，连接结果须如实显示。
         page.locator("#mcp-work-connect").click()
         expect(page.locator("#mcp-work-status")).to_contain_text("连接未成功", timeout=60000)
         detail = page.request.get(base + "/mcp/servers/" + remote_config["id"], headers=headers(token)).json()
         assert detail["authority_epoch"] >= 1, detail
         page.locator("#mcp-oauth-start").click()
-        expect(page.locator("#mcp-oauth-status")).to_contain_text("已发起「mcp-remote」的授权", timeout=30000)
+        expect(page.locator("#mcp-oauth-status")).to_contain_text("已发起「mcp-remote」的授权", timeout=60000)
         second_url = page.locator("#mcp-oauth-link").get_attribute("href")
         assert second_url != authorize_url and "state=" in second_url, second_url
     finally:

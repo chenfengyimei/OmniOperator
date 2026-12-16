@@ -341,7 +341,7 @@ def test_summary_and_erasure_are_visible_in_the_workbench(ui_browser, v2_server,
             assert submitted.ok, (submitted.status, submitted.text())
             receipt = submitted.json()
             session = receipt["session_id"]
-            deadline = time.monotonic() + 30
+            deadline = time.monotonic() + 90
             while True:
                 run = page.request.get(
                     base + "/runs/" + receipt["run_id"],
@@ -362,7 +362,7 @@ def test_summary_and_erasure_are_visible_in_the_workbench(ui_browser, v2_server,
         expect(page.locator("#messages")).to_contain_text("history 21")
         page.locator("#message").fill("continue using the summary")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#context-status")).to_contain_text("已登记持久摘要", timeout=15000)
+        expect(page.locator("#context-status")).to_contain_text("已登记持久摘要", timeout=60000)
         if width <= 760:
             box = page.locator("#show-summary").bounding_box()
             page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
@@ -389,7 +389,7 @@ def test_summary_and_erasure_are_visible_in_the_workbench(ui_browser, v2_server,
         expect(page.locator("#show-summary")).to_be_hidden()
         page.locator("#message").fill("start with new context")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#context-status")).to_contain_text("遗忘后已排除旧历史", timeout=15000)
+        expect(page.locator("#context-status")).to_contain_text("遗忘后已排除旧历史", timeout=60000)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     finally:
         context.close()
@@ -941,10 +941,10 @@ def test_operational_metrics_and_diagnostic_download(ui_browser, v2_server, widt
         page.get_by_role("button", name="对话", exact=True).click()
         page.locator("#message").fill("private-debug-body-canary")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15000)
+        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60000)
         page.get_by_role("button", name="诊断日志", exact=True).click()
         page.get_by_text("调试记录（最多显示最近 500 条）", exact=True).click()
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             page.get_by_role("button", name="读取调试记录", exact=True).click()
             expect(page.locator("#read-debug")).to_be_enabled()

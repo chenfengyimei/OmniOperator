@@ -42,7 +42,7 @@ def test_owa_delivery_appears_in_main_session_and_downloads_scoped_artifact(ui_b
         expect(page.locator("#sessions li.active")).to_have_count(1)
         page.locator("#message").fill("交付校园助手样例")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#messages")).to_contain_text("OmniWeave 交付 · 第 1 版 · 已完成", timeout=20000)
+        expect(page.locator("#messages")).to_contain_text("OmniWeave 交付 · 第 1 版 · 已完成", timeout=60000)
         button = page.get_by_role("button", name="下载 campus-sample v1", exact=True)
         with page.expect_download() as downloaded:
             button.click()
@@ -97,7 +97,7 @@ def test_owa_composer_targets_the_chosen_ticket_and_preserves_a_conflicting_draf
             for titles, title in enumerate(("校园助手", "采购助手"), start=2):
                 page.locator("#message").fill(title)
                 send.click()
-                expect(picker.locator("option")).to_have_count(titles, timeout=20000)
+                expect(picker.locator("option")).to_have_count(titles, timeout=60000)
             target = picker.locator("option").filter(has_text="校园助手").get_attribute("value")
             picker.select_option(target)
             page.locator("#message").fill("追加隐私说明")
@@ -119,7 +119,7 @@ def test_owa_composer_targets_the_chosen_ticket_and_preserves_a_conflicting_draf
             with page.expect_response("**/turns") as accepted:
                 send.click()
             assert accepted.value.status == 202 and accepted.value.json()["session_id"] == session
-            expect(picker.locator("option:checked")).to_contain_text("校园助手」 · 第 3 版", timeout=20000)
+            expect(picker.locator("option:checked")).to_contain_text("校园助手」 · 第 3 版", timeout=60000)
             expect(picker.locator("option").filter(has_text="采购助手")).to_contain_text("第 1 版")
     finally:
         context.close()

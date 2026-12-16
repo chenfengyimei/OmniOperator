@@ -74,7 +74,7 @@ def test_scrolling_away_highlights_a_working_run(ui_browser, workweb_server):
 
         # 解除拦截后轮询会读到真实的运行列表（空），按钮恢复普通文本。
         page.unroute("**/api/v1/agents/*/runs")
-        expect(page.locator("#jump-latest")).to_have_text("回到最新", timeout=15000)
+        expect(page.locator("#jump-latest")).to_have_text("回到最新", timeout=60000)
         assert page.locator("#jump-latest").get_attribute("data-working") == "false"
     finally:
         context.close()

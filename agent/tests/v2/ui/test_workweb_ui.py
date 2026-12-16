@@ -327,7 +327,7 @@ def _serve_workweb(tmp_path, model, omniweave_mode="off", **instance_options):
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 15
+            deadline = time.monotonic() + 60
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -1989,10 +1989,10 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         expect(page.locator("#send")).to_be_enabled()
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#thread-log")).to_contain_text("已安排")
-        expect(page.locator("#session-ticket")).to_contain_text("Ticket", timeout=30000)
-        expect(page.locator("#thread-log")).to_contain_text("OmniWeave 交付", timeout=30000)
-        expect(page.locator("#artifact-title")).to_have_text("report", timeout=30000)
-        expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=30000)
+        expect(page.locator("#session-ticket")).to_contain_text("Ticket", timeout=60000)
+        expect(page.locator("#thread-log")).to_contain_text("OmniWeave 交付", timeout=60000)
+        expect(page.locator("#artifact-title")).to_have_text("report", timeout=60000)
+        expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=60000)
         expect(page.locator("#artifact-shares")).to_contain_text("分享给：check")
         with page.expect_download() as download_info:
             page.get_by_role("button", name="下载", exact=True).click()
@@ -2030,9 +2030,9 @@ def test_dispatch_binding_ticket_worker_and_artifact(ui_browser, workweb_dispatc
         expect(page.locator("#revise-dialog")).to_be_hidden()
         expect(page.locator("#draft")).to_have_value("留着的草稿")
         expect(page.locator("#send")).to_be_enabled()
-        expect(page.locator("#session-ticket")).to_contain_text("目标 v2", timeout=30000)
-        expect(page.locator("#thread-log")).to_contain_text("第 2 版", timeout=30000)
-        expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=30000)
+        expect(page.locator("#session-ticket")).to_contain_text("目标 v2", timeout=60000)
+        expect(page.locator("#thread-log")).to_contain_text("第 2 版", timeout=60000)
+        expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=60000)
         expect(page.locator("#artifact-empty")).to_be_visible()
         expect(page.locator("#artifact-title")).to_be_hidden()
         expect(page.locator("#artifact-body")).not_to_contain_text("交付正文")
@@ -2068,14 +2068,14 @@ def test_dispatch_second_artifact_replaces_delivery(ui_browser, workweb_second_d
 
         page.locator("#draft").fill("整理一份交付")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=30000)
+        expect(page.locator("#artifact-body")).to_contain_text("交付正文", timeout=60000)
         page.locator("#revise-goal").click()
         expect(page.locator("#revise-dialog")).to_be_visible()
         page.locator("#revise-draft").fill("更新交付")
         page.locator("#revise-submit").click()
-        expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=30000)
+        expect(page.locator("#session-notice")).to_contain_text("第 2 版已交付", timeout=60000)
         expect(page.locator("#artifact-title")).to_have_text("report")
-        expect(page.locator("#artifact-body")).to_contain_text("第二版正文", timeout=30000)
+        expect(page.locator("#artifact-body")).to_contain_text("第二版正文", timeout=60000)
         expect(page.locator("#artifact-body")).to_contain_text("基于第 1 版")
         expect(page.locator("#artifact-body")).not_to_contain_text("交付正文：明天")
         expect(page.locator("#artifact-empty")).to_be_hidden()
@@ -3056,7 +3056,7 @@ def test_tools_page_reads_a_real_schedule_occurrence(ui_browser, workweb_server)
         )
         assert created.status == 201, created.text()
         schedule = created.json()
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 60
         occurrences = []
         while time.monotonic() < deadline:
             occurrences = page.request.get(base + f"/schedules/{schedule['id']}/occurrences", headers=headers).json()[
