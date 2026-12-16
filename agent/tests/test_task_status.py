@@ -5,7 +5,19 @@ from pathlib import Path
 
 import pytest
 
-render = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/task_status.py"))["render_current"]
+_STATUS = runpy.run_path(str(Path(__file__).resolve().parents[1] / "scripts/task_status.py"))
+render = _STATUS["render_current"]
+
+
+def test_local_only_evidence_paths_render_as_code_not_links():
+    names = (
+        "../../output/acceptance-2026-12-09/ROUND-3-STATUS.md",
+        "output/acceptance-2026-12-09/issues.md",
+        "temp/build/x.json",
+    )
+    for name in names:
+        assert _STATUS["render_reference"](name) == f"`{name}`"
+    assert _STATUS["render_reference"]("evidence/x.json") == "[x](evidence/x.json)"
 
 
 def test_current_summary_uses_current_tasks_and_keeps_windows_acceptance_separate():

@@ -17,7 +17,7 @@ assert _spec is not None and _spec.loader is not None
 preflight_module = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(preflight_module)
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="macOS candidate preflight")
+pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="macOS candidate preflight")
 
 
 def manifest_of(directory: Path, executable: Path) -> dict:
@@ -115,7 +115,10 @@ def installation_home(tmp_path: Path, schema_version: str | None = None, wheel_s
     return home
 
 
-def test_preflight_reports_ok_facts_for_a_coherent_candidate(tmp_path):
+def test_preflight_reports_ok_facts_for_a_coherent_candidate(tmp_path, monkeypatch):
+    # The fixed installation location is a host prerequisite; its presence is
+    # covered by the dedicated fixed-helper tests, so keep this happy path isolated.
+    monkeypatch.setattr(preflight_module, "check_fixed_helper", lambda _facts: {"status": "ok", "facts": {}})
     report = preflight_module.preflight(
         build_directory(tmp_path), None, dependency_bundle(tmp_path), installation_home(tmp_path)
     )

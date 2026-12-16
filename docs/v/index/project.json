@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "605c7de6f60d0e4ad095d2488350dfce34aae87687186265c0ce0747c2949757",
+  "source_sha256": "7e3066e072604e29cf327c749cf165656b80bdcf8dd4bad519eac74ade88c34f",
   "modules": [
     {
       "id": "v2-domain",
@@ -654,7 +654,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 89985,
+      "lines": 89986,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -33451,7 +33451,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.schema.documents",
-      "lines": 281,
+      "lines": 282,
       "imports": [
         "omni.adapters.persistence.schema.base"
       ],

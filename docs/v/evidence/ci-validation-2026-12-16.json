@@ -1,0 +1,60 @@
+{
+ "format": "omni-ci-validation-1",
+ "date": "2026-12-16",
+ "workflow": ".github/workflows/v2.yml (V2 full validation, workflow_dispatch)",
+ "head_at_analysis": "0f1259353af80df7b355481964a3135a3644e3e9",
+ "runs": [
+  {
+   "id": 49523301364,
+   "commit": "e0dbb39a07a37a24de4c516949dfb6b2964f4042",
+   "triggered_at": "2026-12-15T10:53:05Z",
+   "conclusion": "failure",
+   "jobs": {
+    "success": [
+     "performance-baseline",
+     "container-core",
+     "macos-native-build",
+     "local-vectors (ubuntu-latest)",
+     "local-vectors (windows-latest)",
+     "local-vectors (macos-latest)",
+     "local-vectors (macos-15-intel)",
+     "candidate-installation (ubuntu-latest)",
+     "candidate-installation (windows-latest)",
+     "candidate-installation (macos-latest)"
+    ],
+    "failure": [
+     "offline-kernel (ubuntu-latest)",
+     "offline-kernel (windows-latest)",
+     "offline-kernel (macos-latest)"
+    ],
+    "skipped": ["fast-lane"]
+   },
+   "offline_kernel": {
+    "ubuntu": {"failed": 18, "passed": 7061, "skipped": 4, "seconds": 7315.57},
+    "macos": {"failed": 17, "passed": 7063, "skipped": 3, "seconds": 6735.52},
+    "windows": {"failed": 16, "passed": 9632, "skipped": 27, "errors": 3, "seconds": 11830.65}
+   }
+  }
+ ],
+ "fixed_after_this_run": [
+  "schema split lost image_objects.info['object_metadata']=True; restored in schema/documents.py; image, extension migration and tool image ledger tests pass locally (12 passed) and metadata refs return to image_objects/object_id only; audited all 193 old top-level schema names present in the package",
+  "TYPE_CHECKING.md strict table synced to pyrightconfig.strict.json (553 files: removed stale schema.py/ports.py rows, added 33 split files); test_v2_typecheck_scope passes",
+  "task_status renders local-only evidence paths (../../output/..., output/, temp/) as code instead of Markdown links; link_check passes on clean checkout; regression test added",
+  "migration_lint hashes migrations after CRLF->LF normalization; baseline regenerated; local test passes and clean Windows checkout no longer reports modified migrations",
+  "CI workflow checkout steps use fetch-depth: 0 so release_consistency can resolve tag v1.0.0",
+  "macOS preflight/transport fault tests skip unless darwin (existing guard only skipped win32); macOS preflight happy path stubs the fixed helper location check; dedicated fixed-helper tests remain",
+  "earlier this cycle: test lint cleanup, POSIX port_released timeout/SO_REUSEADDR, portable ci_v2 pyright strict project, service_admin_policy Linux strict annotations, index regen"
+ ],
+ "known_remaining_before_rerun": [
+  "UI tests flaky under CI parallel browser load (agents UI, images UI, workflow summary, event stream, WorkWeb topbar)",
+  "test_peer_messages_cite_only_authorized_artifact_versions failed on macOS/Windows CI but passes locally (16.5s)",
+  "Linux portal service tests timed out on Windows (platform-specific)",
+  "Cloud rerun after the above fixes has not been executed yet; this receipt does not claim CI green"
+ ],
+ "evidence": {
+  "typecheck_doc_fix": "agent/tests/v2/core/test_v2_typecheck_scope.py 2 passed",
+  "schema_fix": "test_v2_images.py::test_image_atomic_admission_real_wire_metering_and_erasure, test_v2_extensions_migration.py (7 tests), test_v2_tool_image_ledger.py::test_tool_rows_prepare_release_and_collect: 12 passed / 36.96s; architecture 14 passed",
+  "repo_gates": "task_status, migration_lint, baseline_audit, link_check, release_consistency, ci_workflow_policy + targets: 51 passed / 37.74s",
+  "soak_final": "docs/v/evidence/v2-soak-final-2026-12-16.json (1439 samples / 86,394.49 s / 0 failed; 5.5 s short of 24h; owner_waived final receipt; report itself remaining duration_below_24h)"
+ }
+}

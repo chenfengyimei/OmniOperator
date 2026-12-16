@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`605c7de6f60d0e4ad095d2488350dfce34aae87687186265c0ce0747c2949757`。包含 65 个职责模块、955 个源码/界面文件。
+源码指纹：`7e3066e072604e29cf327c749cf165656b80bdcf8dd4bad519eac74ade88c34f`。包含 65 个职责模块、955 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -434,7 +434,7 @@
 | [agent/src/omni/adapters/persistence/schema/base.py](../../../agent/src/omni/adapters/persistence/schema/base.py) | V2 | 97 | V2 relational schema tables (split by domain); package re-exports the public surface. |
 | [agent/src/omni/adapters/persistence/schema/channels.py](../../../agent/src/omni/adapters/persistence/schema/channels.py) | V2 | 144 | V2 relational schema tables (split by domain); package re-exports the public surface. |
 | [agent/src/omni/adapters/persistence/schema/delivery.py](../../../agent/src/omni/adapters/persistence/schema/delivery.py) | V2 | 232 | V2 relational schema tables (split by domain); package re-exports the public surface. |
-| [agent/src/omni/adapters/persistence/schema/documents.py](../../../agent/src/omni/adapters/persistence/schema/documents.py) | V2 | 281 | V2 relational schema tables (split by domain); package re-exports the public surface. |
+| [agent/src/omni/adapters/persistence/schema/documents.py](../../../agent/src/omni/adapters/persistence/schema/documents.py) | V2 | 282 | V2 relational schema tables (split by domain); package re-exports the public surface. |
 | [agent/src/omni/adapters/persistence/schema/execution.py](../../../agent/src/omni/adapters/persistence/schema/execution.py) | V2 | 450 | V2 relational schema tables (split by domain); package re-exports the public surface. |
 | [agent/src/omni/adapters/persistence/schema/extensions.py](../../../agent/src/omni/adapters/persistence/schema/extensions.py) | V2 | 604 | V2 relational schema tables (split by domain); package re-exports the public surface. |
 | [agent/src/omni/adapters/persistence/schema/identity.py](../../../agent/src/omni/adapters/persistence/schema/identity.py) | V2 | 212 | V2 relational schema tables (split by domain); package re-exports the public surface. |

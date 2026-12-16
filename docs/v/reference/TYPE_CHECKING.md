@@ -2,7 +2,7 @@
 
 > **全仓严格类型尚未完成。** 本文件记录已纳入 strict 的模块、当前基线例外与推进规则；默认入口为V2（Windows离线候选），真实平台与整个V2仍待验收。
 
-当前显式清单为 522 个文件（2026-12-09 归档批加入 `adapters/workweb_assets.py`），**全部位于 V2 四层**（V2 四层共 591 文件，覆盖 522/591 = 88.3%；全源 850 文件中 522，V1 256 文件/约 4.97 万行不投入类型化，待 2.0 退场后重算）。长期目标与政策见 [ROADMAP.md](../ROADMAP.md) OPT-11.7（V2 1.2 ≥95%、1.3 100%；决策 D-02 待 owner 确认）。下方历史基线按当时的提交保留。
+当前显式清单为 553 个文件（2026-12-15 ports/schema/UoW 分包后；2026-12-09 归档批加入 `adapters/workweb_assets.py`），**全部位于 V2 四层**（V2 四层共 622 文件，覆盖 553/622 = 88.9%；全源 881 文件中 553，V1 256 文件/约 4.97 万行不投入类型化，待 2.0 退场后重算）。长期目标与政策见 [ROADMAP.md](../ROADMAP.md) OPT-11.7（V2 1.2 ≥95%、1.3 100%；D-02 已按建议记录）。下方历史基线按当时的提交保留。
 
 
 ## 1. 门禁
@@ -159,7 +159,6 @@ strict 配置显式将 `agent/src` 加入导入根，隔离源码副本也解析
 | `agent/src/omni/application/model_output.py` | 有界实时预览（TypedDict 行、authority Mapping） |
 | `agent/src/omni/application/model_calls.py` | 模型调用预检/授权/结算（显式 Record、流对象） |
 | `agent/src/omni/application/people.py` | 人物档案用例（显式 Record/类型化调用） |
-| `agent/src/omni/application/ports.py` | 应用层端口协议（显式 Record/任务/回调边界） |
 | `agent/src/omni/application/qq.py` | QQ 监听/会话授权/健康状态（有界任务、显式 Record） |
 | `agent/src/omni/application/memory_tools.py` | 记忆工具用例（UnitOfWork 回调显式类型） |
 | `agent/src/omni/application/action_review.py` | 动作复核用例（有界任务集/Record 返回显式化） |
@@ -336,7 +335,6 @@ strict 配置显式将 `agent/src` 加入导入根，隔离源码副本也解析
 | `agent/src/omni/adapters/persistence/repository.py` | 事务仓储聚合根（24 个 mixin 组装，回执显式 Record、标识/序号收窄、未纳入 mixin 局部 Any 桥接） |
 | `agent/src/omni/adapters/persistence/delivery_repository.py` | 出站权威与 FIFO 归属仓储（对齐端口 Record 契约、标识/序号/时间戳收窄、未知不重放保留） |
 | `agent/src/omni/adapters/persistence/document_repository.py` | 源修订/有界检索/派生索引仓储（对齐端口 Record、分块区间 int 收窄、查询语句显式 Select、不读文件） |
-| `agent/src/omni/adapters/persistence/schema.py` | 关系表结构定义（列/约束辅助函数显式 SchemaItem 与列泛型，DDL 不变） |
 | `agent/src/omni/adapters/persistence/android_repository.py` | 设备授权/运行访问仓储（显式 Record、跨模块聚合与设置 Any 桥接） |
 | `agent/src/omni/adapters/persistence/android_unicode_repository.py` | 输入助手配置/IME 恢复义务仓储（显式 Record、跨模块聚合 Any 桥接） |
 | `agent/src/omni/adapters/persistence/event_retention_repository.py` | 退役事件预览与裁剪仓储（对齐 Record、投影列显式 ColumnElement/Label、序号与代次 int 收窄、不删运行身份） |
@@ -602,6 +600,39 @@ strict 配置显式将 `agent/src` 加入导入根，隔离源码副本也解析
 | `agent/src/omni/adapters/som.py` | K14 SoM PNG 渲染：同尺寸叠加、仅数字入像素、确定性编码与输出上限；不做采集/发布 |
 
 | `agent/src/omni/domain/android_explore.py` | K14 explore_app 纯领域：结构 skeleton 哈希（不含文本/密码）、屏幕/动作边去重、200 屏/1000 边上限与截断 |
+| `agent/src/omni/adapters/persistence/schema/__init__.py` | V2 schema 包入口与 OBJECT/AUDIT_REFERENCES |
+| `agent/src/omni/adapters/persistence/schema/actions.py` | 动作/审批/审计域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/base.py` | 元数据命名约定、公共列与 scoped helpers |
+| `agent/src/omni/adapters/persistence/schema/channels.py` | 渠道域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/delivery.py` | 投递与预算域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/documents.py` | 文档与媒体域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/execution.py` | 执行与会话域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/extensions.py` | 扩展与技能域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/identity.py` | 身份与配置域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/memory.py` | 记忆与反思域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/owa.py` | OWA 交付域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/patches.py` | 延迟索引、追加列/约束与循环定义 |
+| `agent/src/omni/adapters/persistence/schema/platform.py` | 平台与设备域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/retention.py` | 保留与维护域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/routing.py` | 模型路由域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/schedules.py` | 调度域 schema 表声明 |
+| `agent/src/omni/adapters/persistence/schema/security.py` | 凭据与授权域 schema 表声明 |
+| `agent/src/omni/application/ports/__init__.py` | 应用端口包入口与 58 个名称再导出 |
+| `agent/src/omni/application/ports/base.py` | 共享端口类型、T/Record/MessagePage 与回调别名 |
+| `agent/src/omni/application/ports/capabilities.py` | 能力/扩展/MCP/模型流/凭据/对象端口 |
+| `agent/src/omni/application/ports/platform.py` | 终端/桌面/浏览器/隔离/Worker/配对 runner 端口 |
+| `agent/src/omni/application/ports/services.py` | 服务/发布/交换/清理/接管端口 |
+| `agent/src/omni/application/ports/uow.py` | UnitOfWork 复合协议与 DatabasePort |
+| `agent/src/omni/application/ports/uow_actions.py` | 动作/审批/审计域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_core.py` | core域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_delivery.py` | 投递与预算域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_execution.py` | 执行与会话域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_extensions.py` | 扩展与技能域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_memory.py` | 记忆与反思域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_omniweave.py` | omniweave域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_platform.py` | 平台与设备域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_retention.py` | 保留与维护域 UnitOfWork 协议 mixin |
+| `agent/src/omni/application/ports/uow_schedules.py` | 调度域 UnitOfWork 协议 mixin |
 
 `pyrightconfig.strict.json` 的 `include` 必须与本表完全一致；`agent/tests/v2/core/test_v2_typecheck_scope.py` 会双向校验。
 

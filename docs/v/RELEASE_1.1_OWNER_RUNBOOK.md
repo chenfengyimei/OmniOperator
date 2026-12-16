@@ -41,15 +41,15 @@ uv run --no-sync python scripts/ci_v2.py --windows-repository remaining --eviden
 uv run --no-sync python scripts/v2_candidate_gate.py assess --root D:\xm\omni-110-candidate --manifest "$qa\manifest.json" --output "$qa\assessment.json"
 ```
 
-## 2. 24h 采样（旧 campaign 中断，新 campaign 运行中）
+## 2. 24h 采样（新 campaign 已结束；owner waiver 已归档）
 
-隔离候选服务（本机，仍在运行）：home `D:/xm/omni-soak/home`、回环 `http://127.0.0.1:8771`、实例 `c098fc15-33c0-419b-be9c-b0cd259d3ee8`、boot `3b8b7738-48a2-4851-9b66-fa199bccc545`。
+隔离候选服务（本机，已停止）：home `D:/xm/omni-soak/home`、回环 `http://127.0.0.1:8771`、实例 `c098fc15-33c0-419b-be9c-b0cd259d3ee8`、boot `3b8b7738-48a2-4851-9b66-fa199bccc545`。
 
 - **旧 campaign**（`D:/xm/omni-soak/evidence`）：2026-12-14 19:04:33 启动，899 样本 / 53,959.7 s / `failed_samples=0` / RSS 峰值 177,975,296 B、线程 17、描述符 417；采样器于 10:03 中断，`report` 仅剩 `duration_below_24h`，**不计通过**（历史归档）。
-- **新 campaign**（`D:/xm/omni-soak/evidence-24h-2`）：2026-12-15 11:14:55 启动，同 boot/collector，60s/样本；截至 16:35 为 **318 样本/19,049.3 s/0 失败**；**所有者 2026-12-15 16:29 书面豁免 24h**（“运行超过 1 小时即可默认正常”），`soak_archive --owner-waiver` 已记录 `status=owner_waived`、`stability_gate_satisfied=true`，但 report 自身仍为 `duration_below_24h`、不标 passed。campaign 仍在运行；如需满窗可按计划续采至 2026-12-16 11:15，若中断按 ACCEPTANCE 处理。
+- **新 campaign**（`D:/xm/omni-soak/evidence-24h-2`）：2026-12-15 11:14:55 启动，同 boot/collector，60s/样本；结束时 **1439 样本/86,394.49 s/0 失败（23.998h，距 24h 差 5.5 s）**；**所有者 2026-12-15 16:29 书面豁免 24h**（“运行超过 1 小时即可默认正常”），`soak_archive --owner-waiver` 已记录 `status=owner_waived`、`stability_gate_satisfied=true`（初版 `evidence/v2-soak-owner-waiver-2026-12-15.json`，最终 `evidence/v2-soak-final-2026-12-16.json`），但 report 自身仍为 `duration_below_24h`、不标 passed。采样器已结束，隔离服务 PID 13520 已停止；如需重开按 ACCEPTANCE 归档规则处理。
 
 ```powershell
-# 完成后（或在采样进行中只读查看）
+# 结束后只读查看/归档
 uv run --no-sync python scripts/v2_soak.py report --output D:\xm\omni-soak\evidence-24h-2
 # 满 24h 且 report 通过后归档（未通过时退出 2、不写 passed 回执；见 scripts/soak_archive.py）
 uv run --no-sync python scripts/soak_archive.py --output-dir D:\xm\omni-soak\evidence-24h-2 `
@@ -79,7 +79,7 @@ uv run --no-sync python scripts/v2_soak.py run --home D:\xm\omni-soak\home --url
 ## 5. 提交前自检
 
 ```powershell
-uv run --no-sync python scripts/ci_fast.py           # 期望 ~176 项、约 95-105 秒
+uv run --no-sync python scripts/ci_fast.py           # 期望 ~177 项、约 95-105 秒
 uv run --no-sync python scripts/project_index.py --check
 uv run --no-sync python scripts/task_status.py --check
 uv run --no-sync python scripts/doc_metrics.py --check
@@ -90,7 +90,7 @@ uv run --no-sync python scripts/check_release_consistency.py
 
 ## 6. 桌面重放完成后的 1.1.0 发布执行清单（当前：所有者选择暂缓，待交互桌面/assess）
 
-**当前决定（2026-12-15）**：所有者选择**暂缓发布**，先完成交互桌面 native+remaining 与 8 项 `assess`；24h 豁免保留（`evidence/v2-soak-owner-waiver-2026-12-15.json`，318 样本/19,049 s/0 失败，`status=owner_waived`，report 仍不标 passed）；候选保持 `8c7ec4d8`。私有发布目录已补齐 `SHA256SUMS`（wheel/sdist）与 `package-evidence.json`（51 assets，`c7710e5c…`）；发布材料与缺口见 `evidence/release-1.1.0-readiness-2026-12-15.json`。**未创建 tag、未写 release 回执、未发布。**
+**当前决定（2026-12-15）**：所有者选择**暂缓发布**，先完成交互桌面 native+remaining 与 8 项 `assess`；24h 豁免保留（最终回执 `evidence/v2-soak-final-2026-12-16.json`：1439 样本/86,394.5 s/0 失败、距 24h 差 5.5 s，`status=owner_waived`，report 仍不标 passed）；采样器已结束、候选服务已停止；候选保持 `8c7ec4d8`。私有发布目录已补齐 `SHA256SUMS`（wheel/sdist）与 `package-evidence.json`（51 assets，`c7710e5c…`）；发布材料与缺口见 `evidence/release-1.1.0-readiness-2026-12-15.json`。**未创建 tag、未写 release 回执、未发布。**
 
 桌面就绪后的执行顺序：
 1. 候选 worktree `8c7ec4d8` 干净检出（已创建 `D:\xm\omni-110-candidate`，detached、git status 干净），在 owner 交互桌面跑 `scripts/ci_v2.py --windows-repository native|remaining`（保存 JUnit/退出码/环境；可将结果同步到 `temp/release/v1.1.0/segmented*` 以便预检读取）。

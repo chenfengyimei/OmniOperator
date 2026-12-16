@@ -29,7 +29,14 @@
    "failed_samples": 0,
    "report_observational_passed": false,
    "stability_gate_satisfied": true,
-   "note": "owner-written waiver; the soak report itself remains duration_below_24h and is not marked passed"
+   "note": "owner-written waiver; the soak report itself remains duration_below_24h and is not marked passed",
+   "final_receipt": "docs/v/evidence/v2-soak-final-2026-12-16.json",
+   "final_samples": 1439,
+   "final_observed_seconds": 86394.48828673363,
+   "final_failed_samples": 0,
+   "final_report_passed": false,
+   "sampler_finished": true,
+   "server_pid_13520_stopped": true
   },
   "release_scope": {
    "decision": "hold until interactive desktop replay + 8-check assess",
@@ -58,7 +65,7 @@
  },
  "gate_status": {
   "candidate_preflight": {
-   "receipt": "docs/v/evidence/candidate-1.1.0-preflight-2026-12-15.json",
+   "receipt": "docs/v/evidence/candidate-1.1.0-preflight-2026-12-16.json",
    "artifact_hashes_verified": true,
    "install_verified": true,
    "upgrade_rehearsal_passed": true,
@@ -75,7 +82,7 @@
    "native": "12 tests / 11 passed / 1 failed (capture requires owned interactive desktop fixture)"
   },
   "desktop_probe_2026_12_15": "failed: desktop_observation_unavailable / desktop_capture_unavailable (no interactive desktop); assess could not be produced",
-  "soak": "owner_waived (318 samples/19,049s/0 failures at waiver); report still false",
+  "soak": "final campaign 1439 samples / 86,394.49 s / 0 failed (5.5 s short of 24h); report observational_soak_passed=false, status owner_waived per owner-written waiver; final receipt docs/v/evidence/v2-soak-final-2026-12-16.json",
   "external_env_blocked": [
    "official 1.0.0 original artifacts (upgrade evidence currently tag-rebuilt rehearsal)",
    "real model endpoints/budget",
@@ -85,11 +92,11 @@
   ]
  },
  "next_steps_after_desktop_ready": [
-  "run candidate 8c7ec4d8 clean worktree native+remaining on an owned interactive desktop; save JUnit also under temp/release/v1.1.0/segmented and segmented-native if preflight is to read them",
-  "assemble 8-check manifest and run v2_candidate_gate.py assess --root <candidate worktree>; require 8/8 and 0 blockers",
-  "write docs/v/evidence/release-1.1.0-<date>.json (include 24h owner waiver, desktop/assess results, artifact hashes, env-blocked scope), add releases.json entry (tag v1.1.0 -> 8c7ec4d8), update CHANGELOG heading/README/STATUS",
-  "create annotated tag v1.1.0 at 8c7ec4d8; push branch and tag to Gitee then GitHub; verify check_release_consistency.py",
-  "archive/clean sampler PID 15980 and candidate server PID 13520; keep private evidence"
+  "run candidate 8c7ec4d8 clean worktree native+remaining on an owned interactive desktop; sync JUnit to temp/release/v1.1.0/segmented and segmented-native",
+  "generate manifest snapshot from that same worktree (f86aa90d), run source_snapshot_reconcile.py, run assess 8/8 with 0 blockers",
+  "run candidate_preflight.py with --soak-waiver docs/v/evidence/v2-soak-final-2026-12-16.json",
+  "write release-1.1.0 evidence, add releases.json entry (tag v1.1.0 -> 8c7ec4d8), update CHANGELOG/README/STATUS",
+  "create annotated tag v1.1.0, push Gitee then GitHub, verify check_release_consistency.py"
  ],
  "source_snapshot_reconciliation": {
   "reconcile_tool": "scripts/source_snapshot_reconcile.py",
@@ -103,5 +110,19 @@
   "source_snapshot_reconcile.py：冻结快照 vs 干净 worktree 快照逐文件分类 EOL-only/语义差异（1.1.0: 112 EOL-only, 0 semantic）",
   "runbook §6 更新：桌面重放必须用候选 worktree 现场 snapshot，并在发布前运行 reconcile 与带 waiver 的预检",
   "GitHub 推送已恢复（a789ce29 双远端一致）；云端 CI 触发前先完成本轮本地快车道与提交"
+ ],
+ "ci_validation": {
+  "receipt": "docs/v/evidence/ci-validation-2026-12-16.json",
+  "run": 49523301364,
+  "conclusion": "failure before fixes (offline-kernel ubuntu/macos/windows); fixes committed locally, rerun pending"
+ },
+ "fixes_2026_12_16": [
+  "restored image_objects.info['object_metadata']=True after schema split; image/extension/tool-image tests pass",
+  "synced TYPE_CHECKING.md strict table with 553-file config; guard test passes",
+  "task_status renders local-only evidence as code; clean-checkout link_check passes",
+  "migration_lint normalizes CRLF; baseline regenerated",
+  "CI checkout fetch-depth 0 for tag-based release consistency",
+  "macOS preflight/transport tests restricted to darwin; preflight happy path isolates fixed helper",
+  "final soak campaign archived as owner_waived; sampler/server cleaned up"
  ]
 }

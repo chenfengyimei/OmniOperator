@@ -5,7 +5,7 @@
 ## 1. 一句话结论
 
 **解冻完成**：原会话的 approval-mode 改动已由本迭代接管并提交（`d0fd9da7`），索引与生成物基线在干净工作树统一再生（`44570b7e`），干净检出 `project_index/doc_metrics/supply_chain --check` 全通；分支已推送 Gitee 与 GitHub；filelock 40 项 CVE 经升级 litellm 1.113.4 修复（filelock 4.5.3 无 override 通过 `pip check`，audit 109 依赖 **0 漏洞**）；1.1.0 候选 wheel/sdist/依赖包已构建，`check_package` 51 资源通过、隔离安装 **verified=true**。
-**1.1.0 仍未发布就绪**：候选 `8c7ec4d8` 的桌面分段绿色报告与 `assess`、24h（新 campaign 进行中）、真实能力/原生平台/容器/签名尚未完成。**候选不等于 HEAD**：`b06d384a` 比候选多 8 提交，其中 3 个源码提交（`adapters/tracing.py`、`composition/instance.py`、`domain/routing.py`）不属于 1.1.0；建议 1.1.0 保持候选、候选后改动进 1.2.0（ROADMAP D-01，待 owner 确认）。交互桌面重放必须在**候选 worktree（`8c7ec4d8`）**执行，不在 HEAD worktree。
+**1.1.0 仍未发布就绪**：候选 `8c7ec4d8` 的桌面分段绿色报告与 `assess`、24h（新 campaign 已结束：1439 样本/86,394.5 s/0 失败、距 24h 差 5.5 s；所有者豁免已记录，report 仍 false）、真实能力/原生平台/容器/签名尚未完成。**候选不等于 HEAD**：`b06d384a` 比候选多 8 提交，其中 3 个源码提交（`adapters/tracing.py`、`composition/instance.py`、`domain/routing.py`）不属于 1.1.0；建议 1.1.0 保持候选、候选后改动进 1.2.0（ROADMAP D-01，待 owner 确认）。交互桌面重放必须在**候选 worktree（`8c7ec4d8`）**执行，不在 HEAD worktree。
 
 ## 2. 发布门逐项状态
 
@@ -19,10 +19,10 @@
 | 真实能力（模型/账号/设备/媒体） | **阻塞（外部）** | 无授权模型端点、QQ/B站账号、安卓/桌面设备、媒体素材 |
 | 原生平台（干净 Windows 系统服务、Linux logind/portal） | **阻塞（外部）** | WSLg 仅得传输/前置证据；无干净 Windows VM、无真实 Linux 桌面会话 |
 | 容器（构建/运行/隔离） | **阻塞（外部）** | Docker 引擎不可达；WSL 内未跑容器 |
-| 连续 24 小时采样 | **所有者书面豁免已记录（未写 passed）** | 旧 campaign 899 样本中断不计；新 campaign 2026-12-15 11:14:55 启动，截至 16:35 为 **318 样本/19,049.3 s/0 失败**；`report` 仍 `duration_below_24h`，但所有者 2026-12-15 16:29 书面豁免“运行超过 1 小时即可默认正常”，`soak_archive --owner-waiver` 记录 `status=owner_waived`/`stability_gate_satisfied=true`（`evidence/v2-soak-owner-waiver-2026-12-15.json`），**不把 report 标为 passed**；campaign 仍在跑，可继续采样 |
+| 连续 24 小时采样 | **所有者书面豁免已记录（未写 passed）** | 旧 campaign 899 样本中断不计；新 campaign 2026-12-15 11:14:55 启动，结束于 **1439 样本/86,394.49 s/0 失败（23.998h，距 24h 差 5.5 s）**；`report` 仍 `duration_below_24h`，但所有者 2026-12-15 16:29 书面豁免“运行超过 1 小时即可默认正常”，`soak_archive --owner-waiver` 记录 `status=owner_waived`/`stability_gate_satisfied=true`（初版 `evidence/v2-soak-owner-waiver-2026-12-15.json`，最终 `evidence/v2-soak-final-2026-12-16.json`），**不把 report 标为 passed**；采样器已结束、候选服务已停止；最终预检 `evidence/candidate-1.1.0-preflight-2026-12-16.json` 的 blockers 仅 desktop/segmented |
 | 签名与公证（Authenticode / Developer ID） | **阻塞（外部）** | 无签名证书；`signtool` 缺失 |
 | 文档/台账/证据一致性 | **已达成** | 主工作树与干净检出均通过 `check_release_consistency`、`task_status --check`、`doc_metrics --check`、`project_index --check` |
-| 快车道与质量门 | **已达成** | `ci_fast.py` 176 项/约 95–105 秒；25 步覆盖发布一致性、状态、文档指标、链接、技能/扩展 lint、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/数据地图/DR/span/metrics/基线审计/架构环、索引、ruff/格式、strict Pyright、fast tests |
+| 快车道与质量门 | **已达成** | `ci_fast.py` 177 项/约 95–105 秒；25 步覆盖发布一致性、状态、文档指标、链接、技能/扩展 lint、代码健康、密钥扫描、覆盖率/套件/资源/类型/迁移/schema/数据地图/DR/span/metrics/基线审计/架构环、索引、ruff/格式、strict Pyright、fast tests |
 
 ## 3. 阻塞项与决策（更新）
 
@@ -41,7 +41,7 @@
 ## 4. 建议的下一阶段顺序（B003，详见 [ROADMAP.md](ROADMAP.md) §5）
 
 1. **候选工作树桌面重放（owner 会话）**：干净检出候选 `8c7ec4d8`，在安静、已登录的 Windows 桌面跑 `scripts/ci_v2.py --windows-repository native`（需 owned interactive fixture）与 `remaining`，组装 8 项检查 manifest 并执行 `v2_candidate_gate.py assess --root <候选 worktree> --manifest ...`；若仍有 UI 负载 flaky，按串行 nodeid 复核并记录。不得在 HEAD 工作树评估候选。
-2. **24h**：2026-12-16 11:15 后对 `D:/xm/omni-soak/evidence-24h-2` 跑 `v2_soak.py report`；通过则归档，未通过/中断按 ACCEPTANCE 续采（同 boot 连续）/归档重开，不写通过。
+2. **24h**：新 campaign 已结束（1439 样本/86,394.5 s/0 失败，距 24h 差 5.5 s；report 仍 `duration_below_24h`，未写 passed）；最终 owner waiver 回执 `evidence/v2-soak-final-2026-12-16.json`；采样器已结束、候选服务 PID 13520 已停止；若需重开按 ACCEPTANCE 规则。
 3. **候选后改动**：建议 span 导出/metrics 趋势/CJK 发现等进入 1.2.0；若 owner 要求纳入 1.1.0，须重新冻结并重取全部门证据（ROADMAP D-01）。
 4. **官方 1.0.0 工件**：有原始工件则重放升级并替换演练回执；无则 env-blocked，`upgrade-1.0.0-to-1.1.0-2026-12-14.json` 仅作排练。
 5. **发布评审**：`evidence/release-1.1.0-<date>.json` + `releases.json` + CHANGELOG/README/STATUS + `check_release_consistency.py`；owner 批准后 tag `v1.1.0` 指向 `8c7ec4d8`、Gitee→GitHub 同 SHA；清理 worktree/采样进程。

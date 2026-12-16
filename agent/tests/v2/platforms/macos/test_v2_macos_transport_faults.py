@@ -31,7 +31,7 @@ from omni.adapters.platform.desktop.macos_launch import LOCAL_PEERPID, SOL_LOCAL
 from omni.composition.instance import open_instance
 from omni.domain.contracts import BusinessError
 
-pytestmark = pytest.mark.skipif(sys.platform == "win32", reason="Darwin/POSIX socket transport")
+pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="Darwin/POSIX socket transport")
 
 # LaunchServices detaches the peer, so its exit status is not observable to the
 # host; a crash after the write frame therefore surfaces as a protocol failure.

@@ -10,6 +10,16 @@ ROOT = Path(__file__).resolve().parents[2]
 WINDOWS_STAGES = frozenset({"completed_windows_offline_candidate", "completed_windows_segmented_gate"})
 
 
+def render_reference(name: str) -> str:
+    """Link repo-relative docs; keep private/local-only evidence as code text."""
+    cleaned = name.removeprefix("docs/v/")
+    if name.startswith(("../../", "../", "/", "output/", "temp/", "docs/temp/")) or cleaned.startswith(
+        ("output/", "temp/")
+    ):
+        return f"`{name}`"
+    return f"[{Path(cleaned).stem}]({cleaned})"
+
+
 def render_current(development: dict, windows: dict) -> str:
     """分别展示当前任务与固定 Windows 候选的验收结果。"""
     labels = {
@@ -41,7 +51,7 @@ def render_current(development: dict, windows: dict) -> str:
         if status in {"implemented_scoped_passed", "accepted"} and not item.get("evidence"):
             raise ValueError("Completion requires evidence")
         references = ([item["contract"]] if item.get("contract") else []) + item.get("evidence", [])
-        links = "、".join(f"[{Path(name).stem}]({name.removeprefix('docs/v/')})" for name in references)
+        links = "、".join(render_reference(name) for name in references)
         values = [identity, item["title"], labels[status], item.get("next", ""), links or "—"]
         lines.append("| " + " | ".join(str(v).replace("|", "\\|").replace("\n", " ") for v in values) + " |")
     if windows["status"] not in WINDOWS_STAGES:

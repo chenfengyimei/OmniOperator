@@ -48,6 +48,12 @@ def _literal(node: ast.AST) -> object:
         return None
 
 
+def _digest(path: Path) -> str:
+    # Repositories can be checked out with CRLF on some hosts; migration identity
+    # must not depend on the local line-ending conversion.
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def read_meta(path: Path) -> dict:
     source = path.read_text(encoding="utf-8")
     revision = None
@@ -68,7 +74,7 @@ def read_meta(path: Path) -> dict:
         "file": path.name,
         "revision": revision,
         "down_revision": down,
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        "sha256": _digest(path),
         "destructive": [token for token in DESTRUCTIVE if token.casefold() in source.casefold()],
         "approved": bool(APPROVAL.search(source)),
     }

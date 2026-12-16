@@ -1,0 +1,53 @@
+{
+ "format": "omni-v2-soak-24h-archive-1",
+ "date": "2026-12-16",
+ "passed": false,
+ "status": "owner_waived",
+ "observational_soak_passed": false,
+ "stability_gate_satisfied": true,
+ "owner_waiver": {
+  "statement": "所有者 2026-12-15 16:29：24 小时窗口手动同意，运行超过 1 小时即可按正常处理；2026-12-16 采样器在 24h 截点前 5.5 秒停止（1439 样本/86,394.49 s/0 失败），沿用该豁免",
+  "recorded_at": "2026-12-16",
+  "minimum_runtime_seconds": 3600,
+  "runtime_met": true,
+  "failed_samples_zero": true,
+  "accepted": true
+ },
+ "candidate": {
+  "version": "1.1.0",
+  "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+  "wheel_sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+  "instance_id": "c098fc15-33c0-419b-be9c-b0cd259d3ee8",
+  "boot_id": "3b8b7738-48a2-4851-9b66-fa199bccc545",
+  "schema_version": "v2_0075"
+ },
+ "campaign": {
+  "private_output": "D:\\xm\\omni-soak\\evidence-24h-2",
+  "collector_sha256": "3900cc817d821cf41157b609807af44fc0323a7bb74a2ed27e42f7bb12fd2dc0",
+  "interval_s": 60,
+  "created_at": "2026-12-15T03:14:55.873957+00:00",
+  "manifest_sha256": "b842cb8361cf6976c4aefe17bc43bc416b25f2034a8fbf3485a7e9e4a409653b"
+ },
+ "summary": {
+  "passed": false,
+  "samples": 1439,
+  "failed_samples": 0,
+  "observed_seconds": 86394.48828673363,
+  "required_seconds": 86400,
+  "blockers": [
+   "duration_below_24h"
+  ],
+  "observational_soak_passed": false,
+  "whole_v2_complete": false,
+  "production_release_ready": false,
+  "resource_maxima": {
+   "main_rss_bytes": 181805056,
+   "threads": 14,
+   "descriptors": 417,
+   "children": 0,
+   "cleanup_pending": 0
+  }
+ },
+ "commit_at_archive": "0f1259353af80df7b355481964a3135a3644e3e9",
+ "note": "owner-written waiver of the 24h window recorded; report itself still has blockers and is not marked passed"
+}

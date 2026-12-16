@@ -160,6 +160,7 @@ image_objects = scoped(
         name="image",
     ),
 )
+image_objects.info["object_metadata"] = True
 
 
 model_image_policies = scoped(
