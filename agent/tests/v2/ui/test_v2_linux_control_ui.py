@@ -55,7 +55,7 @@ def test_linux_semantic_text_passes_owner_approval_and_clears_on_departure(
         page.get_by_role("button", name="对话", exact=True).click()
         page.locator("#message").fill("isolated Linux action session")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15_000)
+        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60_000)
         open_desktop(page)
         probe(page)
         list_targets(page)

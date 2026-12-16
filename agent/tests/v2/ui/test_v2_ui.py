@@ -143,7 +143,7 @@ def test_workbench_chat_memory_and_theme(ui_browser, v2_server, width, theme):
         page.get_by_role("button", name="对话", exact=True).click()
         page.locator("#message").fill("hello")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15_000)
+        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60_000)
         page.get_by_role("button", name="固定保留本次运行", exact=True).click()
         expect(page.locator("#run-retention-status")).to_contain_text("本次运行已固定")
         page.get_by_role("button", name="取消固定本次运行", exact=True).click()

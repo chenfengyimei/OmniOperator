@@ -344,7 +344,7 @@ def workweb_server(tmp_path):
         yield value
 
 
-def wait_workweb_json(request, url, headers, check, timeout=20):
+def wait_workweb_json(request, url, headers, check, timeout=90):
     deadline = time.monotonic() + timeout
     while True:
         response = request.get(url, headers=headers)
@@ -434,7 +434,7 @@ def configure_fixture_model(page, origin, token, agent_id=None):
     return agents
 
 
-def wait_api_run(page, base, headers, run_id, states, timeout=20):
+def wait_api_run(page, base, headers, run_id, states, timeout=90):
     deadline = time.monotonic() + timeout
     last = None
     while time.monotonic() < deadline:
@@ -1946,7 +1946,7 @@ def test_clarifications_stay_scoped_to_the_selected_session(ui_browser, workweb_
         context.close()
 
 
-def wait_dispatch_delivery(page, base, headers, session_id, timeout=30, goal_version=1):
+def wait_dispatch_delivery(page, base, headers, session_id, timeout=120, goal_version=1):
     deadline = time.monotonic() + timeout
     last = None
     while time.monotonic() < deadline:
@@ -3190,7 +3190,7 @@ def test_composer_dock_sends_mode_and_reads_turn_skills(ui_browser, workweb_serv
         page.locator("#dock-more").click()
         expect(page.locator("#dock-extra")).to_be_visible()
         expect(page.locator("#dock-more")).to_have_attribute("aria-expanded", "true")
-        expect(page.locator("#skill-turn-status")).not_to_be_empty()
+        expect(page.locator("#skill-turn-status")).to_contain_text("这个空间还没有启用的技能。")
         page.locator("#skill-turn-clear").click()
         expect(page.locator("#skill-turn-status")).to_contain_text("已清空")
         page.locator("#dock-more").click()

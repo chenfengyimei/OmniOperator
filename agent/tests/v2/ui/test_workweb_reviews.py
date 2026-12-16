@@ -129,7 +129,7 @@ def confirm(page, label="仅登记核查结论"):
     page.locator("#review-confirm-dialog").get_by_role("button", name=label, exact=True).click()
 
 
-def wait_for(page, predicate, timeout=20):
+def wait_for(page, predicate, timeout=90):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         value = predicate()

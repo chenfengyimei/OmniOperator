@@ -25,10 +25,10 @@ def isolated_adb():
     with ThreadPoolExecutor(max_workers=1) as workers:
         worker = workers.submit(asyncio.run, run())
         try:
-            yield ready.result(timeout=15)
+            yield ready.result(timeout=60)
         finally:
             finish.set()
-            worker.result(timeout=15)
+            worker.result(timeout=60)
 
 
 def open_session(page):

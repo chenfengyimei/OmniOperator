@@ -106,7 +106,7 @@ def seed_job(page, origin, token, agent_id):
         if response.ok:
             view = response.json()
             job = view["tasks"][0].get("job") if view.get("tasks") else None
-            if job and job.get("job_id") and job.get("state") in {"running", "queued"}:
+            if job and job.get("job_id") and job.get("state") == "running":
                 return session_id, receipt, view["tasks"][0]
         page.wait_for_timeout(50)
     raise AssertionError(view)

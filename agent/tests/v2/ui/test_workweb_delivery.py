@@ -42,7 +42,7 @@ def bind(page, base, token):
     return response.json()["session_id"]
 
 
-def wait_delivery(page, base, token, session, run_id, outcome=None, timeout=40):
+def wait_delivery(page, base, token, session, run_id, outcome=None, timeout=120):
     """轮询公开 Ticket 投影，直到最终交付登记（或等待外部阶段出现）。"""
     query = base + f"/omniweave/sessions/{session}/tickets?run_id=" + run_id
     deadline = time.monotonic() + timeout

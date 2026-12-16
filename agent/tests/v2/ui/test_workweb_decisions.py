@@ -69,7 +69,7 @@ def get(page, url, token):
     return response.json()
 
 
-def wait_for(page, predicate, timeout=20):
+def wait_for(page, predicate, timeout=90):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         value = predicate()

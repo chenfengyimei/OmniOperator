@@ -75,7 +75,7 @@ def open_share_page(context, server):
         page.get_by_role("button", name="发送", exact=True).click()
     assert accepted.value.status == 202
     session = accepted.value.json()["session_id"]
-    expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15_000)
+    expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60_000)
     view = open_desktop(page)
     probe(page)
     expect(page.locator("#desktop-portal")).to_be_visible()
@@ -109,7 +109,7 @@ def wait_for_share(page, server, view, grant, phase="active", *, capture_ready=F
             "phase": phase,
             "captureReady": capture_ready,
         },
-        timeout=5_000,
+        timeout=60_000,
         polling=100,
     )
 

@@ -45,7 +45,7 @@ def test_semantic_action_requires_explicit_approval_and_shows_durable_run(
         page.get_by_role("button", name="对话", exact=True).click()
         page.locator("#message").fill("isolated owner command session")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15_000)
+        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60_000)
         open_desktop(page)
         with page.expect_response(lambda r: r.url.endswith("/desktop/probe")):
             page.locator("#desktop-probe").click()

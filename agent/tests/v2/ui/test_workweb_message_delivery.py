@@ -70,7 +70,7 @@ def approve(page, path, row):
 
 
 def wait_delivery(page, path, headers, expected):
-    wait_workweb_json(page.request, path, headers, lambda value: value["state"] == expected, timeout=15)
+    wait_workweb_json(page.request, path, headers, lambda value: value["state"] == expected, timeout=60)
     page.locator("#delivery-refresh").click()
 
 

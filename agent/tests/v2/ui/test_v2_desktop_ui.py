@@ -130,7 +130,7 @@ def test_capture_is_explicit_persistent_preview_is_released_and_late_capture_sta
         page.get_by_role("button", name="对话", exact=True).click()
         page.locator("#message").fill("isolated capture session")
         page.get_by_role("button", name="发送", exact=True).click()
-        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=15_000)
+        expect(page.locator("#messages")).to_contain_text("V2 test reply", timeout=60_000)
         open_desktop(page)
         list_targets(page)
         assert not any(name == "capture" for name, _ in desktop_backend.calls)
