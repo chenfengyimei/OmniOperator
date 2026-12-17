@@ -6,12 +6,12 @@
 
 ## 0. 一页摘要
 
-- **现在**：1.0.0 已发布；**1.1.0 候选冻结于 `8c7ec4d8`**（wheel `0345209…`），本地分段重放 9,589 passed / 3 个并行 UI flaky（串行全过）/ 28 skipped，native 11/12（`capture` 需交互桌面）；隔离安装与升级/回滚/保留数据卸载演练通过；24h 新 campaign 已结束（1439 样本 / 86,394.5 s / 0 失败，距 24h 差 5.5 s）；按所有者 16:29 书面豁免记录 `owner_waived`（report 仍 `duration_below_24h`，不标 passed）；采样进程已结束、候选服务 PID 13520 已停止。候选与分支 HEAD 分叉：候选后有 3 个源码提交（span 导出、metrics 趋势、tool-discovery 中文），**按证据规则不属于 1.1.0 候选**。
+- **现在**：**1.1.0 已于 2026-12-18 按现有条件发布**（annotated tag `v1.1.0` → 候选 `8c7ec4d8`，wheel `0345209…`/sdist `21b8486…`/依赖包 99 wheels `483c079…`）；云端整轮 CI run `50106060144`（`f18cb944`）全绿；24h 新 campaign 结束（1439 样本 / 86,394.5 s / 0 失败，距 24h 差 5.5 s），按 owner waiver 记录为 `owner_waived`（report 仍 `duration_below_24h`，不标 passed），采样与服务进程已清理；桌面 capture/assess 因本机无交互桌面 env-blocked，现有分段回执 9,589 passed/3 并行 UI flaky（串行全过）/28 skipped、native 11/12；发布证明见 `evidence/release-1.1.0-2026-12-18.json`，后续 1.2.0 工作在 `opt-b001` HEAD 前进（不属于 1.1.0）。
 - **下一站 1.2.0**：架构第一波（schema 分包、ports 分包、engine 阶段 1–2、仓储门面）+ 数据治理 + 渠道 SDK 与首个适配（建议飞书）+ 扩展 SDK v0.1 + 确定性内核/检索评测 + 可访问性/视觉回归 + 发布自动化；strict 覆盖改为 **V2-only ≥95%**；>2,000 行文件清零。
 - **1.3.0**：V2 strict 100%；engine/仓储收尾；V1 冻结与迁移指南；扩展 SDK v1；第二渠道；真实评测/平台/签名（条件可用时）；套件 ≤45 分钟。
 - **2.0.0（决策门）**：V1 移除、API/SDK/schema 契约稳定与弃用政策、迁移指南与完整发布门；未经所有者批准不执行移除。
 - **六条长期优先级**：① 1.1.0 发布门如实收口；② 证据与候选绑定、生成物基线不漂移；③ 大文件与 strict 按 V2 范围稳步收口，不把资源投给待退场的 V1；④ 渠道/扩展/数据治理做可复用的合同而非一次性适配；⑤ 质量门与测试速度/稳定性同步提升，不靠放宽断言换绿灯；⑥ 外部条件缺失时按 fallback 推进独立批次并如实登记 `env-blocked`。
-- **待所有者决定**：候选与 HEAD 分叉（D-01）、strict KPI 改为 V2-only（D-02）、API 版本策略（D-04）、V1 退场时点（D-05）、i18n（D-06）、渠道顺序（D-07）、备份加密（D-08）、24h/豁免政策（D-09）、外部资源时间（D-10）；云端 CI 已确认仅按需手动（D-11）。
+- **已决定（2026-12-15）**：D-01..D-11 已按建议默认值记录（D-01 保持候选 `8c7ec4d8`，候选后改动进 1.2.0；D-02 strict V2-only；D-04 API 契约版本独立；D-05 V1 1.2 冻结/1.3 指南/2.0 移除需批准；D-06 英文文档优先；D-07 飞书先行；D-08 1.2 评估备份加密；D-09 24h/书面豁免；D-10 外部资源仍 env-blocked；D-11 云端 CI 仅手动）；1.1.0 于 2026-12-18 按现有条件发布（见 §11）。
 
 ## 1. 目标、不变式与边界
 
@@ -51,7 +51,7 @@
 | 数据 | 193 表 / 263 索引 / 354 触发器 / 4,628,480 B / init 6,125 ms（2026-12-15 复测）；**75 迁移**，头 **v2_0075**；metadata 182 表；数据地图 182/182 分类（`index/data-map.json`）；`docs/v/index/db-baseline.json` |
 | API / 工具 | 524 路由；OpenAPI **250 paths / 308 ops**（`info.version=2.0.0-alpha`）；**94 声明工具**；65 模块；148 请求模型；6 入口；`project.json`/`test_v2_openapi_contract.py` |
 | WorkWeb | 174 功能条目（`WorkWeb/ui/feature-directory.json`）；44 源文件；三主题（light/dark/celadon）；四视口（1440/1024/760/390）；断点 900/760/520；无构建 |
-| 文档 | `docs/v` 355 文件、177 证据（`doc-metrics.json` 为准） |
+| 文档 | `docs/v` 357 文件、179 证据（`doc-metrics.json` 为准） |
 | 台账 | 65 requirements：implemented_scoped_passed 30、development_in_progress 11、planned 10、accepted 5、waiting_for_external_acceptance 5、code_audit_in_progress 2、deferred_by_scope 2；192 项验收台账 pass 154 / env-blocked 30 / NA 8 |
 
 ### 2.3 质量、性能、安全、运维基线
@@ -376,6 +376,8 @@
 
 **24h 豁免记录（2026-12-15 16:29）**：所有者书面指示“24 小时窗口我手动同意，只要你运行超过 1 小时了，本次可以默认正常了”。已写入 `evidence/v2-soak-owner-waiver-2026-12-15.json`：campaign 318 样本/19,049.3 s/0 失败（>1 小时）、`status=owner_waived`、`stability_gate_satisfied=true`，但 `observational_soak_passed` 仍为 false、不伪写通过；旧 campaign 不计。D-09 稳定性门按该 waiver 满足。**所有者随后选择（2026-12-15 16:39）暂缓发布**：不采用“现有条件发布”，先等在 owner 交互桌面完成候选 worktree native+remaining 与 8 项 manifest/assess；候选、24h 豁免与私有产物校验材料保持不动，发布材料已备但未创建 tag/未写 release 回执/未发布（`evidence/release-1.1.0-readiness-2026-12-15.json`、runbook §6）。发布仍需满足的硬门：候选 worktree 交互桌面 native+remaining、8 项 manifest/assess（本机无交互桌面，capture 探针失败）；现有分段回执中 remaining 3 个并行负载 flaky（串行全过）与 native capture 1 失败须由桌面重放覆盖为绿色报告；官方 1.0.0 原工件/真实模型账号设备/容器/签名等外部项如实登记 env-blocked。
 
+**所有者发布授权（2026-12-17）**：云端整轮 CI 全绿后，所有者确认“CI 修复之后整轮重跑一下，没问题就提交推送与发布”，并在发布范围确认中选择“授权：CI 全绿即按现有条件发布 1.1.0”。据此于 2026-12-18 创建 annotated tag `v1.1.0` 指向候选 `8c7ec4d8`，在 `docs/v/evidence/release-1.1.0-2026-12-18.json` 如实记录 24h owner waiver、桌面 capture/assess 因无交互桌面 env-blocked、现有分段 3 并行 UI flaky（串行全过）+ native capture 1 失败、官方 1.0.0 原工件/真实模型账号设备/容器/签名缺失；`releases.json`/CHANGELOG/README/STATUS 同步，云端 CI run `50106060144`（`f18cb944`）全绿。发布后仍需在 owner 交互桌面补 native+remaining 与 `assess`，并按外部资源到位情况补验（不改变已发布 tag）。
+
 | ID | 决定 | 选项与建议 | 期限/影响 |
 |---|---|---|---|
 | D-01 | 1.1.0 候选与 HEAD 分叉 | 建议保持 `8c7ec4d8`（保留 24h/重放/安装证据）；候选后源码进 1.2.0。若纳入：重冻结+重取全部门证据+重启 24h/豁免 | B003 前；发布时点与等待 |
@@ -432,6 +434,7 @@
 | v4.17 | 2026-12-15 | 第二轮云端 CI（run `49519241258`）确认 `performance-baseline` 已通过；`offline-kernel (ubuntu/macos)` 失败于 `scripts/ci_v2.py` 用默认配置对全部源做 Pyright（332/147 个非 strict 范围错误），修复为 `--project pyrightconfig.strict.json`（与快车道同一 strict 范围），新增 `test_ci_v2.py` 守卫；测试 692 文件/5,614 函数、快车道 176 项；重新提交并触发第三轮云端 CI |
 | v4.18 | 2026-12-15 | 第三轮云端 CI（run `49521763674`）：`performance-baseline` 通过；`offline-kernel (ubuntu)` 在 strict 范围内仍失败于 `service_admin_policy.py` 13 条 Linux stub 类型问题（未注解 lambda `fields`、未注解 `matches` 空列表）→ 抽出 `_stat_fields(info: os.stat_result)` 并注解 `matches: list[tuple[int,int,str,str]]`；本地 `pyright --project pyrightconfig.strict.json --pythonplatform Linux` 与 Windows strict 均 0/0，`test_v2_service_admin.py` 19 项通过；重新提交并触发第四轮云端 CI |
 | v4.19 | 2026-12-16 | 收尾云端 CI 首轮全量失败（run `49523301364`，`evidence/ci-validation-2026-12-16.json`）：修复 schema 分包丢失 `image_objects.info["object_metadata"]=True`（图像/扩展迁移/工具图像 12 项专项通过，旧 schema 193 个顶层名称全部可用）；同步 TYPE_CHECKING strict 表到 553 文件（守卫 2 通过）；task_status 将本地私有证据渲染为代码而非链接（消除 clean checkout 断链，新增单测）；migration_lint 哈希按 CRLF→LF 归一化并重生 baseline；CI checkout 使用 fetch-depth:0 取 tag；macOS preflight/transport 测试仅在 darwin 运行；24h 新 campaign 结束（1439 样本/86,394.5s/0 失败，差 5.5s）并生成最终 owner waiver 回执 `evidence/v2-soak-final-2026-12-16.json`（report 仍 false）、最终预检 `evidence/candidate-1.1.0-preflight-2026-12-16.json`（blockers 仅 desktop/segmented）、停止 PID 13520；本地专项 51 通过、快车道 177 项；云端重跑待验证，已知剩余 UI 负载 flaky、OWA HTTP 偶发与 Linux portal Windows 超时 |
+| v4.20 | 2026-12-18 | 云端 CI 整轮收尾：依次修复 run 49523301364/49799364246/49850400554/49909587185/49948413467/49978466284/49996459459/50024263935/50049281778/50077585168 暴露的 schema 分包 image_objects metadata、TYPE_CHECKING strict 表、task_status 私有链接、migration_lint 行尾、fetch-depth、macOS 平台守卫、慢速 runner 等待上限与下划线常量（5e839010/93194474）、Windows UI 4 串行分片（60d50181）、外部作业交付 tick 与 UI 路由竞态（df4fb277）、macOS arm64/Intel runner 选择（6f8c7ff8）、剩余 deadline 与 project 索引（9c754325）、macOS 三个慢 runner 竞态（cd6b9ba5）、终端 kill 竞态（2fb24c21）、macOS 传输清理轮询 / 根级 UI 测试迁入串行分片 / 路由导航强制点击（176448e9）、清理轮询递归与 hooks 汇总/等待竞态（f18cb944）；最终 run `50106060144`（`f18cb944e1c5cf92ddda7b86e3953b7968c9c35f`）全部非跳过 job 全绿。所有者批准“CI 全绿即按现有条件发布 1.1.0”：tag `v1.1.0` → `8c7ec4d8`，写 release evidence、更新 releases.json/CHANGELOG/README/STATUS/runbook/gate/HANDOFF，双远端回读同 SHA；桌面 capture/assess、24h waiver 与外部缺口如实登记（`production_release_ready=false`、`external_acceptance_complete=false`）；文档计数 357/179、测试 692/5,615、快车道 177 项 |
 
 ## 附录 A 旧新对照
 | 旧项 | 新归属 |

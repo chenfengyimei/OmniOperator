@@ -1,0 +1,395 @@
+{
+ "format": "omni-ci-validation-1",
+ "date": "2026-12-18",
+ "workflow": ".github/workflows/v2.yml (V2 full validation, workflow_dispatch)",
+ "runs": [
+  {
+   "id": 49799364246,
+   "commit": "b1d58a9ffb3851ed8f277476869c820f1a5fabaf",
+   "conclusion": "failure",
+   "url": "https://github.com/chenfengyimei/OmniOperator/actions/runs/49799364246",
+   "jobs": [
+    {
+     "name": "macos-native-build",
+     "conclusion": "success"
+    },
+    {
+     "name": "container-core",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (windows-latest)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "performance-baseline",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (macos-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-15-intel)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (macos-latest)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "fast-lane",
+     "conclusion": "skipped"
+    }
+   ],
+   "failure_summary": "Ubuntu offline-kernel succeeded; macOS offline-kernel 7 failed / 7,073 passed / 3 skipped; Windows 14 failed / 9,632 passed / 27 skipped / 6 errors; remaining failures were slow-runner timeout races (UI assertions/server startup, OWA peer event wait, reflection and stale delivery deadlines, MCP UI run wait)"
+  },
+  {
+   "id": 49850400554,
+   "commit": "5e8390100a25c7556d99d9dc1cff259d57c4a448",
+   "conclusion": "failure",
+   "url": "https://github.com/chenfengyimei/OmniOperator/actions/runs/49850400554",
+   "jobs": [
+    {
+     "name": "container-core",
+     "conclusion": "success"
+    },
+    {
+     "name": "performance-baseline",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "macos-native-build",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (windows-latest)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "local-vectors (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (macos-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-15-intel)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (macos-latest)",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "candidate-installation (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "fast-lane",
+     "conclusion": "skipped"
+    }
+   ],
+   "failure_summary": "Ubuntu offline-kernel succeeded; Windows offline-kernel 12 failed / 9,640 passed / 27 skipped (10 failures still used Playwright timeout=15_000, plus wait_state 30s and skills/job state races); macOS offline-kernel was cancelled before any step (no runner acquired)"
+  },
+  {
+   "id": 49909587185,
+   "commit": "93194474e0c205fcbd8618648c61b0e4ed79cc85",
+   "conclusion": "failure",
+   "url": "https://github.com/chenfengyimei/OmniOperator/actions/runs/49909587185",
+   "jobs": [
+    {
+     "name": "container-core",
+     "conclusion": "success"
+    },
+    {
+     "name": "macos-native-build",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "offline-kernel (macos-latest)",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "offline-kernel (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (windows-latest)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "local-vectors (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "performance-baseline",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-latest)",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "local-vectors (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-15-intel)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (macos-latest)",
+     "conclusion": "cancelled"
+    },
+    {
+     "name": "candidate-installation (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "fast-lane",
+     "conclusion": "skipped"
+    }
+   ],
+   "failure_summary": "Ubuntu offline-kernel succeeded; Windows offline-kernel 7 failed / 9,645 passed / 27 skipped (random UI/concurrency failures: workweb_ui preview/topbar, command_jobs process residual, delivery/organization/review_batches/run_focus UI races); all macos-latest jobs were cancelled after 15 minutes without runner steps"
+  },
+  {
+   "id": 49948413467,
+   "commit": "60d50181358fc5a5e28edfb6b4e04a1f0ca0d085",
+   "conclusion": "failure",
+   "url": "https://github.com/chenfengyimei/OmniOperator/actions/runs/49948413467",
+   "jobs": [
+    {
+     "name": "performance-baseline",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (macos-15-intel)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "macos-native-build",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (macos-15-intel)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "offline-kernel-windows",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel-windows-ui (1)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "local-vectors (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "container-core",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-15-intel)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel-windows-ui (2)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel-windows-ui (3)",
+     "conclusion": "failure"
+    },
+    {
+     "name": "offline-kernel-windows-ui (0)",
+     "conclusion": "success"
+    },
+    {
+     "name": "fast-lane",
+     "conclusion": "skipped"
+    }
+   ],
+   "failure_summary": "Ubuntu offline-kernel passed, Windows non-UI job passed, Windows UI shards 0/2 passed, shards 1/3 each failed one test (delivery tick registered completed delivery while an external job was still awaiting approval; run_focus route handler raised after unroute), candidate-installation (macos-15-intel) failed because cryptography==50.0.2 has no x86_64 macOS wheel; macOS offline-kernel on Intel was still running when the next run started"
+  },
+  {
+   "id": 50106060144,
+   "commit": "f18cb944e1c5cf92ddda7b86e3953b7968c9c35f",
+   "conclusion": "success",
+   "url": "https://github.com/chenfengyimei/OmniOperator/actions/runs/50106060144",
+   "created_at": "2026-12-17T16:50:40Z",
+   "updated_at": "2026-12-17T20:13:21Z",
+   "jobs": [
+    {
+     "name": "offline-kernel-windows-ui (0)",
+     "conclusion": "success"
+    },
+    {
+     "name": "container-core",
+     "conclusion": "success"
+    },
+    {
+     "name": "performance-baseline",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (macos-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel-windows-ui (3)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (macos-15-intel)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "macos-native-build",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel-windows",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel (ubuntu-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "fast-lane",
+     "conclusion": "skipped"
+    },
+    {
+     "name": "offline-kernel-windows-ui (2)",
+     "conclusion": "success"
+    },
+    {
+     "name": "local-vectors (windows-latest)",
+     "conclusion": "success"
+    },
+    {
+     "name": "offline-kernel-windows-ui (1)",
+     "conclusion": "success"
+    },
+    {
+     "name": "candidate-installation (macos-latest)",
+     "conclusion": "success"
+    }
+   ],
+   "note": "all non-skipped jobs succeeded; fast-lane is skipped for workflow_dispatch by design"
+  }
+ ],
+ "fix_between_runs": {
+  "commits": [
+   "5e8390100a25c7556d99d9dc1cff259d57c4a448",
+   "93194474e0c205fcbd8618648c61b0e4ed79cc85",
+   "60d50181358fc5a5e28edfb6b4e04a1f0ca0d085",
+   "df4fb277641c73babd99d8953cb6242c642f7498",
+   "6f8c7ff85958945aea05b5f7296a2843af8efead",
+   "9c7543256e3775c68323282589681a9a0d093b90",
+   "cd6b9ba58bde523832ab5f3225d3872c95467442",
+   "2fb24c2163e29f7473622305ad8e7d4ba717186f",
+   "176448e9c9bbe19423d74e70c86ae1c5b5340e4f",
+   "f18cb944e1c5cf92ddda7b86e3953b7968c9c35f"
+  ],
+  "title": "CI 稳定：放宽慢速 runner 等待上限、补齐下划线常量与状态竞态、Windows UI 串行分片，并修复外部作业交付 tick 与 macOS runner 选择",
+  "details": [
+   "ui_browser expect default 60s; context default action/navigation timeout 60s; Chromium launch 120s",
+   "UI/support expect waits and deadlines raised (60-180s), timeout values only, assertions unchanged",
+   "OWA HTTP event waits and deadlines raised to >=60s; reflection flow waits raised to 60/90s",
+   "remaining timeout=15_000/5_000 literals raised to 60_000; wait_state default 120s; polling helper timeouts raised",
+   "skills status now waits for the settled load message before clearing; job UI waits until the managed job is running",
+   "Windows offline-kernel split into offline-kernel-windows (native + non-UI, 2 workers) and offline-kernel-windows-ui (4 deterministic serial shards of 90 UI files); ci_v2.py gained shard/exclude-ui flags",
+   "macOS capacity workaround: candidate-installation, offline-kernel and macos-native-build use the labels that actually have runners/wheels; candidate-installation stays on macos-latest (arm64, cryptography x86_64 wheel unavailable), offline-kernel restored to macos-latest for speed, local-vectors keeps macos-15-intel",
+   "OmniWeave delivery tick now treats tickets with queued/running/cancelling owa_jobs as active, so final delivery is not registered before an external job finishes; regression covered by test_workweb_delivery",
+   "job detail waits for the managed job to reach running; run_focus route injection tolerates unroute/page-close races",
+   "run 49978466284 verified macOS arm64 offline, Ubuntu, all candidate installations and UI shards 1-3; only stale project index, the image HTTP 10s deadline and the decisions 90s wait failed; 9c754325 raised remaining deadlines and regenerated the project index",
+   "run 49996459459 verified Windows non-UI, all four UI shards, Ubuntu, all candidate installations and macOS arm64 7,077 passed/3 skipped; only 3 macOS slow-runner flakes failed (transport helper reclaim race, portal UI immediate query, extension example 15s wait); cd6b9ba5 hardened those three tests",
+   "run 50024263935 verified all jobs except Windows terminal test_terminal_session_echo_roundtrip (kill followed immediately by isalive assertion on a slow runner); 2fb24c21 waits for terminal exit and extends the ConPTY read deadline",
+   "run 50049281778 verified all jobs except Windows UI shard0 routing click (connect panel intercepted the nav click), macOS interrupted-holder lease cleanup race, and Windows root test_ui_navigation timeout page error; 176448e9 polls transport cleanup, moves 12 root ui_browser files into the serial shards, and forces the nav click",
+   "run 50077585168 verified Windows non-UI, all four UI shards, Ubuntu and all candidate installations; macOS failed only because the new cleanup poll helper accidentally recursed and one hooks summary was still None immediately after wait_run; f18cb944 fixes the helper assertion, polls the hooks summary, and raises hooks wait_run to 120s"
+  ],
+  "assertions_changed": false,
+  "tests_skipped": false,
+  "local_reproduction": "the previously failing CI nodeids plus the second-round race/timeout fixes passed serially locally before each CI rerun"
+ },
+ "final": "success",
+ "release_authorization": "owner approved releasing 1.1.0 under existing conditions after full cloud CI green (2026-12-18)",
+ "release_evidence": "docs/v/evidence/release-1.1.0-2026-12-18.json"
+}

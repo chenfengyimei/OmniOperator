@@ -2,12 +2,12 @@
 
 本文件记录面向用户的版本级变更，遵守 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)
 与语义化版本（SemVer）。逐提交的开发证据与测试台账见
-[docs/v/STATUS.md](docs/v/STATUS.md)。1.0.0 已由所有者批准对外发布；
+[docs/v/STATUS.md](docs/v/STATUS.md)。1.0.0 与 1.1.0 已由所有者批准对外发布（1.1.0 为现有条件发布）；
 其余条目不表示已发布。
 
-## [1.1.0] — 候选版本（2026-12-14，未发布）
+## [1.1.0] — 2026-12-18（现有条件发布）
 
-候选版本，尚未发布；发布门状态与缺口见 [1.1.0 发布门状态与缺口](docs/v/RELEASE_1.1_GATE_GAPS.md)。
+2026-12-17 所有者批准、2026-12-18 按现有条件发布（云端整轮 CI 全绿后）：24h 按 owner waiver 记录（1439 样本/86,394.5 s/0 失败、距 24h 差 5.5 s，report 仍 `duration_below_24h` 不标 passed）；桌面 capture/assess 因本机无交互桌面 env-blocked，现有分段回执中 remaining 3 个并行 UI flaky（串行全过）与 native capture 1 失败；官方 1.0.0 原工件、真实模型/账号设备、容器与签名仍缺。证据见 [release-1.1.0-2026-12-18.json](docs/v/evidence/release-1.1.0-2026-12-18.json)，门状态见 [1.1.0 发布门状态与缺口](docs/v/RELEASE_1.1_GATE_GAPS.md)。
 
 ### 新增
 

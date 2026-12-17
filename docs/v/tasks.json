@@ -796,8 +796,8 @@
   {
    "id": "OPT-10",
    "title": "1.1.0 发布门评审与缺口跟踪",
-   "status": "development_in_progress",
-   "next": "2026-12-16 收尾：候选保持 8c7ec4d8；所有者暂缓发布，待交互桌面 native+remaining 与 8 项 assess（不采用现有条件发布）。24h 新 campaign 结束：1439 样本/86,394.49 s/0 失败（距 24h 差 5.5 s），report 仍 duration_below_24h 不标 passed；按所有者 16:29 书面豁免记录 owner_waived，最终回执 evidence/v2-soak-final-2026-12-16.json；采样器结束、候选服务 PID 13520 已停止。最终预检 evidence/candidate-1.1.0-preflight-2026-12-16.json：哈希/安装/升级通过，soak_owner_waiver 已认可，blockers 仅 desktop/segmented。2026-12-16 修复云端 CI 暴露的回归（schema 分包恢复 image_objects object_metadata、TYPE_CHECKING strict 表同步、task_status 私有链接、migration_lint 行尾归一化、CI fetch-depth、macOS 测试平台守卫），本地专项 51 通过。桌面完成后：候选 worktree 现场 snapshot（f86aa90d）→ source_snapshot_reconcile.py → assess 8/8 → 带最终 waiver 的预检 → release evidence/releases.json/CHANGELOG/README/STATUS → tag v1.1.0 指向 8c7ec4d8 → 双远端回读；已建干净候选 worktree D:/xm/omni-110-candidate；未创建 tag/未写 release 回执/未发布；云端 CI 重跑待验证。",
+   "status": "waiting_for_external_acceptance",
+   "next": "2026-12-18 已按现有条件发布 1.1.0：annotated tag v1.1.0 指向候选 8c7ec4d8；云端整轮 CI run 50106060144（f18cb944）全绿；release evidence evidence/release-1.1.0-2026-12-18.json，releases.json/CHANGELOG/README/STATUS 已同步，双远端回读一致。发布时例外已如实登记：24h 按 owner waiver（1439 样本/86,394.5 s/0 失败、report 仍 duration_below_24h 不标 passed）、桌面 capture/assess 因无交互桌面 env-blocked、现有分段 3 并行 UI flaky（串行全过）+ native capture 1 失败、官方 1.0.0 原工件与真实模型/账号/设备/容器/签名仍缺；production_release_ready=false、external_acceptance_complete=false。后续：在 owner 交互桌面补候选 worktree native+remaining 与 8 项 assess（不改写已发布 tag）、官方 1.0.0 工件到位后替换升级演练、按外部资源补验。",
    "contract": "ROADMAP.md",
    "evidence": [
     "ROADMAP.md",
@@ -810,7 +810,9 @@
     "evidence/v2-soak-owner-waiver-2026-12-15.json",
     "evidence/v2-soak-final-2026-12-16.json",
     "evidence/release-1.1.0-readiness-2026-12-15.json",
-    "evidence/ci-validation-2026-12-16.json"
+    "evidence/ci-validation-2026-12-16.json",
+    "evidence/release-1.1.0-2026-12-18.json",
+    "evidence/ci-validation-2026-12-18.json"
    ]
   },
   {
@@ -895,12 +897,14 @@
    "id": "OPT-18",
    "title": "安全、供应链与发布工程",
    "status": "development_in_progress",
-   "next": "2026-12-16 云端 CI 首轮全量（run 49523301364）收尾：offline-kernel 三平台暴露并修复 schema 分包丢失 image_objects.info['object_metadata']（12 项图像/扩展迁移/工具图像专项通过）、TYPE_CHECKING strict 表与 553 文件配置同步、task_status 私有证据渲染为代码、migration_lint CRLF 归一化与 baseline 重生、workflow checkout fetch-depth:0 取 tag、macOS preflight/transport 测试仅 darwin 运行；性能基线/容器/本地向量/安装/原生构建 job 已通过。未解决/待验证：云端重跑；UI 并行负载 flaky、OWA HTTP 偶发、Linux portal Windows 超时。",
+   "next": "2026-12-18 云端整轮 CI 收尾：依次修复慢速 runner 超时与下划线常量/状态竞态（5e839010/93194474）、Windows UI 4 串行分片（60d50181）、外部作业交付 tick 与 UI 路由竞态（df4fb277）、macOS arm64/Intel runner 选择（6f8c7ff8）、剩余 deadline 与 project 索引（9c754325）、macOS 三个慢 runner 竞态（cd6b9ba5）、终端 kill 竞态（2fb24c21）、macOS 传输清理轮询 / 根级 UI 测试迁入串行分片 / 路由导航强制点击（176448e9）、清理轮询递归与 hooks 汇总/等待竞态（f18cb944）；最终 run 50106060144（f18cb944）全部非跳过 job 全绿（release 授权后发布 1.1.0）。后续云端 CI 仍按 D-11 仅手动；1.1.0 桌面 capture/assess、官方 1.0.0 原工件与外部资源仍按 env-blocked/补验登记。",
    "contract": "ROADMAP.md",
    "evidence": [
     "ROADMAP.md",
     "evidence/ci-validation-2026-12-16.json",
-    "evidence/candidate-1.1.0-preflight-2026-12-16.json"
+    "evidence/candidate-1.1.0-preflight-2026-12-16.json",
+    "evidence/ci-validation-2026-12-18.json",
+    "evidence/release-1.1.0-2026-12-18.json"
    ]
   },
   {

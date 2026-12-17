@@ -1,6 +1,6 @@
 # 1.1.0 发布门 Owner 运行手册（本机未完成项）
 
-> 2026-12-15 更新。适用候选：commit `8c7ec4d8`、tree `b82a9e19…`、源码指纹 `b819af24…`（2040 文件）。**当前分支 HEAD 为 `b06d384a`（比候选多 8 提交，含 3 个候选后源码提交），候选重放必须使用 `8c7ec4d8` 的干净 worktree，不能直接用 HEAD。**
+> 2026-12-18 更新。1.1.0 已按现有条件发布（tag `v1.1.0` 指向候选 `8c7ec4d8`，证据 `evidence/release-1.1.0-2026-12-18.json`）；桌面 capture/assess 仍为发布后补验（本机无交互桌面，env-blocked），候选重放必须使用 `8c7ec4d8` 的干净 worktree。
 > 候选产物与回执：`docs/v/evidence/candidate-1.1.0-2026-12-14.json`；发布门缺口：`docs/v/RELEASE_1.1_GATE_GAPS.md`；长期计划与决策 D-01..D-11：`docs/v/ROADMAP.md`。
 > 所有私有证据目录保持在仓库外，不入库、不上传。
 
@@ -88,11 +88,11 @@ uv run --no-sync python scripts/check_release_consistency.py
 
 证据纪律：原始日志/截图只在本机 `output/` 或仓库外私有目录；`docs/v/evidence/*.json` 只放脱敏回执（哈希、命令、退出码、环境、结论），不上传、不入库大文件。
 
-## 6. 桌面重放完成后的 1.1.0 发布执行清单（当前：所有者选择暂缓，待交互桌面/assess）
+## 6. 1.1.0 发布记录（2026-12-18 现有条件发布；桌面/assess 补验清单）
 
-**当前决定（2026-12-15）**：所有者选择**暂缓发布**，先完成交互桌面 native+remaining 与 8 项 `assess`；24h 豁免保留（最终回执 `evidence/v2-soak-final-2026-12-16.json`：1439 样本/86,394.5 s/0 失败、距 24h 差 5.5 s，`status=owner_waived`，report 仍不标 passed）；采样器已结束、候选服务已停止；候选保持 `8c7ec4d8`。私有发布目录已补齐 `SHA256SUMS`（wheel/sdist）与 `package-evidence.json`（51 assets，`c7710e5c…`）；发布材料与缺口见 `evidence/release-1.1.0-readiness-2026-12-15.json`。**未创建 tag、未写 release 回执、未发布。**
+**发布结果（2026-12-18）**：云端整轮 CI run `50106060144`（`f18cb944`）全绿后，所有者按“CI 全绿即按现有条件发布”授权；已创建 annotated tag `v1.1.0` 指向 `8c7ec4d8`，写 `evidence/release-1.1.0-2026-12-18.json` 并更新 `releases.json`/CHANGELOG/README/STATUS，双远端回读一致。24h 最终回执 `evidence/v2-soak-final-2026-12-16.json`（1439 样本/86,394.5 s/0 失败、`status=owner_waived`，report 仍不标 passed）；桌面 capture/assess 因无交互桌面 env-blocked，现有分段回执 3 并行 UI flaky（串行全过）+ native capture 1 失败；外部缺口见 release evidence。
 
-桌面就绪后的执行顺序：
+**发布后补验/后续发布沿用清单**：以下 1–5 步保留，用于 1.1.0 发布后的交互桌面补验与后续版本发布；1.1.0 的 tag 与证据已固定，补验不改写已发布 tag。
 1. 候选 worktree `8c7ec4d8` 干净检出（已创建 `D:\xm\omni-110-candidate`，detached、git status 干净），在 owner 交互桌面跑 `scripts/ci_v2.py --windows-repository native|remaining`（保存 JUnit/退出码/环境；可将结果同步到 `temp/release/v1.1.0/segmented*` 以便预检读取）。
    - **快照行尾注意（2026-12-15 复核）**：候选冻结快照 source_sha 为 `b819af24…`（来自混合 CRLF/LF 的冻结工作树）；干净检出 `8c7ec4d8` 的 `v2_candidate_gate.py snapshot` 得到 `f86aa90d…`；2040 个文件中 112 个仅行尾不同（80 个原 CRLF/现 LF，32 个原 LF/现 CRLF，0 语义差异），详见 `evidence/candidate-1.1.0-verification-2026-12-15.json`。桌面重放的 manifest 必须使用**同一候选 worktree 现场生成的 snapshot**（`f86aa90d…`），不可把 `b819af24…` 写成干净检出快照；release evidence 同时记录两个身份与对账结论。可用以下命令把“行尾差异/语义差异”显式分类（退出码 1 表示有语义差异或文件增减，必须停止发布）：
      ```powershell

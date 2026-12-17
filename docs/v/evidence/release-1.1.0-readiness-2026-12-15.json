@@ -2,9 +2,9 @@
  "format": "omni-release-readiness-1",
  "date": "2026-12-15",
  "version": "1.1.0",
- "status": "held_awaiting_interactive_desktop_replay",
- "release_created": false,
- "tag_created": false,
+ "status": "released_with_existing_conditions",
+ "release_created": true,
+ "tag_created": true,
  "candidate": {
   "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
   "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
@@ -39,9 +39,9 @@
    "server_pid_13520_stopped": true
   },
   "release_scope": {
-   "decision": "hold until interactive desktop replay + 8-check assess",
-   "recorded_at": "2026-12-15T16:39:36+08:00",
-   "note": "owner chose option B (defer) instead of releasing with desktop/assess exceptions"
+   "decision": "released under existing conditions after full cloud CI green",
+   "recorded_at": "2026-12-17",
+   "note": "owner: CI 修复之后整轮重跑一下，没问题就提交推送与发布; scope confirmation: 授权：CI 全绿即按现有条件发布 1.1.0"
   }
  },
  "prepared_private_materials": {
@@ -124,5 +124,15 @@
   "CI checkout fetch-depth 0 for tag-based release consistency",
   "macOS preflight/transport tests restricted to darwin; preflight happy path isolates fixed helper",
   "final soak campaign archived as owner_waived; sampler/server cleaned up"
- ]
+ ],
+ "release": {
+  "tag": "v1.1.0",
+  "target_commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+  "tag_object": "3210eb7e4b8061985b7e4ef09bce68f51a7e09a4",
+  "date": "2026-12-18",
+  "evidence": "docs/v/evidence/release-1.1.0-2026-12-18.json",
+  "ci_run": 50106060144,
+  "ci_conclusion": "success",
+  "decision": "owner_approved_release_with_existing_conditions after full CI green"
+ }
 }

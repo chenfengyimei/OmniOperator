@@ -1,0 +1,185 @@
+{
+  "format": "omni-release-evidence-1",
+  "version": "1.1.0",
+  "date": "2026-12-18",
+  "release_decision": "owner_approved_release_with_existing_conditions",
+  "owner_approval": {
+    "approved_at": "2026-12-17",
+    "statement": "CI 修复之后整轮重跑一下，没问题就提交推送与发布",
+    "scope_confirmation": "owner selected: 授权：CI 全绿即按现有条件发布 1.1.0",
+    "conditions": "full cloud CI green; 24h owner waiver, desktop capture/assess env-blocked exception and external gaps recorded honestly; candidate 8c7ec4d8; tag v1.1.0"
+  },
+  "git": {
+    "branch_at_release": "opt-b001",
+    "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+    "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
+    "parent": "fb923be985f3b49d5dedecb164441117c2517657",
+    "commit_date": "2026-12-14T17:26:33T+0800",
+    "agent_src_tree": "f9b1112f2892e53e1225d9a8b56ebe2a74268bb9",
+    "tag": {
+      "name": "v1.1.0",
+      "object": "3210eb7e4b8061985b7e4ef09bce68f51a7e09a4",
+      "type": "annotated",
+      "tagger": "chenfeng",
+      "tagger_date": "2026-12-18T04:20:43+08:00",
+      "message": "OmniOperator 1.1.0 现有条件发布（云端整轮 CI 全绿后，所有者授权）"
+    },
+    "remote_tracking": {
+      "note": "local tag created and verified before push; remote refs recorded in the post-push receipt commit"
+    },
+    "frozen_candidate": {
+      "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
+      "tree": "b82a9e1984e849e474a35b15fa3adaf28ccdb448",
+      "source_sha256": "b819af244b196e7843cbb1f6ff4b19d9b27fd1f1459f12b6d2f28c4539cf66e2",
+      "source_files": 2040,
+      "clean_worktree_snapshot_sha256": "f86aa90d2f527097e9507fc9a4e010d4733215c8fda56158a1a78f7a4d2130dc",
+      "clean_worktree_snapshot_files": 2040,
+      "source_reconciliation": "112 files differ only by line endings (80 CRLF/LF, 32 LF/CRLF; 0 semantic differences); see evidence/candidate-1.1.0-verification-2026-12-15.json",
+      "version": "1.1.0",
+      "wheel_sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+      "wheel_bytes": 2929329
+    },
+    "release_evidence_scope": "tag is fixed at candidate 8c7ec4d8; release evidence and registry live in a later document commit on opt-b001"
+  },
+  "artifacts": {
+    "directory": "temp/release/v1.1.0",
+    "tracked": false,
+    "note": "release artifacts live under the gitignored temp/ directory; this evidence JSON is the tracked receipt",
+    "wheel": {
+      "file": "omnioperator-1.1.0-py3-none-any.whl",
+      "bytes": 2929329,
+      "sha256": "034520901995078108e4d8e3a34b5200ba3b0fc433d9d078121f3949b3621e6f",
+      "packaged_assets": 51,
+      "metadata_version": "1.1.0"
+    },
+    "sdist": {
+      "file": "omnioperator-1.1.0.tar.gz",
+      "bytes": 4231194,
+      "sha256": "21b848637e053784ebed6933e9c6783f87c593885207e8ffe0ac4f9f1ff44216"
+    },
+    "dependency_bundle": {
+      "file": "dependency-bundle/manifest.json",
+      "bytes": 13761,
+      "sha256": "483c079354b583787eb17fad3d141b8c5f457413e5193f10e3281eb83d403f58",
+      "wheels": 99,
+      "total_bytes": 156735955,
+      "format": "omni-dependency-bundle-1",
+      "platform": "win32",
+      "machine": "amd64",
+      "python": "3.12"
+    },
+    "sha256sums": {
+      "file": "SHA256SUMS",
+      "bytes": 194,
+      "sha256": "e7132975114565e9dfe671583fd60f9be56d2423b65451aae0910b02efbe75ba",
+      "entries_verified": 2
+    },
+    "package_evidence": {
+      "file": "package-evidence.json",
+      "bytes": 429,
+      "sha256": "441daa8816553e2c6a7bf470079d7942c3d742275bb73f228c61c762507c4fe0",
+      "assets": 51,
+      "assets_sha256": "c7710e5ca3d45ebae42660b068e6e5f130dd94ab05b6a4a274fcb84beddeee0d",
+      "chains": [
+        "direct wheel",
+        "sdist to wheel",
+        "isolated import"
+      ],
+      "v2_checks": [
+        "packaged assets",
+        "WorkWeb-only UI and bookmark redirection",
+        "isolated fresh schema",
+        "no V1 imports",
+        "clean shutdown"
+      ],
+      "v2_kernel_sha256": "ab5f4781a091e00176ac3c92dd1993dfbd47050d4160e8c74c6508f4384489e8"
+    }
+  },
+  "verification": {
+    "cloud_ci": {
+      "workflow": "V2 full validation (workflow_dispatch)",
+      "run_id": 50106060144,
+      "run_url": "https://github.com/chenfengyimei/OmniOperator/actions/runs/50106060144",
+      "commit": "f18cb944e1c5cf92ddda7b86e3953b7968c9c35f",
+      "conclusion": "success",
+      "all_non_skipped_jobs_succeeded": true,
+      "note": "run on release-preparation branch HEAD after three timeout/race/CI-layout robustness commits; candidate artifacts remain frozen at 8c7ec4d8. Prior runs 49799364246, 49850400554 and 49909587185 failed only on slow-runner timeout/state races and cancelled macOS runners; see evidence/ci-validation-2026-12-18.json",
+      "receipt": "docs/v/evidence/ci-validation-2026-12-18.json"
+    },
+    "candidate_preflight": {
+      "receipt": "evidence/candidate-1.1.0-preflight-2026-12-16.json",
+      "artifact_hashes_verified": true,
+      "install_verified": true,
+      "upgrade_rehearsal_passed": true,
+      "soak_owner_waiver_accepted": true,
+      "blockers": [
+        "desktop_replay_pending",
+        "segmented_native_not_green",
+        "segmented_remaining_not_green"
+      ]
+    },
+    "candidate_verification": {
+      "receipt": "evidence/candidate-1.1.0-verification-2026-12-15.json",
+      "strict_pyright": "0 errors / 0 warnings",
+      "ruff": "passed",
+      "format": "passed",
+      "flaky_nodes_serial": "3 passed / 52.90s",
+      "contract_subset": "14 passed / 33.50s",
+      "isolated_installation": "verified=true"
+    },
+    "segmented_replay": {
+      "receipt": "docs/v/evidence/candidate-1.1.0-2026-12-14.json (candidate replay) and private temp/release/v1.1.0/segmented*",
+      "remaining": "9,620 tests / 9,589 passed / 3 parallel UI-load flaky (serial -n 0 3 passed) / 28 skipped",
+      "native": "12 tests / 11 passed / 1 failed capture requires owned interactive desktop",
+      "assess": "not produced: no interactive desktop in owner session; capture probe failed 2026-12-15; clean candidate worktree D:/xm/omni-110-candidate prepared"
+    },
+    "stability": {
+      "campaign": "D:/xm/omni-soak/evidence-24h-2",
+      "samples": 1439,
+      "failed_samples": 0,
+      "observed_seconds": 86394.48828673363,
+      "observation_hours": 23.998,
+      "report_observational_soak_passed": false,
+      "report_blockers": [
+        "duration_below_24h"
+      ],
+      "owner_waiver": {
+        "receipt": "evidence/v2-soak-final-2026-12-16.json",
+        "status": "owner_waived",
+        "stability_gate_satisfied": true,
+        "statement": "所有者 2026-12-15 16:29：24 小时窗口我手动同意，运行超过 1 小时即可按正常处理；2026-12-16 采样器在 24h 截点前 5.5 秒停止（1439 样本/86,394.49 s/0 失败），沿用该豁免",
+        "note": "the soak report itself remains duration_below_24h and is not marked passed"
+      }
+    },
+    "quality_gates": {
+      "strict_pyright": {
+        "files": 553,
+        "errors": 0,
+        "warnings": 0
+      },
+      "ruff": "passed",
+      "format": "passed"
+    },
+    "known_gaps": [
+      "interactive desktop native+remaining green reports and 8-check assess were not produced (no interactive desktop; capture probe failed)",
+      "existing segmented receipt has 3 parallel UI-load flaky cases (serial -n 0 passes) and 1 native capture failure",
+      "24h campaign is 5.5 s short of 24h; owner_waived receipt, report still not passed",
+      "official 1.0.0 original artifacts are unavailable; 1.0.0->1.1.0 upgrade evidence is a rehearsal from tag-rebuilt 1.0.0",
+      "real model endpoints/budget, QQ/Bilibili accounts/devices/media, Docker engine, Authenticode/Developer ID certificates and notarization are env-blocked",
+      "candidate snapshot EOL reconciliation: frozen b819af24 vs clean worktree f86aa90d, 112 EOL-only files, 0 semantic differences"
+    ]
+  },
+  "status": {
+    "owner_release_decision": "released with existing conditions",
+    "external_acceptance_complete": false,
+    "production_release_ready": false,
+    "evidence_scope": "release artifacts, version/tag binding, cloud full-CI result, candidate preflight/verification, owner 24h waiver and desktop/assess env-blocked exceptions; does not claim full production readiness",
+    "next": [
+      "post-release verification: interactive desktop candidate worktree native+remaining, 8-check manifest/assess, and clean snapshot reconciliation (does not rewrite tag v1.1.0)",
+      "replace upgrade rehearsal with official 1.0.0 artifacts when available",
+      "close real-capability/native/container/signing env-blocked items and publish signed artifacts when owner-provided",
+      "continue 1.2.0 work on opt-b001 (B005 and follow-up architecture/data governance)"
+    ]
+  },
+  "receipt": "docs/v/evidence/ci-validation-2026-12-18.json"
+}

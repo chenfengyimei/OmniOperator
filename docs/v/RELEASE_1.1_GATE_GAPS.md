@@ -1,11 +1,11 @@
 # 1.1.0 发布门状态与缺口清单
 
-> 2026-12-15 更新。基线：分支 `opt-b001`（自 `c94c9d2b` 起 45 提交），HEAD `b06d384a`，Gitee/GitHub 同 SHA；1.1.0 候选 `8c7ec4d8`。本页汇总「1.1.0 发布门还差什么、由谁决定」，长期计划/后续版本见 [ROADMAP.md](ROADMAP.md)，逐项技术证据与命令见 [验收标准](reference/ACCEPTANCE.md) 与 [1.1.0 Owner 运行手册](RELEASE_1.1_OWNER_RUNBOOK.md)。
+> 2026-12-18 更新。基线：分支 `opt-b001`、1.1.0 候选 `8c7ec4d8`；**1.1.0 已按现有条件发布**（tag `v1.1.0`；证据 `evidence/release-1.1.0-2026-12-18.json`；云端 CI run `50106060144` 全绿）。本页汇总发布时仍存在的门/例外与后续补验项；长期计划/后续版本见 [ROADMAP.md](ROADMAP.md)，逐项技术证据与命令见 [验收标准](reference/ACCEPTANCE.md) 与 [1.1.0 Owner 运行手册](RELEASE_1.1_OWNER_RUNBOOK.md)。
 
 ## 1. 一句话结论
 
 **解冻完成**：原会话的 approval-mode 改动已由本迭代接管并提交（`d0fd9da7`），索引与生成物基线在干净工作树统一再生（`44570b7e`），干净检出 `project_index/doc_metrics/supply_chain --check` 全通；分支已推送 Gitee 与 GitHub；filelock 40 项 CVE 经升级 litellm 1.113.4 修复（filelock 4.5.3 无 override 通过 `pip check`，audit 109 依赖 **0 漏洞**）；1.1.0 候选 wheel/sdist/依赖包已构建，`check_package` 51 资源通过、隔离安装 **verified=true**。
-**1.1.0 仍未发布就绪**：候选 `8c7ec4d8` 的桌面分段绿色报告与 `assess`、24h（新 campaign 已结束：1439 样本/86,394.5 s/0 失败、距 24h 差 5.5 s；所有者豁免已记录，report 仍 false）、真实能力/原生平台/容器/签名尚未完成。**候选不等于 HEAD**：`b06d384a` 比候选多 8 提交，其中 3 个源码提交（`adapters/tracing.py`、`composition/instance.py`、`domain/routing.py`）不属于 1.1.0；建议 1.1.0 保持候选、候选后改动进 1.2.0（ROADMAP D-01，待 owner 确认）。交互桌面重放必须在**候选 worktree（`8c7ec4d8`）**执行，不在 HEAD worktree。
+**发布时仍存在的门/例外（已如实登记，不改变已发布 tag）**：候选 `8c7ec4d8` 的桌面分段绿色报告与 `assess` 未产出（本机无交互桌面，capture 探针失败 → env-blocked）；24h 新 campaign 已结束（1439 样本/86,394.5 s/0 失败、距 24h 差 5.5 s），report 仍 `duration_below_24h`，按所有者 2026-12-15 书面豁免记录为 `owner_waived`、**不标 passed**；现有分段回执 remaining 9,589 passed/3 个并行 UI flaky（串行全过）/28 skipped、native 11/12（capture 需交互桌面）；官方 1.0.0 原工件/真实模型账号设备/容器/签名仍缺。**候选不等于 HEAD**：tag `v1.1.0` 固定于 `8c7ec4d8`，候选后源码与 B005 改动不属于 1.1.0；发布证据位于后续文档提交。
 
 ## 2. 发布门逐项状态
 
