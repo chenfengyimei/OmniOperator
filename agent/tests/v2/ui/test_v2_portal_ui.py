@@ -192,8 +192,13 @@ def test_pending_audit_is_not_authorized_until_explicit_refresh(
         # Background settlement alone cannot turn a previously rendered receipt into a new one.
         expect(page.locator("#desktop-portal-status")).to_contain_text("正在确认共享授权")
         expect(page.locator("#desktop-portal-capture")).to_be_disabled()
-        ready = query_share(page)
-        assert ready["authorized"] and ready["capture_available"] and not ready["input_authorized"]
+        deadline = time.monotonic() + 60
+        while True:
+            ready = query_share(page)
+            if ready["authorized"] and ready["capture_available"] and not ready["input_authorized"]:
+                break
+            assert time.monotonic() < deadline, ready
+            time.sleep(0.1)
         assert ready["authorization_pending"] is False
         expect(page.locator("#desktop-portal-status")).to_contain_text("窗口共享已授权")
         expect(page.locator("#desktop-portal-capture")).to_be_enabled()

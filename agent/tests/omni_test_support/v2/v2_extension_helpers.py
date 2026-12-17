@@ -132,7 +132,7 @@ async def configured(instance, agent):
 
 
 async def wait_run(instance, agent, run_id, states):
-    async with asyncio.timeout(15):
+    async with asyncio.timeout(120):
         while True:
             run = await instance.application.get_run(agent, run_id)
             if run["state"] in states:

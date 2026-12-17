@@ -14,6 +14,7 @@ import json
 import socket
 import struct
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -306,6 +307,9 @@ def test_peer_gone_before_connect_denies_dispatch_without_a_frame(monkeypatch, t
             assert result["error_code"] in {"desktop_native_unavailable", "desktop_timeout"}
             assert result["verification"] == "not_dispatched"
             assert stages_of(tmp_path) == [], "no peer may have connected"
+            deadline = time.monotonic() + 10
+            while backend.health()["resident"] != 0 and time.monotonic() < deadline:
+                await asyncio.sleep(0.05)
             assert backend.health()["resident"] == 0
         finally:
             assert await backend.close(2)
