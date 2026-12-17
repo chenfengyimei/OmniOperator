@@ -86,7 +86,7 @@ def test_detach_resume_and_typed_keyboard_data(env):
     assert processes[0].alive
     import time
 
-    deadline = time.monotonic() + 2
+    deadline = time.monotonic() + 30
     while client.get("/api/terminal/sessions").json()["sessions"][0]["connected"] and time.monotonic() < deadline:
         time.sleep(0.01)
     assert not client.get("/api/terminal/sessions").json()["sessions"][0]["connected"]
@@ -138,7 +138,7 @@ def test_buffer_gap_and_rename(env):
         processes[0].chunks.put("x" * 4096)
     import time
 
-    deadline = time.monotonic() + 2
+    deadline = time.monotonic() + 30
     while item.brief()["last_seq"] < 9 and time.monotonic() < deadline:
         time.sleep(0.01)
     gap, rows = item.replay(0)

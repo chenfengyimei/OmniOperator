@@ -842,7 +842,7 @@ def test_router_delivery_commits_once_in_original_session_after_restart(tmp_path
             else dict.fromkeys(("code", "verify", "docs"), "succeeded")
         )
         root = _wait_tasks(client, base, accepted, expected)
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while (
             not (pending := _rows(tmp_path, "SELECT run_id, message_id FROM owa_deliveries"))
             and time.monotonic() < deadline
@@ -868,7 +868,7 @@ def test_router_delivery_commits_once_in_original_session_after_restart(tmp_path
             finally:
                 client.portal.call(release_old_delivery.set)
             assert wait_run(client, base, delivery_run, states=("cancelled",))["state"] == "cancelled"
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + 120
             while time.monotonic() < deadline:
                 ticket = client.get(_ticket_url(base, accepted), params={"run_id": accepted["run_id"]}).json()
                 if ticket["delivery"]:

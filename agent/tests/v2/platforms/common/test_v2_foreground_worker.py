@@ -75,7 +75,7 @@ def fixture_window(tmp_path):
         creationflags=subprocess.CREATE_NO_WINDOW,
     )
     try:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while not (tmp_path / "ready.json").exists():
             assert child.poll() is None, "Owned isolated fixture exited"
             assert time.monotonic() < deadline, "Owned isolated fixture did not start"

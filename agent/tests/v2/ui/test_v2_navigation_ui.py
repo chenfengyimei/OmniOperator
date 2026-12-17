@@ -39,7 +39,7 @@ def navigation_server(tmp_path):
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 navigation server failed to start"

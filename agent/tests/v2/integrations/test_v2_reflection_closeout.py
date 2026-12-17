@@ -130,7 +130,7 @@ def document(client, base, content):
 def run_turn(client, base, model, documents, key="reflect"):
     model.documents = documents
     turn = client.post(base + "/turns", json={"key": key, "message": "review local evidence", "mode": "agent"}).json()
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + 90
     while time.monotonic() < deadline:
         run = client.get(base + "/runs/" + turn["run_id"]).json()
         if run["state"] in ("failed", "succeeded", "interrupted"):

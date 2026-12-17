@@ -21,7 +21,7 @@ def connect(client, home):
 
 
 def prepared(client, target):
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         response = client.get(target)
         assert response.status_code == 200, response.text

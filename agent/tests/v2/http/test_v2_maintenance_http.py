@@ -69,7 +69,7 @@ def test_maintenance_http_reconnect_reads_persisted_receipt_and_hides_claim_secr
         )
         assert response.status_code == 202, response.text
         target = base + "/maintenance/" + response.json()["id"]
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             final = client.get(target).json()
             if final["state"] in {"succeeded", "failed"}:

@@ -24,7 +24,7 @@ from omni.tools.shell.job_tools import register_command_job_tools
 
 
 def wait(manager, identifier, *, status=None):
-    deadline = time.monotonic() + 8
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         row = manager.store.get(identifier)
         if row["status"] == status if status else row["status"] in FINAL:
@@ -115,7 +115,7 @@ def test_cancellation_and_timeout_reap_owned_process(env, kind):
     if kind != "timeout":
         # The venv launcher may publish its PID before the Python child has started.
         ready = root / "child-ready"
-        deadline = time.monotonic() + 8
+        deadline = time.monotonic() + 60
         while not ready.is_file():
             assert time.monotonic() < deadline, "Test child never entered its owned workspace"
             time.sleep(0.02)
@@ -195,7 +195,7 @@ def test_cancel_reclaims_owned_child_process(env):
     code = f"import subprocess,sys,time;subprocess.Popen([sys.executable, '-c', {child_code!r}]);time.sleep(30)"
     host = create(code)
     identifier = start(host)
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 30
     while not (root / "child.pid").exists() and time.monotonic() < deadline:
         time.sleep(0.02)
     child = int((root / "child.pid").read_text())

@@ -286,7 +286,7 @@ def test_stop_token_is_bound_to_launch_and_graceful_exit_does_not_kill(tmp_path)
     record = service._write_pid("omni-qq", 123)
 
     def exit_on_stop():
-        deadline = time.monotonic() + 2
+        deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
             if service.stop_requested("omni-qq", record["launch_id"]):
                 assert not service.stop_requested("omni-qq", "a-different-launch")

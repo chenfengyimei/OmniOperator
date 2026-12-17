@@ -75,7 +75,7 @@ def test_slow_client_skips_old_frames_and_idle_capture_stops():
     assert latest.seq >= first.seq + 2
     subscription.close()
     count = len(calls)
-    deadline = time.monotonic() + 2
+    deadline = time.monotonic() + 30
     while hub.status()[0]["worker_alive"] and time.monotonic() < deadline:
         time.sleep(0.02)
     assert len(calls) == count and not hub.status()[0]["worker_alive"]

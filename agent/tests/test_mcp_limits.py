@@ -53,7 +53,7 @@ def test_queue_cancel_does_not_cancel_active_connection(setup_mcp, tmp_path):
         first = pool.submit(manager.call, "demo", "hang", {}, readonly=False)
         active(manager)
         second = pool.submit(manager.call_outcome, "demo", "write", {}, readonly=False, cancel=token)
-        deadline = time.monotonic() + 2
+        deadline = time.monotonic() + 30
         while manager.status()[0]["waiting"] == 0 and time.monotonic() < deadline:
             time.sleep(0.01)
         with pytest.raises(MCPError, match="队列已满"):

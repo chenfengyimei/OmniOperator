@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "source_sha256": "7e3066e072604e29cf327c749cf165656b80bdcf8dd4bad519eac74ade88c34f",
+  "source_sha256": "bd6108db50864300a1ead0f74275cca4618f2298183b3d8cdad44ad332c7a085",
   "modules": [
     {
       "id": "v2-domain",
@@ -654,7 +654,7 @@
         "agent/src/omni/adapters/workers/windows_uia.ps1",
         "agent/src/omni/adapters/workweb_assets.py"
       ],
-      "lines": 89986,
+      "lines": 90002,
       "dependencies": [
         "v2-application",
         "v2-domain"
@@ -27237,7 +27237,7 @@
       "module": "v2-adapters",
       "version": "V2",
       "python_module": "omni.adapters.persistence.omniweave_delivery",
-      "lines": 805,
+      "lines": 821,
       "imports": [
         "omni.adapters.persistence",
         "omni.adapters.persistence.omniweave_artifacts",
@@ -27320,7 +27320,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_delivery_evidence",
-          "line": 189,
+          "line": 205,
           "kind": "function",
           "parameters": [
             "self",
@@ -27334,7 +27334,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_engineering_evidence",
-          "line": 360,
+          "line": 376,
           "kind": "function",
           "parameters": [
             "self",
@@ -27354,7 +27354,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_verifier_evidence",
-          "line": 532,
+          "line": 548,
           "kind": "function",
           "parameters": [
             "self",
@@ -27368,7 +27368,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_reuse_receipts_covered",
-          "line": 546,
+          "line": 562,
           "kind": "function",
           "parameters": [
             "self",
@@ -27384,7 +27384,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_retained_artifacts",
-          "line": 578,
+          "line": 594,
           "kind": "function",
           "parameters": [
             "self",
@@ -27398,7 +27398,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_verified_artifacts",
-          "line": 612,
+          "line": 628,
           "kind": "function",
           "parameters": [
             "self",
@@ -27412,7 +27412,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_delivery_target",
-          "line": 627,
+          "line": 643,
           "kind": "function",
           "parameters": [
             "self",
@@ -27426,7 +27426,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories.omniweave_delivery_manifest",
-          "line": 642,
+          "line": 658,
           "kind": "function",
           "parameters": [
             "self",
@@ -27444,7 +27444,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories.omniweave_defer_delivery",
-          "line": 649,
+          "line": 665,
           "kind": "function",
           "parameters": [
             "self",
@@ -27462,7 +27462,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories.omniweave_finish_delivery",
-          "line": 669,
+          "line": 685,
           "kind": "function",
           "parameters": [
             "self",
@@ -27484,7 +27484,7 @@
         },
         {
           "name": "OmniWeaveDeliveryRepositories._owa_delivery_text",
-          "line": 733,
+          "line": 749,
           "kind": "function",
           "parameters": [
             "evidence"

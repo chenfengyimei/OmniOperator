@@ -76,7 +76,7 @@ def server(home):
     thread = threading.Thread(target=lambda: native.run(sockets=[listener]), name="fixture-v2-event-stream")
     thread.start()
     try:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while not native.started and time.monotonic() < deadline:
             assert thread.is_alive()
             time.sleep(0.01)

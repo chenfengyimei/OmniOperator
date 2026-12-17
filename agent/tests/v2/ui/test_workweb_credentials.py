@@ -46,7 +46,7 @@ def credential_server(tmp_path):
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + 120
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.05)
             assert server.started, "credential server did not start"

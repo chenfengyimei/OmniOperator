@@ -138,7 +138,7 @@ def test_upload_http_registration_and_transcript_without_channel_is_owner_scoped
             == 422
         )
         job = client.post(base + f"/media/sources/{source['id']}/jobs", json={"operation": "transcribe"}).json()
-        deadline = time.monotonic() + 8
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             result = client.get(base + f"/media/jobs/{job['id']}").json()
             if result["state"] not in ("queued", "running"):

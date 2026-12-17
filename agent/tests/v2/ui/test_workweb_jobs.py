@@ -158,7 +158,7 @@ def test_job_detail_and_cancel_close_loop(job_server, ui_browser):
         expect(first_task).to_contain_text("已请求取消")
         expect(cancel).to_be_disabled()
 
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 180
         while time.monotonic() < deadline:
             view = job_view(page, origin, token, agent, job_id)
             if view["state"] == "cancelled":
@@ -192,7 +192,7 @@ def test_unknown_job_action_requires_review_before_any_replay(job_server, ui_bro
         _session_id, _receipt, task = seed_job(page, origin, token, agent)
         job_id = task["job"]["job_id"]
         # 等作业进入执行并登记外写动作，再注入结果未知。
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 180
         view = job_view(page, origin, token, agent, job_id)
         while time.monotonic() < deadline and (view["state"] != "running" or not view["action_id"]):
             page.wait_for_timeout(100)

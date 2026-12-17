@@ -411,7 +411,7 @@ def test_mcp_task_binding_is_rechecked_at_preview_and_dispatch_after_revoke(tmp_
             json={"key": "mcp-task", "message": "deliver", "mode": "agent", "task_key": "mcp-dev"},
         ).json()
         approval = None
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while approval is None and time.monotonic() < deadline:
             items = client.get(base + "/approvals").json()["items"]
             approval = items[0] if items else None

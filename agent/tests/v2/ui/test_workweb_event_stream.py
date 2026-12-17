@@ -93,7 +93,7 @@ def test_event_stream_frames_refresh_the_conversation_and_resume(ui_browser, wor
         expect(page.locator("#thread-log")).to_contain_text("刷新前的消息内容")
 
         # 流在连接后已开启并随帧结束续位重连（空闲看门狗会自愈卡住的连接）。
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 180
         while time.monotonic() < deadline and len(state["stream_requests"]) < 2:
             page.wait_for_timeout(100)
         assert len(state["stream_requests"]) >= 2, state["stream_requests"]

@@ -2,7 +2,7 @@
 
 > 由 `uv run --no-sync python scripts/project_index.py` 生成。不要手改；分类改 system/catalog/schema.py，分层改 ARCHITECTURE.md。
 
-源码指纹：`7e3066e072604e29cf327c749cf165656b80bdcf8dd4bad519eac74ade88c34f`。包含 65 个职责模块、955 个源码/界面文件。
+源码指纹：`bd6108db50864300a1ead0f74275cca4618f2298183b3d8cdad44ad332c7a085`。包含 65 个职责模块、955 个源码/界面文件。
 
 ## V2 领域合同 · v2-domain
 
@@ -404,7 +404,7 @@
 | [agent/src/omni/adapters/persistence/omniweave_attempts.py](../../../agent/src/omni/adapters/persistence/omniweave_attempts.py) | V2 | 116 | Read Worker attempt identities and allocate later Runs in the original Session. |
 | [agent/src/omni/adapters/persistence/omniweave_authority.py](../../../agent/src/omni/adapters/persistence/omniweave_authority.py) | V2 | 135 | Check immutable OmniWeave authority against the live V2 execution fences. |
 | [agent/src/omni/adapters/persistence/omniweave_bodies.py](../../../agent/src/omni/adapters/persistence/omniweave_bodies.py) | V2 | 313 | Register OmniWeave body endpoints: identity, capabilities, epoch and mount exclusivity. |
-| [agent/src/omni/adapters/persistence/omniweave_delivery.py](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py) | V2 | 805 | Reduce durable Worker results into the original private Web conversation. |
+| [agent/src/omni/adapters/persistence/omniweave_delivery.py](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py) | V2 | 821 | Reduce durable Worker results into the original private Web conversation. |
 | [agent/src/omni/adapters/persistence/omniweave_goals.py](../../../agent/src/omni/adapters/persistence/omniweave_goals.py) | V2 | 98 | Read the execution and reconciliation scope of a versioned Ticket. |
 | [agent/src/omni/adapters/persistence/omniweave_jobs.py](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py) | V2 | 644 | Managed long jobs bound to Worker tasks: stable ids, fenced receipts, immutable cancellation. |
 | [agent/src/omni/adapters/persistence/omniweave_mailbox.py](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py) | V2 | 853 | Deliver scoped peer traffic through durable V2 Worker turns. |

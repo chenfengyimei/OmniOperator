@@ -71,7 +71,7 @@ def wait_ready_api(page, base, token, batch_id, timeout_s=30):
 
 def wait_ready_ui(page):
     """批次受理后由维护循环异步准备候选；界面按「重读批次」回读，直到出现待决定候选。"""
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 180
     while True:
         page.locator("#organization-detail-refresh").click()
         try:

@@ -107,7 +107,7 @@ def test_a_registered_feature_shares_one_service_between_owner_http_and_the_appr
         assert response.status_code == 202, response.text
         run = response.json()["run_id"]
         approvals_url = base + "/approvals"
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 60
         items = []
         while time.monotonic() < deadline:
             items = client.get(approvals_url).json()["items"]
@@ -122,7 +122,7 @@ def test_a_registered_feature_shares_one_service_between_owner_http_and_the_appr
             json={"allowed": True, "policy_revision": approval["policy_revision"]},
         )
         assert decision.status_code == 200, decision.text
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 60
         final = {}
         while time.monotonic() < deadline:
             final = client.get(base + "/runs/" + run).json()

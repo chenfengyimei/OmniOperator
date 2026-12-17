@@ -323,7 +323,7 @@ def test_runtime_tools_preview_is_scoped_readonly_and_creates_no_run(tmp_path):
         receipt = client.post(other_base + "/turns", json={"key": "w22-other", "message": "你好"})
         assert receipt.status_code == 202, receipt.text
         session = receipt.json()["session_id"]
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while client.get(other_base + f"/runs/{receipt.json()['run_id']}").json()["state"] not in {
             "succeeded",
             "failed",

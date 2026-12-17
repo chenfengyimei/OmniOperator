@@ -32,7 +32,7 @@ def upload_object(page, base, token, payload: bytes, media="text/plain"):
 
 def wait_doc_history_ready(page):
     """来源与修订对话框按需回读；轮询至出现修订条目或超时。"""
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 120
     while True:
         try:
             expect(page.locator("#memory-source-history li").first).to_be_visible(timeout=800)

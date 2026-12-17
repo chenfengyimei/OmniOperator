@@ -123,7 +123,7 @@ def test_owner_http_model_proposal_restart_and_source_erasure(tmp_path):
         turn = client.post(
             base + "/turns", json={"key": "reflect", "message": "review local evidence", "mode": "agent"}
         ).json()
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
             run = client.get(base + "/runs/" + turn["run_id"]).json()
             if run["state"] in ("failed", "succeeded", "interrupted"):

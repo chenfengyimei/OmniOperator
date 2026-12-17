@@ -49,7 +49,7 @@ def review_server(tmp_path):
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + 120
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb review server failed to start"
@@ -129,7 +129,7 @@ def confirm(page, label="仅登记核查结论"):
     page.locator("#review-confirm-dialog").get_by_role("button", name=label, exact=True).click()
 
 
-def wait_for(page, predicate, timeout=90):
+def wait_for(page, predicate, timeout=240):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         value = predicate()

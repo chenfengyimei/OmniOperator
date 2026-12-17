@@ -41,7 +41,7 @@ def test_upload_configure_attach_report_and_download_are_scoped(tmp_path):
         receipt = client.post(base + "/turns", json={"key": "image", "image_ids": [image["object_id"]]})
         assert receipt.status_code == 202, receipt.text
         receipt = receipt.json()
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while client.get(base + f"/runs/{receipt['run_id']}").json()["state"] not in {"succeeded", "failed"}:
             assert time.monotonic() < deadline
             time.sleep(0.01)

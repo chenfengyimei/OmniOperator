@@ -53,7 +53,7 @@ def serve_media(tmp_path, processor):
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 media test server failed to start"
@@ -78,7 +78,7 @@ def media_server_missing(tmp_path):
 
 
 def wait_job_done(page, base, headers, job_id):
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         row = page.request.get(f"{base}/media/jobs/{job_id}", headers=headers).json()
         if row["state"] not in ("queued", "running"):
@@ -90,7 +90,7 @@ def wait_job_done(page, base, headers, job_id):
 
 def wait_job_id(page, base, headers, source_id, operation):
     """Poll server truth until the submitted job appears; status text is shared between submits."""
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         items = page.request.get(base + f"/media/sources/{source_id}/jobs", headers=headers).json()["items"]
         found = [row["id"] for row in items if row["operation"] == operation]

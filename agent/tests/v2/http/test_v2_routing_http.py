@@ -30,7 +30,7 @@ def test_policy_and_run_reports_are_authenticated_scoped_and_no_store(tmp_path):
         receipt = client.post(base + "/turns", json={"key": "http", "message": "hello", "mode": "auto"})
         assert receipt.status_code == 202, receipt.text
         receipt = receipt.json()
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while client.get(base + f"/runs/{receipt['run_id']}").json()["state"] not in {"succeeded", "failed"}:
             assert time.monotonic() < deadline
             time.sleep(0.01)

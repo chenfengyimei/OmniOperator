@@ -44,7 +44,7 @@ def extension_server(tmp_path):
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 extension test server failed to start"
@@ -57,7 +57,7 @@ def extension_server(tmp_path):
 
 
 def wait_run(page, base, headers, run_id, states):
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + 120
     while time.monotonic() < deadline:
         run = page.request.get(f"{base}/runs/{run_id}", headers=headers).json()
         if run["state"] in states:

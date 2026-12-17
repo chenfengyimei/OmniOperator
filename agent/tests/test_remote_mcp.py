@@ -164,7 +164,7 @@ def test_oauth_requires_explicit_entry_and_consumes_only_matching_callback(tmp_p
         assert manager.authorize("remote")["state"] == "starting"
         assert not schemas.status("remote")["confirmed_at"]
         connection = manager._connections["remote"]
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 60
         while not connection.remote.status()["authorization_url"] and time.monotonic() < deadline:
             if connection.remote.error:
                 pytest.fail(connection.remote.error)

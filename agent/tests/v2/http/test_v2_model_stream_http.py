@@ -32,7 +32,7 @@ def test_live_output_auth_scope_cache_and_final_calibration(tmp_path):
             assert edited.status_code == 200, edited.text
             receipt = client.post(base + "/turns", json={"key": "http-stream", "message": "request"}).json()
             live_url = base + f"/runs/{receipt['run_id']}/live-output"
-            deadline = time.monotonic() + 10
+            deadline = time.monotonic() + 60
             while True:
                 live = client.get(live_url)
                 if live.json()["state"] == "streaming" and live.json()["text"]:

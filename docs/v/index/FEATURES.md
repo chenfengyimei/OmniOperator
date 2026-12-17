@@ -386,7 +386,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/src/omni/adapters/persistence/migrations/versions/v0063.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0063.py)
 - [agent/src/omni/adapters/persistence/migrations/versions/v0064.py](../../../agent/src/omni/adapters/persistence/migrations/versions/v0064.py)
 - [agent/src/omni/adapters/persistence/omniweave_jobs.py#OmniWeaveJobRepositories.omniweave_job_settle](../../../agent/src/omni/adapters/persistence/omniweave_jobs.py#L308)
-- [agent/src/omni/adapters/persistence/omniweave_delivery.py#OmniWeaveDeliveryRepositories.omniweave_finish_delivery](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py#L669)
+- [agent/src/omni/adapters/persistence/omniweave_delivery.py#OmniWeaveDeliveryRepositories.omniweave_finish_delivery](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py#L685)
 - [agent/src/omni/adapters/persistence/omniweave_mailbox.py#OmniWeaveMailboxRepositories._owa_peer_citations](../../../agent/src/omni/adapters/persistence/omniweave_mailbox.py#L163)
 - [agent/src/omni/adapters/persistence/omniweave_goals.py#prior_goal_blocker](../../../agent/src/omni/adapters/persistence/omniweave_goals.py#L68)
 - [agent/src/omni/adapters/persistence/omniweave_artifacts.py#OmniWeaveArtifactRepositories.omniweave_artifact_read](../../../agent/src/omni/adapters/persistence/omniweave_artifacts.py#L261)
@@ -397,7 +397,7 @@ uv run --no-sync pytest -q -n 0 agent/tests/v2/core/test_v2_kernel.py agent/test
 - [agent/src/omni/adapters/persistence/delegation_repository.py#DelegationRepositories.claim_delegated_runs](../../../agent/src/omni/adapters/persistence/delegation_repository.py#L294)
 - [agent/src/omni/adapters/persistence/delegation_repository.py#DelegationRepositories.delegation_recover](../../../agent/src/omni/adapters/persistence/delegation_repository.py#L454)
 - [agent/src/omni/adapters/persistence/lease_repository.py#LeaseRepositories.claim_runs](../../../agent/src/omni/adapters/persistence/lease_repository.py#L307)
-- [agent/src/omni/adapters/persistence/omniweave_delivery.py#OmniWeaveDeliveryRepositories._owa_delivery_evidence](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py#L189)
+- [agent/src/omni/adapters/persistence/omniweave_delivery.py#OmniWeaveDeliveryRepositories._owa_delivery_evidence](../../../agent/src/omni/adapters/persistence/omniweave_delivery.py#L205)
 
 **组装点**
 

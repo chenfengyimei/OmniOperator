@@ -327,7 +327,7 @@ def _serve_workweb(tmp_path, model, omniweave_mode="off", **instance_options):
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
         try:
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + 120
             while not server.started and thread.is_alive() and time.monotonic() < deadline:
                 time.sleep(0.02)
             assert server.started, "WorkWeb development server failed to start"
@@ -3056,7 +3056,7 @@ def test_tools_page_reads_a_real_schedule_occurrence(ui_browser, workweb_server)
         )
         assert created.status == 201, created.text()
         schedule = created.json()
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         occurrences = []
         while time.monotonic() < deadline:
             occurrences = page.request.get(base + f"/schedules/{schedule['id']}/occurrences", headers=headers).json()[

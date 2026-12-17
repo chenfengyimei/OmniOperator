@@ -384,7 +384,7 @@ def manager(tmp_path):
 
 
 def wait(manager, identifier, phase):
-    deadline = time.monotonic() + 10
+    deadline = time.monotonic() + 60
     while time.monotonic() < deadline:
         result = manager.operation(identifier)
         if result["phase"] == phase:

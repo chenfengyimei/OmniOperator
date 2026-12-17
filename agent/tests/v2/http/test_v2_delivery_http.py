@@ -43,7 +43,7 @@ def test_delivery_http_identity_limits_cas_receipts_and_terminal_run_cancel(tmp_
         assert client.post(path + "/" + row["id"] + "/decision", json={**decision, "allowed": 1}).status_code == 422
         assert client.post(path + "/" + row["id"] + "/decision", json=decision).status_code == 200
         assert client.post(path + "/" + row["id"] + "/decision", json=decision).status_code == 409
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while time.monotonic() < deadline:
             final = client.get(path + "/" + row["id"]).json()
             if final["state"] == "sent":

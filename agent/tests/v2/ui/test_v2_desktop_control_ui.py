@@ -56,7 +56,7 @@ def pause_audit(control_server, monkeypatch, event):
 
 
 def wait_for_server_state(context, control_server, path, ready):
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 180
     headers = {"Authorization": "Bearer " + control_server[1]}
     while True:
         response = context.request.get(

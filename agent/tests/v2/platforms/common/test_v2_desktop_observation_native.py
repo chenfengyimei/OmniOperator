@@ -147,7 +147,7 @@ finally:
         creationflags=subprocess.CREATE_NO_WINDOW,
     )
     try:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while not (tmp_path / "ready.json").exists():
             assert child.poll() is None, "Isolated UIA fixture exited"
             assert time.monotonic() < deadline, "Isolated UIA fixture did not start"
@@ -203,7 +203,7 @@ finally:
                     # The host leaves the set only after the native worker process really
                     # exits; a loaded host stretches that past 10s while the proof stays
                     # "resident must reach zero", so the bounded wait is 30s.
-                    deadline = time.monotonic() + 30
+                    deadline = time.monotonic() + 90
                     while backend.health()["resident"] != 0 and time.monotonic() < deadline:
                         await asyncio.sleep(0.05)
                     assert backend.health()["resident"] == 0

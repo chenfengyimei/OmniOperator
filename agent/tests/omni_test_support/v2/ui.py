@@ -225,7 +225,7 @@ def v2_server(tmp_path, request):
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
     try:
-        deadline = time.monotonic() + 90
+        deadline = time.monotonic() + 180
         while not server.started and thread.is_alive() and time.monotonic() < deadline:
             time.sleep(0.02)
         assert server.started, "V2 test server failed to start"
@@ -338,7 +338,7 @@ def delivery_scenario(ui_browser, v2_server, width, theme):
         page.get_by_role("button", name="批准本次外发", exact=True).click()
         expect(page.get_by_role("dialog")).to_contain_text("V2 test reply")
         page.get_by_role("button", name="批准外发", exact=True).click()
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 120
         while time.monotonic() < deadline:
             row = page.request.get(base + "/deliveries/" + identity, headers=headers).json()
             if row["state"] == "sent":

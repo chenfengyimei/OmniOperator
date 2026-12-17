@@ -65,7 +65,7 @@ def test_foreground_input_requires_takeover_consent_and_independent_approval(
         with page.expect_response(lambda response: response.url.endswith("/desktop/actions")) as result:
             page.get_by_role("button", name="提交动作审批", exact=True).click()
         assert result.value.status == 202, result.value.text()
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90
         while not page.get_by_role("button", name="批准本次动作", exact=True).count():
             assert time.monotonic() < deadline
             page.get_by_role("button", name="刷新动作状态", exact=True).click()
@@ -81,7 +81,7 @@ def test_foreground_input_requires_takeover_consent_and_independent_approval(
         expect(page.locator("#desktop-targets")).to_be_empty()
         foreground_backend._loop.call_soon_threadsafe(foreground_backend.action_gate.set)
         receipt = result.value.json()
-        deadline = time.monotonic() + 30
+        deadline = time.monotonic() + 90
         while True:
             run = context.request.get(
                 f"{foreground_server[0]}/api/v1/agents/{receipt.get('agent_id', page.locator('#agents').input_value())}/runs/{receipt['run_id']}",

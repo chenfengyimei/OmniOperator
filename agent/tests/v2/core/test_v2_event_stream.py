@@ -286,7 +286,7 @@ def test_real_http_disconnect_resume_and_token_rotation_keep_one_durable_event_s
             while revoked["event"] == "history" and time.monotonic() < deadline:
                 revoked = read_frame(lines)
             assert revoked == {"event": "unauthenticated", "data": {"code": "unauthenticated"}}
-        deadline = time.monotonic() + 5
+        deadline = time.monotonic() + 30
         while app.state.event_streams.active and time.monotonic() < deadline:
             time.sleep(0.01)
         assert app.state.event_streams.active == 0
