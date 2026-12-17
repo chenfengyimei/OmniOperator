@@ -25,7 +25,20 @@
       "message": "OmniOperator 1.1.0 现有条件发布（云端整轮 CI 全绿后，所有者授权）"
     },
     "remote_tracking": {
-      "note": "local tag created and verified before push; remote refs recorded in the post-push receipt commit"
+      "gitee": {
+        "branch": "opt-b001",
+        "release_head": "1e00a4b5570537e56116693ccaf307b0e92c73c6",
+        "tag_object": "3210eb7e4b8061985b7e4ef09bce68f51a7e09a4",
+        "tag_target": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c"
+      },
+      "github": {
+        "branch": "opt-b001",
+        "release_head": "1e00a4b5570537e56116693ccaf307b0e92c73c6",
+        "tag_object": "3210eb7e4b8061985b7e4ef09bce68f51a7e09a4",
+        "tag_target": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c"
+      },
+      "verified_at": "2026-12-18",
+      "note": "verified via git ls-remote (Gitee) and GitHub API after pushing branch and annotated tag; release head is the release commit 1e00a4b5; a later receipt commit records this verification"
     },
     "frozen_candidate": {
       "commit": "8c7ec4d8d80a07534dd9f571fdeba7c1867cbb0c",
