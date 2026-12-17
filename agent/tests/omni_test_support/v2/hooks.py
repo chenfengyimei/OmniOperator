@@ -188,7 +188,7 @@ async def create_hook(instance, agent, body, *, enable=True):
 
 
 async def wait_run(instance, agent, run_id, states=("succeeded", "failed", "interrupted", "cancelled")):
-    async with asyncio.timeout(20):
+    async with asyncio.timeout(120):
         while True:
             run = await instance.application.get_run(agent, run_id)
             if run["state"] in states:

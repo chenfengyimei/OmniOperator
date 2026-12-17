@@ -39,7 +39,7 @@ async def wait_resident_zero(backend, timeout: float = 10.0) -> None:
     deadline = time.monotonic() + timeout
     while backend.health()["resident"] != 0 and time.monotonic() < deadline:
         await asyncio.sleep(0.05)
-    await wait_resident_zero(backend)
+    assert backend.health()["resident"] == 0
 
 
 async def wait_leases_zero(body, agent: str, timeout: float = 10.0) -> dict:

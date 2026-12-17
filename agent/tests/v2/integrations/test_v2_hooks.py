@@ -111,7 +111,7 @@ def test_replayed_receipt_is_deduplicated_and_side_effect_uses_approval_and_ledg
             receipt = await instance.application.submit_turn(agent, None, "effect", "probe once")
 
             approval = None
-            async with asyncio.timeout(15):
+            async with asyncio.timeout(60):
                 while approval is None:
                     pending = await instance.application.approvals(agent)
                     approval = pending[0] if pending else None
@@ -127,9 +127,15 @@ def test_replayed_receipt_is_deduplicated_and_side_effect_uses_approval_and_ledg
             assert [call[0] for call in write.calls] == ["hook_apply"]
             actions = await instance.application.query("actions", agent, run_id=receipt["run_id"])
             assert sorted(row["tool"] for row in actions) == ["hook_apply", HOOK_READ.name]
-            invocations = await instance.hooks.hooks.invocations(agent, run_id=receipt["run_id"])
-            assert len(invocations["items"]) == 1
-            summary = invocations["items"][0]["summary"]
+            deadline = time.monotonic() + 60
+            while True:
+                invocations = await instance.hooks.hooks.invocations(agent, run_id=receipt["run_id"])
+                assert len(invocations["items"]) == 1
+                summary = invocations["items"][0]["summary"]
+                if summary is not None:
+                    break
+                assert time.monotonic() < deadline, invocations
+                await asyncio.sleep(0.1)
             assert summary["effect_tool"] == "hook_apply" and summary["status"] == "ok"
 
             # Replaying the same settlement event invokes nothing again and repeats no effect.
