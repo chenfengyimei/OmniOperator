@@ -13,6 +13,7 @@ WINDOWS_UIA_TESTS = (
     "agent/tests/v2/platforms/common/test_v2_desktop_observation_native.py",
     "agent/tests/v2/platforms/common/test_v2_foreground_worker.py",
 )
+WINDOWS_UI_DIRECTORY = ROOT / "agent/tests/v2/ui"
 
 
 def pyright_command() -> list[str]:
@@ -28,7 +29,36 @@ def test_files(root: Path) -> list[str]:
     return [str(path.relative_to(root)) for path in tests]
 
 
-def windows_repository_tests(evidence: Path, part: str) -> int:
+def windows_ui_shard(evidence: Path, index: int, count: int) -> int:
+    """Run one deterministic, serial shard of the Windows UI/browser suite."""
+    if count < 1 or not 0 <= index < count:
+        raise ValueError("windows UI shard index must be within 0 <= index < count")
+    files = sorted(path.relative_to(ROOT).as_posix() for path in WINDOWS_UI_DIRECTORY.glob("test_*.py"))
+    if not files:
+        raise ValueError("Windows UI suite is empty")
+    selected = [name for position, name in enumerate(files) if position % count == index]
+    if not selected:
+        return 0
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-n",
+            "0",
+            "-c",
+            str(ROOT / "pyproject.toml"),
+            *selected,
+            f"--junitxml={evidence / f'pytest-ui-{index}.xml'}",
+        ],
+        cwd=ROOT,
+        check=False,
+    )
+    return result.returncode
+
+
+def windows_repository_tests(evidence: Path, part: str, *, exclude_ui: bool = False) -> int:
     pytest = [sys.executable, "-m", "pytest", "-q", "-c", str(ROOT / "pyproject.toml")]
     status = 0
     if part in {"all", "native"}:
@@ -46,10 +76,13 @@ def windows_repository_tests(evidence: Path, part: str) -> int:
         )
         status = native.returncode
     if part in {"all", "remaining"}:
+        ignored = [*(f"--ignore={path}" for path in WINDOWS_UIA_TESTS)]
+        if exclude_ui:
+            ignored.append(f"--ignore={WINDOWS_UI_DIRECTORY.relative_to(ROOT).as_posix()}")
         remaining = subprocess.run(
             [
                 *pytest,
-                *(f"--ignore={path}" for path in WINDOWS_UIA_TESTS),
+                *ignored,
                 f"--junitxml={evidence / 'pytest.xml'}",
             ],
             cwd=ROOT,
@@ -69,10 +102,19 @@ def main() -> int:
         choices=("all", "native", "remaining"),
         help="Run the Windows repository suite or one of its two parts",
     )
+    parser.add_argument(
+        "--windows-exclude-ui",
+        action="store_true",
+        help="Exclude agent/tests/v2/ui from --windows-repository remaining (run via --windows-ui-shard)",
+    )
+    parser.add_argument("--windows-ui-shard", type=int, default=None, help="Serial Windows UI shard index")
+    parser.add_argument("--windows-ui-shards", type=int, default=1, help="Total number of Windows UI shards")
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)
+    if args.windows_ui_shard is not None:
+        return windows_ui_shard(args.evidence, args.windows_ui_shard, args.windows_ui_shards)
     if args.windows_repository:
-        return windows_repository_tests(args.evidence, args.windows_repository)
+        return windows_repository_tests(args.evidence, args.windows_repository, exclude_ui=args.windows_exclude_ui)
     tests = [*test_files(ROOT), "agent/tests/test_filesystem_guard.py"]
     commands = [
         [sys.executable, "-m", "ruff", "check", *SOURCES, *tests],

@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -114,7 +114,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     env:
       PYTEST_XDIST_AUTO_NUM_WORKERS: '2'
@@ -126,43 +126,81 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install uv==0.13.5
-      - if: runner.os == 'Windows'
-        run: uv sync --frozen --all-packages --all-extras
-      - if: runner.os != 'Windows'
-        run: uv sync --frozen --python 3.12 --package omnioperator --extra asr
+      - run: uv sync --frozen --python 3.12 --package omnioperator --extra asr
       - run: uv run --no-sync python -m playwright install --with-deps chromium
-      - name: Verify Windows ownership and instance shutdown
-        if: runner.os == 'Windows'
-        run: >-
-          uv run --no-sync pytest -q -n 0
-          agent/tests/v2/operations/test_v2_private_permissions.py
-          agent/tests/v2/operations/test_v2_service_runtime.py::test_identity_tracks_real_boot_and_drains_before_releasing_lock
-      - name: Run Windows native UIA tests serially
-        id: windows-native
-        if: runner.os == 'Windows'
-        run: uv run --no-sync python scripts/ci_v2.py --windows-repository native
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() && (steps.windows-native.outcome == 'success' || steps.windows-native.outcome == 'failure') }}
-        with:
-          name: offline-native-windows
-          path: temp/build/v2-ci/pytest-windows-native.xml
-      - name: Run the remaining Windows repository tests
-        if: ${{ !cancelled() && (steps.windows-native.outcome == 'success' || steps.windows-native.outcome == 'failure') }}
-        run: uv run --no-sync python scripts/ci_v2.py --windows-repository remaining
       - name: Run the portable V2 tests
-        if: runner.os != 'Windows'
         run: uv run --no-sync python scripts/ci_v2.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: offline-tests-${{ matrix.os }}
           path: temp/build/v2-ci/pytest.xml
+  offline-kernel-windows:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    env:
+      PYTEST_XDIST_AUTO_NUM_WORKERS: '2'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.13.5
+      - run: uv sync --frozen --all-packages --all-extras
+      - run: uv run --no-sync python -m playwright install --with-deps chromium
+      - name: Verify Windows ownership and instance shutdown
+        run: >-
+          uv run --no-sync pytest -q -n 0
+          agent/tests/v2/operations/test_v2_private_permissions.py
+          agent/tests/v2/operations/test_v2_service_runtime.py::test_identity_tracks_real_boot_and_drains_before_releasing_lock
+      - name: Run Windows native UIA tests serially
+        id: windows-native
+        run: uv run --no-sync python scripts/ci_v2.py --windows-repository native
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && (steps.windows-native.outcome == 'success' || steps.windows-native.outcome == 'failure') }}
+        with:
+          name: offline-native-windows
+          path: temp/build/v2-ci/pytest-windows-native.xml
+      - name: Run the remaining Windows non-UI repository tests
+        if: ${{ !cancelled() && (steps.windows-native.outcome == 'success' || steps.windows-native.outcome == 'failure') }}
+        run: uv run --no-sync python scripts/ci_v2.py --windows-repository remaining --windows-exclude-ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-tests-windows
+          path: temp/build/v2-ci/pytest.xml
+  offline-kernel-windows-ui:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.13.5
+      - run: uv sync --frozen --all-packages --all-extras
+      - run: uv run --no-sync python -m playwright install --with-deps chromium
+      - name: Run Windows UI shard serially
+        run: uv run --no-sync python scripts/ci_v2.py --windows-ui-shards 4 --windows-ui-shard ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: offline-ui-windows-${{ matrix.shard }}
+          path: temp/build/v2-ci/pytest-ui-${{ matrix.shard }}.xml
   local-vectors:
     if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -181,7 +219,7 @@ jobs:
           path: temp/build/local-vectors.xml
   macos-native-build:
     if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
