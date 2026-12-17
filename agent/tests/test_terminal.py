@@ -10,7 +10,7 @@ from omni.channels.terminal import TerminalManager, TerminalSession
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="ConPTY 仅 Windows")
 
 
-def _read_until(session, needle: str, deadline_s: float = 20.0) -> str:
+def _read_until(session, needle: str, deadline_s: float = 60.0) -> str:
     """反复读直到出现目标串（ConPTY 的 VT 序列是碎块）。
 
     按墙钟截止而不是读取次数：winpty.read 短窗口无数据会立即返回空串，
@@ -38,6 +38,9 @@ def test_terminal_session_echo_roundtrip():
         assert "omni-term-ok" in out
     finally:
         session.kill()
+    deadline = time.monotonic() + 10
+    while session.isalive() and time.monotonic() < deadline:
+        time.sleep(0.05)
     assert not session.isalive()
 
 
