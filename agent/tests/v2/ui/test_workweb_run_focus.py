@@ -42,7 +42,10 @@ def test_scrolling_away_highlights_a_working_run(ui_browser, workweb_server):
         session_id = sessions[0]["id"]
 
         def patch_runs(route):
-            response = route.fetch()
+            try:
+                response = route.fetch()
+            except Exception:
+                return
             data = response.json()
             items = list(data.get("items", []))
             items.append(
@@ -54,7 +57,11 @@ def test_scrolling_away_highlights_a_working_run(ui_browser, workweb_server):
                     "created_at": "2026-12-01T10:00:00+08:00",
                 }
             )
-            route.fulfill(response=response, json={"items": items})
+            try:
+                route.fulfill(response=response, json={"items": items})
+            except Exception:
+                # The page may have unregistered or closed this route while a poll was in flight.
+                return
 
         page.route("**/api/v1/agents/*/runs", patch_runs)
 

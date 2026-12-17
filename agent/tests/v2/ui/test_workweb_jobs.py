@@ -106,7 +106,7 @@ def seed_job(page, origin, token, agent_id):
         if response.ok:
             view = response.json()
             job = view["tasks"][0].get("job") if view.get("tasks") else None
-            if job and job.get("job_id") and job.get("state") == "running":
+            if job and job.get("job_id") and job.get("state") in {"running", "queued"}:
                 return session_id, receipt, view["tasks"][0]
         page.wait_for_timeout(50)
     raise AssertionError(view)
@@ -130,6 +130,12 @@ def test_job_detail_and_cancel_close_loop(job_server, ui_browser):
         session_id, receipt, task = seed_job(page, origin, token, agent)
         job_id = task["job"]["job_id"]
         assert task["state"] == "waiting_external"
+        deadline = time.monotonic() + 120
+        running = job_view(page, origin, token, agent, job_id)
+        while running["state"] != "running" and time.monotonic() < deadline:
+            page.wait_for_timeout(100)
+            running = job_view(page, origin, token, agent, job_id)
+        assert running["state"] == "running", running
         connect(page, origin)
         open_history(page)
         # 历史页按记忆的选择重新载入同一目标；等待公开详情出现作业块。

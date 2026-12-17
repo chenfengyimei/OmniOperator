@@ -112,11 +112,26 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
 
     def omniweave_delivery_tick(self, after: str) -> str:
         tickets = s.owa_tickets
-        active = (
+        active_runs = (
             select(s.owa_tasks.c.id)
             .select_from(s.owa_tasks)
             .join(s.runs, s.runs.c.id == latest_run_id(s.owa_tasks.c.id))
             .where(s.owa_tasks.c.ticket_id == tickets.c.id, s.runs.c.state.not_in(TERMINAL_RUNS))
+            .correlate(tickets)
+            .exists()
+        )
+        # A managed job runs outside the task's own run: the worker turn can be
+        # terminal while the external job is still queued/running. Final delivery
+        # must wait for that job, otherwise the Ticket UI shows "已完成交付" while
+        # the external work is still pending.
+        active_jobs = (
+            select(s.owa_tasks.c.id)
+            .select_from(s.owa_tasks)
+            .join(s.owa_jobs, s.owa_jobs.c.task_id == s.owa_tasks.c.id)
+            .where(
+                s.owa_tasks.c.ticket_id == tickets.c.id,
+                s.owa_jobs.c.state.in_(("queued", "running", "cancelling")),
+            )
             .correlate(tickets)
             .exists()
         )
@@ -134,7 +149,8 @@ class OmniWeaveDeliveryRepositories(OmniWeaveMailboxRepositories):
                 s.owa_executions.c.cancelled_at.is_(None),
                 s.runs.c.state == "succeeded",
                 current_goal(),
-                ~active,
+                ~active_runs,
+                ~active_jobs,
                 ~select(_deliveries.c.id).where(_deliveries.c.ticket_id == tickets.c.id).exists(),
             )
             .order_by(tickets.c.id)
