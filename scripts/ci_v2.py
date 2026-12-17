@@ -16,6 +16,20 @@ WINDOWS_UIA_TESTS = (
 WINDOWS_UI_DIRECTORY = ROOT / "agent/tests/v2/ui"
 
 
+def root_ui_files() -> list[str]:
+    """Root-level browser tests that must also run without parallel browser contention."""
+    return sorted(
+        path.relative_to(ROOT).as_posix()
+        for path in (ROOT / "agent/tests").glob("test_*.py")
+        if "ui_browser" in path.read_text(encoding="utf-8")
+    )
+
+
+def windows_ui_files() -> list[str]:
+    v2_ui = sorted(path.relative_to(ROOT).as_posix() for path in WINDOWS_UI_DIRECTORY.glob("test_*.py"))
+    return sorted([*v2_ui, *root_ui_files()])
+
+
 def pyright_command() -> list[str]:
     """Portable checks use the repository's declared strict scope, same as the fast lane."""
     return [sys.executable, "-m", "pyright", "--project", "pyrightconfig.strict.json"]
@@ -33,7 +47,7 @@ def windows_ui_shard(evidence: Path, index: int, count: int) -> int:
     """Run one deterministic, serial shard of the Windows UI/browser suite."""
     if count < 1 or not 0 <= index < count:
         raise ValueError("windows UI shard index must be within 0 <= index < count")
-    files = sorted(path.relative_to(ROOT).as_posix() for path in WINDOWS_UI_DIRECTORY.glob("test_*.py"))
+    files = windows_ui_files()
     if not files:
         raise ValueError("Windows UI suite is empty")
     selected = [name for position, name in enumerate(files) if position % count == index]
@@ -79,6 +93,7 @@ def windows_repository_tests(evidence: Path, part: str, *, exclude_ui: bool = Fa
         ignored = [*(f"--ignore={path}" for path in WINDOWS_UIA_TESTS)]
         if exclude_ui:
             ignored.append(f"--ignore={WINDOWS_UI_DIRECTORY.relative_to(ROOT).as_posix()}")
+            ignored.extend(f"--ignore={name}" for name in root_ui_files())
         remaining = subprocess.run(
             [
                 *pytest,

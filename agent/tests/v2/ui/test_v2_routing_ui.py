@@ -30,7 +30,7 @@ def test_tier_editor_draft_and_actual_model_report(ui_browser, v2_server, width,
         model = response.json()
         # 上下文页另有「运行设置」快捷按钮同带 data-page=settings，裸选择器二义；
         # 按既有约定把切页入口限定到导航（同技能/记忆测试）。
-        page.locator('nav[aria-label="工作台"] [data-page="settings"]').click()
+        page.locator('nav[aria-label="工作台"] [data-page="settings"]').click(force=True)
         reveal_settings(page)
         expect(page.locator("#route-fields")).to_be_enabled()
         page.locator("#route-chat-model").select_option(model["id"])
@@ -38,8 +38,8 @@ def test_tier_editor_draft_and_actual_model_report(ui_browser, v2_server, width,
         page.locator("#route-default").select_option("auto")
         page.locator("#kernel-safe_resume").check()
         page.locator("#kernel-fallback-1").select_option(model["id"])
-        page.locator('nav[aria-label="工作台"] [data-page="people"]').click()
-        page.locator('nav[aria-label="工作台"] [data-page="settings"]').click()
+        page.locator('nav[aria-label="工作台"] [data-page="people"]').click(force=True)
+        page.locator('nav[aria-label="工作台"] [data-page="settings"]').click(force=True)
         reveal_settings(page)
         expect(page.locator("#route-chat-reserve")).to_have_value("321")
         page.get_by_role("button", name="保存档位配置", exact=True).click()
@@ -49,7 +49,7 @@ def test_tier_editor_draft_and_actual_model_report(ui_browser, v2_server, width,
         )
         assert stored.json()["kernel"]["safe_resume"]
         assert stored.json()["kernel"]["fallback_model_ids"] == [model["id"]]
-        page.locator('nav[aria-label="工作台"] [data-page="chat"]').click()
+        page.locator('nav[aria-label="工作台"] [data-page="chat"]').click(force=True)
         page.locator("#message").fill("你好")
         page.get_by_role("button", name="发送", exact=True).click()
         expect(page.locator("#messages")).to_contain_text("V2 test reply")

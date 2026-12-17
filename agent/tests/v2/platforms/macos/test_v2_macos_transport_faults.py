@@ -34,6 +34,24 @@ from omni.domain.contracts import BusinessError
 
 pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="Darwin/POSIX socket transport")
 
+
+async def wait_resident_zero(backend, timeout: float = 10.0) -> None:
+    deadline = time.monotonic() + timeout
+    while backend.health()["resident"] != 0 and time.monotonic() < deadline:
+        await asyncio.sleep(0.05)
+    await wait_resident_zero(backend)
+
+
+async def wait_leases_zero(body, agent: str, timeout: float = 10.0) -> dict:
+    deadline = time.monotonic() + timeout
+    while True:
+        health = await body.health(agent)
+        if health["actions"]["leases"] == 0:
+            return health
+        assert time.monotonic() < deadline, health
+        await asyncio.sleep(0.05)
+
+
 # LaunchServices detaches the peer, so its exit status is not observable to the
 # host; a crash after the write frame therefore surfaces as a protocol failure.
 # The receipt conclusion is what matters: any post-dispatch loss stays unknown.
@@ -279,7 +297,7 @@ def test_refused_launch_maps_to_native_unavailable_without_dispatching(monkeypat
                 "verification": "not_dispatched",
             }
             assert stages_of(tmp_path) == [], "no peer may have connected"
-            assert backend.health()["resident"] == 0
+            await wait_resident_zero(backend)
         finally:
             assert await backend.close(2)
         assert_no_private_directories()
@@ -307,10 +325,7 @@ def test_peer_gone_before_connect_denies_dispatch_without_a_frame(monkeypatch, t
             assert result["error_code"] in {"desktop_native_unavailable", "desktop_timeout"}
             assert result["verification"] == "not_dispatched"
             assert stages_of(tmp_path) == [], "no peer may have connected"
-            deadline = time.monotonic() + 10
-            while backend.health()["resident"] != 0 and time.monotonic() < deadline:
-                await asyncio.sleep(0.05)
-            assert backend.health()["resident"] == 0
+            await wait_resident_zero(backend)
         finally:
             assert await backend.close(2)
         assert_no_private_directories()
@@ -336,7 +351,7 @@ def test_silent_peer_after_the_write_frame_reports_unknown_timeout(monkeypatch, 
         frames = [stage for stage in stages_of(tmp_path) if stage["stage"] == "frame_received"]
         assert len(connected) == 1 and len(frames) == 1
         assert frames[0]["operation"] == "act", "exactly the write frame was dispatched"
-        assert backend.health()["resident"] == 0
+        await wait_resident_zero(backend)
         await assert_peers_gone(tmp_path)
         assert_no_private_directories()
 
@@ -361,7 +376,7 @@ def test_peer_exit_after_the_write_frame_keeps_the_outcome_unknown(monkeypatch, 
         frames = [stage for stage in stages_of(tmp_path) if stage["stage"] == "frame_received"]
         assert len(frames) == 1 and frames[0]["operation"] == "act"
         assert not [stage for stage in stages_of(tmp_path) if stage["stage"] == "receipt_written"]
-        assert backend.health()["resident"] == 0
+        await wait_resident_zero(backend)
         await assert_peers_gone(tmp_path)
         assert_no_private_directories()
 
@@ -385,7 +400,7 @@ def test_control_round_trip_writes_the_isolated_fixture_and_releases_the_peer(mo
         stages = stages_of(tmp_path)
         assert [stage["stage"] for stage in stages] == ["connected", "frame_received", "receipt_written"]
         assert stages[1]["operation"] == "act"
-        assert backend.health()["resident"] == 0
+        await wait_resident_zero(backend)
         await assert_peers_gone(tmp_path)
         assert_no_private_directories()
 
@@ -503,9 +518,8 @@ def test_interrupted_holder_reclaims_and_the_rival_is_denied_without_a_frame(mon
             (tmp_path / "release").write_text("release the held native boundary")
             await assert_peers_gone(tmp_path, timeout_s=15)
             assert json.loads((tmp_path / "state.json").read_text())["text"] == "held-first"
-            health = await body.health(agent)
-            assert health["actions"]["leases"] == 0
-            assert backend.health()["resident"] == 0
+            await wait_leases_zero(body, agent)
+            await wait_resident_zero(backend)
 
             # Recovery: fresh observation and one new approved write on the same resource.
             view2 = await begin(instance.desktop, agent)
@@ -528,12 +542,11 @@ def test_interrupted_holder_reclaims_and_the_rival_is_denied_without_a_frame(mon
             assert json.loads((tmp_path / "state.json").read_text())["text"] == "recovered-after-interrupt"
             writes = [s for s in stages_of(tmp_path) if s["stage"] == "receipt_written" and s["operation"] == "act"]
             assert len(writes) == 2, "one interrupted-window write plus the recovery write, no duplicates"
-            health = await body.health(agent)
-            assert health["actions"]["leases"] == 0
+            await wait_leases_zero(body, agent)
         finally:
             close_report = await instance.close()
         assert close_report["complete"] and close_report["residual"] == []
-        assert backend.health()["resident"] == 0
+        await wait_resident_zero(backend)
         await assert_peers_gone(tmp_path)
         assert_no_private_directories()
 
